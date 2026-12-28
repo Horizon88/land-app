@@ -3014,7 +3014,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<div class="snow-japan">${escHtml(parts.join(' · '))}${legacy}${link}</div>`;
   }
   function snowChecks(v){
-    const results=SNOW_CHECKS.filter(([key])=>v.cf==='Japan' || (key!=='jp_landuse' && key!=='jp_permits')).map(([key,label,check])=>
+    const results=SNOW_CHECKS.filter(([key])=>v.deck==='west-us'?!key.startsWith('jp_') && key!=='storm':v.cf==='Japan' || (key!=='jp_landuse' && key!=='jp_permits')).map(([key,label,check])=>
       [key==='jp_permits'&&v.permits?.permit_profile==='standard'?'Permits (permit)':label,check(v)]);
     const met=results.filter(([,value])=>value===true).length;
     const unknown=results.filter(([,value])=>value===null).length;
@@ -3213,14 +3213,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowComparison(){
     const rows=comparisons.map(id=>DATA.find(r=>r.snowrecon_id===id)).filter(Boolean);
     const facts=rows.map(snowFacts);
+    const western=facts.some(v=>v.deck==='west-us');
+    const metrics=western?compareMetrics.filter(([k])=>!['score','storm','capacity_days'].includes(k)).concat([
+      ['score','Screen score'],['pilot_capacity_days','Pilot capacity (days)'],['pilot_storm_days','Pilot storm interval (days)']
+    ]):compareMetrics;
     const line=(label,get)=>`<tr><th scope="row">${label}</th>${facts.map(v=>`<td>${get(v)}</td>`).join('')}</tr>`;
     return `<details id="snowCompare" ${compareOpen?'open':''}><summary>Compare · ${rows.length}/3</summary>
       ${rows.length<2?'<p>Add another plot to compare. Use Next to browse without voting.</p>':''}
       ${snowCapacityAssumptions(facts)}
       <div class="snow-scroll"><table><thead><tr><th>Live map</th>${rows.map((r,i)=>`<th><button class="btn" data-map="${i}">${escHtml(r.snowrecon_id)}</button>
         <button class="btn" data-remove="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>
-      ${SNOW_CHECKS.map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
-      ${compareMetrics.map(([key,label])=>line(label,v=>
+      ${SNOW_CHECKS.filter(([key])=>!western||key!=='storm').map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
+      ${metrics.map(([key,label])=>line(label,v=>
         key==='return_15_25_m' && v.return_msr?msrReturn(v):
         key==='steep_max_run_m' && v.steep_msr?msrSteep(v):Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
@@ -3244,7 +3248,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
       <div class="snow-chips">${snowFilters.map(([key,label])=>`<button class="btn" data-check="${key}" data-mode="${planner.modes[key]||0}">${['','✓ ','✓? '][planner.modes[key]||0]}${label}</button>`).join('')}</div>
-      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['score','V2 score'],['met','Checks met'],['view','Resort view first'],...(hokkaidoTabs.includes(snowTab)?[['planner','Planner order']]:[])].map(([key,label])=>`<option value="${key}" ${snowSortFor(snowTab)===key?'selected':''}>${label}</option>`).join('')}</select></label>
+      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['score',snowTab==='west-us'?'Western screen':'V2 score'],['met','Checks met'],['view','Resort view first'],...(hokkaidoTabs.includes(snowTab)?[['planner','Planner order']]:[])].map(([key,label])=>`<option value="${key}" ${snowSortFor(snowTab)===key?'selected':''}>${label}</option>`).join('')}</select></label>
       ${snowSortFor(snowTab)==='planner'?(r?.batch?.planner?'<small>Planner order: gates → resort or Yōtei DEM clearance ≥5 m within 25 km of resort → 5 km bands → lasts to refill → median return → road</small>':'<small>Planner order: verified gates → resort view → distance → drop</small>'):''}
       <button class="btn" id="snowReset">Reset filters</button></details>
       ${outside && r===snowException?'<p>Linked plot outside filters</p>':''}
@@ -3393,9 +3397,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const gates=verifiedChecksFor(r).map(([key,,check])=>{
       return {key,label:labels[key],value:check(v)};
     });
-    if(r.deck==='west-us'){
-      gates.push({key:'capacity',label:'3 days',value:v.gates.three});
-    }
     const score=v.score==null?'unscored':(r.deck==='west-us'?'Western screen ':v.scan!=null?'V2 estimate ':'V2 ')+v.score;
     const name=k=>k==='yotei'?'Yōtei':k[0].toUpperCase()+k.slice(1);
     const resort=r.resort && !r.batch?.planner?[name(r.resort),r.view_targets?.length?'views '+r.view_targets.map(name).join(' + '):
@@ -3447,6 +3448,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       },
       summary:r=>{
         const v=snowFacts(r);
+        if(r.deck==='west-us') return 'Floor '+v.floor_verdict+' · pilot capacity '+v.pilot_capacity_days+' days';
         return ('floor_verdict_v2' in v?floorPair(v):'Floor '+snowSymbol(snowFloorCheck(v)))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
       }},
     {key:'terrain',title:'Terrain',order:30,available:()=>true,
@@ -3586,12 +3588,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const v=snowFacts(r);
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
         <div>Western screen ${v.score}/100 · ${v.passed?'Pass':'Near miss'} · ${westEdge(v)}</div>
-        <div>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · ${v.floor_m} m ${v.area.endsWith('ID')?'Idaho floor':'station elevation proxy'} ${snowSymbol(v.gates.floor)}</div>
+        <div>3DEP ${v.low}–${v.high} m · ${v.drop} m relief</div>
+        <div>Floor ${v.floor_verdict} · ${v.floor_stations} stations${v.floor_m==null?'':' · '+Math.round(v.floor_m)+' ± '+Math.round(v.se_m)+' m (SE) · '+v.vert_above_snowline_m+' m above floor'}</div>
         <div>15–25° return ${v.return_15_25_m} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
-        <div>SNOTEL ${v.station} · ${v.storm} days between storms · ${v.capacity_days} days capacity</div>
-        <div>3 days ${snowSymbol(v.gates.three)} · 5 days ${snowSymbol(v.gates.five)} · road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>
+        <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms · ${v.pilot_capacity_days} days capacity (3–5 day target)</div>
+        <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>
         <div>Open downhill sightlines ${v.view_rays}/16 · bare terrain only</div>
-        ${snowCapacityAssumptions([v])}<small>Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
+        <small>12 riders · 6 laps/day · 8 m tracks · 50% usable area. Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
     }
     if(r.deck==='hokkaido-batch') return `<div class="snow-metrics">${r.batch.terrain_basis==='dem1a'?r.batch.relief_1a:r.batch.drop} m drop · MOJ 2026 · unscored</div>
       ${(r.handoff_lane==='bst'||['trim-bst','doyu-outside'].includes(r.batch?.lane))?`<div class="snow-flag">${bstNotice(r.batch)}</div>`:''}

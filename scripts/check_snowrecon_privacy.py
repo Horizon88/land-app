@@ -1467,8 +1467,8 @@ def check_inholdings(data):
              'WY': ('Lincoln', 'USS0010G25S', r'[0-9]{4}-[0-9]{3}-[0-9]{2}-[0-9]{3}'),
              'ID': ('Valley', 'USS0016E11S', r'RP[A-Z0-9]{12}')}
     fields = set(('deck snowrecon_id parcel area lat lon m2 road_m usfs_adjacent public_adjacent '
-                  'station storm floor_m view_rays low high drop intermediate return_15_25_m '
-                  'steep_sustained steep_max_run_m lift capacity_days cat tracked score gates passed '
+                  'station pilot_storm_days floor_m se_m floor_stations vert_above_snowline_m view_rays low high drop intermediate return_15_25_m '
+                  'steep_sustained steep_max_run_m lift pilot_capacity_days cat tracked score gates passed '
                   'floor_verdict geometry deck_rank').split())
     require(set(data) == {'screened', 'rows'} and set(data['screened']) == set(zones)
             and all(type(n) is int for n in data['screened'].values()), 'western counts')
@@ -1479,18 +1479,22 @@ def check_inholdings(data):
         require(v['area'] == county+', '+state and v['station'] == station
                 and re.fullmatch(pattern, v['parcel'])
                 and v['snowrecon_id'] == 'WEST-'+state+'-'+v['parcel']
-                and v['floor_verdict'] in ('pass', 'fail'), 'western labels')
+                and v['floor_verdict'] in ('pass', 'fail', 'marginal', 'unverified'), 'western labels')
         geom = v['geometry']
         require(set(geom) == {'type', 'coordinates'} and coordinates(
             geom['coordinates'], {'Polygon': 2, 'MultiPolygon': 3}[geom['type']]), 'western outline')
         gates = v['gates']
-        require(set(gates) == set('floor vertical road steep intermediate cat three five'.split())
-                and all(type(b) is bool for b in gates.values()), 'western gates')
+        require(set(gates) == set('floor vertical road steep intermediate cat'.split())
+                and gates['floor'] is {'pass': True, 'fail': False}.get(v['floor_verdict'])
+                and all(type(b) is bool for k, b in gates.items() if k != 'floor'), 'western gates')
         for key in ('cat', 'tracked'):
             require(set(v[key]) <= {'feasible', 'km', 'round_trip_m_per_km'}
                     and all(type(n) in (bool, int, float) for n in v[key].values()), 'western route')
         for key in fields - set('deck snowrecon_id parcel area station floor_verdict geometry gates cat tracked'.split()):
-            require(type(v[key]) in (int, float, bool) and math.isfinite(v[key]), 'western metric')
+            if key in ('floor_m', 'se_m', 'vert_above_snowline_m') and v['floor_verdict'] == 'unverified':
+                require(v[key] is None, 'unverified western floor')
+            else:
+                require(type(v[key]) in (int, float, bool) and math.isfinite(v[key]), 'western metric')
 
 
 def main():

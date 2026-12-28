@@ -311,6 +311,10 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
     assert.match(api.snowVerdict(row),/Western screen/);
     const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
     assert.ok(snow.includes(facts.station) && snow.includes(facts.parcel));
+    assert.match(snow,/Pilot estimates/);
+    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    assert.doesNotMatch(snow,/null m|undefined|V2/);
+    assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
   }
 });
 

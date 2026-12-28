@@ -756,12 +756,36 @@ def check_batch(features):
     print("Verified HB parcels, N03, A13, A12, water, parks, terrain and road", proof)
 
 
+def check_inholdings(rows):
+    from snowrecon_core import from_metres, local_crs, to_metres
+
+    seen = set()
+    for row in rows:
+        pid = row["snowrecon_id"]
+        geom = shape(row["geometry"])
+        if (pid in seen or geom.geom_type not in ("Polygon", "MultiPolygon")
+                or geom.is_empty or not geom.is_valid):
+            return fail("Western parcel outline " + pid)
+        seen.add(pid)
+        crs = local_crs(geom)
+        parcel = to_metres(geom, crs)
+        center = from_metres(parcel.centroid, crs)
+        if (round(parcel.area) != row["m2"] or round(center.x, 6) != row["lon"]
+                or round(center.y, 6) != row["lat"]):
+            return fail("Western parcel area or centroid " + pid)
+    if not seen:
+        return fail("empty Western parcel bundle")
+    print("Checked Western cadastral outlines", len(seen))
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
+            return 1
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
         lots = inventory()

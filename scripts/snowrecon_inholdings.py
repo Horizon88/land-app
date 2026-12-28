@@ -18,12 +18,13 @@ from shapely.geometry import box, shape
 
 from snowrecon_core import local_crs, to_metres, from_metres
 from snowrecon_inputs import stamped
-from snowrecon_snowline import ghcn, fetch, ANCHOR
+from snowrecon_snowline import RADIUS, calibrate, distance, fetch, fit, ghcn, metric, verdict
 from snowrecon_terrain import diagnose, segment_return
 from snowrecon_routes import shortest_path
 
-CACHE = Path(".west")
-DOCS = Path(__file__).resolve().parents[1] / "docs"
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".west"
+DOCS = ROOT / "docs"
 ZONES = {
     "MT": (-112.65, 45.90, -112.43, 46.06),
     "ID": (-116.23, 44.80, -116.02, 44.96),
@@ -96,8 +97,8 @@ def download(state, layer):
             f="geojson",
             geometryPrecision=7,
         )
-        if parcel and state == "WY":
-            params["orderByFields"] = "FID ASC"
+        if parcel:
+            params["orderByFields"] = "FID ASC" if state == "WY" else "OBJECTID ASC"
         if not parcel:
             params["maxAllowableOffset"] = 0.00002
         rows = []
@@ -160,6 +161,26 @@ def storm_days(daily):
     return round(mean(intervals), 2) if intervals else None
 
 
+def regional_fit(state, lines):
+    """Apply the shared ten-season completeness and McCall calibration rules."""
+    anchor = json.loads((ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]["McCall"]
+    regions = {"McCall": fit(anchor["stations"])}
+    if state != "ID":
+        center = box(*ZONES[state]).centroid
+        nearby = []
+        for line in lines.splitlines():
+            if not line.startswith("USS"):
+                continue
+            key, lat, lon, elevation, *_ = line.split()
+            if distance((center.y, center.x), (float(lat), float(lon))) <= RADIUS:
+                station = metric(ghcn((key, float(elevation))))
+                if station:
+                    nearby.append(station)
+        regions[state] = fit(nearby)
+    calibrate(regions)
+    return regions["McCall" if state == "ID" else state]
+
+
 def weather(state):
     key = STATIONS[state]
     lines = fetch("stations", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt")
@@ -167,7 +188,14 @@ def weather(state):
     interval = storm_days(ghcn((key, elevation))[2])
     if interval is None:
         raise ValueError(key)
-    return dict(station=key, storm=interval, floor_m=ANCHOR if state == "ID" else math.ceil(elevation))
+    region = regional_fit(state, lines)
+    return dict(
+        station=key,
+        pilot_storm_days=interval,
+        floor_m=region["floor_m"],
+        se_m=region["se_m"],
+        floor_stations=region["n"],
+    )
 
 
 def route(z, inside, low, high, step, limit):
@@ -232,33 +260,32 @@ def terrain(ds, p):
         steep_sustained=t["steep_sustained"],
         steep_max_run_m=t["steep_max_run_m"],
         lift=lift,
-        capacity_days=math.floor(days * 100) / 100,
+        pilot_capacity_days=math.floor(days * 100) / 100,
         cat=route(z, inside, low, high, dst.a, 25),
         tracked=route(z, inside, low, high, dst.a, 15),
     )
 
 
 def rank(v):
-    days, cat = v["capacity_days"], v["cat"]
-    floor = v["low"] >= v["floor_m"]
+    days, cat = v["pilot_capacity_days"], v["cat"]
+    floor = verdict(v["low"], v["floor_m"], v["se_m"])
+    above = None if v["floor_m"] is None else round(max(0, v["high"] - max(v["low"], v["floor_m"])))
     gates = dict(
-        floor=floor,
+        floor={"pass": True, "fail": False}.get(floor),
         vertical=v["drop"] >= 150,
         road=v["road_m"] <= 1000,
         steep=not v["steep_sustained"],
         intermediate=v["return_15_25_m"] >= 150,
         cat=cat["feasible"],
-        three=days >= 3,
-        five=days >= 5,
     )
     score = (
         30 * max(0, 1 - v["road_m"] / 1500)
-        + 15 * floor
+        + 15 * (floor == "pass")
         + 15 * min(1, v["return_15_25_m"] / 150)
         + 8 * min(1, v["drop"] / 300)
         + 2 * v["view_rays"] / 16
         + 10 * min(1, days / 5)
-        + 5 * min(1, days / v["storm"])
+        + 5 * min(1, days / v["pilot_storm_days"])
         + 8 * min(1, cat.get("round_trip_m_per_km", 0) / 200)
         + 4 * (v["lift"] or v["tracked"]["feasible"])
         + 3 * v["usfs_adjacent"]
@@ -267,8 +294,9 @@ def rank(v):
     v.update(
         score=round(max(0, score), 1),
         gates=gates,
-        passed=all(ok for k, ok in gates.items() if k != "five"),
-        floor_verdict="pass" if floor else "fail",
+        passed=all(ok is True for ok in gates.values()),
+        floor_verdict=floor or "unverified",
+        vert_above_snowline_m=above,
     )
 
 

@@ -101,7 +101,7 @@ PRODUCTS = {
                  "data/snowrecon_handoff_batch.csv", *DECISION_OVERLAYS), "decision_deck.py"),
     "docs/snowrecon_inholdings.json": (("scripts/snowrecon_inholdings.py", "scripts/snowrecon_core.py",
                                          "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py",
-                                         "scripts/snowrecon_snowline.py"), "inholdings.py"),
+                                         "scripts/snowrecon_snowline.py", "data/snowrecon_snowline.json"), "inholdings.py"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),

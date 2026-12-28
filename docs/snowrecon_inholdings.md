@@ -17,18 +17,20 @@ Run `python scripts/snowrecon_inholdings.py` from the repository root with requi
 
 USGS 3DEP elevations sampled on an approximately 20 m UTM grid drive the score. Plot Swipe's independent Steepness layer uses Terrarium and can differ. The vertical is sampled relief. The shared fall-line algorithm tests continuous 30 m chords at 15–25° inside the polygon. The sustained steep flag requires 100 m of contiguous D8 descent on slopes above 35°. Cat and tracked side-by-side estimates connect the parcel minimum to maximum on an eight-neighbor grid at 25° and 15° maximum grades. These coarse routes omit road connections, vegetation and construction constraints. The T-bar flag requires 150 m of relief and a straight contained uphill chord sampled at grades of 0–25°. The view bonus counts clear 1 km downhill sightlines with at least 100 m of drop from 2 m above the summit, in 16 directions, ignoring trees.
 
-NOAA GHCN-Daily archives SNOTEL snow depth. Station IDs are on each card. Use Basin Creek, Bear Basin and Cottonwood Creek respectively. For December–March winters ending in 2017–2026, require 115 valid days per winter. A storm starts on a daily gain of at least 10 cm. Collapse consecutive qualifying days and average intervals between starts within uninterrupted observations in each winter. Snow-depth gains are a refill proxy. The floor uses the existing 1,700 m Idaho anchor. Montana and Wyoming use the respective station elevation rounded up as a conservative screening assumption, not a fitted local snowline.
+NOAA GHCN-Daily archives SNOTEL snow depth. Station IDs are on each card. Use Basin Creek, Bear Basin and Cottonwood Creek respectively. For December–March winters ending in 2017–2026, require 115 valid days per winter. A storm starts on a daily gain of at least 10 cm. Collapse consecutive qualifying days and average intervals between starts within uninterrupted observations in each winter. Snow-depth gains are a refill proxy. This single-station interval is a pilot estimate used in ranking only.
 
-Capacity divides half the 15–35° plan area by daily track area for 12 riders × 6 laps × 8 m width × horizontal run implied by the relief at 20°. It assumes independent tracks and ignores connectivity. Three days is required and five is a stretch target. Refill comparison is separate.
+The regional floor follows the shared SnowRecon snowline model. For Montana and Wyoming, use GHCN SNOTEL stations within the shared radius of the study rectangle center. Fit mean annual days with at least 50 cm of snow against elevation over ten complete seasons per station. Calibrate the target against the committed McCall station fit at the existing Idaho anchor. The shared model requires at least six stations, a positive slope and R² of at least 0.4. An insufficient fit leaves the floor and its standard error null. Compare the sampled parcel minimum with the fitted floor as in the shared base verdict. At least one standard error above passes, more than one below fails and the intervening band is marginal. Report vertical above the floor separately. Marginal and unverified results stay open for review and cannot establish a pass.
+
+The pilot capacity estimate divides half the 15–35° plan area by daily track area for 12 riders × 6 laps × 8 m width × horizontal run implied by the relief at 20°. It assumes independent tracks and ignores connectivity. The three-to-five-day target and refill comparison inform ranking only. Neither pilot estimate is a V2 result or a pass requirement.
 
 ## Ranking and gates
 
-Pass requires the floor, relief and continuous intermediate return each at least 150 m vertical, road within 1 km, a cat route, no sustained steep run and three days of capacity. The floor applies to base elevation. Scores are independent of pass status. Each term caps at its stated weight.
+Pass requires a passing base floor verdict, at least 150 m of sampled relief, at least 150 m of continuous intermediate return, road within 1 km, a cat route and no sustained steep run. Scores are independent of pass status. Each term caps at its stated weight.
 
 | Term | Points |
 | --- | ---: |
 | Road proximity decreasing linearly to zero at 1.5 km | 30 |
-| Base at or above floor | 15 |
+| Base passes the regional floor test | 15 |
 | Return up to 150 m | 15 |
 | Relief up to 300 m | 8 |
 | Capacity up to five days | 10 |
