@@ -2105,6 +2105,7 @@ test('map layers follow plot summaries and Honshu lift availability', () => {
   assert.deepEqual(keys(row), ['sat','topo','slope','lines']);
   assert.deepEqual(keys({...row, deck:'honshu'}), ['sat','topo','slope','lines','lifts']);
   assert.deepEqual(keys({deck:'honshu'}), ['sat','topo','slope']);
+  assert.deepEqual(keys({terrain:{return_track_km:1}}), ['sat','topo','slope','return_track']);
   row.terrain.has_tbar = true;
   row.routes.cat.cat_route_km = 1;
   assert.deepEqual(keys(row), ['sat','topo','slope','lines','route','tbar']);
@@ -2165,4 +2166,58 @@ test('legend uses the exact map style objects including dashes and slope thresho
   assert.equal(STYLE.lifts.dashArray,'6 5');
   assert.equal(STYLE.violet.min,23);
   assert.equal(STYLE.pink.min,35);
+});
+
+test('opportunity grid is opt-in and decodes third-order JIS bounds',()=>{
+  const {LAYERS,meshBounds,readLayers}=client().api;
+  const layer=LAYERS.find(l=>l.key==='opportunity');
+  assert.ok(layer.available({cf:'Japan',hasGrid:true}));
+  assert.ok(!layer.available({cf:'Japan',deck:'honshu',hasGrid:true}));
+  assert.ok(!readLayers().layers.includes('opportunity'));
+  assert.ok(readLayers('#snowrecon?layers=opportunity').layers.includes('opportunity'));
+  const [[s,w],[n,e]]=meshBounds('64403545');
+  assert.equal(s,(64*80+34)/120);
+  assert.equal(w,140+55/80);
+  assert.ok(Math.abs(n-s-1/120)<1e-12 && Math.abs(e-w-1/80)<1e-12);
+});
+
+test('LiDAR gaps are opt-in on HB maps', () => {
+  const {LAYERS,readLayers} = client().api;
+  const layer = LAYERS.find(l=>l.key==='gaps');
+  assert.equal(layer.available({deck:'hokkaido-batch'}),true);
+  assert.equal(layer.available({deck:'honshu'}),false);
+  assert.equal(readLayers().layers.includes('gaps'),false);
+});
+
+test('station markers only use a published restation card', () => {
+  const {api, sandbox}=client();
+  const report=require('../docs/snowrecon_restation.json');
+  const a=report.rows.find(r=>r.attempts[0].trial).attempts[0];
+  const [lon,lat]=a.trial;
+  sandbox.L={marker:coords=>({bindTooltip:label=>({coords,label})})};
+  assert.equal(api.stationMarker({lat,lon}),null);
+  const marker=api.stationMarker({lat,lon,osm_road_m:a.trial_m,batch:{lane:'restation'}});
+  assert.deepEqual([...marker.coords],[lat,lon]);
+  assert.match(marker.label,/DEM1A station/);
+});
+
+test('Bitterroot swipe loads its own cadastral lines and fits the highlighted plot', async () => {
+  const c = client();
+  leaflet(c);
+  const {L} = c.sandbox, map = L.map(), layers = [];
+  L.map = () => map;
+  let fits = 0;
+  map.getZoom = () => 15;
+  map.fitBounds = () => { fits++; };
+  L.geoJSON = (data, options) => {
+    layers.push([data.geometry?.type || data.type, options.style.weight]);
+    return {...L.featureGroup(), getBounds:()=>({pad:()=>({})})};
+  };
+  const load = url => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs', url)));
+  c.sandbox.fetch = async url => ({ok:url.startsWith('bitterroot/'), json:async()=>load(url)});
+  const v = load('bitterroot/index.json').rows[0];
+  const row = {...v, snowrecon_id:'BR-'+v.ids.join('-'), deck:'bitterroot'};
+  await c.api.mount(row, [row]);
+  assert.deepEqual(layers,[['MultiLineString',1.35],['Polygon',3]]);
+  assert.equal(fits,1);
 });

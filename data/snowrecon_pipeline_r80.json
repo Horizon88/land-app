@@ -1,0 +1,515 @@
+{
+  "_inputs": {
+    "docs/snowrecon_opportunity.json": "491bed66c142947eacbba219c6836bbfa9b33b32e9bcb963da98f8e04ced661e",
+    "data/snowrecon_scan_targets.json": "a63380a3782143c374babca9cdbcba84a55b26794d0cbde857b0d0d92814af1d",
+    "data/snowrecon_trim.json": "3762588bcb17d8f8cc9200897395a87c473ee99ddbd4bf1d66823995c5d5a088",
+    "docs/snowrecon_restation.json": "bfd6977293c03abe0de6c3a6e70feeb7416a5871e33e82be34d20e89cc22aae2",
+    "data/snowrecon_batch.json": "d6813b7b621f48f58369262990220f1fcaf100813d7bea49fbcfd0ff459e299c",
+    "data/snowrecon_handoff_audit.json": "1d233ed704f1671857b618d8b42a09c92d71155795f9a8e0eec8c76a44d41ff8",
+    "docs/snowrecon_policy_report.json": "d240159f67dd2825c1226426ac42b3f22cdcd522cc49f91aae00f6c442fba50e",
+    "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+    "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012"
+  },
+  "towns": {
+    "伊達市": {
+      "screens": {
+        "limit": 117,
+        "open": 89,
+        "forest": 28
+      },
+      "bst": {
+        "cells": 89,
+        "parcels": 22752,
+        "clear": 14346,
+        "protection": 151,
+        "bases": 196,
+        "adjacent": 18,
+        "grown": 13,
+        "coverage": 11,
+        "road": 11,
+        "pending": 2,
+        "partial_coverage": 2,
+        "no_higher_slope": 3,
+        "chain_under_3ha": 2,
+        "floor": 9,
+        "relief": 3
+      },
+      "blocking_gate": "return",
+      "components": {
+        "cells": 89,
+        "seeds": 13,
+        "lots": 22739,
+        "clearable": 14354,
+        "components": 849,
+        "area": 197,
+        "relief": 32,
+        "outside": 23,
+        "study": 9,
+        "measured": 9,
+        "covered": 6,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {
+          "coverage": 3,
+          "return": 6
+        },
+        "ski": {
+          "eligible": 2,
+          "return": 2
+        }
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "小樽市": {
+      "screens": {
+        "limit": 85,
+        "forest": 36,
+        "open": 47,
+        "no_parcel": 2
+      },
+      "bst": {
+        "cells": 49,
+        "parcels": 47086,
+        "clear": 46096,
+        "protection": 470,
+        "bases": 72,
+        "adjacent": 19,
+        "grown": 12,
+        "pending": 1,
+        "partial_coverage": 1,
+        "chain_under_3ha": 5,
+        "coverage": 11,
+        "road": 11,
+        "floor": 8,
+        "no_higher_slope": 2,
+        "relief": 4
+      },
+      "blocking_gate": "return",
+      "components": {
+        "cells": 49,
+        "seeds": 12,
+        "lots": 47079,
+        "clearable": 46049,
+        "components": 1986,
+        "area": 72,
+        "missing": 2,
+        "relief": 11,
+        "outside": 6,
+        "study": 5,
+        "measured": 5,
+        "covered": 4,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {
+          "return": 4,
+          "coverage": 1
+        },
+        "ski": {
+          "eligible": 6,
+          "return": 6
+        }
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "登別市": {
+      "screens": {
+        "limit": 46,
+        "forest": 34,
+        "open": 8,
+        "park": 4
+      },
+      "bst": {
+        "cells": 8,
+        "parcels": 509,
+        "clear": 405,
+        "protection": 54,
+        "bases": 11,
+        "adjacent": 5,
+        "chain_under_3ha": 2,
+        "grown": 2,
+        "pending": 1,
+        "partial_coverage": 1,
+        "coverage": 1,
+        "road": 1,
+        "floor": 1,
+        "no_higher_slope": 1
+      },
+      "blocking_gate": "relief",
+      "components": {
+        "cells": 8,
+        "seeds": 2,
+        "lots": 509,
+        "clearable": 405,
+        "components": 19,
+        "area": 11,
+        "relief": 1,
+        "outside": 0,
+        "study": 1,
+        "measured": 1,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {
+          "coverage": 1
+        },
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "室蘭市": {
+      "screens": {
+        "limit": 7,
+        "open": 5,
+        "forest": 2
+      },
+      "bst": {
+        "cells": 5,
+        "parcels": 2451,
+        "clear": 1976,
+        "protection": 138,
+        "bases": 7,
+        "adjacent": 7,
+        "grown": 4,
+        "pending": 1,
+        "partial_coverage": 1,
+        "coverage": 2,
+        "road": 2,
+        "no_higher_slope": 2,
+        "chain_under_3ha": 1,
+        "geometry": 1
+      },
+      "blocking_gate": "floor",
+      "components": {
+        "cells": 5,
+        "seeds": 4,
+        "lots": 2451,
+        "clearable": 1976,
+        "components": 58,
+        "area": 7,
+        "relief": 1,
+        "outside": 0,
+        "study": 1,
+        "measured": 1,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {
+          "coverage": 1
+        },
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "白老町": {
+      "screens": {
+        "limit": 7,
+        "forest": 7
+      },
+      "bst": {
+        "cells": 0
+      },
+      "blocking_gate": "forest",
+      "components": {
+        "cells": 0,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "余市町": {
+      "screens": {
+        "limit": 4,
+        "parcel_unknown": 1,
+        "forest": 3
+      },
+      "bst": {
+        "cells": 1,
+        "parcels": 0,
+        "clear": 0,
+        "protection": 0
+      },
+      "blocking_gate": "parcels",
+      "components": {
+        "cells": 1,
+        "seeds": 0,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "札幌市": {
+      "screens": {
+        "unknown": 222,
+        "forest": 141,
+        "road": 94,
+        "park": 15,
+        "parcel_unknown": 3,
+        "limit": 53,
+        "no_parcel": 16,
+        "open": 6
+      },
+      "bst": {
+        "cells": 25,
+        "parcels": 11377,
+        "clear": 11377,
+        "protection": 0,
+        "bases": 2
+      },
+      "blocking_gate": "adjacent",
+      "components": {
+        "cells": 25,
+        "seeds": 0,
+        "lots": 11377,
+        "clearable": 11377,
+        "components": 141,
+        "area": 2,
+        "outside": 0,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "古平町": {
+      "screens": {
+        "limit": 29,
+        "forest": 68,
+        "unknown": 54,
+        "parcel_unknown": 11,
+        "no_parcel": 4
+      },
+      "bst": {
+        "cells": 15,
+        "parcels": 391,
+        "clear": 371,
+        "protection": 5,
+        "bases": 3,
+        "adjacent": 1,
+        "chain_under_3ha": 1
+      },
+      "blocking_gate": "grown",
+      "components": {
+        "cells": 15,
+        "seeds": 0,
+        "lots": 391,
+        "clearable": 371,
+        "components": 19,
+        "area": 3,
+        "outside": 0,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "神恵内村": {
+      "screens": {
+        "limit": 15,
+        "no_parcel": 10,
+        "unknown": 46,
+        "parcel_unknown": 5,
+        "open": 18,
+        "forest": 18,
+        "road": 10
+      },
+      "bst": {
+        "cells": 33,
+        "parcels": 1119,
+        "clear": 975,
+        "protection": 23,
+        "bases": 10,
+        "adjacent": 7,
+        "grown": 2,
+        "pending": 1,
+        "partial_coverage": 1,
+        "chain_under_3ha": 3,
+        "no_higher_slope": 2,
+        "coverage": 1,
+        "road": 1,
+        "floor": 1
+      },
+      "blocking_gate": "relief",
+      "components": {
+        "cells": 33,
+        "seeds": 2,
+        "lots": 1119,
+        "clearable": 975,
+        "components": 62,
+        "area": 10,
+        "relief": 4,
+        "outside": 3,
+        "study": 1,
+        "measured": 1,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {
+          "coverage": 1
+        },
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "泊村": {
+      "screens": {
+        "limit": 18,
+        "open": 5,
+        "forest": 5,
+        "parcel_unknown": 3,
+        "no_parcel": 5
+      },
+      "bst": {
+        "cells": 13,
+        "parcels": 272,
+        "clear": 246,
+        "protection": 2,
+        "bases": 5,
+        "adjacent": 1,
+        "chain_under_3ha": 1
+      },
+      "blocking_gate": "grown",
+      "components": {
+        "cells": 13,
+        "seeds": 0,
+        "lots": 272,
+        "clearable": 246,
+        "components": 30,
+        "area": 5,
+        "relief": 1,
+        "outside": 1,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    },
+    "積丹町": {
+      "screens": {
+        "limit": 4,
+        "forest": 2,
+        "open": 2
+      },
+      "bst": {
+        "cells": 2,
+        "parcels": 32,
+        "clear": 9,
+        "protection": 4,
+        "bases": 1
+      },
+      "blocking_gate": "adjacent",
+      "components": {
+        "cells": 2,
+        "seeds": 0,
+        "lots": 32,
+        "clearable": 12,
+        "components": 8,
+        "area": 2,
+        "outside": 0,
+        "study": 0,
+        "measured": 0,
+        "covered": 0,
+        "msr": 0,
+        "trimmed": 0,
+        "gates": 0,
+        "limit": 0,
+        "audit": 0,
+        "published": 0,
+        "stops": {},
+        "ski": {}
+      },
+      "station": "ran",
+      "station_rows": 0,
+      "published": 0
+    }
+  },
+  "audit": 9,
+  "ranked": 18,
+  "station_rows": 9,
+  "budget": {
+    "tiles": 481,
+    "measurements": 25,
+    "full_tiles": 2752
+  }
+}

@@ -72,10 +72,19 @@ def test_explicit_retirement(store):
 
 def test_freshness(tmp_path, capsys):
     for path in set(PRODUCTS).union(*(paths for paths, _ in PRODUCTS.values())):
-        (tmp_path / path).parent.mkdir(exist_ok=True)
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         copy = shutil.copytree if (ROOT / path).is_dir() else shutil.copy
         copy(ROOT / path, tmp_path / path)
+    manifest = tmp_path / "docs/shards/manifest.json"
+    shard = "docs/" + json.loads(manifest.read_bytes())["views"]["snowrecon"]["path"]
+    shutil.copy(ROOT / shard, tmp_path / shard)
     assert not check(tmp_path)
+    manifest.write_bytes(manifest.read_bytes() + b" ")
+    assert not check(tmp_path)
+    (tmp_path / shard).write_bytes(b"[]")
+    assert check(tmp_path)
+    assert "opportunity.py" in capsys.readouterr().out
+    shutil.copy(ROOT / shard, tmp_path / shard)
     route = tmp_path / "docs/snowrecon_routes/RN-01.json"
     route.write_bytes(route.read_bytes() + b" ")
     assert check(tmp_path)
@@ -94,8 +103,10 @@ def test_freshness(tmp_path, capsys):
     assert check(tmp_path)
     del data["_inputs"]
     terminal.write_text(json.dumps(data))
-    assert not check(tmp_path)
-    assert "::warning::" in capsys.readouterr().out
+    # The opportunity grid consumes this public file byte for byte.
+    assert check(tmp_path)
+    messages = capsys.readouterr().out
+    assert "::warning::" in messages and "opportunity.py" in messages
 
 
 @pytest.fixture

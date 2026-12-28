@@ -8,6 +8,511 @@
 
 ---
 
+## SnowRecon Run 88 · Search under the three pending decisions
+
+Open [Policy decisions](index.html?search=88#snowrecon-hokkaido-batch) to compare the recorded replay with the bounded search. The [search evidence](snowrecon_preview_search.json) records each attempt by outline hash. Counts include the live five. A slot is a terrain evaluation, and several trials can use the same tiles or share a lot. A limit is unresolved, including when the cat-route window would exceed the tile cap.
+
+Run `python3 scripts/snowrecon_preview_search.py` with the standard pinned source caches. The BST, components and pipeline CLIs also route `--objective preview` to that one coordinated search so the stages share a budget. The live workflow remains the default. The preview requires the current baseline. It uses a read-only objective with grading, optional T-bar and Kamikawa v2. The search covers all three areas together. Only natural-return road misses get a second attempt with a relocated station. Graded-only road misses stop at the original access check. A budget hold remains eligible for retry even after DEM1A measurement. Ski-through stays off. Whole-lot downhill prefixes continue beyond the first eligible prefix. DEM1A checks both grading grids on each sufficiently high trim with usable coverage. A feasible cat route is mandatory.
+
+All 126 Run 76 Kamikawa cells are inside the 172-cell Furano search. 占冠村 had no qualifying open or parcel-screen cells. Of 1,464 marginal cells, 270 would pass using the lower calibration bound of 73 cm plus the same standard error. The report lists those meshes only for sensitivity analysis. It never uses them for site admission.
+
+**No distinct additions.** Eight Otaru attempts shared existing lots, including the first expansion beyond trial 27 in each of the three Run 82 corridors. Of 376 attempts, 63 reached DEM1A and 314 hit a limit. One of the 63 lacked tile budget for the cat-route window. The search used 1,497 of 1,500 tiles. Continue the 314 deferred attempts before drawing conclusions about the rest of the belt, particularly Date, Sobetsu and Akaigawa. All three switches together still give 13 including five live sites.
+
+## SnowRecon Run 87 · Storm capacity and the operating model
+
+Open [Decisions](index.html#snowrecon-decisions) or [Japan batch](index.html#snowrecon-hokkaido-batch). Each of the 13 sites has a storm strip. Expand it for land, views, base-lift distances and operating limits. Map layers start off. T1 adds clearable land (white), T2 also allows private protection forest for skiing only (green), and T3 hatches additional permission terrain. **T3 is informational only.** No new plot, approval, rank, switch or lookup row. The forest screen cannot establish ownership or permission.
+
+**Decision for Edmund** — At 12 riders × 6 laps, an 8 m track and 50% usable terrain, none of the 12 measured T2 footprints lasts to the next typical storm. Each supports only 1–3 whole rider-laps per day under linear scaling. V2 has no expanded estimate for HB-007. The measured base still has 2.25 days. HB-026 and HB-029 lack base estimates. The sole permission addition, HB-021, raises supply from 0.83 to 1.83 days against 15.78 days. The policy panel shows whole rider × lap examples. Required hectares and sustainable rider-laps are linear estimates at constant terrain mix, width and usable share. Extra hectares can change the measured run and need not increase V2 capacity.
+
+**Search direction** — The [top 20](snowrecon_capacity_areas.json) rank connected private footprints by area. Nine of the 19 measured areas could support four riders × four laps under that scaling. None reaches 72 daily rider-laps. Rank 19 lacks an estimate. 赤井川村 leads by area (610.42 ha), 登別市 by days (4.78). Three areas revisit existing sites. Rank 4 shares lots with HB-001 and the HB-021 expansion, rank 9 includes the full HB-029 private footprint, and rank 17 overlaps HB-007. Counts compare final search lots with T0 and the additional T1/T2 lots separately. These leads still need the full base, return, steep, snow floor, T-bar, access and publication checks.
+
+Use complete MOJ 2026 lots, the BST A13 and land screens, mapped adjacency up to 30 m and the existing ≤25° cat graph. Each extension needs a reachable point within 3 km of the road start and a continuous non-increasing descent into the plot on 3 m DEM1A. The union is screened for steep terrain and verified returns. Conditional graded paths stay inside the retained plot. No site reaches a municipal edge or a cap. The bounded search uses one seed per component (largest eligible lot touching a screened mesh), the road nearest its low point, 400 lots or 1,500 ha maximum, and ≥150 m reachable relief. It tests no base requirement. Of 2,837 components, 28 needed detailed evaluation before remaining area bounds fell below rank 20. Nine shortlisted footprints hit the lot cap. Alternative starts could change the order.
+
+For full replay set a fresh external `SNOWRECON_FRONTIER_CACHE` and the Run 71 `MODEL` directory. Run `python3 scripts/snowrecon_capacity_frontier.py --index` with the pinned MOJ and spatial caches (Python 3.9, Shapely 2.0), then in the V2 environment (Python 3.11, Shapely 2.1) run the same script with `--sites verified,graded,tbar-flag` and then `--areas belt --top 20`. Use `--check` for offline validation. Additional JMA station groups, inventory digests and whole-lot roles are in `scripts/snowrecon_capacity_sources.json`. Site weather keeps the original JMA station and series. Views use the highest sampled point with the Run 71 GSI clearance test. Distances use the footprint centroid and Run 86 lift endpoints (© OpenStreetMap contributors).
+
+## SnowRecon Run 86 · Compare conditional sites in Plot Swipe
+
+Open [Decisions](index.html#snowrecon-decisions) and select a site. The deck loads separately from the live shard. No policy change, ranking change or promotion occurs. The five verified sites remain in the live packet. Grading alone adds three distinct sites, grading with the T-bar flag adds seven, and adding Kamikawa v2 brings the increase to eight. No pair among the thirteen sites shares a lot or positive intersection area. The separate ski-through alternative held in Run 84 stays out of this comparison.
+
+**Storm coverage** — All six sites with capacity figures run out before the next typical storm. HB-026 and HB-029 lack capacity estimates. Only HB-029 clears a measured view target (Furano). Its target coordinates were absent from the saved evidence, so the map omits that ray. All four flagged sites require graded construction and failed straight lift fit. Missing measurements are labelled on cards and left blank in the packet.
+
+[Conditional lookup packet](../data/snowrecon_handoff_conditional.csv) contains 46 audited lots. HB-031 (Rusutsu) and HB-032 to HB-034 (Otaru) reserve numbers in the same whole-lot digest book as live sites. They account for 32 lots. The other 14 come from HB-021, HB-025, HB-026 and HB-029. The packet supports cadastral lookup only. Treat any sites sharing an alternative group as one choice. Group membership includes transitive connections and verified sites.
+
+Run `python3 scripts/snowrecon_decision_deck.py --check` to compare every card and lookup row with its inputs. Omit `--check` to rebuild offline. For source replay use `--replay PATH_TO_HOKKAIDO_OSM_PBF` with the pinned MOJ 2026 archives in `SNOWRECON_MOJ_CACHE` and the existing AMX and G02 caches. Replay uses the hand-off auditor in preview mode and saves the lot reconciliation, snow cells and lift endpoints in `scripts/snowrecon_decision_proof.json`. The privacy checker pins this evidence, the packet, the rendered examples and the deck payload.
+
+Lift distances use the plot centroid and the unique endpoint of each recorded floor-check way in its base cell (© OpenStreetMap contributors). Nearest resort distance uses the Run 71 boundary measure. G02 snow depth refers to the recorded run bottom or, for flagged sites without a station point, the graded track bottom. These contextual values do not change the original gate tests. Maps use GSI imagery and sight-line evidence. Slope shading is illustrative.
+
+## SnowRecon Run 85 · Iwate stays on registry hold
+
+**No municipality reached the 90% match requirement.** The highest was 八幡平市 at 56.37%. No terrain scan, HB-H allocation or policy preview followed. This result measures source coverage and says nothing about how many suitable slopes exist.
+
+| Municipality | Public-coordinate lots / all | G02 v1 / v2 cells | Lots touching v1 / v2 cells | Matched / A13 09 | A13 10 agreement | ≥50% overlap |
+|---|---:|---:|---:|---:|---:|---:|
+| 03201 盛岡市 | 199,628/379,344 (52.62%) | 0 / 4 | 0 / 55 | 53/33,556 (0.16%) | 52/53 (98.11%) | 17/20 |
+| 03214 八幡平市 | 159,482/173,299 (92.03%) | 59 / 301 | 0 / 6622 | 20,836/36,962 (56.37%) | 19,956/20,836 (95.78%) | 15/20 |
+| 03216 滝沢市 | 78,200/80,732 (96.86%) | 0 / 20 | 0 / 48 | 0/12,900 (0.00%) | — | — |
+| 03301 雫石町 | 95,510/103,433 (92.34%) | 139 / 264 | 46 / 1017 | 10,463/24,913 (42.00%) | 9,740/10,463 (93.09%) | 15/20 |
+| 03302 葛巻町 | 42,886/43,194 (99.29%) | 16 / 53 | 1106 / 1827 | 0/19,532 (0.00%) | — | — |
+| 03483 岩泉町 | 66,249/66,249 (100.00%) | 24 / 141 | 1 / 3646 | 1/36,286 (0.00%) | 1/1 (100.00%) | 1/1 |
+
+The denominator includes every public-coordinate MOJ 2026 筆 intersecting A13 09, including boundary touches and records that cannot supply a usable key. Arbitrary-coordinate sheets enter only the archive totals. G02 cell counts use Run 62’s Tohoku screen on N03 municipality boundaries. A lot touching one of those cells has not passed a site snow test.
+
+Within each town SnowRecon matches unique locality and lot keys. It normalises width, optional leading 大字 and branch separators. The three number fields may each contain separate branched numbers. Blank locality, nonnumeric, ambiguous and omitted numbers cannot establish a match. One lot can match many forest subcompartments. Agreement compares any protective designation against A13 10 intersection on matched lots only. A reproducible sample takes the 20 smallest SHA-256 hashes of normalised whole-lot geometry per municipality, or all matches if fewer. The union of linked 林班/小班 polygons must cover at least half the lot in JGD2011 zone 10. Missing blocks count as zero. These checks cannot certify exact boundaries.
+
+**Live map** — In Honshu, HON-005 and HON-028 show the 八幡平市 hold. Layers → Forest check displays national and protected A13 intersections and numbered MOJ lots where present. HON-033 falls in 北秋田市, outside the source. There are no validated prefectural polygons to display. No forest-register row or per-lot classification is published.
+
+**Sources and permission** — SnowRecon processed [岩手県森林整備課, 森林簿 and 森林資源管理図](https://www.geospatial.jp/ckan/organization/iwate-shinrin) under [PDL 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0) and the [Iwate supplement](https://www.geospatial.jp/ckan/dataset/iwate-sinrin-open). Attribution and a processing credit are required. These planning records cannot establish title, rights or boundaries. The [official code table](https://www.geospatial.jp/ckan/dataset/sinrinbo_code) defines the two public categories in §6. The §31 sharing indicator describes contract type only. The R7 revision is used for 岩泉町.
+
+Run `python3 scripts/snowrecon_iwate_shinrinbo.py --licence --codes --join --validate` with Run 62 sources and an external `SNOWRECON_IWATE_CACHE`. The builder verifies both licence documents and the code table before using any register. Source URLs and hashes are in `scripts/snowrecon_iwate_sources.json`. Run `python3 scripts/snowrecon_batch.py --region honshu --leads HON-005,HON-028,HON-033 --scan tohoku-resorts --prefforest iwate` for the holds. This is a coverage check only. A changed source or newly qualifying municipality requires review before any clearance.
+
+## SnowRecon Run 84 · Decide whether a surface lift is essential
+
+**Decision for Edmund** — Should a failed straight T-bar fit exclude a site when a feasible road-to-top cat route exists? The live setting stays `tbar_role = "gate"`. A flag alone adds nothing. If graded construction is acceptable, the flag adds one Rusutsu and three Otaru assemblies. These are local previews only. A future policy decision and publication run would still be needed for hand-off.
+
+| T-bar | Return | Current floors | Kamikawa v2 |
+|---|---|---:|---:|
+| Gate | Natural | 5 | 5 |
+| Flag | Natural | 5 | 5 |
+| Gate | Graded allowed | 8 | 9 |
+| Flag | Graded allowed | 12 | 13 |
+
+Open **Japan batch → Policy decisions → Lift fit**. The four maps show complete MOJ 2026 lots, a proposed graded track, the feasible cat route and one rejected straight lift. GSI DEM rays test the resort and Yōtei without trees or structures. None meets the 5 m clear-view margin. The map slope layer is illustrative. The gates use DEM1A.
+
+Eight Run 82 T-bar stops comprise two study summaries and six whole assemblies. Each terminal outline is matched to its archived XML lot hashes. Date spans Date and Sobetsu. The separate Otaru ski-through case requires another policy and overlaps a base-only site. Both remain held. The other four pass the full-coverage BST terrain checks, parcel, forest, municipality, land use, permit, snow, road, cat and audit checks. The XML audit runs without writing neighbor files. No HB numbers are allocated.
+
+The failed lift shown is the highest-gain pair, with access distance breaking ties, after applying as many length, gain and average limits as possible. The explanation tests those limits, clearance, pitch and cross-slope in that order. Other pairs can fail differently. Cat efficiency divides route km by hundreds of metres of skiable vertical, using the lower 3 m / 5 m graded result here. All feasible route edges are already limited to 25°. Efficiency breaks ties after the Run 71 inputs and before the fingerprint. Ranks apply within this preview.
+
+Rebuild with `python3 scripts/snowrecon_tbar_decision.py --scenarios gate,flag --graded off,on` using the Run 78/80 MOJ, OSM, administrative, land-use, forest, elevation and floor sources. The seed manifest records the study and trim ordinal from the Run 82 replay, the whole-lot hashes and Run 71 weather evidence. The ski case comes from the one-parcel search. Pass `--model PATH` to compare station series and V2 measurements with the pins. Run the polygon and privacy checks before publishing. Review any changed measurements or 375 px screenshots before updating the privacy hashes.
+
+## SnowRecon Run 83 · Keep the 道有林 check
+
+[54 municipalities, six GSI overlays and the conditional lookup packet](evidence/run83/index.html)
+
+**Stop at calibration.** No new basis, switch or eligibility scan. Keep the registry check on forested slopes. H is unsimplified A13-15 layer 09 minus the regional 2014 subcompartment union buffered outward 15 m. Clip to N03 2026 municipal boundaries in EPSG 2453 (後志) or 2454 (胆振 and 上川). Each town fingerprint covers all its H patches together, using normalized WKB.
+
+- A failed. Nine of 30 unlisted municipalities have a patch above 5 ha, including 岩内町 and 下川町 above 1% of 09. The same 5 ha threshold defines coherent presence in listed towns. 23 of 24 met it. 苫小牧市 is listed but has zero in the later statistics.
+- B passed in all eight target towns. H is within ±20% of [北海道林業統計 table 7](https://www.pref.hokkaido.lg.jp/sr/sum/kcs/rin-toukei/06rtk.html) as of April 2025. This comparison spans a decade and cannot validate individual boundaries.
+- C is descriptive. 76,486 of 92,023 ha coded 11–27 overlap layer 10. Layer 10 covers 708,509 ha across these towns, including land outside this inventory. One polygon lacked a workbook match and five workbook keys lacked polygons. Keep A13 10 authoritative.
+
+**道有林 check only** · No current HB assembly qualifies. Legacy outlines lack complete XML replay. The separate 蘭越町 packet replays the five Run 75 MOJ references. Only the ski-through lot intersects H (33.17 m²). All remain unverified and need the graded decision too. Never commit registry replies.
+
+Derived from [北海道水産林務部 民有林小班区画及び森林資源データ (2014)](https://www.geospatial.jp/ckan/dataset/2014minyurinshp) (CC BY), MLIT A13 and N03, MOJ 2026 and GSI seamless photos. Only aggregate measurements and patch digests leave the forest cache. Rebuild with the reviewed A13 and N03 archives in `A13_DIR`, using `python3 scripts/snowrecon_minyurin.py --calibrate --zones 03,04,08`. Keep `MINYURIN_CACHE` outside the checkout. The preview command must refuse before any scan.
+
+## SnowRecon Run 82 · Natural return calibration
+
+**Keep the pixel test.** A 30 m fall-line test recognised 3 of 48 mapped easy or intermediate runs. The current method recognised none. Neither result establishes that a site is unsuitable for skiing. Many easy runs are gentler than the required band and mapped runs can traverse the fall line. No change to the 150 m median, 135 m lower quartile, 100 m steep veto, policy or hand-off.
+
+| Full DEM1A sample | Rows | Pixel passes | 30 m passes |
+|---|---:|---:|---:|
+| Easy | 14 | 0 | 0 |
+| Intermediate | 34 | 0 | 3 |
+| Advanced | 23 | 1 | 1 |
+| Low relief in Runs 76 and 80 | 26 | 0 | 0 |
+| Rice-field bench proxy | 7 | 0 | 0 |
+
+Offer the alternative only if the pixel test misses ≥30% of positives, the segment test recognises ≥80%, and its negative pass rate exceeds the pixel rate by ≤5 percentage points. The middle condition failed. Both methods passed 1 of 56 controls. Overlapping pistes and repeated terrain mean these are measurement counts, not independent samples.
+
+[Paired measurements and policy scenarios](snowrecon_return_scale.json) use the pinned Hokkaido OSM extract and four established ski areas with reviewed winter-sports boundaries (Niseko, Rusutsu, Furano and Kiroro). Operating status is inferred from those areas and active mapped downhill tags, without a live lift check. Select open line ways by midpoint, deduplicate identical corridors and require ≥150 m absolute endpoint drop. Of 312 ways, 311 corridors were distinct and 71 met the drop and coverage requirements. Buffer 15 m on each side. For farm controls use closed terraced or rice polygons of at least 0.000001 square degrees, ≥50% of DEM pixels flatter than 5% grade and ≥50 pixels above 35% grade. These low-relief controls are a proxy for benches. A separate synthetic terrace test supplies high relief.
+
+Both measurements use 2, 3, 4 and 5 m grids with four origins each. From each centre M1 chooses the steepest bilinearly sampled endpoint among 16 bearings at exactly 30 m, before testing 15–25° pitch and whole-chord containment. A turn can span two bearing bins (45°). Each chord must continue forward relative to the first. The comparison measures return only. The steep test is identical on all grids.
+
+Open **Policy decisions → Return test** for ten [GSI aerials](https://maps.gsi.go.jp/development/ichiran.html) with edited [OpenStreetMap](https://www.openstreetmap.org/copyright) corridors. White marks the buffer, amber the pixel patch and cyan the segment path on the reference 3 m grid. The table uses all 16 grids.
+
+**Five verified today.** Graded return alone adds HB-021, HB-025 and HB-026. Kamikawa v2 alone adds none. HB-029 needs both grading and Kamikawa v2, bringing the combined preview to nine verified. Ski-through, outside-A13, owned access and bounded gaps add no verified plots in this replay. These are device previews only. No policy, HB identities, scores, ranks, verified plots, outlines, shards or hand-off data changed.
+
+Run 82 recomputes all 64 subsets of those six choices against full DEM1A measurements from Runs 73–80. Rows count measurements, including repeated sites. The Run 75 outside-A13 search had no assembly reach DEM1A. Bounded gaps cannot change full surfaces. Three 美瑛町 assemblies clear the Kamikawa v2 snow floor but have only 12.54–103.50 m relief. The Run 77 Niseko variants stay on registry hold, even with grading. The replay includes the winning growth trial. Run 79 reuses each full attempt from the stamped station report. None has an eligible owned route. Unfinished terrain and unmeasured extensions are outside this comparison.
+
+Reproduce with the Run 80 source environment, pinned Hokkaido PBF, resort boundaries and checksum-verified MOJ 2026 archives for all cohorts. Run `python3 scripts/snowrecon_return_scale.py --aerials` to rebuild the measurements and edited GSI photos or omit `--aerials` to reuse the images. Run `python3 scripts/snowrecon_return_scale.py --check` offline. The privacy check pins the reviewed report payload and photos separately from input stamps.
+
+The replay covers 156 full-DEM1A measurements, including local studies, terminal trims and repeated sites. It adds no confirmed plot under any of the 64 scenarios. Each of the 17 Run 80 studies and eight one-parcel backups got its original slot before grading trials. Of 120 slots, the remaining 95 went to 14 伊達市 trials and 27 trials for each of three 小樽市 study areas. All 81 Otaru attempts stopped at T-bar. Their last tested trims had road distances of 199.55, 221.53 and 17.60 m. Further expansions remain untested. The report counts one terminal trim per search and records expansion counts on its study. The tile totals were 630 of 1,500 in Run 80 and 1,220 of 1,500 in Run 78.
+
+The strongest immediate decision is whether to allow engineering a graded track inside the clear base. It changes the preview from five verified to eight without a snow-floor change. Decide Kamikawa separately for the ninth. Keep the 30 m option out of policy pending stronger evidence.
+
+## SnowRecon Run 80 · Proven towns
+
+[Eleven-town funnel](../data/snowrecon_pipeline_r80.json) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new plots.** The screen resolved 385 limited and 322 unknown cells. Forest excluded 344, parks 19 and road distance 104. Of 240 active targets, 180 were open and 60 needed parcel resolution. The 195 formerly limited targets could overlap historical searches. Only 45 came from previously unknown cells. Keep this funnel separate from historic totals.
+
+The pinned MOJ 2026 scan counted 85,989 lots, 307 bases and 33 grown assemblies. Six had partial LiDAR coverage and one failed geometry. All 26 with complete coverage cleared road distance, 19 cleared snow and seven cleared relief. None passed return. The last seven were in 伊達市 (three) and 小樽市 (four). No graded-only pass reached the end of the funnel. The five verified plots and the pending policy decisions stand.
+
+| Town | Limit + unknown | Targets | Bases | Grown | Full DEM1A | First stage with no survivors |
+|---|---:|---:|---:|---:|---:|---|
+| 伊達市 | 117 + 0 | 89 | 196 | 13 | 11 | Return |
+| 小樽市 | 85 + 0 | 49 | 72 | 12 | 11 | Return |
+| 登別市 | 46 + 0 | 8 | 11 | 2 | 1 | Relief |
+| 室蘭市 | 7 + 0 | 5 | 7 | 4 | 2 | Snow |
+| 白老町 | 7 + 0 | 0 | 0 | 0 | 0 | Forest |
+| 余市町 | 4 + 0 | 1 | 0 | 0 | 0 | No lots |
+| 札幌市 | 53 + 222 | 25 | 2 | 0 | 0 | Adjacency |
+| 古平町 | 29 + 54 | 15 | 3 | 0 | 0 | Growth below 3 ha |
+| 神恵内村 | 15 + 46 | 33 | 10 | 2 | 1 | Relief |
+| 泊村 | 18 + 0 | 13 | 5 | 0 | 0 | Growth below 3 ha |
+| 積丹町 | 4 + 0 | 2 | 1 | 0 | 0 | Adjacency |
+
+### Terrain-first components
+
+The #138 stage used the same 240 target cells and rebuilt 33 BST base centroids. It searched within 1 km of those centres and qualifying Run 74 parents. Existing HB lots were excluded before building components. Whole lots are required for any trim. This search overlaps the BST inventory.
+
+| Town | Lots after HB exclusions | Groups | ≥3 ha | ≥150 m | Local studies | Full DEM1A | MSR pass | Stops | Ski-through tests | Published |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 伊達市 | 22739 | 849 | 197 | 32 | 9 | 6 | 0 | 3 coverage, 6 return | 2 | 0 |
+| 小樽市 | 47079 | 1986 | 72 | 11 | 5 | 4 | 0 | 1 coverage, 4 return | 6 | 0 |
+| 登別市 | 509 | 19 | 11 | 1 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 室蘭市 | 2451 | 58 | 7 | 1 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 白老町 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 余市町 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 札幌市 | 11377 | 141 | 2 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 古平町 | 391 | 19 | 3 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 神恵内村 | 1119 | 62 | 10 | 4 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 泊村 | 272 | 30 | 5 | 1 | 0 | 0 | 0 | — | 0 | 0 |
+| 積丹町 | 32 | 8 | 2 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+
+The 50 groups meeting area and relief thresholds would require 2,752 tiles for complete windows. 33 groups had no qualifying local study. The local search used 481 of 1,500 tiles and 25 of 120 measurement slots. Seven of the 17 local studies lacked usable coverage. The other ten and all eight one-parcel ski-through tests failed natural return. No study hit the budget and none reached the trim stage. The original Run 78 belt measurements are unchanged.
+
+### Station replay
+
+The [station report](snowrecon_restation.json) covers nine historical road stops, six from the near-miss inventory and three from the Run 76 belt. None belongs to these eleven towns. All 26 fully covered Run 80 BST assemblies passed road access, and no component reached that gate. No station qualified. All five controls and every measurement match the merged Run 79 report.
+
+### Replay
+
+Replay with the Run 76 source caches and the Run 71 scoring model. Set `RANK_PYTHON` to a Python 3.10+ interpreter with Shapely 2.1+ and optionally set `SNOWRECON_RANK_PYTHONPATH` for its dependencies. The default town list fixes the order shown above. The BST stage uses `--targets-since v3` to select this cohort on repeat runs. The Run 78 component stage uses the same resumed windows. The station stage calls `snowrecon_batch.py --region hokkaido --restation road --all-road`. The report counts the global road inventory once and records the matching row count in each town. The BST stage delegates publication eligibility to the shared policy verdict, including graded returns.
+
+```sh
+python3 scripts/snowrecon_pipeline.py --model "$MODEL" --rank-python "$RANK_PYTHON"
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
+## SnowRecon Run 79 · Return station road check
+
+**No new HB plots.** Five verified plots and eight hand-off lots remain unchanged. The [station report](snowrecon_restation.json) records six historical road misses, three Run 76 road stops and the five controls. The batch policy panel shows rejected trials separately from eligible stations. Toggle graded return to see 留寿都村.
+
+The original six distances use the coarse DEM run bottom. Run 76 already used the native 3 m clear-base minimum. All comparisons use main’s pinned eligible OSM roads. The recheck reconstructs whole lots from the checksum-pinned MOJ XML. It requires full DEM1A coverage, an MSR median of at least 150 m and lower quartile of at least 135 m. Each edge-connected 15–25° component with 150 m drop supplies its lowest cell. At least 12 distinct grids must agree within 10 m of one observed bottom. The nearest eligible station determines the unrounded 1,000 m road check, snow mesh, fixed lift foot and both cat legs. The normal scan keeps its coarse station.
+
+**No bottom qualified.** The closest trial and the strongest cluster can be different points. For 留寿都村 the two diagnostic distances are graded endpoints at 3 m and 5 m. A dash means there is no applicable endpoint. 喜茂別町 remains registry-only.
+
+| Row | Town | Prior road (m) | MSR median / p25 (m) | Closest trial (m) | Votes there / best of 16 | Decision |
+|---|---|---:|---:|---:|---:|---|
+| 7 | 壮瞥町 | 1,169.68 | 160.10 / 157.57 | 1,044.56 | 1 / 4 | No consensus |
+| 18 | 留寿都村 | 1,819.26 | 63.55 / 63.14 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 31 | 留寿都村 | 1,819.26 | 63.50 / 62.95 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 32 | 留寿都村 | 1,819.26 | 63.50 / 62.95 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 99 | 喜茂別町 | 1,752.77 | 180.31 / 179.69 | 1,747.06 | 3 / 11 | No consensus · registry only |
+| 103 | 喜茂別町 | 1,742.10 | 183.18 / 179.98 | 1,741.54 | 5 / 9 | No consensus · registry only |
+| Belt base 3 | 洞爺湖町 | 1,067.41 | 25.90 / 25.26 | — | — | Return below 150 m |
+| Belt base 5 | 洞爺湖町 | 1,658.13 | 69.88 / 68.92 | — | — | Return below 150 m |
+| Belt base 6 | 洞爺湖町 | 1,239.09 | 68.01 / 67.69 | — | — | Return below 150 m |
+
+Road-side growth greedily adds the adjacent clear lot that brings the assembly closest to a road, up to three whole lots and 50% extra area. No eligible extension improved the 壮瞥町 footprint. Six extensions across the two 喜茂別町 seeds produced no station. Row 103 lost complete coverage on its third addition. The report labels added lots by source fingerprints. The owned-access preview is off by default. Even the closest single-grid trials exceed 1 km in a straight line, so a track confined to the assembly cannot pass.
+
+Run `python3 scripts/snowrecon_batch.py --region hokkaido --restation road --all-road` with the existing source caches, then run the hand-off audit, policy report, merge and consistency checks. If a future replay adds HB rows, refresh the planner ranking with its model before the audit and regenerate the dependent reports. Review the source evidence before refreshing the privacy fingerprint.
+
+## SnowRecon Run 78 · Terrain-first assemblies
+
+**No new verified or candidate plots.** The [town funnel](snowrecon_components.html) and [measurements](../data/snowrecon_components.json) cover 471 active-floor cells plus a one-cell halo. Five of the eleven towns had no qualifying cells. Whole MOJ 2026 lots had to be inside the unlisted N03 town, clear of A13 08/10 and agricultural exclusions, and pass the land-use and mapped ski checks. Connectivity uses the batch road and creek rule. Coarse relief uses all interior z15 raster centres, with the actual DEM5A or DEM10B source recorded for each local study.
+
+The 88 groups meeting 3 ha and 150 m coarse relief would need 5,596 distinct DEM1A tiles for full windows. Run 78 therefore fixes the search to 1 km around historical base centroids and qualifying Run 74 parents in the active towns. The 33 local parts came from 30 groups. Another 58 groups had no qualifying local test. Of the 33, 18 lacked usable coverage and 12 failed natural return. Three passed return. In 赤井川村 the 33-lot trim failed geometry and the 225-lot trim had marginal snow despite a 198.66 [198.31] m return. A 50 m buffer around the return in 共和町 selected one complete 65.3273 ha lot. Its median [p25] was 171.85 [170.78] m, but road distance was 1,250.18 m and steepness reached the excluded 100 m threshold. Seventeen one-parcel ski-through tests yielded sixteen return failures and one coverage gap. The run used 1,155 tiles and 53 measurement slots. This result leaves unmeasured terrain open.
+
+Run `python3 scripts/snowrecon_components.py` with the same caches as Run 74. Use `--regression` to reproduce the 47 historical verdicts and `--replay-grown 赤井川村` to compare 14 historic chains with the clear component around each base. The latter uses each complete historical base even beyond the active window. Protected ski-through lots cannot count as clear base. [Replay fingerprints](../scripts/snowrecon_component_seeds.json) identify whole XML lots using the hand-off audit digest. The regression rebuilds the assemblies from the resumed windows of merged Run 76 commit `4e4504c402aa767073dddc305f369b2f1b83ff02` using the pinned XML and BST assembly order. Ordinals are local to each town. A changed role, missing lot or changed verdict stops the replay.
+
+Only complete trimmed lots can enter publication. Rerun ranking, hand-off audit, policy report, merge, view rebuild and consistency checks before release. Keep the static funnel in sync with the measurement report. Component trims require complete DEM1A even when bounded gaps are enabled for BST.
+
+For opportunity and target fingerprints, the non-HB cards use listing age on 2026-12-27, the date implied by every first-seen date and age at 4e4504c4. The daily listing refresh advances that field without changing terrain inputs. The full live shard hash is still checked before projection. Every other upstream card field remains in the grid fingerprint.
+
+## SnowRecon Run 77 · Priority belt replay
+
+**Publication is off by default.** The replay measures the proposed boundary rule for diagnostics. The normal single-town screen remains in effect. Only an explicit `allow_near_miss_replay` value of `true` in the policy file permits `replay-access` or `replay-boundary` publication. A mixed-town plot also requires the boundary lane. The flag does not waive any terrain or registry check.
+
+**15 rows, zero additions.** The archived misses carry summaries only. Rebuild complete numbered lots across all sheets of the SHA-256 checked 2026 MOJ municipality archives, then require one unique assembly matching every historic field. Eight Niseko single/pair variants and one seven-lot assembly all map to ニセコ町. The old 50 m N03 edge exclusion explained their boundary holds. The replay checks each source municipality against the lot centroid, limits the union to two municipalities and keeps any listed town on registry hold. The nine variants overlap and do not represent nine independent sites.
+
+* Six road misses remained beyond 1,000 m. The closest was 壮瞥町 at 1,169.68 m OSM and 1,171.56 m GSI. Its DEM1A return was 160.10 m median and 157.57 m p25.
+* Five Niseko variants lacked complete DEM1A. Four others measured 115.26 m median, below 150 m. Up to three additional clear lots did not recover a qualifying natural return.
+* Four Niseko and three 留寿都村 variants passed both graded grids. Registry clearance or access still blocks each. The 2 km cat proposal is off. None of the six approaches proved continuous coverage by eligible whole lots along the measured route. This is a test of those paths, not proof that all other alignments are impossible.
+
+Use the [GSI road manifest](../data/snowrecon_gsi_rdcl_manifest.json) with the z16 experimental_rdcl GeoJSON layer. Each value is a SHA-256 of the raw response or a 404 marker for a missing tile. The mixed 市区町村道等 category does not establish public status. Exclude it and その他. Accept only in-use 国道, 都道府県道 and 市町村道. Keep the display road layer unchanged.
+
+Run with the Hokkaido source caches and optional SNOWRECON_MOJ_CACHE containing the original named archives. The replay prints the evidence by zero-based near-miss index. After a change, rerun ranking, audit, policy report, merge and consistency checks as below.
+
+```sh
+python3 scripts/snowrecon_batch.py --region hokkaido --replay-near-misses road,boundary --towns 留寿都村,壮瞥町,喜茂別町,ニセコ町,蘭越町,倶知安町,洞爺湖町,仁木町,赤井川村
+```
+
+## SnowRecon Run 76 · Priority belt
+
+[Municipal funnels and three GSI overlays](evidence/run76/README.md) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**713 cells resumed, zero new candidates.** All 520 limited and 193 unknown cells in nine unlisted towns were resolved. The screen found 315 open and 87 open except parcels. Forest blocked 248, parks three and road distance 60. Of 402 cells sent to the whole-lot scan, 276 passed the active floor and 126 belonged to the Kamikawa v2 preview. The historical windows already covered the 342 formerly limited cells. Only 60 came from previously unknown screens.
+
+The 70,046 MOJ lots yielded 437 clear bases of at least 3 ha and 47 uphill assemblies. Eight reached the return check and none passed. 赤井川村 base 3 had a 198.66 m median return but marginal snow at its low point (155 cm against the 159.41 cm pass threshold). No new HB IDs, parcel references or ranks. The five verified plots and eight hand-off lots remain unchanged.
+
+The v3 target file retains the v2 lists under `v2` so historical windows and base ordinals remain reproducible. Each resumed row records its prior screen. The checker reconstructs and fingerprints all 25,056 v2 rows. The 4,000-cell run cap allows five full 800-cell passes, with 1,200 parcel tiles and 600,000 encoded input bytes per pass, 6,000 tiles and 3,000,000 input bytes overall. The published grid still has a 600,000-byte cap. Only the opportunity screen uses the DEM5A to DEM10B fallback. Use the reviewed AMX cache, Hokkaido source archives and OSM extract. Set `SNOWRECON_BST_EVIDENCE` to an external directory for optional geometry and measurement exports.
+
+```sh
+towns=留寿都村,赤井川村,共和町,仁木町,壮瞥町,洞爺湖町,上富良野町,美瑛町,富良野市
+python3 scripts/snowrecon_opportunity.py --municipalities "$towns" --resume limit,unknown
+python3 scripts/snowrecon_opportunity.py --check
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --towns "$towns" --targets-since v2
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_policy_report.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Repeating the resume skips completed rows. With the full nine-town list the BST command selects the resumed cells automatically. Use `--targets-since v2` for a diagnostic subset. Only the complete belt run records its funnel.
+
+## SnowRecon Run 75 · Listed Hokkaido towns
+
+[Three GSI aerials and conditional registry packet](evidence/run75/index.html) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new HB plot.** All 76 unresolved deck outlines intersect the 2015 MLIT A13 forest area plus 30 m. The forest records are unchanged. Of 2,474 mesh cells in eight towns, 13 were wholly outside, 1,334 partly outside and 1,127 inside. Eleven whole cells failed relief and two failed snow. Only 319 partial cells reached parcel review. None is promoted to an open cell.
+
+The Run 75 refresh retains the 713 Run 76 resume results. The 32 new N03 mesh centres extend the full grid to 25,088. For historical v2 replay, exclude only those 32 centres and restore the listed-town screen on the other 2,442 cells. The checker still requires the original 25,056-cell fingerprint. Use the pinned requirements for DEM1A replay.
+
+The reviewed batch windows, including their 1 km surroundings, returned 92,647 MOJ 2026 lots. Of these, 18,407 lay beyond the margin and 6,169 passed the base filters. The 33 connected groups of at least 3 ha yielded no Run 61 downhill chain meeting the area and relief thresholds. No eligible protection forest survived for ski-through. No assembly reached DEM1A. Eight audited parcel rows still represent five plots.
+
+For listed towns, use the 2015 envelope only as a negative screen. A whole parcel must be more than 30 m from all three raw layers (07, 08, 09). Apply the same test independently to ski-through land. Retain the national, protection and agricultural exclusions. The olive map hatch is clipped to the plot vicinity and simplified for display only. Title still needs confirmation. If the DOP archives return, run the polygon recovery below and investigate any contradiction before publication.
+
+The `accept_a13_outside` policy flag defaults to false. Outside parcels remain unverified unless that screen is explicitly accepted. Assemblies with ski-through also require `allow_skithrough`. Graded returns and bounded gaps retain their separate approvals. The basis stays in the plot evidence (`doyu_basis`) and the existing CSV layout is preserved.
+
+The separate 蘭越町 review is conditional on both registry confirmation and graded return approval. Its CSV contains only MOJ references, roles, overlap areas and status. Keep registry findings out of this repo.
+
+```sh
+towns=ニセコ町,倶知安町,真狩村,喜茂別町,京極町,蘭越町,豊浦町,南富良野町
+python3 scripts/snowrecon_forest.py
+python3 scripts/snowrecon_forest.py --registry-review
+python3 scripts/snowrecon_opportunity.py --municipalities "$towns"
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --doyu-mode outside --towns "$towns"
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_policy_report.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
+## SnowRecon Run 74 · Whole-lot trims
+
+**No new HB plot.** The [three GSI aerials](evidence/run74/index.html) show rejected combinations. Of 42 protection-forest parents, 31 reconstructed within 5%, five went through the approximate-outline fallback and six had no majority lot. 9 parents had a connected base of at least 3 ha. Five yielded 61 combinations. Geometry stopped 3, existing ski use or land use (`blocked`) stopped 33, incomplete DEM1A stopped 12 and return stopped 13. HR-N1 in 蘭越町 passed floor and relief (266.20 m), but the strongest natural return was 67.67 m [66.49 m p25]. 道有林 still needs verification. There are five verified HB plots and eight hand-off rows. Policy, scores and parent cards are unchanged.
+
+Run `python3 scripts/snowrecon_trim.py` with the existing land-use, forest, OSM, N03 and DEM caches. Optional `SNOWRECON_MOJ_CACHE` points to the pinned ZIPs by filename. Use the full archive set for the subsequent hand-off audit. The [parent funnel](../data/snowrecon_trim.json) records the best combination and counts across all attempts. `reconstruction_mismatch` means excluded from the strict pass and screened only as an approximate parent. Whole 2026 lots must be over half inside to seed the base. The outside search uses a 0.003° buffer, a three-lot and +50% cap for undersized bases, then parent-first connected ski-through up to ten lots and three times base area. Growth is greedy. A negative result applies to the combinations tested.
+
+Run the audit, merge, shard rebuild and consistency check in that order. Future trim children stay in Japan batch and carry separate base and ski-through references. Only audited, policy-ready children can enter the CSV. A registry hold never creates a child. Use the polygon checker to replay lineage, land designations, construction containment and DEM1A gates.
+
+## SnowRecon Run 73 · Northern Hokkaido
+
+[13-town funnel, lift bases and GSI profiles](evidence/run73/index.html) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new HB candidate or hand-off row.** The 5,041 added N03 mesh centres bring the grid to 25,056. All 20,015 prior cells retain their screens. In the 13 requested municipalities, 1,959 of 7,532 cells passed the active snow floor, 541 were marginal, 4,671 failed, 356 lacked a region and five lacked usable normals. The 76 open and 168 open-except-parcels cells produced 24,068 whole MOJ lots and 146 base groups. Eight had a possible ski-through neighbour and four grew uphill. The earlier 566 unknown and 251 limited cells were outside the batch. No additional relief shortcut was applied.
+
+Three remain coverage holds. 幌加内町 base 20 had no native coverage. 枝幸町 bases 18 and 41 had 99.84% and 99.87% coverage and observed drops of 119.79 and 48.67 m. 中頓別町 base 12 had complete coverage, 40.38 m relief, 17.91 m median natural return (17.37 m p25), no qualifying graded option, 1.5 m median steep length and a road 762 m away. Its low point in 67423285 was marginal at 150 cm. The v1 pass threshold including uncertainty is 151.74 cm. Cat and T-bar checks were not reached. The three measurable assemblies passed separate shape and parcel checks. No IDs were assigned.
+
+**North-of-44 floor evidence.** Run 112’s active OSM lift check within 30 km of the N03 centroids of 名寄市, 稚内市, 羽幌町, 幌加内町 and 枝幸町 found two passes and ten failures across 12 polygons. See the linked table for all values and OSM ways. This is evidence for policy review only. All switches remain unchanged.
+
+Use the default AMX baseline and the reviewed Hokkaido source caches. The opportunity command validates old floor and municipality assignments and spends the stage budgets on additions. Its usage records this incremental batch. Warm the GSI dem_png z14 cache for new cells before screening. Use --fetch-mesh to retrieve missing pinned MLIT normals, including the 6841 supplement. The 2026 MOJ manifest retains the earlier municipality codes 01439 and 01488 for 幌加内町 and 幌延町.
+
+```sh
+python3 scripts/snowrecon_opportunity.py --municipalities 中頓別町,猿払村,稚内市,豊富町,幌延町,遠別町,天塩町,羽幌町,和寒町,剣淵町,幌加内町,枝幸町,浜頓別町
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --towns 幌加内町,枝幸町,浜頓別町,和寒町,剣淵町,羽幌町,遠別町,天塩町,中頓別町,猿払村,豊富町,幌延町,稚内市
+python3 scripts/snowrecon_batch_rank.py "$MODEL"  # Use the Run 71 environment below.
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_policy_report.py
+python3 scripts/snowrecon_guard.py consistent
+SNOWRECON_REPLAY_NORTH=1 python3 -m pytest tests/test_snowrecon_batch.py -k northern_source_replay
+```
+
+The explicit northern order records the complete funnel in the batch product. The historical base-only and Run 68 audit windows still include their original limit cells. Base ordinals can therefore differ between runs. For source replay, use the original municipal archives under SNOWRECON_MOJ_CACHE or allow the pinned downloads. Keep raw archives outside the checkout.
+
+## Pending policy decisions
+
+Run 72 covers the 18 published HB plots across Japan batch and Returns. Five are verified today. [Preview the switches](index.html#snowrecon-hokkaido-batch) · [375 px panel](evidence/run72/policy-375.png) · [Report](snowrecon_policy_report.json) · [Preview CSV](../data/snowrecon_handoff_preview.csv)
+
+| Switch | Live default | Added verified plots | Evidence | Decision |
+|---|---|---|---|---|
+| Graded return | Off | 3 · HB-021 and HB-025 伊達市, HB-026 小樽市 | #122, #126 · both 3 m and 5 m LiDAR paths reach 150 m | Open |
+| Kamikawa v2 | v1 | 0 alone · adds HB-029 美瑛町 with grading | #115, #122 · 6 major bases, 85 ± 13.3 cm | Open |
+| Tohoku v2 | v1 | 0 | #115 · 92 major bases, 125.5 ± 8.2 cm | Open |
+| Forestry laser | Off | 0 | #127 · no paired observations for calibration | Open |
+| Bounded LiDAR gaps | Off | 0 | #130 · six eligible assemblies failed the return gate on both surfaces | Open |
+| 道有林 registry | Hold | 0 | #121, #127 · title checks still required, 蘭越町 outside HB | Open |
+| Graded + Kamikawa v2 | Off / v1 | 4 · verified 5 → 9 | HB-029 needs both changes | Open |
+| Graded + both regional floors | Off / v1 / v1 | 4 · verified 5 → 9 | Tohoku adds no further plots | Open |
+
+For Edmund, I recommend reviewing graded return and Kamikawa v2 together. Allowing a switchback inside a clearable base adds three plots. The local snow floor also lets 美瑛町 pass when grading is allowed. These four plots passed the parcel audit. Tohoku adds none here. Keep forestry laser and gap acceptance pending evidence, and require registry confirmation before treating a base as clear.
+
+The six switches persist only on this device under `snowrecon_policy_preview_v1`. The CSV lists the 14 additional lots only. Its active floor and pending checks describe current policy. Nothing has been sent. Rebuild with `python3 scripts/snowrecon_policy_report.py` after batch, floor, forest, audit or policy changes. Use `--check` for a read-only comparison. After a decision, rerun the batch checks and Run 69 audit before replacing the live hand-off.
+
+## SnowRecon Run 71 · HB lookup order
+
+Japan batch defaults to planner rank. The CSV keeps the same five verified plots
+and eight lots. Four labelled candidates still need policy approval and nine
+other plots fail the return gate. None of those 13 goes into the CSV.
+Within each group, prefer a clear GSI terrain ray within 25 km of a resort,
+then lower 5 km distance band, capacity lasting to refill (yes, no, unknown),
+higher median multi-scale return, shorter road distance and finally HB ID.
+Missing storm intervals sort last within a band. No score or gate changes.
+
+Distances run from the outline centroid to the nearest OSM ski-area boundary
+(Niseko, Rusutsu, Furano or Kiroro). The two rays run from 1.7 m above the
+highest plot cell to that area's highest cell and the highest cell within 1 km
+of Yōtei's volcano node. Both targets are tested even beyond 40 km. Sample
+every 30 m with the existing curvature/refraction correction, using GSI DEM1A
+then DEM5A and DEM10B in voids. A terrain ray needs ≥5 m minimum clearance to count.
+Positive margins below 5 m are marginal and earn no preference. Only the layers
+sampled at the endpoints and along the two rays appear on each card.
+The planner accepts either target within 25 km of the resort boundary. The
+resort-view filter specifically requires a clear ray to the resort. Trees, buildings, weather and intervening features between samples
+can obstruct actual views. HB-008 has just 0.78 m modeled clearance to Rusutsu.
+
+After a batch rebuild, run `python3 scripts/snowrecon_batch_rank.py "$MODEL"`
+with the trusted V2 directory, its sibling data, Python 3.10+ with Shapely 2.1+, and a writable
+`SNOWRECON_DEM_CACHE`. The V2 model uses Shapely's interleaved transform
+option, unavailable in the repository's Shapely 2.0.7 environment. Use a
+separate environment for ranking. Back in the normal project environment run
+`python3 scripts/snowrecon_handoff_audit.py` before the merger and guard.
+Only the audit step publishes the ranked CSV after checking the MOJ lots. The published station
+manifest contains the snow-capable JMA entries in areas 12, 16 and 21 and
+pins each selected series by SHA-256 of sorted filenames, NUL and file digests.
+Use the nearest same-area station within 30 km. The V2 cache supplies daily
+tables first, with missing months fetched from JMA into the snowline cache.
+Review changed source digests before updating pins.
+
+V2 storms.measure uses Dec–Mar winters ending 2016–2026, adjacent valid daily
+snow-depth pairs and starts of ≥10 cm increases. The mean interval is a station
+proxy. V2 terrain.measure must reproduce T84 within 1% for connected acres,
+ski length and route drop before score.capacity can supply days without refill
+(12 riders, 6 laps/day, 8 m tracks, 50% usable). No ski line means no capacity.
+Even HB-007, the longest modeled supply at 2.25 days, falls short of three days.
+
+## SnowRecon Run 70 · Bounded LiDAR gaps
+
+**Keep `accept_bounded_voids` off.** The [gap map and GSI examples](evidence/run70/index.html) cover the 26 assemblies with missing cells. The [27-row audit](evidence/run70/README.md) includes the full-coverage assembly without a usable diagnosis. All 22 partial assemblies at or above 99% failed the return gate on both surfaces. Six were eligible, 16 touched the lowest base decile. Both policy settings leave five HB plots and eight parcels in the hand-off. No new HB IDs or parcel references.
+
+Run `python3 scripts/snowrecon_batch.py --reverify` with the existing pinned MOJ, land-use, OSM and GSI caches. The CLI replays the Run 68 town and base ordinals, checks outlines, areas, coverage and DEM hashes, and writes `bounded_audit` separately from published plots. Review the per-patch areas, contacts, bounds, mask hashes and gate failures. A changed native surface needs a new coverage audit. Run the merge, guard and offline checks before publishing.
+
+Coverage counts finite in-lot z17 pixel centres. Group touching pixels including corners and measure footprints in local UTM. Require `MIN_COVERAGE = 0.99`, a partial surface, `MAX_VOID_M2 = 2500` per patch, and no contact with the lift, graded track or lowest tenth of base elevations on either surface. Fill from the nearest finite native sample and use the larger of `MIN_DELTA_M = 5` and the maximum absolute difference from GSI dem_png z14 in each patch. Bracket the outside gradient collar separately. The z16 parent is diagnostic only. Run 68 approved no Forestry raster. An approved, paired, datum-checked GeoTIFF in `SNOWRECON_FOREST_CACHE/<sha256>.tif` needs the Forestry opt-in and a manifest calibration error in metres. When it covers the gaps and collar, use those samples with the larger of 5 m and calibration error plus 2 m.
+
+Both scenarios repeat 16 grids, grading at 3 and 5 m, base access, snow floor, uphill extension, lift and cat routing. Two failures give a near-miss. One passing scenario gives bounded uncertain. Two passing scenarios qualify for policy review. **This is a two-scenario sensitivity test.** Opposite changes in neighbouring pixels can alter slopes, connected return paths or routing even if uniform low and high fills agree.
+
+For a reviewed activation, set `accept_bounded_voids` to true in `scripts/snowrecon_policy.json`, reverify, then run `python3 scripts/snowrecon_batch.py --region hokkaido --mode bst` to rebuild actual candidate rows from the original MOJ parcels. The separate ski-through, grading and registry restrictions still apply. Recheck parcel hand-off before any release.
+
+## SnowRecon Run 69 · Parcel hand-off audit
+
+Five verified plots (HB-001, HB-004, HB-005, HB-007 and HB-008) remain ready for lookup across eight lots. The three graded candidates and HB-029 also passed the parcel checks. Their policy gates remain closed. HB-003 remains outside the hand-off.
+
+Run `python3 scripts/snowrecon_handoff_audit.py` after batch or outline changes, then `python3 scripts/snowrecon_merge.py` and `python3 scripts/snowrecon_guard.py consistent`. The builder fetches pinned municipal ZIPs or reads their original filenames under `SNOWRECON_MOJ_CACHE`. Use the default AMX 2024 baseline. Keep source archives outside the checkout.
+
+The audit compares normalized whole-lot shapes rounded to six decimals after checking the ZIP digest and exact lot references. It repairs a published outline only when its symmetric difference exceeds 0.5% of the matched union. It holds incomplete or mismatched assemblies, centroid offsets above 1 m and area errors above 1%. A matching shape without a confirmed number stays pending for identity review. The 2024 comparison uses Run 39's majority-overlap reconstruction. A difference above 1% flags possible re-survey for review. Seam share measures boundary length within 1 m of a z14 tile edge.
+
+The Parcels chip reports geometry and reference checks only. The CSV also requires the existing policy gates. Run `node scripts/check_snowrecon_browser.cjs` for the 412 px deep links. Screenshots go to `HANDOFF_SHOTS` or the system temporary directory under `snowrecon-handoff`.
+
+## SnowRecon Run 68 · Forest laser coverage
+
+**Zero additional plots verified. Five HB sites remain verified across eight parcels.** [Coverage map and all 27 decisions](evidence/run68/index.html) · [Registry lane](index.html#snowrecon-verify-doyu) · [Source manifest](../scripts/snowrecon_forest_dem.json) · [Outline review](evidence/run68/README.md)
+
+The 林野庁 search found no applicable Hokkaido DEM. Two open prefectural 1 m products in the relevant towns miss every assembly and HB outline. No paired observations exist, so the cross-check is unavailable and `accept_rinya_laser` defaults to false. Keep ski-through and grading off. Twenty-five DEM1A surfaces are partial, coverage is absent on every layer for 幌加内町 base 25, and 共和町 base 7 has full native coverage but no usable diagnosis. None has complete DEM5A coverage. Keep all 27 pending.
+
+The separate 蘭越町 base 3 appears as a registry-only disclosure in Verify not-道有林. Check all five lots. No base clearance, HB number, ranking or hand-off. Natural return falls short at 91.97 m median. The 197.69 m graded option does not override that result. The five verified outlines equal their MOJ 2026 parcel unions. See the HB-004 seam and HB-008 edge notes before using older maps.
+
+## SnowRecon Run 67 · Multi-grid LiDAR verification (historical)
+
+**HB-003 is demoted.** Its single 3 m return was 183.33 m. Across 16 grids the median is 182.70 m and the lower quartile is 111.99 m, below 135 m. No plots were promoted. [Japan batch](index.html#snowrecon-hokkaido-batch) now has five lookup sites across eight parcels (HB-001, 004, 005, 007 and 008). All 18 HB plots have full DEM1A coverage. The 27 incomplete ski-through candidates remain pending for separate source and policy review. Review the outlines before sending the next hand-off.
+
+Require full native DEM1A coverage and at least 150 m native relief. Area-average the native surface independently in local UTM at 2, 3, 4 and 5 m. For each resolution, the estimates use the aligned origin, half-cell x shift, half-cell y shift and both shifts in that order. The fifth estimate reproduces the former 3 m measurement stored in `return_1a` and `return_single_3m`. The shared terrain diagnostic measures connected 15–25° vertical and longest >35° run. Require natural median ≥150 m, p25 ≥135 m and steep median <100 m. An interquartile range ≤30 m marks a stable estimate and is descriptive only. Compare the CSV's `return_1a` with the next three columns for median, p25 and stability.
+
+Both aligned 3 m and 5 m paths must yield ≥150 m for the graded option. HB-006 yielded 193.76 m on 3 m only. HB-013 yielded 193.99 and 193.56 m respectively. Grading cannot rescue failed natural plots under current policy. Construction remains confined to the clearable base for ski-through. The 3 m map evidence and existing route overlays retain their original geometry. Use the Run 65 rebuild commands below.
+
+## SnowRecon Run 66 · Clearable base and ski-through forest (historical)
+
+[Base + ski-through](index.html#snowrecon-bst) has **zero published plots**. All six existing lookup sites remain unchanged. Outline review remains pending.
+
+> Strict 0 % national, protection and prefectural forest on the clearable base, with a ski-through bonus for adjacent private protection forest.
+
+The base alone may be considered for clearing. **Ski-through means purchase or lease, no clearing, no lifts and no buildings.** National forest and 道有林 are excluded. A13 layer 10 after removing every lot with positive layer 08 overlap does not establish private title. Only an owner lookup can distinguish private from municipal (市町村有) protection forest. Do not put personal details in the data or hand-off.
+
+Run `python3 scripts/snowrecon_batch.py --region hokkaido --mode bst` for all 20 towns. Use `--towns` for an ordered subset. Use the pinned MOJ archives, including 01439 for 幌加内町, and current N03 boundaries. The scan grows downhill from forest contacts on the clear component, then uphill through at most ten protection parcels totaling at most three times the base area. It screens one extension per component, selected by estimated height span. It does not exhaust every possible combination. Require a 30 m common edge or a mapped road or creek gap of at most 30 m. No gap is added to the property.
+
+A modeled cat route can leave the assembly. Check access rights and permits along its full length. A cat track through 保安林 may require clearing or permits. Reject any alignment that needs clearing on a ski-through parcel.
+
+Run 65 measures native DEM1A coverage and relief. The 3 m grid supplies the base minimum for the road and snow floor, natural return and sustained steepness across the union, the cat route from the road to the top, and base-only grading and T-bar tests. Only the four Kamikawa towns use the v2 preview. The active policy remains unchanged. BST needs explicit `allow_skithrough` approval. Graded returns and preview floors require separate approvals. Pin the first eligible BST map revision before exporting a hand-off.
+
+The expanded Kamikawa v2 preview covers 138 cells across 美瑛町, 上富良野町, 富良野市 and 中富良野町. It includes 28 open cells, 92 limit cells and 18 cells awaiting parcel checks. The historical Run 64 preview remains open-only. The extra windows added 13 clear components of at least 3 ha and one grown assembly in 美瑛町. It passed the road and preview floor checks but had only 70.98 m of DEM1A relief.
+
+Of 21 assemblies with enough relief after road and floor checks, none had 150 m of natural return. One 蘭越町 assembly had a 198.27 m base-only graded option. Withhold it because 道有林 status is unresolved. No ID, lot list or map is published for that assembly. Of 27 pending assemblies, 26 lacked complete native coverage and one had full coverage without a usable 3 m terrain diagnosis. The scan logs the coverage fraction and reason for each. The base number is the scan order within a town, not a lot reference.
+
+[Run 66 funnel and GSI comparisons](evidence/run66/README.md)
+
+## SnowRecon Run 65 · Japan terrain verification (historical)
+
+[Japan batch](index.html#snowrecon-hokkaido-batch) has **six lookup sites** (HB-001, 003, 004, 005, 007 and 008, nine lots). HB-002, 006, 009 and 011–015 are LiDAR near-misses. All eight fall short on natural return. The four Run 64 tracks pass the terrain screen but remain outside the hand-off under current policy. All 18 published outlines have complete native coverage. Retired IDs remain reserved. Review the outlines before the next hand-off.
+
+Use `python3 scripts/snowrecon_batch.py --reverify` for existing outlines, then run merge, rebuild-view and the consistency check below. Set `SNOWRECON_DEM_CACHE` to a writable DEM tile directory. Each plot pins the ordered z17 GSI DEM1A tile coordinates and decoded elevations including the gradient margin. Native in-lot pixel centres determine coverage and relief. A partial range is only a lower bound. Incomplete coverage or missing gradients leave coarse evidence visible and block lookup.
+
+Area-average into 3 m cells aligned to the local UTM origin. Use the unrounded connected 15–25° vertical and longest >35° descent from the shared terrain diagnostic. Require ≥150 m relief, ≥150 m natural return and no sustained run of 100 m or more. Recompute the graded option independently on that grid with the Run 64 segment rules. A possible route does not replace a failed natural return. Keep earlier complete-grid and dual-surface vetoes. The map lines and proposed track overlay retain their original source geometry. Deltas are DEM1A minus the original DEM5A, mixed or DEM10B metrics.
+
+## SnowRecon Run 64 · Return and floor review (historical)
+
+Open [Return & floor review](index.html#snowrecon-returns?layers=slope,return_track). The Japan batch retains its 14 verified sites. HB-016–020 remain reserved withdrawals from Run 63. Run 64 adds four graded candidates and zero default verified sites. Graded approval alone admits HB-021, HB-025 and HB-026. Kamikawa v2 alone admits none. Both approvals together admit all four, including HB-029 in 美瑛町, the only surviving site from 28 preview cells. Its Furano view is unconfirmed. The policy file is unchanged.
+
+For the original 53 attempts, filter `near_misses` on `failed == "return"` excluding the Run 63 registry towns and pair in order with `return_audit`. Three published, eight lacked a return, two failed N03 containment, 36 in Akita also failed the v1 snow floor and four failed LiDAR review. Growth compares connected natural vertical on strict whole-lot neighbours, up to three additions and 50% more area. Neither natural upgrade survived.
+
+Review DEM1A coverage inside the outline at 5 and 10 m. HB-023 has no complete grid and both measured natural spans fall short. HB-027 fails steepness and natural return. Kamikawa HB-030 fails natural return. HB-022, HB-024 and HB-028 have no qualifying dual-surface track. Keep all six IDs reserved and out of handoff.
+
+A* joins the highest and lowest eligible DEM centres inside the 5 m inset in nominal 30 m steps (±2.6 m), capped at four times direct distance. Every edge must descend 8–25° on DEM5A and across the range of tied native DEM1A samples. Reversals over 120° count as switchbacks. Inspect [HB-021](evidence/run64/HB-021.jpg), [HB-025](evidence/run64/HB-025.jpg) and [HB-026](evidence/run64/HB-026.jpg) on GSI aerial and slope. Tracks are screening hypotheses. Check access, permissions and construction feasibility separately.
+
+After the base Japan build, replay in this order before merging cards and rebuilding the view. A policy change requires refreshing dependent products. Keep existing handoff links pinned and pin new ones only after the corresponding maps are committed.
+
+```sh
+python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return
+python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
+## SnowRecon Run 62 · Honshu
+
+The full Japan rebuild against main `22f1476a` used the merged Run 59 targets and policy. All 14 Hokkaido sites, their 34 lots, 33 near-misses and published files were byte-identical to main. Both Honshu leads and the municipality funnel matched the reviewed run at `65d11a17`. The two leads are diagnostics in `data/snowrecon_batch.json` under `honshu_leads`. Neither is a verified base. The active Tohoku mesh policy is v1 (229.40 ± 5.22 cm). V2 (125.5 ± 8.22 cm) is diagnostic. Run 59 v2 target buckets on the Hokkaido side do not change the Tohoku floor policy.
+
+* [HON-003 aerial](evidence/run62/HON-003.jpg) · A12 excluded two of four numbered whole lots. The two remaining lots (鳥海町猿倉字伐留 64-2 and 鳥海町猿倉字奥山前 5-13) have no A13 08/10 overlap. Land use is `none` and the permit tier is `standard`. Their disconnected 8.7927 ha span 147 m with 72 m of connected return. The two-lot diagnostic passes cat access and fails T-bar. V1 fails and v2 passes. A separate manual check of the connected component containing both lots found 19 lots, 149 m of relief and the same 72 m return under the Run 61 shared-edge and mapped-gap rules.
+* [HON-027 aerial](evidence/run62/HON-027.jpg) · Neither disused OSM lift buffered by 50 m intersects a georeferenced numbered 2026 MOJ lot. The original OSM lead fails v1 and passes v2. There is no parcel verdict. Images use [GSI seamlessphoto](https://maps.gsi.go.jp/development/ichiran.html), with MOJ or [OpenStreetMap](https://www.openstreetmap.org/copyright) overlays added for this check.
+
+The N03-clipped 3 km search around HON-005/028, HON-003 and HON-033 used 54 z14 windows. HON-027 used two more. The deepest G02 observation among 714 JIS cell centres within 15 km of station 3647437876 was 115 cm. No cell in the disk met either threshold. The independent town-wide 雫石町 search covered all 264 of 611 cells reaching the v2 threshold, including all 139 reaching v1. These cells occupied 111 additional tiles. The final floor gate uses the actual base and the policy uncertainty band.
+
+No new sites qualified. The Honshu phase took 492.3 seconds across 167 tiles and covered 20,107 numbered lots. After parcel gates and prior outlines, 9,936 remained. All 37 distinct assemblies reaching 150 m relief are in `near_misses` with `region: Honshu`. The first failed gate is recorded even if multiple gates failed. Null cat or T-bar means the check was not reached.
+
+| Municipality | Tiles | Lots | Eligible | Components + backup attempts | Distinct ≥150 m | Binding gates |
+|---|---:|---:|---:|---:|---:|---|
+| 八幡平市 | 22 | 779 | 212 | 43 + 0 | 0 | 40 short relief, 3 no DEM |
+| 由利本荘市 | 16 | 5,059 | 1,339 | 209 + 5 | 9 | 8 short returns, 1 sustained steep |
+| 北秋田市 | 16 | 13,545 | 8,181 | 534 + 27 | 28 | 28 short returns |
+| 雫石町 | 111 | 724 | 204 | 25 + 0 | 0 | 23 short relief, 2 no DEM |
+| 滝沢市 | 0 | 0 | 0 | 0 | 0 | No qualifying cell in the station disk |
+| 盛岡市 | 0 | 0 | 0 | 0 | 0 | No qualifying cell in the station disk |
+| 山ノ内町 | 2 | 0 | 0 | 0 | 0 | No numbered lot in the corridor |
+
+One Yurihonjo backup repeated a primary union. The 36 first failures on return comprise five primary and 31 backup attempts. The steep assembly also had only 33 m of return. The longest return was 136 m in Kitaakita. All 37 failed the active v1 snow gate. V2 yielded eight passes, one marginal and 28 failures, so changing the policy alone would not qualify a site.
+
+### Run 81 · Scoped SnowRecon inputs
+
+Run `python3 scripts/snowrecon_stale.py` to list stale products, changed inputs and rebuild commands in dependency order. The command is read-only. When HEAD or origin/main matches the recorded digest it also names changed policy keys or batch sections. Recheck after each rebuild to catch newly changed downstream inputs. Premerge runs this check before the merger and guard.
+
+Use `snowrecon_inputs.policy()` for policy reads. Use `snowrecon_inputs.encode_policy(values)` for sorted JSON with one key per line. Keep the empty `regions` block on two lines so insertions on either side merge independently. The loader rejects undeclared keys and noncanonical formatting. Declare each consumed switch in `POLICY_READS` and its default in `POLICY_DEFAULTS`. The required floor settings keep their historical encoding. A default-off addition contributes no bytes to a stamp. Independent additions at separate lines can merge automatically. Edits in the same gap may still require conflict resolution.
+
+When a builder starts using a batch field, update `BATCH_READS` and test the projection in the same PR. Keep new diagnostics in `data/snowrecon_runs/<run>.json` with a closed privacy schema. The existing top-level batch keys are frozen. Register new generated reports in `PRODUCTS`. Preserve evidence checks and regenerate from reviewed sources when a consumed field changes.
+
+### Replay and freshness
+
+Each regional command validates the batch input stamps before retaining the other region’s evidence. Without `--prepare`, Hokkaido rebuilds routes, lifts, overlays and the CSV from cached whole lots. For stale shared inputs, run `python3 scripts/snowrecon_batch.py --region japan --prepare` to rebuild both regions. Run the merge and guard checks below afterwards.
+
+### Forest evidence and inputs
+
+Use `verify via registry` for all three prefectures. No open polygon layer inspected established prefectural absence. [Iwate’s planning polygons](https://www.geospatial.jp/ckan/dataset/shp_kitakamijoryu) contain management keys, [Akita’s public service](https://ckan.pref.akita.lg.jp/dataset/050008_forest_001) exposes stand attributes for [鳥海町](https://www.arcgis.com/home/item.html?id=e4a4b1a2c8694dc190315fed24dada85) and [鷹巣町](https://www.arcgis.com/home/item.html?id=34c873f0a48949e393ace46fb440eaba), and [Nagano’s 北信 planning polygons](https://www.geospatial.jp/ckan/dataset/shp-2026-9) describe compartments and operations. None supplies a usable public ownership class.
+
+Run `python3 scripts/snowrecon_batch.py --region honshu --leads HON-003,HON-027 --scan tohoku-resorts` for the stamped result. Add `--prepare` to fetch pinned MOJ XML in memory and recompute. Set `SNOWRECON_HONSHU_BATCH_CACHE` (default `/tmp/hon62`) to the MLIT input directory. Use N03-20260101 prefecture archives named N03_XX.zip, A10/11/12/13/15-15, A09-18 and A29-19 archives with their original _XX_GML.zip names, and [Geofabrik 2026-12-26](https://download.geofabrik.de/asia/japan/tohoku/tohoku-261226.osm.pbf) as tohoku.pbf. W01-14 and W09-05 can use the Run 41 land-use cache. The #82 seed cache is separate. No Chubu road extract is read when the Nagano corridor has no lots.
+
 ## 1. TL;DR
 
 A single-page web app for hunting **undervalued land**, with a heavy focus on
@@ -561,12 +1066,80 @@ McCall deferral stay unchanged.
   hashes the full audit and local sample, and merge hashes all evidence.
 * Default `SNOWRECON_FLOOR_POLICY` is `v1`. “Floor policy preview: v2”
   saves only `snowrecon_floor_preview_v2` on this device. FN-01 adds one
-  Furano badge under v2. To adopt v2, set the value in both
-  `scripts/snowrecon_policy.json` and `docs/index.html`, update the policy
-  expectations in the UI and browser tests, then rerun the checks. Revert
-  both values to restore v1. No score rebuild is needed.
+  Furano badge under v2. See Run 59 below for regional adoption.
 * Run 34 two-anchor comparison is **GO** for follow-up. Run 18 remains
   **DEFER**. Neither changes the active policy in this release.
+
+### Run 59 · Opportunity grid and regional floors
+
+The shipped policy keeps v1 everywhere. The optional `regions` object in
+`scripts/snowrecon_policy.json` overrides `SNOWRECON_FLOOR_POLICY` by exact
+region name. Mirror it in `floorRegions` in `docs/index.html`. Only eligible
+regions may resolve to v2. Run the builder and checks below after a change.
+The preview checkbox and map selector share the device's v2 preview setting.
+Explicit v1 is temporary. Active restores the configured regional floors.
+These controls change the planner checks and map, leaving scores and outlines alone.
+
+Run from the repo root with the #81 OSM extract and resort anchors, the #86
+N03 and A13 archives, #107 land-use cache, and warm GSI and AMX geometry
+caches. The builder needs osmium as in the resort scan. Missing cached DEM
+or parcel evidence yields unknown. G02 uses the #95 archive hashes only.
+Use `--fetch-mesh` to retrieve missing pinned archives. Missing or invalid
+depths remain unavailable even after a fetch.
+
+```sh
+python3 scripts/snowrecon_opportunity.py
+python3 scripts/snowrecon_scan.py resort_belt --targets data/snowrecon_scan_targets.json --dry-run
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
+* Include JIS third-order centres in N03 polygons clipped to the 40 km
+  resort buffer, plus the eight full North44 towns in the parcel comparison.
+  Exclude Oshima, Hiyama and Iwanai. The offline checker pins the sorted
+  mesh, municipality and region tuples from this intersection. Recompute
+  and independently review the digest when boundaries or deck seeds change.
+* The data snowline fits supply v1. The operator fit supplies v2 only for
+  eligible regions. Both use the same ±1 SE rule. With no named deck seed
+  within 60 km the verdict is unknown. The 道有林 code table conservatively
+  defers listed municipalities even if individual parcels might clear.
+* Stage one takes at most 6,000 cells. Look for 150 m of relief using
+  cached z14 samples and a one-cell halo for runs that cross a boundary.
+  Require an eligible road within 2 km of the cell. Stage two reserves the
+  verified bases under both floor scenarios and every published resort-belt
+  run endpoint, including markers. Distribute remaining slots across sorted
+  surviving mesh codes. Test up to 800 cells and 1,200 unique
+  AMX tiles. Look for at least one of 100 sample points with parcel coverage
+  outside national or protection forest and screened park or conservation
+  restrictions. Verify actual boundaries, contiguous terrain, winter access,
+  ownership and permits separately. A missing sample can miss a small parcel.
+* The 600,000-byte public file groups identical cell attributes in `cells`.
+  Each `codes` array contains eight-digit strings sharing town, region,
+  screen and v1/v2/active snow verdicts. Only a pass with an open screen
+  contributes to municipality totals. Inconsistencies are verified base mesh
+  codes without an active opening. More than 10% stops publication. Every
+  published belt base must be present and open, regardless of the six-gate
+  threshold. `audited` counts distinct meshes across both cohorts. The
+  manifest input tracks the SnowRecon view digest and checks the shard
+  bytes so unrelated hourly listing refreshes can proceed.
+* Target schema version 2 has `_inputs`, `policy` set to `active`, and
+  sorted mesh arrays. All require an active snow pass. The default
+  `--open-kind open` requires a sampled opening. Use `limit` for survivors
+  deferred by the sampling budget, `unknown` for missing terrain or parcel
+  evidence, and `open_except_parcels` for cells passing up to the parcel
+  check with absent coverage or missing tiles. A missing parcel tile can
+  put a code in both of the latter groups. Comma-separated selectors such
+  as `--open-kind open,open_except_parcels` deduplicate the union.
+  Run 61 consumers pinning the v1 bytes must review the v2 digest before
+  switching. A one-cell halo allows descending runs into target bases.
+  Both scan modes check containment using the original municipal mask.
+  The scan checks input stamps and selected codes before reading DEM tiles.
+  The unfiltered scan retains its existing v1 rules.
+* If #114 is available the summary shows municipality and area only.
+  It never uses a public sale as a plot or map marker.
+
+### Snowline rebuild
 
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
 `~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory
@@ -720,7 +1293,7 @@ is the [SmartMaps PMTiles object](https://data.source.coop/smartmaps/amx-2024-04
 dated 18 April 2024. Its geometry-only z14 cache keeps the existing
 `amx-X-Y.json` names. The [MOJ 2026 release](https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72)
 was published on G空間情報センター on 15 April 2026. See
-`scripts/snowrecon_moj2026.json` for the 94 municipal ZIP URLs, byte
+`scripts/snowrecon_moj2026.json` for the 98 municipal ZIP URLs, byte
 counts and SHA-256 digests. Select the 2026 resource in each package,
 which also lists the previous vintage. 幌加内町 uses archive code 01439
 and N03 code 01472.
@@ -1402,6 +1975,14 @@ The one active acquisition. Saved in `docs/saved_plots.json`.
   coords+price, but expect churn in its row count.
 - Lazudi is captcha-walled → use the browser extension capture flow, not the relay.
   BAM's NPA list is the public JSON API above, not the SPA HTML.
+- **Coastal forced-sale feed:** `scripts/th_auction_scrape.py` (Krungsri Property NPA,
+  `src:krungsri-npa`) scans Phuket, Surat Thani, Krabi, Trat, Phang Nga, Prachuap and
+  Chonburi by default (`--provinces coastal` adds nine more). It is manual / not on cron.
+  Krungsri's crossed-out price is the bank's own normal price, not an appraisal: it goes to
+  `promo_cut_pct`, never `discount_pct`. Probed 2026-12-26 and walled (do not bypass): LED
+  `asset.led.go.th` (typed verification code on every result page), GSB `npa-assets`,
+  Bangkok Bank, KBank, SCB, TTB, KKP, CIMB, LH, TISCO, SME D, Thai Credit — the module
+  docstring has the details.
 
 ## 9. Rules that must not be broken
 
@@ -1485,3 +2066,138 @@ python3 scripts/snowrecon_guard.py consistent
 Review the count changes and official links before committing both snapshot copies. A new open tender round, unrecognized municipality, changed table, or incomplete listing needs manual review. Keep the last successful snapshot when a check fails. No daily network dependency was added. For a future daily integration, use the existing guard save/verify/restore sequence around listing changes and stage the two snapshot files separately until validation passes. The listing guard does not restore these two files.
 
 **Privacy and promotion** — Raw notices remain in memory or under /tmp only. Never persist names, addresses, parcel references or unfiltered text. Only the allowlisted snapshot goes through /tmp/hokkaido_landsale.json. District lookup is transient. For any future promotion, verify the official map or an exact GSI district and unique AMX parcel or adjacent union within 1.5 km and ±3% area. Run the existing parcel gates before adding geometry and replacing the no-marker check. Until then, even an exact district hit requires parcel review. Never substitute a town center.
+
+## SnowRecon Run 61 · Hokkaido batch
+
+Open `#snowrecon-hokkaido-batch` or `?plot=HB-001#snowrecon-hokkaido-batch`.
+The handoff CSV links to main after merge. HB rows are unscored. The parcel
+references come from the public 2026 map XML. No registry lookup is performed.
+The two A13 exclusions are absolute. Municipal absence is the 道有林 test.
+Neither mapped road proximity nor a shared forest edge grants access rights.
+
+Run 61 reads the merged Run 59 v2 targets directly from
+`data/snowrecon_scan_targets.json` at c1be57d3.
+Its SHA-256 is `f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de`.
+Both passes cover 359 open, 81 open_except_parcels and 1,067 limit cells
+in 20 towns. Unknown cells are excluded. The diagnostic counts first failures
+on whole AMX islands across the two open buckets before splitting.
+The diagnostic area share dissolves overlaps within an island. No-sample
+islands are grouped with insufficient relief. The search uses whole public-plane
+MOJ parcels intersecting a 1 km halo, including bases outside the original cell.
+It checks the active floor at the actual base. 幌加内町 (01472) lacks a pinned
+archive. AMX there is screening-only and cannot enter the CSV.
+
+Use the Hokkaido N03, A13, A12, OSM and land-use source snapshots pinned by
+the Japan products. Keep GSI and AMX caches outside the checkout. The full
+search streams municipal archives into memory and can take several minutes.
+The grid input digest excludes downstream HB cards to avoid a circular dependency.
+
+```sh
+python3 scripts/snowrecon_scan.py --targets data/snowrecon_scan_targets.json --open-kind open,open_except_parcels --mode parcel_first --dry-run
+python3 scripts/snowrecon_batch.py --region hokkaido --prepare
+python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Without `--prepare` the batch command replays the committed parcel cache,
+recalculates routes, lift geometry and overlays, and rewrites the CSV.
+Merge rebuilds the SnowRecon view through the shard writer. The polygon
+checker replays the local sources when available. Refresh its offline
+fingerprint only after the source checks and XML verification succeed.
+
+Group all numbered surfaces by 所在 and 地番 within the pinned archive
+before clipping or screening. Reject the entire lot for any A13 or A12
+overlap. Neighbours need at least 10 m of shared edge or a positive gap
+of at most 30 m covered by the mapped road or stream buffer. Screen out
+double-mapped seams at the reported 0.01 m² precision. Parcel area_m2 and
+assembly hectares are projected WGS84 UTM areas (EPSG:32654 for this batch),
+not surveyed areas.
+
+The first pass tests components and the second tests singles and adjacent
+pairs where both contribute relief. Counts overlap. Of 6,243 components,
+119 reached terrain screening and 13 passed the gates before deduplication
+and seam and municipal checks. Six survived. Of 385 combinations, 34 passed
+and eight more survived. The previous run published 1 + 12 on different
+windows with sheet fragments. Prefer eligible reserved footprints, then
+greater vertical and fewer lots. Keep the ID book append-only. It maps IDs
+to hashes of municipal lot references. New identities sort by summit mesh,
+area and hash. Keep retired HB-010 reserved. Only plot IDs go into the sent list.
+
+### Follow-up before handoff
+
+- HB-001, HB-003 and HB-008 are singles. The first two former pairs met at
+  a point. Dropping 216-2 removes the 198 m² seam on HB-008. HB-004 now
+  includes all sheets of both lots, giving 82.8789 ha.
+- Treat HB-006 and HB-007 as one contiguous 61.48 ha holding for follow-up.
+  Confirm title separately.
+- Confirm the 国有林 boundary with the forest office for HB-011 (227-1,
+  2.23 m) and before reconsidering former HB-010 (大江２丁目 688, 0.42 m).
+  GSI DEM1A z17 covers all 360,807 in-lot pixel centres on 688. The range
+  132.57–280.45 m gives 147.88 m relief. It is a near-miss only. The
+  remaining metrics on that row are the initial DEM10B screen.
+
+### Run 63 · Verify not-道有林
+
+Open `#snowrecon-verify-doyu`. These HB IDs share the geometry and overlay
+format with Run 61. The app and handoff use a separate `verify-doyu` lane.
+Every site needs registry verification for **every** lot. None counts toward
+All gates verified. The 26 December watcher reported DNS failure and no
+successful DOP downloads. If a ZIP or polygon layer becomes available,
+refresh the polygon evidence before another registry scan.
+
+```sh
+python3 scripts/snowrecon_batch.py --region hokkaido --doyu-mode verify --towns ニセコ町,倶知安町,蘭越町,真狩村,喜茂別町,京極町,黒松内町,寿都町
+python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Run 59 v2 stops listed cells before terrain screening. Read the 926 active
+floor passes with screen `doyu` from its opportunity grid. Apply the same
+1 km search halo, whole-lot gates, active base floor and two searches as
+Run 61. Check 10 m shared-edge connectivity before publication. Reject
+DEM1A spans below 150 m. With partial coverage a span of at least 150 m
+is a lower bound. Only confirmed missing coverage can leave this check
+unavailable. The primary funnel counts components. The backup funnel
+counts single lots and pairs after the relief prefilter. They can share
+lots. Count `published` after exclusions and deduplication. The
+`near_misses` list holds individual failures where measured, without
+parcel references. Early return rejects appear only in the funnel.
+
+Require at least 150 m of connected return on each complete 5 m and
+10 m DEM1A grid. Only an incomplete resampled grid is exempt. Average
+GSI z17 heights by pixel area on UTM grids aligned to the projected
+origin. Use the same gradient and
+four-neighbour 15–25° component calculation as the primary DEM. Compare
+unrounded spans. Exclude interior intersections with mapped OSM pistes
+or aerialways before final publication. A modelled view needs at least
+15 m of bare-earth clearance to count toward the planner's view bonus.
+
+HB-016 failed the 5 m return gate at 127.45 m. Its 10 m return is
+177.84 m. Both grids are complete despite one missing native pixel.
+The area is WGS84 UTM 54N (EPSG:32654) and includes a 161 m² sliver,
+340-3. The larger lot alone also fails. The registry lane has no lookup sites.
+
+Keep HB-016 through HB-020 reserved. The separate handoff exclusions
+CSV records both return measurements and A10 constraints without lot
+references. HB-019 intersects operating Niseko Moiwa pistes and lifts.
+HB-018 is 1.1 m from the special zone of Niseko-Shakotan-Otaru Kaigan
+Quasi-National Park. Both are in its A10 layer 11 ordinary zone.
+After committing map assets, pin MAP_REV to that commit and regenerate
+the CSV in a follow-up commit. The watcher digest, host and UTC check
+time travel with the batch inputs and registry handoff rows.
+
+The companion list in `data/snowrecon_batch.json` selects 45 existing
+cards with both forest percentages zero and an unverified 道有林 basis.
+Five other unverified records belong to Honshu. Only 24 outlines exactly match
+their labelled parcel unions. RN-06 differs slightly and has its references
+withheld. Legacy mapped references are for outline review only. They have no Run 63 XML certification.
+Resolve incomplete or unconfirmed outlines before requesting a lookup.
+
+Record a later registry decision in a separate reviewed change by ID.
+Store only the verdict and `doyu_basis: "registry"`. A positive clearing
+decision requires all constituent lots to be outside 道有林 and all other
+checks to remain valid. Move a resolved site out of the pending lane
+and update the validation rules and evidence together. Retain the ID.
+Never commit names, registry extracts or personal details.

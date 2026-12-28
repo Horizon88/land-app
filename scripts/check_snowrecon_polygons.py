@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+import snowrecon_inputs as inputs
+from snowrecon_inputs import BST_LANES, OUTSIDE_BASIS, OUTSIDE_SOURCE
 from snowrecon_shard import read_routes, read_terrain, terrain_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -213,12 +215,577 @@ def check_scan_outlines(rows, features):
             return fail("invalid cadastral scan outline " + pid)
 
 
+# Only source-verified batches may use the offline CI path.
+VERIFIED_BATCH = "34d3be1a3f89cf81fd1314d06d21071081339778ac196386d3e1c595ada07873"
+
+
+def check_upgrade(pid, row, g, parts):
+    import numpy as np
+    import shapely as sh
+    from snowrecon_batch import core, track_metrics
+    from snowrecon_upgrade import KAMIKAWA
+
+    from snowrecon_inputs import lidar_failure
+    if lidar_failure(row):
+        return False
+    lane = row["lane"]
+    if lane == "kamikawa-v2" and (row["municipality"] not in KAMIKAWA or row["floor_v2"] != "pass"):
+        return False
+    n = row["seed_count"]
+    metric = core.to_metres(g, core.local_crs(g))
+    if not 0 < n <= len(parts) <= n + 3 or row["grown"] != (len(parts) > n):
+        return False
+    if row["grown"] and metric.area > 1.5 * core.to_metres(sh.union_all(parts[:n]), core.local_crs(g)).area:
+        return False
+    if row["return_mode"] == "natural":
+        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component", "restation") and row["return_m"] >= 150
+    if lane not in ("graded", "kamikawa-v2") or row["return_m"] >= 150 or row["return_graded_m"] < 150:
+        return False
+    feature = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())["return_track"]
+    coords = np.asarray(feature["geometry"]["coordinates"])
+    xy = np.column_stack(core.transformer(4326, core.local_crs(g))(*coords[:, :2].T))
+    values = track_metrics(xy, coords[:, 2], metric)
+    return all(row[k] == v for k, v in values.items())
+
+
+def check_bst(pid, row, parts, indices=None, public=None):
+    import shapely as sh
+    import snowrecon_bst as bst
+    from snowrecon_batch import graph, scan, terrain_failure, core, status
+    n = len(row["base_parcels"])
+    base_only = row["lane"] == "doyu-outside" and not row["skithru_parcels"]
+    if not n or not (0 if base_only else 1) <= len(row["skithru_parcels"]) == len(parts)-n <= 10:
+        return False
+    base, ski = sh.union_all(parts[:n]), sh.union_all(parts[n:])
+    overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
+    track = overlay.get("return_track")
+    if (row.get("base_clear") is not True or row["terrain_basis"] != "dem1a" or terrain_failure(row)
+            or bool(track) != (row["return_mode"] == "graded")
+            or bool(overlay["tbar"]) != row["tbar"]
+            or (overlay["tbar"] and not base.covers(shape(overlay["tbar"])))
+            or (track and not base.covers(shape(track["geometry"])))
+            or not base.equals(shape(overlay["lines"]["base"]))
+            or (not base_only and not ski.equals(shape(overlay["lines"]["skithru"])))):
+        return False
+    crs = row["area_crs"]
+    a, b = [core.to_metres(g, crs).area / 10000 for g in (base, ski)]
+    if a < 3 or (not base_only and not 0 < b <= 3*a) or (a, b) != (row["base_ha"], row["skithru_ha"]):
+        return False
+    if indices is None:
+        return True  # Offline acceptance additionally requires the pinned evidence hash.
+    if bst.roles(parts, *indices[:2], public) != (list(range(n)), list(range(n, len(parts)))):
+        return False
+    edges = graph(parts[:n], indices[-1])
+    if len(scan.components(parts[:n], edges)) != 1:
+        return False
+    edges.extend(graph(parts, indices[-1], minimum=30))
+    return (len(scan.components(parts, edges)) == 1
+            and all(status(p, indices) in ("none", "notice") for p in parts))
+
+
+def check_outside(parts):
+    import shapely as sh
+    import snowrecon_forest as forest
+    import snowrecon_japan as japan
+    tree = forest.load_envelope(japan.CACHE / forest.ZIPS["Hokkaido"], sh.union_all(parts).envelope)
+    dop = forest.load_doyu()
+    for part in parts:
+        if not forest.outside(*forest.metric_window(tree, part)):
+            raise ValueError("parcel within A13 forest margin")
+        if dop and len(dop[0][0].query(part, predicate="intersects")):
+            raise ValueError("道有林 polygon contradicts A13 clearance")
+
+
+def check_batch(features):
+    import shapely as sh
+    from snowrecon_batch import (
+        access,
+        core,
+        excluded,
+        filter_lots,
+        floor,
+        graph,
+        handoff,
+        japan,
+        layers,
+        routes,
+        scan,
+        status,
+        measured_return, lidar_relief, verify_cells, VERIFY_TOWNS, legacy_companion, ski_index, review_gate,
+        ID_BOOK, KINDS, TARGET, TARGET_SHA, TOWNS, NORTHERN, NORTH_KINDS, town_targets, BELT_TOWNS, resumed_cells,
+        forest_margins, lot_key, read, seam_overlap, verify_xml,
+    )
+    from snowrecon_inputs import BATCH, TRIM, cached_payload, terrain_failure, parcel_refs
+
+    data = cached_payload(BATCH)
+    rows = data["plots"]
+    from snowrecon_inputs import RESTATION, POLICY_REPORT
+    report = cached_payload(RESTATION)
+    if report["controls"] != {pid: rows[pid]["road_m"] for pid in read(POLICY_REPORT)["verified_ids"]}:
+        return fail("station controls changed")
+    for row in report["rows"]:
+        if (row["town"] in VERIFY_TOWNS) != (row["lane"] == "verify-doyu"):
+            return fail("station registry lane")
+    print("Checked station controls", len(report["controls"]), "road rows", len(report["rows"]))
+    from snowrecon_batch_rank import verify
+    verify(rows, {f["properties"]["id"]: sh.geometry.shape(f["geometry"]) for f in features},
+           inputs.policy())
+    if data["companion"] != legacy_companion():
+        return fail("legacy parcel evidence mismatch")
+    import hashlib
+    book = read(ID_BOOK)
+    if (hashlib.sha256(TARGET.read_bytes()).hexdigest() != TARGET_SHA
+            or data["sources"]["targets"] != TARGET_SHA
+            or any(book.get(pid) != lot_key(row) for pid, row in rows.items())):
+        return fail("HB target or identity mismatch")
+    targets = read(TARGET)
+    belt = data.get("belt_resume", {})
+    if list(belt) != BELT_TOWNS:
+        return fail("resumed municipality order")
+    for name, counts in belt.items():
+        if counts["cells"] != len(set(resumed_cells([name]))):
+            return fail("resumed target coverage " + name)
+    northern = data.get("northern", {})
+    if list(northern) != NORTHERN:
+        return fail("northern municipality order")
+    for name, counts in northern.items():
+        if counts["cells"] != len(town_targets(targets, NORTH_KINDS, [name])):
+            return fail("northern target coverage " + name)
+    from snowrecon_batch import outside_cells
+    from snowrecon_opportunity import OUTSIDE_TOWNS
+    outside = data["outside"]
+    if list(outside) != OUTSIDE_TOWNS:
+        return fail("A13 priority towns")
+    for name, counts in outside.items():
+        if (counts["cells"] != len(outside_cells([name]))
+                or not counts.get("moj", 0) >= counts.get("outside", 0) == counts.get("parcels", 0)
+                or counts.get("clear", 0) + counts.get("protection", 0) > counts.get("parcels", 0)):
+            return fail("A13 funnel " + name)
+    # The historical base-only funnels cover their original 20 towns.
+    original = {k: len(town_targets(targets["v2"], [k], TOWNS)) for k in KINDS}
+    for group in ("funnel", "backup"):
+        if any(sum(town.get(k, 0) for town in data[group].values()) != original[k] for k in KINDS):
+            return fail("HB target coverage")
+        for name in VERIFY_TOWNS:
+            if data[group].get(name, {}).get("cells") != len(verify_cells([name])):
+                return fail("incomplete verify targets " + name)
+    seen = set()
+    lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
+    if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
+        return fail("batch coverage")
+    import snowrecon_handoff_audit as audit
+    import snowrecon_trim as trim
+    reports = audit.inputs.load_audit()
+    trims = cached_payload(TRIM)["parents"]
+    trim.validate(trims, rows, reports)
+    import snowrecon_components as components
+    components.validate(cached_payload(components.inputs.COMPONENTS), rows, reports)
+    print("Checked trim lineage", len(trims), "parents")
+    if reports.keys() != audit.scope(rows).keys():
+        return fail("handoff audit scope")
+    for pid, report in reports.items():
+        row = rows[pid]
+        if report["input_sha256"] != audit.inputs.parcel_digest(row):
+            return fail("stale handoff audit " + pid)
+        if report["status"] not in audit.inputs.PASSING:
+            continue
+        refs = [audit.key(p) for p in parcel_refs(row)]
+        sha = report["sha256"]
+        if (row.get("chiban_source") != f"MOJ 2026 XML {sha}" or sha not in audit.MANIFEST
+                or report["archive"] != Path(audit.MANIFEST[sha]).name
+                or report["errors"] or not refs or not all(map(all, refs))
+                or len(set(refs)) != len(refs) or len(refs) != report["parcels"]
+                or len(refs) != len(row["parcel_geometries"])
+                or report["hashes"] != [audit.digest(shape(g)) for g in row["parcel_geometries"]]
+                or report["outline_pct"] > .5 or report["centroid_m"] > 1
+                or max(report["area_pct"], report["recorded_area_pct"]) > 1
+                or (report["old_pct"] > 1 and report["status"] != "re-survey flag")):
+            return fail("invalid handoff audit " + pid)
+    print("Checked handoff audit", len(reports), "plots")
+    if (Path(ROOT) / "data/snowrecon_handoff_batch.csv").read_text() != handoff(rows):
+        return fail("batch handoff mismatch")
+    import csv
+    if "reviewed_" + "relief" in (Path(ROOT) / "scripts/snowrecon_batch.py").read_text():
+        return fail("selective LiDAR review")
+    import inspect
+    from snowrecon_lidar import summary, accepted_bound, gap_eligible, gap_verdict, bound_failures
+    policy = inputs.policy()
+    pending = read("scripts/snowrecon_forest_dem.json")["pending"]
+    audit = data.get("bounded_audit", {})
+    if len(audit) != len(pending):
+        return fail("missing gap decisions")
+    for target in pending:
+        key = f'{target["town"]}/{target["base_ordinal"]}'
+        report = audit[key]
+        ratio, patches = report["coverage_ratio"], report["patches"]
+        diagnosed = all("no diagnosis" not in report[k]["failures"] for k in ("low", "high") if k in report)
+        if (ratio != target["coverage"]["dem1a_png"] or report["dem1a_sha256"] != target["sha256"]["dem1a_png"]
+                or report["eligible"] != (gap_eligible(ratio, patches) and diagnosed)
+                or report["gap_m2"] != round(sum(p["area_m2"] for p in patches), 2)):
+            return fail("gap evidence " + key)
+        verdict = "ineligible"
+        if "low" in report:
+            for side in ("low", "high"):
+                r = report[side]
+                if r["failures"] != ["no diagnosis"] and r["failures"] != bound_failures(r):
+                    return fail("gap gates " + key)
+            if report["eligible"]:
+                verdict = gap_verdict(report["low"]["failures"], report["high"]["failures"])
+        if report["verdict"] != verdict:
+            return fail("gap verdict " + key)
+    for pid, row in rows.items():
+        if "bounded" in row and not accepted_bound(row, policy):
+            return fail("unapproved bounded terrain " + pid)
+    verdict = inspect.getsource(terrain_failure)
+    if "return_msr" not in verdict or "return_single_3m" in verdict or "return_1a" in verdict:
+        return fail("single-grid verdict")
+    for entry in csv.DictReader(handoff(rows).splitlines()):
+        r = rows[entry["id"]]
+        if (r["terrain_basis"] != "dem1a" or (r["coverage_ratio"] != 1 and not accepted_bound(r, policy))
+                or r["steep_msr"]["median"] >= 100
+                or (r.get("return_mode") != "graded" and
+                    (r["return_msr"]["median"] < 150 or r["return_msr"]["p25"] < 135))):
+            return fail("MSR handoff " + entry["id"])
+        if terrain_failure(rows[entry["id"]]):
+            return fail("ineligible handoff " + entry["id"])
+    for pid, row in rows.items():
+        if row["terrain_basis"] == "dem1a":
+            for key, single in (("return_msr", "return_single_3m"), ("steep_msr", "steep_1a")):
+                values = row[key]["estimates"]
+                if len(values) != 16 or values[4] != row[single] or summary(values) != row[key]:
+                    return fail("invalid grid statistics " + pid)
+        if row["terrain_failure"] != terrain_failure(row):
+            return fail("inconsistent DEM1A verdict " + pid)
+    manifest = json.loads((Path(ROOT) / "scripts/snowrecon_moj2026.json").read_bytes())
+    sources = {"MOJ 2026 XML " + r["sha256"] for r in manifest}
+    for pid, lead in data["honshu_leads"].items():
+        if not lead["parcels"]:
+            continue
+        parts = [shape(p) for p in lead["parcel_geometries"]]
+        code = {"HON-003": "05210", "HON-027": "20561"}[pid]
+        if (
+            len(parts) != len(lead["parcels"])
+            or lead["chiban_source"]
+            not in {
+                "MOJ 2026 XML " + r["sha256"] for r in manifest if Path(r["url"]).name.startswith(code + "-")
+            }
+            or any(
+                not g.is_valid
+                or g.is_empty
+                or round(core.to_metres(g, core.local_crs(g)).area, 2) != lot["area_m2"]
+                for g, lot in zip(parts, lead["parcels"])
+            )
+        ):
+            return fail("lead XML reference " + pid)
+    parcels = {}
+    for pid, g in lots.items():
+        r = rows[pid]
+        if r.get("region") == "Honshu" and (
+            r.get("pref_forest") != "verify via registry"
+            or r.get("base_clear") is not False
+            or r.get("floor_v1") not in ("pass", "fail", "marginal")
+            or r.get("floor_v2") not in ("pass", "fail", "marginal")
+        ):
+            return fail("HB prefecture or floor " + pid)
+        parts = [shape(p) for p in r["parcel_geometries"]]
+        parcels[pid] = parts
+        bst = r.get("lane") in BST_LANES
+        if bst and not check_bst(pid, r, parts):
+            return fail("invalid BST construction or geometry " + pid)
+        if not bst and "lane" in r and not check_upgrade(pid, r, g, parts):
+            return fail("invalid return or preview evidence " + pid)
+        verify = r.get("handoff_lane") == "verify-doyu"
+        exempt = r.get("lane") == "doyu-outside"
+        if exempt and (r.get("doyu_basis") != OUTSIDE_BASIS or r.get("doyu_pct") != 0
+                       or r.get("doyu_src") != OUTSIDE_SOURCE
+                       or reports.get(pid, {}).get("status") not in audit.inputs.PASSING):
+            return fail("missing A13 proof or audit " + pid)
+        if verify and (
+            r.get("base_clear") != "unverified" or r.get("pref_forest") != "verify via registry"
+            or r["municipality"] not in VERIFY_TOWNS
+            or any(r[k] is not None and r[k] < 150 for k in ("lidar_return_5m", "lidar_return_10m"))
+            or (r["lidar_m"] is None) != (r["lidar_coverage"] == "absent")
+            or (r["lidar_m"] is not None and r["lidar_m"] < 150)
+            or len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1
+        ):
+            return fail("invalid registry evidence " + pid)
+        refs = {(r["municipality"], p["所在"], p["地番"]) for p in parcel_refs(r)}
+        if len(refs) != len(parts) or refs & seen or seam_overlap(parts, core.local_crs(g)):
+            return fail("duplicate or overlapping HB lot " + pid)
+        seen.update(refs)
+        if (
+            not g.is_valid
+            or not g.equals(sh.union_all(parts))
+            or len(parts) != len(parcel_refs(r))
+            or r["chiban_source"] not in sources
+            or ((r["district"], r["municipality"]) in japan.LISTED) != (verify or exempt)
+            or (not bst and r["terrain"]["relief_m"] < 150)
+            or r["vertical_m"] < 150
+            or (r["return_m"] < 150 and r.get("return_mode") != "graded")
+            or r["terrain"]["steep_sustained"]
+            or r["steep_m"] >= 100
+            or r["permit"] not in ("standard", "light")
+            or r["land_use"] not in ("none", "notice")
+            or not r["cat"]
+            or not inputs.lift_pass(r["tbar"], inputs.policy())
+            or r["road_m"] > 1000
+            or r["floor"] != "pass"
+        ):
+            return fail("HB evidence " + pid)
+        crs = core.local_crs(g)
+        if r["area_crs"] != crs or any(
+            round(core.to_metres(p, crs).area, 2) != ref["area_m2"] for p, ref in zip(parts, parcel_refs(r))
+        ):
+            return fail("HB parcel area " + pid)
+    if not lots:
+        return
+    # Keep the original XML/terrain proof intact. Planner evidence is checked
+    # separately above and must never affect gate membership.
+    gates = {pid: {k: v for k, v in row.items() if k not in ("planner", "planner_rank")}
+             for pid, row in rows.items()}
+    # Keep the original XML proof independent of the separately pinned replay.
+    from snowrecon_inputs import RDCL, require_replay_policy
+    require_replay_policy(rows.values(), policy)
+    manifest = read(RDCL)
+    results = [(i, r["replayed"]) for i, r in enumerate(data["near_misses"]) if "replayed" in r]
+    if japan.fingerprint([manifest, results]) != "a764b7da4d85e077c1cf708f3163eb041c8017e328e68393ab8a8135cd30b404":
+        return fail("changed road tiles or replay verdicts require source review")
+    for pid, row in rows.items():
+        road = row["routes"]["road"]
+        if row.get("road_src") == "gsi_rdcl" or road.get("basis") == "gsi_rdcl":
+            if (not scan.public_rdcl(road) or row.get("rdCtg") != road["rdCtg"]
+                    or road.get("road_src") != row.get("road_src") or not road.get("point")
+                    or manifest.get(road.get("tile")) != road.get("sha256") or road["distance_m"] > 1000
+                    or round(road["distance_m"], 2) != row["road_m"]):
+                return fail("GSI access " + pid)
+            line = sh.LineString([row["run"][-1], road["point"]])
+            if abs(core.to_metres(line, core.local_crs(sh.Point(row["run"][-1]))).length - road["distance_m"]) > .01:
+                return fail("GSI access point " + pid)
+        if " / " in row["municipality"]:
+            from snowrecon_replay import municipalities, source_map
+            _, polygons = source_map(lots[pid])
+            keys = {key[1]: key for key in polygons}
+            result = municipalities([(g, keys.get(p.get("municipality"))) for g, p in
+                                     zip(parcels[pid], parcel_refs(row))], polygons, policy=policy)
+            if not result or any(row.get(k) != v for k, v in result.items()):
+                return fail("mixed municipalities " + pid)
+    misses = [{k: v for k, v in r.items() if k != "replayed"} for r in data["near_misses"]]
+    proof = japan.fingerprint([dict(data, plots=gates, near_misses=misses), features])
+    if not (
+        japan.N03.exists()
+        and (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
+        and (japan.CACHE / "A12-15_01_GML.zip").exists()
+    ):
+        if proof != VERIFIED_BATCH:
+            return fail("changed HB evidence requires local sources")
+        return
+    # The pinned proof covers the complete, grouped XML geometries. A changed
+    # parcel cache must replay every sheet, even if the union still matches.
+    if proof != VERIFIED_BATCH:
+        verify_xml(data)
+    # Parent-first adjacency and dropped lots are properties of the full XML
+    # neighbourhood, which cannot be inferred from the retained child alone.
+    trim_overlays = {}
+    if any(r.get("lane") == trim.LANE for r in rows.values()):
+        replayed, candidates = trim.screen(*trim.inventory())
+        for candidate in candidates:
+            parent = candidate["parent_id"]
+            child = trims[parent].get("child")
+            if child:
+                if (replayed[parent]["outline_sha256"] != trims[parent]["outline_sha256"]
+                        or lot_key(candidate) != lot_key(rows[child])):
+                    return fail("trim growth replay " + child)
+                trim_overlays[child] = candidate["overlay"]
+    hon = {pid: g for pid, g in lots.items() if rows[pid].get("region") == "Honshu"}
+    import snowrecon_tohoku as region
+
+    if data["sources"].get("tohoku_osm") != region.OSM_SHA:
+        return fail("Tohoku OSM pin")
+    if (region.CACHE / "A13-15_05_GML.zip").exists():
+        for pid, lead in data["honshu_leads"].items():
+            if lead["parcels"]:
+                parts = [shape(p) for p in lead["parcel_geometries"]]
+                pref = {"HON-003": "05", "HON-027": "20"}[pid]
+                g = sh.union_all(parts)
+                trees, farm, _ = region.layers(pref, g.envelope.buffer(0.001))
+                if (
+                    any(len(filter_lots(parts, tree, farm)[0]) != len(parts) for tree in trees)
+                    or region.permit(g, pref)["permit_profile"] != lead["permit"]
+                ):
+                    return fail("lead A13 or permit " + pid)
+    from snowrecon_batch import lidar_upgrade, verify_terrain
+    for pid, g in lots.items():
+        if rows[pid].get("lane") in BST_LANES:
+            continue  # Replayed below with the base, road and forest indices.
+        if "lane" not in rows[pid]:
+            replay = rows[pid].copy()
+            verify_terrain(replay, g)
+            if replay != rows[pid]:
+                return fail("DEM1A replay " + pid)
+            continue
+        replay = rows[pid].copy()
+        overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
+        if "return_track" in overlay:
+            replay["return_track"] = overlay["return_track"]
+        if (lidar_upgrade(replay, g) or replay.pop("return_track", None) != overlay.get("return_track")
+                or replay != rows[pid]):
+            return fail("DEM1A grid or return replay " + pid)
+    if hon:
+        boundaries = region.towns()
+        for pid, g in hon.items():
+            r = rows[pid]
+            (code,) = [k for k, name in region.TOWNS.items() if name == r["municipality"]]
+            pref = code[:2]
+            mask = g.envelope.buffer(0.03)
+            idx = region.indices(pref, mask, region.osm(pref, mask))
+            clean, _ = filter_lots(parcels[pid], *idx[:2])
+            sampled = scan.island_terrain(g)
+            if (
+                len(clean) != len(parcels[pid])
+                or not boundaries[code].covers(g)
+                or r["prefecture"] != region.PREFS[pref]
+                or len(scan.components(parcels[pid], graph(parcels[pid], idx[-1]))) != 1
+                or any(status(p, idx) not in ("none", "notice") for p in parcels[pid])
+                or status(g, idx) != r["land_use"]
+                or region.permit(g, pref)["permit_profile"] != r["permit"]
+                or not sampled
+                or sampled["terrain"] != r["terrain"]
+                or (r.get("return_mode") != "graded" and measured_return(g) < 150)
+                or sampled["run"] != r["run"]
+                or sampled["drop"] != r["vertical_m"]
+                or floor(r["municipality"], r["run"][-1], region="Tohoku") != "pass"
+                or any(r[k] != v for k, v in region.snow(r["run"][-1]).items())
+                or round(access(r["run"][-1], idx[4])[0], 2) != r["road_m"]
+            ):
+                return fail("HB Honshu sources " + pid)
+        lots = {pid:g for pid,g in lots.items() if pid not in hon}
+    ski = ski_index()
+    margins = forest_margins(lots)
+    mask = sh.union_all([g.envelope.buffer(0.01) for g in lots.values()])
+    indices = layers(mask)
+    towns = japan.screen_towns({k: (g, False) for k, g in lots.items()})
+    for pid, g in lots.items():
+        r, parts = rows[pid], parcels[pid]
+        if r.get("lane") in BST_LANES:
+            import snowrecon_bst as bst
+            if not check_bst(pid, r, parts, indices, bst.public_index(mask)):
+                return fail("BST forest or connectivity " + pid)
+            records = [(p, ref, r["chiban_source"].split()[-1]) for p, ref in zip(parts, parcel_refs(r))]
+            n = len(r["base_parcels"])
+            is_trim = r["lane"] == trim.LANE
+            diagnostic = dict(lane=trim.LANE, region=trims[r["parent_id"]]["region"]) if is_trim else None
+            exempt = r["lane"] == "doyu-outside"
+            if exempt:
+                if towns[pid][0] != (r["district"], r["municipality"]):
+                    return fail("A13 listed municipality " + pid)
+                check_outside(parts)
+            replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter(),
+                                  trim=diagnostic, outside=exempt,
+                                  road_tiles={} if r.get("road_src") == "gsi_rdcl" else None)
+            if not replay:
+                return fail("BST replay " + pid)
+            overlay = replay.pop("overlay")
+            if is_trim:
+                if towns[pid][0] != (r["district"], r["municipality"]):
+                    return fail("trim municipality " + pid)
+                replay.update({k: r[k] for k in ("lane", "parent_id", "added_base", "added_ski", "approximate")})
+                if pid not in trim_overlays:
+                    return fail("trim parent replay " + pid)
+                if "dropped" in trim_overlays[pid]["lines"]:
+                    overlay["lines"]["dropped"] = trim_overlays[pid]["lines"]["dropped"]
+            replay.pop("geometry")
+            replay.update(forest_office_m=margins[pid], overlay_sha256=r["overlay_sha256"])
+            classes = []
+            if r.get("road_src") != "gsi_rdcl":
+                replay["routes"]["road"] = access(replay["run"][-1], scan.road_index(classes=classes), classes)
+            if (json.loads(json.dumps(replay)) != gates[pid] or json.loads(json.dumps(overlay)) !=
+                    json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())):
+                return fail("BST evidence mismatch " + pid)
+            continue
+        clean, _ = filter_lots(parts, *indices[:2])
+        preview = r.get("lane") == "kamikawa-v2"
+        if preview and any(r["floor_" + v] != floor(r["municipality"], r["run"][-1],
+                                                    region="Kamikawa", version=v) for v in ("v1", "v2")):
+            return fail("Kamikawa floor " + pid)
+        replay = r.copy()
+        if review_gate(replay, g, ski) or replay != r:
+            return fail("ski overlap, park or DEM1A return mismatch " + pid)
+        if r.get("handoff_lane") == "verify-doyu" and lidar_relief(g, optional=True) != (
+            r["lidar_m"], r["lidar_coverage"]
+        ):
+            return fail("DEM1A mismatch " + pid)
+        sampled = scan.island_terrain(g)
+        if r.get("lane") in {"replay-access", "replay-boundary"}:
+            from snowrecon_replay import municipalities, source_map
+            sources, polygons = source_map(g)
+            town = sources.get(r["chiban_source"].split()[-1])
+            match = municipalities([(part, town) for part in parts], polygons, policy=policy)
+            if not match or any(r.get(k) != v for k, v in match.items()) or town[0] != r["district"]:
+                return fail("HB replay centroid " + pid)
+        elif towns[pid][0] != (r["district"], r["municipality"]):
+            return fail("HB municipality " + pid)
+        roads = indices[4]
+        if r.get("road_src") == "gsi_rdcl":
+            gsi = scan.gsi_road_index(scan.zone(sh.Point(r["run"][-1]), 1005))
+            if access(r["run"][-1], gsi, details=True) != r["routes"]["road"]:
+                return fail("HB road tile " + pid)
+            roads = scan.combined_roads(roads, gsi)
+        if r.get("lane") == "restation":
+            from snowrecon_restation import screen_station
+            lots_for_station = list(zip(parts, r["parcels"], [r["chiban_source"]]*len(parts)))
+            failed, evidence = screen_station(r["municipality"], g, sampled, lots_for_station, indices)
+            if (failed or evidence["station"] != r["run"][-1] or evidence["votes"] != r["station_votes"]
+                    or evidence["construction"][0] != r["run"][0] or evidence["road_m"] != r["road_m"]):
+                return fail("DEM1A station replay " + pid)
+            sampled["run"] = r["run"]
+        if (
+            margins[pid] != r["forest_office_m"]
+            or len(clean) != len(parts)
+            or len(scan.components(parts, graph(parts, indices[-1]))) != 1
+            or any(status(p, indices) not in ("none", "notice") for p in parts)
+            or status(g, indices) != r["land_use"]
+            or not sampled
+            or sampled["terrain"] != r["terrain"]
+            or (r.get("lane") != "restation" and r.get("return_mode") != "graded" and measured_return(g) < 150)
+            or sampled["drop"] != r["vertical_m"]
+            or sampled["run"] != r["run"]
+            or (not preview and floor(r["municipality"], sampled["run"][-1]) != "pass")
+            or round(access(sampled["run"][-1], roads)[0], 2) != r["road_m"]
+        ):
+            return fail("HB source mismatch " + pid)
+    print("Verified HB parcels, N03, A13, A12, water, parks, terrain and road", proof)
+
+
+def check_inholdings(rows):
+    from snowrecon_core import from_metres, local_crs, to_metres
+
+    seen = set()
+    for row in rows:
+        pid = row["snowrecon_id"]
+        geom = shape(row["geometry"])
+        if (pid in seen or geom.geom_type not in ("Polygon", "MultiPolygon")
+                or geom.is_empty or not geom.is_valid):
+            return fail("Western parcel outline " + pid)
+        seen.add(pid)
+        crs = local_crs(geom)
+        parcel = to_metres(geom, crs)
+        center = from_metres(parcel.centroid, crs)
+        if (round(parcel.area) != row["m2"] or round(center.x, 6) != row["lon"]
+                or round(center.y, 6) != row["lat"]):
+            return fail("Western parcel area or centroid " + pid)
+    if not seen:
+        return fail("empty Western parcel bundle")
+    print("Checked Western cadastral outlines", len(seen))
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
+            return 1
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
         lots = inventory()
@@ -232,6 +799,10 @@ def check_bundle():
             elif not {"zones", "water_m2", "status"} <= row.keys() or "reason" in row:
                 return fail("unmeasured Japan outline " + pid)
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
+    hb = [ft for ft in plots["features"] if ft["properties"]["deck"]=="hokkaido-batch"]
+    if ASSETS.resolve()==(Path(ROOT)/"docs").resolve() and check_batch(hb):
+        return 1
+    plots["features"] = [ft for ft in plots["features"] if ft["properties"]["deck"]!="hokkaido-batch"]
     scan = [ft for ft in plots["features"] if ft["properties"]["deck"] == "resort-belt"]
     if scan and ASSETS.resolve() != (Path(ROOT) / "docs").resolve():
         return fail("scan outlines require the resort belt inventory")
@@ -396,6 +967,16 @@ def check_bundle():
             for kind in ("kokuyu", "hoan"):
                 if row[kind + "_pct"] > 0 and kind not in (reason or ""):
                     return fail(f"{pid}: {kind} overlap must block clearance")
+            if row["base_clear"] is True and basis not in ("polygon", "municipality-absent", OUTSIDE_BASIS):
+                return fail(f"{pid}: unsupported forest clearance")
+            if basis == OUTSIDE_BASIS:
+                if label not in listed_names or not N03.exists():
+                    return fail(f"{pid}: outside A13 requires listed N03 municipality")
+                from snowrecon_forest import exact_deck_lot
+                lot = shape(records[pid]).buffer(0)
+                check_outside([lot])
+                if not exact_deck_lot(lot, (None, label)):
+                    return fail(f"{pid}: A13 requires exact MOJ 2026 lots")
             if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
                 return fail(f"{pid}: invalid municipal absence")
         # Offline CI can replay only the exact overlay checked with the pinned N03.
@@ -409,6 +990,8 @@ def check_bundle():
             for pid, (town, label) in towns.items():
                 name, basis = evidence[pid]
                 absent = town is not None and town not in LISTED
+                if basis == OUTSIDE_BASIS and town not in LISTED:
+                    return fail(f"{pid}: ambiguous A13 municipality")
                 if name != label or (basis != "polygon" and (basis == "municipality-absent") != absent):
                     return fail(f"{pid}: N03 municipality mismatch")
         elif proof != "633c01cadb22e5651ddbe5f3f4520db4bf7b24ca0bac382b712a7f949dad3d90":
@@ -498,6 +1081,20 @@ def check_bundle():
 
 
 def main():
+    from snowrecon_capacity_frontier import check as check_capacity
+    check_capacity()
+    from snowrecon_decision_deck import generate
+    generate(check=True)
+    from snowrecon_opportunity import check_products
+    check_products()
+    import snowrecon_tbar_decision as lift
+    lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
+    import snowrecon_preview_search as search
+    search.validate(search.inputs.cached_payload(search.inputs.PREVIEW_SEARCH))
+    print("Checked preview search gates, budgets and eight scenarios")
+    import snowrecon_iwate_shinrinbo as iwate
+    iwate.validate()
+    print("Checked Iwate coverage holds and Morioka-area map geometry")
     bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
     if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
         if not (PLOTS.is_file() and PARCELS.is_file()):

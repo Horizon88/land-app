@@ -1,17 +1,15 @@
 name: Daily refresh + digest
 
-# Every day: re-crawl the US sources (Redfin coast/ski regions, Alaska + Montana,
+# On manual dispatch, re-crawl the US sources (Redfin coast/ski regions, Alaska + Montana,
 # Alaska state land), compute sea views for new listings, update the price
 # history (new listings, price cuts, days on market), re-check price-watched
 # listings, then write docs/digest.md and open a GitHub issue with what's new or
 # cheaper in each hunt (you get it by email if you watch the repo).
 #
 # Turned on 2026-11-11 at the owner's request (the other scheduled jobs stay paused).
-# To pause: comment out the schedule block below.
+# Schedule paused on 2026-12-27 because of the Actions billing lock.
 
 on:
-  schedule:
-    - cron: "23 11 * * *"    # 11:23 UTC daily
   workflow_dispatch: {}
 
 concurrency:
@@ -51,7 +49,7 @@ jobs:
         run: python3 scripts/alaska_state_land.py
         continue-on-error: true
 
-      - name: A5 Real Estate ranches (Utah / Idaho)
+      - name: A5 Real Estate ranches (Utah / Idaho; keeps the old rows and exits 0 on a blocked, empty or low scrape)
         run: python3 scripts/a5_ranches.py
         continue-on-error: true
 

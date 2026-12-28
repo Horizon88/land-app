@@ -32,6 +32,14 @@ REGIONS = {
     }
 }
 PRODUCT = "data/snowrecon_resort_belt.json"
+DEM_TILES = set()
+TARGET_VERSION = 3
+TARGET_SCREENS = {
+    "open": {"open"},
+    "open_except_parcels": {"no_parcel", "parcel_unknown"},
+    "unknown": {"unknown", "parcel_unknown"},
+    "limit": {"limit"},
+}
 
 
 def resolve():
@@ -91,6 +99,7 @@ def mosaic(url, left, top, right, bottom, decode, *, offline=False):
         x, y = key
         if offline and not (resorts.CACHE / f"{z}-{x}-{y}.png").exists():
             raise FileNotFoundError("missing GSI tile")
+        DEM_TILES.add((z, x, y))
         tile = resorts.tile(z, x, y)
         if tile is None and not (resorts.CACHE / f"{z}-{x}-{y}.png").exists():
             raise ValueError(f"GSI download failed {key}")
@@ -173,11 +182,49 @@ def find_pods(z, inside, m, inv):
         }
 
 
-def discover(areas):
+def target_cells(path, kind):
+    from snowrecon_inputs import GRID, TARGETS, cached_payload, dependencies, stamp
+    data = json.loads(path.read_bytes())
+    if data.pop("_inputs", None) != stamp(dependencies(TARGETS)):
+        raise ValueError("stale scan targets")
+    kinds = set(kind.split(","))
+    if not kinds <= TARGET_SCREENS.keys():
+        raise ValueError("invalid target kind")
+    if (set(data) != {"version", "policy", "v2", *TARGET_SCREENS} or data["version"] != TARGET_VERSION
+            or data["policy"] != "active"):
+        raise ValueError("invalid scan targets")
+    groups = cached_payload(GRID)["cells"]
+    regions = {}
+    for key in sorted(kinds):
+        selected = {code: group["region"] for group in groups
+                    if group["screen"] in TARGET_SCREENS[key] and group["active"] == "pass"
+                    for code in group["codes"]}
+        if any(not isinstance(c, str) or len(c) != 8 or not c.isascii() or not c.isdigit()
+               or max(c[4:6]) > "7" for c in selected):
+            raise ValueError("invalid target codes")
+        if sorted(selected) != data[key]:
+            raise ValueError("targets differ from the active grid")
+        regions.update(selected)
+    return regions
+
+
+def target_areas(areas, codes):
+    # Keep a one-cell halo for return lines. Only bases in selected cells count.
+    mask = sh.union_all([scale(climate.mesh_cell(k), 3, 3) for k in sorted(codes)])
+    clipped = {name: area.intersection(mask) for name, area in areas.items()}
+    return {name: area for name, area in clipped.items() if area.area > 0}
+
+
+def discover(areas, targets=None):
     rows = []
     for name, g in areas.items():
-        z, inside, m, _, _, inv, _ = terrain.elevation_grid(g, stitch=mosaic, allow_voids=True)
-        pods = list(find_pods(z, inside, m, inv))
+        pods = []
+        for part in ([g] if targets is None else sh.get_parts(g)):
+            if part.area <= 0:
+                continue
+            z, inside, m, _, _, inv, _ = terrain.elevation_grid(part, stitch=mosaic, allow_voids=True)
+            pods.extend(p for p in find_pods(z, inside, m, inv) if targets is None
+                        or climate.mesh_code(*p["run"][-1][::-1]) in targets)
         print(name, len(pods), flush=True)
         rows.extend(dict(p, town=name) for p in pods)
     return rows
@@ -194,7 +241,7 @@ def corridor(run):
 REASONS = ("ok", "no_tiles", "window_truncated", "gap", "partial")
 
 
-def osm_strips(rows):
+def osm_strips(rows, *, pbf=None):
     """Keep only nearby linework, including tracks ineligible for road access."""
     if not rows:
         return {}
@@ -204,7 +251,7 @@ def osm_strips(rows):
     ids = list(rows)
     strips = {i: [] for i in ids}
     ways = (
-        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        osmium.FileProcessor(pbf or routes.CACHE / "osm/hokkaido.osm.pbf")
         .with_locations()
         .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
         .with_filter(osmium.filter.KeyFilter("highway", "waterway"))
@@ -366,7 +413,7 @@ def assign_ids(rows, prefix, previous=None):
     return result
 
 
-def snow_roads(areas, rows):
+def snow_roads(areas, rows, targets=None):
     regions = json.loads((japan.ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]
     counts = {
         name: dict(
@@ -389,16 +436,22 @@ def snow_roads(areas, rows):
         stats["pods"] += 1
         # The Furano search polygon lies wholly east of 142°E, the other three west.
         region = "Kamikawa" if p["run"][-1][0] > 142 else "Shiribeshi"
-        fit = regions[region]
-        if climate.verdict(cm.get(code), fit["mesh_cm_star"], fit["mesh_se_cm"]) == "pass":
+        policy = "v1"
+        if targets is not None:
+            region = targets[code]
+            policy = climate.floor_policy(region)
+        basis, threshold, se = climate.floor_fields(regions[region])[policy]
+        if basis != "mesh_cm":
+            raise ValueError("resort belt scans require a mesh floor")
+        if climate.verdict(cm.get(code), threshold, se) == "pass":
             stats["snow"] += 1
             snow[i] = dict(
                 p,
                 region=region,
                 mesh_code=code,
                 plot_mesh_cm=cm[code],
-                mesh_cm_star=fit["mesh_cm_star"],
-                mesh_se_cm=fit["mesh_se_cm"],
+                mesh_cm_star=threshold,
+                mesh_se_cm=se,
             )
     starts = routes.road_points(
         {i: sh.Point(p["run"][-1]).buffer(0.0000001) for i, p in snow.items()},
@@ -410,8 +463,8 @@ def snow_roads(areas, rows):
     return counts, near, starts
 
 
-def funnel(areas, rows):
-    counts, near, starts = snow_roads(areas, rows)
+def funnel(areas, rows, targets=None):
+    counts, near, starts = snow_roads(areas, rows, targets)
     lots = {}
     strips = osm_strips(near)
     with ThreadPoolExecutor(5) as pool:
@@ -460,22 +513,96 @@ def funnel(areas, rows):
     return counts, results
 
 
-def road_index():
+RDCL_URL = "https://cyberjapandata.gsi.go.jp/xyz/experimental_rdcl/{}.geojson"
+
+
+def public_rdcl(p):
+    # 市区町村道等 is a mixed class. Do not infer dedication from width.
+    return (p.get("rdCtg") in {"国道", "都道府県道", "市町村道"}
+            and p.get("state") in {"通常部", "橋・高架", "トンネル"}
+            and not p.get("lfSpanTo"))
+
+
+def road_tile(key):
+    from urllib.error import HTTPError
+    from urllib.request import urlopen
+    cache = routes.CACHE / "gsi_rdcl" / (key + ".geojson")
+    if cache.exists():
+        return cache.read_bytes()
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with urlopen(RDCL_URL.format(key), timeout=30) as response:
+            raw = response.read()
+        if json.loads(raw)["type"] != "FeatureCollection":
+            raise ValueError(key)
+    except HTTPError as exc:
+        if exc.code != 404:
+            raise
+        raw = b""  # sparse layer, record absence explicitly
+    cache.write_bytes(raw)
+    return raw
+
+
+def gsi_road_index(mask, *, manifest=None):
+    import snowrecon_core as core
+    from snowrecon_inputs import ROOT, RDCL
+    expected = json.loads((ROOT / RDCL).read_bytes()) if (ROOT / RDCL).exists() else {}
+    keys = set()
+    for part in sh.get_parts(mask):
+        west, south, east, north = part.bounds
+        left, top = map(int, core.tile_xy(north, west, 16))
+        right, bottom = map(int, core.tile_xy(south, east, 16))
+        keys.update(f"16/{x}/{y}" for x in range(left, right+1) for y in range(top, bottom+1))
+    lines, metadata = [], {}
+    with ThreadPoolExecutor(6) as pool:
+        for key, raw in zip(sorted(keys), pool.map(road_tile, sorted(keys))):
+            digest = hashlib.sha256(raw).hexdigest() if raw else "404"
+            if expected.get(key, digest) != digest:
+                raise ValueError("changed GSI road tile " + key)
+            if manifest is not None:
+                manifest[key] = digest
+            for feature in json.loads(raw)["features"] if raw else ():
+                p = feature["properties"]
+                if public_rdcl(p) and feature["geometry"]["type"] == "LineString":
+                    metadata[len(lines)] = dict(rdCtg=p["rdCtg"], rnkWidth=p["rnkWidth"],
+                                                state=p["state"], tile=key, sha256=digest)
+                    lines.append(sh.geometry.shape(feature["geometry"]))
+    tree = sh.STRtree(lines)
+    tree.rdcl = metadata
+    return tree
+
+
+def combined_roads(osm, gsi):
+    tree = sh.STRtree([*osm.geometries, *gsi.geometries])
+    tree.rdcl = {len(osm.geometries)+i: m for i, m in gsi.rdcl.items()}
+    return tree
+
+
+def road_index(*, classes=None, pbf=None, mask=None, sources=("osm",), manifest=None):
+    if "gsi" in sources:
+        gsi = gsi_road_index(mask, manifest=manifest)
+        osm = road_index(classes=classes, pbf=pbf, mask=mask) if "osm" in sources else None
+        if classes is not None:
+            classes.extend(m["rdCtg"] for m in gsi.rdcl.values())
+        return combined_roads(osm, gsi) if osm is not None else gsi
     import osmium
 
     ways = (
-        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        osmium.FileProcessor(pbf or routes.CACHE / "osm/hokkaido.osm.pbf")
         .with_locations()
         .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
         .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in routes.ROADS]))
     )
-    return sh.STRtree(
-        [
-            sh.LineString([(n.lon, n.lat) for n in way.nodes])
-            for way in ways
-            if routes.eligible(way.tags) and len(way.nodes) >= 2
-        ]
-    )
+    lines = []
+    for way in ways:
+        if routes.eligible(way.tags) and len(way.nodes) >= 2:
+            line = sh.LineString([(n.lon, n.lat) for n in way.nodes])
+            if mask is not None and not mask.intersects(line):
+                continue
+            lines.append(line)
+            if classes is not None:
+                classes.append(way.tags["highway"])
+    return sh.STRtree(lines)
 
 
 def slope_tiles(area, roads):
@@ -686,7 +813,7 @@ def partial_windows(areas):
     return {name: sh.union_all(gs) for name, gs in windows.items()}
 
 
-def parcel_first(areas):
+def parcel_first(areas, targets=None, *, boundaries=None):
     roads = road_index()
     candidates = {name: slope_tiles(g, roads) for name, g in areas.items()}
     del roads
@@ -712,8 +839,11 @@ def parcel_first(areas):
         )
         for n, ks in selected.items()
     }
-    rows = list(island_rows(areas, selected, windows, counts))
-    snow_counts, near, starts = snow_roads(areas, [p for p, g in rows])
+    # Restrict tile discovery to the target halo, never clip parcel containment to it.
+    rows = list(island_rows(boundaries if boundaries is not None else areas, selected, windows, counts))
+    if targets is not None:
+        rows = [(p, g) for p, g in rows if climate.mesh_code(*p["run"][-1][::-1]) in targets]
+    snow_counts, near, starts = snow_roads(areas, [p for p, g in rows], targets)
     for name in areas:
         counts[name]["snow"] = snow_counts[name]["snow"]
     lots = {i: rows[i][1] for i in near}
@@ -740,16 +870,7 @@ def parcel_first(areas):
     return dict(eligible=eligible, tiles=len(set.union(*selected.values())), funnel=counts), results
 
 
-def diagnostics(p, lot, anchors):
-    import snowrecon_tbar as tbar
-
-    terrain_row, masks = terrain.grid(lot)
-    road = p["road"]
-    route = routes.calculate(lot, road["point"]) or {"cat": None, "tracked": None}
-    paths = {key: r.pop("path") for key, r in route.items() if r and "path" in r}
-    cat = (route.get("cat") or {}).get("feasible")
-    access = paths["cat"][-1] if cat else road["point"]
-    lift, line = tbar.calculate(lot, access, None)
+def resort_view(lot, anchors):
     used = set()
     c = lot.centroid
     edges = {
@@ -777,11 +898,26 @@ def diagnostics(p, lot, anchors):
         )
         margins[key] = round(value, 4) if value is not None else None
     views = [k for k, v in margins.items() if v is not None and v > 0]
-    p.update(
+    return dict(
         resort=name,
         resort_km=round(edges[name], 4),
         view_targets=views or (None if None in margins.values() else []),
         view_clear_m=margins,
+    )
+
+
+def diagnostics(p, lot, anchors):
+    import snowrecon_tbar as tbar
+
+    terrain_row, masks = terrain.grid(lot)
+    road = p["road"]
+    route = routes.calculate(lot, road["point"]) or {"cat": None, "tracked": None}
+    paths = {key: r.pop("path") for key, r in route.items() if r and "path" in r}
+    cat = (route.get("cat") or {}).get("feasible")
+    access = paths["cat"][-1] if cat else road["point"]
+    lift, line = tbar.calculate(lot, access, None)
+    p.update(
+        **resort_view(lot, anchors),
         terrain=dict(terrain_row, has_lines=bool(masks), has_tbar=line is not None),
         lift=lift,
         routes=route,
@@ -890,12 +1026,20 @@ def publish(config, anchors, excluded, counts, results, *, islands=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("region", choices=REGIONS)
+    parser.add_argument("region", choices=REGIONS, nargs="?")
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
     # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--targets", type=Path, help="active opportunity scan targets")
+    parser.add_argument("--open-kind", default="open",
+                        help="comma-separated target kinds: " + ", ".join(TARGET_SCREENS))
     parser.add_argument("--landuse-cache", type=Path, help="Measure final scan outlines after publication")
     args = parser.parse_args()
+    if args.region is None:
+        if not args.targets or not args.dry_run or args.mode != "parcel_first":
+            parser.error("region required except for a parcel-first target diagnostic")
+        from snowrecon_batch import diagnostic
+        return diagnostic(args.targets, args.open_kind.split(","))
     source = parcel_source()
     if source["name"] != "amx2024" and not args.dry_run:
         parser.error("comparison sources require --dry-run")
@@ -907,8 +1051,20 @@ def main():
     areas, excluded = search_area(config, anchors, boundaries())
     print("Excluded", excluded, flush=True)
     islands = args.mode == "parcel_first"
-    counts, results = parcel_first(areas) if islands else funnel(areas, discover(areas))
+    DEM_TILES.clear()
+    codes = target_cells(args.targets, args.open_kind) if args.targets else None
+    search = areas if codes is None else target_areas(areas, codes)
+    if codes is not None:
+        print("Targets", args.open_kind, len(codes), "intersecting municipalities", len(search))
+        if not search:
+            parser.error("no target cells in the search area")
+        # Test whole parcel containment against the original municipal mask.
+        areas = {name: areas[name] for name in search}
+    counts, results = (parcel_first(search, codes, boundaries=areas) if islands
+                       else funnel(areas, discover(search, codes), codes))
+    print("Unique DEM tile requests", len(DEM_TILES), flush=True)
     if args.dry_run:
+        print("Cleared base meshes", sorted(p["mesh_code"] for p, _ in results))
         print(json.dumps(dict(source=source, funnel=counts), ensure_ascii=False))
         return
     publish(config, anchors, excluded, counts, results, islands=islands)

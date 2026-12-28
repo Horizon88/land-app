@@ -1,0 +1,781 @@
+{
+ "_inputs": {
+  "docs/snowrecon_opportunity.json": "491bed66c142947eacbba219c6836bbfa9b33b32e9bcb963da98f8e04ced661e",
+  "data/snowrecon_trim.json": "3762588bcb17d8f8cc9200897395a87c473ee99ddbd4bf1d66823995c5d5a088",
+  "scripts/snowrecon_component_seeds.json": "f590b45dc5333b9d84803e1fb1612be029e20369c9137ec6370b0c4c15b5f1c4",
+  "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
+  "data/snowrecon_batch.json": "c15f496818ed504619d9dead8c19ecc0e92b68f5a73991eb88078d1655541765",
+  "docs/snowrecon_plots.geojson": "e7eb3e6d30fd540e25ad29d8627b1fa83e2ebd4101d0f134f9f7aa1469d5054c",
+  "data/snowrecon_doyu_municipalities.json": "a1db8bcd2df9807f7b3b195a9e07494d69df9ac7e7cefbcbe24c5730776a6d86",
+  "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
+  "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e",
+  "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77",
+  "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+  "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012",
+  "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9"
+ },
+ "towns": {
+  "留寿都村": {
+   "cells": 66,
+   "rows": [
+    {
+     "parent": 2,
+     "mesh": "64400733",
+     "lots": 111,
+     "hectares": 64.1214,
+     "outline": "c9d031f4850a75d7c4698ff8ac1f97b29abca12b165f5c0c97493ec10df25ff3",
+     "coarse": "DEM10B",
+     "relief": 202.922,
+     "gate": "coverage",
+     "coverage": 0.9999915991296698,
+     "dem1a": "1dc4756a69931b9ca17fef8ad6c39bd80ab8d0091954bcb969388facf5488c58",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 5,
+     "mesh": "64400724",
+     "lots": 3,
+     "hectares": 24.7371,
+     "outline": "9d7cf2a61b025d4b712cc49ce1f88d25f3a68690ceb7032d31aa7942c36555fc",
+     "coarse": "DEM10B",
+     "relief": 169.839,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "e332fc263cc03837e836bec201c5eb69d8da23a964ccb808e31f6dd08f5a4ce2",
+     "msr": [
+      63.34,
+      62.94
+     ],
+     "steep": 14.5,
+     "ski": {}
+    },
+    {
+     "parent": 3,
+     "mesh": "64400791",
+     "lots": 1,
+     "hectares": 3.6972,
+     "outline": "2c2c43859dd819eee52d28a2ef8bf38c95bd09feec667238d41e5144f8362e02",
+     "coarse": "DEM10B",
+     "relief": 166.668,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "c8a0c28c82fee43cb99479545ca879ade242b1c6b279f3ae0f032e2ccab699d9",
+     "msr": [
+      23.21,
+      17.17
+     ],
+     "steep": 40.0,
+     "ski": {}
+    },
+    {
+     "parent": 4,
+     "mesh": "64401703",
+     "lots": 725,
+     "hectares": 141.2519,
+     "outline": "96a7af73bb41765ac56341b0784644e6d2326aee4fc10d481b053829a08ca0f9",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 164.188,
+     "gate": "coverage",
+     "coverage": 0.9984091393476493,
+     "dem1a": "a3d7ccb11f56aac1445f4e70d790f50204ce25b40b98847876d08a8c8706b159",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 0,
+     "mesh": "64400758",
+     "lots": 384,
+     "hectares": 224.6917,
+     "outline": "107c979be706260b32b83820d9c95986760bc12a7648e46d2f8b9e61b090b2ce",
+     "coarse": "DEM10B",
+     "relief": 163.117,
+     "gate": "coverage",
+     "coverage": 0.9985314913148885,
+     "dem1a": "5130a1307e4f2cea45ad948223edace88ccc7e96beac6b5ce959b09a1755cacd",
+     "msr": null,
+     "steep": null
+    }
+   ],
+   "lots": 12852,
+   "clearable": 9774,
+   "components": 387,
+   "area": 49,
+   "relief": 10,
+   "outside": 5,
+   "study": 5,
+   "measured": 5,
+   "covered": 2,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "赤井川村": {
+   "cells": 112,
+   "rows": [
+    {
+     "parent": 2,
+     "mesh": "64404792",
+     "lots": 119,
+     "hectares": 204.1667,
+     "outline": "fe17b75d17c357bcbfd90cd56c5ef3451e6526b9f7e5d2fbd96beb6fbe2b7baf",
+     "coarse": "DEM10B",
+     "relief": 265.448,
+     "gate": "coverage",
+     "coverage": 0.9995722383031003,
+     "dem1a": "2ed78ed67cc907bb3dc7a5e7f0a009a5bffd6fd44f9aa49d6168eecff3beb34e",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 4,
+     "mesh": "64405627",
+     "lots": 174,
+     "hectares": 99.5206,
+     "outline": "bc83f5fb283a7db08c227e8d4ff3362a7931481382698a60d0f8c128b0d54838",
+     "coarse": "DEM10B",
+     "relief": 249.528,
+     "gate": "geometry",
+     "coverage": 1.0,
+     "dem1a": "78f933dca34564ed7ea0db6845b9a18460e578b27b6eb5e9ed7c437494ee806b",
+     "msr": [
+      221.65,
+      145.09
+     ],
+     "steep": 37.0,
+     "trim": {
+      "gate": "geometry",
+      "lots": 33,
+      "outline": "613aef503bd3759d45fe74a78f5e68078f7324b3aa5c187888cd0fa17ab9453b",
+      "hectares": 62.38
+     }
+    },
+    {
+     "parent": 5,
+     "mesh": "64405618",
+     "lots": 329,
+     "hectares": 170.2821,
+     "outline": "accd7842ac4f191cc79f6c14cbb61a794b97d5b69c683c843ca682eb3e0285c9",
+     "coarse": "DEM10B",
+     "relief": 241.826,
+     "gate": "floor",
+     "coverage": 1.0,
+     "dem1a": "3590224517e8c9755ce1ee397c751f9071fd9f3c57415b55ac7c195a1e41adac",
+     "msr": [
+      198.83,
+      198.58
+     ],
+     "steep": 44.0,
+     "trim": {
+      "gate": "floor",
+      "lots": 225,
+      "outline": "a0e72b78b28760977cda08c8e1da8227e878b8feeeb8511d0f99877752a7402f",
+      "hectares": 117.4424,
+      "coverage_ratio": 1.0,
+      "relief_1a": 239.7,
+      "graded_3m": null,
+      "graded_5m": null,
+      "dem1a_sha256": "95417a8306cf048fa18d3ed8f29d978371d50ef53ad3eee33ff101c26a0fb456",
+      "median": 198.6600741204564,
+      "p25": 198.3140372549674,
+      "steep": 44.0,
+      "road_m": 172.24,
+      "floor": "marginal"
+     }
+    },
+    {
+     "parent": 3,
+     "mesh": "64404697",
+     "lots": 345,
+     "hectares": 171.2388,
+     "outline": "460bbae200f140f89b1f3cda2ebe258c101f24b0f807151433183c342b1d8118",
+     "coarse": "DEM10B",
+     "relief": 231.997,
+     "gate": "coverage",
+     "coverage": 0.9997745273618591,
+     "dem1a": "2f03ade726f0c496312d26ae4ccf40e232fb804210a3d95b71af8ce5e5513925",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 1,
+     "mesh": "64405704",
+     "lots": 35,
+     "hectares": 129.7852,
+     "outline": "203a8b3200199eaa065cec89e0b80de549723747796cd92891f1f583e28ea06b",
+     "coarse": "DEM10B",
+     "relief": 209.845,
+     "gate": "coverage",
+     "coverage": 0.9943193162569318,
+     "dem1a": "bdf8bcded166dbaa6a394bdb025515e160ba88fe7325c5fdcc2887968e74ed26",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 6,
+     "mesh": "64404770",
+     "lots": 39,
+     "hectares": 63.4438,
+     "outline": "b0aaec6d0c1a15c3601fff30a95ce83f508aa7c4e999a4c54935b0ba43172a13",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 206.828,
+     "gate": "coverage",
+     "coverage": 0.9997039146794786,
+     "dem1a": "b1ec4b0c40f9f008debf49bf42d57e8c29b4733d9e8e00dbfaa3621d74fc77bd",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 1,
+     "mesh": "64404797",
+     "lots": 209,
+     "hectares": 112.2097,
+     "outline": "c1cb619dbe997504dccd7417553ab6f9634a60733f42a3b96f611b3d98da4b99",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 200.201,
+     "gate": "coverage",
+     "coverage": 0.9998848573924941,
+     "dem1a": "cbcd27c4cc586ed6050ffb0703d7cf9b654ac1e3ad0ee59da5c5b004e369f94a",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 2,
+     "mesh": "64404770",
+     "lots": 53,
+     "hectares": 81.6779,
+     "outline": "84eea176a91aa6165944ce717f07f45bf4f9f9509994beed5e1ebdb540c49440",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 195.296,
+     "gate": "coverage",
+     "coverage": 0.9988455956214559,
+     "dem1a": "5294476a6ac083db68ef925f7896fee78d877c0c7cca90c016902dcff7527055",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 9,
+     "mesh": "64404675",
+     "lots": 53,
+     "hectares": 30.861,
+     "outline": "43a8c26ec1c4d79c69df5d18c4334b494dd9e91db55bc71905a874e71d0c0d92",
+     "coarse": "DEM10B",
+     "relief": 174.371,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "2c1dcf45c2e2c3e2cba4bc445a932dddef0430d2e7daee1c5bfad0ea5abf1e8f",
+     "msr": [
+      61.26,
+      60.71
+     ],
+     "steep": 21.0,
+     "ski": {
+      "eligible": 6,
+      "return": 6
+     }
+    },
+    {
+     "parent": 0,
+     "mesh": "64405708",
+     "lots": 146,
+     "hectares": 117.6129,
+     "outline": "c85b04967f43cb30a03c537ce359005afbf0292474534dac5b02668dcddff74a",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 172.393,
+     "gate": "coverage",
+     "coverage": 0.999518046447143,
+     "dem1a": "75387104fc7fcd045ef97a6b300fdc2c44449ac9000ef208a50634a8b25f7127",
+     "msr": null,
+     "steep": null
+    }
+   ],
+   "lots": 12799,
+   "clearable": 7705,
+   "components": 422,
+   "area": 47,
+   "relief": 12,
+   "outside": 4,
+   "study": 10,
+   "measured": 10,
+   "covered": 3,
+   "msr": 2,
+   "trimmed": 2,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "共和町": {
+   "cells": 121,
+   "rows": [
+    {
+     "parent": 2,
+     "mesh": "64404526",
+     "lots": 6,
+     "hectares": 23.2748,
+     "outline": "6c70eb70fcc5d118006d0578991a5ce82c0ac33175025f7a87fabb7a247e8969",
+     "coarse": "DEM10B",
+     "relief": 270.084,
+     "gate": "road",
+     "coverage": 1.0,
+     "dem1a": "ba039a1389d457c6ae4c43209414687611f866b502f0f732cb106a80fa53ee63",
+     "msr": [
+      171.86,
+      170.79
+     ],
+     "steep": 100.0,
+     "trim": {
+      "gate": "road",
+      "lots": 1,
+      "outline": "66a2e9408925da6f4f8b82550031ac32ac6f6dfeade3770886561ce2aa9c53a3",
+      "hectares": 65.3273,
+      "coverage_ratio": 1.0,
+      "relief_1a": 290.95,
+      "graded_3m": 288.615748712925,
+      "graded_5m": 286.2541926675245,
+      "dem1a_sha256": "4d1a6f9ad6d8c98f8b42c7b6ebe800fc2cbd8a38e113d27705ac2b4d030053e8",
+      "median": 171.85415080267057,
+      "p25": 170.78430041256308,
+      "steep": 100.0,
+      "road_m": 1250.18
+     }
+    },
+    {
+     "parent": 4,
+     "mesh": "64403578",
+     "lots": 9,
+     "hectares": 66.5119,
+     "outline": "a93d99fac9b3ad905ff4c4abc284c48bdf06b5936ea97034d14f1b82ccf5971b",
+     "coarse": "DEM10B",
+     "relief": 243.946,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "c541bc0314508bc5e04e6115f906576be89fc45673411188e23d47762bfe637c",
+     "msr": [
+      66.14,
+      56.05
+     ],
+     "steep": 53.0,
+     "ski": {}
+    },
+    {
+     "parent": 5,
+     "mesh": "64404525",
+     "lots": 17,
+     "hectares": 43.5486,
+     "outline": "b04c1ac8fd99f4f6631b6f124298b90a2ac8100e8c647775566b1371b882eb3c",
+     "coarse": "DEM10B",
+     "relief": 214.137,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "ab3fb6b37ab3307e101acec6f60c36333dc0708606bd6925901bbf4268af3a06",
+     "msr": [
+      53.82,
+      48.74
+     ],
+     "steep": 50.5,
+     "ski": {
+      "eligible": 1,
+      "return": 1
+     }
+    },
+    {
+     "parent": 6,
+     "mesh": "64403568",
+     "lots": 3,
+     "hectares": 25.0656,
+     "outline": "ed95b6f57aed1bcf42c34780433418451e1271971080412a1b2dead17d8755ee",
+     "coarse": "DEM10B",
+     "relief": 187.514,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "b1f0a371898600837b4750effb6b04734b1c45d1a6cc9ee417ebef1d7303bcbc",
+     "msr": [
+      101.86,
+      99.87
+     ],
+     "steep": 50.0,
+     "ski": {}
+    },
+    {
+     "parent": 7,
+     "mesh": "64403578",
+     "lots": 3,
+     "hectares": 26.9403,
+     "outline": "0248912da88f28dad6242337da8c28e238db61daed22152b5696ea8fe7ef047a",
+     "coarse": "DEM10B",
+     "relief": 181.153,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "b4d3624e8b87ba2676609a8fff337891a34644d00967c53f054c45a8dfe34b15",
+     "msr": [
+      66.52,
+      65.65
+     ],
+     "steep": 58.5,
+     "ski": {}
+    },
+    {
+     "parent": 9,
+     "mesh": "64403525",
+     "lots": 7,
+     "hectares": 49.4862,
+     "outline": "93f242d619a0df67ac9fedb9a9b498804f636e706db06834a22c967c3a804008",
+     "coarse": "DEM10B",
+     "relief": 152.589,
+     "gate": "coverage",
+     "coverage": 0.9997300011879948,
+     "dem1a": "72c238bf3119f8d623cb5a762ecf94596f129587afd7382ad8bcc7cf6e150e91",
+     "msr": null,
+     "steep": null
+    }
+   ],
+   "lots": 15292,
+   "clearable": 5788,
+   "components": 633,
+   "area": 103,
+   "relief": 11,
+   "outside": 5,
+   "study": 6,
+   "measured": 6,
+   "covered": 5,
+   "msr": 1,
+   "trimmed": 1,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "仁木町": {
+   "cells": 64,
+   "rows": [
+    {
+     "parent": 1,
+     "mesh": "64405528",
+     "lots": 74,
+     "hectares": 62.0851,
+     "outline": "6cf0b7739a2c5f03861ff6dc8b889563805e3e13ae4975a9f813a0b357792e51",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 216.96,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "33505f7c6a57245f928571335782f0bde49afddc8dbfd2dc3c1c0b19c60ebc3d",
+     "msr": [
+      136.17,
+      127.92
+     ],
+     "steep": 13.0,
+     "ski": {
+      "eligible": 1,
+      "return": 1
+     }
+    },
+    {
+     "parent": 6,
+     "mesh": "64405508",
+     "lots": 25,
+     "hectares": 53.892,
+     "outline": "169f01cf7dac8b13fb79b1c62a1f101b9e7273415851157403d7b7eba112b9c7",
+     "coarse": "DEM10B",
+     "relief": 164.427,
+     "gate": "coverage",
+     "coverage": 0.9999520682548052,
+     "dem1a": "578e8d51a2b3a4672c9f89125e175d5e6428c343580af0441d847a9847b34ffe",
+     "msr": null,
+     "steep": null
+    }
+   ],
+   "lots": 10292,
+   "clearable": 3750,
+   "components": 491,
+   "area": 62,
+   "relief": 12,
+   "outside": 10,
+   "study": 2,
+   "measured": 2,
+   "covered": 1,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "壮瞥町": {
+   "cells": 83,
+   "rows": [
+    {
+     "parent": 3,
+     "mesh": "63416092",
+     "lots": 99,
+     "hectares": 58.7767,
+     "outline": "a86fe7085d32093fd663ce4dce29876beedc9bbb3c96318fe1240f029542fa07",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 289.89,
+     "gate": "coverage",
+     "coverage": 0.9996281536316777,
+     "dem1a": "86a692d402969feca7f414a6e9a8ab76e61a79d848650c763cca89725bfd8e85",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 9,
+     "mesh": "63416082",
+     "lots": 28,
+     "hectares": 53.7412,
+     "outline": "11e487c1ce027e4909bba9bdd751c90537967b0e478d39a5d913c8daa7896254",
+     "coarse": "DEM10B",
+     "relief": 237.552,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "f57c783fe7ad699d6150dc8f82105a168431c20d446224b7220700a69ea6c5d2",
+     "msr": [
+      58.93,
+      51.85
+     ],
+     "steep": 66.0,
+     "ski": {
+      "eligible": 1,
+      "coverage": 1
+     }
+    },
+    {
+     "parent": 5,
+     "mesh": "63416050",
+     "lots": 952,
+     "hectares": 146.1609,
+     "outline": "b2306cf80d59c33df0d8ca400c7d6c94ea13a5624027423d4c8c02f8749795dc",
+     "coarse": "DEM10B",
+     "relief": 231.642,
+     "gate": "coverage",
+     "coverage": 0.9969292310752293,
+     "dem1a": "78c80681aa711e29f99082c7dcda7043318d7a91ecd11a354b633a7dec22e33d",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 8,
+     "mesh": "63406749",
+     "lots": 5,
+     "hectares": 31.4158,
+     "outline": "83e0b0dc00e2131f3e46a17abeb75946f6515a42ae6c7f7e5d64e55de30a6f3f",
+     "coarse": "DEM10B",
+     "relief": 206.413,
+     "gate": "coverage",
+     "coverage": 0.991903820638488,
+     "dem1a": "343a886df8781b8ddc0379168a4663d07b277cb4780abf1885deac2dc503e541",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 21,
+     "mesh": "63416071",
+     "lots": 136,
+     "hectares": 71.7182,
+     "outline": "abbb5387816cdabd5a72d8b68d176120038618418230e276a5386e08008a8ebc",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 193.651,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "6ecc133b9c74d2e416388076626d2b6765f005714e1e244b537a6cc18a7eb1e7",
+     "msr": [
+      92.13,
+      87.0
+     ],
+     "steep": 40.5,
+     "ski": {
+      "eligible": 1,
+      "return": 1
+     }
+    },
+    {
+     "parent": 17,
+     "mesh": "63416082",
+     "lots": 321,
+     "hectares": 49.9619,
+     "outline": "ba26821f2173f77289c9f07dd78ea04931502dc61b49ce1e966e23f70791c8c8",
+     "coarse": "DEM5A+DEM10B",
+     "relief": 186.393,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "f2ccf07077ff8d6e7b2d68a9e6ea981e78ce89997ced70ddcf27953d18f889f7",
+     "msr": [
+      47.92,
+      46.12
+     ],
+     "steep": 17.0,
+     "ski": {}
+    }
+   ],
+   "lots": 12481,
+   "clearable": 10334,
+   "components": 365,
+   "area": 119,
+   "relief": 36,
+   "outside": 30,
+   "study": 6,
+   "measured": 6,
+   "covered": 3,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "洞爺湖町": {
+   "cells": 25,
+   "rows": [
+    {
+     "parent": 0,
+     "mesh": "64400703",
+     "lots": 844,
+     "hectares": 273.5943,
+     "outline": "92e2b17443a706ec579014a132a5757adddcaf3c6186d7018ce9311aed27b9d1",
+     "coarse": "DEM10B",
+     "relief": 390.114,
+     "gate": "coverage",
+     "coverage": 0.9995682552191443,
+     "dem1a": "e2067b9880836fc765dda961e6cdf6771948b10b331c650299348293ad014585",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 1,
+     "mesh": "63407793",
+     "lots": 97,
+     "hectares": 203.2406,
+     "outline": "552bedb235055a041a5070c432198dc440db132ece07bdde0f1af4322237f76f",
+     "coarse": "DEM10B",
+     "relief": 386.111,
+     "gate": "coverage",
+     "coverage": 0.9989568811352408,
+     "dem1a": "fc2b6af30f48ce40f976c3ae950b007c5971ce63ba3fac165b936907074f3943",
+     "msr": null,
+     "steep": null
+    },
+    {
+     "parent": 2,
+     "mesh": "63407771",
+     "lots": 113,
+     "hectares": 94.1679,
+     "outline": "0f48e704b63f58992bcf46bfdc8674eb52fbfdb2a7a70d7a16d66de5c04ab75f",
+     "coarse": "DEM10B",
+     "relief": 317.606,
+     "gate": "return",
+     "coverage": 1.0,
+     "dem1a": "da46c3ffc4be2240efe2a6918e1d8b4bda07a16613679ee91435ab23c06b0bd6",
+     "msr": [
+      55.3,
+      53.2
+     ],
+     "steep": 85.5,
+     "ski": {
+      "eligible": 7,
+      "return": 7
+     }
+    },
+    {
+     "parent": 0,
+     "mesh": "63407792",
+     "lots": 5,
+     "hectares": 8.5245,
+     "outline": "3ca7141da11c55172a94b29feb32b91be36d3f78235b670b2a0ad030b33a7796",
+     "coarse": "DEM10B",
+     "relief": 174.483,
+     "gate": "coverage",
+     "coverage": 0.9839865530422838,
+     "dem1a": "a5f4ba596b385d7733d213c74706e4163710cea0a5290b6c9b992029368594fd",
+     "msr": null,
+     "steep": null
+    }
+   ],
+   "lots": 4961,
+   "clearable": 4665,
+   "components": 75,
+   "area": 18,
+   "relief": 7,
+   "outside": 4,
+   "study": 4,
+   "measured": 4,
+   "covered": 1,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "上富良野町": {
+   "cells": 0,
+   "rows": [],
+   "study": 0,
+   "measured": 0,
+   "covered": 0,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "美瑛町": {
+   "cells": 0,
+   "rows": [],
+   "study": 0,
+   "measured": 0,
+   "covered": 0,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "富良野市": {
+   "cells": 0,
+   "rows": [],
+   "study": 0,
+   "measured": 0,
+   "covered": 0,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "中富良野町": {
+   "cells": 0,
+   "rows": [],
+   "study": 0,
+   "measured": 0,
+   "covered": 0,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  },
+  "占冠村": {
+   "cells": 0,
+   "rows": [],
+   "study": 0,
+   "measured": 0,
+   "covered": 0,
+   "msr": 0,
+   "trimmed": 0,
+   "gates": 0,
+   "limit": 0,
+   "audit": 0,
+   "published": 0
+  }
+ },
+ "full_tiles": 5596,
+ "tiles": 1155,
+ "measurements": 53
+}

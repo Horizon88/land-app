@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honshu resort parcels · SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101920;color:#eff6fa;font:15px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:minmax(350px,390px) 1fr;height:100dvh}
+aside{padding:20px;overflow:auto}
+a{color:#8edbfb}h1{font-size:23px;margin:12px 0}h2{font-size:18px;margin:14px 0 4px}
+p{margin:6px 0 12px}small,.muted{color:#b6c8d4;font-size:13px}
+select{display:block;margin:6px 0 12px;width:100%;background:#203440;color:white;border:1px solid #557280;border-radius:6px;padding:10px;font:inherit}
+#map{background:#233441;min-width:0}
+#warning{border-left:3px solid #f2c273;background:#302921;padding:10px 12px;color:#ffe3af}
+#metrics{font-variant-numeric:tabular-nums;border-block:1px solid #39515f;padding:10px 0;margin:12px 0}
+details{margin:10px 0}summary{cursor:pointer;color:#8edbfb}
+#key{background:#101920ef;color:white;border-radius:5px;padding:8px 12px;line-height:1.65}
+#key span{display:inline-block;width:12px;height:9px;margin-right:6px}
+#lots{max-height:185px;overflow:auto}
+button{display:block;background:transparent;border:0;border-bottom:1px solid #39515f;color:white;padding:8px;text-align:left;width:100%;cursor:pointer}
+button:hover,button:focus{background:#294552}
+@media(max-width:730px){body{display:flex;flex-direction:column}#map{order:-1;height:43dvh;flex:none}aside{padding:12px 16px}h1{font-size:20px;margin:6px 0}#key{font-size:11px}}
+</style>
+<aside>
+<a href="index.html#snowrecon-honshu">← SnowRecon · Honshu</a>
+<h1>Resort parcel review</h1>
+<div id="warning"><b>Registry hold · 県有林</b><br>Private title and prefectural forest status remain unverified. No clearing or ski access confirmed.</div>
+<label for="site">Resort or lift site</label><select id="site"><option>Loading…</option></select>
+<h2 id="place"></h2>
+<div id="evidence" class="muted"></div>
+<p id="summary"></p>
+<label for="assembly">Area to inspect</label><select id="assembly"></select>
+<div id="metrics"></div>
+<details id="list"><summary id="count"></summary><div id="lots"></div></details>
+<div id="sources"></div>
+<details><summary>How to read the map</summary>
+<p>The dashed line marks a search area. Prior outlines can include older cadastral assemblies. Lift tags alone cannot establish a resort closure. Terrain on a search buffer can extend beyond ski runs.</p>
+<p>MOJ 2026 numbered lots in the pin municipality include positive overlaps and one ring of shared edges. Missing coverage indicates a mapping gap. The base screen excludes any A13 national or protection forest and A12 agricultural-zone overlap. Purple lots touch a base and include 保安林. No clearing is assumed there. A13 private planning coverage cannot establish title.</p>
+<p>Tohoku v2 compares the lowest sampled cell’s G02 snow normal with 125.5 ± 8.22 cm. Terrain checks use 150 m relief, a 100 m sustained steep limit and 150 m of connected intermediate vertical. A connected band is only a return proxy. Lower-resolution terrain remains provisional.</p>
+<p>Existing site roads measure outline proximity. New sites and assemblies use distance from the sampled low point. Vehicle lengths are modeled one-way approaches on the original site. Confirm winter access, actual return, permissions and storm capacity separately.</p>
+<a href="snowrecon_honshu_swarm_a.json">Download parcel evidence</a>
+</details>
+</aside>
+<div id="map" aria-label="Resort and parcel map"></div>
+<script src="vendor/leaflet.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const map=L.map('map',{preferCanvas:true});
+const photo=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/ort/{z}/{x}/{y}.jpg',{
+  maxNativeZoom:17,maxZoom:20,attribution:'<a href="https://maps.gsi.go.jp/">GSI</a> · MOJ 2026 · MLIT · © OpenStreetMap contributors'
+});
+const topo=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:20});
+topo.options.attribution=photo.options.attribution;
+L.control.layers({'GSI terrain':topo,'GSI aerial':photo}).addTo(map);
+topo.addTo(map);
+
+const legend=L.control({position:'bottomleft'});
+legend.onAdd=()=>{
+  const box=L.DomUtil.create('div');box.id='key';
+  for(const [color,text] of [['white','Search area'],['#48c9ea','Base review'],['#cf91ff','Ski-through review'],['#fc9768','Excluded / outside group']]){
+    const chip=document.createElement('span');chip.style.background=color;
+    box.append(chip,text,document.createElement('br'));
+  }
+  return box;
+};
+legend.addTo(map);
+const layer=L.featureGroup().addTo(map);
+function option(select,title,value){select.add(new Option(title,value))}
+function link(title,url){
+  const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noopener';
+  el('sources').append(a,' ');
+}
+function flags(p){
+  return [p.kokuyu&&'国有林',p.hoan&&'保安林',p.farm&&'A12 agriculture',p.private_plan&&'民有林 plan'].filter(Boolean).join(' · ')||'No mapped overlap';
+}
+const unit=x=>x==null?'unknown':x+' m';
+function show(r){
+  el('place').textContent=r.municipality+' · '+(r.name||r.id);
+  el('evidence').textContent=(r.basis==='MOJ assembly'?'Legacy AMX assembly':r.basis)+' · '+r.lat+', '+r.lon;
+  const direct=r.lots.filter(p=>p.direct).length;
+  el('summary').textContent=(direct?direct+' overlapping and '+(r.lots.length-direct)+' adjoining lots · '+(Math.floor(r.coverage*10000)/100)+'% covered':'No intersecting numbered MOJ lots')+'. Area overlaps · '+flags(r.footprint);
+  el('sources').replaceChildren();
+  if(r.source)link('Resort history ↗',r.source);
+  for(const id of r.osm_ids)link('OSM '+id,'https://www.openstreetmap.org/way/'+id+'/history');
+  const select=el('assembly');select.replaceChildren();
+  option(select,'Search area · '+r.groups.length+' base groups','');
+  r.groups.forEach((a,i)=>{
+    option(select,'Base '+(i+1)+' · '+a.base.length+' lots',i+'-base');
+    if(a.through.length)option(select,'Base '+(i+1)+' + '+a.through.length+' ski-through',i+'-combined');
+  });
+  select.onchange=()=>draw(r,select.value);
+  draw(r,'');
+}
+function draw(r,value){
+  layer.clearLayers();
+  const [index,lane]=value.split('-'),group=r.groups[index];
+  const m=group?group[lane+'_metrics']:r.terrain;
+  const checks=group?group[lane+'_check']:'Search area only';
+  const lines=[checks];
+  if(m){
+    lines.push(m.dem+' · '+unit(m.base_m)+' → '+unit(m.top_m)+' · relief '+unit(m.relief_m),
+      '15–25° '+m.pct_15_25+'% · 25–35° '+m.pct_25_35+'% · >35° '+m.pct_35p+'%',
+      'Longest steep run '+unit(m.steep_max_run_m),
+      'Connected return '+unit(m.return_15_25_m)+' vertical',
+      'Fall-line return '+unit(m.return_chord_drop_m)+' vertical',
+      'Tohoku v2 · '+(m.snow_cm??'—')+' cm · '+(m.floor_v2||'unknown'),
+      'Road '+unit(m.road_m));
+    if(m.cat_m||m.tracked_m)lines.push('Cat '+unit(m.cat_m)+' · tracked '+unit(m.tracked_m));
+  }
+  el('metrics').replaceChildren(...lines.map(t=>{const div=document.createElement('div');div.textContent=t;return div}));
+  const area=L.geoJSON(r.geometry,{style:{color:'white',dashArray:'7 5',weight:3,fillOpacity:0},interactive:false}).addTo(layer);
+  const groups=group?[group]:r.groups;
+  const base=new Set(groups.flatMap(a=>a.base)),through=new Set(groups.flatMap(a=>a.through));
+  const bounds=L.latLngBounds([]);
+  const list=el('lots');list.replaceChildren();
+  r.lots.forEach((p,i)=>{
+    if(group&&!base.has(i)&&!(lane==='combined'&&through.has(i)))return;
+    const color=base.has(i)?'#48c9ea':through.has(i)?'#cf91ff':'#fc9768';
+    const poly=L.geoJSON(p.geometry,{style:{color,weight:1.6,fillOpacity:.32}}).addTo(layer);
+    const text=p.所在+' '+p.地番+' · '+(p.direct?'overlap':'adjacent')+' · '+flags(p);
+    const popup=document.createElement('div');popup.textContent=text;
+    poly.bindPopup(popup);bounds.extend(poly.getBounds());
+    const btn=document.createElement('button');btn.textContent=text;
+    btn.onclick=()=>{map.fitBounds(poly.getBounds(),{maxZoom:19});poly.openPopup()};
+    list.append(btn);
+  });
+  el('count').textContent='所在 / 地番 · '+list.childElementCount+' lots';
+  el('list').open=false;
+  area.bringToFront();
+  map.fitBounds(group?bounds:area.getBounds(),{padding:[22,22],maxZoom:18});
+}
+fetch('snowrecon_honshu_swarm_a.json').then(res=>res.json()).then(({sites:rows})=>{
+  const select=el('site');select.replaceChildren();
+  for(const r of rows.sort((a,b)=>b.terrain.top_m-a.terrain.top_m)){
+    option(select,r.id+' · '+r.municipality+' · '+r.terrain.top_m+' m',r.id);
+  }
+  function openSite(){
+    const r=rows.find(x=>x.id===location.hash.slice(1))||rows[0];
+    select.value=r.id;show(r);
+  }
+  select.onchange=()=>location.hash=select.value;
+  window.addEventListener('hashchange',openSite);openSite();
+}).catch(e=>{el('summary').textContent='Unable to load parcel evidence.';console.error(e)});
+</script>
+</html>

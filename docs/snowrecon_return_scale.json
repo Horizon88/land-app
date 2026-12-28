@@ -1,0 +1,6134 @@
+{
+ "_inputs": {
+  "data/snowrecon_pipeline_r80.json": "a0ac7d1bdd86a9d1896d77308e778f503a96ae85cadb06c1b201f46fde04d1c9",
+  "data/snowrecon_components.json": "febc93915d47c6e630b29f45abd8e1125a7db8527ed15903396d71713c844345",
+  "data/snowrecon_trim.json": "7772363c6843f2e0cf94d96b14eca601052e58a7d9eb603ad1cc3ce36a25b66d",
+  "docs/snowrecon_restation.json": "5ebe50f71c8e7901e3ef1f4dc8e96505de6ded8415df4ae408c1dcfba393ef51",
+  "docs/snowrecon_policy_report.json": "d5a8d26150600797ea5543fbfb4506ddbe4b549ea8d8315d1d0de023e2641bb4",
+  "data/snowrecon_batch.json": "aa5cebd97b37067fabbfdac90b9c41c9cb4a54da1a803aba81a050d5e05c6a9b",
+  "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
+  "scripts/snowrecon_component_seeds.json": "f590b45dc5333b9d84803e1fb1612be029e20369c9137ec6370b0c4c15b5f1c4",
+  "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012",
+  "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+  "data/snowrecon_snowline.json": "ae16f85f7d589835a108ab0c0af396c31912b3c4e14cbdbd610ee9fbd3929554"
+ },
+ "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268",
+ "metric": "pixel",
+ "offered": false,
+ "calibration": {
+  "easy": {
+   "n": 14,
+   "m0": 0,
+   "m1": 0
+  },
+  "intermediate": {
+   "n": 34,
+   "m0": 0,
+   "m1": 3
+  },
+  "advanced": {
+   "n": 23,
+   "m0": 1,
+   "m1": 1
+  },
+  "farm": {
+   "n": 7,
+   "m0": 0,
+   "m1": 0
+  },
+  "relief": {
+   "n": 26,
+   "m0": 0,
+   "m1": 0
+  },
+  "positive": {
+   "n": 48,
+   "m0": 0,
+   "m1": 3
+  },
+  "negative": {
+   "n": 56,
+   "m0": 1,
+   "m1": 1
+  }
+ },
+ "samples": [
+  {
+   "way": 213556362,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 169.61,
+   "relief": 177.06,
+   "dem": "41eaea32681478f254d8a5bca8b351c321e1cb06d85fe15384a30c52e2895723",
+   "steep": 3.5,
+   "m0": {
+    "median": 45.03334530985239,
+    "p25": 41.31253197903132,
+    "passed": false
+   },
+   "m1": {
+    "median": 72.97540675417707,
+    "p25": 72.33245963946848,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556364,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 151.92999999999995,
+   "relief": 163.75,
+   "dem": "018bff3c91cf38a5e6c109cd8b8ac56da6d6c62cf19d79fd1a4cd61ee1f24656",
+   "steep": 0.0,
+   "m0": {
+    "median": 68.47565944250289,
+    "p25": 66.61444215733724,
+    "passed": false
+   },
+   "m1": {
+    "median": 75.35740846956503,
+    "p25": 74.83880109709304,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556368,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 227.98000000000002,
+   "relief": 239.79,
+   "dem": "14dec69b32d7fb3482fd1ca747ba856f800ecc103c8a79313bf9605167e55d67",
+   "steep": 0.0,
+   "m0": {
+    "median": 67.89788878663904,
+    "p25": 63.36452528070646,
+    "passed": false
+   },
+   "m1": {
+    "median": 168.92239157220394,
+    "p25": 164.9118209043311,
+    "passed": true
+   }
+  },
+  {
+   "way": 213556370,
+   "area": "niseko",
+   "group": "easy",
+   "drop": 316.78,
+   "relief": 323.89,
+   "dem": "d21677a4e2576e8777f0afadf06faad214145d25b14de7213c8287cd1441873b",
+   "steep": 3.5,
+   "m0": {
+    "median": 87.81719947508168,
+    "p25": 87.29803575680586,
+    "passed": false
+   },
+   "m1": {
+    "median": 58.15014412848893,
+    "p25": 56.883211302730416,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556371,
+   "area": "niseko",
+   "group": "easy",
+   "drop": 522.21,
+   "relief": 528.92,
+   "dem": "fe9cd158258628bc63bcd4925ab1a293788c48afabc489cf6ad202a6efad2e23",
+   "steep": 6.0,
+   "m0": {
+    "median": 98.46135908574848,
+    "p25": 96.53336915620983,
+    "passed": false
+   },
+   "m1": {
+    "median": 92.02670903056014,
+    "p25": 91.80664112606735,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556372,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 158.20000000000005,
+   "relief": 172.32,
+   "dem": "abfbbbd8aafe1fbb1ed3ebcc224697d2a50341e3785d72e4cc7b817fec7f8bfb",
+   "steep": 5.0,
+   "m0": {
+    "median": 38.36461607531692,
+    "p25": 32.70858993725187,
+    "passed": false
+   },
+   "m1": {
+    "median": 93.36895360222519,
+    "p25": 92.29705792407589,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556375,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 165.94999999999993,
+   "relief": 179.11,
+   "dem": "2656d6b92d6684a02406bea1d41efacd8734a15de2adea4d6314d555981b66a3",
+   "steep": 4.0,
+   "m0": {
+    "median": 38.79006427508557,
+    "p25": 37.38309640630251,
+    "passed": false
+   },
+   "m1": {
+    "median": 34.90942806136604,
+    "p25": 34.72043208846901,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556376,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 340.93,
+   "relief": 348.93,
+   "dem": "b89859523aae46b29b7cdeef3c3a2a5dd6059a1d74b287d93a05b3fe3c98fb7e",
+   "steep": 12.0,
+   "m0": {
+    "median": 79.88541176657614,
+    "p25": 68.07434315591736,
+    "passed": false
+   },
+   "m1": {
+    "median": 86.36139445779779,
+    "p25": 85.96086662551195,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556377,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 159.84999999999997,
+   "relief": 172.28,
+   "dem": "1e305265be63f1b42c55233a1ed29e29f6e8d57864cec550f3d2212384916d8c",
+   "steep": 0.0,
+   "m0": {
+    "median": 29.220757343594983,
+    "p25": 27.300665423217225,
+    "passed": false
+   },
+   "m1": {
+    "median": 39.96374265894303,
+    "p25": 39.879600576883504,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556379,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 150.97000000000003,
+   "relief": 156.54,
+   "dem": "86b77e37bcc778fdf312278435f16c52cc1fb0022319adafd863390a3ee3a85c",
+   "steep": 4.0,
+   "m0": {
+    "median": 94.87897192026298,
+    "p25": 75.47366464692197,
+    "passed": false
+   },
+   "m1": {
+    "median": 40.3708876394557,
+    "p25": 39.808322588990706,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556381,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 187.2199999999999,
+   "relief": 197.78,
+   "dem": "bf0cbfe1ee0cfadfe7910ccde2063abf1bc6963717ce72428b24c4f62ee67255",
+   "steep": 0.0,
+   "m0": {
+    "median": 90.0815442449221,
+    "p25": 89.52569735224287,
+    "passed": false
+   },
+   "m1": {
+    "median": 96.92642827655266,
+    "p25": 88.47848080963507,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556383,
+   "area": "niseko",
+   "group": "easy",
+   "drop": 168.94000000000005,
+   "relief": 175.65,
+   "dem": "72c2098e39d173563dcb0399cd06ee7c17603918aa7c83fa79ab6209d78be557",
+   "steep": 3.0,
+   "m0": {
+    "median": 47.55388712751687,
+    "p25": 46.95378119582625,
+    "passed": false
+   },
+   "m1": {
+    "median": 44.27425623416423,
+    "p25": 37.87878906528499,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556385,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 442.90999999999997,
+   "relief": 446.98,
+   "dem": "af024e57ed10c1f78fc434fb3af537a52f548f8f61e832353dbf0699c3a87f8b",
+   "steep": 26.0,
+   "m0": {
+    "median": 68.47097057250193,
+    "p25": 59.451031414502296,
+    "passed": false
+   },
+   "m1": {
+    "median": 87.53255894316345,
+    "p25": 87.03461609019999,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556386,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 320.01,
+   "relief": 329.52,
+   "dem": "e742d04aea17d2c8f606e52c54e49315f20d7fd29a72975d8acdb382cc734b44",
+   "steep": 4.0,
+   "m0": {
+    "median": 94.56043908984657,
+    "p25": 93.43547257757035,
+    "passed": false
+   },
+   "m1": {
+    "median": 95.8712451315514,
+    "p25": 95.53949787152342,
+    "passed": false
+   }
+  },
+  {
+   "way": 213556387,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 211.35000000000002,
+   "relief": 222.7,
+   "dem": "c97e1de2fad7786c2069fdde179651dd97348ac85e3dddfecb33ca3738899c6f",
+   "steep": 12.0,
+   "m0": {
+    "median": 29.622983917566216,
+    "p25": 29.368495551708804,
+    "passed": false
+   },
+   "m1": {
+    "median": 34.96247907235664,
+    "p25": 34.76881288131341,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573386,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 223.35000000000002,
+   "relief": 230.05,
+   "dem": "f12b852c9d437b742291ea74c03b132b67218a0859dcf365475f20b94e203993",
+   "steep": 7.0,
+   "m0": {
+    "median": 15.012592509587677,
+    "p25": 14.021381944158875,
+    "passed": false
+   },
+   "m1": {
+    "median": 27.630840632588274,
+    "p25": 27.25812245881005,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573387,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 159.74,
+   "relief": 166.63,
+   "dem": "ba32a73fefff1370259e3ceb143e3f05c06a6536f7f3b8434d23b9b720927478",
+   "steep": 5.0,
+   "m0": {
+    "median": 41.83209604688548,
+    "p25": 41.28070748322976,
+    "passed": false
+   },
+   "m1": {
+    "median": 43.96540931643506,
+    "p25": 43.54636258493275,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573389,
+   "area": "niseko",
+   "group": "easy",
+   "drop": 353.84999999999997,
+   "relief": 357.03,
+   "dem": "984c2250a09752389eeef5e051d48c499c1335243f678f8fc33aa69a9122704b",
+   "steep": 7.5,
+   "m0": {
+    "median": 79.97156015604358,
+    "p25": 78.4391595072271,
+    "passed": false
+   },
+   "m1": {
+    "median": 36.68418644152683,
+    "p25": 36.34138353789737,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573390,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 220.43,
+   "relief": 223.79,
+   "dem": "d89ebd684780a03cde0970ee3732c3f7ec721836632db05eb8a801b996a8cd30",
+   "steep": 0.0,
+   "m0": {
+    "median": 46.07452935850279,
+    "p25": 45.56678735439442,
+    "passed": false
+   },
+   "m1": {
+    "median": 129.1029152474783,
+    "p25": 128.6707774083571,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573393,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 184.05000000000007,
+   "relief": 191.64,
+   "dem": "eef235f9b665e6b542a60fa4aca9704b9573b13c4f19699d93e9fc8848de9f72",
+   "steep": 0.0,
+   "m0": {
+    "median": 56.46868093900031,
+    "p25": 56.4039135471473,
+    "passed": false
+   },
+   "m1": {
+    "median": 64.88959754020172,
+    "p25": 56.38547393052275,
+    "passed": false
+   }
+  },
+  {
+   "way": 213573396,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 174.5,
+   "relief": 187.87,
+   "dem": "48103b4522a11eb918c4e90c1addbefb2b2c522fb7ed52669f4247934ef49cb0",
+   "steep": 8.5,
+   "m0": {
+    "median": 48.45934122022186,
+    "p25": 35.17623363547402,
+    "passed": false
+   },
+   "m1": {
+    "median": 46.99594315296599,
+    "p25": 46.888731120874084,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209824,
+   "area": "rusutsu",
+   "group": "easy",
+   "drop": 210.97000000000003,
+   "relief": 214.02,
+   "dem": "6ce28cd2d5747d5bc19a6ecd168bd03c856904681256f7aa05a671d5806ac8d8",
+   "steep": 0.0,
+   "m0": {
+    "median": 22.783226423095925,
+    "p25": 21.378711153411402,
+    "passed": false
+   },
+   "m1": {
+    "median": 11.381506560023553,
+    "p25": 11.179381505427074,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209826,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 394.91999999999996,
+   "relief": 398.93,
+   "dem": "14847f95f0af24fcccbfe1dd03822302de18b15609a55aaa39154ece44a0be84",
+   "steep": 0.0,
+   "m0": {
+    "median": 61.63662371758198,
+    "p25": 59.178115237679094,
+    "passed": false
+   },
+   "m1": {
+    "median": 37.34743015812148,
+    "p25": 37.15934304709302,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209828,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 535.5200000000001,
+   "relief": 536.8,
+   "dem": "f9437da26303d071424bc73c82d7fd5634c59ee463170d3409f202c447448700",
+   "steep": 0.0,
+   "m0": {
+    "median": 78.63207762179798,
+    "p25": 78.10196438247712,
+    "passed": false
+   },
+   "m1": {
+    "median": 70.65439146873416,
+    "p25": 70.47811889799118,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209838,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 371.67,
+   "relief": 375.48,
+   "dem": "db29c610151277bcce410bb3a68ed783bfdf27d85c4d2bcda443971b27acbb05",
+   "steep": 0.0,
+   "m0": {
+    "median": 107.56407264223168,
+    "p25": 107.11175448671145,
+    "passed": false
+   },
+   "m1": {
+    "median": 22.190122242128155,
+    "p25": 18.14924945319524,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209844,
+   "area": "rusutsu",
+   "group": "easy",
+   "drop": 222.0300000000001,
+   "relief": 229.21,
+   "dem": "d3c8e4009a1f09cbed0dddb4c8f89bd6202a9ae2dba919edb809f87274a677da",
+   "steep": 0.0,
+   "m0": {
+    "median": 24.383995265601072,
+    "p25": 23.894872267676107,
+    "passed": false
+   },
+   "m1": {
+    "median": 17.626471879101814,
+    "p25": 17.578640523518544,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209846,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 441.24,
+   "relief": 443.04,
+   "dem": "9bbdc7175f8ea976ab79d3d755dc86bbd98f1de30f5c426832edfea1ccea2f40",
+   "steep": 0.0,
+   "m0": {
+    "median": 45.436604214266026,
+    "p25": 45.02446550941525,
+    "passed": false
+   },
+   "m1": {
+    "median": 55.74038651404328,
+    "p25": 47.662333393389446,
+    "passed": false
+   }
+  },
+  {
+   "way": 266209848,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 363.54999999999995,
+   "relief": 367.25,
+   "dem": "fed631ec6b9ff0c1af3ccdc09e8229578b72fe7ccffa8a5c830cfa6b2ebabfe7",
+   "steep": 0.0,
+   "m0": {
+    "median": 125.17965468271473,
+    "p25": 121.855811897179,
+    "passed": false
+   },
+   "m1": {
+    "median": 69.87580110774087,
+    "p25": 69.3328862963478,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028776,
+   "area": "kiroro",
+   "group": "intermediate",
+   "drop": 231.84000000000003,
+   "relief": 234.59,
+   "dem": "2924c29b5aeaece88640a36ae856970a8b9a336e46070a2b040d161b2431201b",
+   "steep": 0.0,
+   "m0": {
+    "median": 90.77597296966132,
+    "p25": 89.92814376698257,
+    "passed": false
+   },
+   "m1": {
+    "median": 39.694305821774776,
+    "p25": 38.297503775706275,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028777,
+   "area": "kiroro",
+   "group": "intermediate",
+   "drop": 235.27999999999997,
+   "relief": 237.94,
+   "dem": "bf6b779e528339851ea297644859ca19eff57a5095482799905abdebf531b811",
+   "steep": 0.0,
+   "m0": {
+    "median": 113.03050668757163,
+    "p25": 112.14885828512698,
+    "passed": false
+   },
+   "m1": {
+    "median": 53.76900115651051,
+    "p25": 53.58307873226019,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028779,
+   "area": "kiroro",
+   "group": "advanced",
+   "drop": 260.81999999999994,
+   "relief": 264.06,
+   "dem": "44fc364b59f0233aa9bf9336b6002a84bb1b56c99983acd3f292df06d50cad0d",
+   "steep": 33.0,
+   "m0": {
+    "median": 36.13112448564061,
+    "p25": 33.145156293885805,
+    "passed": false
+   },
+   "m1": {
+    "median": 63.32135598337993,
+    "p25": 63.069324416442726,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028781,
+   "area": "kiroro",
+   "group": "advanced",
+   "drop": 260.81999999999994,
+   "relief": 268.71,
+   "dem": "112957f42a5d50ed7380ec6c3bc3c187c637f40d0cb1434b5aa976917d1129e3",
+   "steep": 0.0,
+   "m0": {
+    "median": 36.612731561795385,
+    "p25": 34.681511843773905,
+    "passed": false
+   },
+   "m1": {
+    "median": 45.88224775001123,
+    "p25": 45.376356792744275,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028785,
+   "area": "kiroro",
+   "group": "intermediate",
+   "drop": 230.42999999999995,
+   "relief": 233.01,
+   "dem": "bf6b779e528339851ea297644859ca19eff57a5095482799905abdebf531b811",
+   "steep": 0.0,
+   "m0": {
+    "median": 88.08387905148402,
+    "p25": 87.8433762775667,
+    "passed": false
+   },
+   "m1": {
+    "median": 59.31840936074781,
+    "p25": 55.21795935520967,
+    "passed": false
+   }
+  },
+  {
+   "way": 327028790,
+   "area": "kiroro",
+   "group": "easy",
+   "drop": 330.93000000000006,
+   "relief": 333.71,
+   "dem": "3ffc9015afda1fe6a3731a7becb37531f251329ecda838bb3b83472a789848df",
+   "steep": 0.0,
+   "m0": {
+    "median": 34.97602480739255,
+    "p25": 34.28007164503242,
+    "passed": false
+   },
+   "m1": {
+    "median": 35.552875525359696,
+    "p25": 35.52404874969611,
+    "passed": false
+   }
+  },
+  {
+   "way": 327029109,
+   "area": "kiroro",
+   "group": "advanced",
+   "drop": 188.0,
+   "relief": 195.08,
+   "dem": "95eccd3a68e6b6c56a1475e53c1f0a4a9737c3a57245221730b4381dd0027326",
+   "steep": 48.0,
+   "m0": {
+    "median": 11.57142185178651,
+    "p25": 9.607813946106063,
+    "passed": false
+   },
+   "m1": {
+    "median": 13.905326010063959,
+    "p25": 13.731985632692385,
+    "passed": false
+   }
+  },
+  {
+   "way": 327030383,
+   "area": "kiroro",
+   "group": "intermediate",
+   "drop": 333.9,
+   "relief": 344.16,
+   "dem": "6d1ef5cb75d7c2f1eb36e49db97864004ea69e2b221d4253c7837266caad98d5",
+   "steep": 0.0,
+   "m0": {
+    "median": 140.69068390308576,
+    "p25": 136.6268035349726,
+    "passed": false
+   },
+   "m1": {
+    "median": 177.970029895072,
+    "p25": 148.68305039409543,
+    "passed": true
+   }
+  },
+  {
+   "way": 327058121,
+   "area": "kiroro",
+   "group": "advanced",
+   "drop": 312.59000000000015,
+   "relief": 321.28,
+   "dem": "dcaf748f2bb6e0329f0871b406ed928c96c0e796ecbd89add6859aaea8cc60c0",
+   "steep": 0.0,
+   "m0": {
+    "median": 152.78582191006808,
+    "p25": 141.53550734215705,
+    "passed": true
+   },
+   "m1": {
+    "median": 226.3554919473887,
+    "p25": 217.7568010053313,
+    "passed": true
+   }
+  },
+  {
+   "way": 327059672,
+   "area": "kiroro",
+   "group": "intermediate",
+   "drop": 282.34000000000015,
+   "relief": 289.11,
+   "dem": "7f6409609b4fe63bcdfb0a06f6e95831e8eb4dad51b57489c54c53915afc1d4a",
+   "steep": 7.0,
+   "m0": {
+    "median": 115.39032354954452,
+    "p25": 114.86421002789703,
+    "passed": false
+   },
+   "m1": {
+    "median": 156.08565102489683,
+    "p25": 144.8940396021543,
+    "passed": true
+   }
+  },
+  {
+   "way": 331223299,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 168.58000000000004,
+   "relief": 180.88,
+   "dem": "9155ad33e72f541fb6e3be16a3fa286127351ffaf201164359f10fc1e367fe8f",
+   "steep": 0.0,
+   "m0": {
+    "median": 94.23086132976317,
+    "p25": 87.58504908053456,
+    "passed": false
+   },
+   "m1": {
+    "median": 36.25471500711302,
+    "p25": 36.196190216125785,
+    "passed": false
+   }
+  },
+  {
+   "way": 331235412,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 182.2600000000001,
+   "relief": 198.31,
+   "dem": "2a96d1db33ff8ec53a5cf232418762639f154a4fa7416578c8aac8479b9e0af8",
+   "steep": 10.0,
+   "m0": {
+    "median": 104.19931453913955,
+    "p25": 75.38813303206052,
+    "passed": false
+   },
+   "m1": {
+    "median": 108.62112265153257,
+    "p25": 105.83037723975463,
+    "passed": false
+   }
+  },
+  {
+   "way": 331235413,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 189.32000000000005,
+   "relief": 200.58,
+   "dem": "36c2bc224c03f43ae1df0bf18992979f7f12c843e2f060598ddbcde571647a7b",
+   "steep": 5.0,
+   "m0": {
+    "median": 55.45434834226273,
+    "p25": 53.15902274153558,
+    "passed": false
+   },
+   "m1": {
+    "median": 45.42352836996645,
+    "p25": 44.15425318758929,
+    "passed": false
+   }
+  },
+  {
+   "way": 334591431,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 204.61,
+   "relief": 214.07,
+   "dem": "9bd041fa60464c2fe3a762694c290ec7b3f995107295786b64b9f9c409b6d3a2",
+   "steep": 0.0,
+   "m0": {
+    "median": 99.63638541684611,
+    "p25": 93.82573831924722,
+    "passed": false
+   },
+   "m1": {
+    "median": 77.49597728881645,
+    "p25": 77.32139622873578,
+    "passed": false
+   }
+  },
+  {
+   "way": 334591432,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 187.39,
+   "relief": 198.47,
+   "dem": "36c2bc224c03f43ae1df0bf18992979f7f12c843e2f060598ddbcde571647a7b",
+   "steep": 6.5,
+   "m0": {
+    "median": 34.892525705384344,
+    "p25": 33.84208235260817,
+    "passed": false
+   },
+   "m1": {
+    "median": 31.09446734254493,
+    "p25": 30.801967626822375,
+    "passed": false
+   }
+  },
+  {
+   "way": 334591434,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 228.93000000000006,
+   "relief": 238.98,
+   "dem": "86ef3d4f9d7cf1b8efdcf37df2cc3e91929722790be0af569671cb562d98d46f",
+   "steep": 7.5,
+   "m0": {
+    "median": 39.25337751051268,
+    "p25": 38.644568877153745,
+    "passed": false
+   },
+   "m1": {
+    "median": 118.11577799344798,
+    "p25": 117.72708318441192,
+    "passed": false
+   }
+  },
+  {
+   "way": 334596804,
+   "area": "niseko",
+   "group": "easy",
+   "drop": 272.29999999999995,
+   "relief": 275.66,
+   "dem": "1828a2e83780e06e64916d6a83978142c277a5f3461afddf30a9f9331c3f4615",
+   "steep": 8.0,
+   "m0": {
+    "median": 47.81817065182963,
+    "p25": 46.97583366970471,
+    "passed": false
+   },
+   "m1": {
+    "median": 43.203748239794834,
+    "p25": 42.90944427204215,
+    "passed": false
+   }
+  },
+  {
+   "way": 334596806,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 260.91999999999996,
+   "relief": 263.63,
+   "dem": "ec1f73ba4a20164f2f4d05af7a5ca40b70589e66557ca8fd755a2780438d5daf",
+   "steep": 28.0,
+   "m0": {
+    "median": 40.891961242930506,
+    "p25": 26.1872375151182,
+    "passed": false
+   },
+   "m1": {
+    "median": 50.61618974903604,
+    "p25": 50.492524876624714,
+    "passed": false
+   }
+  },
+  {
+   "way": 457906875,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 156.10000000000002,
+   "relief": 161.28,
+   "dem": "b7123a9df8b658307db5b30c929d805a6f4a2a11a97e8fc2dff3afb2e1a49d02",
+   "steep": 0.0,
+   "m0": {
+    "median": 100.07110553239764,
+    "p25": 99.55793473874417,
+    "passed": false
+   },
+   "m1": {
+    "median": 101.04579385895968,
+    "p25": 100.75095182786711,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293682,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 161.74,
+   "relief": 167.1,
+   "dem": "f052b22c563c4f163c6920c2621a1cbb5e9a994ed176c6cca087fe0bf216d2a5",
+   "steep": 12.0,
+   "m0": {
+    "median": 38.80556320558219,
+    "p25": 36.606390504080025,
+    "passed": false
+   },
+   "m1": {
+    "median": 142.12777289456494,
+    "p25": 140.00204614127196,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293683,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 382.13,
+   "relief": 384.68,
+   "dem": "3cfe81858a2e8f83f6508229d3687f06ba05129fba3be80ff53a56f183d26480",
+   "steep": 15.0,
+   "m0": {
+    "median": 75.27792787410175,
+    "p25": 74.58151789064112,
+    "passed": false
+   },
+   "m1": {
+    "median": 59.348048325654815,
+    "p25": 59.19546533339579,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293686,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 301.53,
+   "relief": 306.47,
+   "dem": "22cba55fb0a04477928f6d9a71b727e71d11997856515b9501528579a1d170f3",
+   "steep": 4.0,
+   "m0": {
+    "median": 95.39807189047445,
+    "p25": 94.2492687111656,
+    "passed": false
+   },
+   "m1": {
+    "median": 98.45514768687917,
+    "p25": 98.38493595209627,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293688,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 209.66000000000008,
+   "relief": 217.27,
+   "dem": "d7a5b0bbc6699c285605e0d9f1f162881010b4c6e312d55e5aa4553f9d259c1d",
+   "steep": 0.0,
+   "m0": {
+    "median": 25.156477423436797,
+    "p25": 22.92166732878397,
+    "passed": false
+   },
+   "m1": {
+    "median": 38.7903182504665,
+    "p25": 38.704300168640344,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293690,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 411.31000000000006,
+   "relief": 413.09,
+   "dem": "8bc44878155917969a5cee14298de5226dc3371fcca878e99c5fe718502cf215",
+   "steep": 0.0,
+   "m0": {
+    "median": 40.157905529251366,
+    "p25": 39.467364404429674,
+    "passed": false
+   },
+   "m1": {
+    "median": 38.11250791900562,
+    "p25": 38.09259871750646,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293694,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 173.24,
+   "relief": 177.63,
+   "dem": "0e5cfffbd35cade181847b5332aeca32517535b8c57e626fba56305323e2c29f",
+   "steep": 0.0,
+   "m0": {
+    "median": 136.10536918666605,
+    "p25": 135.44645292712175,
+    "passed": false
+   },
+   "m1": {
+    "median": 145.34049787387403,
+    "p25": 145.27404717050086,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293699,
+   "area": "rusutsu",
+   "group": "easy",
+   "drop": 181.64,
+   "relief": 215.24,
+   "dem": "27f0143e2228e2fb0c552ec748606ff373908ebf02aae75f7d463491be609e2b",
+   "steep": 0.0,
+   "m0": {
+    "median": 22.579201007365526,
+    "p25": 17.59285989379444,
+    "passed": false
+   },
+   "m1": {
+    "median": 13.884008607297005,
+    "p25": 13.820824707751683,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293701,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 152.88,
+   "relief": 158.55,
+   "dem": "049066ee7fd0367cde49b2209c8d162272370e5bcb528b2e530fd99f89ec2cea",
+   "steep": 0.0,
+   "m0": {
+    "median": 53.26511265423284,
+    "p25": 52.76633507860032,
+    "passed": false
+   },
+   "m1": {
+    "median": 54.916974466411034,
+    "p25": 54.85361891760866,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293702,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 269.26000000000005,
+   "relief": 273.26,
+   "dem": "f1b238f19585c786312de6798a256c9b1a63a65a4ed522e9ac8e01fc6ce34a4c",
+   "steep": 0.0,
+   "m0": {
+    "median": 55.013194715421264,
+    "p25": 54.503353756438884,
+    "passed": false
+   },
+   "m1": {
+    "median": 83.10096503450058,
+    "p25": 82.52128345833574,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293704,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 210.87,
+   "relief": 214.25,
+   "dem": "d3fe5068e9ed7bd5442ddca6e86f8d419d3da7a9f33ec6e7ca5db046066eb6af",
+   "steep": 0.0,
+   "m0": {
+    "median": 63.61610994483408,
+    "p25": 63.44060391961028,
+    "passed": false
+   },
+   "m1": {
+    "median": 53.607289428938714,
+    "p25": 53.517127063969184,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293707,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 172.1400000000001,
+   "relief": 177.4,
+   "dem": "d1d15085229aff33326ef260269ee7a2a5d39b67bcd8434384c3ae22e1a7b7b2",
+   "steep": 1.5,
+   "m0": {
+    "median": 31.294972503231577,
+    "p25": 28.049845612075018,
+    "passed": false
+   },
+   "m1": {
+    "median": 50.27572862289907,
+    "p25": 38.49593561587852,
+    "passed": false
+   }
+  },
+  {
+   "way": 506293709,
+   "area": "rusutsu",
+   "group": "advanced",
+   "drop": 176.7500000000001,
+   "relief": 179.79,
+   "dem": "d1d15085229aff33326ef260269ee7a2a5d39b67bcd8434384c3ae22e1a7b7b2",
+   "steep": 0.0,
+   "m0": {
+    "median": 55.48781392651881,
+    "p25": 55.1461005016738,
+    "passed": false
+   },
+   "m1": {
+    "median": 39.35062458061242,
+    "p25": 38.34134143307159,
+    "passed": false
+   }
+  },
+  {
+   "way": 506403434,
+   "area": "niseko",
+   "group": "intermediate",
+   "drop": 220.62999999999994,
+   "relief": 227.08,
+   "dem": "6e91e718d48b04eacf62925bf497a4427ef3417664b787aeff4d8cdb65f4bf6b",
+   "steep": 3.0,
+   "m0": {
+    "median": 29.228253562202525,
+    "p25": 28.118471484956018,
+    "passed": false
+   },
+   "m1": {
+    "median": 72.09334340895612,
+    "p25": 62.5185355850509,
+    "passed": false
+   }
+  },
+  {
+   "way": 506403439,
+   "area": "niseko",
+   "group": "advanced",
+   "drop": 244.81000000000006,
+   "relief": 251.26,
+   "dem": "19d22f5e8b917da00aaa10c1b37a9ff2a6612dc488192f06b82523e50b9d756d",
+   "steep": 3.0,
+   "m0": {
+    "median": 50.842198844943425,
+    "p25": 50.482618339979595,
+    "passed": false
+   },
+   "m1": {
+    "median": 67.39699667339971,
+    "p25": 57.71516103164272,
+    "passed": false
+   }
+  },
+  {
+   "way": 507273138,
+   "area": "furano",
+   "group": "intermediate",
+   "drop": 307.6,
+   "relief": 317.7,
+   "dem": "87cb1bc29fb3b4c5e8522b2f3139054c7da2ab8b1515d4b1accdffa453e34fb6",
+   "steep": 14.0,
+   "m0": {
+    "median": 81.02627340636951,
+    "p25": 80.74695228416374,
+    "passed": false
+   },
+   "m1": {
+    "median": 115.8204119578865,
+    "p25": 100.16327527757295,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322337,
+   "area": "furano",
+   "group": "intermediate",
+   "drop": 166.71000000000004,
+   "relief": 173.18,
+   "dem": "788361b2c1d149c88c8f8e5ae2d4b677347f35f6ed8adcfd785bee0cb4cf509e",
+   "steep": 0.0,
+   "m0": {
+    "median": 65.37815496559585,
+    "p25": 44.775070052991566,
+    "passed": false
+   },
+   "m1": {
+    "median": 50.716184144452086,
+    "p25": 47.50653357748553,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322340,
+   "area": "furano",
+   "group": "intermediate",
+   "drop": 219.79999999999995,
+   "relief": 230.32,
+   "dem": "c8c9f2a680577eb56b9fd183ee9fa382e22a7898f895f3b506dbd068b1ffe097",
+   "steep": 0.0,
+   "m0": {
+    "median": 46.63385249453421,
+    "p25": 41.65803098084271,
+    "passed": false
+   },
+   "m1": {
+    "median": 78.54372493266374,
+    "p25": 77.98355615279532,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322344,
+   "area": "furano",
+   "group": "intermediate",
+   "drop": 237.20999999999998,
+   "relief": 245.05,
+   "dem": "3532d1fb666dab26b1a8d69b4420ab5d8d55e44acda437c9aa460c11aeb5635f",
+   "steep": 0.0,
+   "m0": {
+    "median": 80.62887048795906,
+    "p25": 44.49125721422331,
+    "passed": false
+   },
+   "m1": {
+    "median": 96.37291371142089,
+    "p25": 96.25966553466549,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322350,
+   "area": "furano",
+   "group": "easy",
+   "drop": 183.26,
+   "relief": 192.36,
+   "dem": "947cba783cff870c6f8bff967fdfc62248313942038812fef37194ff352fa1ff",
+   "steep": 0.0,
+   "m0": {
+    "median": 33.52227317235116,
+    "p25": 29.74047516047628,
+    "passed": false
+   },
+   "m1": {
+    "median": 43.97501097496328,
+    "p25": 43.858645906476596,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322354,
+   "area": "furano",
+   "group": "easy",
+   "drop": 176.92000000000002,
+   "relief": 181.99,
+   "dem": "5c1bb4845d106c2317e6ea35ce7f9d2372e4606badb794777188dde4d7efaf8c",
+   "steep": 0.0,
+   "m0": {
+    "median": 23.83200077316357,
+    "p25": 23.640389875610623,
+    "passed": false
+   },
+   "m1": {
+    "median": 17.395885359217885,
+    "p25": 17.18118053977284,
+    "passed": false
+   }
+  },
+  {
+   "way": 507322357,
+   "area": "furano",
+   "group": "easy",
+   "drop": 198.40000000000003,
+   "relief": 200.19,
+   "dem": "5c1bb4845d106c2317e6ea35ce7f9d2372e4606badb794777188dde4d7efaf8c",
+   "steep": 0.0,
+   "m0": {
+    "median": 18.719573868869077,
+    "p25": 17.726592117045357,
+    "passed": false
+   },
+   "m1": {
+    "median": 18.247967391097717,
+    "p25": 18.191480965989314,
+    "passed": false
+   }
+  },
+  {
+   "way": 626222729,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 2.69,
+   "dem": "e6ac7bbc67a7ce0f2345710893b0ce641b4a5191954f824120d58add34bd7035",
+   "steep": 0.0,
+   "m0": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450520,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 1.74,
+   "dem": "b270f5d023053dd3265e21b4af2f0c3188d7263211876b9e38da0710dfe146fe",
+   "steep": 0.0,
+   "m0": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450521,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 1.95,
+   "dem": "af11d7f849c4ab040ed45f30c0bb97b0ea541034a9c8780a3a30908598d3fccf",
+   "steep": 0.0,
+   "m0": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450522,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 2.45,
+   "dem": "d50a84218519cddaa8618e983920bafc69e9b7f380320a469da799bb6ff543c8",
+   "steep": 0.0,
+   "m0": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450523,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 3.32,
+   "dem": "b645965ec16d9220e6736e99ea23cd1238a45c468a74f34f208e0a87c1a71aa9",
+   "steep": 0.0,
+   "m0": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450524,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 4.3,
+   "dem": "0e9baca23cd2fe8dbac53a2484ceb9d8498a88d4b061a87ee7d841e7c7ff85d0",
+   "steep": 0.0,
+   "m0": {
+    "median": 1.6062902368304544,
+    "p25": 0.8193839184829583,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 646450527,
+   "area": "farmland",
+   "group": "farm",
+   "drop": null,
+   "relief": 5.18,
+   "dem": "9d3b05cc4cf9ffe97cf14f67943fe7e7205b7ebceda008fc77c3620968bc6b39",
+   "steep": 0.0,
+   "m0": {
+    "median": 1.714814808207966,
+    "p25": 1.3570295299059518,
+    "passed": false
+   },
+   "m1": {
+    "median": 0.0,
+    "p25": 0.0,
+    "passed": false
+   }
+  },
+  {
+   "way": 667078042,
+   "area": "furano",
+   "group": "easy",
+   "drop": 340.46,
+   "relief": 345.02,
+   "dem": "26bdb025891d7f2e0f8309a7afd2d54a66dfd9349340f8dd35b9c3d0ffccc22b",
+   "steep": 8.5,
+   "m0": {
+    "median": 43.355598539120734,
+    "p25": 39.69322635107885,
+    "passed": false
+   },
+   "m1": {
+    "median": 27.402539169370698,
+    "p25": 27.315632823376262,
+    "passed": false
+   }
+  },
+  {
+   "way": 667344195,
+   "area": "furano",
+   "group": "easy",
+   "drop": 154.30000000000007,
+   "relief": 157.76,
+   "dem": "00dc72fcaf566cc3349964adb862cfc5f227b25b3227eb17fc2ffa5f18f14405",
+   "steep": 0.0,
+   "m0": {
+    "median": 77.43872351896431,
+    "p25": 76.82303774874273,
+    "passed": false
+   },
+   "m1": {
+    "median": 59.376771694587404,
+    "p25": 55.19019310453709,
+    "passed": false
+   }
+  },
+  {
+   "way": 1126841609,
+   "area": "rusutsu",
+   "group": "intermediate",
+   "drop": 168.57999999999993,
+   "relief": 174.03,
+   "dem": "1ccc94a29e0023dd11cd9e51167911edf5453d139c2f1148b75c9a26f8d85524",
+   "steep": 0.0,
+   "m0": {
+    "median": 91.55736138230549,
+    "p25": 91.04873666897564,
+    "passed": false
+   },
+   "m1": {
+    "median": 71.97083522975203,
+    "p25": 71.83571831772241,
+    "passed": false
+   }
+  }
+ ],
+ "overlays": {
+  "213556368": "1e618047abee9df1c835702a7cdddfed495ee68d4160a97cce3cb02152f5ab8e",
+  "327030383": "c1f5e23f0402be33a0c6446be4b2c81ddae9337e4156a863f2023f8470abb299",
+  "327058121": "c61984b84f0f8881001ee18fb1b09962ead601c20e943eeacfeaf519ab4694f6",
+  "327059672": "134a73e18eb41fce8b89e59e9f2fb5e8a59c0d0f5fdb5b3312d1d73a0bba6191",
+  "213556371": "86e5664dec16bc74738d1ff4f95da7c357edad6ed924586a97df1bcfd3bc0c60",
+  "266209844": "1d7e0b14bf8bcd917953ea5241780b57da7393acfe66afb9feab68f3bdcd668d",
+  "667078042": "38118a107952d8498631dcce960f778e096033750c764b888272c0fab8b6bdb3",
+  "327028790": "7ac30397b86259b72a6479767764e010ed7d7c398cb58ae15cb4bfbb2eb42437",
+  "213556386": "756e80965740bbe12a435826864b48aecc1fffd7958946da3c7b5875da81efac",
+  "266209828": "bfb69cebecca440a4703f273bdae33f0d4134afdf71c6a9ebf0c24716786ef8d"
+ },
+ "baseline": [
+  "HB-001",
+  "HB-004",
+  "HB-005",
+  "HB-007",
+  "HB-008"
+ ],
+ "runs": {
+  "73": {
+   "rows": 1,
+   "kinds": {
+    "assembly": 1
+   },
+   "natural": 0,
+   "graded_only": 0
+  },
+  "74": {
+   "rows": 13,
+   "kinds": {
+    "assembly": 13
+   },
+   "natural": 0,
+   "graded_only": 0
+  },
+  "75": {
+   "rows": 0,
+   "kinds": {},
+   "natural": 0,
+   "graded_only": 0
+  },
+  "76": {
+   "rows": 32,
+   "kinds": {
+    "assembly": 32
+   },
+   "natural": 1,
+   "graded_only": 0
+  },
+  "77": {
+   "rows": 11,
+   "kinds": {
+    "assembly": 11
+   },
+   "natural": 3,
+   "graded_only": 8
+  },
+  "78": {
+   "rows": 37,
+   "kinds": {
+    "study": 15,
+    "ski": 16,
+    "trim": 6
+   },
+   "natural": 5,
+   "graded_only": 8
+  },
+  "79": {
+   "rows": 14,
+   "kinds": {
+    "assembly": 14
+   },
+   "natural": 8,
+   "graded_only": 3
+  },
+  "80": {
+   "rows": 48,
+   "kinds": {
+    "assembly": 26,
+    "study": 10,
+    "ski": 8,
+    "trim": 4
+   },
+   "natural": 0,
+   "graded_only": 10
+  }
+ },
+ "history": [
+  {
+   "run": 73,
+   "town": "中頓別町",
+   "row": 12,
+   "stop": "floor",
+   "median": 17.906386624232134,
+   "p25": 17.369122017944964,
+   "relief": 40.38,
+   "steep": 1.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 762.1202879184515,
+   "dem": "bad6eda4e257c4777b0cb1ff1788515a4debd8ab2c5105d578b04861fe320077"
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/0",
+   "stop": "return",
+   "median": 67.3687383201875,
+   "p25": 65.46926756071291,
+   "relief": 246.87,
+   "steep": 36.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "6728eac8165d19029a5caeea071bdf230ee9c60fc653d7dfc48d30539c59bb4f",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/1",
+   "stop": "return",
+   "median": 67.6694141009105,
+   "p25": 66.49108474611984,
+   "relief": 247.45,
+   "steep": 36.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "87e692fb086f5164469e49d5cf653c9bf56911fdd69b02484c813f83d8022a4a",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/2",
+   "stop": "return",
+   "median": 67.6714320714162,
+   "p25": 66.49222203641291,
+   "relief": 266.2,
+   "steep": 36.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "c913c530fa4e8ddb895ba62420fe3cd944ab029b52a3f906356eb9c0c0b5b1cb",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/3",
+   "stop": "return",
+   "median": 67.6714320714162,
+   "p25": 66.49222203641291,
+   "relief": 266.2,
+   "steep": 36.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "c913c530fa4e8ddb895ba62420fe3cd944ab029b52a3f906356eb9c0c0b5b1cb",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/4",
+   "stop": "return",
+   "median": 29.770735739012736,
+   "p25": 28.749984658295034,
+   "relief": 251.81,
+   "steep": 31.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "b7d0075edd1b90e6e521b7684636d8fe5947722438e0f1326fca29f087593613",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/5",
+   "stop": "return",
+   "median": 41.42943171811987,
+   "p25": 39.92204025255694,
+   "relief": 257.31,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "b7d0075edd1b90e6e521b7684636d8fe5947722438e0f1326fca29f087593613",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/6",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/7",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/8",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/9",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/10",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/11",
+   "stop": "return",
+   "median": 41.428973312358266,
+   "p25": 39.92174134565687,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "e72e6846966d08718bf9d50b99cbfff853b97ee9f92e07258bd89d1b31761cc0",
+   "registry": true
+  },
+  {
+   "run": 74,
+   "town": "蘭越町",
+   "row": "HR-N1/12",
+   "stop": "return",
+   "median": 41.42944003223789,
+   "p25": 39.92310077116889,
+   "relief": 266.2,
+   "steep": 45.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 104.98,
+   "dem": "c913c530fa4e8ddb895ba62420fe3cd944ab029b52a3f906356eb9c0c0b5b1cb",
+   "registry": true
+  },
+  {
+   "run": 76,
+   "town": "留寿都村",
+   "row": 11,
+   "stop": "floor",
+   "median": 16.507474185870763,
+   "p25": 16.278870833558358,
+   "relief": 113.46,
+   "steep": 6.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 251.5053530678134,
+   "dem": "504b6ea148b7c65f6554774b06c0db7437df9e075421bd311e2d435f7c2ac94e"
+  },
+  {
+   "run": 76,
+   "town": "留寿都村",
+   "row": 13,
+   "stop": "floor",
+   "median": 56.11697561057335,
+   "p25": 55.437826797984044,
+   "relief": 215.22,
+   "steep": 7.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 11.227759416789521,
+   "dem": "1b0e126107744dbe908295a8d72dfb4c5b6b37757ca537f57f5eb836ad6c8745"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 1,
+   "stop": "return",
+   "median": 81.36101697832729,
+   "p25": 47.989976413526335,
+   "relief": 198.55,
+   "steep": 7.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 23.903162359382705,
+   "dem": "c795f45cb4fb88a69a424a1d6c57a1dcb7ec63f3ccfead0b554a99e34b84054a"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 3,
+   "stop": "floor",
+   "median": 198.66061831837823,
+   "p25": 198.31520840031547,
+   "relief": 241.82,
+   "steep": 44.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 139.60541134278378,
+   "dem": "cd4c1e2c1346cb27b6defebeb942c9612fd2b4945d36bd64074e979cb5035729"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 4,
+   "stop": "floor",
+   "median": 86.30681295466519,
+   "p25": 85.82776530212432,
+   "relief": 242.93,
+   "steep": 32.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 278.72604677070905,
+   "dem": "bca92bb5192cfce7b77dd3203e0a513f2094445c8a434882b9cd6d114a9657f1"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 8,
+   "stop": "return",
+   "median": 50.125800399839136,
+   "p25": 47.47637223413352,
+   "relief": 245.12,
+   "steep": 37.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 153.44838810684442,
+   "dem": "bd4e37297f36c3b0eefc48cd64b9eb88364aa2901d6797565eb3abc1abd5c6ce"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 11,
+   "stop": "relief",
+   "median": 40.332957461365254,
+   "p25": 40.09909481990657,
+   "relief": 122.51,
+   "steep": 10.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 363.01421603252226,
+   "dem": "d7c454747661229408af47c61f9c4da8d306c2d9ca8d64c3045c13a0131c9809",
+   "control": {
+    "steep": 10.0,
+    "m0": {
+     "median": 40.332957461365254,
+     "p25": 40.09909481990657,
+     "passed": false
+    },
+    "m1": {
+     "median": 36.94865309606084,
+     "p25": 35.647274644520465,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 12,
+   "stop": "return",
+   "median": 54.57929130625013,
+   "p25": 53.88267372840926,
+   "relief": 201.03,
+   "steep": 22.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 331.97619701735215,
+   "dem": "830e870ca401b75c04e8babe82b50c86250a3593372a2ed04e3f8934f1347cb7"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 15,
+   "stop": "relief",
+   "median": 14.628171650300828,
+   "p25": 14.213485185834834,
+   "relief": 74.21,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 290.83978256999615,
+   "dem": "d991edc06751e77d85726ce49fff7ae0c0d701b5c2b91939c88678b817e9b456",
+   "control": {
+    "steep": 0.0,
+    "m0": {
+     "median": 14.628171650300828,
+     "p25": 14.213485185834834,
+     "passed": false
+    },
+    "m1": {
+     "median": 13.296920336373503,
+     "p25": 13.194766459632952,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 24,
+   "stop": "return",
+   "median": 52.69019651461076,
+   "p25": 46.89596950067004,
+   "relief": 153.33,
+   "steep": 25.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 117.49100725376742,
+   "dem": "9e4fc62ced92076bb43eebdf8ce93ef6b9f1b569daaa13133ebf82e6c45e6f17"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 26,
+   "stop": "relief",
+   "median": 53.00102074977305,
+   "p25": 52.13669131372254,
+   "relief": 131.94,
+   "steep": 7.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 64.95130843193719,
+   "dem": "c5a2e633a1271f054e35bee1122291cd5ede7259f2fdabc78193a5926b7d2439",
+   "control": {
+    "steep": 7.0,
+    "m0": {
+     "median": 53.00102074977305,
+     "p25": 52.13669131372254,
+     "passed": false
+    },
+    "m1": {
+     "median": 35.46630799763159,
+     "p25": 34.56289125572072,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 31,
+   "stop": "return",
+   "median": 57.95586601113945,
+   "p25": 56.90863772292755,
+   "relief": 273.06,
+   "steep": 40.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 219.6557812941217,
+   "dem": "9bb6060698a1dadb34dd16c5aecb52c11d847d2e7bab70ff6b6c5dd53e1bd74c"
+  },
+  {
+   "run": 76,
+   "town": "赤井川村",
+   "row": 33,
+   "stop": "return",
+   "median": 87.21959457087834,
+   "p25": 86.66348012266488,
+   "relief": 156.55,
+   "steep": 8.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 596.642946736074,
+   "dem": "edbe9667bf857f4f1d4989d3f17e21200bd52f21ff19b462110d47ea4f01bf0c"
+  },
+  {
+   "run": 76,
+   "town": "共和町",
+   "row": 8,
+   "stop": "relief",
+   "median": 26.582737600400606,
+   "p25": 26.053903202939402,
+   "relief": 97.03,
+   "steep": 35.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 62.735655211531025,
+   "dem": "77781425eac4e2a6e47f956e01e8459d2080a4e1966b804d97db54acfa3ccd3b",
+   "control": {
+    "steep": 35.0,
+    "m0": {
+     "median": 26.582737600400606,
+     "p25": 26.053903202939402,
+     "passed": false
+    },
+    "m1": {
+     "median": 33.75137721942644,
+     "p25": 27.429815395412994,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "共和町",
+   "row": 16,
+   "stop": "relief",
+   "median": 11.89159761563323,
+   "p25": 11.757332746296456,
+   "relief": 54.83,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 4.294760863301491,
+   "dem": "c1f4662f5b4bd1aa85a9be5a25db3efb09a4b4c84dadee228bf29641e2918d21",
+   "control": {
+    "steep": 0.0,
+    "m0": {
+     "median": 11.89159761563323,
+     "p25": 11.757332746296456,
+     "passed": false
+    },
+    "m1": {
+     "median": 8.76305892768633,
+     "p25": 8.675876474432826,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "共和町",
+   "row": 27,
+   "stop": "return",
+   "median": 25.84226913722003,
+   "p25": 25.297343624272543,
+   "relief": 156.3,
+   "steep": 70.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 497.13506803983387,
+   "dem": "a8f85edbcaf028cec59fee79aadc446e01cce3df5d27b8f9516fe470c692d0b2"
+  },
+  {
+   "run": 76,
+   "town": "共和町",
+   "row": 85,
+   "stop": "floor",
+   "median": 8.738525358198416,
+   "p25": 8.097195381030115,
+   "relief": 45.22,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 209.32318078988462,
+   "dem": "a2d235eb201eddaac1718a30e6cc697f6bbcee3df343e74777f49a05f9b963f8"
+  },
+  {
+   "run": 76,
+   "town": "仁木町",
+   "row": 2,
+   "stop": "floor",
+   "median": 107.4550571499141,
+   "p25": 100.58367905875619,
+   "relief": 155.16,
+   "steep": 7.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 646.7067420713507,
+   "dem": "52260805dd496c3f804d67ff51f1ab1c9f496fd2a391a9bcc62e7a1022f962a7"
+  },
+  {
+   "run": 76,
+   "town": "仁木町",
+   "row": 6,
+   "stop": "relief",
+   "median": 38.109848480910514,
+   "p25": 36.715379652581944,
+   "relief": 54.12,
+   "steep": 24.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 169.72088556115156,
+   "dem": "6086ece73c80b67ade1e513ea91c5efb7b6a938d2061ef9cd3f31a1806d38d9b",
+   "control": {
+    "steep": 24.0,
+    "m0": {
+     "median": 38.109848480910514,
+     "p25": 36.715379652581944,
+     "passed": false
+    },
+    "m1": {
+     "median": 49.84544393929317,
+     "p25": 49.53868002742054,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "仁木町",
+   "row": 55,
+   "stop": "relief",
+   "median": 62.2599709040031,
+   "p25": 51.804917195251164,
+   "relief": 104.12,
+   "steep": 5.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 809.7579086109242,
+   "dem": "99666ee2876308da558df45417e4be2eed3d6e91f78a1911ebbbe0af6c3a753b",
+   "control": {
+    "steep": 5.0,
+    "m0": {
+     "median": 62.2599709040031,
+     "p25": 51.804917195251164,
+     "passed": false
+    },
+    "m1": {
+     "median": 44.88344669879737,
+     "p25": 44.56727871373978,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "仁木町",
+   "row": 56,
+   "stop": "relief",
+   "median": 100.33879192792656,
+   "p25": 71.98842306100742,
+   "relief": 125.34,
+   "steep": 11.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 265.4015730452949,
+   "dem": "77f8fabeacda3954b416cc8fab0430db99d4f0e31182150fbdde807e4f4060c4",
+   "control": {
+    "steep": 11.5,
+    "m0": {
+     "median": 100.33879192792656,
+     "p25": 71.98842306100742,
+     "passed": false
+    },
+    "m1": {
+     "median": 77.14338190795365,
+     "p25": 76.69306493464177,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "壮瞥町",
+   "row": 58,
+   "stop": "return",
+   "median": 54.94483672912381,
+   "p25": 52.49137491150451,
+   "relief": 171.28,
+   "steep": 16.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 866.8149017413257,
+   "dem": "40a3ffe1769bbf87bb32450de10d4accb26a16703ebd8bf36aa7cc00b5c5c8de"
+  },
+  {
+   "run": 76,
+   "town": "壮瞥町",
+   "row": 75,
+   "stop": "relief",
+   "median": 15.804134549998395,
+   "p25": 14.424309472440427,
+   "relief": 109.31,
+   "steep": 4.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 147.95132258389188,
+   "dem": "08b886d1010d644bdd0c892570efe121b13ce73ee7bbe980206416439fe09380",
+   "control": {
+    "steep": 4.0,
+    "m0": {
+     "median": 15.804134549998395,
+     "p25": 14.424309472440427,
+     "passed": false
+    },
+    "m1": {
+     "median": 17.5196114738917,
+     "p25": 17.243391873732776,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "壮瞥町",
+   "row": 97,
+   "stop": "relief",
+   "median": 70.2663808416086,
+   "p25": 69.2439152088444,
+   "relief": 92.23,
+   "steep": 37.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 400.62282080524227,
+   "dem": "6fa2c10b17bdd02894da3faed27df49f325f74151217ed1b0ad0f1a68c7ce7e9",
+   "control": {
+    "steep": 37.5,
+    "m0": {
+     "median": 70.2663808416086,
+     "p25": 69.2439152088444,
+     "passed": false
+    },
+    "m1": {
+     "median": 37.608980119597504,
+     "p25": 36.457546488665,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "洞爺湖町",
+   "row": 3,
+   "stop": "road",
+   "median": 25.904748339835805,
+   "p25": 25.255378214862077,
+   "relief": 238.89,
+   "steep": 8.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 1067.4147956403356,
+   "dem": "3616ec985d1cfd7663b4308d3cc6bc7d987e1218eb61cbc4e47a619d50677954"
+  },
+  {
+   "run": 76,
+   "town": "洞爺湖町",
+   "row": 5,
+   "stop": "road",
+   "median": 69.87603235265033,
+   "p25": 68.92377400463081,
+   "relief": 181.71,
+   "steep": 8.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 1658.132029196401,
+   "dem": "80b0dceca16f1265230c5c75848e5eab6a2b1eb7e31a573a00a23a6337a957b8"
+  },
+  {
+   "run": 76,
+   "town": "洞爺湖町",
+   "row": 6,
+   "stop": "road",
+   "median": 68.01134492562016,
+   "p25": 67.68881992828187,
+   "relief": 194.23,
+   "steep": 12.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 1239.0873713099477,
+   "dem": "83dc29f8a0bdb2e968684d700b3afce96f92e104a217a1d18bdbde92a64093fc"
+  },
+  {
+   "run": 76,
+   "town": "洞爺湖町",
+   "row": 7,
+   "stop": "floor",
+   "median": 46.09142691349325,
+   "p25": 44.77616622269299,
+   "relief": 349.17,
+   "steep": 80.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 50.23723224591095,
+   "dem": "cc4c8a0e7507810f95571065ac9fa02ac5711abe030aebb72596af81c378fe3d"
+  },
+  {
+   "run": 76,
+   "town": "洞爺湖町",
+   "row": 17,
+   "stop": "relief",
+   "median": 90.45204526611877,
+   "p25": 89.79515945976428,
+   "relief": 122.66,
+   "steep": 56.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 436.8377074699522,
+   "dem": "2b258cc8db1f411554e1f51e0de7512fe44cce9d899c7424f984fb4d87fe4428",
+   "control": {
+    "steep": 56.5,
+    "m0": {
+     "median": 90.45204526611877,
+     "p25": 89.79515945976428,
+     "passed": false
+    },
+    "m1": {
+     "median": 88.10517582875201,
+     "p25": 84.32800703799212,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "美瑛町",
+   "row": 32,
+   "stop": "relief",
+   "median": 8.465207068531072,
+   "p25": 8.20181245332364,
+   "relief": 55.82,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 288.56701918750633,
+   "dem": "8855afc4caccc6b465747f40ea1a8131764ea47a5c35f81aa23ed294ce017add",
+   "kamikawa": [
+    "fail",
+    "pass"
+   ],
+   "control": {
+    "steep": 0.0,
+    "m0": {
+     "median": 8.465207068531072,
+     "p25": 8.20181245332364,
+     "passed": false
+    },
+    "m1": {
+     "median": 8.284308244924773,
+     "p25": 8.136045033687225,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "美瑛町",
+   "row": 35,
+   "stop": "relief",
+   "median": 51.04606847209155,
+   "p25": 50.59580423027161,
+   "relief": 103.5,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 370.24648859888543,
+   "dem": "7889808bf362dec3dd152b364209994a70f1d4eb064f4d1db333ffaefa60f53d",
+   "kamikawa": [
+    "fail",
+    "pass"
+   ],
+   "control": {
+    "steep": 0.0,
+    "m0": {
+     "median": 51.04606847209155,
+     "p25": 50.59580423027161,
+     "passed": false
+    },
+    "m1": {
+     "median": 48.98604664330608,
+     "p25": 47.879847513486254,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 76,
+   "town": "美瑛町",
+   "row": 36,
+   "stop": "relief",
+   "median": 1.2777943440327135,
+   "p25": 0.0,
+   "relief": 12.54,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 128.37943681192917,
+   "dem": "005716ae11d55e9f85f1299bdbad73983e7bf9ff5b647db4df91f1e6638bb126",
+   "kamikawa": [
+    "fail",
+    "pass"
+   ],
+   "control": {
+    "steep": 0.0,
+    "m0": {
+     "median": 1.2777943440327135,
+     "p25": 0.0,
+     "passed": false
+    },
+    "m1": {
+     "median": 0.0,
+     "p25": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 77,
+   "town": "壮瞥町",
+   "row": 7,
+   "stop": [
+    "road"
+   ],
+   "median": 160.10469760814635,
+   "p25": 157.56872583506225,
+   "steep": 66.0,
+   "graded": [
+    null,
+    null
+   ],
+   "registry": false
+  },
+  {
+   "run": 77,
+   "town": "留寿都村",
+   "row": 18,
+   "stop": [
+    "road",
+    "return"
+   ],
+   "median": 63.546426079522234,
+   "p25": 63.13938175018916,
+   "steep": 20.0,
+   "graded": [
+    251.93735277771327,
+    251.37351360713615
+   ],
+   "registry": false
+  },
+  {
+   "run": 77,
+   "town": "留寿都村",
+   "row": 31,
+   "stop": [
+    "road",
+    "return"
+   ],
+   "median": 63.4964350868965,
+   "p25": 62.954708493800496,
+   "steep": 14.5,
+   "graded": [
+    198.97770921901554,
+    198.24435869114825
+   ],
+   "registry": false
+  },
+  {
+   "run": 77,
+   "town": "留寿都村",
+   "row": 32,
+   "stop": [
+    "road",
+    "return"
+   ],
+   "median": 63.4964350868965,
+   "p25": 62.954708493800496,
+   "steep": 15.0,
+   "graded": [
+    198.97770921901554,
+    198.24435869114825
+   ],
+   "registry": false
+  },
+  {
+   "run": 77,
+   "town": "ニセコ町",
+   "row": 89,
+   "stop": [
+    "return"
+   ],
+   "median": 115.2623298547145,
+   "p25": 111.93733476042631,
+   "steep": 39.5,
+   "graded": [
+    200.1503235063692,
+    199.76390751732393
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "ニセコ町",
+   "row": 90,
+   "stop": [
+    "return"
+   ],
+   "median": 115.26243924067805,
+   "p25": 111.9374032389234,
+   "steep": 39.5,
+   "graded": [
+    199.29288960032875,
+    199.8236391979063
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "ニセコ町",
+   "row": 91,
+   "stop": [
+    "return"
+   ],
+   "median": 115.26245740145697,
+   "p25": 112.19405710217677,
+   "steep": 39.5,
+   "graded": [
+    197.27118120360933,
+    194.95890955985377
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "ニセコ町",
+   "row": 92,
+   "stop": [
+    "return"
+   ],
+   "median": 115.26243527024843,
+   "p25": 111.93738606302107,
+   "steep": 39.5,
+   "graded": [
+    196.78351663161877,
+    194.38818527213414
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "ニセコ町",
+   "row": "92/growth",
+   "stop": [
+    "return"
+   ],
+   "median": 115.26286032303153,
+   "p25": 112.19731718006524,
+   "steep": 39.5,
+   "graded": [
+    197.2698682592422,
+    194.95827994590783
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "喜茂別町",
+   "row": 99,
+   "stop": [
+    "road"
+   ],
+   "median": 180.3050845425169,
+   "p25": 179.6871787411211,
+   "steep": 22.5,
+   "graded": [
+    null,
+    null
+   ],
+   "registry": true
+  },
+  {
+   "run": 77,
+   "town": "喜茂別町",
+   "row": 103,
+   "stop": [
+    "road"
+   ],
+   "median": 183.18026846428296,
+   "p25": 179.97774813302354,
+   "steep": 22.5,
+   "graded": [
+    null,
+    null
+   ],
+   "registry": true
+  },
+  {
+   "run": 78,
+   "town": "留寿都村",
+   "row": "9d7cf2a61b025d4b712cc49ce1f88d25f3a68690ceb7032d31aa7942c36555fc",
+   "kind": "study",
+   "dem": "e332fc263cc03837e836bec201c5eb69d8da23a964ccb808e31f6dd08f5a4ce2",
+   "relief": 168.46,
+   "median": 63.339763285941444,
+   "p25": 62.93922977078765,
+   "steep": 14.5,
+   "graded": [
+    162.78178058886022,
+    161.975517817953
+   ],
+   "stop": "road",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "留寿都村",
+   "row": "2c2c43859dd819eee52d28a2ef8bf38c95bd09feec667238d41e5144f8362e02",
+   "kind": "study",
+   "dem": "c8a0c28c82fee43cb99479545ca879ade242b1c6b279f3ae0f032e2ccab699d9",
+   "relief": 169.84,
+   "median": 23.207949504675923,
+   "p25": 17.165949531085914,
+   "steep": 40.0,
+   "graded": [
+    161.98224991255614,
+    161.47220881377154
+   ],
+   "stop": "tbar",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "bc83f5fb283a7db08c227e8d4ff3362a7931481382698a60d0f8c128b0d54838",
+   "kind": "study",
+   "dem": "78f933dca34564ed7ea0db6845b9a18460e578b27b6eb5e9ed7c437494ee806b",
+   "relief": 252.98,
+   "median": 221.64597272760585,
+   "p25": 145.09021545676762,
+   "steep": 37.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "geometry",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "accd7842ac4f191cc79f6c14cbb61a794b97d5b69c683c843ca682eb3e0285c9",
+   "kind": "study",
+   "dem": "3590224517e8c9755ce1ee397c751f9071fd9f3c57415b55ac7c195a1e41adac",
+   "relief": 240.72,
+   "median": 198.82842414415023,
+   "p25": 198.58098954101524,
+   "steep": 44.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "floor",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "43a8c26ec1c4d79c69df5d18c4334b494dd9e91db55bc71905a874e71d0c0d92",
+   "kind": "study",
+   "dem": "2c1dcf45c2e2c3e2cba4bc445a932dddef0430d2e7daee1c5bfad0ea5abf1e8f",
+   "relief": 178.91,
+   "median": 61.25624521861012,
+   "p25": 60.71193237232105,
+   "steep": 21.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "9b5dcf6616f0bd004100b07d45a768b101b2dbffcd96c31eaf9f0f9798aa439c",
+   "kind": "ski",
+   "dem": "0a9b2adc953e182ab66934f86537a603475afb04c5b7abe9192d25f20526ca5b",
+   "relief": 186.08,
+   "median": 61.34872515576704,
+   "p25": 60.71218471297381,
+   "steep": 58.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "d606a57b96e94df26cf88c35e96615ca097b7326954dd3eea81d25ac351925a3",
+   "kind": "ski",
+   "dem": "46d0633550802884bb112083b65b6fff21f3b4b02fd774879e55807d16b2d70e",
+   "relief": 178.91,
+   "median": 67.92055028978685,
+   "p25": 66.89781207846795,
+   "steep": 49.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "2572d6394ba3a17e532878983f0002a3ece284c524259b247e7120d9207ac5ad",
+   "kind": "ski",
+   "dem": "46d0633550802884bb112083b65b6fff21f3b4b02fd774879e55807d16b2d70e",
+   "relief": 201.03,
+   "median": 61.256474627816274,
+   "p25": 60.71218471297381,
+   "steep": 21.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "04ba25dfb34bc796d179239dab050fcf66811f4794de881919c840b50066b991",
+   "kind": "ski",
+   "dem": "46d0633550802884bb112083b65b6fff21f3b4b02fd774879e55807d16b2d70e",
+   "relief": 189.94,
+   "median": 61.256474627816274,
+   "p25": 60.71218471297381,
+   "steep": 21.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "001e5ff52c61a39bdf5ffd36c7b5cba5e7375e9cddaf6a161a2e228fffcb781a",
+   "kind": "ski",
+   "dem": "3fae43ecb333b2368874b81eb398b4844314fc14d17c52a505718978944b7c77",
+   "relief": 178.91,
+   "median": 66.6049345613972,
+   "p25": 64.9748181737032,
+   "steep": 21.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "6c2c5850e2c0ffa0a3b51260449b4c683123183034784e70e01ccac6938fc35f",
+   "kind": "ski",
+   "dem": "46d0633550802884bb112083b65b6fff21f3b4b02fd774879e55807d16b2d70e",
+   "relief": 200.76,
+   "median": 65.62448320791536,
+   "p25": 64.9161827856039,
+   "steep": 22.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "6c70eb70fcc5d118006d0578991a5ce82c0ac33175025f7a87fabb7a247e8969",
+   "kind": "study",
+   "dem": "ba039a1389d457c6ae4c43209414687611f866b502f0f732cb106a80fa53ee63",
+   "relief": 256.97,
+   "median": 171.8568707070597,
+   "p25": 170.78759859610204,
+   "steep": 100.0,
+   "graded": [
+    252.94165791426818,
+    250.2132520949673
+   ],
+   "stop": "road",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "a93d99fac9b3ad905ff4c4abc284c48bdf06b5936ea97034d14f1b82ccf5971b",
+   "kind": "study",
+   "dem": "c541bc0314508bc5e04e6115f906576be89fc45673411188e23d47762bfe637c",
+   "relief": 242.67,
+   "median": 66.14053632160692,
+   "p25": 56.05263213319714,
+   "steep": 53.0,
+   "graded": [
+    240.06430985119508,
+    239.3714687257135
+   ],
+   "stop": "road",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "b04c1ac8fd99f4f6631b6f124298b90a2ac8100e8c647775566b1371b882eb3c",
+   "kind": "study",
+   "dem": "ab3fb6b37ab3307e101acec6f60c36333dc0708606bd6925901bbf4268af3a06",
+   "relief": 210.67,
+   "median": 53.81872444604103,
+   "p25": 48.74351108832279,
+   "steep": 50.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "c7006fd65e7df852efbd3dc3948b223ddc4a3ae08baeea117985398ce421d287",
+   "kind": "ski",
+   "dem": "149b4d7a4bcb96c6c872ba3be5d0936120dba80a5fb36b6fadcb974a82c08002",
+   "relief": 215.66,
+   "median": 54.37147276533963,
+   "p25": 48.77318848725922,
+   "steep": 70.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "ed95b6f57aed1bcf42c34780433418451e1271971080412a1b2dead17d8755ee",
+   "kind": "study",
+   "dem": "b1f0a371898600837b4750effb6b04734b1c45d1a6cc9ee417ebef1d7303bcbc",
+   "relief": 186.24,
+   "median": 101.85888103667298,
+   "p25": 99.87308668768163,
+   "steep": 50.0,
+   "graded": [
+    181.47473385185944,
+    180.8396800009698
+   ],
+   "stop": "road",
+   "trials": 1
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "0248912da88f28dad6242337da8c28e238db61daed22152b5696ea8fe7ef047a",
+   "kind": "study",
+   "dem": "b4d3624e8b87ba2676609a8fff337891a34644d00967c53f054c45a8dfe34b15",
+   "relief": 182.83,
+   "median": 66.52479145679845,
+   "p25": 65.65157641017838,
+   "steep": 58.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "仁木町",
+   "row": "6cf0b7739a2c5f03861ff6dc8b889563805e3e13ae4975a9f813a0b357792e51",
+   "kind": "study",
+   "dem": "33505f7c6a57245f928571335782f0bde49afddc8dbfd2dc3c1c0b19c60ebc3d",
+   "relief": 218.62,
+   "median": 136.17416631097086,
+   "p25": 127.92063600434221,
+   "steep": 13.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "仁木町",
+   "row": "8a7cab0b6d8b35f8b1eb27f7993b017901d01f5082d1ec901ed221b2290f097a",
+   "kind": "ski",
+   "dem": "1c79998dd5411bb68867822b519fbc2a05833fc38ddd5b040084d12a3fe71d2e",
+   "relief": 232.66,
+   "median": 136.17725201358652,
+   "p25": 127.92163167280586,
+   "steep": 13.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "壮瞥町",
+   "row": "11e487c1ce027e4909bba9bdd751c90537967b0e478d39a5d913c8daa7896254",
+   "kind": "study",
+   "dem": "f57c783fe7ad699d6150dc8f82105a168431c20d446224b7220700a69ea6c5d2",
+   "relief": 236.96,
+   "median": 58.93052633523382,
+   "p25": 51.85303263322376,
+   "steep": 66.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "壮瞥町",
+   "row": "abbb5387816cdabd5a72d8b68d176120038618418230e276a5386e08008a8ebc",
+   "kind": "study",
+   "dem": "6ecc133b9c74d2e416388076626d2b6765f005714e1e244b537a6cc18a7eb1e7",
+   "relief": 192.89,
+   "median": 92.12524044652113,
+   "p25": 86.99670784032809,
+   "steep": 40.5,
+   "graded": [
+    188.99623829439912,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "壮瞥町",
+   "row": "3769d39f30966d6645e8c3eedfb0eccadadbfde588eacb340a22c580c4d78ffa",
+   "kind": "ski",
+   "dem": "78cc3b106a92b2eb93d882682bfb9dda50a3fd4cd6fe3cbe8b689244d89c946b",
+   "relief": 192.89,
+   "median": 104.42419530300282,
+   "p25": 102.53451146050294,
+   "steep": 40.5,
+   "graded": [
+    188.99873723433075,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "壮瞥町",
+   "row": "ba26821f2173f77289c9f07dd78ea04931502dc61b49ce1e966e23f70791c8c8",
+   "kind": "study",
+   "dem": "f2ccf07077ff8d6e7b2d68a9e6ea981e78ce89997ced70ddcf27953d18f889f7",
+   "relief": 182.66,
+   "median": 47.91691833291543,
+   "p25": 46.121454732291085,
+   "steep": 17.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "0f48e704b63f58992bcf46bfdc8674eb52fbfdb2a7a70d7a16d66de5c04ab75f",
+   "kind": "study",
+   "dem": "da46c3ffc4be2240efe2a6918e1d8b4bda07a16613679ee91435ab23c06b0bd6",
+   "relief": 312.79,
+   "median": 55.30370388503974,
+   "p25": 53.20239939245349,
+   "steep": 85.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "43ba9819f8ef4a22a227f56e792af42d16ac3f221354793460ac1d602c4e604a",
+   "kind": "ski",
+   "dem": "00f42305d266703c9aee5453e681ca68d97476cc35e9ef789c9663a8b5a1e021",
+   "relief": 312.79,
+   "median": 55.30328026254699,
+   "p25": 53.20259390084989,
+   "steep": 86.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "d83c1020e29c0dffaf98a9af3c2870461a4cddd5dc0b3f5d379e39812e89b51b",
+   "kind": "ski",
+   "dem": "3bce63fa96c1f676d0ae5343e432579701b6f566df4395414987ba59c4fa6743",
+   "relief": 312.79,
+   "median": 55.30328026254699,
+   "p25": 53.20259390084989,
+   "steep": 85.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "3ee98b653c3ce1553213bdd4d0c446cdd719685e9f7e714165c52b395a5565d7",
+   "kind": "ski",
+   "dem": "effe54d86120873da035fc12769e32e0f8b4d7a244e99cc2084736cc35eda0b1",
+   "relief": 312.79,
+   "median": 55.30328026254699,
+   "p25": 53.20259390084989,
+   "steep": 85.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "fb08038681a56ca34fa510a91e3d9f59b7054deedb071796eb189285e1b79dbe",
+   "kind": "ski",
+   "dem": "3bce63fa96c1f676d0ae5343e432579701b6f566df4395414987ba59c4fa6743",
+   "relief": 312.79,
+   "median": 64.43919959792618,
+   "p25": 57.696848957823164,
+   "steep": 85.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "834570c1a55cfb2dca59b3eff1a3778406deaf2ff80250890c7b4395bfa30e32",
+   "kind": "ski",
+   "dem": "4a566d5164585c09349b5f3d74b92c1ba24603568d1709960757bbf30e5f7874",
+   "relief": 365.41,
+   "median": 55.30328026254699,
+   "p25": 54.16629503108163,
+   "steep": 87.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "28ada403860339f03f0bdf382eb9bb2c4b0f51e2cdf94b8370b89a6810124ae8",
+   "kind": "ski",
+   "dem": "ff93f6ef8887694206150f1dbf2cc2b9810f91089e78aaedb40b858d88ed5e1e",
+   "relief": 358.59,
+   "median": 55.871130333310916,
+   "p25": 55.3367074989218,
+   "steep": 85.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "洞爺湖町",
+   "row": "25ab50506374278d0164abdc23247e52fda328a578e9930b16c6678c8833d6b3",
+   "kind": "ski",
+   "dem": "9ba61a8a4bad32991c35814d822bd5de73e4db86203545c648a1acef81dd4ec2",
+   "relief": 358.78,
+   "median": 55.30328026254699,
+   "p25": 53.20259390084989,
+   "steep": 93.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 78,
+   "town": "留寿都村",
+   "row": "8dc7cc16dfd809bfc3dd1680beb8afd2ae09108ab59abd0dba0d65f6da7d96d9",
+   "kind": "trim",
+   "stop": "road",
+   "median": 63.546426079522234,
+   "p25": 63.13938175018916,
+   "relief": 209.82,
+   "steep": 15.0,
+   "road": 1821.17,
+   "dem": "b20b9c7c1cb46901a188135a79c8be5e6beeaaddedf52b6641e8ec538789ddbc",
+   "graded": [
+    202.97114968082144,
+    202.75451351754862
+   ]
+  },
+  {
+   "run": 78,
+   "town": "留寿都村",
+   "row": "a28e451e8cb738f2f23a042f3555b39762be47880bbf9d2001031a32b561bd55",
+   "kind": "trim",
+   "stop": "tbar",
+   "median": 23.692945088527438,
+   "p25": 18.225326831767433,
+   "relief": 169.84,
+   "steep": 40.0,
+   "road": 279.25,
+   "dem": "7637e481b135ba9cf09de40922e706889b3dad8127dc9022b9e7349309f125e9",
+   "graded": [
+    161.98283919805874,
+    161.47281316696336
+   ]
+  },
+  {
+   "run": 78,
+   "town": "赤井川村",
+   "row": "a0e72b78b28760977cda08c8e1da8227e878b8feeeb8511d0f99877752a7402f",
+   "kind": "trim",
+   "stop": "floor",
+   "median": 198.6600741204564,
+   "p25": 198.3140372549674,
+   "relief": 239.7,
+   "steep": 44.0,
+   "road": 172.24,
+   "dem": "95417a8306cf048fa18d3ed8f29d978371d50ef53ad3eee33ff101c26a0fb456",
+   "graded": [
+    null,
+    null
+   ]
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "66a2e9408925da6f4f8b82550031ac32ac6f6dfeade3770886561ce2aa9c53a3",
+   "kind": "trim",
+   "stop": "road",
+   "median": 171.85415080267057,
+   "p25": 170.78430041256308,
+   "relief": 290.95,
+   "steep": 100.0,
+   "road": 1250.18,
+   "dem": "4d1a6f9ad6d8c98f8b42c7b6ebe800fc2cbd8a38e113d27705ac2b4d030053e8",
+   "graded": [
+    288.615748712925,
+    286.2541926675245
+   ]
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "9fc74891e4e5dad55fe82e1f30c347dcc7bcaa1e2745a1ca6066fb3a0434e6a0",
+   "kind": "trim",
+   "stop": "road",
+   "median": 65.39768334991054,
+   "p25": 55.06012573186582,
+   "relief": 242.67,
+   "steep": 53.0,
+   "road": 1112.4,
+   "dem": "f92db966cb51cd35079927daa345d8806cb223d8b4ae1f38b0ba932faa509caa",
+   "graded": [
+    240.0645147570388,
+    239.37167463517125
+   ]
+  },
+  {
+   "run": 78,
+   "town": "共和町",
+   "row": "b6ea7696bcf5faaa9b8196aed32122288a5668db51b6e4c7a55707a960fcca28",
+   "kind": "trim",
+   "stop": "road",
+   "median": 101.85888103667298,
+   "p25": 99.87308668768163,
+   "relief": 186.24,
+   "steep": 50.0,
+   "road": 1632.94,
+   "dem": "8d2a6de191953afb0eae61455c80a8d51b5907e6666be402a545f97d5ad72ac2",
+   "graded": [
+    181.47473385185944,
+    180.8396800009698
+   ]
+  },
+  {
+   "run": 79,
+   "town": "壮瞥町",
+   "row": "near/7/0",
+   "stop": [
+    "consensus"
+   ],
+   "median": 160.1,
+   "p25": 157.57,
+   "dem": "3206af3d9da21b3553d036fc8eb8045828f0a3b467957ff2d68a9963e73fe695",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "留寿都村",
+   "row": "near/18/0",
+   "stop": [
+    "return"
+   ],
+   "median": 63.55,
+   "p25": 63.14,
+   "dem": "b20b9c7c1cb46901a188135a79c8be5e6beeaaddedf52b6641e8ec538789ddbc",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    251.93735277771327,
+    251.37351360713615
+   ],
+   "graded_road": [
+    1821.93,
+    1821.64
+   ]
+  },
+  {
+   "run": 79,
+   "town": "留寿都村",
+   "row": "near/31/0",
+   "stop": [
+    "return"
+   ],
+   "median": 63.5,
+   "p25": 62.95,
+   "dem": "c9d6a27beb9b3b11e633df9dbc9fff1a408a4435d3ae4db067a58c5484206340",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    198.97770921901554,
+    198.24435869114825
+   ],
+   "graded_road": [
+    1821.93,
+    1821.64
+   ]
+  },
+  {
+   "run": 79,
+   "town": "留寿都村",
+   "row": "near/32/0",
+   "stop": [
+    "return"
+   ],
+   "median": 63.5,
+   "p25": 62.95,
+   "dem": "b20b9c7c1cb46901a188135a79c8be5e6beeaaddedf52b6641e8ec538789ddbc",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    198.97770921901554,
+    198.24435869114825
+   ],
+   "graded_road": [
+    1821.93,
+    1821.64
+   ]
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/99/0",
+   "stop": [
+    "consensus"
+   ],
+   "median": 180.31,
+   "p25": 179.69,
+   "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/99/1",
+   "stop": [
+    "consensus"
+   ],
+   "median": 180.31,
+   "p25": 179.83,
+   "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/99/2",
+   "stop": [
+    "consensus"
+   ],
+   "median": 180.31,
+   "p25": 179.83,
+   "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/99/3",
+   "stop": [
+    "consensus"
+   ],
+   "median": 191.55,
+   "p25": 190.88,
+   "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/103/0",
+   "stop": [
+    "consensus"
+   ],
+   "median": 183.18,
+   "p25": 179.98,
+   "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/103/1",
+   "stop": [
+    "consensus"
+   ],
+   "median": 184.64,
+   "p25": 179.98,
+   "dem": "4b2dbf4f796ea0cd4038ecdd3a5f413ac467f67be4f6961e4802189ce1d782bb",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "喜茂別町",
+   "row": "near/103/2",
+   "stop": [
+    "consensus"
+   ],
+   "median": 184.64,
+   "p25": 179.98,
+   "dem": "4b2dbf4f796ea0cd4038ecdd3a5f413ac467f67be4f6961e4802189ce1d782bb",
+   "registry": true,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "洞爺湖町",
+   "row": "belt/3/0",
+   "stop": [
+    "return"
+   ],
+   "median": 25.9,
+   "p25": 25.26,
+   "dem": "3616ec985d1cfd7663b4308d3cc6bc7d987e1218eb61cbc4e47a619d50677954",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "洞爺湖町",
+   "row": "belt/5/0",
+   "stop": [
+    "return"
+   ],
+   "median": 69.88,
+   "p25": 68.92,
+   "dem": "80b0dceca16f1265230c5c75848e5eab6a2b1eb7e31a573a00a23a6337a957b8",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 79,
+   "town": "洞爺湖町",
+   "row": "belt/6/0",
+   "stop": [
+    "return"
+   ],
+   "median": 68.01,
+   "p25": 67.69,
+   "dem": "83dc29f8a0bdb2e968684d700b3afce96f92e104a217a1d18bdbde92a64093fc",
+   "registry": false,
+   "owned": false,
+   "graded": [
+    null,
+    null
+   ],
+   "graded_road": null
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 20,
+   "stop": "floor",
+   "median": 28.85962609334777,
+   "p25": 28.485337846927735,
+   "relief": 199.88,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 38.7300895958089,
+   "dem": "50a5e7b58e5eb8b830de075133092d56686bc119d0a153f3301c85bc8a28e15e"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 39,
+   "stop": "return",
+   "median": 62.48818562719299,
+   "p25": 47.79639527449835,
+   "relief": 240.0,
+   "steep": 63.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 642.3800646468932,
+   "dem": "58c4867ed321149a8fcdd19d72d1a6bd1f8b10d8aaba8e40497453dce2fff46e"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 42,
+   "stop": "floor",
+   "median": 19.941348347853932,
+   "p25": 19.29425043823082,
+   "relief": 154.67,
+   "steep": 28.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 669.1972961214079,
+   "dem": "27491b0b72df8c43d9df2139f1658c5782852096f792bc503a7b516ec8feb887"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 44,
+   "stop": "relief",
+   "median": 62.51943928729969,
+   "p25": 59.13774225377159,
+   "relief": 92.65,
+   "steep": 4.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 464.6116594255205,
+   "dem": "b0586963847bdce79b453bf487d136a560220a4c91a9b3fc2f5af959ab6a574b",
+   "control": {
+    "steep": 4.0,
+    "m0": {
+     "median": 62.51943928729969,
+     "p25": 59.13774225377159,
+     "passed": false
+    },
+    "m1": {
+     "median": 38.902828079492224,
+     "p25": 38.794985029963954,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 45,
+   "stop": "relief",
+   "median": 48.22466582357515,
+   "p25": 45.75612050477764,
+   "relief": 142.37,
+   "steep": 28.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 61.81456779926052,
+   "dem": "c33c298151140645bba5b626d107d21e90aa7534d67f9975bae52cb3c3881b5f",
+   "control": {
+    "steep": 28.0,
+    "m0": {
+     "median": 48.22466582357515,
+     "p25": 45.75612050477764,
+     "passed": false
+    },
+    "m1": {
+     "median": 81.11379456394951,
+     "p25": 78.61645956781337,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 56,
+   "stop": "return",
+   "median": 45.1712774273669,
+   "p25": 40.54700754224696,
+   "relief": 150.91,
+   "steep": 20.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 60.893199086571904,
+   "dem": "7cc8e6f8160b3e4a0e6d3b44a7f8bb8af121103d1a1ca4844b3667fac7bd0c37"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 77,
+   "stop": "relief",
+   "median": 88.07971717093267,
+   "p25": 62.62427961927801,
+   "relief": 136.87,
+   "steep": 5.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 427.36143572899704,
+   "dem": "37477057331f82f81366493e2bc529f36b5865ec9436f6341c3b24dad4d56b73",
+   "control": {
+    "steep": 5.0,
+    "m0": {
+     "median": 88.07971717093267,
+     "p25": 62.62427961927801,
+     "passed": false
+    },
+    "m1": {
+     "median": 38.24389824892978,
+     "p25": 34.29918207797306,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 98,
+   "stop": "return",
+   "median": 75.79733847247138,
+   "p25": 75.59309141550072,
+   "relief": 202.47,
+   "steep": 55.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 17.573764868470498,
+   "dem": "90d9c35e512d6960e64e83b7e023f11ecc2d2d28a562d1c715fa45f135b78ce0"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 153,
+   "stop": "relief",
+   "median": 74.28791175531865,
+   "p25": 66.2117945312594,
+   "relief": 101.96,
+   "steep": 2.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 505.28922033560497,
+   "dem": "a1e97c251e736c1db110be22c77094e6d5a2cbc60c352ecbc9f7246fb21f6055",
+   "control": {
+    "steep": 2.0,
+    "m0": {
+     "median": 74.28791175531865,
+     "p25": 66.2117945312594,
+     "passed": false
+    },
+    "m1": {
+     "median": 40.430388143790054,
+     "p25": 40.045907584146164,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 156,
+   "stop": "relief",
+   "median": 34.85488059028765,
+   "p25": 30.52784945311747,
+   "relief": 101.91,
+   "steep": 12.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 161.53195101857008,
+   "dem": "7be367c59a76433d1c0b53fa7be26a71213766af9a44aee691961d022953c73c",
+   "control": {
+    "steep": 12.5,
+    "m0": {
+     "median": 34.85488059028765,
+     "p25": 30.52784945311747,
+     "passed": false
+    },
+    "m1": {
+     "median": 38.84260154370773,
+     "p25": 35.568943742647164,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": 172,
+   "stop": "relief",
+   "median": 41.746536300942196,
+   "p25": 41.12807740076098,
+   "relief": 107.64,
+   "steep": 19.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 1.7761642686658388,
+   "dem": "ce5b36ca74e25c9642a74089fedcc18b7abb6abbfc858433eb3c1998777f1155",
+   "control": {
+    "steep": 19.0,
+    "m0": {
+     "median": 41.746536300942196,
+     "p25": 41.12807740076098,
+     "passed": false
+    },
+    "m1": {
+     "median": 41.22354593216568,
+     "p25": 39.79726773321539,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 16,
+   "stop": "relief",
+   "median": 102.8353881104234,
+   "p25": 102.47506147897724,
+   "relief": 126.63,
+   "steep": 4.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 55.91748954083202,
+   "dem": "1271789b68542edd4d3577a310fdbf067f5a718d300b17ee8c2091ee9903c9db",
+   "control": {
+    "steep": 4.0,
+    "m0": {
+     "median": 102.8353881104234,
+     "p25": 102.47506147897724,
+     "passed": false
+    },
+    "m1": {
+     "median": 56.266589233309716,
+     "p25": 56.076168559999445,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 19,
+   "stop": "return",
+   "median": 69.57269913948234,
+   "p25": 64.72209952463217,
+   "relief": 254.01,
+   "steep": 30.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 75.6273119241071,
+   "dem": "0583d6dd2e92c7792ed1afa473d7fabbb342d2bdf5e1c5cdb2e814c06ab7e61f"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 20,
+   "stop": "floor",
+   "median": 36.95121602572416,
+   "p25": 36.73258687313765,
+   "relief": 138.25,
+   "steep": 7.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 6.412423660519599,
+   "dem": "1daf12f533c9c5cb35d1d246d69566120c62fea69a543f4d9dd949b26c892a80"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 21,
+   "stop": "floor",
+   "median": 33.04533705554922,
+   "p25": 32.60599665238691,
+   "relief": 143.34,
+   "steep": 15.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 42.97486277254616,
+   "dem": "d65937f83af2ab54563e19574d7674d181a73311c3f0eb907a10b8b1d5d6a8a9"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 47,
+   "stop": "return",
+   "median": 60.199091773927165,
+   "p25": 56.98196176960212,
+   "relief": 181.21,
+   "steep": 76.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 492.0149052620698,
+   "dem": "0b591be4345b31b34ff9993e2acbbbb5de523c695e84def2a0d8d7c1d35bdd45"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 48,
+   "stop": "relief",
+   "median": 78.3758992757646,
+   "p25": 77.29382962574843,
+   "relief": 136.57,
+   "steep": 5.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 59.00527701723454,
+   "dem": "c6d1ca663690a06f192aa26a6175012a031720721e750df96e5e3bbb007ad0ae",
+   "control": {
+    "steep": 5.5,
+    "m0": {
+     "median": 78.3758992757646,
+     "p25": 77.29382962574843,
+     "passed": false
+    },
+    "m1": {
+     "median": 77.53417191286337,
+     "p25": 76.69509267798563,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 49,
+   "stop": "relief",
+   "median": 31.919412175949446,
+   "p25": 31.726923696289305,
+   "relief": 101.79,
+   "steep": 5.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 114.12254763459117,
+   "dem": "b1389de649de909023897d523947307a9080c9a36f8a9f939f42b2edf226d6fa",
+   "control": {
+    "steep": 5.5,
+    "m0": {
+     "median": 31.919412175949446,
+     "p25": 31.726923696289305,
+     "passed": false
+    },
+    "m1": {
+     "median": 21.694873300706377,
+     "p25": 21.48954787235445,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 50,
+   "stop": "return",
+   "median": 15.141488193640981,
+   "p25": 13.754393988200718,
+   "relief": 296.97,
+   "steep": 28.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 4.8196762474603005,
+   "dem": "3132ed5773e979f5ef552cf992e8600fc8b6764517663f7de08c7f66c1cbcb4f"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 54,
+   "stop": "relief",
+   "median": 25.422974010935434,
+   "p25": 24.60960878990958,
+   "relief": 68.78,
+   "steep": 24.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 36.95971672778835,
+   "dem": "2ac2731064e0e75b5c2d52ad0b3a4b0bb0f2e3a65d4784e10542ba9099044d72",
+   "control": {
+    "steep": 24.0,
+    "m0": {
+     "median": 25.422974010935434,
+     "p25": 24.60960878990958,
+     "passed": false
+    },
+    "m1": {
+     "median": 36.753891949176165,
+     "p25": 36.62996179760657,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 56,
+   "stop": "floor",
+   "median": 49.684114264280794,
+   "p25": 49.22411981380959,
+   "relief": 76.64,
+   "steep": 16.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 9.333553591622637,
+   "dem": "27c32017dc2f5d0bad3e561a95664497ad1a98f66c5f9ace0ef97701a1e4c579"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": 66,
+   "stop": "return",
+   "median": 87.19023119447357,
+   "p25": 76.93870526757073,
+   "relief": 217.06,
+   "steep": 60.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 417.3660442172077,
+   "dem": "ce975ff8bfdb5c47f260c3fef135849481822700dd9c6b8c5bec62f4ee783483"
+  },
+  {
+   "run": 80,
+   "town": "登別市",
+   "row": 7,
+   "stop": "relief",
+   "median": 30.678164640872012,
+   "p25": 29.822875768899642,
+   "relief": 93.52,
+   "steep": 17.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 65.79241367864485,
+   "dem": "d79e658af3637b940000bbfe8b0c1854b8fde5790680007dc4702b9f3141d4a3",
+   "control": {
+    "steep": 17.0,
+    "m0": {
+     "median": 30.678164640872012,
+     "p25": 29.822875768899642,
+     "passed": false
+    },
+    "m1": {
+     "median": 25.20016485538781,
+     "p25": 24.671505812177983,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "室蘭市",
+   "row": 2,
+   "stop": "floor",
+   "median": 68.51438563811175,
+   "p25": 57.71622010886056,
+   "relief": 130.48,
+   "steep": 37.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 89.30851432630924,
+   "dem": "8caf454645b3957ab2c64d5842c3964b714ecf673cc67d01c6e20a58610c9ca4"
+  },
+  {
+   "run": 80,
+   "town": "室蘭市",
+   "row": 4,
+   "stop": "floor",
+   "median": 40.18146932744278,
+   "p25": 39.70113977622695,
+   "relief": 83.33,
+   "steep": 27.0,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 6.437254674022189,
+   "dem": "ee9abfffb5084f3c8e14aef5f73051e840b89f6efc20d82447aab954a4ab85f6"
+  },
+  {
+   "run": 80,
+   "town": "神恵内村",
+   "row": 7,
+   "stop": "relief",
+   "median": 24.192596862171,
+   "p25": 23.719017905049427,
+   "relief": 114.42,
+   "steep": 32.5,
+   "graded": [
+    null,
+    null
+   ],
+   "road": 115.64611457960959,
+   "dem": "3798afcef0996644f2cf6a3b15a1e846e7e1f2e817d94da1df5310608c3f7559",
+   "control": {
+    "steep": 32.5,
+    "m0": {
+     "median": 24.192596862171,
+     "p25": 23.719017905049427,
+     "passed": false
+    },
+    "m1": {
+     "median": 35.87678832185978,
+     "p25": 35.2918720752711,
+     "passed": false
+    }
+   }
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "3ee2a391c19a39b95410a145e3859d8252c361ae14427518aea9ae6596ce2aff",
+   "kind": "study",
+   "dem": "bc95973b159d66b8b1e4a8cf84e9cd526730fb8bf561c3bd36b4a8bd74e3169c",
+   "relief": 256.44,
+   "median": 77.17269285837642,
+   "p25": 72.37790291722703,
+   "steep": 62.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "1ffee20c1cab3a3afedc758fa911019d4321e9c3810d83db26debbd1558dc04b",
+   "kind": "ski",
+   "dem": "bc95973b159d66b8b1e4a8cf84e9cd526730fb8bf561c3bd36b4a8bd74e3169c",
+   "relief": 256.44,
+   "median": 77.17245793735913,
+   "p25": 72.37803539531843,
+   "steep": 62.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "2269ff5182a14553b76e7fce15d7a9a857429a06aa98136fa23804a440efa3bb",
+   "kind": "study",
+   "dem": "a0c90f2af5c294f92834af43b52ce95c56945f0d164be1fce05d127c32ea01e4",
+   "relief": 234.78,
+   "median": 40.68293493917744,
+   "p25": 39.91634563371858,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "2afab4ad0ba2ed1992e0947002ebfb059492978bbaf6252191f0b0e08e38053d",
+   "kind": "ski",
+   "dem": "f979c16e0d2057e417eb511c64530472823d417d9506b0d17901db9b2d9c5d60",
+   "relief": 266.19,
+   "median": 40.683504100048935,
+   "p25": 39.91650602586642,
+   "steep": 0.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "10e80edff9ae0d6412924477f29804ab1530b2acdde17870ad311f5b01b36540",
+   "kind": "study",
+   "dem": "a0e23bc822dda14c31a84f581348ded1e81559b7f44861cbce6cb11d512765e5",
+   "relief": 203.02,
+   "median": 61.6711140038698,
+   "p25": 58.83593130364653,
+   "steep": 28.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "305a5b327b5a4d8cb12d5a56307d9fa8135d11160617c17f21c7bd632ab4daae",
+   "kind": "study",
+   "dem": "7b044e9d4c99dc3e567d418faa764837d9df29d744a7ad582c35f3aad39fc9dc",
+   "relief": 197.64,
+   "median": 81.74230348616345,
+   "p25": 80.82975233264148,
+   "steep": 19.5,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "42d5f377c1acdcbf5af3e200f664085df429dee58c8c38866035e57d1dff9df2",
+   "kind": "study",
+   "dem": "278daf9bb792f71e1b8c38c4703402735fbc4f63a960b1e4bf00d49dc01c3117",
+   "relief": 192.56,
+   "median": 100.66985185957998,
+   "p25": 87.08535980129714,
+   "steep": 39.0,
+   "graded": [
+    189.88543441889823,
+    189.05396068035805
+   ],
+   "stop": "tbar",
+   "trials": 14
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "d56aa69ef3fbf1aae91dac828357f5ca921da088d3c3934883982ce42a3b6aff",
+   "kind": "study",
+   "dem": "850878450894f520cbb2ca8a6ff0a8540a9a6506e1cc59ef6b58c311e08e0bc6",
+   "relief": 152.45,
+   "median": 100.80107185591208,
+   "p25": 97.79649222436792,
+   "steep": 28.0,
+   "graded": [
+    147.1858275666204,
+    146.9365001325839
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "b30bdf1838a404016ec9e69eb0d123e2a256dcd7e5df95d3c32029a2f8959705",
+   "kind": "study",
+   "dem": "573e310d6e11183c78c43c4b9f81eaf1f5e394477f60b1e61b5f006498b35db0",
+   "relief": 179.44,
+   "median": 86.76745165526361,
+   "p25": 85.98134221050813,
+   "steep": 31.5,
+   "graded": [
+    174.21175529560023,
+    174.6490077810915
+   ],
+   "stop": "limit",
+   "trials": 27
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "c042a15a033196dbdb5cb4a377446900362301c1ac55d29d0955910fc5b57b29",
+   "kind": "ski",
+   "dem": "695727acaf4fb3fc5734ba9820c980df49a07e339ca3096423931840530076c3",
+   "relief": 255.28,
+   "median": 87.19160971614606,
+   "p25": 86.49454864822701,
+   "steep": 60.5,
+   "graded": [
+    174.21157858994366,
+    174.641239337098
+   ],
+   "stop": "tbar"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "c60aedae10e9a00751d4459c4849b6acf953eec3ddba00404725a698d1493003",
+   "kind": "ski",
+   "dem": "e8864864deaeb426a99b7821724c53320fb7946841302cd9a5933dcac34c7082",
+   "relief": 179.44,
+   "median": 123.99554450725621,
+   "p25": 106.84259741244719,
+   "steep": 31.5,
+   "graded": [
+    174.21175529560023,
+    174.6490077810915
+   ],
+   "stop": "not_uphill"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "16fef19d20d501d5f8778a0cf395a7b032a0e95ac361b368106d06ae9825ee5e",
+   "kind": "study",
+   "dem": "d3d49a84ffe5fcfcbd9ee118f10908cb584e04faa01ed68d2fbf4358c2a9695a",
+   "relief": 176.96,
+   "median": 66.09161635498262,
+   "p25": 64.8747913108208,
+   "steep": 68.5,
+   "graded": [
+    172.7379874523587,
+    172.12007439286936
+   ],
+   "stop": "limit",
+   "trials": 27
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "405cc84d2911881628d08308fd5ba2e2ef113be6f1b2a4befb6613d542087166",
+   "kind": "study",
+   "dem": "6834e33eaca56231adeb9f1cab5cc1a82396d3dd92aea076c2f82d517a1cb5f3",
+   "relief": 170.71,
+   "median": 52.567787138753474,
+   "p25": 47.323108528311295,
+   "steep": 63.5,
+   "graded": [
+    167.56637541750365,
+    167.51722375348987
+   ],
+   "stop": "limit",
+   "trials": 27
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "e6bcc53b0c6de3da3508917a52ffe506126a465b328a33ae7a1b2bf0df0f8e9d",
+   "kind": "study",
+   "dem": "eac903e972c3a3b7eb3df159cae2b94a6f1f1f0aa76358cf0cb52670aa0f4c0d",
+   "relief": 162.95,
+   "median": 94.29379021273749,
+   "p25": 93.73463122397264,
+   "steep": 34.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "c61d509db854f341aac053e5bab04ad86adbda26ea36706b3f8fdd4423245358",
+   "kind": "ski",
+   "dem": "b90091400c9a4ae5cf58a4d47b7c3515593e0ea1cddc137e5e9e3c7d1655da65",
+   "relief": 170.36,
+   "median": 108.80518316452223,
+   "p25": 104.94338294429927,
+   "steep": 34.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "09133993dffa0cf7ebb11d56fdfe9eaac4e50f51eb984099ac354c2532700b8d",
+   "kind": "ski",
+   "dem": "663d6757b41f7e1b17f4d1bf483d72aaa271fa796b9c8fd0776a43a5d44526b5",
+   "relief": 170.36,
+   "median": 108.80518316452223,
+   "p25": 104.94338294429927,
+   "steep": 34.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "993cd97465df9d830a6834815fcae6078c9e7a95c5f9e07af19f8b0d767eeacf",
+   "kind": "ski",
+   "dem": "b90091400c9a4ae5cf58a4d47b7c3515593e0ea1cddc137e5e9e3c7d1655da65",
+   "relief": 170.36,
+   "median": 108.80520769579144,
+   "p25": 104.94332706513337,
+   "steep": 34.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "0dcc5fb840cb90d145f77bcab3dc2271898b96c4560d91faac59300d190f500d",
+   "kind": "ski",
+   "dem": "b90091400c9a4ae5cf58a4d47b7c3515593e0ea1cddc137e5e9e3c7d1655da65",
+   "relief": 170.36,
+   "median": 108.80518316452223,
+   "p25": 104.94338294429927,
+   "steep": 34.0,
+   "graded": [
+    null,
+    null
+   ],
+   "stop": "return"
+  },
+  {
+   "run": 80,
+   "town": "伊達市",
+   "row": "42d5f377c1acdcbf5af3e200f664085df429dee58c8c38866035e57d1dff9df2",
+   "kind": "trim",
+   "stop": "tbar",
+   "median": 100.66985185957998,
+   "p25": 87.08535980129714,
+   "relief": 192.56,
+   "steep": 39.0,
+   "road": 541.77,
+   "dem": "4308ea5a5f340a357170bc454b2b112cdb37968e2fc811092e159a868bc3d996",
+   "graded": [
+    189.88543441889823,
+    189.05396068035805
+   ]
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "f78929bf5746a9456dde079bc3890490b28edf4c3815dd78f720cf3331ae6a1f",
+   "kind": "trim",
+   "stop": "tbar",
+   "median": 53.04376835498165,
+   "p25": 52.079513725997586,
+   "relief": 179.44,
+   "steep": 31.5,
+   "road": 199.55,
+   "dem": "d523c8a75d9ea8df8f8ced50e17cfa4318dfff64ed9b3cc3426191b5446dd84f",
+   "graded": [
+    174.21231866461818,
+    174.6497130970486
+   ]
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "7136bc45e1b86cb432df43baef5ceb06e49df6837c43c8874b639ffeee1a67cb",
+   "kind": "trim",
+   "stop": "tbar",
+   "median": 66.09151893867123,
+   "p25": 64.87467744405556,
+   "relief": 176.96,
+   "steep": 68.5,
+   "road": 221.53,
+   "dem": "7d06ca2e47ba1a3c717e6efadaa7580bc8414d3b0ae314e41af3d4703bd61dbf",
+   "graded": [
+    172.7379366355777,
+    172.11998621304355
+   ]
+  },
+  {
+   "run": 80,
+   "town": "小樽市",
+   "row": "e1c2bd37035a409844fe13b17f8a68bdc84f40b52b59c2ce331d5b7300c81196",
+   "kind": "trim",
+   "stop": "tbar",
+   "median": 52.56776558461027,
+   "p25": 46.884033623105985,
+   "relief": 170.71,
+   "steep": 63.5,
+   "road": 17.6,
+   "dem": "15ab832c5c488a5ad509b050b2892678a2eabd4922ba3ec237472c9eda005d22",
+   "graded": [
+    167.56639905602339,
+    167.51708523647062
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "switches": [],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "accept_a13_outside"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "accept_a13_outside"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "accept_a13_outside"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "accept_a13_outside"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "accept_a13_outside"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "accept_a13_outside"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "ski": 96,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026"
+   ],
+   "verified": 8,
+   "blocked": {
+    "consensus": 8,
+    "floor": 20,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [],
+   "verified": 5,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 139,
+    "road": 17,
+    "steep": 2,
+    "tbar": 8
+   }
+  },
+  {
+   "switches": [
+    "return_graded",
+    "Kamikawa",
+    "allow_skithrough",
+    "accept_a13_outside",
+    "owned_access",
+    "accept_bounded_voids"
+   ],
+   "ids": [
+    "HB-021",
+    "HB-025",
+    "HB-026",
+    "HB-029"
+   ],
+   "verified": 9,
+   "blocked": {
+    "consensus": 8,
+    "floor": 17,
+    "geometry": 1,
+    "limit": 3,
+    "not_uphill": 1,
+    "registry": 27,
+    "relief": 34,
+    "return": 110,
+    "road": 20,
+    "steep": 2,
+    "tbar": 8
+   }
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+  "_inputs": {
+    "data/snowrecon_batch.json": "35bb5a3b3cfe7f167109bdb6c878b6d48e394d921102a25325d3ef087a26697d",
+    "docs/snowrecon_plots.geojson": "e7eb3e6d30fd540e25ad29d8627b1fa83e2ebd4101d0f134f9f7aa1469d5054c",
+    "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+    "scripts/snowrecon_policy.json": "71f84f97be5748b660e12a750e405e4407162e8368e5ce7d727c620e8c817821"
+  },
+  "plots": {
+    "HB-001": {
+      "archive": "01233-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "737edcfb392eae76a66bbb08ad855cfb8c10b3fc463463f2c2b8e11951c3225d"
+      ],
+      "input_sha256": "2c9d04f59fe5b4220a90af6fb4c500d0912f14320bbe7832395f4390fca64d53",
+      "lane": "hokkaido-batch",
+      "old_pct": 0.27669,
+      "outline_pct": 0.0,
+      "parcels": 1,
+      "recorded_area_pct": 0.079897,
+      "seam_pct": 0.0,
+      "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
+      "status": "ok"
+    },
+    "HB-004": {
+      "archive": "01233-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "e7379d47dbf877e3d14ce1a128e37f09dbfbd11c54696c1c18a6e0d50ff6e081",
+        "e99fb596281467d0dbb844548067075cfd67c5e095369b988debaba70b147512"
+      ],
+      "input_sha256": "a2d6f3219e3dcafab7b013c67390d27c816e41711d883fee41aa780dc688058a",
+      "lane": "hokkaido-batch",
+      "old_pct": 0.170667,
+      "outline_pct": 0.0,
+      "parcels": 2,
+      "recorded_area_pct": 0.079859,
+      "seam_pct": 0.340439,
+      "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
+      "status": "ok"
+    },
+    "HB-005": {
+      "archive": "01575-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "a6a9d29e5da267bff92d3c3aee4d692f1aab13c7159c109de6088645e8bd1e54",
+        "9fac8ff0bd866f5bb502913734ff23954c53505311d08bcc59e73504e9475c51"
+      ],
+      "input_sha256": "69ab5db6532a61060e1bd17cdbd08042db00be22aeae2f034e622b97dade27b1",
+      "lane": "hokkaido-batch",
+      "old_pct": 0.218335,
+      "outline_pct": 0.0,
+      "parcels": 2,
+      "recorded_area_pct": 0.079915,
+      "seam_pct": 0.0,
+      "sha256": "69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6",
+      "status": "ok"
+    },
+    "HB-007": {
+      "archive": "01575-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "a2872d240d9cbcbbec8536bbe180e54a6a37a662342176321215cf280618bba1",
+        "1f8f6076d4aedf2c5c453796d808afb1b359aa57885aab1f331e7fb33b369246"
+      ],
+      "input_sha256": "4df6bfc2bb4a8520fd09b8da1512d744bac21c346f48b401528b9ed77cbc30fd",
+      "lane": "hokkaido-batch",
+      "old_pct": 0.193456,
+      "outline_pct": 0.0,
+      "parcels": 2,
+      "recorded_area_pct": 0.080073,
+      "seam_pct": 0.33919,
+      "sha256": "69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6",
+      "status": "ok"
+    },
+    "HB-008": {
+      "archive": "01575-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "ac694c2b08c51656d138e42af2ea635a2a9eada7d09372c6433b38b99d3cc7bc"
+      ],
+      "input_sha256": "b814de6c5f74c04a800d0550d977f763c14dcda62b68a0750ce90564be91389a",
+      "lane": "hokkaido-batch",
+      "old_pct": 0.156587,
+      "outline_pct": 0.0,
+      "parcels": 1,
+      "recorded_area_pct": 0.079812,
+      "seam_pct": 0.548017,
+      "sha256": "69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6",
+      "status": "ok"
+    },
+    "HB-021": {
+      "archive": "01233-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "0777561361adfaca430bb56273786ab22fcc29f6e0440a589dce94bbc0d00eb0"
+      ],
+      "input_sha256": "cbe4902843fe3c9207f3295e2f75938a343b22e5949277952d4ad4cf7a1e7859",
+      "lane": "graded",
+      "old_pct": 0.260753,
+      "outline_pct": 0.0,
+      "parcels": 1,
+      "recorded_area_pct": 0.079889,
+      "seam_pct": 0.0,
+      "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
+      "status": "ok"
+    },
+    "HB-025": {
+      "archive": "01233-4302-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "7f2351653d97694d7b69f13d8116a963bd5bd3f3c45629561e5f08803b2b740f",
+        "230446508f7bfbbff5d0227d996c60b81d202b93789cfe298b5a10cc252a0f9f",
+        "c4879bc77652657df6e0f689c2ede4349a87dc72acce6a0c7700b0f9b925d1b7",
+        "753ca034f39070dd6bc25d470a9fb68ab168c2a96e76c1635fc13e64adebf0eb",
+        "f8ca2190e9f066c970cfe82fa09ef1582c3d796ef88d845e7994a3d63d4aa6f3",
+        "17deb7e88b5ca1bd025912870a82026cda15e898a881fd6dbec7c035331c84bf"
+      ],
+      "input_sha256": "8e5303a1aecdfe607629305a5bd155d58757b970fefffd1ba23783692d1ef8d9",
+      "lane": "graded",
+      "old_pct": 0.233989,
+      "outline_pct": 0.0,
+      "parcels": 6,
+      "recorded_area_pct": 0.080014,
+      "seam_pct": 0.0,
+      "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
+      "status": "ok"
+    },
+    "HB-026": {
+      "archive": "01203-4304-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "504b0f603018100cc02a71052810538f51224ae63139a16dea00021cff4174d6",
+        "640ce73251398c4f60d2e63429b19e7b152a2d985d6030f9113043b9e84bf04d",
+        "54fb7b52238137069e628592319ec2cd9c64e8112532901a9d11cfa5202c6e03",
+        "8fb1e967dcf9c5bf0ac43cb5a09d374888a2a12af1bfb82cf1af4798cc05935d",
+        "4436dc510d5d562c9fe3881e9aaa4e85035196526464803358f3a699621a8724"
+      ],
+      "input_sha256": "6dbbf088c21bda6381074c04d204dd963695f0439efb62460ed7dd7577ab2970",
+      "lane": "graded",
+      "old_pct": 0.420777,
+      "outline_pct": 0.0,
+      "parcels": 5,
+      "recorded_area_pct": 0.080516,
+      "seam_pct": 0.0,
+      "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+      "status": "ok"
+    },
+    "HB-029": {
+      "archive": "01459-4500-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "2d0d8382a0fe40da7267ee679ba3e9f23b74831d35da8c34a44a55698b5e8f95",
+        "00297f93e41b18418369ae8e7db18574371334fa7f939cdbcf63707307a73e3d"
+      ],
+      "input_sha256": "771c3f791334a6e55d44e16e99bf6fbd5b724f9281322670a967c0e9e05fa1eb",
+      "lane": "kamikawa-v2",
+      "old_pct": 0.889937,
+      "outline_pct": 0.0,
+      "parcels": 2,
+      "recorded_area_pct": 0.037408,
+      "seam_pct": 0.358697,
+      "sha256": "49ddbc2a4871af75bb81be9d87d2b749f4832bce5d5039c6e9ce3321c0f07d53",
+      "status": "ok"
+    }
+  }
+}

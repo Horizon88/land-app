@@ -1,0 +1,64 @@
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+    import snowrecon_policy_report as report
+
+ROOT = report.ROOT
+BATCH = json.loads((ROOT / report.inputs.BATCH).read_bytes())
+CARDS = {r["snowrecon_id"]: r for r in report.merge.batch_cards(BATCH)}
+POLICY = json.loads(report.POLICY.read_bytes())
+
+
+def test_two_independent_gates():
+    ids = ["HB-001", "HB-021", "HB-029"]
+    regions = json.loads((ROOT / "docs/snowrecon_snowline.json").read_bytes())["regions"]
+    result = report.evaluate({i: CARDS[i] for i in ids}, {i: BATCH["plots"][i] for i in ids}, POLICY, regions)
+    assert result["verified_ids"] == ids[:1]
+    for name, switch in result["switches"].items():
+        assert switch["ids"] == (ids[1:2] if name == "return_graded" else [])
+    assert all(c["ids"] == ids[1:] for c in result["combinations"])
+    assert result["plots"]["HB-029"]["gates"] == ["floor", "return"]
+
+
+def test_preview_audited_and_read_only():
+    protected = [report.POLICY, report.REAL, ROOT / "docs/snowrecon_v2.json", ROOT / report.inputs.BATCH]
+    before = [path.read_bytes() for path in protected]
+    report.generate(check=True)
+    assert before == [path.read_bytes() for path in protected]
+    saved = json.loads((ROOT / report.inputs.POLICY_REPORT).read_bytes())
+    real = csv.DictReader(report.REAL.read_text().splitlines())
+    preview = csv.DictReader(report.PREVIEW.read_text().splitlines())
+    assert preview.fieldnames == real.fieldnames + ["switch needed"]
+    live = {row["id"] for row in real}
+    assert saved["baseline"] == len(live) == 5
+    assert set(saved["verified_ids"]) == live
+    assert {row["id"] for row in preview} == set(saved["combinations"][0]["ids"]) <= CARDS.keys() - live
+    assert not any(key in json.dumps(saved, ensure_ascii=False) for key in ("所在", "地番", "owner"))
+
+
+def test_checklist_parity():
+    # Execute the actual browser checklist against the very same merged cards.
+    js = """
+    const fs=require('fs'), html=fs.readFileSync('docs/index.html','utf8');
+    const cards=JSON.parse(fs.readFileSync(0,'utf8')), snowValues=new Map();
+    const run=new Function('cards','snowValues','snowRead','snowWrite',
+      html.slice(html.indexOf('  const snowFlag=value'),html.indexOf('  function snowRoadLine('))+
+      `return keys=>{
+        for(const k of policyFlags) previewSwitch(k,keys.includes(k));
+        return Object.fromEntries(Object.entries(cards).map(([id,r])=>{
+          const v=snowFacts(r);
+          return [id,verifiedChecks.filter(([,,fn])=>fn(v)!==true).map(([key])=>key)];
+        }));
+      };`)(cards,snowValues,()=>null,()=>{});
+    console.log(JSON.stringify([[],['return_graded'],['Kamikawa'],['return_graded','Kamikawa'],
+      ['return_graded','Kamikawa','Tohoku']].map(run)));
+    """
+    results = json.loads(subprocess.check_output(["node", "-e", js], input=json.dumps(CARDS).encode(), cwd=ROOT))
+    for keys, actual in zip([[], ["return_graded"], ["Kamikawa"], report.PAIR, report.ALL], results):
+        trial = report.scenario(POLICY, keys)
+        assert actual == {pid: report.blockers(card, trial) for pid, card in CARDS.items()}

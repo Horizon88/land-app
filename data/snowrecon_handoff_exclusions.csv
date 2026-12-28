@@ -1,0 +1,12 @@
+reserved_id,municipality,decision,failed,return_m,lidar_return_5m,lidar_return_10m,park_zone,special_zone_m
+HB-016,蘭越町,EXCLUDED - do not pursue,lidar_return,177,127.45,177.84,,
+HB-017,蘭越町,EXCLUDED - do not pursue,lidar_return,159,141.8,136.37,,
+HB-018,蘭越町,EXCLUDED - do not pursue,lidar_return,152,67.13,93.65,"Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",1.1
+HB-019,ニセコ町,EXCLUDED - do not pursue,active_resort,151,152.28,148.63,"Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",37.1
+HB-020,喜茂別町,EXCLUDED - do not pursue,lidar_return,158,149.64,151.05,,
+HB-022,壮瞥町,EXCLUDED - do not pursue,lidar_track,123,103.76,149.12,,
+HB-023,壮瞥町,EXCLUDED - do not pursue,lidar_incomplete,159,112.44,125.2,,
+HB-024,壮瞥町,EXCLUDED - do not pursue,lidar_track,91,112.57,87.24,"Shikotsu-Toya National Park, ordinary zone (A10 11)",162.2
+HB-027,小樽市,EXCLUDED - do not pursue,lidar_steep,270,132.54,149.5,,
+HB-028,美瑛町,EXCLUDED - do not pursue,lidar_track,34,33.85,48.21,,
+HB-030,美瑛町,EXCLUDED - do not pursue,lidar_return,153,148.38,144.08,,

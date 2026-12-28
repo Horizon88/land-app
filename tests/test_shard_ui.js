@@ -32,6 +32,7 @@ async function fixture(rows, {snow=v2, user=[], saved=[], xref=()=>{}}={}) {
   };
   files['shards/manifest.json'] = manifestFor(files);
   files['snowrecon_v2.json'] = snow;
+  files['snowrecon_inholdings.json'] = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_inholdings.json')));
   const api = await build(async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, user, saved, [], ()=>{}, xref);
   calls.length = 0;
   return {calls,files,...api};
@@ -218,7 +219,7 @@ test('saved views share the legacy download and preserve local plots and price o
   assert.equal(saved.get('ca').usd,300);
   assert.equal(watched.get('ca').usd,300);
   assert.equal(saved.get('local').usd,40);
-  assert.deepEqual(calls,['shards/manifest.json','snowrecon_v2.json','listings.json']);
+  assert.deepEqual(calls,['shards/manifest.json','snowrecon_v2.json','snowrecon_inholdings.json','listings.json']);
 });
 
 const swipe = new Function('localStorage', `
@@ -242,20 +243,21 @@ async function shortlistView(api, shortlist) {
   return elements.shortlistBody;
 }
 
-test('Keep in both western decks survives a reload and the last tab reopens without shard scans', async ()=>{
+test('Keep in all western decks survives a reload and the last tab reopens without shard scans', async ()=>{
   const values=new Map(), storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
   for(const reload of [false,true]){
     const ui=swipe(storage), api=await fixture();
     if(!reload){
-      for(const deck of ['orid','ruby']){
+      for(const deck of ['orid','ruby','west-us']){
         ui.saveSnowTab(deck);
         assert.ok(ui.snowApplyKeep(api.westRows.find(r=>r.deck===deck)));
       }
     }
-    assert.equal(ui.loadSnowTab(),'ruby');
+    assert.equal(ui.loadSnowTab(),'west-us');
+    assert.ok(api.westRows.find(r=>r.deck==='west-us').westGeometry.coordinates.length);
     const body=await shortlistView(api,ui.shortlist);
-    assert.match(body.innerHTML,/2 picked/);
-    assert.match(body.innerHTML,/ORID-001.*RUBY-001/);
+    assert.match(body.innerHTML,/3 picked/);
+    assert.match(body.innerHTML,/ORID-001.*RUBY-001.*WEST-/);
     assert.doesNotMatch(body.innerHTML,/Unavailable/);
     assert.deepEqual(api.calls,[]);
   }
@@ -280,21 +282,41 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
-function plannerFixture(query='',storage,wide=false){
+function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse()){
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
   const location=new URL('https://land.test/?plot=ORID-043#snowrecon-or-id?'+query);
   return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
-    section('  function publicLandLine(', '  const snowFlag=')+
+    section('  function westEdge(', '  const snowFlag=')+
     section('  const compareMetrics=', '  function rowNotes(')+
     'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
-  )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
+  )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
 }
+
+test('Western parcels stay separate and show the local gate evidence', async ()=>{
+  const {westRows}=await fixture();
+  const api=plannerFixture('',undefined,false,westRows);
+  const cards=require('../docs/snowrecon_inholdings.json').rows;
+  for(const v of cards) api.snowValues.set(v.snowrecon_id,v);
+  const rows=api.snowDeck('west-us');
+  assert.deepEqual(rows.map(r=>r.snowrecon_id),cards.map(v=>v.snowrecon_id));
+  for(const row of rows){
+    const facts=api.snowFacts(row);
+    assert.equal(facts.osm_road_m,facts.road_m);
+    assert.match(api.snowVerdict(row),/Western screen/);
+    const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
+    assert.ok(snow.includes(facts.station) && snow.includes(facts.parcel));
+    assert.match(snow,/Pilot estimates/);
+    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    assert.doesNotMatch(snow,/null m|undefined|V2/);
+    assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
+  }
+});
 
 test('all western V2 cards use the published road start for the road gate',()=>{
   const api=plannerFixture('req=road');
@@ -511,6 +533,7 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   assert.equal(fv.n,comp.n);
   assert.ok(fv.opening<deal.usd);
   assert.equal(api.fairValue({...deal,area_est:true}),null);
+  assert.equal(api.fairValue({...deal,m2:undefined,upm:1.43}),null);
 });
 
 test('family swipe filter and card show supported deals and tolerate legacy rows', ()=>{
@@ -778,4 +801,140 @@ test('public land panel has no map, warns on stale checks and expires on Japan t
   assert.match(panel(snapshot,end-1), /Official notice/);
   assert.doesNotMatch(panel(snapshot,end), /Official notice/);
   assert.match(panel(snapshot,Date.parse(snapshot.checked_at)+8*86400000), /Stale/);
+});
+
+test('regional floors drive verification and sale badges expose only municipality and area',()=>{
+  const api=plannerFixture();
+  assert.deepEqual(api.floorRegions,require('../scripts/snowrecon_policy.json').regions);
+  api.floorRegions.Kamikawa='v2';
+  const facts={floor_verdict:'fail',floor_verdict_v2:'pass'};
+  assert.equal(api.snowFloorCheck({...facts,region:'Kamikawa'}),true);
+  assert.equal(api.snowFloorCheck({...facts,region:'North44'}),false);
+  const grid={counts:{A:{v1:1,v2:2,active:1}},covered:2,total:3};
+  const sales={leads:[{location_basis:'municipality',municipality:'鶴居村',area_m2:178194.81,notice:'hidden'}]};
+  assert.doesNotMatch(api.opportunityTable(grid,{}),/Public land lead/);
+  const table=api.opportunityTable(grid,sales);
+  assert.match(table,/鶴居村 · 17.82 ha/);
+  assert.doesNotMatch(table,/hidden/);
+});
+
+test('graded and Kamikawa gates require independent policy decisions',()=>{
+  const api=plannerFixture('');
+  const batch={terrain_basis:'dem1a',coverage_ratio:1,relief_1a:160,graded_1a:160,steep_msr:{median:10},sustained_1a:false,
+    floor_verdict:'pending',steep_sustained:false,return_mode:'graded',
+    return_15_25_m:100,return_graded_m:160,cat:{feasible:true}};
+  const row={deck:'hokkaido-batch',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
+  assert.equal(api.verifiedPlot(row),false);
+  batch.return_graded=true;
+  assert.equal(api.verifiedPlot(row),false);
+  batch.floor_verdict='pass';
+  assert.equal(api.verifiedPlot(row),true);
+  batch.terrain_basis='dem5a (no lidar)';
+  assert.equal(api.verifiedPlot(row),false);
+  batch.terrain_basis='dem1a';
+  batch.return_graded=false;
+  assert.equal(api.verifiedPlot(row),false);
+});
+
+test('base and ski-through verification depends on the BST policy and full LiDAR',()=>{
+  const api=plannerFixture('');
+  const batch={lane:'base+skithrough',terrain_basis:'dem1a',coverage_ratio:1,relief_1a:180,
+    return_1a:120,return_msr:{median:160,p25:135},steep_msr:{median:15},sustained_1a:false,floor_verdict:'pass',cat:{feasible:true},tbar_ok:true};
+  const row={deck:'hokkaido-batch',handoff_lane:'bst',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
+  assert.equal(api.verifiedPlot(row),false);
+  batch.bst_ready=true;
+  assert.equal(api.verifiedPlot(row),true);
+  batch.return_msr.p25=134;
+  assert.equal(api.verifiedPlot(row),false);
+  batch.return_msr.p25=135;
+  batch.coverage_ratio=0.99;
+  assert.equal(api.verifiedPlot(row),false);
+});
+
+test('batch policy preview persists by device, reorders the deck and preserves live floors',()=>{
+  const values=new Map();
+  const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const manifest=require('../docs/shards/manifest.json');
+  const cards=require('../docs/'+manifest.views.snowrecon.path).filter(r=>r.handoff_lane==='returns');
+  const row=cards.find(r=>r.snowrecon_id==='HB-029');
+  const original=JSON.stringify(cards);
+  const api=plannerFixture('',storage,false,[...cards].reverse());
+  values.clear(); // Fixture setup persists the initial filter query.
+  assert.equal(api.snowDeck('returns')[0],row);
+  api.previewSwitch('Kamikawa',true);
+  assert.equal(api.verifiedPlot(row),false);
+  api.previewSwitch('return_graded',true);
+  assert.equal(cards.filter(api.verifiedPlot).length,4);
+  assert.match(api.snowVerdict(row),/Preview · 6 gates verified/);
+  assert.match(api.snowVerdict(row),/Floor v1 ✗ · v2 ✓/);
+  assert.deepEqual([...values.keys()],['snowrecon_policy_preview_v1']);
+  assert.ok(plannerFixture('',storage).verifiedPlot(row));
+  assert.equal(plannerFixture('').verifiedPlot(row),false);
+  api.previewSwitch('Kamikawa',false);
+  assert.equal(cards.filter(api.verifiedPlot).length,3);
+  assert.equal(api.snowDeck('returns').at(-1),row);
+  assert.equal(JSON.stringify(cards),original);
+});
+
+
+test('opportunity table distinguishes resumed screens from remaining limits',()=>{
+  const grid=require('../docs/snowrecon_opportunity.json');
+  const table=plannerFixture().opportunityTable(grid,{});
+  assert.match(table,/<th>Resumed<\/th><th>Limit left<\/th>/);
+  assert.match(table,/美瑛町<\/th>[^]*?<td>220<\/td><td>0<\/td><\/tr>/);
+});
+
+test('road recheck labels trials and keeps graded and owned access off by default',()=>{
+  const api=plannerFixture();
+  const report=require('../docs/snowrecon_restation.json');
+  const panel=()=>api.stationPanel(report);
+  assert.match(panel(),/Closest rejected bottom/);
+  assert.doesNotMatch(panel(),/Graded preview|0 qualify/);
+  api.previewSwitch('owned_access',true);
+  assert.match(panel(),/0 qualify/);
+  api.previewSwitch('return_graded',true);
+  assert.match(panel(),/Graded preview/);
+});
+
+test('return calibration is evidence only and graded preview names remaining gates',()=>{
+  const report=require('../docs/snowrecon_return_scale.json');
+  const api=plannerFixture();
+  const panel=()=>api.returnScalePanel(report);
+  assert.equal(api.returnScalePanel(null),'');
+  assert.match(panel(),/3 of 48 runs passed/);
+  assert.match(panel(),/小樽市 · 3 searches capped after 81 whole-lot trials/);
+  assert.equal(panel().split('evidence/run82/').length-1,10);
+  assert.doesNotMatch(panel(),/data-policy="(segment30|return_metric)"|Held at T-bar/);
+  api.previewSwitch('return_graded',true);
+  assert.match(panel(),/Held at T-bar/);
+  for(const key of ['allow_skithrough','accept_a13_outside']){
+    api.previewSwitch(key,true);
+    assert.ok(panel().includes('data-policy="'+key+'" checked'));
+  }
+  assert.match(panel(),/0 additional plots/);
+});
+
+test('Bitterroot planner rows stay separate from Montana and reload by stable parcel IDs', async ()=>{
+  const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/bitterroot/index.json')));
+  const loader=new AsyncFunction('readJSON','DATA','slim',
+    section('  const snowValues=', '  function mergeListings(')+
+    section('  function isExtraSnowDeck(', '  function snowMark(')+
+    'await Promise.all([loadBitterroot(),loadBitterroot()]);return {snowBaseDeck,snowValues};');
+  const {snowBaseDeck,snowValues}=await loader(async p=>p==='bitterroot/index.json'?snapshot:v2,[],null);
+  const deck=snowBaseDeck('bitterroot');
+  assert.equal(deck.length,snapshot.rows.length);
+  assert.equal(snowBaseDeck('montana').length,0);
+  const row=deck[0];
+  assert.equal(row.snowrecon_id,'BR-'+snapshot.rows[0].ids.join('-'));
+  assert.equal(snowValues.get(row.snowrecon_id).region_floor_m,snapshot.floor);
+  const planner=plannerFixture('',undefined,false,deck);
+  planner.snowValues.set(row.snowrecon_id,snowValues.get(row.snowrecon_id));
+  const sections=planner.snowSections(row,deck);
+  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','station floor','T-bar corridor'])
+    assert.ok(sections.includes(text),text);
+  assert.equal(planner.verifiedPlot(row),false);
+  const api=await fixture();
+  api.files['bitterroot/index.json']=snapshot;
+  const saved=await api.resolveSaved([[row.u,{cf:'USA'}]]);
+  assert.equal(saved.get(row.u).snowrecon_id,row.snowrecon_id);
 });

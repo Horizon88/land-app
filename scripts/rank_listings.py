@@ -11,8 +11,10 @@ from tempfile import TemporaryDirectory
 
 if __package__:
     from . import shards
+    from .th_distress_signals import is_npa
 else:
     import shards
+    from th_distress_signals import is_npa
 
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
 # description, short coast distance and view score cannot earn three votes.
@@ -31,6 +33,7 @@ WEIGHTS = {
 }
 MIN_COMPS = 8
 MIN_LOCAL_PEERS = 5
+MIN_THAI_LAND_RATIO = .05
 MIN_DEEP_DISCOUNT_PEERS = 10
 MAX_LOCAL_RATIO = 6  # Withhold estimates above a 500% premium.
 MIN_AREA_M2 = {"land": 50, "villa": 15, "house": 15, "apartment": 15}
@@ -44,12 +47,19 @@ LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
-    rank_score rank_tier rank_reasons comp drop_30d_pct
+    rank_score rank_tier rank_reasons comp drop_30d_pct living_unknown
 """.split()
 
 
 def number(x, default=0):
     return x if type(x) in (int, float) and math.isfinite(x) else default
+
+
+def plot_only_home(r):
+    """A home whose source says its living area is unknown (living_unknown: set only by the Thai bank-NPA
+    scraper th_auction_scrape.py when a house's usable area is not published; m2 is then its plot): its
+    plot is never scored as living space. Every other row is scored exactly as before."""
+    return bool(r.get("living_unknown")) and not number(r.get("living_m2"))
 
 
 def area(r):
@@ -112,7 +122,7 @@ def market_ask(r):
     """Share the ranker's eligibility blocks with the peer pool."""
     return (r.get("cf") and r.get("u") and 1000 <= number(r.get("usd")) <= 500_000_000
             and r.get("tp") != "abandoned_ski" and not str(r.get("rb") or "").startswith("src:snowrecon")
-            and not (r.get("area_est") or r.get("price_is_official") or r.get("poa")
+            and not (r.get("area_est") or r.get("price_is_official") or r.get("poa") or r.get("price_suspect")
                      or r.get("deal") or r.get("restricted_foreign")))
 
 
@@ -176,6 +186,41 @@ def peer_stats(values, unit):
     def peer(i):
         return values[i + (i >= end - 1)]
     return (peer((n - 1) // 2) + peer(n // 2)) / 2, (len(values) - end) / n
+
+
+def flag_thai_price_outliers(rows, urls):
+    """Check all land sizes and views together before building narrower comp pools."""
+    districts = defaultdict(list)
+    for r in rows:
+        r.pop("price_suspect", None)
+        if (r.get("cf") != "Thailand" or (r.get("tp") or "land") != "land"
+                or urls[r.get("u")] != 1 or not market_ask(r)):
+            continue
+        size = area(r)
+        if not size or suspect_area("land", size, r["usd"]):
+            continue
+        region, district = market_area(r)
+        # The island amphoe are normalized into the region slot. Never
+        # substitute a province-wide median for a missing district.
+        if region in ("Koh Samui", "Koh Phangan", "Koh Chang"):
+            district = ""
+        elif not region or not district:
+            continue
+        districts[region, district].append((r, r["usd"] * 1600 / size))
+
+    for plots in districts.values():
+        if len(plots) <= MIN_LOCAL_PEERS:
+            continue
+        values = sorted(unit for _, unit in plots)
+        for r, unit in plots:
+            # Bank and AMC lots can be much larger than the district's town
+            # plots. Keep their asks as peers and let size-band comps judge them.
+            if r.get("npa_code") or is_npa(r, include_auctions=False):
+                continue
+            median, _ = peer_stats(values, unit)
+            if unit < MIN_THAI_LAND_RATIO * median:
+                r["price_suspect"] = True
+                r.pop("distressed", None)  # cleaner's cheap-for-area badge
 
 
 def needs_discount_verification(ratio, n):
@@ -268,6 +313,9 @@ def score(r, groups, duplicate=False):
     points = w["quality"]
     strong = 0
     unit, keys = (0, []) if duplicate else comparison(r)
+    if r.get("price_suspect"):
+        warnings.append("⚠ verify price and area: below 5% of district median per rai")
+        points -= w["outlier"]
     if suspect_area(tp, size, usd):
         warnings.append(f"⚠ verify {tp} area")
         points -= w["outlier"]
@@ -301,7 +349,7 @@ def score(r, groups, duplicate=False):
             reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
         break
 
-    if size > 0 and not r.get("area_est"):
+    if size > 0 and not r.get("area_est") and not plot_only_home(r):
         target = 20234 if tp == "land" else 90 if tp == "apartment" else 200
         scale = min(1, math.sqrt(size / target))
         points += w["scale"] * scale
@@ -352,6 +400,7 @@ def rank_listings(rows):
     # Cleanup normally deduplicates URLs. Exclude ambiguous duplicates on
     # independent re-ranks too, without deleting or reordering any rows.
     urls = Counter(r.get("u") for r in rows)
+    flag_thai_price_outliers(rows, urls)
     for r in rows:
         unit, keys = comparison(r) if urls[r.get("u")] == 1 else (0, [])
         if unit > 0:
@@ -430,7 +479,10 @@ def prepare_feeds(rows):
         # The full feed ships through GitHub. Keep explanations for the default
         # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
-            row.pop("rank_reasons", None)
+            if row.get("price_suspect"):
+                row["rank_reasons"] = row["rank_reasons"][:1]
+            else:
+                row.pop("rank_reasons", None)
             # Keep the full inventory light. Publish estimates on view and
             # motivated listings as well as every Top Pick.
             if not (standout_view(row) or confirmed_open_view(row) or motivation(row)[0] >= .4):

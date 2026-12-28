@@ -165,6 +165,9 @@ async function check(engine) {
     await page.waitForSelector('#_loadmsg',{state:'detached',timeout:60000});
     assert.equal(await page.locator('#triageBg').isVisible(),false);
     console.log(engine.name(),'375px navigation, cross-tab Keeps and room snapshot passed');
+    // Finish the home page's deferred JSON loads before navigating away.
+    // WebKit otherwise reports cancelled local requests as access errors.
+    await page.waitForLoadState('networkidle');
     await page.goto(url+'index.html#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#triKeep');
     await page.evaluate(()=>document.querySelector('#packageBar').style.display='flex');

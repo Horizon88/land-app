@@ -9,7 +9,7 @@ async function checkStartup(browser, root) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'shards/manifest.json')));
   const {views, ...legacy} = manifest;
   const countries = ['Japan','USA'].flatMap(cf => manifest.countries[cf].shards);
-  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id']) {
+  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us']) {
     for (const fallback of [true,false]) {
       const page = await browser.newPage({viewport:{width:412,height:880},hasTouch:true});
       try {
@@ -96,6 +96,35 @@ async function check() {
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
         return false;
       }), null, {polling:400});
+    const audit = JSON.parse(fs.readFileSync(path.resolve('data/snowrecon_handoff_audit.json'))).plots;
+    const shots = process.env.HANDOFF_SHOTS || path.join(require('node:os').tmpdir(),'snowrecon-handoff');
+    fs.mkdirSync(shots,{recursive:true});
+    const checkConsole = msg => {
+      if (msg.type()==='error' && msg.text().startsWith('Failed to load resource'))
+        errors.push(msg.location().url + ' ' + msg.text());
+    };
+    page.on('console',checkConsole);
+    for (const [id, report] of Object.entries(audit)) {
+      const tab = ({graded:'returns','kamikawa-v2':'returns','base+skithrough':'bst'})[report.lane] || report.lane;
+      const url = `https://land.test/index.html?plot=${id}#snowrecon-${tab}`;
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(pid=>window.testMap?._snowRow?.snowrecon_id===pid,id);
+      assert((await page.locator('.snow-audit').textContent()).includes(report.status));
+      for(const width of [3,1.35]) {
+        const line = page.locator(`#snowMap path[stroke="#ffffff"][stroke-width="${width}"]`).first();
+        await line.waitFor();
+        assert(await line.evaluate(el=>el.getTotalLength()>0 && el.getAttribute('stroke-opacity')!=='0'));
+      }
+      assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      await paintedSlope();
+      await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>document.querySelector('#snowMap img.leaflet-tile-loaded'));
+      await page.screenshot({path:path.join(shots,id+'.png')});
+      assert.deepEqual(errors,[]);
+      console.log(id,'412px white plot + neighbors, purple slope, audit chip, no console errors');
+    }
+    page.off('console',checkConsole);
+    await page.evaluate(()=>localStorage.clear());
     // Let Chrome commit scrolling and layout before the next touch on the fixed footer.
     const tapPass = async () => {
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -103,7 +132,7 @@ async function check() {
     };
     for(const [width,height] of [[375,812],[412,880]]){
       await page.setViewportSize({width,height});
-      for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-resort-belt']){
+      for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-resort-belt']){
         await page.goto('https://land.test/index.html?layout='+width+hash+'#'+hash,{waitUntil:'domcontentloaded'});
         await page.waitForSelector('#snowMap.leaflet-container');
         const top=await page.locator('#snowMap').evaluate(map=>{
@@ -413,7 +442,7 @@ async function check() {
     assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.getByText(/· 0 of 40 plots/).waitFor();
-    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
         localStorage.removeItem('snowrecon_compare_v1');
@@ -516,7 +545,11 @@ async function check() {
         await page.waitForSelector('#snowMap .snow-pin');
         await page.waitForFunction(()=>document.querySelector('#snowNotes')?.value==='Honshu trial');
       }
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      if(hash==='snowrecon-west-us'){
+        // This deck ships the cadastral plot inline, without neighboring linework.
+        await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
+        assert.match(await page.locator('.snow-metrics').first().textContent(),/Pilot estimates/);
+      }else await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
@@ -538,6 +571,27 @@ async function check() {
       await page.locator('.snow-floor').waitFor();
       console.log('Verified Japan evidence, snow line, outlines and steepness',hash);
     }
+    await page.setViewportSize({width:375,height:812});
+    for(const id of ['HON-005','HON-028','HON-033']){
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-honshu',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const parcels=page.locator(`a[href="snowrecon_honshu_swarm_a.html#${id}"]`).first();
+      assert.ok(await parcels.isVisible(),id+' parcel map link');
+      const hold=page.locator('.iwate-hold').first();
+      assert.match(await hold.innerText(),id==='HON-033'?/outside Iwate/:/56.4% matched/);
+      assert.ok(await hold.evaluate(el=>el.getBoundingClientRect().right<=375));
+      if(id!=='HON-033'){
+        await toggleLayer(page.locator('#snowForestCheck'),true);
+        await page.waitForSelector('#snowMap path[stroke="#38dec6"]',{state:'attached'});
+        await page.waitForSelector('#snowMap path[stroke="#ff875e"]',{state:'attached'});
+      }
+      if(process.env.IWATE_SHOTS){
+        await page.locator('#snowMap').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(3500);
+        await page.screenshot({path:path.join(process.env.IWATE_SHOTS,id+'.png')});
+      }
+    }
+    console.log('Verified Morioka-area registry holds and A13 layers at 375px');
     for(const [id,tab,zone] of [['FN-02','furano',true],['IB1-02','japan',false]]){
       await page.goto(`https://land.test/index.html?plot=${id}#snowrecon-${tab}?sort=rank`,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
@@ -553,6 +607,16 @@ async function check() {
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       assert.ok((await page.locator('.snow-japan').innerText()).includes(`Base clear ✗ (保安 ${pct}%) · 道有林 not needed`));
       assert.match(await page.locator('#snowPlanner .snow-checks').innerText(),/✗ Base clear/);
+      if(id==='E01-04'){
+        await page.locator('#snowLayers').click();
+        const a13=page.locator('#snowA13');
+        assert.equal(await a13.getAttribute('aria-pressed'),'false');
+        await a13.click();
+        await page.waitForSelector('#snowMap path[fill="url(#snowForestHatch)"]',{state:'attached'});
+        await a13.click();
+        await page.waitForSelector('#snowMap path[fill="url(#snowForestHatch)"]',{state:'detached'});
+        console.log('Verified optional A13 forest hatching');
+      }
       console.log('Verified forest block and checklist',id);
     }
     for(const [id,expected] of [
@@ -589,6 +653,26 @@ async function check() {
       return false;
     }));
     console.log('Verified desktop snow line, white outline and purple steepness');
+    await page.goto('https://land.test/index.html?screen=bst#snowrecon-bst',{waitUntil:'domcontentloaded'});
+    await page.locator('[data-tab="bst"].on').waitFor();
+    if (await page.locator('[data-tab="bst"]').innerText().then(t=>t.includes('through 0'))) {
+      await page.getByText(/No publishable base/).waitFor();
+      const bstText=await page.locator('.snow-body').innerText();
+      assert.match(bstText, /No clearing, lifts or buildings/);
+      assert.match(bstText, /138 Kamikawa v2 preview cells/);
+      assert.match(bstText, /美瑛町 assembly had 70\.98 m of relief/);
+      assert.equal(await page.locator('a[href^="evidence/run66/"]').count(),3);
+      assert.equal(await page.locator('a[href="evidence/run68/index.html"]').count(),1);
+      await page.locator('a[href="evidence/run70/index.html"]').click();
+      await page.getByText(/LiDAR 99.5626%/).waitFor();
+      await page.locator('#pick').selectOption('共和町/94');
+      assert.match(await page.locator('#chip').innerText(), /120.22 m², interior/);
+      assert.ok(await page.locator('#map .leaflet-overlay-pane path').count()>0);
+      await page.locator('.leaflet-control-layers-selector').uncheck();
+      assert.equal(await page.locator('#map .leaflet-overlay-pane path').count(),0);
+      console.log('Verified gap map, edge and interior chips and layer toggle');
+      console.log('Verified BST deep link, no-clear warning and three rejected examples');
+    }
     await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});
     await page.getByText(/No below-70 plots/).waitFor();
     const capture=async name=>{
@@ -627,6 +711,141 @@ async function check() {
     await page.locator('#snowReset').click();
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
+    const hb = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/snowrecon_batch.json'))).plots;
+    if(hb['HB-001']){
+      await page.goto('https://land.test/index.html#snowrecon-hokkaido-batch?',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.planner_rank===1);
+      assert.equal(await page.locator('#snowSort').inputValue(),'planner');
+      for(const text of ['Rank 1 · verified','GSI DEM line of sight','Storm interval','Capacity '])
+        await page.locator('.snow-flag').filter({hasText:text}).first().waitFor();
+      await page.waitForSelector('.snow-flag:has-text("Rusutsu blocked"):has-text("Yōtei rim clear")');
+      await page.goto('https://land.test/index.html?plot=HB-008#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Rusutsu marginal"):has-text("Yōtei rim marginal")');
+      console.log('Verified HB planner default, separate Yōtei and resort rays, HB-008 marginal, storm and capacity');
+      await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
+      assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      const policyPanel=page.locator('#policyPanel');
+      await policyPanel.locator(':scope > summary').click();
+      assert.match(await policyPanel.innerText(),/2014 民有林 coverage failed calibration/);
+      assert.equal(await policyPanel.locator('a[href="evidence/run83/index.html"]').count(),1);
+      assert.equal(await policyPanel.locator('[data-policy="accept_minyurin_2014"]').count(),0);
+      const owned=policyPanel.locator('[data-policy="owned_access"]');
+      assert.equal(await owned.isChecked(),false);
+      await owned.check();
+      assert.match(await policyPanel.innerText(),/0 qualify/);
+      await policyPanel.locator('details summary').filter({hasText:'Road recheck'}).click();
+      assert.match(await policyPanel.innerText(),/Closest rejected bottom/);
+      assert.doesNotMatch(await policyPanel.innerText(),/Graded preview · 3 m/);
+      await owned.uncheck();
+      await policyPanel.locator('details summary').filter({hasText:'Return test'}).click();
+      assert.match(await policyPanel.innerText(),/3 of 48 runs passed/);
+      assert.equal(await policyPanel.locator('a[href^="evidence/run82/"]').count(),10);
+      assert.equal(await policyPanel.locator('[data-policy="return_metric"]').count(),0);
+      assert.ok(await policyPanel.locator('table').filter({hasText:'Sample'}).filter({hasText:'Pixel'}).evaluate(t=>t.getBoundingClientRect().right<=375));
+      const gradedToggle=policyPanel.locator('[data-policy="return_graded"]');
+      await gradedToggle.check();
+      assert.match(await policyPanel.innerText(),/Held at T-bar/);
+      const flag=policyPanel.locator('[data-policy="tbar_flag"]');
+      await flag.check();
+      assert.match(await policyPanel.innerText(),/12 preview/);
+      const search=policyPanel.locator('#previewSearch');
+      await search.locator('summary').click();
+      assert.match(await search.locator('summary').innerText(),/Replayed 12 · Searched 12 · 314 deferred/);
+      assert.match(await search.innerText(),/1,497 of 1,500 tiles/);
+      assert.equal(await search.locator('tbody tr').count(),10);
+      assert.equal(await search.locator('tbody td:visible').count(),30);
+      assert.ok(await search.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=375));
+      if(process.env.SNOWRECON_R88_SCREENSHOT){
+        await search.evaluate(el=>el.scrollIntoView({block:'center'}));
+        await page.screenshot({path:process.env.SNOWRECON_R88_SCREENSHOT});
+      }
+      console.log('Verified Run 88 search counts and ten towns at 375px');
+      await search.locator('summary').click();
+      await policyPanel.locator('#liftCases > summary').click();
+      const maps=policyPanel.locator('[data-lift-map]');
+      assert.equal(await maps.count(),4);
+      for(let i=0;i<4;i++){
+        await maps.nth(i).click();
+        const modal=page.locator('.lift-preview');
+        await modal.locator('path[stroke-dasharray="9 6"]').waitFor({state:'attached'});
+        assert.ok(await modal.evaluate(d=>d.getBoundingClientRect().right<=375 && d.scrollWidth<=d.clientWidth));
+        const buttons=modal.locator('.lift-keys button');
+        assert.equal(await buttons.count(),5);
+        for(const button of await buttons.all()){
+          const before=await button.getAttribute('aria-pressed');
+          await button.click();
+          assert.notEqual(await button.getAttribute('aria-pressed'),before);
+        }
+        await modal.locator('header button').click();
+        await modal.waitFor({state:'detached'});
+      }
+      await flag.uncheck();
+      console.log('Verified four graded lift previews, 375px layouts and all five layers');
+      await gradedToggle.uncheck();
+      console.log('Verified 375px return comparison, ten overlays and graded holds');
+      await policyPanel.locator(':scope > summary').click();
+      console.log('Verified rejected DEM1A trials, owned-access preview off by default and graded separation');
+      await page.locator('#snowNorth summary').click();
+      assert.match(await page.locator('#snowNorth').innerText(), /244 target cells.*4 ski-through/);
+      assert.equal(await page.locator('#snowNorth a').getAttribute('href'), 'evidence/run73/index.html');
+      await page.locator('#snowNorth summary').click();
+      console.log('Verified North chip and link on Japan batch');
+      const lots = await page.locator('#snow-section-parcels').textContent();
+      assert.strictEqual(await page.locator('#snowTrim').getAttribute('href'),'evidence/run74/index.html');
+      for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
+      await page.locator('#snowFilters summary').click();
+      await page.locator('#snowVerified').click();
+      await page.waitForSelector('#snowFilters summary:has-text("5 of 14")');
+      await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.terrain_basis==='dem1a');
+      await page.locator('#snowReset').click();
+      await page.goto('https://land.test/index.html?plot=HB-002#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Return 127.33 m")');
+      await page.waitForSelector('.snow-flag:has-text("single 3 m grid 99.80 m")');
+      await page.goto('https://land.test/index.html?plot=HB-003#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Demoted by LiDAR"):has-text("p25 111.99 m"):has-text("183.33 m")');
+      const registry = Object.keys(hb).filter(id=>hb[id].handoff_lane==='verify-doyu');
+      if(registry.length){
+        await page.goto('https://land.test/index.html?plot='+registry[0]+'#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,registry[0]);
+        assert.match(await page.locator('.snow-flag').filter({hasText:'道有林'}).innerText(),/verify via registry/);
+        const forestText = await page.locator('#snow-section-forest').textContent();
+        assert.match(forestText,/道有林 verify via registry/);
+        assert.doesNotMatch(forestText,/municipality absent/);
+      }else{
+        await page.goto('https://land.test/index.html?plot=HB-016#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
+        await page.waitForSelector('[data-tab=verify-doyu].on');
+        assert.match(await page.locator('#snowFilters summary').innerText(),/0 of 0/);
+        assert.equal(await page.locator('#snow-section-parcels').count(),0);
+      }
+      const hold=page.locator('details.snow-flag').filter({hasText:'蘭越町'});
+      await hold.locator('summary').click();
+      assert.match(await hold.innerText(),/base unverified[\s\S]*478-2[\s\S]*91.97 m[\s\S]*197.69 m/);
+      await hold.locator('summary').click();
+      console.log('Verified Rankoshi registry hold, ski-through designation and MSR');
+      assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
+      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 5/);
+      await page.locator('#snowFilters summary').click();
+      await page.locator('#snowVerified').click();
+      await page.waitForSelector('#snowFilters summary:has-text("0 of ")');
+      await page.locator('#snowReset').click();
+      const upgrades=Object.keys(hb).filter(id=>hb[id].lane);
+      const natural=upgrades.filter(id=>hb[id].lane==='natural-grown');
+      const graded=upgrades.filter(id=>hb[id].return_mode==='graded');
+      const kami=upgrades.find(id=>hb[id].lane==='kamikawa-v2');
+      for(const id of [...graded.slice(0,3), ...(kami?[kami]:[])]){
+        await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-returns?layers=slope,return_track',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+        assert.match(await page.locator('[data-tab=returns]').innerText(),new RegExp(upgrades.length+'\\s+✓ '+natural.length+'$'));
+        if(hb[id].return_mode==='graded'){
+          await page.waitForSelector('#snowMap path[stroke="#ff8a00"]');
+          assert.match(await page.locator('.snow-flag').allTextContents().then(a=>a.join(' ')),/graded track/);
+        }
+        if(id===kami) assert.match(await page.locator('.snow-flag').allTextContents().then(a=>a.join(' ')),/Kamikawa v2/);
+      }
+      console.log('Checked proposed tracks and floor preview',graded.slice(0,3),kami);
+      console.log('Verified HB deep links, parcels, separate registry tab and preset exclusion');
+    }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
     assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
@@ -695,6 +914,105 @@ async function check() {
     await page.locator('#salePanel h3').waitFor();
     assert.equal(await page.locator('#snowMap').count(),0);
     console.log('Verified public sale deep link, tab navigation, Keeps round trip and no map');
+    await page.goto('https://land.test/index.html?plot=RN-07#snowrecon-rankoshi?layers=opportunity',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowLayers').click();
+    await page.locator('#snowOpportunity[aria-pressed="true"]').waitFor();
+    const gridShots=process.env.SNOW_GRID_EVIDENCE;
+    if(gridShots) await page.locator('#snowLayerPanel').screenshot({path:path.join(gridShots,'layers.png')});
+    await page.evaluate(()=>{
+      window.previousGridMap=window.testMap;
+      window.previousGridLayers=[];
+      window.pendingGridFrames=[];
+      window.testMap.eachLayer(layer=>{
+        if(layer instanceof L.Canvas) window.pendingGridFrames.push(layer._redraw.bind(layer));
+        if(layer instanceof L.LayerGroup && layer.getLayers().some(r=>r instanceof L.Rectangle && r.options.renderer instanceof L.Canvas))
+          window.previousGridLayers.push(layer);
+      });
+    });
+    await page.locator('#snowGridMode').selectOption('v2');
+    await page.waitForFunction(()=>window.previousGridMap!==window.testMap);
+    assert.ok(await page.evaluate(()=>window.previousGridLayers.length>0 &&
+      window.previousGridLayers.every(layer=>layer.getLayers().length===0)));
+    // Reproduce a late animation frame deterministically after the map was removed.
+    assert.ok(await page.evaluate(()=>{
+      for (const draw of window.pendingGridFrames) draw();
+      return window.pendingGridFrames.length>0;
+    }));
+    await page.locator('#floorPreview:checked').waitFor({state:'attached'});
+    await page.locator('#snow-section-opportunity > summary').click();
+    await page.locator('#snow-section-opportunity[open] table').waitFor();
+    assert.match(await page.locator('#snow-section-opportunity summary').innerText(),/open · v2/);
+    assert.ok(await page.locator('#snow-section-opportunity td:last-child').first().isVisible());
+    if(gridShots) await page.locator('#snow-section-opportunity').screenshot({path:path.join(gridShots,'summary.png')});
+    console.log('Verified opportunity overlay, v2 preview and municipality summary');
+    await page.setViewportSize({width:375,height:812});
+    await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+      L.Map.addInitHook(function(){
+        if(this.getContainer().closest('#decisionPanel')) window.reviewMap=this;
+      });
+    }));
+    await page.goto('https://land.test/index.html#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    const review=page.locator('#decisionPanel');
+    await review.locator('[data-site="0"]').waitFor();
+    assert.equal(await review.locator('[data-site]').count(),8);
+    assert.match(await review.innerText(),/8 distinct conditional sites/);
+    assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await review.locator('[data-site="0"]').click();
+    await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
+    assert.match(await review.innerText(),/HB-031/i);
+    const layers=review.locator('.lift-keys button');
+    assert.equal(await layers.count(),11);
+    assert.equal(await review.locator('.cap-strip meter').count(),4);
+    assert.match(await review.locator('.cap-t2').innerText(),/0.34 d[\s\S]*Yōtei/);
+    for(const button of await layers.all()){
+      const extra=(await button.getAttribute('data-layer')).startsWith('envelope');
+      for(const expected of extra?['true','false']:['false','true']){
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),expected);
+      }
+    }
+    assert.ok(await page.evaluate(()=>{
+      const m=window.reviewMap, z=m.getZoom(), start=m.getCenter();
+      m.setZoom(z+1,{animate:false});
+      m.panBy([40,20],{animate:false});
+      return m.getZoom()===z+1 && m.getCenter().distanceTo(start)>0;
+    }));
+    await page.locator('#decisionNav button').last().click();
+    assert.match(await review.innerText(),/HB-034/i);
+    await page.goto('https://land.test/index.html?plot=HB-029#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await review.locator('.leaflet-container').waitFor();
+    assert.match(await review.innerText(),/Capacity not measured/);
+    assert.match(await review.innerText(),/Furano clear/);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await review.locator('[data-layer="envelopeT3"]').click();
+    await review.locator('pattern[id^="capHatch"]').waitFor({state:'attached'});
+    await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+    await page.locator('.cap-strip').waitFor();
+    await page.locator('#snowLayers').click();
+    for(const key of ['T1','T2','T3']){
+      const box=page.locator('#snowEnvelope'+key);
+      await box.click();
+      assert.equal(await box.getAttribute('aria-pressed'),'true');
+      await box.click();
+    }
+    await page.locator('#snowLayerDone').click();
+    await page.locator('#capAreas summary').click();
+    await page.locator('#capAreas li').first().waitFor();
+    const areas=page.locator('#capAreas li');
+    assert.equal(await areas.count(),20);
+    assert.match(await page.locator('#capAreas p').innerText(),/steep \/ floor \/ T-bar not screened/);
+    assert.equal(await areas.filter({has:page.locator('.cap-overlap')}).count(),3);
+    assert.match(await areas.nth(3).innerText(),/HB-001[\s\S]*HB-021/);
+    assert.match(await areas.nth(8).innerText(),/HB-029 · 2 base \+ 16 expansion/);
+    assert.match(await areas.nth(16).innerText(),/HB-007/);
+    console.log('Verified HB overlaps at ranks 4, 9 and 17 and unscreened gates');
+    await page.locator('#capAreas summary').click();
+    await page.locator('#policyPanel > summary').click();
+    await page.locator('#capDecision summary').click();
+    assert.equal(await page.locator('#capDecision tbody tr').count(),13);
+    console.log('Verified 375px decision and verified strips, 11 layers, permission hatch, zoom, pan, 20 search areas and 13 rider examples');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

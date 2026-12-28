@@ -20,7 +20,7 @@ from snowrecon_context import drive
 from snowrecon_dem import GSI, fetch
 from snowrecon_core import elev_at, osm_object, read_tile, tile_xy
 from snowrecon_forest import A13_DIR, ROOT, to_m
-from snowrecon_inputs import stamped
+from snowrecon_inputs import stamped, view_flags
 from snowrecon_japan import japan_lots
 
 ROUTER = Lock()
@@ -180,12 +180,12 @@ def measure(lot, resorts, peaks):
                 dem=sorted(used) or None)
 
 
-def yotei_peak(node, used):
+def yotei_peak(node, used, peak_fn=highest):
     # The volcano node lies in the crater. Search the rim without moving
     # the OSM anchor used for the 40 km eligibility check.
     search = Polygon([GEOD.fwd(node.x, node.y, azimuth, 1000)[:2]
                       for azimuth in range(360)])
-    return highest(search, used)
+    return peak_fn(search, used)
 
 
 def main():
@@ -209,6 +209,96 @@ def main():
             out[pid] = result
             print(pid, result, flush=True)
     (Path(ROOT)/"data/snowrecon_resorts.json").write_text(json.dumps(stamped("data/snowrecon_resorts.json", out), indent=1)+"\n")
+
+
+@lru_cache(maxsize=96)
+def laser(x, y):
+    from snowrecon_lidar import load
+    return load(x, y, 17)
+
+
+def batch_elevation(lon, lat, used):
+    value = elev_at(lon, lat, zoom=17, loader=lambda z, x, y: laser(x, y))
+    if value is None:
+        return elevation(lon, lat, used)
+    used.add("DEM1A")
+    return value
+
+
+def batch_highest(poly, used):
+    """Native DEM1A cells with nested 5/10 m fallback in voids."""
+    prepare(poly)
+    west, south, east, north = poly.bounds
+    left, top = map(int, tile_xy(north, west, 17))
+    right, bottom = map(int, tile_xy(south, east, 17))
+    best = None
+    offset = (np.arange(256) + .5) / 256
+    for x in range(left, right + 1):
+        lon = (x + offset) * 360 / 2**17 - 180
+        for y in range(top, bottom + 1):
+            lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + offset) / 2**17))))
+            i, j = np.where(contains_xy(poly, lon[None, :], lat[:, None]))
+            if not len(i):
+                continue
+            values = np.full(len(i), np.nan)
+            for scale, label in [(1, "DEM1A"), (4, "DEM5A"), (8, "DEM10B")]:
+                missing = ~np.isfinite(values)
+                if not missing.any():
+                    break
+                grid = laser(x, y) if scale == 1 else tile(15 if scale == 4 else 14, x//scale, y//scale)
+                if grid is None:
+                    continue
+                values[missing] = grid[((y % scale)*256+i[missing])//scale,
+                                       ((x % scale)*256+j[missing])//scale]
+                if np.isfinite(values[missing]).any():
+                    used.add(label)
+            if not np.isfinite(values).all():
+                return None
+            k = values.argmax()
+            if best is None or values[k] > best[2]:
+                best = (float(lon[j[k]]), float(lat[i[k]]), float(values[k]))
+    return best
+
+
+def batch_views(lots, *, endpoints=False):
+    CACHE.mkdir(exist_ok=True, parents=True)
+    refs = dict(ANCHORS, kiroro=("way", 1081650641))
+    areas, _ = anchors({"kiroro": refs["kiroro"]})
+    peaks = {}
+    for name, area in areas.items():
+        layers = set()
+        peak = yotei_peak(area, layers, batch_highest) if name == "yotei" else batch_highest(area, layers)
+        peaks[name] = peak
+        print(name, peak, layers, flush=True)
+
+    def compute(item):
+        pid, lot = item
+        c = lot.centroid
+        distance, name = min((to_m(a.boundary, c.y, c.x).distance(Point(0, 0)), k)
+                             for k, a in areas.items() if k != "yotei")
+        used = set()
+        observer = batch_highest(lot, set())
+        # Record actual endpoint and profile samples, excluding unrelated
+        # cells scanned while finding the plot and target maxima.
+        if observer:
+            batch_elevation(*observer[:2], used)
+        margins = {}
+        for key in (name, "yotei"):
+            target = peaks[key]
+            if target:
+                batch_elevation(*target[:2], used)
+            margin = clearance(observer, target, lambda x, y: batch_elevation(x, y, used)) if observer and target else None
+            margins[key] = round(margin, 4) if margin is not None else None
+        km = round(distance/1000, 4)
+        return pid, dict(resort=name, resort_km=km,
+                         observer=observer, dem=sorted(used), view_clear_m=margins,
+                         view_method="GSI DEM line of sight",
+                         view_osm={k: "%s/%s" % refs[k] for k in margins},
+                         **({"targets": {k: peaks[k] for k in margins}} if endpoints else {}),
+                         **view_flags(name, km, margins))
+
+    with ThreadPoolExecutor(8) as pool:
+        return dict(pool.map(compute, lots.items()))
 
 
 if __name__ == "__main__":

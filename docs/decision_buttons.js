@@ -5,7 +5,7 @@ function bindDecision(button, decide) {
   let start;
   button.style.touchAction = 'none';
   button.addEventListener('touchstart', event => {
-    event.preventDefault();
+    if (event.cancelable) event.preventDefault();
     start = event.touches.length === 1 ? event.touches[0] : null;
   }, {passive:false});
   function withinTap(point) {

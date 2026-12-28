@@ -1,0 +1,62 @@
+{
+  "_open_code.docx": {
+    "sha256": "d69584bee95348cc2b1b516d21b716bf58d646e8bf5108429058341f0d61d188",
+    "url": "https://www.geospatial.jp/ckan/dataset/639717c4-ca31-44a0-8a44-1f4e3b39eae8/resource/a1e43e82-b998-4cfb-a7e8-07373536a90a/download/_open_code.docx"
+  },
+  "pdl": {
+    "sha256": "5b31d36d9a9061c27311f92ff65f959e6c284c02caf58ea4f499c36f57983c14",
+    "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0"
+  },
+  "terms.pdf": {
+    "sha256": "8e2c0d1d1586d8a6a825bb5cc41f0ea7fd4762ea1fd29eb3fb658ce6a7ff7926",
+    "url": "https://www.geospatial.jp/ckan/dataset/07632222-01e4-4c49-8dd3-a2d311b13524/resource/52d1a594-fd5b-43bf-9041-3e3119a5898c/download/1.0.pdf"
+  },
+  "八幡平市.csv": {
+    "sha256": "2bda8f8498809d2277add88c8bc61be36149f02b62607fe24502ee0b648178d9",
+    "url": "https://www.geospatial.jp/ckan/dataset/a29d290b-c33b-4bec-bc6f-c2622e828495/resource/c52d9882-8e85-4797-800e-a9394e58bc64/download/214_hachimantai.csv"
+  },
+  "八幡平市.zip": {
+    "sha256": "d766605f1b3546b209fde26796b54c25aa0697c613a55b5168a986c74d380b63",
+    "url": "https://www.geospatial.jp/ckan/dataset/2ef48fde-e7d1-41ec-957b-ae245de78745/resource/fb5bcf08-3403-48b4-bb7d-854bd779e5e2/download/214_.zip"
+  },
+  "岩泉町_R7変更.csv": {
+    "sha256": "9ff91cfff09328174c3cfd35cb5aac8798fee3e84360a18fbb333cff97b31748",
+    "url": "https://www.geospatial.jp/ckan/dataset/b42b1e8b-312a-4fa4-a558-3987b3d7f7d4/resource/29b4fac9-eeb4-41c7-8b2e-414ef74a46bb/download/483_iwaizumi_r7.csv"
+  },
+  "岩泉町_R7変更.zip": {
+    "sha256": "d4ea7cef0ae5902e82a1abec01fd6a7b0dffc0f2d7d0d3e88663fb95e8ee0c02",
+    "url": "https://www.geospatial.jp/ckan/dataset/6e8dc1ff-897e-4794-8ce6-9d87957362df/resource/f50f6161-3a0e-4ece-abdc-f094132c73d5/download/483_r7.zip"
+  },
+  "滝沢市.csv": {
+    "sha256": "6ed3c2c59345344f71e73a757d87794741e25f1af1d09826abcff59d0fa3a6a2",
+    "url": "https://www.geospatial.jp/ckan/dataset/62c78bd6-58a6-4dc7-8268-f7013e051113/resource/29181e78-a3c2-44f7-851a-5a505bc9c7f4/download/216_takizawa_r7.csv"
+  },
+  "滝沢市.zip": {
+    "sha256": "32fd5757dcbec1050a864f9ac6b115f2b0ea09c125317b910044bdf7e85275f6",
+    "url": "https://www.geospatial.jp/ckan/dataset/673abb54-b74e-4958-845e-de91523cfea5/resource/72ded36b-ef9e-49df-bcf2-62e0808402a7/download/216_r7.zip"
+  },
+  "盛岡市.csv": {
+    "sha256": "76a8a37ee8e580af064dad8183f3a65193e1361bbc3022f68511b3946dbea81a",
+    "url": "https://www.geospatial.jp/ckan/dataset/62c78bd6-58a6-4dc7-8268-f7013e051113/resource/053c8214-36d1-4b2e-b510-3ddaae144f41/download/201_morioka_r7.csv"
+  },
+  "盛岡市.zip": {
+    "sha256": "22c93f202a4387fa55073a9e3428a476aaea690c56d1d5ac5a8e1a51ef009b55",
+    "url": "https://www.geospatial.jp/ckan/dataset/673abb54-b74e-4958-845e-de91523cfea5/resource/5ffac956-4a79-487e-99be-dc0b6f2f5507/download/201_r7.zip"
+  },
+  "葛巻町.csv": {
+    "sha256": "e29db3783800b067fb66c2a45630c502b39a71d4049cac43c96588bde5050c75",
+    "url": "https://www.geospatial.jp/ckan/dataset/a29d290b-c33b-4bec-bc6f-c2622e828495/resource/fdbc3dc8-b001-4041-a33c-4c57478fc237/download/302_kuzumaki.csv"
+  },
+  "葛巻町.zip": {
+    "sha256": "680cdc6e2628a1024b3c8c19f0840f784d2d677b8a4a84343fd90d441e87bd02",
+    "url": "https://www.geospatial.jp/ckan/dataset/2ef48fde-e7d1-41ec-957b-ae245de78745/resource/0a1bf92c-097d-4e33-b526-956528c8232b/download/302_.zip"
+  },
+  "雫石町.csv": {
+    "sha256": "4790ceb7cc4837b94fc2210f2093d27a5260b791001ec251ca6fd205523b82c1",
+    "url": "https://www.geospatial.jp/ckan/dataset/62c78bd6-58a6-4dc7-8268-f7013e051113/resource/574e2283-014f-4c12-a0fb-6fd284f6402e/download/301_shizukuishi_r7.csv"
+  },
+  "雫石町.zip": {
+    "sha256": "8e950c4b0d90d0b160544e87167ae03b6e2b6824e73355c18f4deb10ffc3ab81",
+    "url": "https://www.geospatial.jp/ckan/dataset/673abb54-b74e-4958-845e-de91523cfea5/resource/3d72a703-4546-4455-8822-2743a3dc83f2/download/301_r7.zip"
+  }
+}

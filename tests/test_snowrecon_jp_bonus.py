@@ -68,6 +68,12 @@ def test_published_routes_match_outlines():
         routes[pid] = dict(row["routes"], road=row["road"])
         for kind, path in overlay["paths"].items():
             routes[pid][kind]["path"] = path
+    batch = json.loads((docs.parent / "data/snowrecon_batch.json").read_bytes())
+    for pid, row in batch["plots"].items():
+        overlay = json.loads((docs / f"snowrecon_batch/{pid}.json").read_bytes())
+        routes[pid] = row["routes"]
+        for kind, path in overlay["paths"].items():
+            routes[pid][kind]["path"] = path
     check_routes(routes, [f["properties"]["id"] for f in plots])
     for feature in plots:
         row = routes[feature["properties"]["id"]]

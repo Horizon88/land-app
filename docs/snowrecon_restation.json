@@ -1,0 +1,426 @@
+{
+  "_inputs": {
+    "data/snowrecon_batch.json": "36944c14f3d5bbc327299b9da889c49412c9a08625349f2e3b7525e201fe2bf7",
+    "docs/snowrecon_policy_report.json": "d240159f67dd2825c1226426ac42b3f22cdcd522cc49f91aae00f6c442fba50e",
+    "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
+    "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77",
+    "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+    "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012"
+  },
+  "controls": {
+    "HB-001": 350.87,
+    "HB-004": 6.09,
+    "HB-005": 157.7,
+    "HB-007": 1.7,
+    "HB-008": 314.96
+  },
+  "rows": [
+    {
+      "row": 7,
+      "town": "壮瞥町",
+      "source": "near",
+      "lane": "restation",
+      "previous_m": 1169.68,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "3206af3d9da21b3553d036fc8eb8045828f0a3b467957ff2d68a9963e73fe695",
+          "median": 160.1,
+          "p25": 157.57,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 4,
+          "trial_m": 1044.56,
+          "trial_votes": 1,
+          "trial": [
+            140.97585258146492,
+            42.550582539895764
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 18,
+      "town": "留寿都村",
+      "source": "near",
+      "lane": "restation",
+      "previous_m": 1819.26,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "b20b9c7c1cb46901a188135a79c8be5e6beeaaddedf52b6641e8ec538789ddbc",
+          "median": 63.55,
+          "p25": 63.14,
+          "graded": [
+            251.93735277771327,
+            251.37351360713615
+          ],
+          "graded_road_m": [
+            1821.93,
+            1821.64
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 31,
+      "town": "留寿都村",
+      "source": "near",
+      "lane": "restation",
+      "previous_m": 1819.26,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "c9d6a27beb9b3b11e633df9dbc9fff1a408a4435d3ae4db067a58c5484206340",
+          "median": 63.5,
+          "p25": 62.95,
+          "graded": [
+            198.97770921901554,
+            198.24435869114825
+          ],
+          "graded_road_m": [
+            1821.93,
+            1821.64
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 32,
+      "town": "留寿都村",
+      "source": "near",
+      "lane": "restation",
+      "previous_m": 1819.26,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "b20b9c7c1cb46901a188135a79c8be5e6beeaaddedf52b6641e8ec538789ddbc",
+          "median": 63.5,
+          "p25": 62.95,
+          "graded": [
+            198.97770921901554,
+            198.24435869114825
+          ],
+          "graded_road_m": [
+            1821.93,
+            1821.64
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 99,
+      "town": "喜茂別町",
+      "source": "near",
+      "lane": "verify-doyu",
+      "previous_m": 1752.77,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+          "median": 180.31,
+          "p25": 179.69,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 11,
+          "trial_m": 1747.06,
+          "trial_votes": 3,
+          "trial": [
+            141.0313203594779,
+            42.80327795507184
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        },
+        {
+          "coverage": 1.0,
+          "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+          "median": 180.31,
+          "p25": 179.83,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 11,
+          "trial_m": 1747.06,
+          "trial_votes": 3,
+          "trial": [
+            141.0313203594779,
+            42.80327795507184
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 1,
+          "owned_access": false,
+          "added_for_access": [
+            "692f941a95adcd7989d458c7ad7357cbf919157e9a87c28ca37349d995a95410"
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+          "median": 180.31,
+          "p25": 179.83,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 11,
+          "trial_m": 1747.06,
+          "trial_votes": 3,
+          "trial": [
+            141.0313203594779,
+            42.80327795507184
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 2,
+          "owned_access": false,
+          "added_for_access": [
+            "692f941a95adcd7989d458c7ad7357cbf919157e9a87c28ca37349d995a95410",
+            "15f304d1c6408395f6d63a4a2baf83fb0c10eda3b150bff34abe3a4423e3bd58"
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+          "median": 191.55,
+          "p25": 190.88,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 11,
+          "trial_m": 1747.06,
+          "trial_votes": 3,
+          "trial": [
+            141.0313203594779,
+            42.80327795507184
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 3,
+          "owned_access": false,
+          "added_for_access": [
+            "692f941a95adcd7989d458c7ad7357cbf919157e9a87c28ca37349d995a95410",
+            "15f304d1c6408395f6d63a4a2baf83fb0c10eda3b150bff34abe3a4423e3bd58",
+            "1093a95fb7b2994fa5e4ec67571630ba98740db30630c88310f5067db190505e"
+          ]
+        }
+      ]
+    },
+    {
+      "row": 103,
+      "town": "喜茂別町",
+      "source": "near",
+      "lane": "verify-doyu",
+      "previous_m": 1742.1,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "38b57229cfd9ad0974bae4c021e9497c0412288c8825e1337c32613a6adbdbb0",
+          "median": 183.18,
+          "p25": 179.98,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 9,
+          "trial_m": 1741.54,
+          "trial_votes": 5,
+          "trial": [
+            141.03125311405893,
+            42.803313995048704
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        },
+        {
+          "coverage": 1.0,
+          "dem": "4b2dbf4f796ea0cd4038ecdd3a5f413ac467f67be4f6961e4802189ce1d782bb",
+          "median": 184.64,
+          "p25": 179.98,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 9,
+          "trial_m": 1741.54,
+          "trial_votes": 5,
+          "trial": [
+            141.03125311405893,
+            42.803313995048704
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 1,
+          "owned_access": false,
+          "added_for_access": [
+            "7516aab0e9363beca45d9b40ee5b27d2986adc101095bf40c8d3047cdb3c0882"
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "dem": "4b2dbf4f796ea0cd4038ecdd3a5f413ac467f67be4f6961e4802189ce1d782bb",
+          "median": 184.64,
+          "p25": 179.98,
+          "graded": [
+            null,
+            null
+          ],
+          "max_votes": 9,
+          "trial_m": 1741.54,
+          "trial_votes": 5,
+          "trial": [
+            141.03125311405893,
+            42.803313995048704
+          ],
+          "failed": [
+            "consensus"
+          ],
+          "added": 2,
+          "owned_access": false,
+          "added_for_access": [
+            "7516aab0e9363beca45d9b40ee5b27d2986adc101095bf40c8d3047cdb3c0882",
+            "2dfc846454273f0854d851d7ddb6d94addcd5b17d91a056aafd428525dbfe461"
+          ]
+        },
+        {
+          "coverage": 0.9997830101569714,
+          "dem": "594175848f062cc4bc156eec75cf9863ae32fb99a6ceba5d6aa3e5dbd0642c87",
+          "median": null,
+          "p25": null,
+          "graded": [
+            null,
+            null
+          ],
+          "failed": [
+            "coverage"
+          ],
+          "added": 3,
+          "owned_access": false,
+          "added_for_access": [
+            "7516aab0e9363beca45d9b40ee5b27d2986adc101095bf40c8d3047cdb3c0882",
+            "2dfc846454273f0854d851d7ddb6d94addcd5b17d91a056aafd428525dbfe461",
+            "44f7c77d544b6b032a261ea59b2dd824d01947a4979c2bdec8a63167a49b0426"
+          ]
+        }
+      ]
+    },
+    {
+      "row": 3,
+      "town": "洞爺湖町",
+      "source": "belt",
+      "lane": "restation",
+      "previous_m": 1067.41,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "3616ec985d1cfd7663b4308d3cc6bc7d987e1218eb61cbc4e47a619d50677954",
+          "median": 25.9,
+          "p25": 25.26,
+          "graded": [
+            null,
+            null
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 5,
+      "town": "洞爺湖町",
+      "source": "belt",
+      "lane": "restation",
+      "previous_m": 1658.13,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "80b0dceca16f1265230c5c75848e5eab6a2b1eb7e31a573a00a23a6337a957b8",
+          "median": 69.88,
+          "p25": 68.92,
+          "graded": [
+            null,
+            null
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    },
+    {
+      "row": 6,
+      "town": "洞爺湖町",
+      "source": "belt",
+      "lane": "restation",
+      "previous_m": 1239.09,
+      "attempts": [
+        {
+          "coverage": 1.0,
+          "dem": "83dc29f8a0bdb2e968684d700b3afce96f92e104a217a1d18bdbde92a64093fc",
+          "median": 68.01,
+          "p25": 67.69,
+          "graded": [
+            null,
+            null
+          ],
+          "failed": [
+            "return"
+          ],
+          "added": 0,
+          "owned_access": false,
+          "added_for_access": []
+        }
+      ]
+    }
+  ]
+}

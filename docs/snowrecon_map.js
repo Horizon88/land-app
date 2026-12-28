@@ -12,10 +12,12 @@
   const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 
   const STYLE = {
+    base:{color:'#ffffff'}, skithru:{color:'#35ed89', dashArray:'8 5'},
     parcel:{color:'#ffffff'}, lot:{color:'#f8fafc'}, plot:{color:'#22d3ee'},
     forest:{color:'#ff6e6e', dashArray:'6 4'},
     steep:{color:'#8020dc'}, returnLine:{color:'#16d766'},
     tbar:{color:'#ffffff', lineCap:'butt'}, lifts:{color:'#ffffff', dashArray:'6 5'},
+    returnTrack:{color:'#ff8a00', dashArray:'9 4'},
     route:{color:'#facc15', dashArray:'7 5'},
     violet:{rgb:[158,51,255], min:23}, pink:{rgb:[255,36,187], min:35}
   };
@@ -509,6 +511,10 @@
   }
 
   function findPlot(id) {
+    const row = map?._snowRow;
+    if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
+      return {type:'Feature', properties:{id}, geometry:row.westGeometry};
+    }
     if (!plotsFc || !id) return null;
     const ft = plotsFc.features.find(ft => ft.properties?.id === id);
     return map._snowBoundary || plotBoundary(map._snowRow, ft, parcelsFc.features);
@@ -878,13 +884,29 @@
     });
   }
 
+  function stationMarker(row) {
+    if (row.batch?.lane !== 'restation' || !Number.isFinite(row.lat) || !Number.isFinite(row.lon)) return null;
+    return L.marker([row.lat, row.lon]).bindTooltip('DEM1A station · ' + row.osm_road_m + ' m to road');
+  }
+
   function addCurrentPlot(row) {
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
       plotLayer = L.geoJSON(ft, {
-        style: { color: row.deck === 'honshu' ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+        style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) {
+        const layer = plotLayer;
+        beltOverlay(currentId).then(data => {
+          if (layer !== plotLayer) return;
+          layer.setStyle({opacity:0,fillOpacity:0});
+          if (data.lines.dropped) layer.addLayer(L.geoJSON(data.lines.dropped, {style:{...STYLE.forest, weight:3, fill:false}}));
+          for (const kind of ['base','skithru']) {
+            layer.addLayer(L.geoJSON(data.lines[kind], {style:{...STYLE[kind], weight:3, fill:false}}));
+          }
+        }).catch(() => layer.setStyle({color:'#999',fillOpacity:0}));
+      }
       if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
@@ -951,14 +973,15 @@
     return overlays.get(url);
   }
   // Marker overlays are scoped to the run corridor, outside the parcel inventory.
-  const beltOverlay = id => overlay('snowrecon_belt/' + encodeURIComponent(id) + '.json');
-  const terrainFor = id => id.startsWith('RB-') ? beltOverlay(id).then(data => ({
-    features:Object.entries(data.lines).map(([kind,geometry])=>({
+  const beltOverlay = id => overlay((id.startsWith('HB-')?'snowrecon_batch/':'snowrecon_belt/') + encodeURIComponent(id) + '.json');
+  const terrainFor = id => /^(RB|HB)-/.test(id) ? beltOverlay(id).then(data => ({
+    features:Object.entries(data.lines).filter(([kind])=>kind==='return'||kind==='steep').map(([kind,geometry])=>({
       type:'Feature', properties:{id,class:kind}, geometry
     }))
   })) : overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
+  const returnState = {flag:'return_track_km', load:id=>beltOverlay(id).then(data=>data.return_track)};
   const terrainState = {flag:'has_lines', load:terrainFor};
-  const tbarState = {flag:'has_tbar', load:id => id.startsWith('RB-')
+  const tbarState = {flag:'has_tbar', load:id => /^(RB|HB)-/.test(id)
     ? beltOverlay(id).then(data=>({properties:{id,kind:'tbar'},geometry:data.tbar}))
     : overlay('snowrecon_tbar/' + encodeURIComponent(id) + '.geojson')};
 
@@ -1015,6 +1038,11 @@
         const data = await state.load(id);
         if (!enabled || layer || !button.isConnected) return;
         if (!data) return failed?.();
+        if (state === returnState) {
+          if (data.properties.kind !== 'return_track') throw Error('Unexpected return track');
+          layer = L.geoJSON(data, {interactive:false, style:{...STYLE.returnTrack, weight:4}}).addTo(target);
+          return;
+        }
         if (state === tbarState) {
           if (data.properties.id !== id || data.properties.kind !== 'tbar') throw Error('Unexpected alignment');
           layer = drawTbar(target, data);
@@ -1065,6 +1093,63 @@
     };
   }
 
+  function meshBounds(code) {
+    const y=Number(code.slice(0,2))*80+Number(code[4])*10+Number(code[6]);
+    const x=Number(code.slice(2,4))*80+Number(code[5])*10+Number(code[7]);
+    return [[y/120,100+x/80],[(y+1)/120,100+(x+1)/80]];
+  }
+  function bindOpportunity(target,id,{options,button}) {
+    const select=document.createElement('select');
+    select.id='snowGridMode';
+    select.setAttribute('aria-label','Opportunity grid floor policy');
+    for (const key of ['active','v1','v2']) select.add(new Option(key,key));
+    select.value=options.gridMode;
+    select.onchange=()=>options.changeGrid(select.value);
+    button.after(select);
+    const layer=L.layerGroup();
+    // Leaflet can redraw synchronously on moveend while a frame is pending.
+    // That clears the frame ID before teardown can cancel the callback.
+    const GridCanvas=L.Canvas.extend({
+      _redraw() {
+        if (this._ctx) L.Canvas.prototype._redraw.call(this);
+      }
+    });
+    const renderer=new GridCanvas({padding:0.2});
+    // Switching floor modes remounts the map. Remove rectangles while Leaflet
+    // still has a canvas context, before the renderer cancels its last redraw.
+    target.once('unload',()=>{
+      target.off('moveend',draw);
+      layer.clearLayers();
+    });
+    function draw() {
+      layer.clearLayers();
+      const bounds=target.getBounds().pad(.1);
+      for (const group of options.grid.cells) {
+        const pass=group[select.value]==='pass';
+        const open=pass && group.screen==='open';
+        const unknown=pass && ['unknown','parcel_unknown','no_parcel','limit'].includes(group.screen);
+        if (!open && target.getZoom()<10) continue;
+        const color=open?'#21d59b':unknown?'#f3b546':'#8793a2';
+        for (const code of group.codes) {
+          const box=meshBounds(code);
+          if (!bounds.intersects(box)) continue;
+          L.rectangle(box,{renderer,interactive:false,color,weight:1,opacity:.55,
+            fillOpacity:open?.32:unknown?.16:.06}).addTo(layer);
+        }
+      }
+    }
+    return on=>{
+      if (on) {
+        layer.addTo(target);
+        target.on('moveend',draw);
+        draw();
+      } else {
+        target.off('moveend',draw);
+        target.removeLayer(layer);
+      }
+    };
+  }
+
   const LAYER_KEY = 'snowrecon_layers_v1';
   const presets = {planner:['slope','lines','route','tbar'], clean:[]};
   const always = () => true;
@@ -1072,15 +1157,121 @@
     key, label, group:'base', legend:[], available:always,
     bind:() => on => { if (on) setBase(key); }
   });
+  const envelopes=[
+    {key:'envelopeT1',label:'T1 clearable',color:'#fff',tier:1},
+    {key:'envelopeT2',label:'T2 ski-through',color:'#6bff95',tier:2},
+    {key:'envelopeT3',label:'T3 info only',color:'#c5cbd1',tier:3}
+  ];
+  function envelopeLayer(target,capacity,spec){
+    const r=capacity.tiers[spec.tier];
+    const outline=L.geoJSON(r.outline,{interactive:false,style:{
+      color:spec.color,weight:2.5,dashArray:spec.tier===1?'2 6':spec.tier===2?'5 5':'9 6',fill:false
+    }});
+    const group=L.featureGroup([outline]);
+    if(spec.tier===3 && r.extension){
+      const extra=L.geoJSON(r.extension,{interactive:false,style:{stroke:false,fill:true,fillOpacity:1}});
+      extra.on('add',()=>extra.eachLayer(part=>{
+        const path=part.getElement(), svg=path.ownerSVGElement;
+        const id='capHatch'+L.stamp(target);
+        if(!svg.querySelector('#'+id)){
+          const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+          defs.innerHTML=`<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#c5cbd1" stroke-width="2"/></pattern>`;
+          svg.prepend(defs);
+        }
+        path.setAttribute('fill','url(#'+id+')');
+      }));
+      group.addLayer(extra);
+    }
+    return group;
+  }
+  function fitEnvelope(target,layer){
+    target.fitBounds(layer.getBounds(),{padding:[14,14],animate:false});
+  }
   const LAYERS = [
+    ...envelopes.map(spec=>({...spec,group:'capacity',available:row=>!!row.capacity,
+      legend:[{swatch:{color:spec.color,dashArray:'3 4'},text:spec.label}],
+      bind:(target,id,{options})=>{
+        const group=envelopeLayer(target,options.capacity,spec);
+        return on=>{
+          if(!on) return target.removeLayer(group);
+          group.addTo(target);
+          fitEnvelope(target,group);
+        };
+      }})),
     base('sat', 'Satellite'), base('topo', 'Topo'),
     {key:'slope', label:'Steepness', group:'terrain', available:always,
       legend:[{swatch:STYLE.violet, text:STYLE.violet.min+'–'+STYLE.pink.min+'°'},
               {swatch:STYLE.pink, text:'≥'+STYLE.pink.min+'°'}],
       bind:target => on => on ? slopeLayer.addTo(target) : target.removeLayer(slopeLayer)},
+    {key:'gaps', label:'LiDAR gaps', group:'terrain', available:r=>r.deck==='hokkaido-batch',
+      legend:[{swatch:{rgb:'255,171,32'},text:'Missing 1 m cells · pending assemblies'}],
+      bind:(target,id,{failed})=>{
+        let enabled=false, layer;
+        return async on=>{
+          enabled=on;
+          if (!on) { if (layer) target.removeLayer(layer); return; }
+          try {
+            const data=await overlay('evidence/run70/gaps.geojson');
+            if (!enabled || map!==target) return;
+            layer ??= L.geoJSON(data,{style:{color:'#ffab20',weight:2,fillOpacity:.6},interactive:false});
+            layer.addTo(target);
+          } catch { failed(); }
+        };
+      }},
+    {key:'forestCheck', label:'Forest check', group:'terrain',
+      available:r=>r.deck==='honshu' && !!r.forestCheck?.features.length,
+      legend:[{swatch:STYLE.parcel,text:'MOJ 2026 · tap for 地番'},
+              {swatch:{color:'#ff875e'},text:'National forest · A13 08'},
+              {swatch:{color:'#38dec6'},text:'Protected forest · A13 10'}],
+      bind:(target,id,{options})=>{
+        const group=L.featureGroup();
+        for(const f of options.forestCheck.features){
+          const lot=f.kind==='lot';
+          const style=lot?{...STYLE.parcel,weight:2,fillOpacity:.04}:
+            {color:f.kind==='08'?'#ff875e':'#38dec6',weight:1,fillOpacity:.32};
+          const layer=L.geoJSON(f.geometry,{style,interactive:lot}).addTo(group);
+          if(lot) layer.bindTooltip(document.createTextNode('地番 '+f['地番']));
+        }
+        return on=>on?group.addTo(target):target.removeLayer(group);
+      }},
+    {key:'a13', label:'Forest envelope', group:'terrain',
+      available:r=>r.cf==='Japan' && ['unverified','outside-a13-forest'].includes(r.doyu_basis) && r.deck!=='hokkaido-batch',
+      legend:[{swatch:{rgb:'154,163,69'}, text:'A13 forest area (07/08/09) · 2015 + 30 m · plot vicinity'}],
+      bind:(target,id,{failed})=>{
+        let layer, enabled=false;
+        return async on=>{
+          enabled=on;
+          if (!on) { if (layer) target.removeLayer(layer); return; }
+          try {
+            const data=await overlay('evidence/run75/envelope.geojson');
+            if (!enabled || map!==target) return;
+            const feature=data.features.find(f=>f.properties.id===id);
+            if (!feature) return failed();
+            layer ??= L.geoJSON(feature,{interactive:false,style:{color:'#9aa345',weight:1,fillOpacity:.58}});
+            layer.addTo(target);
+            layer.eachLayer(part=>{
+              const path=part.getElement(), svg=path.ownerSVGElement;
+              if (!svg.querySelector('#snowForestHatch')) {
+                const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+                defs.innerHTML='<pattern id="snowForestHatch" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#9aa345" opacity=".2"/><path d="M0 9L9 0" stroke="#d2d878" stroke-width="2"/></pattern>';
+                svg.prepend(defs);
+              }
+              path.setAttribute('fill','url(#snowForestHatch)');
+            });
+          } catch { if(layer) target.removeLayer(layer); failed(); }
+        };
+      }},
+    {key:'opportunity', label:'Opportunity grid', group:'terrain',
+      available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasGrid,
+      legend:[{swatch:{rgb:'33,213,155'},text:'Open'},
+              {swatch:{rgb:'243,181,70'},text:'Needs checks'},
+              {swatch:{rgb:'135,147,162'},text:'Other'}], bind:bindOpportunity},
     {key:'lines', label:'Lines', group:'terrain', available:r => !!r.terrain?.has_lines,
       legend:[{swatch:STYLE.steep, text:'>35° for ≥100 m'}, {swatch:STYLE.returnLine, text:'15–25° return'}],
       bind:(target,id,ctx) => bindLines(target,id,ctx.button,ctx.rows,ctx.nextId,terrainState,ctx.failed)},
+    {key:'return_track', label:'Graded return', group:'terrain', available:r=>!!r.terrain?.return_track_km,
+      legend:[{swatch:STYLE.returnTrack, text:'Proposed 8–25° track'}],
+      bind:(target,id,ctx)=>bindLines(target,id,ctx.button,ctx.rows,ctx.nextId,returnState,ctx.failed)},
     {key:'route', label:'Cat route', group:'access', vehicle:'cat',
       available:r => r.routes?.cat?.feasible && r.routes.cat.cat_route_km > 0,
       legend:[{swatch:STYLE.route, text:'Cat ≤25°'}], bind:bindRoute},
@@ -1138,7 +1329,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');
@@ -1146,7 +1337,10 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
+    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+      {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
+    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
     function render(focusVehicle) {
@@ -1211,7 +1405,7 @@
         unavailable.add(key);
         render();
       };
-      const toggle = layer.bind(target,id,{button, rows, nextId:options.nextId, vehicle, failed});
+      const toggle = layer.bind(target,id,{button, options, rows, nextId:options.nextId, vehicle, failed});
       // The base and slope are installed synchronously before the initial fit.
       const on = isBase ? selection.base === key : key === 'slope' && selection.layers.includes(key);
       controls.push({layer, button, routeButton, toggle, on});
@@ -1289,6 +1483,7 @@
   function unmountMap() {
     clearTimeout(terrainState.timer);
     clearTimeout(tbarState.timer);
+    clearTimeout(returnState.timer);
     setPinMode(false);
     if (map) {
       try { map.remove(); } catch (e) {}
@@ -1309,7 +1504,7 @@
       }
       try {
         if (!line) {
-          const paths = id.startsWith('RB-') ? (await beltOverlay(id)).paths :
+          const paths = /^(RB|HB)-/.test(id) ? (await beltOverlay(id)).paths :
             await overlay('snowrecon_routes/' + encodeURIComponent(id) + '.json');
           if (map !== target || !enabled || line) return;
           if (!paths?.[vehicle] || paths[vehicle].length < 2) return failed();
@@ -1356,7 +1551,9 @@
     return buttons;
   }
 
+  let releaseDecision;
   function unmount() {
+    if(releaseDecision){ releaseDecision(); releaseDecision=null; }
     flushNotes();
     unmountMap();
     currentId = null;
@@ -1371,7 +1568,9 @@
     bindNotes(row);
     japan = row.cf === 'Japan' || (row.lat != null && row.lat > 20 && row.lon > 120 && row.lon < 150);
     bindPopupDelegate();
-    await load();
+    const [,bitterroot] = await Promise.all([load(), row.deck === 'bitterroot'
+      ? fetch('bitterroot/' + encodeURIComponent(plotId(row)) + '.json')
+        .then(r => r.ok ? r.json() : null).catch(() => null) : null]);
     if (document.getElementById('snowMap') !== el || map) return;
     map = L.map(el, {
       zoomControl: true,
@@ -1386,8 +1585,14 @@
     setBase(selection.base);
     slopeLayer = makeSlope();
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
-    addNeighbors(row, inventory);
+    if (bitterroot) {
+      map._snowBoundary = {type:'Feature', properties:{id:currentId}, geometry:bitterroot.plot};
+      neighborLayer = L.geoJSON(bitterroot.lines, {
+        interactive:false, style:{color:STYLE.parcel.color, opacity:0.9, weight:1.35}
+      }).addTo(map);
+    } else addNeighbors(row, inventory);
     addCurrentPlot(row);
+    stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
     map.on('click', e => {
@@ -1508,8 +1713,72 @@
     syncGen = 0;
   }
 
+  // Standalone previews share the planner registry, never its saved choices or notes.
+  function mountDecision(panel, row, capacity) {
+    unmount();
+    releaseDecision=mountLiftPreview(panel,row,true,capacity);
+  }
+
+  function mountLiftPreview(dialog, row, decision=false, capacity) {
+    const target = L.map(dialog.querySelector('.lift-map'), {touchZoom:true, scrollWheelZoom:true});
+    const photo=satelliteLayer(true).addTo(target);
+    const topo=decision ? topoLayer(true) : null;
+    const base = L.geoJSON(row.map.base, {style:{color:STYLE.base.color,weight:3,fillOpacity:.03}}).addTo(target);
+    const parcels=L.featureGroup(row.map.parcels.map(p=>L.geoJSON(p.geometry,
+      {style:{color:'#fff',weight:1.35,fillOpacity:.04}})
+      .bindTooltip(document.createTextNode(p['所在']+' '+p['地番'])))).addTo(target);
+    const line = (coords,style)=>L.polyline(coords.map(([x,y])=>[y,x]),style);
+    const endpoints=decision?Object.values(row.map.rays):Object.values(row.targets).map(t=>[row.planner.observer,t]);
+    const rays = L.featureGroup(endpoints.map(coords=>line(coords,
+      {color:'#80cfff',weight:2,dashArray:'3 6'})));
+    const layers = {
+      slope:makeSlope(),
+      route:line(row.map.cat,{...STYLE.route,weight:4}),
+      return_track:line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
+      tbar:decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
+        : line(decision?row.map.tbar:row.lift.line,{color:'#ff6580',weight:4,dashArray:'9 6'})
+          .bindTooltip('Failed · '+(decision?row.reason:row.lift.reason)),
+      rays
+    };
+    const bounds = base.getBounds().extend(layers.route.getBounds());
+    target.fitBounds(bounds,{padding:[16,16]});
+    const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
+    if(decision){
+      Object.assign(layers,{base,parcels,photo});
+      if(capacity) for(const spec of envelopes) layers[spec.key]=envelopeLayer(target,capacity,spec);
+      keys.push({key:'base',label:'Base'},{key:'parcels',label:'Lots'},{key:'photo',label:'GSI photo'});
+    }
+    for(const {key,label} of keys) {
+      const layer=layers[key];
+      if(!layer) continue;
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.layer=key;
+      button.textContent=key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
+      button.style.setProperty('--ink',layer.options?.color || ({base:STYLE.base.color,parcels:'#fff',slope:'#c18aff'}[key]||'#80cfff'));
+      const toggle=on=>{
+        if(layer===photo) {
+          if(on) target.removeLayer(topo); else topo.addTo(target);
+        }
+        if(on) layer.addTo(target); else target.removeLayer(layer);
+        button.setAttribute('aria-pressed',String(on));
+      };
+      const spec=envelopes.find(e=>e.key===key);
+      if(spec) button.style.setProperty('--ink',spec.color);
+      toggle(!spec);
+      button.onclick=()=>{
+        const on=!target.hasLayer(layer);
+        toggle(on);
+        if(spec && on) fitEnvelope(target,layer);
+      };
+      dialog.querySelector('.lift-keys').append(button);
+    }
+    return ()=>target.remove();
+  }
+
   global.SnowReconMap = {
-    STYLE, LAYERS, readLayers, saveLayers, withPreset,
+    mountLiftPreview, mountDecision,
+    STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,

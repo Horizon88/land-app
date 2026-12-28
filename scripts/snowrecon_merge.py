@@ -18,10 +18,12 @@ import hashlib, json, os, sys
 from pathlib import Path
 
 if __package__:
-    from . import shards
+    from . import shards, snowrecon_inputs as inputs
 else:
     import shards
+    import snowrecon_inputs as inputs
 
+load_policy = inputs.policy
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
@@ -347,6 +349,11 @@ DAILY_FIELDS = set("""
 """.split())
 
 
+HB_TERRAIN = ("planner_rank", "planner", "terrain_basis", "coverage_ratio", "terrain_failure", "relief_1a", "return_1a",
+              "steep_1a", "sustained_1a", "graded_1a", "return_single_3m",
+              "return_msr", "steep_msr", "graded_3m", "graded_5m")
+
+
 def merge_card(previous, row, source_keys):
     evidence = row.keys() - source_keys
     # The daily cleaner rounds coordinates to five decimal places. Only
@@ -356,6 +363,12 @@ def merge_card(previous, row, source_keys):
     for key in ("lat", "lon"):
         if key in expected and source.get(key) == round(expected[key], 5):
             expected[key] = source[key]
+    if row.get("deck") == "hokkaido-batch":
+        # The audit and nested DEM1A diagnostics are display evidence. Parcel or
+        # location changes must still invalidate the daily rank.
+        for record in (source, expected):
+            if "batch" in record:
+                record["batch"] = {k: v for k, v in record["batch"].items() if k not in HB_TERRAIN and k != "audit"}
     if source != expected:
         return row
     return {**previous, **{k: v for k, v in row.items()
@@ -389,11 +402,15 @@ def japan_inputs():
 
 def add_japan_evidence(rows, inputs=None):
     forests, resorts = japan_inputs() if inputs is None else (inputs["forest"], inputs["resorts"])
+    policy = load_policy(Path(ROOT), optional=True)
     for row in rows:
         if row["cf"] != "Japan":
             continue
         pid = row["snowrecon_id"]
         forest = forests.get(pid) or {}
+        if (forest.get("doyu_basis") == "outside-a13-forest" and forest.get("base_clear") is True
+                and policy.get("accept_a13_outside") is not True):
+            forest = dict(forest, base_clear="unverified")
         if row.get("deck") == "honshu":
             if (not pid.startswith("HON-") or row["jp_base"] != forest.get("base_clear")
                     or row["jp_skithru"] != forest.get("skithru")):
@@ -498,6 +515,115 @@ def load_permits():
     return check_permits(json.loads(path.read_bytes())) if path.exists() else None
 
 
+def batch_policy(row, policy):
+    if __package__:
+        from .snowrecon_inputs import lidar_failure
+    else:
+        from snowrecon_inputs import lidar_failure
+    if lidar_failure(row):
+        return "fail", False
+    preview = row["lane"] == "kamikawa-v2"
+    if preview:
+        adopted = policy.get("regions", {}).get("Kamikawa") == "v2"
+        floor = row["floor_v2"] if adopted else "pending"
+    else:
+        floor = row["floor"]
+    return floor, policy.get("return_graded") is True
+
+
+def batch_cards(data):
+    audit = inputs.load_audit()
+    policy = load_policy(Path(ROOT), optional=True)
+    inputs.require_replay_policy(data.get("plots", {}).values(), policy)
+    for pid, p in data.get("plots", {}).items():
+        lon, lat = p["run"][-1]
+        url = maps_url(lat, lon, pid)
+        card = dict(
+            snowrecon_id=pid,
+            cf="Japan",
+            rg=p.get("region", "Hokkaido"),
+            rb=SRC,
+            deck="hokkaido-batch",
+            name=pid,
+            a=p["municipality"] + " · " + pid,
+            tp="land",
+            code=plot_code(url, "Japan"),
+            u=url,
+            lat=lat,
+            lon=lon,
+            desc="MOJ 2026 cadastral assembly. Clearing rights require confirmation.",
+            jp_bonus=dict(base_clear=p.get("region") != "Honshu"),
+            osm_road_m=p["road_m"],
+            parcels=p.get("parcels"),
+            area_m2=round(p["area_ha"] * 10000),
+            batch=dict(
+                p["terrain"] | p["lift"],
+                drop=p["vertical_m"],
+                floor_verdict=p["floor"],
+                **p["routes"],
+                has_lines=True,
+                has_tbar=True,
+                land_use=p["land_use"],
+                permit=p["permit"],
+                edge=p["ski_through_edge_m"],
+                **{k: p[k] for k in ("pref_forest", "floor_v1", "floor_v2") if k in p},
+            ),
+        )
+        card["batch"].update({k: p[k] for k in HB_TERRAIN if k in p})
+        if pid in audit and audit[pid]["input_sha256"] == inputs.parcel_digest(p):
+            card["batch"]["audit"] = audit[pid]["status"]
+        if p.get("lane") in inputs.BST_LANES:
+            if __package__:
+                from .snowrecon_inputs import ready
+            else:
+                from snowrecon_inputs import ready
+            if "bounded" in p:
+                card["batch"].update(gap_count=len(p["bounded"]["patches"]), gap_m2=p["bounded"]["gap_m2"],
+                                     bounded_accepted=ready(p, policy))
+            del card["parcels"]
+            card.update(handoff_lane="bst", base_parcels=p["base_parcels"], skithru_parcels=p["skithru_parcels"],
+                        resort=p["resort"], resort_km=p["resort_km"], jp_bonus=dict(base_clear=p["base_clear"], skithru=True))
+            if p["lane"] == "trim-bst":
+                card["handoff_lane"] = "hokkaido-batch"
+                card["batch"].update({k: p[k] for k in ("parent_id", "approximate", "added_base", "added_ski")})
+            elif p["lane"] == "doyu-outside":
+                card.update(handoff_lane="hokkaido-batch", doyu_basis=p["doyu_basis"], doyu_pct=0)
+                card["jp_bonus"]["skithru"] = bool(p["skithru_parcels"])
+                if policy.get("accept_a13_outside") is not True:
+                    card["jp_bonus"]["base_clear"] = "unverified"
+            card["batch"].update(bst_ready=ready(p, policy), return_graded=policy.get("return_graded") is True,
+                                 **{k:p[k] for k in ("lane", "base_ha", "skithru_ha", "skithru_share", "return_mode",
+                                                     "return_track_km", "return_switchbacks", "return_graded_m") if k in p})
+            if "floor_v2" in p and policy.get("regions", {}).get("Kamikawa") != "v2":
+                card["batch"]["floor_verdict"] = "pending"
+        elif "lane" in p:
+            card["handoff_lane"] = "hokkaido-batch" if p["lane"] == "component" else "returns"
+            floor, graded = batch_policy(p, policy)
+            card["batch"].update(floor_verdict=floor, return_graded=graded,
+                                 **{k:p[k] for k in ("lane", "component_ha", "return_mode", "return_graded_m",
+                                     "return_track_km", "return_max_deg", "return_switchbacks", "grown",
+                                     "lidar_min_deg", "lidar_max_deg", "lidar_track_m") if k in p})
+            if p["lane"] == "restation":
+                card["batch"].update(coarse_road_m=p["coarse_road_m"], station_votes=p["station_votes"])
+            if p["lane"] == "kamikawa-v2":
+                targets = p["view_targets"]
+                if targets:
+                    targets = [k for k in targets if p["view_clear_m"][k] >= 15]
+                card.update(resort=p["resort"], resort_km=p["resort_km"], view_targets=targets)
+        if p.get("handoff_lane") == "verify-doyu":
+            # Bare-earth sight lines do not establish a view through trees.
+            view = p["view_targets"]
+            if view:
+                view = [k for k in view if p["view_clear_m"][k] >= 15]
+            card["batch"].update({k: p[k] for k in ("lidar_coverage", "lidar_return_5m", "lidar_return_10m")})
+            card["batch"]["doyu_checked_at"] = data["_inputs"]["doyu_checked_at"]
+            card.update(handoff_lane="verify-doyu", base_clear="unverified",
+                        jp_bonus=dict(base_clear="unverified",
+                                      resort_view=None if view is None else bool(view) and p["resort_km"] <= 25),
+                        resort=p["resort"], resort_km=p["resort_km"], view_targets=view)
+        yield card
+
+
 def load_inputs(previous):
     published = [r for r in previous if r.get("deck") in
                  ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")]
@@ -507,6 +633,7 @@ def load_inputs(previous):
     return dict(snapshot=json.loads(Path(SNAPSHOT).read_bytes()), context=optional(CONTEXT_PATH, {}),
                 forest=forest, resorts=resorts, images=images, screen=load_screen(),
                 belt=load_belt(previous),
+                batch=optional(Path(ROOT) / "data/snowrecon_batch.json", {}),
                 landuse=load_landuse(), permits=load_permits(),
                 routes=optional(docs / "snowrecon_routes.json", {}),
                 decks=load_decks({r["snowrecon_id"] for r in published}),
@@ -557,14 +684,20 @@ def build_rows(inputs):
             raise ValueError("duplicate resort belt ID")
         rows.append(card)
         source_keys[pid] = set(card)
+    for card in batch_cards(inputs.get("batch", {})):
+        pid = card["snowrecon_id"]
+        if pid in source_keys:
+            raise ValueError("duplicate HB ID")
+        rows.append(card)
+        source_keys[pid] = set(card)
     add_road_evidence(rows, inputs["context"], inputs["routes"])
     previous = {r.get("snowrecon_id"): r for r in inputs["previous"]}
     result = []
     for row in rows:
         pid = row["snowrecon_id"]
-        if row.get("cf") == "Japan" and inputs.get("landuse"):
+        if row.get("cf") == "Japan" and row.get("deck") != "hokkaido-batch" and inputs.get("landuse"):
             row["jp_landuse"] = inputs["landuse"][pid]
-        if row["cf"] == "Japan" and inputs.get("permits") is not None:
+        if row["cf"] == "Japan" and row.get("deck") != "hokkaido-batch" and inputs.get("permits") is not None:
             row["permit_profile"] = inputs["permits"][pid]
         if pid in previous:
             row = merge_card(previous[pid], row, source_keys[pid])

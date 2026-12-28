@@ -1,0 +1,53 @@
+{
+  "extra": [
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/1fcef040-f82a-4c84-b710-ed2d1e8dfaff/resource/2c1e856f-ec4d-4d15-b195-b2f5f09d72e8/download/05215-4106-2026.zip",
+      "bytes": 89081440,
+      "sha256": "1a3fa6b004405cbb04410ae524ffe78c211421739ede745e1f0e21d900015be9"
+    },
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/ddb63920-0e85-47eb-a0bd-bbb277cf4dd1/resource/353bcea7-8e24-46eb-827f-89c7a6e1dc51/download/06322-3901-2026.zip",
+      "bytes": 30468020,
+      "sha256": "8e8f8947f7f95cc31f548f25ec65237d5e3f54753c3330728012204881d06aab"
+    },
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/d4532db5-9a0a-4b4d-97d0-7e5e9b135462/resource/4690c240-9e0c-4764-87db-19287a2c362a/download/06212-3909-2026.zip",
+      "bytes": 64498178,
+      "sha256": "5ee8b887f7bd44387091955fe5d44c57843045c67e4195331249197671924a49"
+    },
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/43b77bab-c6b5-49b0-9516-86c32f1263c3/resource/71cc1c42-7e51-4488-9183-3ba223bd7b55/download/02204-4202-2026.zip",
+      "bytes": 33272561,
+      "sha256": "e123da1bd8d186120a93362ff98261ca30465dbc137f7c30d7bad7dc7a3fd228"
+    },
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/e4c5d183-e390-4db1-a094-5df111f1eaa2/resource/de3b30ca-cca8-4a61-ab6a-48aba88b8791/download/02210-4202-2026.zip",
+      "bytes": 38902432,
+      "sha256": "a9137c3fe4903340b8f7b5278554a61e0e2275f496e230d97c07687574efd3ad"
+    },
+    {
+      "url": "https://www.geospatial.jp/ckan/dataset/75f9245b-6a11-4615-a319-de9387f50906/resource/637ab983-e9e5-4f22-9a38-68a0567a3b67/download/06362-3902-2026.zip",
+      "bytes": 26882506,
+      "sha256": "d7a16affe8f0df93c8604cf0e97111ec0b287e082b21cd7a3698b16dd5864ab2"
+    }
+  ],
+  "sha256": {
+    "A12-15_02_GML.zip": "20b36809b5dfccb73b85b7de280fb21a6dba4d0c440c47564ccafc136b3a7264",
+    "A12-15_03_GML.zip": "3d2e04d9b39811a6cb5c7eebd602e56f085c5ed4860e9a475c60c0d0942bc8f0",
+    "A12-15_05_GML.zip": "fcd84cf77819115316260e1d3430c8ed3ae0d1585218647728afa9fb10d89ebc",
+    "A12-15_06_GML.zip": "64603cda272b67f148ac8c54f8183a288a587e949ec67be79735e27c81652760",
+    "A12-15_15_GML.zip": "c92dc1ee719e47cf1c3a67bdf6fe12960b90a40f779eeafb938b227ac08fc03f",
+    "A12-15_20_GML.zip": "78e038dcae8bf20de1e7650f7a4f5d6c390384cba37b60e6421472fe5c0e873c",
+    "A13-15_02_GML.zip": "22cf7234ac80bfcb876fa986381eadd611e6700d1e292a4182b651d88381fb1d",
+    "A13-15_03_GML.zip": "8564f2779a8f969255a6c486efb50b3ab639c0dbf4e43264efd0a6d97efd443a",
+    "A13-15_05_GML.zip": "c505b2c2eab37a4032750cd2dc090d083066869c2d450acefb776c9cb2cb8e81",
+    "A13-15_06_GML.zip": "798b33db9fdbbef1ab0dbce5b3a2bbc0626d2b39b4aa25eb2d04e01ec0b2f492",
+    "A13-15_15_GML.zip": "ca6809656433ea15736958267fedee1cc8e29ac081457c7f892c5b2905bd43e8",
+    "A13-15_20_GML.zip": "241ed68b3e77a1d12c6b0ea5317d61ff63e6cdf087e07267fda29c881075e8df",
+    "chubu.pbf": "6c8d0bc39a14086bc6b7f20d90e6af75b05f1c274d880f629881e355feb566c2",
+    "tohoku.pbf": "def27b7468799e3a981ffb32bef91132b58c193570013b5555c00b216b3c99cc",
+    "A11-15_02_GML.zip": "418e9535ca49f24444980da9f0600042adbc138944341c648d293e79b0c47d4e",
+    "A15-15_02_GML.zip": "6bf62e39395448f3a697fbc75b7189990570f31821656b9a6cf5f747af07de77",
+    "A10-15_02_GML.zip": "01e68c7402136df86e3a4622dbcc9354ba1e168b59db38a7221f974e0f142bde"
+  }
+}

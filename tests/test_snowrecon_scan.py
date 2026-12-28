@@ -274,3 +274,33 @@ def test_crossing_longer_than_30m_stays_separate_even_if_mapped():
     road = sh.LineString([(0, 5), (51, 5)])
     islands, _, _ = scan.clear_islands(tiles, sh.STRtree([]), [road], units=1)
     assert len(islands) == 2
+
+
+def test_parcel_first_search_uses_original_boundary_for_containment(monkeypatch):
+    boundary = {"town": sh.box(0, 0, 3, 3)}
+    halo = {"town": sh.box(0, 0, 1, 1)}
+    crossing = sh.box(.5, .5, 2, 2)
+    assert not halo["town"].covers(crossing)
+    monkeypatch.setattr(scan, "road_index", lambda: None)
+    with patch.object(scan, "slope_tiles", return_value=set()) as slope, \
+            patch.object(scan, "island_rows", return_value=[]) as islands, \
+            patch.object(scan, "snow_roads", return_value=({"town": {"snow": 0}}, {}, {})):
+        scan.parcel_first(halo, {}, boundaries=boundary)
+    slope.assert_called_once_with(halo["town"], None)
+    assert islands.call_args.args[0]["town"].covers(crossing)
+
+
+def test_limit_scan_passes_only_budget_deferred_targets(monkeypatch):
+    path = ROOT / "data/snowrecon_scan_targets.json"
+    codes = json.loads(path.read_bytes())["limit"]
+    assert codes
+    mask = {"town": scan.climate.mesh_cell(codes[0])}
+    monkeypatch.setattr(sys, "argv", ["scan", "resort_belt", "--targets", str(path),
+                                      "--open-kind", "limit", "--dry-run"])
+    with patch.object(scan, "resolve", return_value={}), patch.object(scan, "boundaries"), \
+            patch.object(scan, "search_area", return_value=(mask, [])), \
+            patch.object(scan, "discover", return_value=[]) as discover, \
+            patch.object(scan, "funnel", return_value=({}, [])), patch.object(scan, "publish") as publish:
+        scan.main()
+    assert discover.call_args.args[1].keys() == set(codes)
+    publish.assert_not_called()
