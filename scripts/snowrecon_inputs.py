@@ -85,6 +85,7 @@ MINYURIN_SOURCES = {
     ]
 }
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
+HONSHU_PAIRS = "docs/snowrecon_honshu_swarm_b.json"
 IWATE = "data/snowrecon_iwate_prefforest.json"
 IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
@@ -105,6 +106,8 @@ PRODUCTS = {
     IWATE: ((IWATE_SOURCES, "scripts/snowrecon_moj2026.json", PERMITS, MESH, "data/snowrecon_snowline.json",
              PLOTS, "data/snowrecon_decks.json"), IWATE_BUILD),
     IWATE_MAP: ((IWATE,), IWATE_BUILD),
+    HONSHU_PAIRS: (("scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_b_sources.json",
+                    MESH, "data/snowrecon_snowline.json"), "honshu_swarm_b.py"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     MINYURIN: ((DOYU_TABLE, BATCH, POLICY, "scripts/snowrecon_forest_dem.json",

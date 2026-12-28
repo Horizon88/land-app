@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honshu · Parcel pairs | SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101c25;color:#edf4f8;font:15px/1.45 system-ui;display:grid;grid-template-columns:min(395px,42vw) 1fr;height:100dvh}
+aside{padding:20px;overflow:auto}a{color:#a3dfed}h1{font-size:24px;margin:16px 0 4px}
+p{margin:8px 0 16px}small,summary{color:#b6c9d2}strong{color:#ffcf83}
+select{width:100%;font:inherit;padding:9px;background:#213441;color:inherit;border:1px solid #527082;border-radius:6px;margin:4px 0 10px}
+#facts{border-top:1px solid #425462;padding-top:12px;margin-top:8px}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px}dd{margin:0;font-variant-numeric:tabular-nums}
+#map{background:#293944}summary{cursor:pointer}
+@media(max-width:690px){body{grid-template-columns:1fr;grid-template-rows:40dvh 1fr}#map{grid-row:1}aside{padding:12px 16px}h1{font-size:20px;margin-top:5px}}
+</style>
+<aside>
+<a href="index.html#snowrecon-honshu">← Honshu deck</a>
+<h1>Honshu parcel pairs</h1>
+<strong>Registry hold · 0 verified</strong>
+<p id="count" role="status">Loading scan…</p>
+<label>Screen<select id="lane"><option value="">Both screens</option><option value="strict">Strict · neither lot intersects 保安林</option><option value="ski-through">Base + ski-through · no clearing on amber</option></select></label>
+<label>Assembly<select id="pick"></select></label>
+<div id="facts"></div>
+<details><summary>Screening limits &amp; sources</summary>
+<p>MOJ 2026 public-coordinate lots. Both lots exclude mapped national forest and A12 agricultural zones. Amber marks the entire lot intersecting protection forest. No title, clearing, skiing or road access rights verified. Storm interval, capacity and views remain unmeasured.</p>
+<p>GSI terrain at the pair minimum, G02 annual maximum snow depth normal and straight-line distance to an eligible OSM road. The Tohoku v2 snow test is exploratory in Chubu. A return measures connected vertical span. Vehicle and lift checks cover only the unprotected footprint.</p>
+<a href="snowrecon_honshu_swarm_b.json">Scan data</a> · <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI tiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · MLIT A12/A13/G02</details>
+</aside>
+<div id="map" aria-label="Cadastral map"></div>
+<script src="vendor/leaflet.js"></script>
+<script>
+const map=L.map('map'), layer=L.featureGroup().addTo(map);
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'地理院タイル'}).addTo(map);
+const lane=document.querySelector('#lane'),pick=document.querySelector('#pick'),facts=document.querySelector('#facts');
+const statusLine=document.querySelector('#count');
+const reasons={'low outside base':'Low point on ski-through lot',relief:'Relief below 150 m',steep:'Sustained slope over 35°',return:'15–25° return below 150 m',snow:'Snow floor unresolved or below pass',road:'Road beyond 1 km or missing'};
+function show(row){
+  layer.clearLayers();
+  facts.replaceChildren();
+  function line(tag,text,color){
+    const node=document.createElement(tag);
+    node.textContent=text;
+    if(color)node.style.color=color;
+    facts.append(node);
+  }
+  line('div',row.parcels.length===1?'Strict · base alone':row.lane==='strict'?'Strict screen':'Base + ski-through');
+  line('strong',reasons[row.first]||row.first);
+  row.parcels.forEach((p,i)=>{
+    const through=i>0 && row.lane==='ski-through';
+    const color=through?'#ffb131':'#28dadf';
+    L.geoJSON(p.geometry,{color,weight:3,fillOpacity:.35}).addTo(layer);
+    line('div',(through?'Ski-through only':i?'Adjacent lot':'Base screen')+' · '+p.所在+' '+p.地番+(p.ha?' · '+p.ha+' ha':'')+(p.hoan_pct==null?'':' · '+p.hoan_pct.toFixed(2)+'% 保安林'),color);
+  });
+  if(row.base_only){
+    const b=row.base_only;
+    line('p','Strict base alone · '+row.parcels[0].地番+' · '+(reasons[b.first]||b.first)+
+      (b.dem?' · '+b.relief_m+' m relief, '+b.return_15_25_m+' m return':''));
+  }
+  map.fitBounds(layer.getBounds(),{padding:[24,24],maxZoom:17});
+  if(row.low){
+    L.circleMarker([...row.low].reverse(),{radius:6,color:'#111',fillColor:'white',fillOpacity:1}).addTo(layer);
+    line('small','● Low point · '+[...row.low].reverse().map(n=>n.toFixed(6)).join(', '));
+  }
+  const list=document.createElement('dl');
+  for(const [name,value] of Object.entries({
+    ...(row.shared_m?{'Shared edge (m)':row.shared_m}:{}),'Terrain':row.dem,'Low point (m)':row.base_m,'Relief (m)':row.relief_m,
+    '15–25° return (m)':row.return_15_25_m,
+    '16-grid median (m)':row.pair_msr?.return_msr.median,'Longest >35° (m)':row.steep_max_run_m,
+    'Road (m)':row.road_m,'Snow (cm)':row.depth_cm,'Floor v2':row.floor,
+    'Surface lift':row.tbar==null?null:row.tbar?'Line found':'No line',
+    'Cat round trip (m/km)':row.cat?.round_trip_m_per_km,'Tracked path (km)':row.tracked?.tracked_route_km
+  })){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=name;dd.textContent=value??'—';list.append(dt,dd);
+  }
+  facts.append(list);
+  line('small','— Unmeasured or no route established');
+}
+fetch('snowrecon_honshu_swarm_b.json').then(r=>r.json()).then(({towns,rows})=>{
+  function filter(){
+    const selected=rows.filter(r=>!lane.value||r.lane===lane.value);
+    if(lane.value==='strict'){
+      for(const r of rows.filter(r=>r.base_only)){
+        selected.unshift({...r.base_only,code:r.code,lane:'strict',parcels:[r.parcels[0]],pair_msr:r.base_msr});
+      }
+    }
+    statusLine.textContent=selected.length+' assemblies shown · '+Object.keys(towns).length+' municipalities screened';
+    pick.replaceChildren(...selected.map((r,i)=>new Option(towns[r.code].name+' · '+r.parcels[0].所在+' '+r.parcels[0].地番,i)));
+    pick.onchange=()=>show(selected[pick.value]);
+    if(selected.length) show(selected[0]);
+  }
+  lane.onchange=filter;filter();
+}).catch(()=>statusLine.textContent='Could not load the parcel scan.');
+</script>
+</html>

@@ -1460,8 +1460,36 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_honshu_pairs():
+    # Independently reviewed public-coordinate MOJ labels and geometry only.
+    # Fail closed on any change until the new labels and fields are reviewed.
+    from hashlib import sha256
+
+    from snowrecon_inputs import HONSHU_PAIRS, cached_payload
+
+    data = cached_payload(HONSHU_PAIRS)
+    fields = {"所在", "地番", "geometry", "ha", "hoan_pct", "kokuyu_pct", "private_plan_pct"}
+    for row in data["rows"] + data["extensions"]:
+        if "parcels" in row:
+            parcels = row["parcels"]
+            for lot in parcels:
+                require({"所在", "地番", "geometry"} <= set(lot) <= fields, "Honshu parcel fields")
+                require(set(lot["geometry"]) == {"type", "coordinates"}, "Honshu geometry fields")
+        else:
+            require(set(row) == {"所在", "地番", "first"}, "Honshu excluded extension fields")
+            parcels = [row]
+        for lot in parcels:
+            require(isinstance(lot["地番"], str) and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", lot["地番"]),
+                    "Honshu MOJ number")
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+    require(sha256(encoded.encode()).hexdigest() ==
+            "1749179e662c47a141cd9c13a161b2420a81677df1a25800f60f6018bcd8765f", HONSHU_PAIRS)
+    print("Checked reviewed Honshu cadastral bundle.")
+
+
 def main():
     check_iwate()
+    check_honshu_pairs()
     check_decisions()
     check_lift_decision()
     check_return_scale()
