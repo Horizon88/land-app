@@ -104,7 +104,7 @@ PRODUCTS = {
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
-                     "preview_search.py --areas furano,rusutsu-kiroro-otaru,date-sobetsu"),
+                     "preview_search.py"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),

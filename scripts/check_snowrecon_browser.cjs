@@ -745,7 +745,8 @@ async function check() {
       assert.match(await policyPanel.innerText(),/12 preview/);
       const search=policyPanel.locator('#previewSearch');
       await search.locator('summary').click();
-      assert.match(await search.innerText(),/Replayed 12 · Searched/);
+      assert.match(await search.locator('summary').innerText(),/Replayed 12 · Searched 12 · 314 deferred/);
+      assert.match(await search.innerText(),/1,497 of 1,500 tiles/);
       assert.equal(await search.locator('tbody tr').count(),10);
       assert.equal(await search.locator('tbody td:visible').count(),30);
       assert.ok(await search.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=375));

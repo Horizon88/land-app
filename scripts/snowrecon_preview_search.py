@@ -99,10 +99,12 @@ def audit_site(name, base, geom, result, region):
     permit = b.permits.permit_level(0, area/10000)
     if permit not in ("light", "standard") or report["status"] not in inputs.PASSING or report["fixes"]:
         return None
+    v1 = b.floor(name, result["low"], region=region, version="v1") == "pass"
+    v2 = b.floor(name, result["low"], region=region, version="v2") == "pass" if region == "Kamikawa" else v1
     site = dict(town=name, fingerprint=key, lots=refs, audit=report["status"], fixed=True,
                 low=result["low"], road_m=result["distance"], cat=result["cat"]["feasible"],
                 fits=bool(result["lift"]), natural=natural, graded=[m["graded_3m"], m["graded_5m"]],
-                **{v: b.floor(name, result["low"], region=region, version=v) == "pass" for v in ("v1", "v2")})
+                v1=v1, v2=v2)
     site["needs"] = needs(site)
     if site["needs"] is None:
         raise ValueError("preview re-gate")
@@ -132,7 +134,6 @@ class Search:
             return row
         if not self.budget.reserve(c.tiles(geom)):
             return row
-        self.tested.add(row["outline"])
         region = "Kamikawa" if name in FURANO else "Shiribeshi"
         details = dict(region=region, lane="component")
         stats, review = Counter(), {}
@@ -153,6 +154,9 @@ class Search:
                     self.used.update(keys)
                 else:
                     row["gate"] = "audit"
+        # A cat approach or re-station can exhaust the budget after the DEM pass.
+        if row["gate"] != "limit":
+            self.tested.add(row["outline"])
         print(name, stage, row["outline"][:12], row["gate"], self.budget.used, len(self.budget.keys), flush=True)
         return row
 
@@ -328,6 +332,5 @@ def run():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--areas", default=",".join(AREAS), choices=[",".join(AREAS)])
     parser.parse_args()
     run()

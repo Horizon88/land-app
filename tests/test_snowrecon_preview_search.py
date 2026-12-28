@@ -119,3 +119,42 @@ def test_preview_cannot_leak_into_batch_or_csv():
     with pytest.raises(TypeError):
         i.encode_policy(dict(p))
     assert s.b.handoff(s.b.read(i.BATCH)["plots"]) == (i.ROOT / "data/snowrecon_handoff_batch.csv").read_bytes().decode()
+
+
+def test_shiribeshi_audit_uses_only_eligible_floor(monkeypatch):
+    # Replay an audited Date base, bypassing the search's existing-lot exclusion.
+    row = s.b.read(s.inputs.BATCH)["plots"]["HB-001"]
+    name = row["municipality"]
+    sha = row["chiban_source"].split()[-1]
+    base = [(s.sh.geometry.shape(g), ref, sha)
+            for g, ref in zip(row["parcel_geometries"], s.inputs.parcel_refs(row))]
+    geom = s.sh.union_all([g for g, _, _ in base])
+    outcome = dict(metrics=row, evidence={}, low=row["run"][-1], distance=row["road_m"],
+                   cat={"feasible": row["cat"]}, lift=row["tbar"])
+    report = s.inputs.load_audit()["HB-001"]
+    monkeypatch.setattr(s.audit, "audit", lambda *args, **kwargs: report)
+    monkeypatch.setattr(s.b.japan, "screen_towns", lambda query: dict.fromkeys(query, ((None, name), None)))
+    monkeypatch.setattr(s.b.permits, "features", lambda *args: [(geom, None)])
+    with patch.object(s.b, "floor", return_value=row["floor"]) as floor:
+        site = s.audit_site(name, base, geom, outcome, "Shiribeshi")
+    floor.assert_called_once_with(name, outcome["low"], region="Shiribeshi", version="v1")
+    assert site["v1"] is site["v2"] is True
+    assert site["needs"] == s.needs(site) == []
+    assert s.needs(dict(site, fits=False)) == ["tbar_flag"]
+
+
+def test_cat_budget_hold_is_retryable(monkeypatch):
+    search = s.Search()
+    name = s.FURANO[0]
+    row = s.b.read(s.inputs.BATCH)["plots"]["HB-001"]
+    base = [(s.sh.geometry.shape(row["parcel_geometries"][0]), {}, None)]
+    monkeypatch.setattr(s.c, "tiles", lambda geom: set())
+
+    def evaluate(town, lots, upper, indices, pistes, stats, **kwargs):
+        stats.update(("coverage", "road", "floor", "relief", "return", "steep"))
+        if search.budget.used == 1:
+            stats["limit"] += 1
+
+    monkeypatch.setattr(s.bst, "evaluate", evaluate)
+    assert [search.trial(name, "bst", base, None, None)["gate"] for _ in range(3)] == [
+        "limit", "cat", "repeat"]

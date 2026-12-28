@@ -2819,19 +2819,21 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const {towns,scenarios,slots,tiles}=searchReport;
     const options=['return_graded','tbar_flag','Kamikawa'].filter(k=>policyPreview.has(k));
     const mode=scenarios.find(s=>s.switches.length===options.length && options.every(k=>s.switches.includes(k)));
+    let deferred=0;
     const rows=Object.entries(towns).map(([name,t])=>{
       const measured=t.trials.filter(r=>r.dem1a_sha256).length;
       const held=t.trials.filter(r=>r.gate==='limit').length;
+      deferred+=held;
       return `<tr><th>${escHtml(name)}</th><td>${t.cells}</td><td>${measured}</td><td>${held}</td></tr>`;
     }).join('');
     const belt=Object.values(towns).filter(t=>t.band);
     const sum=f=>belt.reduce((n,t)=>n+f(t),0);
     const all=scenarios.find(s=>s.switches.length===3);
-    return `<details id="previewSearch" ${showSearch?'open':''}><summary>Run 88 · Replayed ${mode.replayed} · Searched ${mode.searched}</summary>
+    return `<details id="previewSearch" ${showSearch?'open':''}><summary>Run 88 · Replayed ${mode.replayed} · Searched ${mode.searched} · ${deferred.toLocaleString('en-US')} deferred</summary>
       <b>All three switches · ${all.searched} sites · ${all.searched-all.replayed} new</b>
       <small>The summary follows your grading, T-bar and Kamikawa choices. The search used all three. Totals include the five live sites.</small>
       <table><thead><tr><th>Town</th><th>Cells</th><th>Tests</th><th>Limit</th></tr></thead><tbody>${rows}</tbody></table>
-      <small>Tests include partial DEM1A coverage. Limit counts deferred attempts. ${slots} of 120 slots · ${tiles} of 1,500 tiles.</small>
+      <small>Tests include partial DEM1A coverage. Limit counts deferred attempts. ${slots} of 120 slots · ${tiles.toLocaleString('en-US')} of 1,500 tiles.</small>
       <p>Furano area · ${sum(t=>t.cells)} cells, including ${sum(t=>t.run76)} from Run 76.</p>
       <small>Snow sensitivity only · ${sum(t=>t.lower_pass.length)} of ${sum(t=>t.marginal)} marginal cells would pass at ${belt[0].band[0]} cm plus the same uncertainty margin. These cells add no sites.</small>
       <a href="snowrecon_preview_search.json">Search evidence and remaining work</a></details>`;
