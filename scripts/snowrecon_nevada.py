@@ -49,8 +49,7 @@ WINDOWS = {
     "Santa Rosa": ("Humboldt", (-117.82, 41.39, -117.47, 41.88)),
 }
 CACHE = Path(".nv")
-# The merged US config lacks the discretion margin. Prefer it once present.
-CFG = {**json.loads(Path(__file__).with_suffix(".json").read_bytes()), **us.CFG}
+CFG = us.CFG
 
 
 def acquire():
