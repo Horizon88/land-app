@@ -417,6 +417,75 @@ class ReReview(unittest.TestCase):
         self.assertTrue(any(r["rank_tier"] == "top" for r in building))
 
 
+class SpacedNegations(unittest.TestCase):
+    """Regression cases from the third PR #175 review."""
+
+    # The six index.hr titles with a spaced "ne građevinsko".
+    SPACED = [
+        dict(name="Istra, Buzet, Sovinak - ne građevinsko zemljište 25,70 ha", a="Sovinjak", city="Buzet"),
+        dict(name="LIPA - NE građevinsko zemljište uz cestu!", a="Lipa", city="Matulji"),
+        dict(name="LIPA, NE građevinsko zemljište uz cestu!", a="Lipa", city="Matulji"),
+        dict(name="MATULJI - LIPA, NE građevinsko zemljište uz cestu!", a="Lipa", city="Matulji"),
+        dict(name="Istra, Buzet, Sovinak - ne građevinsko zemljište 3,7 ha", a="Sovinjak", city="Buzet"),
+        dict(name="Istra, Sovinak, Sirotići - ne građevinsko zemljište 2,00 ha", a="Sovinjak", city="Buzet"),
+    ]
+
+    def test_spaced_and_punctuated_negations_are_unbuildable(self):
+        variants = self.SPACED + [dict(name=n) for n in (
+            "ne  gradjevinsko zemljište", "NE-građevinsko zemljište", "ne. građevinsko", "nije  građevinsko",
+            "izvan - građevinske zone", "Zemljište ne/građevinsko 900 m2")]
+        for fields in variants:
+            with self.subTest(fields=fields):
+                row = plot(0, **fields)
+                self.assertEqual(rank.land_use(row), "unbuildable")
+                self.assertEqual(rank.bench_basis(row), "land_rural")
+                self.assertTrue(rank.not_buildable(row))
+        # "ne" inside another word is no negation.
+        self.assertEqual(rank.land_use(plot(0, name="Jedne građevinsko zemljište")), "building")
+
+    def test_spaced_negation_gets_no_priority_bonus_or_top(self):
+        # The reviewer's replay: a $60/m² view plot among local view plots near $100/m².
+        def ranked(fields):
+            subject = plot(0, 60, m2=1099, view_score=80, v="sea_view", view_verified=True,
+                           coast_km=.1, **fields)
+            peers = town(10, prices=[95, 98, 100, 100.5, 101, 102, 104, 106, 110, 115],
+                         view_score=75, v="sea_view")
+            rank.prepare_feeds([subject] + peers)
+            return subject
+        for fields in self.SPACED:
+            with self.subTest(fields=fields):
+                # Control: without the negation the same plot is a Top Pick with priority.
+                control = ranked(dict(fields, name=fields["name"].replace("ne ", "").replace("NE ", "")))
+                self.assertEqual(control["rank_tier"], "top")
+                self.assertTrue(control["comp"]["priority"])
+                subject = ranked(fields)
+                self.assertNotIn("priority", subject.get("comp") or {})
+                self.assertFalse(rank.bench_deal(subject))
+                self.assertFalse(any("💎" in x for x in subject.get("rank_reasons") or []))
+                self.assertNotEqual(subject["rank_tier"], "top")
+                # Priced against rural land, not the building plots next door.
+                self.assertNotEqual((subject.get("bench") or {}).get("n"), 10)
+
+    def test_place_names_that_double_as_prepositions(self):
+        cases = [(dict(name="MOŠĆENIČKA DRAGA, KRAJ poljoprivredno zemljište uz cestu", a="Donji Kraj"),
+                  "agricultural"),
+                 (dict(name="Uz poljoprivredno zemljište, 900 m2", a="Uz"), "agricultural"),
+                 # Without the locality "kraj" still means "next to".
+                 (dict(name="Građevinsko zemljište kraj maslinika"), "building")]
+        for fields, expected in cases:
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.land_use(plot(0, **fields)), expected)
+
+    def test_forest_holding_and_typo(self):
+        for name, expected in [("Prostran šumski posjed", "unbuildable"),
+                               ("Belej, Otok Cres - Poljprivredno, 163670 M2", "agricultural"),
+                               ("Brač:Splitska 55000m2 poljprivredno", "agricultural"),
+                               ("Kloštar Ivanić, Poljprivredno zemljište, bunar, 1841 m2", "agricultural"),
+                               ("Polje uz more, građevinsko zemljište", "building")]:
+            with self.subTest(name=name):
+                self.assertEqual(rank.land_use(plot(0, name=name)), expected)
+
+
 class SwipeBench(unittest.TestCase):
     def select(self, rows, n=None):
         with patch.object(swipe_deck.shards, "read_json", return_value=rows), \

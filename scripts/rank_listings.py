@@ -295,13 +295,14 @@ BENCH_COMP_AGREE = 10  # a local comp under 10% off vetoes the benchmark promoti
 # maslinik") say nothing about the parcel's own use.
 UNBUILDABLE = re.compile(
     r"\b(?:unbuildable|non[- ]?buildable|not buildable|no building permits?|forest ?land|"
-    r"ne-?građevinsk\w*|ne-?gradjevinsk\w*|(?:nije|izvan|van) građevinsk\w*|"
+    # "ne građevinsko", "NE-građevinsko", "negradjevinsko": any spacing or punctuation.
+    r"ne[\s\-–.,/]*gra(?:đ|dj)evinsk\w*|(?:nije|izvan|van)[\s\-–.,/]+gra(?:đ|dj)evinsk\w*|"
     r"non edificabile|no edificable|(?:no|non) urbanizable|inconstructible|"
-    r"šum[aeiu]|šumom|šumama|pošumljen\w*|šumsk\w* (?:zemlji\w*|parcel\w*|čestic\w*|površin\w*|teren\w*)|"
+    r"šum[aeiu]|šumom|šumama|pošumljen\w*|šumsk\w* (?:zemlji\w*|parcel\w*|čestic\w*|površin\w*|teren\w*|posjed\w*)|"
     r"freiland|grünland)\b|市街化調整区域|山林|保安林", re.I)
 AGRICULTURAL = re.compile(
     r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pastures?|orchards?|vineyards?|olive groves?|"
-    r"plantation|poljop\w*|oranic\w*|livad(?:a|e|u|om|ama)|pašnja\w*|maslinik\w*|"
+    r"plantation|poljo?p\w*|oranic\w*|livad(?:a|e|u|om|ama)|pašnja\w*|maslinik\w*|"
     r"vinograd(?:a|e|i|u|om|ima)?|voćnja\w*|agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|"
     r"ackerland|weideland|sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|ส\.ป\.ก", re.I)
 BUILDING = re.compile(
@@ -311,9 +312,9 @@ BUILDING = re.compile(
 # A use word right after one of these, in the same phrase (no comma or dash
 # between), describes the surroundings.
 NEARBY = re.compile(
-    r"(?:overlooking|near|nearby|next to|close to|beside|adjacent to|surrounded by|bordering|borders?|"
+    r"((?:overlooking|near|nearby|next to|close to|beside|adjacent to|surrounded by|bordering|borders?|"
     r"views? (?:of|over|to|across)|facing|opposite|uz|pored|pokraj|kraj|blizu|u blizini|"
-    r"pogled(?:om)? na|graniči\w*|okružen\w*|iznad|ispod)\s+(?:\w+\s+){0,2}$", re.I)
+    r"pogled(?:om)? na|graniči\w*|okružen\w*|iznad|ispod))\s+(?:\w+\s+){0,2}$", re.I)
 NOT_BUILDABLE = ("agricultural", "unbuildable", "mixed")
 
 
@@ -321,7 +322,11 @@ def mentions(pattern, text, places):
     """Spans of `pattern` that describe the parcel itself."""
     found = []
     for m in pattern.finditer(text):
-        if m.group(0).casefold() in places or NEARBY.search(text[max(0, m.start() - 40):m.start()]):
+        if m.group(0).casefold() in places:
+            continue
+        near = NEARBY.search(text[max(0, m.start() - 40):m.start()])
+        # A cue that is the locality itself ("Donji Kraj", "Uz") is no preposition.
+        if near and not set(re.findall(r"\w+", near.group(1).casefold())) <= places:
             continue
         found.append(m.span())
     return found
