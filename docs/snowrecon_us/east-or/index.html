@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Eastern Oregon · Plot Swipe</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#edf5ff;font:15px/1.45 system-ui}
+main{max-width:850px;margin:auto;padding:12px}nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+a{color:#8ddafa}button,select,textarea{font:inherit;color:inherit;background:#1e3045;border:1px solid #486078;border-radius:9px;padding:9px}
+button{cursor:pointer;min-width:44px}button:active{background:#375573}select{max-width:100%}
+h1{font-size:21px;margin:10px 0}#snowMap{height:clamp(260px,44vh,490px);border-radius:12px;margin:10px 0}
+article{padding:12px;background:#192535;border-radius:12px}p{margin:6px 0}small,details{color:#b7c8db}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 2px;text-align:right;border-bottom:1px solid #32445c}th:first-child,td:first-child{text-align:left}
+strong{color:#9fe6ff}mark{background:#fee6ab;color:#44320c;border-radius:6px;padding:3px 7px;font-weight:700}
+mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;margin:8px 0}footer{margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html#snowrecon-us">Plot Swipe / US</a><a href="index.html#snowrecon-or-id">OR / ID border</a></nav>
+<header><h1>Eastern Oregon</h1><select id="area" aria-label="Mountain window"><option value="">All windows</option></select></header>
+<footer><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></footer>
+<div id="snowMap"></div>
+<article id="card">Loading cadastral outlines…</article>
+<textarea rows="2" id="snowNotes" placeholder="Plot notes" aria-label="Plot notes"></textarea>
+<details><summary>Methods and coverage</summary>
+<table><thead><tr><th>Window</th><th>Lots</th><th>Pairs</th><th>≥150 m</th><th>Shown</th></tr></thead><tbody id="counts"></tbody></table>
+<p>December 2026 screen of county taxlots in five counties. Mountain labels are search windows, not surveyed range boundaries. In Baker County, the area south of 44.8° is listed separately as foothills. The northern windows split at 117.8° W.
+</p><p>Harney’s source is labeled 2016. Wallowa shows the feature ID followed by the local taxlot number. Grant uses the July 2026 taxlots. Union uses a project copy of ORMAP taxlots with county code 31. Check current boundaries before relying on any identification. The table counts complete DEM screens. Unverified alternatives sharing a taxlot are shown once. A parcel is a private candidate only. Title, availability, legal access, winter maintenance and federal permissions remain unverified.</p>
+<p>Singles of 40+ acres and pairs sharing at least 30 m. Excludes PAD-US fee overlap above 1% and prior OR/ID plots. TIGER 2025 road centerlines within 1 km qualify. Purple shows Terrarium steepness. The screen uses 3DEP resampled at 20 m. Cat and tracked routes use 25° and 15° grid limits. Sustained slopes above 35° for 100 m fail.</p>
+<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. A 135–149 m natural 15–25° return is near only. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
+</details>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script>
+(async()=>{
+  const {rows,screened}=await (await fetch('snowrecon_us/east-or/index.json')).json();
+  const el=id=>document.getElementById(id);
+  for(const [county,windows] of Object.entries(screened)){
+    for(const [name,c] of Object.entries(windows)){
+      const tr=el('counts').insertRow();
+      for(const value of [county+' · '+name,c.singles,c.pairs,c.relief,c.published]) tr.insertCell().textContent=value;
+    }
+  }
+  const areas=el('area');
+  for(const area of new Set(rows.map(v=>v.area))) areas.add(new Option(area,area));
+  let deck=rows, index=Math.max(0,rows.findIndex(v=>v.snowrecon_id===new URLSearchParams(location.search).get('plot')));
+  const yes=b=>b?'yes':'no';
+  function show(step){
+    index=(index+step+deck.length)%deck.length;
+    const v=deck[index];
+    SnowReconMap.unmount();
+    el('position').textContent=(index+1)+' / '+deck.length;
+    const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const floor=v.floor_m==null?'unverified':Math.round(v.floor_m)+' m · '+Math.floor(v.vert_above_snowline_m)+' m above';
+    el('card').innerHTML=`
+      <header><mark class="${v.tier}">${v.tier} · ${v.binding_gate||'all gates met'}</mark><b>${v.area}</b></header>
+      <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
+      <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
+      <p>15–25° return ${v.return_15_25_m} m <mark class="${v.return_tier}">${v.return_tier}</mark></p>
+      <p>Snow line ${floor} · ${v.floor_stations} stations</p>
+      <p>Capacity ${v.capacity_days==null?'unverified':v.capacity_days.toFixed(2)+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
+      <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
+      <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
+      <small>SNOTEL ${v.station} · ${v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
+    history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-east-or?layers=slope');
+    SnowReconMap.mount({...v,cf:'USA',deck:'west-us',westGeometry:v.geometry});
+  }
+  areas.onchange=()=>{deck=rows.filter(v=>!areas.value||areas.value===v.area);index=0;show(0)};
+  el('prev').onclick=()=>show(-1);
+  el('next').onclick=()=>show(1);
+  show(0);
+})().catch(()=>document.getElementById('card').textContent='Unable to load this deck. Reload to retry.');
+</script>
+</body>
+</html>

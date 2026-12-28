@@ -1,0 +1,173 @@
+"""Eastern Oregon release, privacy and gate boundaries."""
+
+import json
+import math
+import re
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+with patch.object(
+    sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]
+):
+    import snowrecon_east_or as eo
+    from check_snowrecon_polygons import check_inholdings
+    from check_snowrecon_privacy import coordinates
+
+
+def bundle():
+    return json.loads((eo.OUT / "index.json").read_bytes())
+
+
+def test_gates():
+    v = {
+        "vert_above_snowline_m": 150,
+        "ski_ac_above_floor": 1,
+        "se_m": 10,
+        "road_m": 1000,
+        "steep_sustained": False,
+        "return_15_25_m": 150,
+        "cat": {"feasible": True},
+        "capacity_days": 3,
+        "drop": 300,
+    }
+    eo.decide(v)
+    assert v["passed"] and v["tier"] == "pass" and v["binding_gate"] is None
+    for key, value, tier in [
+        ("return_15_25_m", 135, "near"),
+        ("return_15_25_m", 134, "fail"),
+        ("vert_above_snowline_m", 140, "near"),
+        ("vert_above_snowline_m", 139, "fail"),
+        ("capacity_days", 2.25, "near"),
+        ("capacity_days", 2.24, "fail"),
+        ("road_m", 1001, "fail"),
+        ("steep_sustained", True, "fail"),
+        ("ski_ac_above_floor", 0, "fail"),
+    ]:
+        row = {**v, key: value}
+        eo.decide(row)
+        assert not row["passed"] and row["tier"] == tier and row["binding_gate"]
+    v.update(vert_above_snowline_m=None, capacity_days=None, return_15_25_m=149)
+    eo.decide(v)
+    assert (
+        v["tier"] == "unverified"
+        and v["binding_gate"] == "floor"
+        and v["return_tier"] == "near"
+    )
+
+
+def parcel(county, pid):
+    pattern = (
+        r"\d{6}-\d{1,5}" if county == "Wallowa" else r"\d{2}[NS]\d{2}V?E[A-Z0-9]{3,12}"
+    )
+    return re.fullmatch(pattern, pid)
+
+
+def validate(v):
+    text = set(
+        "deck snowrecon_id county area parcel station floor_verdict binding_gate tier return_tier".split()
+    )
+    numbers = set(
+        (
+            "m2 lat lon road_m station_km pilot_storm_days floor_stations floor_m se_m pilot_capacity_days "
+            "vert_above_snowline_m ski_ac_above_floor capacity_days low high drop intermediate "
+            "return_15_25_m steep_max_run_m deck_rank view_rays score"
+        ).split()
+    )
+    flags = set(
+        "usfs_adjacent blm_adjacent public_adjacent steep_sustained lift passed".split()
+    )
+    assert set(v) == text | numbers | flags | {"gates", "cat", "tracked", "geometry"}
+    assert all(
+        v[k] is None or (type(v[k]) in (int, float) and math.isfinite(v[k]))
+        for k in numbers
+    )
+    assert all(type(v[k]) is bool for k in flags)
+    c = v["county"]
+    assert c in eo.WINDOWS and v["deck"] == "east-or"
+    ids = v["parcel"].split(" + ")
+    assert 1 <= len(ids) <= 2 and all(parcel(c, p) for p in ids)
+    assert v["snowrecon_id"] == "EOR-" + eo.FIPS[c] + "-" + "-".join(ids)
+    assert v["area"] == eo.group(c, v["lon"], v["lat"]) + ", " + c + " Co., OR"
+    assert re.fullmatch(r"USS\d{4}[A-Z]\d\dS", v["station"])
+    for key in ["cat", "tracked"]:
+        assert set(v[key]) <= {"feasible", "km", "round_trip_m_per_km"}
+        assert all(type(x) in (int, float, bool) for x in v[key].values())
+    geom = v["geometry"]
+    assert set(geom) == {"coordinates", "type"} and coordinates(
+        geom["coordinates"], {"Polygon": 2, "MultiPolygon": 3}[geom["type"]]
+    )
+    copy = v.copy()
+    eo.decide(copy)
+    assert copy == v and v["tier"] in ("pass", "near", "unverified")
+
+
+def test_release():
+    d = bundle()
+    assert set(d) == {"screened", "also_in", "rows"}
+    assert set(d["screened"]) == set(d["also_in"]) == set(eo.WINDOWS)
+    assert not check_inholdings(d["rows"])
+    legacy = eo.legacy()
+    found = set()
+    for c, m in d["also_in"].items():
+        for pid, ids in m.items():
+            assert parcel(c, pid) and set(ids) <= legacy.keys()
+            found.update(ids)
+    assert len(found) == 19
+    for i, v in enumerate(d["rows"], 1):
+        validate(v)
+        assert v["deck_rank"] == i and v["drop"] >= 150
+        p = eo.br.projected(v)
+        assert not any(
+            g.intersection(p).area > 0.01 * min(p.area, g.area) for g in legacy.values()
+        )
+    for c, stats in d["screened"].items():
+        for area, s in stats.items():
+            assert area in {"Wallowas", "Elkhorn / Blue", "Baker foothills", "Steens"}
+            assert set(s) == {
+                "singles",
+                "pairs",
+                "missing",
+                "relief",
+                "prefiltered",
+                "tiers",
+                "published",
+            }
+            assert set(s["tiers"]) <= {"pass", "fail", "near", "unverified"}
+            assert all(type(x) is int for k, x in s.items() if k != "tiers")
+            assert all(type(x) is int for x in s["tiers"].values())
+            assert sum(s["tiers"].values()) + s["prefiltered"] == s["relief"]
+            assert (
+                sum(v["area"] == area + ", " + c + " Co., OR" for v in d["rows"])
+                == s["published"]
+            )
+    with pytest.raises(AssertionError):
+        validate(dict(d["rows"][0], extra="unexpected"))
+
+
+def test_above_floor_ignores_valley_tail():
+    import numpy as np
+    from rasterio.io import MemoryFile
+
+    # Continuous 21.8° face. The base is below the floor but there is 152 m left.
+    z = np.tile(np.arange(44, dtype="float32") * 8 + 1400, (12, 1))
+    grid = eo.rasterio.transform.from_origin(0, 240, 20, 20)
+    with (
+        MemoryFile() as file,
+        file.open(
+            driver="GTiff", width=44, height=12, count=1, dtype=z.dtype, transform=grid
+        ) as ds,
+    ):
+        ds.write(z, 1)
+        plot = eo.box(40, 40, 840, 200)
+        row = {"floor_m": 1576}
+        eo.band(row, ds, plot)
+        assert row["vert_above_snowline_m"] == 152
+        assert row["ski_ac_above_floor"] == pytest.approx(20 * 8 * 400 / eo.west.ACRE)
+        assert row["capacity_days"] > 0
+        row["floor_m"] = None
+        eo.band(row, ds, plot)
+        assert row["capacity_days"] is None and row["vert_above_snowline_m"] is None
+        assert row["pilot_capacity_days"] > 0
