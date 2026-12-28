@@ -891,3 +891,28 @@ test('return calibration is evidence only and graded preview names remaining gat
   }
   assert.match(panel(),/0 additional plots/);
 });
+
+test('Bitterroot planner rows stay separate from Montana and reload by stable parcel IDs', async ()=>{
+  const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/bitterroot/index.json')));
+  const loader=new AsyncFunction('readJSON','DATA','slim',
+    section('  const snowValues=', '  function mergeListings(')+
+    section('  function isExtraSnowDeck(', '  function snowMark(')+
+    'await Promise.all([loadBitterroot(),loadBitterroot()]);return {snowBaseDeck,snowValues};');
+  const {snowBaseDeck,snowValues}=await loader(async p=>p==='bitterroot/index.json'?snapshot:v2,[],null);
+  const deck=snowBaseDeck('bitterroot');
+  assert.equal(deck.length,snapshot.rows.length);
+  assert.equal(snowBaseDeck('montana').length,0);
+  const row=deck[0];
+  assert.equal(row.snowrecon_id,'BR-'+snapshot.rows[0].ids.join('-'));
+  assert.equal(snowValues.get(row.snowrecon_id).region_floor_m,snapshot.floor);
+  const planner=plannerFixture('',undefined,false,deck);
+  planner.snowValues.set(row.snowrecon_id,snowValues.get(row.snowrecon_id));
+  const sections=planner.snowSections(row,deck);
+  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','station floor','T-bar corridor'])
+    assert.ok(sections.includes(text),text);
+  assert.equal(planner.verifiedPlot(row),false);
+  const api=await fixture();
+  api.files['bitterroot/index.json']=snapshot;
+  const saved=await api.resolveSaved([[row.u,{cf:'USA'}]]);
+  assert.equal(saved.get(row.u).snowrecon_id,row.snowrecon_id);
+});

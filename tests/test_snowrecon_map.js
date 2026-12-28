@@ -2200,3 +2200,24 @@ test('station markers only use a published restation card', () => {
   assert.deepEqual([...marker.coords],[lat,lon]);
   assert.match(marker.label,/DEM1A station/);
 });
+
+test('Bitterroot swipe loads its own cadastral lines and fits the highlighted plot', async () => {
+  const c = client();
+  leaflet(c);
+  const {L} = c.sandbox, map = L.map(), layers = [];
+  L.map = () => map;
+  let fits = 0;
+  map.getZoom = () => 15;
+  map.fitBounds = () => { fits++; };
+  L.geoJSON = (data, options) => {
+    layers.push([data.geometry?.type || data.type, options.style.weight]);
+    return {...L.featureGroup(), getBounds:()=>({pad:()=>({})})};
+  };
+  const load = url => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs', url)));
+  c.sandbox.fetch = async url => ({ok:url.startsWith('bitterroot/'), json:async()=>load(url)});
+  const v = load('bitterroot/index.json').rows[0];
+  const row = {...v, snowrecon_id:'BR-'+v.ids.join('-'), deck:'bitterroot'};
+  await c.api.mount(row, [row]);
+  assert.deepEqual(layers,[['MultiLineString',1.35],['Polygon',3]]);
+  assert.equal(fits,1);
+});
