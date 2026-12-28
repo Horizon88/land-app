@@ -111,13 +111,18 @@ def diagnose_line(poly, height, access, fixed_base, result):
 
 
 def search(poly, height, access=None, *, fixed_base=False, diagnose=False):
-    result = _search(poly, height, access, fixed_base=fixed_base)
+    """Use 'pairs' for the full profile field. True keeps the Run 84 wire format."""
+    pairs = [] if diagnose == "pairs" else None
+    result = _search(poly, height, access, fixed_base=fixed_base, pairs=pairs)
     if diagnose:
-        return result, diagnose_line(poly, height, access, fixed_base, result)
+        details = diagnose_line(poly, height, access, fixed_base, result)
+        if pairs is not None:
+            details["pairs"] = pairs
+        return result, details
     return result
 
 
-def _search(poly, height, access=None, *, fixed_base=False):
+def _search(poly, height, access=None, *, fixed_base=False, pairs=None):
     """Local metres. Visit pairs by decreasing rise, then closest access."""
     inner = poly.buffer(-CLEARANCE)
     if inner.is_empty:
@@ -138,6 +143,7 @@ def _search(poly, height, access=None, *, fixed_base=False):
              (avg >= TBAR_MIN_AVG) & (avg <= TBAR_MAX_AVG))
     order = np.flatnonzero(valid)
     order = order[np.lexsort((distance[order], -gain[order]))]
+    first = None
     sh.prepare(inner)
     for offset in range(0, len(order), 512):
         batch = order[offset:offset+512]
@@ -152,6 +158,20 @@ def _search(poly, height, access=None, *, fixed_base=False):
                                             height(centres-side[:, None]))/(2*CLEARANCE)))
         good = ((pitch.min(axis=1) >= 0) & (pitch.max(axis=1) <= TBAR_MAX_PITCH) &
                 (cross.max(axis=1) <= TBAR_MAX_CROSS))
+        if pairs is not None:
+            # Preserve gain/access order. Include every profiled pair, even
+            # after the first fit, without changing which fit is returned.
+            lines = sh.linestrings(np.stack([a, b], axis=1))
+            clear = sh.covers(inner, lines) & (sh.distance(poly.boundary, lines) >= CLEARANCE-1e-7)
+            for r, p in enumerate(batch):
+                reason = first_limit(length[p], gain[p], avg[p], pitch[r], cross[r], clear[r])
+                # Clearance precedes pitch and cross. A side sample can be
+                # missing precisely because the corridor left the parcel.
+                if clear[r] and not (np.isfinite(cross[r]).all() and np.isfinite(pitch[r]).all()):
+                    reason = "no_pair"
+                pairs.append((int(i[p]), a[r], b[r], reason))
+            if first is not None:
+                continue
         for r in np.flatnonzero(good):
             line = sh.LineString([a[r], b[r]])
             if not inner.covers(line) or poly.boundary.distance(line) < CLEARANCE-1e-7:
@@ -161,8 +181,11 @@ def _search(poly, height, access=None, *, fixed_base=False):
                            tbar_avg_deg=round(float(avg[p]), 2), tbar_max_deg=round(float(pitch[r].max()), 2),
                            tbar_cross_deg=round(float(cross[r].max()), 2),
                            tbar_access_m=None if access is None else round(float(distance[p]), 1))
-            return metrics, np.array([a[r], b[r]]), z[[i[p], j[p]]]
-    return None
+            first = metrics, np.array([a[r], b[r]]), z[[i[p], j[p]]]
+            if pairs is None:
+                return first
+            break
+    return first
 
 
 def record(model, ok, source=None, **metrics):
