@@ -521,10 +521,23 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
   const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
   assert.equal(api.topFeed([basic,premium,deal])[0],deal);
+  // A flag outranks a stale priority bit in the Top Picks order.
+  const stale={...deal,u:'stale',rank_score:99,bench:{flag:'verify area'}};
+  assert.equal(api.topFeed([stale,basic,deal])[0],deal);
   for(const key of ['discount_pct','value']){
     state.sortKey=key;
     assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
   }
+  state.sortKey='discount_pct';
+  const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
+  assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
+  // Flagged asks never supply a discount, from the fallback or a priority comp, and show the warning.
+  const fallback={...basic,u:'fallback',bench:{lvl:'region',n:40,usd_m2:300,disc:99.9,conf:'medium',flag:'verify price'}};
+  const flaggedComp={...deal,u:'flagged',bench:{flag:'verify area'}};
+  assert.deepEqual(api.sortRows([fallback,flaggedComp,benched,deal]).map(r=>r.u).slice(0,2),['benched','deal']);
+  assert.match(api.compNote(fallback),/Verify price/);
+  assert.match(api.compNote(flaggedComp,true),/Verify area/);
+  assert.doesNotMatch(api.compNote(flaggedComp),/below local median/);
   assert.equal(api.compNote(basic),'');
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);
@@ -544,15 +557,19 @@ test('family swipe filter and card show supported deals and tolerate legacy rows
   const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
     comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
   const old={...card,code:'2',comp:undefined};
+  const flagged={...card,code:'3',bench:{flag:'verify price'}};
   const filters={};
   const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
     const mine={},FOCUS=null;
     let country='Views at or below comps';
     ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
     return {queue,cardHtml};
-  `)([old,card],()=>filters,String,String);
+  `)([old,card,flagged],()=>filters,String,String);
+  // A flagged card with a stale priority bit is neither counted nor queued as a deal.
   assert.match(filters.innerHTML,/Views at or below comps · 1/);
   assert.deepEqual(queue(),[card]);
+  assert.match(cardHtml(flagged),/Verify price/);
+  assert.doesNotMatch(cardHtml(flagged),/local median/);
   assert.match(cardHtml(card),/25% below local median/);
   assert.match(cardHtml(card),/7 area asks/);
   assert.doesNotMatch(cardHtml(old),/local median/);
