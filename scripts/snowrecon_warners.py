@@ -567,8 +567,8 @@ def analyze(job):
     with rasterio.open(path) as ds:
         for v in rows:
             g = west.to_metres(shape(v["geometry"]), UTM)
-            terrain = west.terrain(ds, g)
-            del terrain["pilot_capacity_days"]
+            terrain = west.terrain(ds, g, v["lat"], v["lon"])
+            del terrain["calibration"]
             v.update(terrain)
             # The legacy Western helper floors both measures. Integer gate
             # thresholds allow this cheap rejection before exact remeasurement.
