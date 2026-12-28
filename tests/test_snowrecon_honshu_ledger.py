@@ -375,3 +375,21 @@ def test_uncapped_schema(data, change):
     audit = [dict(data["uncapped"][0], **change), *data["uncapped"][1:]]
     with pytest.raises(ValueError, match="uncapped"):
         privacy.check_honshu_ledger(dict(data, uncapped=audit))
+
+
+def test_v5_off_matches_r2(data):
+    import hashlib
+
+    original = ledger.validate_evidence(data)
+    stamp = inputs.stamped(inputs.HONSHU_LEDGER, original)
+    stamp["_inputs"].pop(inputs.KOKUYU_2025)
+    assert hashlib.sha256((ledger.encode(stamp) + "\n").encode()).hexdigest() == ledger.a.read(
+        "scripts/snowrecon_kokuyu2025_sources.json"
+    )["ledger_r2"]
+    assert list(data["diagnostics"]) == ["farm_skiover", "national_resolved"]
+    assert not data["packet"] and not data["inquiries"]
+    assert data["diagnostics"] == {"national_resolved": [], "farm_skiover": []}
+    bad = copy.deepcopy(data)
+    bad["rows"][0]["kokuyu2025"] = {}
+    with pytest.raises(ValueError, match="forest columns"):
+        ledger.validate_evidence(bad)
