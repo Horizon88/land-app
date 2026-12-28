@@ -1483,10 +1483,46 @@ def check_frontier():
             "frontier data or screenshots")
 
 
+def check_bitterroot(folder):
+    data = json.loads((folder/"index.json").read_bytes())
+    require(set(data) == {"rows","sites","counts","floor"} and
+            type(data["floor"]) in (float,int), folder)
+    require(set(data["counts"]) == {"singles","pairs","missing_dem"} and
+            all(type(n) is int for n in data["counts"].values()), folder)
+    require(set(data["sites"]) == {"USS0014C05S","USS0014C12S","USS0014C13S","USS0014D02S"}, folder)
+    for site in data["sites"].values():
+        require(set(site) == {"lat","lon","elev","winters","depth","storm"} and
+                all(type(n) in (float,int) for n in site.values()), folder)
+    numeric = set("low high drop intermediate steep sustained north capacity_days lat lon m2 "
+                  "road storm public usfs wilderness return_m".split())
+    files = set()
+    for row in data["rows"]:
+        require(set(row) == numeric | {"ids","site","cat","tbar","round_trip","gates"} and
+                all(type(row[k]) in (float,int) and math.isfinite(row[k]) for k in numeric) and
+                row["site"] in data["sites"] and type(row["cat"]) is type(row["tbar"]) is bool and
+                (row["round_trip"] is None or type(row["round_trip"]) in (int,float)), folder)
+        require(set(row["gates"]) == {"floor","road","steep","intermediate","capacity","transport"}
+                and all(type(b) is bool for b in row["gates"].values()), folder)
+        require(1 <= len(row["ids"]) <= 2 and all(re.fullmatch(r"13[0-9]{15}", p)
+                                                   for p in row["ids"]), folder)
+        path = folder/("BR-"+"-".join(row["ids"])+".json")
+        require(path not in files, path)
+        files.add(path)
+        geom = json.loads(path.read_bytes())
+        require(set(geom) == {"plot","lines"}, path)
+        for key, kind in (("plot","Polygon"),("lines","MultiLineString")):
+            g = geom[key]
+            require(set(g) == {"type","coordinates"} and g["type"] == kind and
+                    coordinates(g["coordinates"], 2), path)
+    require(files and set(folder.glob("*.json")) == files | {folder/"index.json"}, folder)
+    print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
+
+
 def main():
     check_iwate()
     check_frontier()
     check_decisions()
+    check_bitterroot(DOCS/"bitterroot")
     check_lift_decision()
     check_return_scale()
     check_minyurin()
