@@ -1,0 +1,25 @@
+id,town,所在,地番,area_m2,lane,tier,needs,G02-12_cm,G02-22_cm,audit,map
+R93-1a6410910877,赤井川村,字山梨,224-1,303578.83,base,verified on current normals,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
+R93-1a6410910877,赤井川村,字山梨,10-2,7112.9,base,verified on current normals,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,361,11292.95,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,362,17999.08,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,363,285.11,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,366,4925.05,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,367,30870.48,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,373,11105.24,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,374-1,20660.38,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,375,13946.29,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,376,27405.02,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,431,23561.38,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-96bedbc615a1,小樽市,朝里川温泉１丁目,432,23314.68,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
+R93-1442fb311c7d,小樽市,朝里川温泉１丁目,278,19188.22,base,conditional,mesh_src=G02-22 return_graded tbar_flag,184,228,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1442fb311c7d
+R93-1442fb311c7d,小樽市,朝里川温泉１丁目,280,28339.37,base,conditional,mesh_src=G02-22 return_graded tbar_flag,184,228,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1442fb311c7d
+R93-1442fb311c7d,小樽市,朝里川温泉１丁目,370,26324.41,base,conditional,mesh_src=G02-22 return_graded tbar_flag,184,228,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1442fb311c7d
+R93-1442fb311c7d,小樽市,朝里川温泉１丁目,371,34966.21,base,conditional,mesh_src=G02-22 return_graded tbar_flag,184,228,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1442fb311c7d
+R93-ee4af399f4e5,仁木町,尾根内,584,133592.06,base,conditional,mesh_src=G02-22 return_graded tbar_flag,163,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-ee4af399f4e5
+R93-7601a57e109d,仁木町,然別,513,81948.54,base,conditional,mesh_src=G02-22 return_graded tbar_flag,158,186,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-7601a57e109d
+R93-ee40cba542c8,京極町,字中岳,458,13978.84,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,151,196,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-ee40cba542c8
+R93-ee40cba542c8,京極町,字中岳,456,40101.09,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,151,196,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-ee40cba542c8
+R93-ee40cba542c8,京極町,字中岳,459,32962.45,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,151,196,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-ee40cba542c8
+R93-022f2547172c,余市町,登町,2275,49427.26,base,conditional,mesh_src=G02-22 return_graded tbar_flag,138,196,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-022f2547172c
+R93-022f2547172c,余市町,登町,2270-1,45307.72,base,conditional,mesh_src=G02-22 return_graded tbar_flag,138,196,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-022f2547172c
