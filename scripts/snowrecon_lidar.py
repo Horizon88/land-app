@@ -483,3 +483,58 @@ def accepted_bound(row, policy):
             and all((natural_pass(r) if row.get("return_mode") == "natural" else
                      min(r["graded_3m"] or 0, r["graded_5m"] or 0) >= RETURN_MIN)
                     for r in (report["low"], report["high"])))
+
+
+def station_votes(bottoms):
+    """One vote per grid around an observed bottom, never a chained cluster."""
+    for _, x, y, drop in bottoms:
+        if drop < RETURN_MIN:
+            continue
+        votes = {}
+        for grid, a, b, span in bottoms:
+            distance = math.hypot(a-x, b-y)
+            if distance <= 10:
+                votes[grid] = min(votes.get(grid, (math.inf, 0)), (distance, -span))
+        spans = summary([-v for _, v in votes.values()])
+        yield (x, y), len(votes), spans
+
+
+def stations(geom, *, source=None, diagnostics=None):
+    """All edge-connected 15–25° return components on the same 16 MSR grids."""
+    from scipy import ndimage
+    raw, src, coverage, *_ = surface(geom) if source is None else source
+    if coverage != 1:
+        return []
+    crs = core.local_crs(geom)
+    inverse = core.transformer(crs, 4326)
+    bottoms, maxima = [], []
+    for step in (2, 3, 4, 5):
+        for offset in OFFSETS:
+            z, dst, inside = resample(geom, raw, src, step, offset)
+            angle = np.degrees(np.arctan(np.hypot(*np.gradient(z, step))))
+            if not inside.any() or not np.isfinite(angle[inside]).all():
+                return []
+            labels, count = ndimage.label(inside & (angle >= 15) & (angle < 25))
+            if not count:
+                maxima.append(0.)
+                continue
+            ids = np.arange(1, count+1)
+            spans = ndimage.maximum(z, labels, ids) - ndimage.minimum(z, labels, ids)
+            maxima.append(float(spans.max()))
+            for k in np.flatnonzero(spans >= RETURN_MIN):
+                y, x = ndimage.minimum_position(z, labels, ids[k])
+                xy = dst * (x+.5, y+.5)
+                bottoms.append(((step, offset), *xy, float(spans[k])))
+    result = []
+    if not natural_pass(summary(maxima)):
+        return []
+    for xy, votes, spans in station_votes(bottoms):
+        point = list(inverse(*xy))
+        if not geom.covers(sh.Point(point)):
+            continue
+        item = dict(point=point, votes=votes, median=spans["median"], p25=spans["p25"])
+        if diagnostics is not None:
+            diagnostics.append(item)
+        if votes >= 12 and natural_pass(spans):
+            result.append(item)
+    return result

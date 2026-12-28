@@ -690,6 +690,18 @@ async function check() {
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      const policyPanel=page.locator('#policyPanel');
+      await policyPanel.locator(':scope > summary').click();
+      const owned=policyPanel.locator('[data-policy="owned_access"]');
+      assert.equal(await owned.isChecked(),false);
+      await owned.check();
+      assert.match(await policyPanel.innerText(),/0 qualify/);
+      await policyPanel.locator('details summary').click();
+      assert.match(await policyPanel.innerText(),/Closest rejected bottom/);
+      assert.doesNotMatch(await policyPanel.innerText(),/Graded preview · 3 m/);
+      await owned.uncheck();
+      await policyPanel.locator(':scope > summary').click();
+      console.log('Verified rejected DEM1A trials, owned-access preview off by default and graded separation');
       await page.locator('#snowNorth summary').click();
       assert.match(await page.locator('#snowNorth').innerText(), /244 target cells.*4 ski-through/);
       assert.equal(await page.locator('#snowNorth a').getAttribute('href'), 'evidence/run73/index.html');

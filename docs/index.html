@@ -2644,9 +2644,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const floorRegions={};
   const floorPolicy=region=>floorRegions[region]??SNOWRECON_FLOOR_POLICY;
   const policyKey='snowrecon_policy_preview_v1';
-  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu'];
+  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access'];
   const policyPreview=new Set();
-  let policyReport=null, policyOpen=false;
+  let policyReport=null, stationReport=null, policyOpen=false;
   try{
     const saved=JSON.parse(snowRead(policyKey));
     if(Array.isArray(saved)) for(const key of policyFlags) if(saved.includes(key)) policyPreview.add(key);
@@ -2657,13 +2657,39 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     else policyPreview.delete(key);
     snowWrite(policyKey,JSON.stringify([...policyPreview]));
   }
+  function stationPanel(report){
+    if(!report) return '';
+    const owned=policyPreview.has('owned_access');
+    const graded=policyPreview.has('return_graded');
+    const rows=report.rows.filter(r=>!r.attempts[0].graded_road_m || graded);
+    const passes=rows.filter(r=>r.lane!=='verify-doyu' &&
+      r.attempts.some(a=>a.owned_access && a.failed.every(g=>g==='road'))).length;
+    const lines=rows.map(r=>{
+      const a=r.attempts[0], name=escHtml(r.town)+' '+(r.source==='belt'?'base ':'row ')+r.row;
+      const lane=r.lane==='verify-doyu'?' · registry only':'';
+      const detail=a.station?('Station '+a.road_m+' m · '+a.votes+'/16 grids'):
+        a.trial?('Closest rejected bottom '+a.trial_m+' m · best agreement '+a.max_votes+'/16'):
+        a.graded_road_m?('Graded preview · 3 m / 5 m bottoms '+a.graded_road_m.join(' / ')+' m'):
+        ('Natural return '+a.median+' m · no station');
+      const point=a.station||a.trial;
+      const label=name+lane+' · '+r.previous_m+' m previously';
+      const map=point?'<a target="_blank" rel="noopener" href="https://maps.gsi.go.jp/#16/'+point[1]+'/'+point[0]+'/&base=std&ls=std&disp=1&vs=c1j0h0k0l0u0t0z0r0s0m1f1">'+label+' ↗</a>':label;
+      return '<div>'+map+'<small>'+escHtml(detail)+'</small></div>';
+    }).join('');
+    return `<label><input type="checkbox" data-policy="owned_access" ${owned?'checked':''}>
+      <span><b>Owned access</b> · live off<em>Unlocks ${passes}</em>
+      <small>Private track ≤1 km entirely on the assembly’s clearable lots. A qualified station is still required.</small></span></label>
+      ${owned?'<div>'+passes+' qualify. A private route cannot be shorter than straight-line access.</div>':''}
+      <details><summary>Road recheck · ${rows.length} assemblies</summary>
+      <small>12 of 16 grids must agree within 10 m. Rejected bottoms are diagnostic only.</small>${lines}</details>`;
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
     const {baseline,switches,plots}=policyReport;
     const selected=p=>p.needed.every(k=>policyPreview.has(k));
     const count=Object.values(plots).filter(selected).length;
-    const rows=policyFlags.map(key=>{
+    const rows=policyFlags.filter(key=>key!=='owned_access').map(key=>{
       const item=switches[key];
       return `<label><input type="checkbox" data-policy="${key}" ${policyPreview.has(key)?'checked':''}>
         <span><b>${escHtml(item.label)}</b> · live ${escHtml(String(item.default===false?'off':item.default))}
@@ -2676,7 +2702,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<details id="policyPanel" ${policyOpen?'open':''}>
       <summary>Policy decisions · ${baseline} verified${policyPreview.size?' → '+(baseline+count)+' preview':''}</summary>
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
-      ${rows}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
+      ${rows}${stationPanel(stationReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
   }
   const floorPreviewKey='snowrecon_floor_preview_v2';
@@ -3149,14 +3175,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let snowGrid={}, snowSales={};
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
       readJSON('snowrecon_floor_check.json').catch(()=>({})),
       readJSON('snowrecon_opportunity.json').catch(()=>({})),
       readJSON('snowrecon_landsale.json').catch(()=>({})),
-      readJSON('snowrecon_policy_report.json').catch(()=>null)]);
+      readJSON('snowrecon_policy_report.json').catch(()=>null),
+      readJSON('snowrecon_restation.json').catch(()=>null)]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
@@ -3217,6 +3244,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
       <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
       <span>${escHtml(floorPair(v))}</span>
+      ${r.batch?.lane==='restation'?'<span>DEM1A station · '+r.batch.station_votes+'/16 grids · road '+r.batch.coarse_road_m+' → '+r.osm_road_m+' m</span>':''}
       <strong>${v.hb && policyPreview.size?'Preview · ':''}${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
       <span>${escHtml([score,...resort].join(' · '))}</span></button>`;
   }

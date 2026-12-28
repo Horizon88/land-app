@@ -8,6 +8,30 @@
 
 ---
 
+## SnowRecon Run 79 · Return station road check
+
+**No new HB plots.** Five verified plots and eight hand-off lots remain unchanged. The [station report](snowrecon_restation.json) records six historical road misses, three Run 76 road stops and the five controls. The batch policy panel shows rejected trials separately from eligible stations. Toggle graded return to see 留寿都村.
+
+The original six distances use the coarse DEM run bottom. Run 76 already used the native 3 m clear-base minimum. All comparisons use main’s pinned eligible OSM roads. The recheck reconstructs whole lots from the checksum-pinned MOJ XML. It requires full DEM1A coverage, an MSR median of at least 150 m and lower quartile of at least 135 m. Each edge-connected 15–25° component with 150 m drop supplies its lowest cell. At least 12 distinct grids must agree within 10 m of one observed bottom. The nearest eligible station determines the unrounded 1,000 m road check, snow mesh, fixed lift foot and both cat legs. The normal scan keeps its coarse station.
+
+**No bottom qualified.** The closest trial and the strongest cluster can be different points. For 留寿都村 the two diagnostic distances are graded endpoints at 3 m and 5 m. A dash means there is no applicable endpoint. 喜茂別町 remains registry-only.
+
+| Row | Town | Prior road (m) | MSR median / p25 (m) | Closest trial (m) | Votes there / best of 16 | Decision |
+|---|---|---:|---:|---:|---:|---|
+| 7 | 壮瞥町 | 1,169.68 | 160.10 / 157.57 | 1,044.56 | 1 / 4 | No consensus |
+| 18 | 留寿都村 | 1,819.26 | 63.55 / 63.14 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 31 | 留寿都村 | 1,819.26 | 63.50 / 62.95 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 32 | 留寿都村 | 1,819.26 | 63.50 / 62.95 | 1,821.93 / 1,821.64 | — | Graded preview only |
+| 99 | 喜茂別町 | 1,752.77 | 180.31 / 179.69 | 1,747.06 | 3 / 11 | No consensus · registry only |
+| 103 | 喜茂別町 | 1,742.10 | 183.18 / 179.98 | 1,741.54 | 5 / 9 | No consensus · registry only |
+| Belt base 3 | 洞爺湖町 | 1,067.41 | 25.90 / 25.26 | — | — | Return below 150 m |
+| Belt base 5 | 洞爺湖町 | 1,658.13 | 69.88 / 68.92 | — | — | Return below 150 m |
+| Belt base 6 | 洞爺湖町 | 1,239.09 | 68.01 / 67.69 | — | — | Return below 150 m |
+
+Road-side growth greedily adds the adjacent clear lot that brings the assembly closest to a road, up to three whole lots and 50% extra area. No eligible extension improved the 壮瞥町 footprint. Six extensions across the two 喜茂別町 seeds produced no station. Row 103 lost complete coverage on its third addition. The report labels added lots by source fingerprints. The owned-access preview is off by default. Even the closest single-grid trials exceed 1 km in a straight line, so a track confined to the assembly cannot pass.
+
+Run `python3 scripts/snowrecon_batch.py --region hokkaido --restation road --all-road` with the existing source caches, then run the hand-off audit, policy report, merge and consistency checks. If a future replay adds HB rows, refresh the planner ranking with its model before the audit and regenerate the dependent reports. Review the source evidence before refreshing the privacy fingerprint.
+
 ## SnowRecon Run 78 · Terrain-first assemblies
 
 **No new verified or candidate plots.** The [town funnel](snowrecon_components.html) and [measurements](../data/snowrecon_components.json) cover 471 active-floor cells plus a one-cell halo. Five of the eleven towns had no qualifying cells. Whole MOJ 2026 lots had to be inside the unlisted N03 town, clear of A13 08/10 and agricultural exclusions, and pass the land-use and mapped ski checks. Connectivity uses the batch road and creek rule. Coarse relief uses all interior z15 raster centres, with the actual DEM5A or DEM10B source recorded for each local study.
