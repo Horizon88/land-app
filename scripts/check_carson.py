@@ -60,7 +60,10 @@ def classify(v):
     exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
     # Above-floor vertical cannot exceed gross relief. When both are short
     # they are two failed gates, so neither can receive discretion.
-    if exception:
+    if unknown and failed and not exception:
+        # A floor near miss cannot mask a larger shortfall with missing capacity.
+        tier = "fail"
+    elif exception:
         tier = "unverified" if unknown else "discretion"
         if unknown:
             binding = unknown[0]
@@ -130,6 +133,8 @@ def check_carson(data):
             "Carson labels",
         )
         for k in numeric | optional:
+            if k == "private_days" and v[k] is None:
+                continue
             if k in optional and v["floor_verdict"] == "unverified":
                 require(v[k] is None, "Carson missing fit")
             else:

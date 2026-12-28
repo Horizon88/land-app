@@ -44,17 +44,20 @@
     ]) tr.insertCell().textContent = value;
   }
   let deck = rows, index = Math.max(0, rows.findIndex(v => v.snowrecon_id === plot));
-  function discretion(v) {
-    if (v.tier !== 'discretion') return '';
+  function shortfallNote(v) {
+    if (!['discretion','unverified'].includes(v.tier)) return '';
+    const missed = Object.keys(v.gates).find(k => v.gates[k] === false);
+    if (!missed) return '';
     const [label, value] = {
       intermediate:['return',v.return_15_25_m],
       vertical:['relief',v.drop],
       floor:['above-floor vertical',v.vert_above_snowline_m]
-    }[v.binding_gate];
+    }[missed];
     // Preserve the decimal precision of the reported measurement.
     const digits = (String(value).split('.')[1] || '').length;
     const shortfall = (150-value).toFixed(digits);
-    return `<div>${label} ${value} m — ${shortfall} m under 150 m, included by discretion</div>`;
+    const reason = v.tier === 'discretion' ? 'included by discretion' : 'still unverified';
+    return `<div>${label} ${value} m — ${shortfall} m under 150 m, ${reason}</div>`;
   }
   const route = r => r.feasible ? r.km+' km' : 'no route';
   function show(step = 0) {
@@ -93,7 +96,7 @@
     el('card').innerHTML = `
       <header><mark class="${v.tier}">${v.tier}${title}</mark><b>${v.area}</b></header>
       <p>${v.resort_control ? 'Existing ski area · Diamond Peak control only. Excluded from new leads.' : 'Terrain only · verify private title and winter access before pursuing.'}</p>
-      ${discretion(v)}<h2>${v.parcel}</h2>
+      ${shortfallNote(v)}<h2>${v.parcel}</h2>
       <small>${(v.m2/4046.8564224).toFixed(1)} acres · ${v.lat}, ${v.lon}</small>
       <dl>
         <div><dt>Relief</dt><dd>${v.drop} m</dd></div>

@@ -165,3 +165,26 @@ def test_neighbors_geometry_only():
     data["rows"][0]["neighbors"][0]["properties"] = {}
     with pytest.raises(ValueError, match="Carson neighbor"):
         check_carson(data)
+
+
+@pytest.mark.parametrize("unknown", ["floor", "capacity"])
+def test_publish_short_return_with_unknown_gate(unknown):
+    data = bundle()
+    row = data["rows"][0]
+    row.update(return_15_25_m=147, private_days=None)
+    if unknown == "floor":
+        row.update(floor_m=None, se_m=None, ski_ac_above_floor=None, vert_above_snowline_m=None)
+    rank(row)
+    assert row["tier"] == "unverified" and row["binding_gate"] == unknown and not row["passed"]
+    check_carson(data)
+    row["return_15_25_m"] = 144.99
+    with pytest.raises(ValueError, match="Carson tier"):
+        check_carson(data)
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+def test_unknown_capacity_cannot_hide_large_floor_miss():
+    row = dict(bundle()["rows"][0], private_days=None, vert_above_snowline_m=144.99, se_m=10)
+    rank(row)
+    assert row["tier"] == "fail"
