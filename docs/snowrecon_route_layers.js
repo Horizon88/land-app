@@ -9,10 +9,11 @@
     ['25–35°','#ffc35a'], ['>35°','#ff617a']
   ];
   const reasons = {fit:'#55f79d', pitch:'#ff718d', cross:'#efabff', clearance:'#ffd35c', no_pair:'#a4b5ce'};
+  const alignment = '#00d6ff';
   const specs = [
     ['returnPitch','Return pitch',pitch],
     ['liftFit','Lift fit',Object.entries(reasons).map(([k,c])=>[k==='no_pair'?'No data':k,c])],
-    ['liftGap','Lift gap',[['Alignment','#ffffff'],['Pitch outside limits',reasons.pitch],['Clearance gap',reasons.clearance]]]
+    ['liftGap','Lift gap',[['Alignment',alignment],['Pitch outside limits',reasons.pitch],['Clearance gap',reasons.clearance]]]
   ];
   const cache = new Map();
   function load(file) {
@@ -32,7 +33,7 @@
     const r=site.routes,l=site.lift;
     if (key==='returnPitch') return `<b>Share of vertical by pitch</b>${routeRow('N · Natural',r.natural)}${routeRow('G · Graded',r.graded)}
       <small>Dashed M0 patch · ${fixed(r.m0_m)} m relief on 3 m DEM1A. Pitch measured along each route every 10 m.</small>`;
-    const verdict = l.reason ? 'First limit · '+l.reason : 'Straight lift fits';
+    const verdict = l.reason ? 'First limit · '+l.reason : `Straight lift fits (${l.source.split('+')[0]})`;
     const head=`<b>${verdict}</b> · ${l.length_m} m · +${l.gain_m} m<br>`;
     const terrain=`Peak ${l.max_deg}° (+${l.pitch_margin}° over 30°) · reverse pitch ${l.reversal}° · cross-slope ${l.cross_deg}° (+${l.cross_margin}° over 8°)`;
     if(key==='liftFit') return head+(l.reason?terrain:`Peak ${l.max_deg}° · cross-slope ${l.cross_deg}°`)+`
@@ -67,7 +68,7 @@
         style={color:reasons.pitch,weight:7};
         tip=p.degrees+'°';
       } else if(p.kind==='best') {
-        style={color:key==='liftGap'?'#fff':reasons[p.reason||'fit'],weight:5};
+        style={color:key==='liftGap'?alignment:reasons[p.reason||'fit'],weight:5};
       } else {
         style={color:reasons.clearance,weight:4,fillOpacity:.7};
       }
