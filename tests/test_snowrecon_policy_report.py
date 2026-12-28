@@ -25,7 +25,8 @@ def test_two_independent_gates():
     assert result["plots"]["HB-029"]["gates"] == ["floor", "return"]
 
 
-def test_preview_audited_and_read_only():
+def test_preview_audited_and_read_only(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     protected = [report.POLICY, report.REAL, ROOT / "docs/snowrecon_v2.json", ROOT / report.inputs.BATCH]
     before = [path.read_bytes() for path in protected]
     report.generate(check=True)
@@ -46,7 +47,7 @@ def test_checklist_parity():
     js = """
     const fs=require('fs'), html=fs.readFileSync('docs/index.html','utf8');
     const cards=JSON.parse(fs.readFileSync(0,'utf8')), snowValues=new Map();
-    const run=new Function('cards','snowValues','snowRead','snowWrite',
+    const run=new Function('cards','snowValues','snowRead','snowWrite','currency',
       html.slice(html.indexOf('  const snowFlag=value'),html.indexOf('  function snowRoadLine('))+
       `return keys=>{
         for(const k of policyFlags) previewSwitch(k,keys.includes(k));
@@ -54,11 +55,18 @@ def test_checklist_parity():
           const v=snowFacts(r);
           return [id,verifiedChecks.filter(([,,fn])=>fn(v)!==true).map(([key])=>key)];
         }));
-      };`)(cards,snowValues,()=>null,()=>{});
+      };`)(cards,snowValues,()=>null,()=>{},JSON.parse(fs.readFileSync('docs/snowrecon_floor_currency.json','utf8')));
     console.log(JSON.stringify([[],['return_graded'],['Kamikawa'],['return_graded','Kamikawa'],
       ['return_graded','Kamikawa','Tohoku']].map(run)));
     """
     results = json.loads(subprocess.check_output(["node", "-e", js], input=json.dumps(CARDS).encode(), cwd=ROOT))
+    # Run 90 applies a current-snow hold on top of the historical policy scenarios.
+    sites = json.loads((ROOT / report.inputs.FLOOR_CURRENCY).read_bytes())["sites"]
+    held = {r["id"] for r in sites if r["G02-22"]["verdict"] == "fail"}
     for keys, actual in zip([[], ["return_graded"], ["Kamikawa"], report.PAIR, report.ALL], results):
         trial = report.scenario(POLICY, keys)
-        assert actual == {pid: report.blockers(card, trial) for pid, card in CARDS.items()}
+        for pid, card in CARDS.items():
+            expected = report.blockers(card, trial)
+            if pid in held and "floor" not in expected:
+                expected.insert(int("jp_base" in expected), "floor")
+            assert actual[pid] == expected, pid
