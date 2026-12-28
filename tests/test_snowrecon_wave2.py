@@ -36,11 +36,13 @@ def test_shard():
             assert capacity >= wave.CFG["near_capacity_ratio"] * wave.CFG["capacity_target_days"]
 
 
-@pytest.mark.parametrize("field", ["extra", "cat", "geometry", "station"])
+@pytest.mark.parametrize("field", ["extra", "cat", "geometry", "station", "parcels"])
 def test_reject_unknown_text(field):
     data = bundle()
     row = data["rows"][0]
-    if field in ("cat", "geometry"):
+    if field == "parcels":
+        row["parcels"][0]["extra"] = "unexpected"
+    elif field in ("cat", "geometry"):
         row[field]["extra"] = "unexpected"
     else:
         row[field] = "unexpected"
@@ -49,9 +51,11 @@ def test_reject_unknown_text(field):
 
 
 @pytest.mark.parametrize(
-    "length,road,tier", [(134, 0, "fail"), (135, 0, "near"), (149, 1001, "fail"), (150, 0, "pass")]
+    "length,road,tier",
+    [(134, 0, "fail"), (135, 0, "fail"), (149, 0, "fail"), (149, 1001, "fail"), (150, 0, "pass")],
 )
-def test_return_band(length, road, tier):
+@pytest.mark.parametrize("unknown_floor", [False, True])
+def test_return_band(length, road, tier, unknown_floor):
     row = next(r for r in bundle()["rows"] if r["passed"])
     row.update(road_m=road, return_15_25_m=length)
     row["calibration"] = dict(
@@ -63,7 +67,20 @@ def test_return_band(length, road, tier):
         models=wave.us.capacity(row["ski_ac_above_floor"], row["vert_above_snowline_m"]),
         gross_models=wave.us.capacity(row["ski_ac_above_floor"], row["drop"]),
     )
+    if unknown_floor:
+        row["calibration"].update(
+            floor_m=None,
+            se_m=None,
+            n=3,
+            vert_above_floor_m=None,
+            ski_ac_above_floor=None,
+            models=wave.us.capacity(None, None),
+        )
+        if tier == "pass":
+            tier = "unverified"
     wave.vertical_rank(row)
+    if length < 150:
+        assert row["binding_gate"] == "return"
     assert row["tier"] == tier
     assert row["passed"] == (tier == "pass")
     assert row["gates"]["intermediate"] == (length >= 150)

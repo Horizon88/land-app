@@ -25,11 +25,6 @@ except ModuleNotFoundError as exc:
     import snowrecon_wave2_gates as us
 
 CFG = us.CFG
-NEAR_RETURN = json.loads(Path(__file__).with_name("snowrecon_wave2_gates.json").read_bytes())[
-    "near_return_ratio"
-]
-
-
 CACHE = west.CACHE / "wave2"
 UNAVAILABLE = {"Sawtooth", "Snake River benches"}
 # Each window uses one county and one local projected DEM.
@@ -346,7 +341,9 @@ def screening(zone):
                 **climate,
             )
             vertical_rank(v)
-            candidates.append(dict(v, geometry=g.__geo_interface__))
+            candidates.append(
+                dict(v, geometry=g.__geo_interface__, parcels=[lots[pid].__geo_interface__ for pid in ids])
+            )
     selected = unique(v for v in candidates if v["tier"] != "fail")
     result = dict(
         screened=len(parcels),
@@ -363,17 +360,9 @@ def screening(zone):
 def vertical_rank(v):
     us.apply(v)
     cal = v["calibration"]
-    # The 90% review band changes the tier only. Never credit the return gate.
-    lower = CFG["minimum_return_m"] * NEAR_RETURN
-    if lower <= v["return_15_25_m"] < CFG["minimum_return_m"]:
-        gates = v["gates"]
-        days = cal["models"][CFG["active"]]["days_without_refill"]
-        capacity_ok = days is None or days >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]
-        if capacity_ok and all(gates[k] for k in ("road", "steep", "cat", "vertical")):
-            if gates["floor"] is None:
-                cal.update(tier="unverified", binding_gate="floor")
-            elif gates["floor"] and days is not None:
-                cal.update(tier="near", binding_gate="intermediate")
+    if not v["gates"]["intermediate"]:
+        cal.update(tier="fail", binding_gate="return")
+        v["passed"] = False
     v.update(tier=cal["tier"], binding_gate=cal["binding_gate"])
     # Same ranking weights as the calibrated Western deck, separate from gating.
     days = cal["models"][CFG["active"]]["days_without_refill"] or 0
@@ -427,8 +416,8 @@ def inputs():
     root = Path(__file__).resolve().parents[1]
     files = [
         "scripts/snowrecon_wave2.py",
-        "scripts/snowrecon_wave2_gates.py",
-        "scripts/snowrecon_wave2_gates.json",
+        f"scripts/{us.__name__}.py",
+        f"scripts/{us.__name__}.json",
         "scripts/snowrecon_snowline.py",
         "data/snowrecon_snowline.json",
     ]
@@ -470,7 +459,7 @@ def validate(data):
         "lat lon m2 road_m view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift pilot_capacity_days pilot_storm_days passed floor_m se_m floor_stations vert_above_snowline_m score active_capacity_days ski_ac_above_floor public_adjacent usfs_adjacent blm_adjacent wave deck_rank".split()
     )
     fields = numbers | set(
-        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry".split()
+        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry parcels".split()
     )
     old = json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]
     used = {v["parcel"].replace("-", "") for v in old}
@@ -496,6 +485,14 @@ def validate(data):
             "identity",
         )
         used.update(ids)
+        require(isinstance(v["parcels"], list) and len(v["parcels"]) == len(ids), "parcel count")
+        for part in v["parcels"]:
+            require(
+                set(part) == {"type", "coordinates"}
+                and part["type"] in ("Polygon", "MultiPolygon")
+                and coordinates(part["coordinates"], 2 if part["type"] == "Polygon" else 3),
+                "parcel",
+            )
         geo = v["geometry"]
         require(
             set(geo) == {"type", "coordinates"}
@@ -503,6 +500,7 @@ def validate(data):
             and coordinates(geo["coordinates"], 2 if geo["type"] == "Polygon" else 3),
             "outline",
         )
+        require(sh.union_all([shape(p) for p in v["parcels"]]).equals(shape(geo)), "assembly")
         require(not any(shape(geo).intersects(shape(o["geometry"])) for o in old), "overlap")
         for route in (v["cat"], v["tracked"]):
             require(
@@ -518,11 +516,11 @@ def validate(data):
             and v["passed"] == all(gates.values())
             and v["passed"] == (v["tier"] == "pass")
             and v["tier"] in ("pass", "near", "unverified")
-            and v["binding_gate"] in (None, "capacity", "intermediate", "floor")
+            and v["binding_gate"] in (None, "capacity", "floor")
             and v["floor_verdict"] in ("pass", "unverified")
             and (v["floor_m"] is None) == (v["tier"] == "unverified")
             and (v["floor_m"] is None or v["vert_above_snowline_m"] >= CFG["minimum_vertical_m"])
-            and v["return_15_25_m"] >= NEAR_RETURN * CFG["minimum_return_m"],
+            and v["return_15_25_m"] >= CFG["minimum_return_m"],
             "gates",
         )
     require(not check_inholdings(data["rows"]), "geometry")

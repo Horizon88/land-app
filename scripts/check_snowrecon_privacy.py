@@ -1709,6 +1709,8 @@ def main():
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
+    from snowrecon_wave2 import validate as check_wave2
+    check_wave2(json.loads((DOCS / "snowrecon_us/wave2/plots.json").read_bytes()))
     check_lift_decision()
     from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
     import hashlib

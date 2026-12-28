@@ -34,6 +34,5 @@
       "guests": 4,
       "limit_by_lift_length": true
     }
-  },
-  "near_return_ratio": 0.9
+  }
 }

@@ -896,6 +896,13 @@
       plotLayer = L.geoJSON(ft, {
         style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      // Draw individual cadastral rings over the cyan footprint.
+      const wave = waveTwo.get(currentId);
+      if (wave) wave.parcels.forEach((geometry,i) => {
+        const lot = L.geoJSON(geometry, {style:{color:STYLE.parcel.color,weight:1.75,opacity:1,fill:false}});
+        lot.bindTooltip(wave.parcel.split(' + ')[i], {sticky:true});
+        plotLayer.addLayer(lot);
+      });
       if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) {
         const layer = plotLayer;
         beltOverlay(currentId).then(data => {
@@ -930,7 +937,7 @@
     const sources = await Promise.allSettled(shards['#snowrecon-west-us'].map(path => read(path)));
     const rows = sources.flatMap(s => Array.isArray(s.value?.rows) ? s.value.rows : []);
     const order = v => ({pass:0, near:1, unverified:2, fail:3})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 3);
-    // Preserve each source's rank within a tier and keep saved links stable.
+    // Stable sorting keeps the original order within each tier. Combined ranks change.
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
