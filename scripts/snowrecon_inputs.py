@@ -140,6 +140,7 @@ PRODUCTS = {
     CURRENT_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, TBAR_DECISION,
                       DOYU_TABLE, SEEDS, "scripts/snowrecon_moj2026.json", FLOOR_CURRENCY,
                       G02_22, AUDIT, DECISION_PROOF), "g02_22_search.py"),
+    "docs/snowrecon_honshu_snowbelt.json": (("scripts/snowrecon_honshu_snowbelt.py", "scripts/snowrecon_honshu_snowbelt_sources.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_snowbelt_packet.csv"), "honshu_snowbelt.py publish"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),

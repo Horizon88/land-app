@@ -52,6 +52,38 @@ All 126 Run 76 Kamikawa cells are inside the 172-cell Furano search. 占冠村 h
 
 **No distinct additions.** Eight Otaru attempts shared existing lots, including the first expansion beyond trial 27 in each of the three Run 82 corridors. Of 376 attempts, 63 reached DEM1A and 314 hit a limit. One of the 63 lacked tile budget for the cat-route window. The search used 1,497 of 1,500 tiles. Continue the 314 deferred attempts before drawing conclusions about the rest of the belt, particularly Date, Sobetsu and Akaigawa. All three switches together still give 13 including five live sites.
 
+## Honshu snowbelt · P1 (pending acceptance)
+
+The [28-town scan](snowrecon_honshu_snowbelt.json) found **no new lead**. Of 1,669,205 whole numbered lots, 987,483 met the P1 screen before area and farm filters. The 340 strict and 18 ski-through assemblies stopped first on relief (270), incomplete terrain (77), land use (7) or a low point off the base (4). No assembly reached the 16-grid test. The [registry packet](snowrecon_honshu_snowbelt_packet.csv) has only its header.
+
+The 5 m discretion rule added **zero cards**. A single relief or connected-return miss of at most 5 m can receive tier `discretion` only if all other gates and the 16-grid test pass. The original failed gate stays false. The scan uses unrounded pixel spans and records the measurement and shortfall on any qualifying card. Missing or marginal snow evidence cannot qualify. P1 remains pending acceptance.
+
+The closest relief miss was 99.4881390472839 m in 鶴岡市, short by 50.5118609527161 m. A different 鶴岡市 assembly had the longest connected return at 52.53708643681273 m, short by 97.46291356318727 m. It had 262.6325228792806 m of relief, unknown land use and a low point off the base. Both used provisional DEM5A. The strongest DEM1A result, in 魚沼市, had 70.80818741596161 m of relief and 42.332824275593396 m of connected return.
+
+P1 (pending acceptance) means a whole single-polygon base lot inside its N03 municipality lies over 30 m outside A13 layers 08, 09 and 10. No private title or permission is inferred. All roles exclude A12 layer 06 overlap. The ski-through lane allows an upper lot intersecting both 09 and 10 outside the national buffer, subject to registry review and no clearing. The search ranks lots touching 300 m windows around abandoned or disused [OpenStreetMap](https://www.openstreetmap.org/copyright) ways first, then by area. It grows up to six lots with at least 10 m of shared edge. The 0.1 ha minimum permits small connectors. Outside those windows, strict groups must total at least 2 ha. This greedy search does not enumerate every combination. Base lots are disjoint within each lane.
+
+DEM1A was incomplete on 136/358 assemblies (38.0%), including 63 with no coverage. The 40% backup trigger was not reached. There were 222 complete DEM1A results, 56 provisional DEM5A results and 80 with neither surface, three of which stopped earlier on land use. Missing lows have null snow fields. G7 records diagnostic Tohoku G02-12 v2. Both Tohoku versions on both editions remain visible for all towns. No snow policy changes. For 15/16/20/21 only, the regional diagnostic uses 80 major resort bases and G02-22, giving 158.5 cm with SE 11.45 cm. Of 41 full JMA normals, 40 had a mesh value. Median station minus mesh was +7 cm with MAD 2 cm. The four prefecture summaries are in `calibration.by_pref`.
+
+Rebuild from the repo root using a new private cache and the [source pins](../scripts/snowrecon_honshu_snowbelt_sources.json). Keep the raw inputs outside Git. `sources` checks SHA-256 on replay. A missing or changed MOJ archive excludes that town. Empty GSI files record 404 responses. `publish` uses only cached inputs. The separate `sources --pin` command records new GSI tiles during acquisition.
+
+```sh
+export SNOWBELT_CACHE="$(mktemp -d)"
+for step in sources calibrate seeds; do
+  python3 scripts/snowrecon_honshu_snowbelt.py "$step" || exit 1
+done
+for pref in 06 15 16 20 21; do
+  python3 scripts/snowrecon_honshu_snowbelt.py scan "$pref" || exit 1
+done
+python3 scripts/snowrecon_honshu_snowbelt.py publish
+```
+
+The [r1 ledger](https://github.com/Horizon88/land-app/blob/eb640f890c123e4c79d675124b9855d85c36b606/docs/snowrecon_honshu_ledger.json) shares 56 individual lots and zero assembly fingerprints. Deduplicate by municipality, 所在 and 地番 when combining the rows.
+
+* 15226 南魚沼市 樺野沢 — 91-1, 102, 110-2, 111-5, 112-1, 112-2
+* 15226 南魚沼市 石打 — 921-3, 1241-3, 1242-3, 1243-2, 1257-2, 1266-3
+* 15461 湯沢町 大字三俣 — 719-1, 719-2, 722-4, 723-12, 724-1, 726-2, 728, 740, 741, 743-3, 743-7, 756, 870, 872, 883-4, 885-1, 886, 897, 1354, 1359-1
+* 15461 湯沢町 大字土樽 — 731-71, 731-149, 731-153, 731-173, 731-174, 731-177, 1883-1, 1883-6, 1918-1, 1929-3, 2041-13, 6732-6, 6732-7, 6732-8, 6732-9, 6732-11, 6732-12, 6732-13, 6732-14, 6732-15, 6732-16, 6732-17, 6732-20, 6732-21
+
 ## SnowRecon Run 87 · Storm capacity and the operating model
 
 Open [Decisions](index.html#snowrecon-decisions) or [Japan batch](index.html#snowrecon-hokkaido-batch). Each of the 13 sites has a storm strip. Expand it for land, views, base-lift distances and operating limits. Map layers start off. T1 adds clearable land (white), T2 also allows private protection forest for skiing only (green), and T3 hatches additional permission terrain. **T3 is informational only.** No new plot, approval, rank, switch or lookup row. The forest screen cannot establish ownership or permission.

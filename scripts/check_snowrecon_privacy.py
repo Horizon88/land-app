@@ -1785,6 +1785,7 @@ def main():
     from snowrecon_inputs import RESTATION, BATCH, cached_payload
     check_restation(cached_payload(RESTATION), cached_payload(BATCH))
     check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
+    __import__("snowrecon_honshu_snowbelt").check(cached_payload("docs/snowrecon_honshu_snowbelt.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:
