@@ -8,6 +8,20 @@
 
 ---
 
+## SnowRecon Run 83 · Keep the 道有林 check
+
+[54 municipalities, six GSI overlays and the conditional lookup packet](evidence/run83/index.html)
+
+**Stop at calibration.** No new basis, switch or eligibility scan. Keep the registry check on forested slopes. H is unsimplified A13-15 layer 09 minus the regional 2014 subcompartment union buffered outward 15 m. Clip to N03 2026 municipal boundaries in EPSG 2453 (後志) or 2454 (胆振 and 上川). Each town fingerprint covers all its H patches together, using normalized WKB.
+
+- A failed. Nine of 30 unlisted municipalities have a patch above 5 ha, including 岩内町 and 下川町 above 1% of 09. The same 5 ha threshold defines coherent presence in listed towns. 23 of 24 met it. 苫小牧市 is listed but has zero in the later statistics.
+- B passed in all eight target towns. H is within ±20% of [北海道林業統計 table 7](https://www.pref.hokkaido.lg.jp/sr/sum/kcs/rin-toukei/06rtk.html) as of April 2025. This comparison spans a decade and cannot validate individual boundaries.
+- C is descriptive. 76,486 of 92,023 ha coded 11–27 overlap layer 10. Layer 10 covers 708,509 ha across these towns, including land outside this inventory. One polygon lacked a workbook match and five workbook keys lacked polygons. Keep A13 10 authoritative.
+
+**道有林 check only** · No current HB assembly qualifies. Legacy outlines lack complete XML replay. The separate 蘭越町 packet replays the five Run 75 MOJ references. Only the ski-through lot intersects H (33.17 m²). All remain unverified and need the graded decision too. Never commit registry replies.
+
+Derived from [北海道水産林務部 民有林小班区画及び森林資源データ (2014)](https://www.geospatial.jp/ckan/dataset/2014minyurinshp) (CC BY), MLIT A13 and N03, MOJ 2026 and GSI seamless photos. Only aggregate measurements and patch digests leave the forest cache. Rebuild with the reviewed A13 and N03 archives in `A13_DIR`, using `python3 scripts/snowrecon_minyurin.py --calibrate --zones 03,04,08`. Keep `MINYURIN_CACHE` outside the checkout. The preview command must refuse before any scan.
+
 ## SnowRecon Run 82 · Natural return calibration
 
 **Keep the pixel test.** A 30 m fall-line test recognised 3 of 48 mapped easy or intermediate runs. The current method recognised none. Neither result establishes that a site is unsuitable for skiing. Many easy runs are gentler than the required band and mapped runs can traverse the fall line. No change to the 150 m median, 135 m lower quartile, 100 m steep veto, policy or hand-off.

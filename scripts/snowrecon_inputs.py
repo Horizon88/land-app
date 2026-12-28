@@ -65,10 +65,31 @@ BST_LANES = ("base+skithrough", "trim-bst", "doyu-outside")
 
 POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PIPELINE = "data/snowrecon_pipeline_r80.json"
+MINYURIN = "data/snowrecon_minyurin.json"
+MINYURIN_SOURCES = {
+    "03": [
+        "https://www.geospatial.jp/ckan/dataset/777a39e1-6ceb-4ec6-9916-e42cf01682f4/resource/11905656-885a-4ff2-bedd-9b04f84659d1/download/03shiribeshiepsg2453.zip",
+        "c1353102411409f872a98c9134dd826c9c0d4a513100ed658e12c49fa450c6f9"
+    ],
+    "04": [
+        "https://www.geospatial.jp/ckan/dataset/777a39e1-6ceb-4ec6-9916-e42cf01682f4/resource/d7a3ef0b-ab5c-4002-9fd0-aaa7e2b5282e/download/04iburiepsg2454.zip",
+        "336bf8d0c35ee1faa2f3a4cbec18734dac652e323b3da5440d67447649c68a62"
+    ],
+    "08": [
+        "https://www.geospatial.jp/ckan/dataset/777a39e1-6ceb-4ec6-9916-e42cf01682f4/resource/025aa5e5-f900-4047-9fbd-6b524e259c8c/download/08kamikawaepsg2454.zip",
+        "5a16217caeb9941a7c5ff98763eab54df8e93aa7c5dec5735f0ed32e2a1760be"
+    ],
+    "stats.xlsx": [
+        "https://www.pref.hokkaido.lg.jp/fs/1/2/9/8/0/9/3/9/_/06_00_first_volume.xlsx",
+        "88ee33c953c064e414b62b9a1e66acd95f39f7b44937703613b3807710a37f9f"
+    ]
+}
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
 PRODUCTS = {
-    RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS,
+    RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
+    MINYURIN: ((DOYU_TABLE, BATCH, POLICY, "scripts/snowrecon_forest_dem.json",
+                "scripts/snowrecon_moj2026.json"), "minyurin.py --calibrate --zones 03,04,08"),
     RESTATION: ((BATCH, POLICY_REPORT, LANDUSE, MESH, "scripts/snowrecon_moj2026.json",
                  POLICY), "batch.py --region hokkaido --restation road --all-road"),
     PIPELINE: ((GRID, TARGETS, TRIM, RESTATION, BATCH, HANDOFF_AUDIT, POLICY_REPORT, "scripts/snowrecon_moj2026.json",
@@ -191,6 +212,8 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict.fromkeys(GATES, False)
 POLICY_READS = {
+    RETURN_SCALE: FLOOR | SURFACE,  # BST and trim replay. Policy scenarios use POLICY_REPORT.
+    MINYURIN: GATES | {"regions"},
     GRID: FLOOR, TARGETS: FLOOR, BATCH: FLOOR | GATES,
     HANDOFF_AUDIT: GATES | {"regions"}, POLICY_REPORT: GATES | {"regions"},
     COMPONENTS: FLOOR | SURFACE | {"return_graded"}, TRIM: FLOOR | SURFACE,
@@ -218,6 +241,11 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
+    RETURN_SCALE: {"plots": LOTS, "sources": {"osm"},
+                   "outside": {"coverage"}, "northern": {"coverage"}, "belt_resume": {"coverage"},
+                   "near_misses": set("failed municipality area_ha parcel_count vertical_m mesh road_m "
+                                      "steep_m land_use cat tbar floor return_m".split())},
     HANDOFF_AUDIT: {"plots": HANDOFF},
     PIPELINE: {"plots": READY},
     POLICY_REPORT: {"plots": HANDOFF | {"region", "terrain_failure", "routes", "terrain", "lift"}},
@@ -238,8 +266,11 @@ def batch_projection(product, data):
     result = {}
     for section, fields in BATCH_READS[product].items():
         if section == "near_misses":
+            gates = {"road", "boundary"} if product == RETURN_SCALE else {"road"}
             result[section] = [(i, select(r, fields)) for i, r in enumerate(data[section])
-                               if r["failed"] == "road"]
+                               if r["failed"] in gates]
+        elif section == "sources":
+            result[section] = select(data[section], fields)
         else:
             result[section] = {i: select(r, fields) for i, r in data[section].items()}
     return result

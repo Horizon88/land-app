@@ -35,12 +35,17 @@ def test_policy_reads(tmp_path):
 
 def test_batch_reads(tmp_path):
     assert i.BATCH_READS.keys() == {p for p, (paths, _) in i.PRODUCTS.items() if i.BATCH in paths}
-    data = dict(plots={"plot": {}}, near_misses=[dict(failed="road")], belt_resume={"town": {}})
+    data = dict(plots={"plot": {}}, near_misses=[dict(failed="road")], belt_resume={"town": {}},
+                northern={"town": {}}, outside={"town": {}}, sources={})
     stamp = lambda data: digests(tmp_path, i.BATCH, data, i.BATCH_READS)
     before = stamp(data)
     assert before == stamp(dict(data, funnel={}, _inputs={}, near_misses=[
-        dict(failed="road", replayed={}), dict(failed="boundary")]))
-    for section, index in (("plots", "plot"), ("near_misses", 0), ("belt_resume", "town")):
+        dict(failed="road", replayed={}), dict(failed="relief")]))
+    assert changed(before, stamp(dict(data, sources={"osm": "changed"}))) == {i.RETURN_SCALE}
+    boundary = dict(data, near_misses=data["near_misses"] + [dict(failed="boundary")])
+    assert changed(before, stamp(boundary)) == {i.RETURN_SCALE}
+    for section, index in (("plots", "plot"), ("near_misses", 0), ("belt_resume", "town"),
+                           ("northern", "town"), ("outside", "town")):
         for field in set().union(*(r.get(section, ()) for r in i.BATCH_READS.values())):
             trial = copy.deepcopy(data)
             trial[section][index][field] = "changed"
@@ -122,6 +127,14 @@ def test_policy_layout(tmp_path):
         path.write_bytes(invalid)
         with pytest.raises(ValueError, match="sorted policy"):
             i.policy(tmp_path)
+
+
+def test_calibration_dependencies():
+    assert i.POLICY_READS[i.RETURN_SCALE] == i.FLOOR | i.SURFACE
+    assert i.POLICY_READS[i.MINYURIN] == i.GATES | {"regions"}
+    assert i.BATCH_READS[i.MINYURIN]["plots"] == i.READY | {"hoan_pct", "kokuyu_pct"}
+    assert not stale.changes(i.RETURN_SCALE)
+    assert not stale.changes(i.MINYURIN)
 
 
 def test_pipeline_dependencies():
