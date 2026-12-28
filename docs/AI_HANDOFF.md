@@ -8,6 +8,18 @@
 
 ---
 
+## SnowRecon Run 78 · Terrain-first assemblies
+
+**No new verified or candidate plots.** The [town funnel](snowrecon_components.html) and [measurements](../data/snowrecon_components.json) cover 471 active-floor cells plus a one-cell halo. Five of the eleven towns had no qualifying cells. Whole MOJ 2026 lots had to be inside the unlisted N03 town, clear of A13 08/10 and agricultural exclusions, and pass the land-use and mapped ski checks. Connectivity uses the batch road and creek rule. Coarse relief uses all interior z15 raster centres, with the actual DEM5A or DEM10B source recorded for each local study.
+
+The 88 groups meeting 3 ha and 150 m coarse relief would need 5,596 distinct DEM1A tiles for full windows. Run 78 therefore fixes the search to 1 km around historical base centroids and qualifying Run 74 parents in the active towns. The 33 local parts came from 30 groups. Another 58 groups had no qualifying local test. Of the 33, 18 lacked usable coverage and 12 failed natural return. Three passed return. In 赤井川村 the 33-lot trim failed geometry and the 225-lot trim had marginal snow despite a 198.66 [198.31] m return. A 50 m buffer around the return in 共和町 selected one complete 65.3273 ha lot. Its median [p25] was 171.85 [170.78] m, but road distance was 1,250.18 m and steepness reached the excluded 100 m threshold. Seventeen one-parcel ski-through tests yielded sixteen return failures and one coverage gap. The run used 1,155 tiles and 53 measurement slots. This result leaves unmeasured terrain open.
+
+Run `python3 scripts/snowrecon_components.py` with the same caches as Run 74. Use `--regression` to reproduce the 47 historical verdicts and `--replay-grown 赤井川村` to compare 14 historic chains with the clear component around each base. The latter uses each complete historical base even beyond the active window. Protected ski-through lots cannot count as clear base. [Replay fingerprints](../scripts/snowrecon_component_seeds.json) identify whole XML lots using the hand-off audit digest. The regression rebuilds the assemblies from the resumed windows of merged Run 76 commit `4e4504c402aa767073dddc305f369b2f1b83ff02` using the pinned XML and BST assembly order. Ordinals are local to each town. A changed role, missing lot or changed verdict stops the replay.
+
+Only complete trimmed lots can enter publication. Rerun ranking, hand-off audit, policy report, merge, view rebuild and consistency checks before release. Keep the static funnel in sync with the measurement report. Component trims require complete DEM1A even when bounded gaps are enabled for BST.
+
+For opportunity and target fingerprints, the non-HB cards use listing age on 2026-12-27, the date implied by every first-seen date and age at 4e4504c4. The daily listing refresh advances that field without changing terrain inputs. The full live shard hash is still checked before projection. Every other upstream card field remains in the grid fingerprint.
+
 ## SnowRecon Run 77 · Priority belt replay
 
 **Publication is off by default.** The replay measures the proposed boundary rule for diagnostics. The normal single-town screen remains in effect. Only an explicit `allow_near_miss_replay` value of `true` in the policy file permits `replay-access` or `replay-boundary` publication. A mixed-town plot also requires the boundary lane. The flag does not waive any terrain or registry check.

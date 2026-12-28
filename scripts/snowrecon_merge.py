@@ -587,10 +587,10 @@ def batch_cards(data):
             if "floor_v2" in p and policy.get("regions", {}).get("Kamikawa") != "v2":
                 card["batch"]["floor_verdict"] = "pending"
         elif "lane" in p:
-            card["handoff_lane"] = "returns"
+            card["handoff_lane"] = "hokkaido-batch" if p["lane"] == "component" else "returns"
             floor, graded = batch_policy(p, policy)
             card["batch"].update(floor_verdict=floor, return_graded=graded,
-                                 **{k:p[k] for k in ("lane", "return_mode", "return_graded_m",
+                                 **{k:p[k] for k in ("lane", "component_ha", "return_mode", "return_graded_m",
                                      "return_track_km", "return_max_deg", "return_switchbacks", "grown",
                                      "lidar_min_deg", "lidar_max_deg", "lidar_track_m") if k in p})
             if p["lane"] == "kamikawa-v2":

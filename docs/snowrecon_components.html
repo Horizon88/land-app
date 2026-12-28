@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terrain-first search · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{background:#0e1b25;color:#ecf5f9;font:16px/1.55 system-ui;margin:auto;max-width:1240px;padding:clamp(15px,4vw,52px)}a{color:#8ee3cf}h1{font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-.035em;margin:.6em 0}h2{margin:2em 0 .5em}p{max-width:78ch;color:#c1d1dc}strong{color:#fff}.scroll{overflow:auto;border:1px solid #334958;border-radius:10px}table{width:100%;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #2b4252}th{color:#9be5d9;background:#1d3441}td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:#182e3d}tr:last-child td{border:0}section:first-of-type tr:last-child td{background:#264357;font-weight:bold}tr:hover td{background:#203b4d}small{color:#90b9ca}summary{cursor:pointer;color:#b1efe4;font-weight:600}details{padding:14px 0;border-top:1px solid #334958}details .scroll{margin-top:12px}
+</style>
+<a href="index.html#snowrecon-hokkaido-batch">← Japan batch</a>
+<h1>Terrain-first search</h1>
+<small>HOKKAIDO &nbsp; / &nbsp; RUN 78</small>
+<p><strong>No new hand-off plots.</strong> Of 33 neighbourhood components, 18 had incomplete elevation coverage and 12 fell short of the natural return requirement. Three passed return. In 赤井川村 mesh 64405627 failed geometry after trimming to 33 lots. Mesh 64405618 had marginal snow on its 225-lot trim despite a 198.66 m median return and 198.31 m lower quartile. In 共和町 the one-lot trim was 1,250.18 m from the nearest eligible road and had 100 m of sustained steep terrain. The limits are 1,000 m or less and strictly under 100 m.</p>
+<section><h2>Town funnel</h2>
+<p>The post-Run-76 grid supplied 471 eligible cells plus a one-cell halo. The active snow floor left five towns without eligible cells. The other six had 88 groups with enough area and coarse relief. Full DEM1A windows would require 5,596 tiles against a 1,500-tile budget. The local search used 1 km around prior base centroids and relevant Run 74 parents.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Town</th><th>Cells</th><th>Lots</th><th>Clear</th><th>Groups</th><th>≥3 ha</th><th>≥150 m</th><th>Local</th><th>Tested</th><th>Full</th><th>Return</th><th>Trim</th><th>Gates</th><th>Audit</th><th>New</th></tr></thead><tbody>
+<tr><td>留寿都村</td><td>66</td><td>12,852</td><td>9,774</td><td>387</td><td>49</td><td>10</td><td>5</td><td>5</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>赤井川村</td><td>112</td><td>12,799</td><td>7,705</td><td>422</td><td>47</td><td>12</td><td>10</td><td>10</td><td>3</td><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>共和町</td><td>121</td><td>15,292</td><td>5,788</td><td>633</td><td>103</td><td>11</td><td>6</td><td>6</td><td>5</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>仁木町</td><td>64</td><td>10,292</td><td>3,750</td><td>491</td><td>62</td><td>12</td><td>2</td><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>壮瞥町</td><td>83</td><td>12,481</td><td>10,334</td><td>365</td><td>119</td><td>36</td><td>6</td><td>6</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>洞爺湖町</td><td>25</td><td>4,961</td><td>4,665</td><td>75</td><td>18</td><td>7</td><td>4</td><td>4</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>上富良野町</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>美瑛町</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>富良野市</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>中富良野町</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>占冠村</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Total</td><td>471</td><td>68,677</td><td>42,016</td><td>2,373</td><td>398</td><td>88</td><td>33</td><td>33</td><td>15</td><td>3</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p>Groups are connected clear lots. Local counts parts meeting the same area and relief thresholds inside the smaller windows. The 33 parts came from 30 groups, leaving 58 without a qualifying local test. Full means a usable 16-grid DEM1A result. Return requires a median of at least 150 m and a lower quartile of at least 135 m.</p></section>
+<h2>Measurements by town</h2>
+<p>Open a town for the coarse relief, native coverage and natural return. Values marked — could not be verified. Repeated meshes can contain different groups.</p>
+<details><summary>留寿都村 · 5 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>64400733</td><td>111</td><td>64.12</td><td>DEM10B</td><td>202.9</td><td>99.99916%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64400724</td><td>3</td><td>24.74</td><td>DEM10B</td><td>169.8</td><td>100.00000%</td><td>63.34 / 62.94</td><td>return</td></tr>
+<tr><td>64400791</td><td>1</td><td>3.70</td><td>DEM10B</td><td>166.7</td><td>100.00000%</td><td>23.21 / 17.17</td><td>return</td></tr>
+<tr><td>64401703</td><td>725</td><td>141.25</td><td>DEM5A+DEM10B</td><td>164.2</td><td>99.84091%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64400758</td><td>384</td><td>224.69</td><td>DEM10B</td><td>163.1</td><td>99.85315%</td><td>—</td><td>coverage</td></tr>
+</tbody></table></div></details>
+<details><summary>赤井川村 · 10 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>64404792</td><td>119</td><td>204.17</td><td>DEM10B</td><td>265.4</td><td>99.95722%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64405627</td><td>174</td><td>99.52</td><td>DEM10B</td><td>249.5</td><td>100.00000%</td><td>221.65 / 145.09</td><td>geometry</td></tr>
+<tr><td>64405618</td><td>329</td><td>170.28</td><td>DEM10B</td><td>241.8</td><td>100.00000%</td><td>198.83 / 198.58</td><td>floor</td></tr>
+<tr><td>64404697</td><td>345</td><td>171.24</td><td>DEM10B</td><td>232.0</td><td>99.97745%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64405704</td><td>35</td><td>129.79</td><td>DEM10B</td><td>209.8</td><td>99.43193%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64404770</td><td>39</td><td>63.44</td><td>DEM5A+DEM10B</td><td>206.8</td><td>99.97039%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64404797</td><td>209</td><td>112.21</td><td>DEM5A+DEM10B</td><td>200.2</td><td>99.98849%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64404770</td><td>53</td><td>81.68</td><td>DEM5A+DEM10B</td><td>195.3</td><td>99.88456%</td><td>—</td><td>coverage</td></tr>
+<tr><td>64404675</td><td>53</td><td>30.86</td><td>DEM10B</td><td>174.4</td><td>100.00000%</td><td>61.26 / 60.71</td><td>return</td></tr>
+<tr><td>64405708</td><td>146</td><td>117.61</td><td>DEM5A+DEM10B</td><td>172.4</td><td>99.95180%</td><td>—</td><td>coverage</td></tr>
+</tbody></table></div></details>
+<details><summary>共和町 · 6 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>64404526</td><td>6</td><td>23.27</td><td>DEM10B</td><td>270.1</td><td>100.00000%</td><td>171.86 / 170.79</td><td>road</td></tr>
+<tr><td>64403578</td><td>9</td><td>66.51</td><td>DEM10B</td><td>243.9</td><td>100.00000%</td><td>66.14 / 56.05</td><td>return</td></tr>
+<tr><td>64404525</td><td>17</td><td>43.55</td><td>DEM10B</td><td>214.1</td><td>100.00000%</td><td>53.82 / 48.74</td><td>return</td></tr>
+<tr><td>64403568</td><td>3</td><td>25.07</td><td>DEM10B</td><td>187.5</td><td>100.00000%</td><td>101.86 / 99.87</td><td>return</td></tr>
+<tr><td>64403578</td><td>3</td><td>26.94</td><td>DEM10B</td><td>181.2</td><td>100.00000%</td><td>66.52 / 65.65</td><td>return</td></tr>
+<tr><td>64403525</td><td>7</td><td>49.49</td><td>DEM10B</td><td>152.6</td><td>99.97300%</td><td>—</td><td>coverage</td></tr>
+</tbody></table></div></details>
+<details><summary>仁木町 · 2 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>64405528</td><td>74</td><td>62.09</td><td>DEM5A+DEM10B</td><td>217.0</td><td>100.00000%</td><td>136.17 / 127.92</td><td>return</td></tr>
+<tr><td>64405508</td><td>25</td><td>53.89</td><td>DEM10B</td><td>164.4</td><td>99.99521%</td><td>—</td><td>coverage</td></tr>
+</tbody></table></div></details>
+<details><summary>壮瞥町 · 6 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>63416092</td><td>99</td><td>58.78</td><td>DEM5A+DEM10B</td><td>289.9</td><td>99.96282%</td><td>—</td><td>coverage</td></tr>
+<tr><td>63416082</td><td>28</td><td>53.74</td><td>DEM10B</td><td>237.6</td><td>100.00000%</td><td>58.93 / 51.85</td><td>return</td></tr>
+<tr><td>63416050</td><td>952</td><td>146.16</td><td>DEM10B</td><td>231.6</td><td>99.69292%</td><td>—</td><td>coverage</td></tr>
+<tr><td>63406749</td><td>5</td><td>31.42</td><td>DEM10B</td><td>206.4</td><td>99.19038%</td><td>—</td><td>coverage</td></tr>
+<tr><td>63416071</td><td>136</td><td>71.72</td><td>DEM5A+DEM10B</td><td>193.7</td><td>100.00000%</td><td>92.13 / 87.00</td><td>return</td></tr>
+<tr><td>63416082</td><td>321</td><td>49.96</td><td>DEM5A+DEM10B</td><td>186.4</td><td>100.00000%</td><td>47.92 / 46.12</td><td>return</td></tr>
+</tbody></table></div></details>
+<details><summary>洞爺湖町 · 4 tested</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Mesh</th><th>Lots</th><th>ha</th><th>Coarse DEM</th><th>Relief m</th><th>Coverage</th><th>Median / p25 m</th><th>Stop</th></tr></thead><tbody>
+<tr><td>64400703</td><td>844</td><td>273.59</td><td>DEM10B</td><td>390.1</td><td>99.95683%</td><td>—</td><td>coverage</td></tr>
+<tr><td>63407793</td><td>97</td><td>203.24</td><td>DEM10B</td><td>386.1</td><td>99.89569%</td><td>—</td><td>coverage</td></tr>
+<tr><td>63407771</td><td>113</td><td>94.17</td><td>DEM10B</td><td>317.6</td><td>100.00000%</td><td>55.30 / 53.20</td><td>return</td></tr>
+<tr><td>63407792</td><td>5</td><td>8.52</td><td>DEM10B</td><td>174.5</td><td>98.39866%</td><td>—</td><td>coverage</td></tr>
+</tbody></table></div></details>
+<p>Seventeen single-parcel ski-through alternatives added no passes. Sixteen missed return and one lacked coverage. The run used 1,155 unique DEM1A tiles and 53 measurement slots including the trims and alternatives. Unmeasured land remains unresolved.</p><small>MOJ 2026 XML · MLIT N03, A12 and A13 · GSI elevation · © OpenStreetMap contributors</small></html>

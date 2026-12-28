@@ -56,7 +56,7 @@ def prefetch(g):
                       ((x, y) for y in range(top, bottom+1) for x in range(left, right+1))))
 
 
-def surface(g, layer="dem1a_png", *, masks=False):
+def surface(g, layer="dem1a_png", *, masks=False, tile_keys=None):
     z = 17 if layer == "dem1a_png" else 15
     left, top, right, bottom = tile_bounds(g, z)
     raw = np.full(((bottom-top+1)*256, (right-left+1)*256), np.nan)
@@ -68,6 +68,8 @@ def surface(g, layer="dem1a_png", *, masks=False):
     sh.prepare(g)
     for y in range(top, bottom+1):
         for x in range(left, right+1):
+            if tile_keys is not None and (x, y) not in tile_keys:
+                continue
             tile = load(x, y, z) if z == 17 else load(x, y, z, layer)
             digest.update(f"{z}/{x}/{y}:".encode())
             digest.update(b"404" if tile is None else tile.astype("<f8", copy=False).tobytes())
