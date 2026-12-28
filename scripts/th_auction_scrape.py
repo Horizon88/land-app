@@ -1305,8 +1305,10 @@ def fill_details(http, recs, held, h):
     h["details_fetched"] = h.get("details_fetched", 0) + fetched
     h["no_coord"] = h.get("no_coord", 0) + no_pt
 
-def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, today=None, log=None):
-    """Scrape the provinces inside the time budget. Returns ({"krungsri": rows}, health)."""
+def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, today=None, log=None,
+        deadline=None):
+    """Scrape the provinces inside the time budget (or by deadline, a time.monotonic() shared with the
+    distance pass). Returns ({"krungsri": rows}, health)."""
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
     held_rows = {r["u"]: r for r in listings if source_of(r)}
@@ -1314,7 +1316,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     held = {u: ((r["lat"], r["lon"]) if valid_point(r.get("lat"), r.get("lon"), r.get("rg")) else None,
                 r.get("rg"), r.get("tp"))
             for u, r in held_rows.items()}
-    http = npa.Http(time.monotonic() + budget_min * 60)
+    http = npa.Http(deadline if deadline is not None else time.monotonic() + budget_min * 60)
     t0 = time.monotonic()
     rows, h = [], {"provinces": {}}
     kinds = ["land", "apartment", "house"]
@@ -1396,10 +1398,15 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
 DISTANCE_FIELDS = ("coast_km", "ski_km", "ski_r", "ski_lifts")
 DISTANCES_TIMEOUT = 600     # two cold-cache downloads plus building the indexes (as listings_update)
 
-def run_global_distances(path):
+# the distances ranking reads (rank_listings.setting / standout_view) and the rank built on them: stale
+# once those change, so they are dropped and rank_listings recomputes them
+DISTANCE_RANK_INPUTS = ("coast_km", "ski_km")
+DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons")
+
+def run_global_distances(path, timeout=DISTANCES_TIMEOUT):
     """global_distances.py over a staged listings file (rewritten in place)."""
     subprocess.run([sys.executable, os.path.join(HERE, "global_distances.py"), path], check=True,
-                   timeout=DISTANCES_TIMEOUT, stdout=sys.stderr)
+                   timeout=timeout, stdout=sys.stderr)
 
 def needs_distances(row):
     """An owned row with a real point that global_distances has not measured. It always writes both
@@ -1414,35 +1421,46 @@ def _distance_ok(k, v):
         return isinstance(v, str)
     return v is None or (_num(v) and v >= 0)
 
-def fill_distances(listings, run=None):
+def fill_distances(listings, run=None, deadline=None):
     """coast_km / ski_km / ski_r / ski_lifts for the rows needs_distances() picks, in place, from
     global_distances.py run over a staged copy of just their points. Returns the number of rows changed.
-    Raises (nothing applied) when the pass fails or its output is not one valid result per row."""
+    Raises (nothing applied) when the pass fails, the run's deadline (time.monotonic()) is spent or would
+    be passed, or its output is not one valid, measured result per row."""
     idx = [i for i, r in enumerate(listings) if needs_distances(r)]
     if not idx:
         return 0
+    timeout = DISTANCES_TIMEOUT
+    if deadline is not None:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("time budget spent before the distance pass")
+        timeout = min(timeout, left)    # the pass never outlives the run's budget
     with tempfile.TemporaryDirectory(prefix="th_auction_dist_") as scratch:
         staged = os.path.join(scratch, "listings.json")      # global_distances: this basename -> compact JSON
         with open(staged, "w") as f:
             json.dump([{"lat": listings[i]["lat"], "lon": listings[i]["lon"], "cf": listings[i].get("cf")}
                        for i in idx], f)
-        (run or run_global_distances)(staged)
+        (run or run_global_distances)(staged, timeout=timeout)
         with open(staged) as f:
             out = json.load(f)
     if not isinstance(out, list) or len(out) != len(idx) or not all(isinstance(o, dict) for o in out):
         raise ValueError("distance pass did not return one row per staged row")
     for o in out:
+        # global_distances always writes both (null beyond range): a row missing either was not measured
+        missing = [k for k in ("coast_km", "ski_km") if k not in o]
+        if missing:
+            raise ValueError(f"distance pass left {', '.join(missing)} unmeasured")
         bad = [k for k in DISTANCE_FIELDS if k in o and not _distance_ok(k, o[k])]
         if bad:
             raise ValueError(f"distance pass returned invalid {', '.join(bad)}")
     changed = 0
     for i, o in zip(idx, out):
-        if not ("coast_km" in o and "ski_km" in o):
-            continue                    # not measured: left as is, so the next run tries again
         row = dict(listings[i])
-        for k in DISTANCE_FIELDS:
-            row.pop(k, None)
+        before = {k: row.pop(k, None) for k in DISTANCE_FIELDS}
         row.update({k: o[k] for k in DISTANCE_FIELDS if k in o})
+        if any(before[k] != row[k] for k in DISTANCE_RANK_INPUTS):
+            for k in DISTANCE_RANKED:   # ranked on the old (or no) distances
+                row.pop(k, None)
         row = sanitize_row(row)         # the published allowlist again (e.g. a ski area name)
         if row is not None and row != listings[i]:
             listings[i] = row; changed += 1
@@ -1663,8 +1681,10 @@ def main(argv=None):
             version = npa.file_version(os.fstat(f.fileno()))
             listings = json.load(f)
     today = date.today().isoformat()
+    t0 = time.monotonic()
+    deadline = t0 + a.budget * 60       # one budget for the scrape and the distance pass
     scraped, health = run(provinces, listings, limit=a.limit, budget_min=a.budget,
-                          townhouses=a.townhouses, today=today)
+                          townhouses=a.townhouses, today=today, deadline=deadline)
     n_before = len(listings)
     try:
         with open(a.history) as f:
@@ -1675,12 +1695,14 @@ def main(argv=None):
     h = health["krungsri"]
     if not a.dry_run:
         try:
-            h["distances"] = fill_distances(listings)
+            h["distances"] = fill_distances(listings, deadline=deadline)
         except (OSError, subprocess.SubprocessError, ValueError) as e:
             # the merge is still written; the unmeasured rows are picked up again by the next run
+            # (TimeoutError / TimeoutExpired: the budget ran out first)
             h["distances_error"] = f"{type(e).__name__}: {str(e)[:200]}"
             failed.add("krungsri")
             print(f"krungsri distances failed: {h['distances_error']}", file=sys.stderr)
+        h["seconds"] = round(time.monotonic() - t0)     # the distance pass included
     for prov, ph in h["provinces"].items():
         print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "
               f"held {ph.get('held', 0):>4}  {ph.get('error') or ph.get('note') or ''}", file=sys.stderr)

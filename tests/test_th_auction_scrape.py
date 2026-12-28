@@ -33,10 +33,10 @@ _NO_DISTANCES = None
 
 def setUpModule():
     # main() runs global_distances.py before writing; offline tests never download its datasets. The
-    # default stand-in measures nothing (rows stay unmeasured, nothing extra is written); the distance
-    # tests below patch in one that does.
+    # default stand-in measures every row as beyond range (explicit nulls); the distance tests below
+    # patch in ones that measure, fail or leave rows unmeasured.
     global _NO_DISTANCES
-    _NO_DISTANCES = patch.object(ta, "run_global_distances", lambda path: None)
+    _NO_DISTANCES = patch.object(ta, "run_global_distances", lambda path, timeout=None: fake_distances(None)(path))
     _NO_DISTANCES.start()
 
 
@@ -3472,7 +3472,7 @@ class StoreMirrorLinkedOutside(unittest.TestCase):
 
 def fake_distances(coast=0.4, ski=None, calls=None):
     """A global_distances.py stand-in: every staged row gets coast_km = coast (ski_km = ski)."""
-    def run(path):
+    def run(path, timeout=None):
         with open(path) as f:
             rows = json.load(f)
         if calls is not None:
@@ -3537,13 +3537,13 @@ class KrungsriRowsGetDistances(unittest.TestCase):
         self.assertTrue(viewshed.candidate(listings[0]))
 
     def test_bad_output_applies_nothing(self):
-        def short(path):
+        def short(path, timeout=None):
             with open(path, "w") as f:
                 json.dump([], f)
-        def negative(path):
-            fake_distances(-1.0)(path)
-        def text(path):
-            fake_distances("near")(path)
+        def negative(path, timeout=None):
+            fake_distances(-1.0)(path, timeout)
+        def text(path, timeout=None):
+            fake_distances("near")(path, timeout)
         for run in (short, negative, text):
             with self.subTest(run=run.__name__):
                 listings = [held_row("A"), held_row("B", coast_km=None)]
@@ -3559,7 +3559,7 @@ class KrungsriRowsGetDistances(unittest.TestCase):
         ta.fill_distances(listings, run=fake_distances(3.0))
         self.assertEqual(listings[0]["coast_km"], 3.0)
 
-    def main(self, listings, run, site=None):
+    def main(self, listings, run, site=None, args=()):
         with tempfile.TemporaryDirectory() as tmp:
             path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
             with open(path, "w") as f:
@@ -3567,7 +3567,7 @@ class KrungsriRowsGetDistances(unittest.TestCase):
             with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site or surat_site(2))), \
                     patch.object(ta, "run_global_distances", run), \
                     contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
-                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", *args])
             with open(path) as f, open(hp) as g:
                 return code, json.load(f), json.load(g)["sources"]["krungsri"]
 
@@ -3581,14 +3581,14 @@ class KrungsriRowsGetDistances(unittest.TestCase):
     def test_distances_alone_are_written(self):
         # nothing changed on the site: the first run's null coast is still repaired
         site = surat_site(1)
-        _, rows, _ = self.main([], lambda path: None, site)       # first run, distances not measured
+        _, rows, _ = self.main([], lambda path, timeout=None: None, site)       # first run, distances not measured
         self.assertNotIn("coast_km", rows[0])
         code, rows, h = self.main(rows, fake_distances(0.4), site)
         self.assertEqual((code, h["added"], h["updated"], h["distances"]), (0, 0, 0, 1))
         self.assertEqual(rows[0]["coast_km"], 0.4)
 
     def test_failed_pass_still_writes_merge_and_exits_1(self):
-        def boom(path):
+        def boom(path, timeout=None):
             raise ta.subprocess.CalledProcessError(1, ["global_distances.py"])
         code, rows, h = self.main([], boom)
         self.assertEqual(code, 1)
@@ -3601,7 +3601,7 @@ class KrungsriRowsGetDistances(unittest.TestCase):
             path = os.path.join(tmp, "staging.json")
             with open(path, "w") as f:
                 json.dump([], f)
-            def never(path):
+            def never(path, timeout=None):
                 raise AssertionError("distance pass on a dry run")
             with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
                     patch.object(ta, "run_global_distances", never), \
@@ -3609,6 +3609,79 @@ class KrungsriRowsGetDistances(unittest.TestCase):
                 code = ta.main(["--listings", path, "--health", os.path.join(tmp, "h.json"),
                                 "--provinces", "Surat Thani", "--dry-run"])
             self.assertEqual(code, 0)
+
+
+class DistancePassReviewFixes(unittest.TestCase):
+    """PR #141 review: the distance pass ran past a spent --budget on its own 600 s timeout, an output row
+    missing coast_km or ski_km was skipped as a success, and a repaired row kept the rank built on its
+    unknown distances."""
+    def test_spent_budget_runs_nothing(self):
+        def never(path, timeout=None):
+            raise AssertionError("distance pass after the budget")
+        listings = [held_row("A", coast_km=None)]
+        before = json.dumps(listings)
+        with self.assertRaises(TimeoutError):
+            ta.fill_distances(listings, run=never, deadline=ta.time.monotonic() - 1)
+        self.assertEqual(json.dumps(listings), before)
+
+    def test_timeout_is_capped_at_the_budget_left(self):
+        seen = []
+        def run(path, timeout=None):
+            seen.append(timeout)
+            fake_distances(0.4)(path)
+        ta.fill_distances([held_row("A")], run=run, deadline=ta.time.monotonic() + 30)
+        ta.fill_distances([held_row("B")], run=run)
+        self.assertTrue(0 < seen[0] <= 30, seen)
+        self.assertEqual(seen[1], ta.DISTANCES_TIMEOUT)
+
+    def test_main_spent_budget_is_a_distances_error(self):
+        calls = []
+        def run(path, timeout=None):
+            calls.append(timeout)
+        code, rows, h = KrungsriRowsGetDistances.main(self, [held_row("SY000", coast_km=None)], run,
+                                                      args=("--budget", "0"))
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+        self.assertIn("TimeoutError", h["distances_error"])
+        self.assertNotIn("distances", h)
+        self.assertTrue(all("ski_km" not in r for r in rows))         # retried by the next run
+
+    def test_incomplete_output_applies_nothing(self):
+        for drop in ("coast_km", "ski_km"):
+            def run(path, timeout=None, drop=drop):
+                fake_distances(0.4)(path)
+                with open(path) as f:
+                    rows = json.load(f)
+                del rows[1][drop]
+                with open(path, "w") as f:
+                    json.dump(rows, f)
+            with self.subTest(missing=drop):
+                listings = [held_row("A"), held_row("B", coast_km=None)]
+                before = json.dumps(listings)
+                with self.assertRaisesRegex(ValueError, drop):
+                    ta.fill_distances(listings, run=run)
+                self.assertEqual(json.dumps(listings), before)
+
+    def test_explicit_nulls_are_a_measurement(self):
+        listings = [held_row("A", coast_km=None)]
+        self.assertEqual(ta.fill_distances(listings, run=fake_distances(None)), 1)
+        self.assertEqual((listings[0]["coast_km"], listings[0]["ski_km"]), (None, None))
+
+    def test_new_distances_drop_the_stale_rank(self):
+        ranked = dict(rank_score=17, rank_tier="weak")
+        self.assertEqual(ta.sanitize_row(held_row("R", coast_km=None, **ranked)).get("rank_tier"), "weak")
+        listings = [held_row("R", coast_km=None, **ranked), held_row("S", coast_km=None, **ranked)]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        for r in listings:
+            self.assertEqual(r["coast_km"], 0.25)
+            for k in ta.DISTANCE_RANKED:
+                self.assertNotIn(k, r)             # rank_listings recomputes it on the measured coast
+
+    def test_unchanged_distances_keep_the_rank(self):
+        # a row missing only ski_km that measures what it held keeps its rank: nothing it reads changed
+        listings = [held_row("R", coast_km=0.25, rank_score=42, rank_tier="standard")]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        self.assertEqual((listings[0]["rank_score"], listings[0]["rank_tier"]), (42, "standard"))
 
 
 class ExactSizeChangeRevalues(unittest.TestCase):
