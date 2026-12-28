@@ -68,7 +68,7 @@ def test_no_preview_or_default_mutation():
         for p in (
             inputs.BATCH,
             inputs.POLICY_REPORT,
-            "scripts/snowrecon_policy.json",
+            inputs.POLICY,
             "data/snowrecon_handoff_preview.csv",
             "data/snowrecon_handoff_batch.csv",
         )
@@ -94,7 +94,7 @@ def test_no_preview_or_default_mutation():
     )
     assert result.returncode == 2 and b"failed Test A" in result.stderr
     assert before == [p.read_bytes() for p in paths]
-    assert not json.loads(before[2]).get("accept_minyurin_2014")
+    assert not inputs.load_policy().get("accept_minyurin_2014")
 
 
 def test_conditional_packet():
@@ -109,9 +109,11 @@ def test_conditional_packet():
     assert all(float(x[4]) == (33.17 if x[3] == "ski" else 0) for x in rows)
 
 
-def test_registry_only_keeps_other_holds():
+def test_registry_only_keeps_other_holds(monkeypatch):
+    # Both the batch stamp and registry replay import script modules lazily.
+    monkeypatch.syspath_prepend(m.ROOT / "scripts")
     batch = inputs.cached_payload(inputs.BATCH)
-    policy = json.loads((m.ROOT / "scripts/snowrecon_policy.json").read_bytes())
+    policy = inputs.load_policy()
     rows = [{"town": "蘭越町", "listed": True}]
     assert m.registry_only(rows, batch["plots"], policy) == []
     held = dict(
