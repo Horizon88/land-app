@@ -35,6 +35,17 @@ WINDOWS = {
     "big-belt-northwest": (46.76, -111.65),
     "big-belt-south": (46.44, -111.25),
     "big-belt-southeast": (46.44, -111.05),
+    "madison-west": (45.25,-111.62),
+    "madison-north": (45.41,-111.62),
+    "madison-south": (45.09,-111.62),
+    "madison-lake": (44.93,-111.62),
+    "sapphires": (46.25,-113.80),
+    "skalkaho": (46.09,-113.80),
+    "sapphires-north": (46.41,-113.80),
+    "garnet": (46.90,-113.30),
+    "garnet-west": (46.87,-113.50),
+    "garnet-south": (46.74,-113.30),
+    "garnet-east": (46.90,-113.10),
 }
 
 
