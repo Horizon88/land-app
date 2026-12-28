@@ -1,0 +1,75 @@
+"""Offline Western Wave 2 gate, provenance and geometry regressions."""
+
+from datetime import date, timedelta
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+import pytest
+
+with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+    import snowrecon_wave2 as wave
+    import check_snowrecon_polygons
+    import check_snowrecon_privacy
+
+
+def bundle():
+    return json.loads(wave.OUTPUT.read_bytes())
+
+
+def test_shard():
+    data = bundle()
+    wave.validate(data)
+    assert data["rows"] == sorted(data["rows"], key=wave.priority)
+    for row in data["rows"]:
+        capacity = row["active_capacity_days"]
+        assert row["gates"]["capacity"] == (
+            None if capacity is None else capacity >= wave.CFG["capacity_target_days"]
+        )
+        assert row["gates"]["intermediate"] == (row["return_15_25_m"] >= wave.CFG["minimum_return_m"])
+        assert row["gates"]["road"] and row["gates"]["steep"] and row["gates"]["cat"]
+        if row["tier"] == "unverified":
+            assert row["binding_gate"] == "floor" and capacity is None
+        if row["tier"] == "near":
+            assert row["gates"][row["binding_gate"]] is False
+            assert capacity >= wave.CFG["near_capacity_ratio"] * wave.CFG["capacity_target_days"]
+
+
+@pytest.mark.parametrize("field", ["extra", "cat", "geometry", "station"])
+def test_reject_unknown_text(field):
+    data = bundle()
+    row = data["rows"][0]
+    if field in ("cat", "geometry"):
+        row[field]["extra"] = "unexpected"
+    else:
+        row[field] = "unexpected"
+    with pytest.raises(ValueError):
+        wave.validate(data)
+
+
+@pytest.mark.parametrize(
+    "length,road,tier", [(134, 0, "fail"), (135, 0, "near"), (149, 1001, "fail"), (150, 0, "pass")]
+)
+def test_return_band(length, road, tier):
+    row = next(r for r in bundle()["rows"] if r["passed"])
+    row.update(road_m=road, return_15_25_m=length)
+    row["calibration"] = dict(
+        floor_m=row["floor_m"],
+        se_m=row["se_m"],
+        n=row["floor_stations"],
+        vert_above_floor_m=row["vert_above_snowline_m"],
+        ski_ac_above_floor=row["ski_ac_above_floor"],
+        models=wave.us.capacity(row["ski_ac_above_floor"], row["vert_above_snowline_m"]),
+        gross_models=wave.us.capacity(row["ski_ac_above_floor"], row["drop"]),
+    )
+    wave.vertical_rank(row)
+    assert row["tier"] == tier
+    assert row["passed"] == (tier == "pass")
+    assert row["gates"]["intermediate"] == (length >= 150)
+
+
+def test_clustered_storm_interval():
+    start = date(2020, 12, 1)
+    daily = {start + timedelta(days=i): 10 * sum(j <= i for j in (5, 6, 12, 32)) for i in range(121)}
+    assert wave.us.storm_days(daily)["interval"] == 13.5

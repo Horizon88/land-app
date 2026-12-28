@@ -925,9 +925,54 @@
     if (notes.value !== value) notes.value = value;
   }
 
+  const waveTwo = new Map();
+  async function westernDeck(read, shards) {
+    const sources = await Promise.allSettled(shards['#snowrecon-west-us'].map(path => read(path)));
+    const rows = sources.flatMap(s => Array.isArray(s.value?.rows) ? s.value.rows : []);
+    const order = v => ({pass:0, near:1, unverified:2, fail:3})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 3);
+    // Preserve each source's rank within a tier and keep saved links stable.
+    rows.sort((a,b) => order(a)-order(b));
+    rows.forEach((v,i) => {
+      v.deck_rank = i+1;
+      if (v.wave === 2) waveTwo.set(v.snowrecon_id, v);
+    });
+    return {rows};
+  }
+
+  function waveBadge(v) {
+    const verdict = document.getElementById('snowVerdict');
+    if (!verdict || verdict.querySelector('[data-wave-tier]')) return;
+    const label = {pass:'Pass',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const reason = {intermediate:'15–25° return',floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.dataset.waveTier = v.tier;
+    badge.style.color = {pass:'#7ce38b',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.textContent = 'Wave 2 · '+v.zone+' · '+label+(reason?' · '+reason:'');
+    verdict.prepend(badge);
+    const blocker = verdict.querySelector('strong');
+    if (blocker) blocker.textContent = 'Title and access unverified';
+    const card = document.querySelector('#snow-section-snow .snow-metrics');
+    if (!card) return;
+    const edge = [v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const detail = document.createElement('div');
+    detail.textContent = '4 riders · 6 laps/day · '+(v.active_capacity_days==null?'above-floor capacity unverified':
+      v.active_capacity_days.toFixed(2)+' days above floor · '+v.ski_ac_above_floor.toFixed(1)+' skiable ac')+
+      (edge?' · '+edge+' within 50 m':'');
+    card.insertBefore(detail, card.children[1] || null);
+    // The legacy card has a binary verdict and describes the separate gross scenario.
+    for (const line of card.children) {
+      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
+      if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
+    }
+    const summary = document.querySelector('#snow-section-snow summary span');
+    if (summary) summary.textContent = 'Above-floor vertical · '+(v.vert_above_snowline_m==null?'unverified':v.vert_above_snowline_m+' m');
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
+    if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
     const notes = document.getElementById('snowNotes');
@@ -1797,6 +1842,7 @@
   }
 
   global.SnowReconMap = {
+    westernDeck,
     mountLiftPreview, mountDecision,
     STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
