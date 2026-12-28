@@ -401,11 +401,15 @@ def japan_inputs():
 
 def add_japan_evidence(rows, inputs=None):
     forests, resorts = japan_inputs() if inputs is None else (inputs["forest"], inputs["resorts"])
+    policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
     for row in rows:
         if row["cf"] != "Japan":
             continue
         pid = row["snowrecon_id"]
         forest = forests.get(pid) or {}
+        if (forest.get("doyu_basis") == "outside-a13-forest" and forest.get("base_clear") is True
+                and policy.get("accept_a13_outside") is not True):
+            forest = dict(forest, base_clear="unverified")
         if row.get("deck") == "honshu":
             if (not pid.startswith("HON-") or row["jp_base"] != forest.get("base_clear")
                     or row["jp_skithru"] != forest.get("skithru")):
@@ -581,6 +585,11 @@ def batch_cards(data):
             if p["lane"] == "trim-bst":
                 card["handoff_lane"] = "hokkaido-batch"
                 card["batch"].update({k: p[k] for k in ("parent_id", "approximate", "added_base", "added_ski")})
+            elif p["lane"] == "doyu-outside":
+                card.update(handoff_lane="hokkaido-batch", doyu_basis=p["doyu_basis"], doyu_pct=0)
+                card["jp_bonus"]["skithru"] = bool(p["skithru_parcels"])
+                if policy.get("accept_a13_outside") is not True:
+                    card["jp_bonus"]["base_clear"] = "unverified"
             card["batch"].update(bst_ready=ready(p, policy), return_graded=policy.get("return_graded") is True,
                                  **{k:p[k] for k in ("lane", "base_ha", "skithru_ha", "skithru_share", "return_mode",
                                                      "return_track_km", "return_switchbacks", "return_graded_m") if k in p})

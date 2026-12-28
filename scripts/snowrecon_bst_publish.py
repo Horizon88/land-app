@@ -23,7 +23,7 @@ def return_outline(evidence, crs, union):
     return sh.geometry.mapping(outline.intersection(union).buffer(0))
 
 
-def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices):
+def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices, *, outside=False):
     crs = b.core.local_crs(union)
     def area(g):
         return b.core.to_metres(g, crs).area
@@ -33,13 +33,15 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
 
     track = evidence.get("return_track")
     town, _ = b.japan.screen_towns({0: (union, False)})[0]
-    if not town or town in b.japan.LISTED or town[1] != name:
+    if not town or (town in b.japan.LISTED) != outside or town[1] != name:
         raise ValueError("unresolved prefectural forest")
     plans = [g for g, _ in b.permits.features(b.japan.CACHE / "A13-15_01_GML.zip", base.envelope.buffer(.001))]
     ha = area(base.intersection(sh.union_all(plans))) / 10000
     rows = lower + upper
     digest, = {h for _, _, h in rows}
     lines = dict(base=sh.geometry.mapping(base), skithru=sh.geometry.mapping(ski))
+    if not upper:
+        del lines["skithru"]
     natural = return_outline(evidence, crs, union)
     if natural:
         lines["return"] = natural
@@ -52,7 +54,7 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
                chiban_source="MOJ 2026 XML " + digest, area_crs=crs, mesh=b.climate.mesh_code(*top[::-1]),
                area_ha=area(union)/10000, base_ha=area(base)/10000, skithru_ha=area(ski)/10000,
                skithru_share=area(ski)/area(union), ski_through_edge_m=round(b.shared_edge(
-                   b.core.to_metres(base, crs), b.core.to_metres(ski, crs)), 2),
+                   b.core.to_metres(base, crs), b.core.to_metres(ski, crs)), 2) if upper else 0,
                floor="pass", road_m=round(distance, 2), run=[top, low], land_use=b.status(union, indices),
                forestplan_ha=ha, permit=b.permits.permit_level(0, ha), lift=lift[0], tbar=True, cat=True,
                terrain=evidence["metrics"], vertical_m=metrics["relief_1a"], return_m=metrics["return_1a"],
@@ -63,6 +65,9 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
         row.update(floor_v1=b.floor(name, low, region="Kamikawa", version="v1"), floor_v2="pass")
     if track:
         row.update({k: evidence[k] for k in ("return_track_km", "return_max_deg", "return_switchbacks", "return_graded_m")})
+    if outside:
+        import snowrecon_forest as forest
+        row.update(lane="doyu-outside", doyu_basis=forest.OUTSIDE, doyu_pct=0, doyu_src=forest.OUTSIDE_SOURCE)
     row["terrain_failure"] = b.terrain_failure(row)
     if row["terrain_failure"]:
         raise ValueError("invalid terrain evidence")

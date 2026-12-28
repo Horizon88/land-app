@@ -12,7 +12,7 @@ from rasterio.warp import reproject, Resampling
 import shapely as sh
 
 import snowrecon_core as core
-from snowrecon_inputs import natural_pass, RETURN_MIN, RETURN_P25_MIN, STEEP_LIMIT
+from snowrecon_inputs import BST_LANES, natural_pass, RETURN_MIN, RETURN_P25_MIN, STEEP_LIMIT
 import snowrecon_dem as dem
 import snowrecon_terrain as terrain
 
@@ -474,7 +474,7 @@ def bounded_pass(report):
 
 def accepted_bound(row, policy):
     report = row.get("bounded")
-    return (policy.get("accept_bounded_voids") is True and row.get("lane") in ("base+skithrough", "trim-bst")
+    return (policy.get("accept_bounded_voids") is True and row.get("lane") in BST_LANES
             and bounded_pass(report)
             and ("forest_sha256" not in report or policy.get("accept_rinya_laser") is True)
             and report["coverage_ratio"] == row.get("coverage_ratio")

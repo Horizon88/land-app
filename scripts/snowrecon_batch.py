@@ -38,7 +38,7 @@ def cell(code):
 BELT_TOWNS = "留寿都村 赤井川村 共和町 仁木町 壮瞥町 洞爺湖町 上富良野町 美瑛町 富良野市".split()
 
 # Version 3 includes the complete active v2 lists for historical replay.
-TARGET_SHA = "bd5de652359280ca85dbd523ded6df35d473fb4abc898e57d4c88df6654eb2c2"
+TARGET_SHA = "8a942d6e0cbbf24372fc2a77fe4809556419bcc412e74af2239ffc7db149ab62"
 
 
 VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町 黒松内町 寿都町".split()
@@ -47,7 +47,7 @@ VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京�
 def verify_cells(towns):
     # v2 excludes doyu at stage one, before relief or parcel sampling.
     return [code for row in read("docs/snowrecon_opportunity.json")["cells"]
-            if row["town"] in towns and row["screen"] == "doyu" and row["active"] == "pass"
+            if row["town"] in towns and (row["screen"] == "doyu" or "doyu_screen" in row) and row["active"] == "pass"
             for code in row["codes"]]
 
 
@@ -84,16 +84,25 @@ def resumed_cells(towns):
         yield from group["codes"]
 
 
-def windows(path, kinds, verify=None, *, preview=None, northern=None, resumed=None, current=False):
+def outside_cells(names):
+    return [code for row in read("docs/snowrecon_opportunity.json")["cells"]
+            if row["town"] in names and row.get("doyu_screen") in ("partial", "whole")
+            and row["screen"] in ("doyu_partial", "open", "no_parcel", "parcel_unknown")
+            and row["active"] == "pass" for code in row["codes"]]
+
+
+def windows(path, kinds, verify=None, *, preview=None, northern=None, resumed=None, current=False, outside=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
         raise ValueError("unreviewed v3 targets")
     data = json.loads(raw)
     if data["version"] != scan.TARGET_VERSION or data["policy"] != "active":
         raise ValueError("require active v3 targets")
-    towns = resumed or northern or preview or verify or TOWNS
+    towns = outside or resumed or northern or preview or verify or TOWNS
     if resumed:
         targets = list(resumed_cells(resumed))
+    elif outside:
+        targets = outside_cells(outside)
     elif preview:
         targets = preview_cells(preview, kinds)
     elif verify:
@@ -109,7 +118,7 @@ def windows(path, kinds, verify=None, *, preview=None, northern=None, resumed=No
         name = p["N03_004"]
         if name in towns:
             district = (p["N03_002"] or "").removesuffix("振興局").removesuffix("総合")
-            if ((district, name) in japan.LISTED) == bool(verify):
+            if ((district, name) in japan.LISTED) == bool(verify or outside):
                 groups[name].append((p["N03_007"], sh.make_valid(sh.geometry.shape(f["geometry"]))))
     todo = set(codes)
     for name in towns:
@@ -283,7 +292,7 @@ def status(g, layers):
 
 
 def floor(name, point, *, region=None, version=None):
-    region = region or ("North44" if name in NORTHERN else "Shiribeshi")
+    region = region or ("Kamikawa" if name == "南富良野町" else "North44" if name in NORTHERN else "Shiribeshi")
     policy = read("scripts/snowrecon_policy.json")
     version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
     fit = read("data/snowrecon_snowline.json")["regions"][region]
@@ -1467,13 +1476,15 @@ def main():
     )
     parser.add_argument("--leads", default="HON-003,HON-027")
     parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
-    parser.add_argument("--doyu-mode", choices=["exclude", "verify"], default="exclude")
+    parser.add_argument("--doyu-mode", choices=["exclude", "verify", "outside"])
     parser.add_argument("--towns", help="Comma-separated municipalities in scan order")
     parser.add_argument("--targets-since", choices=["v2"],
                         help="Only resumed priority-belt BST targets (automatic for the full nine-town list)")
     parser.add_argument("--restation", choices=["road"])
     parser.add_argument("--all-road", action="store_true")
     args = parser.parse_args()
+    if args.doyu_mode == "outside" and args.mode != "bst":
+        parser.error("--doyu-mode outside requires --mode bst")
     if args.restation or args.all_road:
         if not (args.restation and args.all_road and args.region == "hokkaido" and not args.mode):
             parser.error("use --region hokkaido --restation road --all-road")
@@ -1497,13 +1508,34 @@ def main():
         import snowrecon_bst as bst
         if args.region != "hokkaido":
             parser.error("--mode bst requires --region hokkaido")
+        from snowrecon_opportunity import OUTSIDE_TOWNS
         names = args.towns.split(",") if args.towns else bst.TOWNS
+        if args.doyu_mode == "outside" and args.targets_since:
+            parser.error("outside and belt resume are separate scans")
+        if len(names) != len(set(names)):
+            parser.error("expected unique towns")
+        if args.doyu_mode == "outside":
+            names = names if args.towns else OUTSIDE_TOWNS
+            if set(names) - set(OUTSIDE_TOWNS):
+                parser.error("expected A13 priority towns")
         belt = set(names) == set(BELT_TOWNS) and len(names) == len(BELT_TOWNS)
         if args.targets_since and (set(names) - set(BELT_TOWNS) or len(names) != len(set(names))):
             parser.error("expected unique priority belt towns")
         if args.targets_since or belt:
             # Publish only the complete reviewed cohort in canonical order.
             return bst.run(BELT_TOWNS if belt else names, resumed=True)
+        if args.doyu_mode in (None, "outside"):
+            listed = [n for n in OUTSIDE_TOWNS if n in names or not args.towns]
+            names = [n for n in names if n not in listed]
+            if listed:
+                bst.run(listed, outside=True)
+                if not names:
+                    return
+        if args.doyu_mode == "exclude":
+            names = [n for n in names if n not in {t for _, t in japan.LISTED}]
+            if not names:
+                print("No unlisted towns selected")
+                return
         return bst.run(names, northern=bool(args.towns and set(names) <= set(NORTHERN)))
     if args.reverify:
         return reverify(pending=True)

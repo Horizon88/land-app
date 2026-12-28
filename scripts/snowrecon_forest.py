@@ -35,7 +35,7 @@ from shapely.ops import transform, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
-from snowrecon_inputs import DOYU_POLYGONS, FOREST, WINNERS, OUTLINES, PLOTS, cached_payload, stamp, stamped
+from snowrecon_inputs import OUTSIDE_BASIS as OUTSIDE, OUTSIDE_SOURCE, DOYU_POLYGONS, FOREST, WINNERS, OUTLINES, PLOTS, cached_payload, stamp, stamped
 from snowrecon_doyu_watch import ZONES, url
 from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, screen_towns
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg
@@ -60,6 +60,8 @@ FRAMES = {"far": (1.6, 1.0), "region": (20.0, 12.5)}
 def layer_kind(name):
     base = os.path.basename(name).lower()
     # A13 names end in 07 forest, 08 national forest, 09 private plan, 10 protection.
+    if base.endswith("07.shp"):
+        return "forest"
     if base.endswith("08.shp"):
         return "kokuyu"
     if base.endswith("09.shp"):
@@ -69,13 +71,13 @@ def layer_kind(name):
     return None
 
 
-def load_kind(zip_path, kind, bounds, *, simplify=True):
+def load_kind(zip_path, kind, bounds, *, simplify=True, windowed=False):
     with zipfile.ZipFile(zip_path) as zf:
         names = [n for n in zf.namelist() if n.lower().endswith(".shp") and layer_kind(n) == kind]
     if not names:
         raise SystemExit(f"no {kind} shapefile in {zip_path}")
     geoms = []
-    if kind == "private_plan" and bounds is not None and not simplify:
+    if (windowed or kind == "private_plan") and bounds is not None and not simplify:
         # Individual A13 shapes can contain millions of vertices. Window them
         # before topology repair, retaining a margin around every measurement.
         import pyogrio.raw
@@ -89,7 +91,7 @@ def load_kind(zip_path, kind, bounds, *, simplify=True):
                     piece = sh.clip_by_rect(g, *windows.geometries[i].bounds)
                     if not piece.is_empty:
                         geoms.append(piece if piece.is_valid else piece.buffer(0))
-        print("loaded private_plan", os.path.basename(zip_path), len(geoms), flush=True)
+        print("loaded", kind, os.path.basename(zip_path), len(geoms), flush=True)
         return geoms
     for shp_name in names:
         with fiona.open(f"zip://{zip_path}!{shp_name}") as src:
@@ -109,6 +111,52 @@ def load_kind(zip_path, kind, bounds, *, simplify=True):
                     geoms.append(g)
     print(f"loaded {kind} {os.path.basename(zip_path)} {len(geoms)} from {len(names)} files", flush=True)
     return geoms
+
+
+MARGIN_M = 30
+
+
+def load_envelope(zip_path, bounds):
+    """Index raw forest geometry. Buffer once in the target's metric CRS."""
+    import shapely as sh
+    path = Path(zip_path)
+    pins = json.loads((Path(ROOT)/"data/snowrecon_permits.json").read_bytes())["_sources"]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != pins[ZIPS["Hokkaido"]]:
+        raise ValueError("unreviewed A13 envelope")
+    # Keep a margin even at the edge of the source window.
+    windows = sh.union_all([g.envelope.buffer(.002) for g in sh.get_parts(bounds)])
+    parts = []
+    for kind in ("forest", "kokuyu", "private_plan"):
+        parts.extend(load_kind(path, kind, windows, simplify=False, windowed=True))
+    if not parts:
+        raise ValueError("no A13 coverage")
+    return STRtree(parts)
+
+
+def metric_window(tree, lot):
+    """Clip complex A13 polygons before projection, well beyond the 30 m test."""
+    import shapely as sh
+    crs = core.local_crs(lot)
+    window = lot.envelope.buffer(.001)
+    pieces = []
+    for i in tree.query(window):
+        clipped = sh.clip_by_rect(tree.geometries[i], *window.bounds)
+        if not clipped.is_empty:
+            pieces.append(clipped if clipped.is_valid else clipped.buffer(0))
+    layer = core.to_metres(sh.union_all(pieces), crs)
+    return core.to_metres(lot, crs), layer if layer.is_valid else layer.buffer(0)
+
+
+def outside(lot, layer):
+    if lot.is_empty or not lot.is_valid or not layer.is_valid:
+        return False
+    return layer.is_empty or (not lot.intersects(layer) and lot.distance(layer) > MARGIN_M)
+
+
+def cell_screen(cell, layer):
+    if outside(cell, layer):
+        return "whole"
+    return "inside" if layer.buffer(MARGIN_M).covers(cell) else "partial"
 
 
 def index_of(geoms):
@@ -485,12 +533,19 @@ def gate(lot, national, protection, doyu=None, source=None, shift=None, *, a13=N
     return row
 
 
-def screened_gate(lot, national, protection, town, polygons=None, source=None, shift=None, *, a13=None):
+def screened_gate(lot, national, protection, town, polygons=None, source=None, shift=None, *, a13=None, envelope=None):
+    exempt = town in LISTED and envelope is not None and outside(lot, envelope)
     absent = town is not None and town not in LISTED
     if polygons is not None:
+        if exempt and polygons.intersects(lot):
+            raise ValueError("道有林 polygon contradicts outside A13")
         if absent and polygons.intersects(lot):
             raise ValueError("道有林 polygon contradicts code table")
         basis = "polygon"
+    elif exempt:
+        row = gate(lot, national, protection, Polygon(), OUTSIDE_SOURCE, a13=a13)
+        # The lot says nothing about adjacent protection forest.
+        return dict(row, doyu_basis=OUTSIDE, skithru="unverified", skithru_ha=None, skithru_edge_m=None)
     elif absent:
         polygons, source, basis = Polygon(), TABLE_SOURCE, "municipality-absent"
     else:
@@ -498,14 +553,132 @@ def screened_gate(lot, national, protection, town, polygons=None, source=None, s
     return dict(gate(lot, national, protection, polygons, source, shift, a13=a13), doyu_basis=basis)
 
 
+def registry_review():
+    """Recover the reviewed Run 68 conditional lead from its exact MOJ archive."""
+    import snowrecon_batch as batch
+    import shapely as sh
+    import subprocess
+    lead = batch.read("scripts/snowrecon_forest_dem.json")["registry_review"]
+    pin, = [r for r in batch.read("scripts/snowrecon_moj2026.json") if r["sha256"] == lead["moj_sha256"]]
+    cache = os.getenv("SNOWRECON_MOJ_CACHE")
+    raw = ((Path(cache)/Path(pin["url"]).name).read_bytes() if cache else
+           subprocess.check_output(["curl", "-fsSL", "--retry", "2", "--max-time", "180", pin["url"]]))
+    if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+        raise ValueError("MOJ checksum")
+    keys = {tuple(k): role for role in ("base", "ski") for k in lead[role+"_lots"]}
+    lots = {(p["所在"], p["地番"]): g for g, p in batch.whole_lots(
+        batch.scan.parcels.archive_polygons(raw, labels=True)) if (p["所在"], p["地番"]) in keys}
+    if keys.keys() != lots.keys():
+        raise ValueError("missing registry lots")
+    union = sh.union_all(list(lots.values()))
+    tree = load_envelope(Path(A13_DIR)/ZIPS["Hokkaido"], union.envelope)
+    return lead, [(keys[key], key, lots[key], metric_window(tree, lots[key])) for key in keys]
+
+
+def write_registry(path):
+    import csv
+    lead, rows = registry_review()
+    with path.open("w", newline="") as output:
+        writer = csv.writer(output, lineterminator="\n")
+        writer.writerow(["municipality", "所在", "地番", "role", "a13_buffer_overlap_m2", "status"])
+        for role, key, _, (plot, layer) in rows:
+            writer.writerow([lead["town"], *key, role, round(plot.intersection(layer.buffer(MARGIN_M)).area, 2),
+                             "unverified / graded policy pending"])
+
+
+def exact_deck_lot(g, town):
+    """Legacy outlines cannot establish ownership screening without full MOJ lots."""
+    import snowrecon_batch as batch
+    import shapely as sh
+    areas = [f for f in batch.scan.boundaries() if f["properties"]["N03_004"] == town[1]
+             and sh.geometry.shape(f["geometry"]).intersects(g)]
+    codes = {f["properties"]["N03_007"] for f in areas}
+    pinned = {Path(r["url"]).name[:5] for r in batch.read("scripts/snowrecon_moj2026.json")}
+    if not codes or not codes <= pinned:
+        return False
+    boundary = sh.union_all([sh.make_valid(sh.geometry.shape(f["geometry"])) for f in areas])
+    parts = [part for part, _, digest in batch.records(codes, g, boundary) if digest and g.covers(part)]
+    return bool(parts) and g.equals(sh.union_all(parts))
+
+
+def rescreen(lots, old, towns, coverage):
+    """Preserve legacy measurements. The envelope can settle only listed lots."""
+    import shapely as sh
+    selected = {k: g for k, (g, _) in lots.items()
+                if old[k].get("doyu_basis") in ("unverified", OUTSIDE)}
+    if not selected:
+        return
+    path = Path(A13_DIR)/ZIPS["Hokkaido"]
+    tree = load_envelope(path, sh.union_all([g.envelope for g in selected.values()]))
+    features = []
+    for pid, g in selected.items():
+        row = old[pid]
+        town, label = towns[pid]
+        plot, layer = metric_window(tree, g)
+        zone = layer.buffer(MARGIN_M)
+        area = plot.intersection(zone).area
+        if town in LISTED and outside(plot, layer) and exact_deck_lot(g, town):
+            # Retain independent, full resolution national and protection gates.
+            def local(kind):
+                return core.to_metres(unary_union(load_kind(path, kind, g.envelope.buffer(.002),
+                                                            simplify=False)), core.local_crs(g))
+            dop = None
+            if coverage:
+                dop = core.to_metres(unary_union(hits(*coverage[0], g)), core.local_crs(g))
+            if not coverage and row.get("doyu_basis") == OUTSIDE:
+                row.pop("block_basis", None)
+            row.update(screened_gate(plot, local("kokuyu"), local("hoan"), town, dop,
+                                     envelope=layer, a13=row))
+        elif row.get("doyu_basis") == OUTSIDE:
+            raise ValueError(f"{pid}: previously outside A13, recheck sources")
+        print(pid, label, round(area, 2), row["doyu_basis"], row["base_clear"], row.get("block_basis"))
+        # Display geometry only. Never use the simplified layer in the gate.
+        display = core.from_metres(zone.intersection(plot.envelope.buffer(60)).simplify(6), core.local_crs(g))
+        features.append(dict(type="Feature", properties=dict(id=pid, overlap_m2=round(area, 2)),
+                             geometry=mapping(sh.set_precision(display, 0.000001))))
+    output = Path(ROOT)/"docs/evidence/run75/envelope.geojson"
+    output.parent.mkdir(exist_ok=True, parents=True)
+    output.write_text(json.dumps(dict(type="FeatureCollection", features=features), separators=(",", ":"))+"\n")
+    print("A13 deck", len(selected), "outside", sum(old[k]["doyu_basis"] == OUTSIDE for k in selected))
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--registry-review", action="store_true", help="Export the conditional Run 68 lookup packet")
     parser.add_argument("--doyu-polygons", action="store_true", help="fetch missing R3 coverage")
     parser.add_argument("--cache", type=Path, default=Path(A13_DIR), help="district ZIP directory")
     args = parser.parse_args()
+    if args.registry_review:
+        return write_registry(Path(ROOT)/"docs/evidence/run75/registry.csv")
     raw = build_copy(args.cache) if args.doyu_polygons and not COPY.exists() else None
     coverage = load_doyu(raw)
     lots = japan_lots()
+    if coverage:
+        # Compare the prior claims even when adding the archive invalidates the cache.
+        if Path(FOREST_PATH).exists():
+            prior = json.loads(Path(FOREST_PATH).read_bytes())
+            for pid, (lot, _) in lots.items():
+                if (prior.get(pid, {}).get("doyu_basis") == OUTSIDE
+                        and len(coverage[0][0].query(lot, predicate="intersects"))):
+                    raise ValueError(f"{pid}: 道有林 polygon contradicts outside A13")
+        from snowrecon_inputs import BATCH
+        for pid, row in json.loads((Path(ROOT)/BATCH).read_bytes())["plots"].items():
+            if row.get("doyu_basis") == OUTSIDE:
+                for part in row["parcel_geometries"]:
+                    if len(coverage[0][0].query(shape(part), predicate="intersects")):
+                        raise ValueError(f"{pid}: 道有林 polygon contradicts outside A13")
+    if os.path.exists(FOREST_PATH):
+        try:
+            current = cached_payload(FOREST)
+        except ValueError:
+            current = None  # Changed inputs require a full rebuild below.
+        if current is not None:
+            if coverage is None and any(r.get("doyu_basis") == "polygon" for r in current.values()):
+                raise ValueError("restore district archive before rebuilding polygon evidence")
+            rescreen(lots, current, screen_towns(lots, {"DOP": coverage}), coverage)
+            if coverage is None:
+                Path(FOREST_PATH).write_text(json.dumps(stamped(FOREST, current), ensure_ascii=False, indent=1)+"\n")
+                return
     # Preserve the five frozen A13 metrics on the original winners.
     offline = args.doyu_polygons or os.environ.get("SNOWRECON_GATE_ONLY") == "1"
     old = cached_payload(FOREST) if offline else (
@@ -517,6 +690,8 @@ def main():
     towns = screen_towns(lots, {"DOP": coverage})
     for region, name in ZIPS.items():
         iwate = region == "Iwate"
+        if iwate and offline:
+            continue
         group = {pid: g for pid, (g, flag) in lots.items() if flag == iwate}
         bounds = unary_union([lot.envelope for lot in group.values()]).envelope.buffer(.04)
         path = os.path.join(A13_DIR, name)
@@ -544,6 +719,8 @@ def main():
             print(pid, row, flush=True)
     # Honshu uses separate A13 inputs and is regenerated by snowrecon_honshu.py.
     out.update({pid: row for pid, row in old.items() if pid.startswith("HON-")})
+    if coverage is None:
+        rescreen(lots, out, towns, None)
     if raw is not None:
         COPY.write_text(raw)
     with open(FOREST_PATH, "w", encoding="utf-8") as file:

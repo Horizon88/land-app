@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+from snowrecon_inputs import BST_LANES, OUTSIDE_BASIS, OUTSIDE_SOURCE
 from snowrecon_shard import read_routes, read_terrain, terrain_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -214,7 +215,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "d2c4be90254f8bc4d7e2bd47a839846baaf551153686dac47be5e878a0032616"
+VERIFIED_BATCH = "6c1f02c5a6c7f620b6a0b1c1dad3979d7e32ffc96a6b289fbda28c4c66bb3591"
 
 
 def check_upgrade(pid, row, g, parts):
@@ -251,7 +252,8 @@ def check_bst(pid, row, parts, indices=None, public=None):
     import snowrecon_bst as bst
     from snowrecon_batch import graph, scan, terrain_failure, core, status
     n = len(row["base_parcels"])
-    if not n or not 1 <= len(row["skithru_parcels"]) == len(parts)-n <= 10:
+    base_only = row["lane"] == "doyu-outside" and not row["skithru_parcels"]
+    if not n or not (0 if base_only else 1) <= len(row["skithru_parcels"]) == len(parts)-n <= 10:
         return False
     base, ski = sh.union_all(parts[:n]), sh.union_all(parts[n:])
     overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
@@ -260,11 +262,11 @@ def check_bst(pid, row, parts, indices=None, public=None):
             or bool(track) != (row["return_mode"] == "graded")
             or not bst.contained(base, shape(overlay["tbar"]), shape(track["geometry"]) if track else None)
             or not base.equals(shape(overlay["lines"]["base"]))
-            or not ski.equals(shape(overlay["lines"]["skithru"]))):
+            or (not base_only and not ski.equals(shape(overlay["lines"]["skithru"])))):
         return False
     crs = row["area_crs"]
     a, b = [core.to_metres(g, crs).area / 10000 for g in (base, ski)]
-    if a < 3 or not 0 < b <= 3*a or (a, b) != (row["base_ha"], row["skithru_ha"]):
+    if a < 3 or (not base_only and not 0 < b <= 3*a) or (a, b) != (row["base_ha"], row["skithru_ha"]):
         return False
     if indices is None:
         return True  # Offline acceptance additionally requires the pinned evidence hash.
@@ -276,6 +278,19 @@ def check_bst(pid, row, parts, indices=None, public=None):
     edges.extend(graph(parts, indices[-1], minimum=30))
     return (len(scan.components(parts, edges)) == 1
             and all(status(p, indices) in ("none", "notice") for p in parts))
+
+
+def check_outside(parts):
+    import shapely as sh
+    import snowrecon_forest as forest
+    import snowrecon_japan as japan
+    tree = forest.load_envelope(japan.CACHE / forest.ZIPS["Hokkaido"], sh.union_all(parts).envelope)
+    dop = forest.load_doyu()
+    for part in parts:
+        if not forest.outside(*forest.metric_window(tree, part)):
+            raise ValueError("parcel within A13 forest margin")
+        if dop and len(dop[0][0].query(part, predicate="intersects")):
+            raise ValueError("道有林 polygon contradicts A13 clearance")
 
 
 def check_batch(features):
@@ -297,7 +312,7 @@ def check_batch(features):
         ID_BOOK, KINDS, TARGET, TARGET_SHA, TOWNS, NORTHERN, NORTH_KINDS, town_targets, BELT_TOWNS, resumed_cells,
         forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
-    from snowrecon_inputs import BATCH, BST_LANES, TRIM, cached_payload, terrain_failure, parcel_refs
+    from snowrecon_inputs import BATCH, TRIM, cached_payload, terrain_failure, parcel_refs
 
     data = cached_payload(BATCH)
     rows = data["plots"]
@@ -333,6 +348,16 @@ def check_batch(features):
     for name, counts in northern.items():
         if counts["cells"] != len(town_targets(targets, NORTH_KINDS, [name])):
             return fail("northern target coverage " + name)
+    from snowrecon_batch import outside_cells
+    from snowrecon_opportunity import OUTSIDE_TOWNS
+    outside = data["outside"]
+    if list(outside) != OUTSIDE_TOWNS:
+        return fail("A13 priority towns")
+    for name, counts in outside.items():
+        if (counts["cells"] != len(outside_cells([name]))
+                or not counts.get("moj", 0) >= counts.get("outside", 0) == counts.get("parcels", 0)
+                or counts.get("clear", 0) + counts.get("protection", 0) > counts.get("parcels", 0)):
+            return fail("A13 funnel " + name)
     # The historical base-only funnels cover their original 20 towns.
     original = {k: len(town_targets(targets["v2"], [k], TOWNS)) for k in KINDS}
     for group in ("funnel", "backup"):
@@ -467,6 +492,11 @@ def check_batch(features):
         if not bst and "lane" in r and not check_upgrade(pid, r, g, parts):
             return fail("invalid return or preview evidence " + pid)
         verify = r.get("handoff_lane") == "verify-doyu"
+        exempt = r.get("lane") == "doyu-outside"
+        if exempt and (r.get("doyu_basis") != OUTSIDE_BASIS or r.get("doyu_pct") != 0
+                       or r.get("doyu_src") != OUTSIDE_SOURCE
+                       or reports.get(pid, {}).get("status") not in audit.inputs.PASSING):
+            return fail("missing A13 proof or audit " + pid)
         if verify and (
             r.get("base_clear") != "unverified" or r.get("pref_forest") != "verify via registry"
             or r["municipality"] not in VERIFY_TOWNS
@@ -485,7 +515,7 @@ def check_batch(features):
             or not g.equals(sh.union_all(parts))
             or len(parts) != len(parcel_refs(r))
             or r["chiban_source"] not in sources
-            or ((r["district"], r["municipality"]) in japan.LISTED) != verify
+            or ((r["district"], r["municipality"]) in japan.LISTED) != (verify or exempt)
             or (not bst and r["terrain"]["relief_m"] < 150)
             or r["vertical_m"] < 150
             or (r["return_m"] < 150 and r.get("return_mode") != "graded")
@@ -641,8 +671,13 @@ def check_batch(features):
             n = len(r["base_parcels"])
             is_trim = r["lane"] == trim.LANE
             diagnostic = dict(lane=trim.LANE, region=trims[r["parent_id"]]["region"]) if is_trim else None
+            exempt = r["lane"] == "doyu-outside"
+            if exempt:
+                if towns[pid][0] != (r["district"], r["municipality"]):
+                    return fail("A13 listed municipality " + pid)
+                check_outside(parts)
             replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter(),
-                                  trim=diagnostic,
+                                  trim=diagnostic, outside=exempt,
                                   road_tiles={} if r.get("road_src") == "gsi_rdcl" else None)
             if not replay:
                 return fail("BST replay " + pid)
@@ -660,7 +695,7 @@ def check_batch(features):
             classes = []
             if r.get("road_src") != "gsi_rdcl":
                 replay["routes"]["road"] = access(replay["run"][-1], scan.road_index(classes=classes), classes)
-            if (json.loads(json.dumps(replay)) != r or json.loads(json.dumps(overlay)) !=
+            if (json.loads(json.dumps(replay)) != gates[pid] or json.loads(json.dumps(overlay)) !=
                     json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())):
                 return fail("BST evidence mismatch " + pid)
             continue
@@ -905,6 +940,16 @@ def check_bundle():
             for kind in ("kokuyu", "hoan"):
                 if row[kind + "_pct"] > 0 and kind not in (reason or ""):
                     return fail(f"{pid}: {kind} overlap must block clearance")
+            if row["base_clear"] is True and basis not in ("polygon", "municipality-absent", OUTSIDE_BASIS):
+                return fail(f"{pid}: unsupported forest clearance")
+            if basis == OUTSIDE_BASIS:
+                if label not in listed_names or not N03.exists():
+                    return fail(f"{pid}: outside A13 requires listed N03 municipality")
+                from snowrecon_forest import exact_deck_lot
+                lot = shape(records[pid]).buffer(0)
+                check_outside([lot])
+                if not exact_deck_lot(lot, (None, label)):
+                    return fail(f"{pid}: A13 requires exact MOJ 2026 lots")
             if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
                 return fail(f"{pid}: invalid municipal absence")
         # Offline CI can replay only the exact overlay checked with the pinned N03.
@@ -918,6 +963,8 @@ def check_bundle():
             for pid, (town, label) in towns.items():
                 name, basis = evidence[pid]
                 absent = town is not None and town not in LISTED
+                if basis == OUTSIDE_BASIS and town not in LISTED:
+                    return fail(f"{pid}: ambiguous A13 municipality")
                 if name != label or (basis != "polygon" and (basis == "municipality-absent") != absent):
                     return fail(f"{pid}: N03 municipality mismatch")
         elif proof != "633c01cadb22e5651ddbe5f3f4520db4bf7b24ca0bac382b712a7f949dad3d90":

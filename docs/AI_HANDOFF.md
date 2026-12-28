@@ -86,6 +86,35 @@ python3 scripts/snowrecon_guard.py consistent
 
 Repeating the resume skips completed rows. With the full nine-town list the BST command selects the resumed cells automatically. Use `--targets-since v2` for a diagnostic subset. Only the complete belt run records its funnel.
 
+## SnowRecon Run 75 · Listed Hokkaido towns
+
+[Three GSI aerials and conditional registry packet](evidence/run75/index.html) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new HB plot.** All 76 unresolved deck outlines intersect the 2015 MLIT A13 forest area plus 30 m. The forest records are unchanged. Of 2,474 mesh cells in eight towns, 13 were wholly outside, 1,334 partly outside and 1,127 inside. Eleven whole cells failed relief and two failed snow. Only 319 partial cells reached parcel review. None is promoted to an open cell.
+
+The Run 75 refresh retains the 713 Run 76 resume results. The 32 new N03 mesh centres extend the full grid to 25,088. For historical v2 replay, exclude only those 32 centres and restore the listed-town screen on the other 2,442 cells. The checker still requires the original 25,056-cell fingerprint. Use the pinned requirements for DEM1A replay.
+
+The reviewed batch windows, including their 1 km surroundings, returned 92,647 MOJ 2026 lots. Of these, 18,407 lay beyond the margin and 6,169 passed the base filters. The 33 connected groups of at least 3 ha yielded no Run 61 downhill chain meeting the area and relief thresholds. No eligible protection forest survived for ski-through. No assembly reached DEM1A. Eight audited parcel rows still represent five plots.
+
+For listed towns, use the 2015 envelope only as a negative screen. A whole parcel must be more than 30 m from all three raw layers (07, 08, 09). Apply the same test independently to ski-through land. Retain the national, protection and agricultural exclusions. The olive map hatch is clipped to the plot vicinity and simplified for display only. Title still needs confirmation. If the DOP archives return, run the polygon recovery below and investigate any contradiction before publication.
+
+The `accept_a13_outside` policy flag defaults to false. Outside parcels remain unverified unless that screen is explicitly accepted. Assemblies with ski-through also require `allow_skithrough`. Graded returns and bounded gaps retain their separate approvals. The basis stays in the plot evidence (`doyu_basis`) and the existing CSV layout is preserved.
+
+The separate 蘭越町 review is conditional on both registry confirmation and graded return approval. Its CSV contains only MOJ references, roles, overlap areas and status. Keep registry findings out of this repo.
+
+```sh
+towns=ニセコ町,倶知安町,真狩村,喜茂別町,京極町,蘭越町,豊浦町,南富良野町
+python3 scripts/snowrecon_forest.py
+python3 scripts/snowrecon_forest.py --registry-review
+python3 scripts/snowrecon_opportunity.py --municipalities "$towns"
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --doyu-mode outside --towns "$towns"
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_policy_report.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
 ## SnowRecon Run 74 · Whole-lot trims
 
 **No new HB plot.** The [three GSI aerials](evidence/run74/index.html) show rejected combinations. Of 42 protection-forest parents, 31 reconstructed within 5%, five went through the approximate-outline fallback and six had no majority lot. 9 parents had a connected base of at least 3 ha. Five yielded 61 combinations. Geometry stopped 3, existing ski use or land use (`blocked`) stopped 33, incomplete DEM1A stopped 12 and return stopped 13. HR-N1 in 蘭越町 passed floor and relief (266.20 m), but the strongest natural return was 67.67 m [66.49 m p25]. 道有林 still needs verification. There are five verified HB plots and eight hand-off rows. Policy, scores and parent cards are unchanged.

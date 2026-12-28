@@ -7,11 +7,11 @@ from pathlib import Path
 import re
 
 if __package__:
-    from .snowrecon_inputs import payload
+    from .snowrecon_inputs import BST_LANES, payload
     from .snowrecon_permit_rules import check_permits
     from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 else:
-    from snowrecon_inputs import payload
+    from snowrecon_inputs import BST_LANES, payload
     from snowrecon_permit_rules import check_permits
     from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 
@@ -105,17 +105,13 @@ def check_batch_distances(cards):
 
 
 def checked_hb_history(card):
-    """The daily listing job adds an empty history to HB rows without prices."""
-    from datetime import date
-    fields = {"first_seen", "days_on_market", "price_drops", "total_drop_pct"}
-    if not fields.intersection(card):
+    """Accept only the empty listing-history snapshot added on main 46558f93."""
+    snapshot = {"first_seen": "2026-12-28", "days_on_market": 0, "price_drops": [], "total_drop_pct": 0}
+    if snapshot.keys().isdisjoint(card):
         return card
-    require(fields <= card.keys() and isinstance(card["first_seen"], str)
-            and date.fromisoformat(card["first_seen"]).isoformat() == card["first_seen"]
-            and type(card["days_on_market"]) is int and card["days_on_market"] >= 0
-            and card["price_drops"] == [] and type(card["total_drop_pct"]) is int
-            and card["total_drop_pct"] == 0, "HB daily history")
-    return {k: v for k, v in card.items() if k not in fields}
+    require(all(type(card.get(k)) is type(v) and card[k] == v for k, v in snapshot.items()),
+            "batch listing history")
+    return {k: v for k, v in card.items() if k not in snapshot}
 
 
 def check_card_roads():
@@ -364,6 +360,10 @@ def check_japan(forest, resorts):
         if f["doyu_basis"] == "municipality-absent":
             require(label in towns and src == "code-table:ad163632" and f["doyu_shift"] is None
                     and f["doyu_pct"] == 0 and f["doyu_touch"] is False, "municipal absence")
+        elif f["doyu_basis"] == "outside-a13-forest":
+            require(label in towns and src == "A13-15 L07/08/09 + 30 m" and f["doyu_pct"] == 0
+                    and f["doyu_touch"] is False and f["doyu_shift"] is None
+                    and f["skithru"] == "unverified", "A13 forest")
         elif f["doyu_basis"] == "polygon":
             require(isinstance(src, str) and re.fullmatch(r"(?:DOP|199(?:12|13|16|18|19|21)00)/2021", src), "district")
         else:
@@ -688,7 +688,7 @@ def check_handoff_audit(reports, rows):
     for pid, r in reports.items():
         require(pid in rows and re.fullmatch(r"HB-[0-9]+", pid)
                 and set(r) in (fields, fields | metrics), "audit fields")
-        require(r["lane"] in {"hokkaido-batch", "component", "restation", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
+        require(r["lane"] in {"hokkaido-batch", "component", "restation", "graded", "kamikawa-v2", *BST_LANES,
                               "verify-doyu", "forestry-laser"}
                 and r["status"] in {"ok", "seam fixed", "re-survey flag", "chiban pending", "mismatch"}
                 and type(r["parcels"]) is int and r["parcels"] == rows[pid]["parcel_count"]
@@ -807,7 +807,7 @@ def check_batch(data, sent):
         "handoff IDs",
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
-            (set(data) & {"return_audit", "bounded_audit", "northern", "belt_resume"}), "batch")
+            (set(data) & {"return_audit", "bounded_audit", "northern", "belt_resume", "outside"}), "batch")
     require_replay_policy(data["plots"].values(), json.loads((DOCS.parent / "scripts/snowrecon_policy.json").read_bytes()))
     targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
     keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
@@ -914,12 +914,12 @@ def check_batch(data, sent):
         "empty_diagnosis coverage not_uphill road floor relief return steep cat_no_data "
         "cat_infeasible cat tbar"
     ).split())
-    for group in ("backup", "funnel", "northern", "belt_resume"):
+    for group in ("backup", "funnel", "northern", "belt_resume", "outside"):
         for town, counts in batch.get(group, {}).items():
             require(
                 re.fullmatch(r"[一-龯ァ-ヶ]+[市町村]", town)
                 and all(
-                    (k in north_fields if group in ("northern", "belt_resume") else re.fullmatch("[a-z_]+", k))
+                    (k in north_fields | {"moj", "outside", "base_only"} if group == "outside" else k in north_fields if group in ("northern", "belt_resume") else re.fullmatch("[a-z_]+", k))
                     and type(n) is int and n >= 0 for k, n in counts.items()
                 ),
                 group,
@@ -954,7 +954,8 @@ def check_batch(data, sent):
                 "floor_v2",
             }
         require(
-            (row["municipality"] in batch["funnel"] or row.get("lane") == "trim-bst" and re.fullmatch("[一-龯ぁ-んァ-ンー々]+[市町村]", row["municipality"]))
+            (row["municipality"] in batch["funnel"] or row.get("lane") == "trim-bst" and re.fullmatch("[一-龯ぁ-んァ-ンー々]+[市町村]", row["municipality"])
+             or row.get("lane") == "doyu-outside" and row["municipality"] in batch["outside"])
             and re.fullmatch(r"\d{8}", row["mesh"])
             and row["floor"] in ("pass", "fail", "marginal", None)
             and row["land_use"] in ("none", "notice", "blocked", "permit", "unknown")
@@ -973,10 +974,11 @@ def check_batch(data, sent):
                     and all(row[k] is None or type(row[k]) in (int, float) and row[k] >= 0
                             for k in ("lidar_return_5m", "lidar_return_10m")), "DEM1A samples")
             summary = summary | {"lidar_coverage", "lidar_return_5m", "lidar_return_10m"}
-        bst = row.get("lane") in ("base+skithrough", "trim-bst")
+        bst = row.get("lane") in BST_LANES
+        base_only = row.get("lane") == "doyu-outside" and not row["skithru_parcels"]
         if bst:
             require(pid and row.get("base_clear") is True and "parcels" not in row
-                    and row["base_parcels"] and 1 <= len(row["skithru_parcels"]) <= 10
+                    and row["base_parcels"] and (0 if base_only else 1) <= len(row["skithru_parcels"]) <= 10
                     and row["return_mode"] in {"natural", "graded"}
                     and row["resort"] in {"niseko", "rusutsu", "furano", "kiroro"}
                     and type(row["resort_km"]) in (float, int)
@@ -1071,6 +1073,10 @@ def check_batch(data, sent):
                 require(ID.fullmatch(row["parent_id"]) and type(row["approximate"]) is bool
                         and all(type(row[k]) is int and row[k] >= 0 for k in ("added_base", "added_ski")), pid)
                 extra |= {"parent_id", "approximate", "added_base", "added_ski"}
+            if row["lane"] == "doyu-outside":
+                require(row["doyu_basis"] == "outside-a13-forest" and row["doyu_pct"] == 0
+                        and row["doyu_src"] == "A13-15 L07/08/09 + 30 m", "A13 basis")
+                extra |= {"doyu_basis", "doyu_pct", "doyu_src"}
             if "floor_v2" in row:
                 require(row["floor_v2"] == "pass" and row["floor_v1"] in ("pass", "fail", "marginal"), pid)
                 extra |= {"floor_v1", "floor_v2"}
@@ -1178,7 +1184,7 @@ def check_batch(data, sent):
         optional_lines = {"return", "dropped"} if row.get("lane") == "trim-bst" else {"return"}
         require(
             set(overlay) == {"tbar", "paths", "lines"}
-            and (set(overlay["lines"]) - optional_lines == {"base", "skithru"} if bst else set(overlay["lines"]) <= {"steep", "return"})
+            and (set(overlay["lines"]) - optional_lines == ({"base"} if base_only else {"base", "skithru"}) if bst else set(overlay["lines"]) <= {"steep", "return"})
             and set(overlay["paths"]) <= {"cat", "tracked"},
             pid,
         )
@@ -1252,7 +1258,32 @@ def check_restation(report, batch):
             == "cd329caf0f2ab2e12ca3a9b3f355cefadf288e49186c2b6ce3759692946959e0", "unreviewed station evidence")
 
 
+def check_forest_review():
+    import csv
+    root = DOCS / "evidence/run75"
+    forest = json.loads((DOCS.parent / "data/snowrecon_forest.json").read_bytes())
+    expected = {pid for pid, row in forest.items()
+                if row.get("doyu_basis") in ("unverified", "outside-a13-forest", "polygon")}
+    seen = set()
+    for row in features(root / "envelope.geojson"):
+        require(set(row) == {"id", "overlap_m2"} and ID.fullmatch(row["id"])
+                and row["id"] in expected - seen and type(row["overlap_m2"]) in (int, float)
+                and math.isfinite(row["overlap_m2"]) and row["overlap_m2"] >= 0, "A13 envelope")
+        seen.add(row["id"])
+    require(seen == expected, "A13 inventory")
+    lead = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["registry_review"]
+    expected = [[lead["town"], *lot, role] for role in ("base", "ski") for lot in lead[role+"_lots"]]
+    with (root / "registry.csv").open() as file:
+        fields, *rows = csv.reader(file)
+    require(fields == "municipality 所在 地番 role a13_buffer_overlap_m2 status".split()
+            and [r[:4] for r in rows] == expected
+            and all(len(r) == 6 and re.fullmatch(r"[0-9]+[.][0-9]{1,2}", r[4])
+                    and r[5] == "unverified / graded policy pending" for r in rows), "A13 registry")
+    print(f"Checked {len(seen)} forest overlays and {len(rows)} registry parcel references.")
+
+
 def main():
+    check_forest_review()
     if __package__:
         from .snowrecon_landsale import check as check_sales
     else:
