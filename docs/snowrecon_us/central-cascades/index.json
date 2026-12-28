@@ -1,0 +1,205 @@
+{
+  "rows": [],
+  "screened": {
+    "Lane": {
+      "Central Cascades": {
+        "records": 5334,
+        "screened": 628,
+        "private": 221,
+        "public": 407,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Klamath": {
+      "Central Cascades": {
+        "records": 18,
+        "screened": 7,
+        "private": 3,
+        "public": 4,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Linn": {
+      "Central Cascades": {
+        "records": 1311,
+        "screened": 771,
+        "private": 452,
+        "public": 319,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 2,
+        "pairs": 0,
+        "steep_rejects": 2,
+        "tiers": {
+          "fail": 2
+        },
+        "published": 0
+      }
+    },
+    "Marion": {
+      "Central Cascades": {
+        "records": 2110,
+        "screened": 246,
+        "private": 101,
+        "public": 145,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Jefferson": {
+      "Central Cascades": {
+        "records": 2892,
+        "screened": 263,
+        "private": 112,
+        "public": 102,
+        "tribal": 49,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Lane south": {
+      "Central Cascades": {
+        "records": 101,
+        "screened": 58,
+        "private": 0,
+        "public": 58,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Deschutes north": {
+      "Central Cascades": {
+        "records": 79,
+        "screened": 21,
+        "private": 16,
+        "public": 5,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Lane west": {
+      "Central Cascades": {
+        "records": 2669,
+        "screened": 600,
+        "private": 380,
+        "public": 220,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Klamath crest": {
+      "Central Cascades": {
+        "records": 33,
+        "screened": 0,
+        "private": 0,
+        "public": 0,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Lane divide": {
+      "Central Cascades": {
+        "records": 7,
+        "screened": 0,
+        "private": 0,
+        "public": 0,
+        "tribal": 0,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    },
+    "Linn crest": {
+      "Central Cascades": {
+        "records": 16,
+        "screened": 6,
+        "private": 0,
+        "public": 4,
+        "tribal": 2,
+        "invalid_id": 0,
+        "outside_dem": 0,
+        "above_floor": 0,
+        "pairs": 0,
+        "steep_rejects": 0,
+        "tiers": {
+          "fail": 0
+        },
+        "published": 0
+      }
+    }
+  },
+  "passes": 0,
+  "distinct_pass_sites": 0
+}

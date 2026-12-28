@@ -1,4 +1,4 @@
-"""Closed public schemas and outline checks for the two mountain-window decks."""
+"""Closed public schemas and outline checks for the mountain-window decks."""
 
 import json
 import math
@@ -6,7 +6,21 @@ import re
 
 EAST = "east-or"
 CASCADES = "warners-east-cascades"
+CENTRAL = "central-cascades"
 COUNTIES = {
+    CENTRAL: {
+        "Lane",
+        "Lane south",
+        "Lane west",
+        "Lane divide",
+        "Marion",
+        "Linn",
+        "Linn crest",
+        "Klamath",
+        "Klamath crest",
+        "Deschutes north",
+        "Jefferson",
+    },
     EAST: {"Baker", "Union", "Grant", "Harney", "Wallowa"},
     CASCADES: {
         "Lake",
@@ -19,6 +33,10 @@ COUNTIES = {
     },
 }
 PATTERN = {
+    "Lane": r"\d{13}",
+    "Jefferson": r"[0-9A-Z ]{10,22}",
+    "Linn": r"\d{2}S\d{2}E[A-Z0-9 ]{7,10}",
+    "Marion": r"\d{13,15}",
     "Wallowa": r"\d{6}-\d{1,5}",
     "Modoc": r"\d{3}-\d{3}-\d{3}-\d{3}",
     "Deschutes": r"\d{10,16}",
@@ -28,6 +46,7 @@ PATTERN = {
     "Okanogan": r"\d{8,18}",
 }
 REGIONS = {
+    "Central Cascades",
     "Blue Mountains",
     "Elkhorn / Blue",
     "Wallowas",
@@ -101,7 +120,7 @@ def taxlot(county, value):
 
 
 def check_row(row, slug, coordinates):
-    numbers = NUMBERS | ({"covered_return_m"} if slug == CASCADES else set())
+    numbers = NUMBERS | ({"covered_return_m"} if slug in (CASCADES, CENTRAL) else set())
     require(set(row) == numbers | FLAGS | OTHER)
     require(
         all(
@@ -112,13 +131,17 @@ def check_row(row, slug, coordinates):
     require(all(type(row[k]) is bool for k in FLAGS) and row["score"] is None)
     c = row["county"]
     require(c in COUNTIES[slug] and row["deck"] == slug)
+    if slug == CENTRAL:
+        c = c.split()[0]
     region, location, state = row["area"].split(", ")
     require(
         region in REGIONS and location == c + " Co." and state in {"OR", "WA", "CA"}
     )
     ids = row["parcel"].split(" + ")
     require(1 <= len(ids) <= 2 and all(taxlot(c, pid) for pid in ids))
-    prefix = "EOR" if slug == EAST else "WEC"
+    prefix = {EAST: "EOR", CASCADES: "WEC", CENTRAL: "CC"}[slug]
+    if slug == CENTRAL:
+        ids = [pid.replace(" ", "") for pid in ids]
     require(
         re.fullmatch(
             prefix + r"-[0-9]{5}-" + re.escape("-".join(ids)), row["snowrecon_id"]
@@ -172,16 +195,27 @@ def check_privacy(docs, coordinates):
         folder = docs / "snowrecon_us" / slug
         if not folder.exists():
             continue
-        require(
-            {p.name for p in folder.iterdir()}
-            == {"index.json", "index.html", "neighbors"}
-        )
         data = json.loads((folder / "index.json").read_bytes())
+        expected = {"index.json", "index.html", "neighbors"}
+        if slug == CENTRAL:
+            expected = {"index.json", "README.md"}
+            if data["rows"] or (folder / "neighbors").exists():
+                expected.add("neighbors")
+            for key in ("passes", "distinct_pass_sites"):
+                require(type(data[key]) is int and 0 <= data[key] <= len(data["rows"]))
+            require(
+                data["distinct_pass_sites"]
+                <= data["passes"]
+                == sum(r["passed"] for r in data["rows"])
+            )
+        require({p.name for p in folder.iterdir()} == expected)
         require(
             set(data)
             == (
                 {"rows", "screened", "also_in"}
                 if slug == EAST
+                else {"rows", "screened", "passes", "distinct_pass_sites"}
+                if slug == CENTRAL
                 else {"rows", "screened"}
             )
         )
@@ -191,15 +225,32 @@ def check_privacy(docs, coordinates):
             for stats in areas.values():
                 require(
                     set(stats)
-                    == {
-                        "singles",
-                        "pairs",
-                        "relief",
-                        "missing",
-                        "prefiltered",
-                        "published",
-                        "tiers",
-                    }
+                    == (
+                        {
+                            "records",
+                            "screened",
+                            "private",
+                            "public",
+                            "tribal",
+                            "invalid_id",
+                            "outside_dem",
+                            "above_floor",
+                            "pairs",
+                            "tiers",
+                            "published",
+                            "steep_rejects",
+                        }
+                        if slug == CENTRAL
+                        else {
+                            "singles",
+                            "pairs",
+                            "relief",
+                            "missing",
+                            "prefiltered",
+                            "published",
+                            "tiers",
+                        }
+                    )
                 )
                 require(set(stats["tiers"]) <= TIERS | {"fail"})
                 require(all(type(x) is int for x in stats["tiers"].values()))
@@ -213,6 +264,9 @@ def check_privacy(docs, coordinates):
                         and all(re.fullmatch(r"ORID-[0-9]{3}", s) for s in ids)
                     )
         neighbors = folder / "neighbors"
+        if slug == CENTRAL and not data["rows"] and not neighbors.exists():
+            print("Checked aggregate coverage", slug)
+            continue
         for row in data["rows"]:
             check_row(row, slug, coordinates)
         require(
@@ -237,7 +291,18 @@ def check_polygons(docs, check_inholdings):
         folder = docs / "snowrecon_us" / slug
         if not folder.exists():
             continue
-        rows = json.loads((folder / "index.json").read_bytes())["rows"]
+        data = json.loads((folder / "index.json").read_bytes())
+        rows = data["rows"]
+        if slug == CENTRAL and rows == []:
+            require(data["passes"] == data["distinct_pass_sites"] == 0)
+            require(not any((folder / "neighbors").glob("*")))
+            require(
+                all(
+                    a["Central Cascades"]["published"] == 0
+                    for a in data["screened"].values()
+                )
+            )
+            continue
         require(not check_inholdings(rows))
         for row in rows:
             key = row["snowrecon_id"]
