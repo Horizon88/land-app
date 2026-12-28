@@ -1194,6 +1194,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // #snowrecon-north44 and #snowrecon-multiparcel open the newer Hokkaido decks.
   // #snowrecon-rankoshi opens the Rankoshi–Niseko–Rusutsu deck.
   // #snowrecon-furano opens the Furano deck.
+  if(location.hash.split('?')[0]==='#snowrecon-utah') return location.replace('snowrecon_us/utah/index.html'+location.search+location.hash);
   const snowHashes = {
     '#snowrecon': null,
     '#snowrecon-decisions': 'decisions',
