@@ -27,7 +27,7 @@ RADIUS = 60
 JMA = "https://www.data.jma.go.jp/stats/etrn/"
 MESH_REGIONS = {"Shiribeshi", "Kamikawa", "North44", "Tohoku"}
 MESH_SRC = "G02-12"
-MESH_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/"
+MESH_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/G02/{source}/"
 
 
 if __package__:
@@ -80,25 +80,54 @@ def mesh():
     return json.loads((ROOT / "data/snowrecon_mesh.json").read_bytes())
 
 
-def load_mesh(codes, hashes):
+def snow_columns(names, arrays):
+    # MLIT KS-PS-G02 v3.0 p.12, 年最深積雪 in cm. Never assume DBF column order.
+    columns = dict(zip(names, arrays))
+    return columns["G02_001"], columns["G02_058"]
+
+
+def normal_depth(value):
+    # G02-22 explicitly encodes absent observations as 999999.
+    # Retain the G02-12 validity window and never impute a depth.
+    return int(value) if value is not None and 0 <= value < 1000 else None
+
+
+def region_key(source):
+    return {"G02-12": "regions", "G02-22": "regions_g02_22"}[source]
+
+
+def load_mesh(codes, hashes, *, source=MESH_SRC):
     """Extract annual maximum normals from pinned MLIT tiles, never the monthly fields."""
+    region_key(source)
     import pyogrio
     CACHE.mkdir(parents=True, exist_ok=True)
     depths = {}
     for tile in sorted({c[:4] for c in codes}):
-        name = f"G02-12_{tile}-jgd_GML.zip"
+        name = f"{source}_{tile}-jgd_GML.zip"
         path = CACHE / name
         raw = path.read_bytes() if path.exists() else subprocess.check_output(
-            ["curl", "-fsSL", "--retry", "2", "--max-time", "90", MESH_URL + name])
+            ["curl", "-fsSL", "--retry", "2", "--max-time", "90", MESH_URL.format(source=source) + name])
         if hashlib.sha256(raw).hexdigest() != hashes[tile]:
             raise ValueError(f"changed mesh tile {tile}")
         if not path.exists():
             path.write_bytes(raw)
         with zipfile.ZipFile(path) as archive:
             shp, = [n for n in archive.namelist() if n.endswith(".shp")]
-        ids, values = pyogrio.raw.read(f"/vsizip/{path.resolve()}/{shp}",
-                                       columns=["G02_001", "G02_058"], read_geometry=False)[3]
-        depths.update({c: int(v) for c, v in zip(ids, values) if c in codes and 0 <= v < 1000})
+            if source == "G02-22":
+                meta, = [n for n in archive.namelist() if "KS-META" in n and n.endswith(".xml")]
+                if "メッシュ平年値2020" not in archive.read(meta).decode("cp932"):
+                    raise ValueError("unexpected JMA normal for " + tile)
+        meta, _, _, arrays = pyogrio.raw.read(f"/vsizip/{path.resolve()}/{shp}",
+                                       columns=["G02_001", "G02_058"], read_geometry=False)
+        ids, values = snow_columns(meta["fields"], arrays)
+        for c, v in zip(ids, values):
+            if c not in codes:
+                continue
+            depth = normal_depth(v)
+            if depth is not None:
+                if c in depths and depths[c] != depth:
+                    raise ValueError("ambiguous mesh depth " + c)
+                depths[c] = depth
     return depths
 
 
@@ -452,10 +481,10 @@ def crossing(f, target, predictor, anchor=False):
     return floor, sqrt(rss/(f["n"]-2)*(1/f["n"]+(floor-x)**2/xx))/slope
 
 
-def fit_mesh(stations, target):
+def fit_mesh(stations, target, *, source=MESH_SRC):
     f = fit([s for s in stations if s.get("mesh_max_cm") is not None], "mesh_max_cm")
     star, se = crossing(f, target, "mesh_max_cm")
-    f.update(basis="mesh" if star is not None else "station", mesh_src=MESH_SRC,
+    f.update(basis="mesh" if star is not None else "station", mesh_src=source,
              mesh_cm_star=star, mesh_se_cm=se)
     if star is None:
         f["local_stations"] = stations
@@ -640,6 +669,17 @@ def build(rows, source="ghcn"):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", choices=("G02-12", "G02-22"), default=MESH_SRC)
+    parser.add_argument("--fit", action="store_true")
+    args = parser.parse_args()
+    if args.fit:
+        from snowrecon_floor_currency import fit_sources
+        fit_sources(write=args.source == "G02-22")
+        raise SystemExit
+    if args.source != MESH_SRC:
+        parser.error("comparison edition requires --fit")
     if os.environ.get("SNOWRECON_VERIFY_MESH"):
         terrain = json.loads((ROOT / "data/snowrecon_terrain.json").read_bytes())
         for pid, row in plots().items():
@@ -657,5 +697,9 @@ if __name__ == "__main__":
                                            separators=(",", ":"), allow_nan=False) + "\n")
     source = os.environ.get("SNOWLINE_SOURCE", "ghcn")
     result = stamped("data/snowrecon_snowline.json", build(plots(), source))
+    if (ROOT / "data/snowrecon_snowline.json").exists():
+        previous = json.loads((ROOT / "data/snowrecon_snowline.json").read_bytes())
+        if "regions_g02_22" in previous:
+            result["regions_g02_22"] = previous["regions_g02_22"]
     (ROOT / "data/snowrecon_snowline.json").write_text(
         json.dumps(result, indent=1, allow_nan=False) + "\n")

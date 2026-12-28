@@ -171,6 +171,8 @@
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
   .snow-top:has(#policyPanel[open]){max-height:85vh;overflow:auto}
   #policyPanel label,#policyPanel a{display:flex;gap:8px;padding:9px 0;border-top:1px solid #ffffff24;align-items:flex-start}
+  .normal-row{padding:7px 0;border-bottom:1px solid #ffffff24;font-variant-numeric:tabular-nums}
+  .normal-row strong{color:#f8cf85}
   #policyPanel label{cursor:pointer}
   .lift-case{padding:10px 0;border-bottom:1px solid var(--border);line-height:1.5}
   .lift-case .btn{margin-top:7px}
@@ -2934,6 +2936,34 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <small>Snow sensitivity only · ${sum(t=>t.lower_pass.length)} of ${sum(t=>t.marginal)} marginal cells would pass at ${belt[0].band[0]} cm plus the same uncertainty margin. These cells add no sites.</small>
       <a href="snowrecon_preview_search.json">Search evidence and remaining work</a></details>`;
   }
+  let normalsPreview;
+  function normalChip(row,version="verdict"){
+    if(!row) return '';
+    return ['G02-12','G02-22'].map(src=>{
+      const {cm,[version]:verdict}=row[src];
+      return (verdict==='pass'?'✓':verdict==='fail'?'✗':verdict==='marginal'?'±':'?')+
+        ' '+(cm==null?'unavailable':cm+' cm')+' '+src;
+    }).join(' · ');
+  }
+  function normalsPanel(){
+    if(!currency) return '<small>Snow comparison unavailable</small>';
+    const {sites,misses,towns}=currency;
+    const preview=normalsPreview??(currency.preview_source==='G02-22');
+    const changed=sites.filter(r=>r.flip.includes('→')).length;
+    const count=['v1','v2'].map(v=>Object.values(towns).reduce((n,t)=>n+
+      Object.entries(t[v]).reduce((a,[k,x])=>a+(k.includes('→')?x:0),0),0));
+    const result=r=>`<div class="normal-row"><b>${escHtml(r.id)} · ${escHtml(r.town)}</b> · ${r.version}
+      <small>${normalChip(r)}</small><strong>${escHtml(r.flip==='same'?r['G02-12'].verdict:r.flip)}</strong>
+      · pass from ${['G02-12','G02-22'].map(s=>(r[s].threshold+r[s].se).toFixed(2)).join(' → ')} cm</div>`;
+    return `<label><input type="checkbox" id="normalsPreview" ${preview?'checked':''}>
+      <span><b>Snow normals · 1981–2010 (G02-12) vs 1991–2020 (G02-22)</b>
+      <small>${changed} of ${sites.length} site verdicts change · ${count[0]} v1 and ${count[1]} v2 grid changes. Preview only.</small></span></label>
+      <section id="normalResults" ${preview?'':'hidden'}>
+      <small>Annual maximum depth · MLIT / JMA. ✓ pass · ± marginal · ✗ fail. Each period uses its own fit.</small>
+      ${['verified','conditional'].map(k=>'<h4>'+k.toUpperCase()+'</h4>'+sites.filter(r=>r.status===k).map(result).join('')).join('')}
+      <details><summary>Floor stops · ${misses.length} records</summary>${misses.map(result).join('')}</details>
+      <a href="snowrecon_floor_currency.json">All mesh verdicts and regional fits</a></section>`;
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
@@ -2957,7 +2987,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
       ${searchPanel()}
       <div>道有林 · 2014 民有林 coverage failed calibration. Keep registry checks. <a href="evidence/run83/index.html">Town results, aerials and lookup packet</a></div>
-      ${capacityDecision()}${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
+      ${capacityDecision()}${normalsPanel()}${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
   }
   const floorPreviewKey='snowrecon_floor_preview_v2';
@@ -3387,6 +3417,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(areas) areas.ontoggle=()=>capacityList(areas);
     const decisions=panel.querySelector('#policyPanel');
     if(decisions){
+      const normals=decisions.querySelector('#normalsPreview');
+      if(normals) normals.onchange=()=>{
+        normalsPreview=normals.checked;
+        decisions.querySelector('#normalResults').hidden=!normalsPreview;
+      };
       decisions.querySelectorAll('[data-lift-map]').forEach(button=>button.onclick=()=>openLiftMap(button.dataset.liftMap));
       decisions.ontoggle=()=>{ if(decisions.isConnected) policyOpen=decisions.open; };
       decisions.querySelectorAll('[data-policy]').forEach(box=>box.onchange=()=>{
@@ -3447,9 +3482,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       openSnowDeck(tab).then(()=>document.getElementById('snowMap')?.scrollIntoView({block:'center'}));
     });
   }
-  let snowGrid={}, snowSales={}, iwateReport, frontier=null;
+  let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3459,7 +3494,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
-      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),loadBitterroot()]);
+      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),loadBitterroot()]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
@@ -3514,6 +3549,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowVerdict(r){
     const v=snowFacts(r);
+    const normals=currency?.cards[r.snowrecon_id];
+    const chip=normals?normalChip(normals,useFloorV2(normals.region)?'v2':'v1'):
+      normalChip(currency?.sites.find(x=>x.id===r.snowrecon_id));
     const labels={jp_base:'Forest',public:'PAD-US',floor:'Floor',steep:'Steep',return:'Return',cat:'Cat',road:'Road'};
     const gates=verifiedChecksFor(r).map(([key,,check])=>{
       return {key,label:labels[key],value:check(v)};
@@ -3526,6 +3564,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
       ${iwateReport?.sites[r.snowrecon_id]?'<span style="color:#ffcc80">'+registryHold(r.snowrecon_id)+'</span>':''}
       <span>${r.deck==='west-us'?escHtml(westEdge(v)):escHtml(floorPair(v))}</span>
+      ${chip?'<span class="normal-chip">Snow line '+chip+'</span>':''}
       ${r.batch?.lane==='restation'?'<span>DEM1A station · '+r.batch.station_votes+'/16 grids · road '+r.batch.coarse_road_m+' → '+r.osm_road_m+' m</span>':''}
       <strong>${v.hb && policyPreview.size?'Preview · ':''}${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
       <span>${escHtml([score,...resort].join(' · '))}</span></button>`;
@@ -6916,8 +6955,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const n=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+u:'Not measured';
     const badges=c=>{
       const pass=c.lasts_to_refill, view=c.view_targets;
+      const site=currency?.sites.find(row=>row.id===c.id);
+      const warning=site?.['G02-22'].verdict==='fail';
       return `<div class="dc-badges"><span class="${pass==null?'':pass?'clear':'short'}">${pass==null?'Capacity not measured':n(c.capacity_days,2)+' d supply '+(pass?'✓':'✕')} / ${n(c.storm_days,2)} d storm</span>
-        <span class="${view?.length?'clear':''}">${view==null?'View not measured':view.length?view.map(t=>names[t]).join(', ')+' clear':'No clear view'}</span></div>`;
+        <span class="${view?.length?'clear':''}">${view==null?'View not measured':view.length?view.map(t=>names[t]).join(', ')+' clear':'No clear view'}</span>
+        <span class="normal-chip ${warning?'short':''}">Snow line ${site?normalChip(site):'comparison unavailable'}</span></div>`;
     };
     const distances=c=>`<small>Base lifts · Niseko ${n(c.km.niseko)} · Rusutsu ${n(c.km.rusutsu)} · Furano ${n(c.km.furano)} km</small>`;
     const flag=cards.filter(c=>c.flag);
@@ -6948,7 +6990,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${field('Terrain',n(c.relief,1,' m relief')+' · natural MSR '+n(c.median)+' m [p25 '+n(c.p25)+' m] · >35° '+n(c.steep,0,' m')+' · passes steep gate')}
         ${field('Graded','3 / 5 m grids · '+c.graded.map(v=>n(v,1)).join(' / ')+' m drop')}
         ${field('Track',c.track_km==null?'Length, turns and max pitch not measured':n(c.track_km,3,' km')+' · '+c.turns+' switchbacks · '+n(c.max_deg,1,'° max'))}
-        ${field('Snow floor','v1 '+c.floor_v1+' · v2 '+(c.floor_v2||'not measured')+' · '+c.cm+' cm at '+c.snow_point+' ('+c.cell+')')}
+        ${field('Snow floor','G02-12 · v1 '+c.floor_v1+' · v2 '+(c.floor_v2||'not measured')+' · '+c.cm+' cm at '+c.snow_point+' ('+c.cell+')')}
         ${field('Storm',c.station+' · '+n(c.storm_days,2)+' days between storms')}
         ${field('Capacity',n(c.capacity_days,2,' days')+' · '+c.assumptions.riders+' riders × '+c.assumptions.laps_per_day+' laps · '+c.assumptions.track_width_m+' m width · '+(100*c.assumptions.usable_share)+'% usable')}
         ${field('GSI sight lines',Object.entries(c.view_clear_m).map(([k,v])=>names[k]+' '+n(v,1,' m')+(c.map.rays[k]?'':' (line unavailable)')).join(' · '))}
@@ -7180,7 +7222,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       // Reuse the planner's loaded summaries when available.
       SnowReconMap.mount(r, DATA, {
         forestCheck:iwateReport?.sites[r.snowrecon_id],
-        capacity:frontier?.sites[pid], grid:snowGrid, gridMode, changeGrid:mode=>{
+        capacity:frontier?.sites[pid], delta:currency?.cells, grid:snowGrid, gridMode, changeGrid:mode=>{
           setFloorPreview(mode==='v2');
           gridMode=mode;
           snowIdx=Math.max(0,snowDeck(snowTab).indexOf(r));

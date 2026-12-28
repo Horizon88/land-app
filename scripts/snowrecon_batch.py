@@ -292,13 +292,19 @@ def status(g, layers):
     return land.measure(g, [zones[i] for i in matched], area=lambda p: core.to_metres(p, crs).area)["status"]
 
 
-def floor(name, point, *, region=None, version=None):
+def floor(name, point, *, region=None, version=None, source=climate.MESH_SRC):
     region = region or ("Kamikawa" if name == "南富良野町" else "North44" if name in NORTHERN else "Shiribeshi")
     policy = inputs.policy()
     version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
-    fit = read("data/snowrecon_snowline.json")["regions"][region]
+    fit = read("data/snowrecon_snowline.json")[climate.region_key(source)][region]
+    if fit["mesh_src"] != source:
+        raise ValueError("mixed floor source")
     code = climate.mesh_code(*point[::-1])
-    cm = climate.load_mesh({code}, climate.mesh()["sha256"]).get(code)
+    # Like the opportunity grid, include Wakkanai tile 6841. Previously the
+    # batch looked only in the fit inventory and could not resolve that tile.
+    # Fetch a missing pinned archive on demand, including the G02-12 supplement.
+    from snowrecon_opportunity import depths
+    cm = depths({code}, True, source=source).get(code)
     threshold, se = fit["mesh_cm_star"], fit["mesh_se_cm"]
     if version == "v2":
         op = fit["floor_v2"]

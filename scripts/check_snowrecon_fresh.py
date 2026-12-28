@@ -1,4 +1,4 @@
-"""Offline check of the committed SnowRecon dependency graph."""
+"""Dependency and pinned mesh check of the committed SnowRecon dependency graph."""
 import json
 import sys
 
@@ -43,4 +43,7 @@ def check(root=ROOT):
 
 
 if __name__ == "__main__":
-    sys.exit(bool(check()))
+    if check():
+        sys.exit(1)
+    import snowrecon_floor_currency as currency
+    currency.build(check=True)

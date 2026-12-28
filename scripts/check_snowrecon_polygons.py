@@ -1087,6 +1087,8 @@ def main():
     generate(check=True)
     from snowrecon_opportunity import check_products
     check_products()
+    import snowrecon_floor_currency as currency
+    currency.build(check=True)
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
     import snowrecon_preview_search as search

@@ -725,8 +725,20 @@ async function check() {
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
+      const normals=policyPanel.locator('#normalsPreview');
+      assert.equal(await normals.isChecked(),false);
+      await normals.check();
+      const changes=policyPanel.locator('#normalResults');
+      assert.equal(await changes.locator(':scope > .normal-row').count(),13);
+      assert.ok(await changes.evaluate(t=>t.getBoundingClientRect().right<=375));
+      if(process.env.SNOWRECON_R89_SCREENSHOT) {
+        await normals.scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'sites.png')});
+      }
+      await normals.uncheck();
       assert.match(await policyPanel.innerText(),/2014 民有林 coverage failed calibration/);
       assert.equal(await policyPanel.locator('a[href="evidence/run83/index.html"]').count(),1);
       assert.equal(await policyPanel.locator('[data-policy="accept_minyurin_2014"]').count(),0);
@@ -917,6 +929,19 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=RN-07#snowrecon-rankoshi?layers=opportunity',{waitUntil:'domcontentloaded'});
     await page.locator('#snowLayers').click();
     await page.locator('#snowOpportunity[aria-pressed="true"]').waitFor();
+    const delta=page.locator('#snowSnowDelta');
+    assert.equal(await delta.getAttribute('aria-pressed'),'false');
+    await delta.click();
+    await page.waitForFunction(()=>Number(document.querySelector('#snowSnowDelta')?.dataset.visible)>0);
+    if(process.env.SNOWRECON_R89_SCREENSHOT){
+      await page.locator('#snowLayerDone').click();
+      await page.evaluate(()=>{ window.testMap.setZoom(12,{animate:false}); });
+      await page.waitForFunction(()=>document.querySelector('#snowMap img.leaflet-tile-loaded'));
+      await page.locator('#snowMap').screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'delta.png')});
+      await page.locator('#snowLayers').click();
+    }
+    await delta.click();
+    console.log('Verified both snow normals, 13 site rows and opt-in snowDelta mesh rectangles');
     const gridShots=process.env.SNOW_GRID_EVIDENCE;
     if(gridShots) await page.locator('#snowLayerPanel').screenshot({path:path.join(gridShots,'layers.png')});
     await page.evaluate(()=>{
@@ -955,12 +980,27 @@ async function check() {
     const review=page.locator('#decisionPanel');
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
+    const comparisons=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_floor_currency.json'))).sites;
+    const conditional=comparisons.filter(row=>row.status==='conditional');
+    assert.equal(conditional.length,8);
+    for(const row of conditional){
+      const chip=review.locator('[data-site]').filter({hasText:row.id}).locator('.normal-chip');
+      const mark=row['G02-22'].verdict==='fail'?'✗':'✓';
+      assert.equal(await chip.innerText(),`Snow line ✓ ${row['G02-12'].cm} cm G02-12 · ${mark} ${row['G02-22'].cm} cm G02-22`);
+    }
+    assert.equal(await review.locator('.normal-chip.short').count(),3);
     assert.match(await review.innerText(),/8 distinct conditional sites/);
     assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await review.locator('[data-site="0"]').click();
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
     assert.match(await review.innerText(),/HB-031/i);
+    assert.match(await review.locator('.normal-chip.short').innerText(),/Snow line ✓ .*G02-12 · ✗ .*G02-22/);
+    if(process.env.SNOWRECON_R89_SCREENSHOT){
+      await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
+        .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
+      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'decision.png')});
+    }
     const layers=review.locator('.lift-keys button');
     assert.equal(await layers.count(),11);
     assert.equal(await review.locator('.cap-strip meter').count(),4);
@@ -984,6 +1024,8 @@ async function check() {
     await review.locator('.leaflet-container').waitFor();
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
+    assert.match(await review.locator('.normal-chip').innerText(),/Snow line ✓ .*G02-12 · ✓ .*G02-22/);
+    console.log('Verified eight decision snow comparisons, three G02-22 warnings and individual card chips');
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
     await review.locator('[data-layer="envelopeT3"]').click();

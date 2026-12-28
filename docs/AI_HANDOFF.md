@@ -30,6 +30,25 @@ Use complete MOJ 2026 lots, the BST A13 and land screens, mapped adjacency up to
 
 For full replay set a fresh external `SNOWRECON_FRONTIER_CACHE` and the Run 71 `MODEL` directory. Run `python3 scripts/snowrecon_capacity_frontier.py --index` with the pinned MOJ and spatial caches (Python 3.9, Shapely 2.0), then in the V2 environment (Python 3.11, Shapely 2.1) run the same script with `--sites verified,graded,tbar-flag` and then `--areas belt --top 20`. Use `--check` for offline validation. Additional JMA station groups, inventory digests and whole-lot roles are in `scripts/snowrecon_capacity_sources.json`. Site weather keeps the original JMA station and series. Views use the highest sampled point with the Run 71 GSI clearance test. Distances use the footprint centroid and Run 86 lift endpoints (© OpenStreetMap contributors).
 
+## SnowRecon Run 89 · Snow normals decision
+
+**Review snow before commissioning the five verified lookups.** The 1991–2020 edition puts all five below the recalibrated floor. Three of eight conditional sites also fail (HB-021, HB-025 and HB-031). 赤井川村 bases 3 and 4 now pass snow. Their later gates still need testing. The old snow passes at HB-001, HB-004 and HB-008 look like an artefact of G02-12. They sit on a sharp, non-physical edge in the modelled snow field. The jumps largely disappear in G02-22.
+
+| Site | Base cell and adjacent cell | G02-12 depth (cm) | G02-22 depth (cm) |
+|---|---|---|---|
+| HB-001 | 63404796 and 63404795 (west) | 303 and 80 | 71 and 66 |
+| HB-004 | 63405762 and 63405751 (southwest) | 252 and 76 | 101 and 63 |
+| HB-008 | 63407764 and 63407753 (southwest) | 241 and 121 | 118 and 111 |
+
+These are modelled 1 km cells. The differences between editions cannot establish how much snow a property has lost. The Decisions list and site cards show both verdicts. The conditional CSV still reflects the live G02-12 basis.
+
+Open Japan batch → Policy decisions → Snow normals. The switch previews the two periods and leaves admission, saved ranks and exports alone. `mesh_src` defaults to `G02-12` and selects the initial comparison view. Only explicit comparison calls use `G02-22`. Layers → Snow Δ shows the annual maximum depth difference in cm on comparable opportunity cells at zoom 9 or closer. Blue means deeper and orange means shallower.
+
+* Sources are 国土数値情報 [G02-12](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G02.html) and [G02-22](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G02-2022.html), processed from 気象庁 メッシュ平年値2010 and 平年値2020. See [KS-PS-G02 v3.0](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-G02-v3_0.pdf), PDF p.12. Join G02_001 (third-order JIS cell) to G02_058 (年最深積雪, integer cm). The new edition explicitly uses 999999 for missing data. Compare only valid pairs. Keep source files in the external snowline cache. The batch floor now includes the opportunity grid’s Wakkanai supplement (6841) and can fetch it on a cache miss. The 42 new zip hashes, specification hash and point-in-time catalogue hash are in `scripts/snowrecon_g02_22.json`.
+* The Idaho anchor, stations, OSM lift-base cells, major-area criterion and bootstrap are fixed. Compare each depth with its own edition’s unrounded fit. Pass starts at threshold + SE. Ineligible v2 regions inherit v1. The [comparison file](snowrecon_floor_currency.json) gives the column order for compact cell records, all town transition counts, missing codes, site gates and map-card verdicts. The two `band_se` values give signed distance from the Shiribeshi v1 threshold in SE units, older edition first.
+* Of 25,088 cells, 24,967 have both depths and 24,610 have comparable verdicts. The other 478 lack a measurement or regional assignment. Of the comparable cells, 5,569 change v1 class and 6,015 change v2 class. These counts include moves through marginal. The 17 historical floor records include a Run 78 study that inherits its trim’s gate.
+* Run `python3 scripts/snowrecon_floor_bases.py` with the original MOJ and DEM caches to rebuild the historical base-cell pins. Run 86 reserved IDs are matched by whole-lot fingerprint. Run `python3 scripts/snowrecon_snowline.py --source G02-22 --fit`, then `python3 scripts/snowrecon_floor_currency.py`. Freshness and polygon checks replay both editions using pinned archives, downloading any missing zip. G02-12 consumers project out the additive fits. No plot or eligibility change follows from regeneration.
+
 ## SnowRecon Run 86 · Compare conditional sites in Plot Swipe
 
 Open [Decisions](index.html#snowrecon-decisions) and select a site. The deck loads separately from the live shard. No policy change, ranking change or promotion occurs. The five verified sites remain in the live packet. Grading alone adds three distinct sites, grading with the T-bar flag adds seven, and adding Kamikawa v2 brings the increase to eight. No pair among the thirteen sites shares a lot or positive intersection area. The separate ski-through alternative held in Run 84 stays out of this comparison.

@@ -97,6 +97,9 @@ CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 PREVIEW_SEARCH = "docs/snowrecon_preview_search.json"
+G02_22 = "scripts/snowrecon_g02_22.json"
+FLOOR_BASES = "scripts/snowrecon_floor_bases.json"
+FLOOR_CURRENCY = "docs/snowrecon_floor_currency.json"
 DECISIONS = "docs/snowrecon_decisions.json"
 DECISION_PROOF = "scripts/snowrecon_decision_proof.json"
 PREVIEW_CSV = "data/snowrecon_handoff_preview.csv"
@@ -121,6 +124,9 @@ PRODUCTS = {
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
                      "preview_search.py"),
+    FLOOR_CURRENCY: ((G02_22, FLOOR_BASES, GRID, POLICY, BATCH, MESH, AUDIT, RETURN_SCALE,
+                      TBAR_DECISION, POLICY_REPORT, "scripts/snowrecon_batch_ids.json",
+                      "data/snowrecon_snowline.json"), "floor_currency.py"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
@@ -206,6 +212,7 @@ def cached_payload(product, root=ROOT):
 
 def v1_projection(data):
     """#112, screen and belt consume only v1. Exclude the feedback edge."""
+    data.pop("regions_g02_22", None)
     for path in (LOCAL, AUDIT):
         data["_inputs"].pop(path, None)
     for fit in data["regions"].values():
@@ -246,6 +253,8 @@ def policy(root=ROOT, *, optional=False, preview=False):
         raise ValueError(f"unregistered policy keys {sorted(extra)}")
     if raw != encode_policy(values):
         raise ValueError("expected sorted policy, one key per line, formatted with encode_policy()")
+    if values.get("mesh_src", "G02-12") not in ("G02-12", "G02-22"):
+        raise ValueError("invalid mesh_src")
     if values.get("tbar_role", "gate") not in ("gate", "flag"):
         raise ValueError("invalid tbar_role")
     if preview:
@@ -265,9 +274,10 @@ load_policy = policy  # Callers with an explicit policy override may shadow poli
 FLOOR = {"SNOWRECON_FLOOR_POLICY", "regions"}
 SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
-POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate")
+POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
     PREVIEW_SEARCH: FLOOR | GATES,
+    FLOOR_CURRENCY: {"mesh_src"},
     RETURN_SCALE: FLOOR | SURFACE | {"tbar_role"},  # BST and trim replay. Policy scenarios use POLICY_REPORT.
     MINYURIN: GATES | {"regions"},
     TBAR_DECISION: FLOOR | GATES,
@@ -301,6 +311,7 @@ BATCH_READS = {
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     PREVIEW_SEARCH: {"plots": LOTS},
+    FLOOR_CURRENCY: {"plots": {"municipality", "run", "floor", "floor_v1", "floor_v2"}},
     MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
     RETURN_SCALE: {"plots": LOTS, "sources": {"osm"},
                    "outside": {"coverage"}, "northern": {"coverage"}, "belt_resume": {"coverage"},
@@ -366,6 +377,10 @@ def view_projection(raw, root, paths):
 
 
 def snowline_projection(raw, root, paths):
+    if b'"regions_g02_22"' in raw:
+        data = json.loads(raw)
+        del data["regions_g02_22"]
+        raw = (json.dumps(data, indent=1) + "\n").encode()
     if AUDIT not in paths and any(
             key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
         raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
@@ -410,6 +425,7 @@ PROJECTIONS = {
         r for r in data["cards"] if r["deck"] == "honshu"]),
     (HONSHU_RESORTS, "data/snowrecon_snowline.json"): json_projection(
         lambda data: data["regions"]["Tohoku"]["floor_v2"]),
+    (FLOOR_CURRENCY, "data/snowrecon_snowline.json"): lambda raw, root, paths: raw,
     (None, VIEW_MANIFEST): view_projection,
     (None, PLOTS): plot_projection,
     (None, "data/snowrecon_snowline.json"): snowline_projection,
