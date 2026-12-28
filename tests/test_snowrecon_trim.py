@@ -101,7 +101,7 @@ def test_trim_card_policy_and_csv_require_audit(monkeypatch):
     assert not inputs.ready(row, {})
     policy = inputs.ROOT / "scripts/snowrecon_policy.json"
     read = Path.read_bytes
-    monkeypatch.setattr(Path, "read_bytes", lambda p: json.dumps({"allow_skithrough": True}).encode()
+    monkeypatch.setattr(Path, "read_bytes", lambda p: inputs.encode_policy({"allow_skithrough": True})
                         if p == policy else read(p))
     assert not list(csv.DictReader(inputs.batch_csv(data, set(), {}).splitlines()))
     audit = {pid: dict(input_sha256=inputs.parcel_digest(row), status="ok")}

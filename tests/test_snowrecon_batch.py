@@ -667,7 +667,7 @@ def test_bst_role_csv_and_card(monkeypatch):
     assert not list(csv.DictReader(inputs.batch_csv({pid: row}, set()).splitlines()))
     policy = inputs.ROOT / "scripts/snowrecon_policy.json"
     read = Path.read_bytes
-    monkeypatch.setattr(Path, "read_bytes", lambda p: json.dumps({"allow_skithrough": True}).encode()
+    monkeypatch.setattr(Path, "read_bytes", lambda p: inputs.encode_policy({"allow_skithrough": True})
                         if p == policy else read(p))
     handoff = list(csv.DictReader(inputs.batch_csv({pid: row}, set()).splitlines()))
     assert [r["role"] for r in handoff] == ["base"] * (len(refs)-1) + ["skithru"]

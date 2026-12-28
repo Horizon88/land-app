@@ -4,5 +4,6 @@
   "accept_bounded_voids": false,
   "accept_rinya_laser": false,
   "allow_near_miss_replay": false,
-  "regions": {}
+  "regions": {
+  }
 }

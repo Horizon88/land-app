@@ -159,11 +159,27 @@ def check_batch(data):
         raise ValueError(f"unknown batch sections {sorted(extra)}. Use data/snowrecon_runs/")
 
 
+def encode_policy(values):
+    # Keep the region block open even when empty. A switch before regions and
+    # one after it then edit separate lines, including the final JSON comma.
+    text = json.dumps(values, sort_keys=True, indent=2, allow_nan=False)
+    return (text.replace('  "regions": {}', '  "regions": {\n  }') + "\n").encode()
+
+
 def policy(root=ROOT, *, optional=False):
     path = root / POLICY
     if optional and not path.exists():
         return {}
-    return json.loads(path.read_bytes())
+    raw = path.read_bytes()
+    values = json.loads(raw)
+    if not isinstance(values, dict):
+        raise ValueError("expected a policy object")
+    extra = values.keys() - set().union(*POLICY_READS.values()) - POLICY_DEFAULTS.keys()
+    if extra:
+        raise ValueError(f"unregistered policy keys {sorted(extra)}")
+    if raw != encode_policy(values):
+        raise ValueError("expected sorted policy, one key per line, formatted with encode_policy()")
+    return values
 
 
 load_policy = policy  # Callers with an explicit policy override may shadow policy().
