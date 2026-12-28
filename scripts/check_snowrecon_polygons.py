@@ -1089,6 +1089,13 @@ def main():
     check_products()
     import snowrecon_floor_currency as currency
     currency.build(check=True)
+    import snowrecon_g02_22_search as current
+    current.check_packets()
+    import snowrecon_current_cards as current_cards
+    report = current.inputs.cached_payload(current.inputs.CURRENT_SEARCH)
+    current_cards.validate(report, current.inputs.cached_payload(current.inputs.CURRENT_CARDS)["cards"])
+    current.validate(report)
+    print("Checked G02-22 search, preview gates and hand-off holds")
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
     import snowrecon_preview_search as search

@@ -726,6 +726,10 @@ async function check() {
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
       await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
+      assert.match(await page.locator('.snow-handoff').innerText(),/5 verified on 1981–2010 normals · 0 on 1991–2020/);
+      assert.match(await page.locator('.snow-notice.hold').innerText(),/71 cm .*158.1 cm .*Lookup not recommended/);
+      if(process.env.SNOWRECON_R90_SCREENSHOT)
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R90_SCREENSHOT,'batch.png')});
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
       const normals=policyPanel.locator('#normalsPreview');
@@ -989,6 +993,12 @@ async function check() {
       assert.equal(await chip.innerText(),`Snow line ✓ ${row['G02-12'].cm} cm G02-12 · ${mark} ${row['G02-22'].cm} cm G02-22`);
     }
     assert.equal(await review.locator('.normal-chip.short').count(),3);
+    assert.equal(await review.locator('.snow-notice.hold').count(),3);
+    assert.equal(await review.locator('.snow-notice.passes').count(),5);
+    for(const row of conditional){
+      const notice=review.locator('[data-site]').filter({hasText:row.id}).locator('.snow-notice');
+      assert.ok((await notice.innerText()).includes(row['G02-22'].cm+' cm on 1991–2020'));
+    }
     assert.match(await review.innerText(),/8 distinct conditional sites/);
     assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -996,10 +1006,11 @@ async function check() {
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
     assert.match(await review.innerText(),/HB-031/i);
     assert.match(await review.locator('.normal-chip.short').innerText(),/Snow line ✓ .*G02-12 · ✗ .*G02-22/);
-    if(process.env.SNOWRECON_R89_SCREENSHOT){
+    assert.match(await review.locator('.snow-notice.hold').innerText(),/140 cm/);
+    if(process.env.SNOWRECON_R89_SCREENSHOT || process.env.SNOWRECON_R90_SCREENSHOT){
       await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
         .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
-      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'decision.png')});
+      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT||process.env.SNOWRECON_R90_SCREENSHOT,'decision.png')});
     }
     const layers=review.locator('.lift-keys button');
     assert.equal(await layers.count(),11);
@@ -1025,8 +1036,29 @@ async function check() {
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
     assert.match(await review.locator('.normal-chip').innerText(),/Snow line ✓ .*G02-12 · ✓ .*G02-22/);
+    assert.match(await review.locator('.snow-notice.passes').innerText(),/Still passes on current normals.*122 cm/);
     console.log('Verified eight decision snow comparisons, three G02-22 warnings and individual card chips');
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const currentCards=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_current_cards.json'))).cards;
+    for(const row of currentCards){
+      await page.goto('https://land.test/index.html?plot='+row.id+'#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+      await review.locator('.leaflet-container').waitFor();
+      assert.ok((await review.innerText()).includes(row.id));
+      assert.ok((await review.locator('.normal-chip').innerText()).includes('✓ '+row.cm+' cm G02-22'));
+      assert.equal(await review.locator('.cap-line:not(.cap-label)').count(),4);
+      assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      const track=review.locator('[data-layer="return_track"]');
+      if(row.natural) assert.equal(await track.innerText(),'Natural return');
+      await track.click();
+      assert.equal(await track.getAttribute('aria-pressed'),'false');
+      await track.click();
+      if(process.env.SNOWRECON_R90_SCREENSHOT){
+        await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
+          .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R90_SCREENSHOT,row.id+'.png')});
+      }
+    }
+    console.log('Verified current-normal decision maps at 375px',currentCards.length);
     await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
     await review.locator('[data-layer="envelopeT3"]').click();
     await review.locator('pattern[id^="capHatch"]').waitFor({state:'attached'});

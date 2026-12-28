@@ -1754,8 +1754,9 @@
     const layers = {
       slope:makeSlope(),
       route:line(row.map.cat,{...STYLE.route,weight:4}),
-      return_track:line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
-      tbar:decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
+      return_track:row.map.natural ? L.geoJSON(row.map.natural,{style:{color:'#00f2d0',weight:1,fillOpacity:.4}})
+        : line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
+      tbar:decision && !row.map.tbar ? null : decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
         : line(decision?row.map.tbar:row.lift.line,{color:'#ff6580',weight:4,dashArray:'9 6'})
           .bindTooltip('Failed · '+(decision?row.reason:row.lift.reason)),
       rays
@@ -1774,7 +1775,7 @@
       const button=document.createElement('button');
       button.type='button';
       button.dataset.layer=key;
-      button.textContent=key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
+      button.textContent=key==='return_track'&&row.map.natural?'Natural return':key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
       button.style.setProperty('--ink',layer.options?.color || ({base:STYLE.base.color,parcels:'#fff',slope:'#c18aff'}[key]||'#80cfff'));
       const toggle=on=>{
         if(layer===photo) {

@@ -96,6 +96,8 @@ FRONTIER = "docs/snowrecon_capacity_frontier.json"
 CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
+CURRENT_CARDS = "docs/snowrecon_current_cards.json"
+CURRENT_SEARCH = "docs/snowrecon_g02_22_search.json"
 PREVIEW_SEARCH = "docs/snowrecon_preview_search.json"
 G02_22 = "scripts/snowrecon_g02_22.json"
 FLOOR_BASES = "scripts/snowrecon_floor_bases.json"
@@ -127,6 +129,11 @@ PRODUCTS = {
     HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
                       "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
                       MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),
+    CURRENT_CARDS: ((CURRENT_SEARCH, DECISIONS, "scripts/snowrecon_batch_ids.json", FLOOR_CURRENCY, DECISION_PROOF,
+                     "scripts/snowrecon_moj2026.json", CAPACITY_SOURCES), "current_cards.py"),
+    CURRENT_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, TBAR_DECISION,
+                      DOYU_TABLE, SEEDS, "scripts/snowrecon_moj2026.json", FLOOR_CURRENCY,
+                      G02_22, AUDIT, DECISION_PROOF), "g02_22_search.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
@@ -247,7 +254,7 @@ def encode_policy(values):
     return (text.replace('  "regions": {}', '  "regions": {\n  }') + "\n").encode()
 
 
-def policy(root=ROOT, *, optional=False, preview=False):
+def policy(root=ROOT, *, optional=False, preview=False, source=None):
     path = root / POLICY
     if optional and not path.exists():
         return {}
@@ -264,11 +271,13 @@ def policy(root=ROOT, *, optional=False, preview=False):
         raise ValueError("invalid mesh_src")
     if values.get("tbar_role", "gate") not in ("gate", "flag"):
         raise ValueError("invalid tbar_role")
+    if source is not None and (not preview or source != "G02-22"):
+        raise ValueError("current search requires a read-only preview")
     if preview:
         if any(values.get(k) != v for k, v in POLICY_DEFAULTS.items() if k in values) or (
                 values.get("regions") or values["SNOWRECON_FLOOR_POLICY"] != "v1"):
             raise ValueError("preview requires the reviewed default baseline")
-        return MappingProxyType(dict(values, return_graded=True, tbar_role="flag",
+        return MappingProxyType(dict(values, mesh_src=source or values.get("mesh_src", "G02-12"), return_graded=True, tbar_role="flag",
                                      regions=MappingProxyType({"Kamikawa": "v2"})))
     return values
 
@@ -283,6 +292,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    CURRENT_SEARCH: FLOOR | GATES | {"mesh_src"},
     PREVIEW_SEARCH: FLOOR | GATES,
     FLOOR_CURRENCY: {"mesh_src"},
     RETURN_SCALE: FLOOR | SURFACE | {"tbar_role"},  # BST and trim replay. Policy scenarios use POLICY_REPORT.
@@ -317,6 +327,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 BATCH_READS = {
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
+    CURRENT_SEARCH: {"plots": LOTS},
     PREVIEW_SEARCH: {"plots": LOTS},
     FLOOR_CURRENCY: {"plots": {"municipality", "run", "floor", "floor_v1", "floor_v2"}},
     MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
@@ -425,7 +436,41 @@ def json_projection(select_data):
 
 # (consumer, input) -> projected bytes. None applies to all consumers, including
 # standalone stamps. Preserve the existing encodings for views, outlines and v1.
+SNOW_COLUMNS = ("g02_22_cm", "g02_22_verdict", "hold", "snow_current_note")
+SNOW_NOTE = "https://github.com/Horizon88/land-app/blob/main/docs/snowrecon_handoff_note.md"
+
+
+def snow_labels():
+    # Labels only. The Run 89 comparison must never affect CSV membership.
+    data = json.loads((ROOT / FLOOR_CURRENCY).read_bytes())
+    return {r["id"]: r["G02-22"] for r in data["sites"]}
+
+
+def snow_fields(site):
+    if not site:
+        return ["", "unavailable", "snow: comparison unavailable", SNOW_NOTE]
+    hold = "snow: fails 1991–2020 normals (G02-22)" if site["verdict"] == "fail" else ""
+    return [site["cm"], site["verdict"], hold, SNOW_NOTE]
+
+
+def gate_csv(raw, root, paths):
+    """Keep annotation-only fields out of the upstream gate/decision stamps."""
+    import csv, io
+    rows = csv.reader(io.StringIO(raw.decode()))
+    header = next(rows)
+    if not set(SNOW_COLUMNS).intersection(header):
+        return raw
+    keep = [i for i,k in enumerate(header) if k not in SNOW_COLUMNS]
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow([header[i] for i in keep])
+    writer.writerows([r[i] for i in keep] for r in rows)
+    return out.getvalue().encode()
+
+
 PROJECTIONS = {
+    (None, "data/snowrecon_handoff_batch.csv"): gate_csv,
+    (None, PREVIEW_CSV): gate_csv,
     (HONSHU_RESORTS, PLOTS): json_projection(lambda data: [
         f for f in data["features"] if f["properties"]["deck"] == "honshu"]),
     (HONSHU_RESORTS, "data/snowrecon_decks.json"): json_projection(lambda data: [
@@ -779,6 +824,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
     writer = csv.writer(output, lineterminator="\n")
     if policy is None:
         policy = load_policy()
+    snow = snow_labels()
     returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a"]
     stats = ["return_msr_median", "return_msr_p25", "return_stable"]
     tracks = ["steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
@@ -793,7 +839,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + (["parent_id"] if trim else []) + ["audit"] + ranking + access
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + (["parent_id"] if trim else []) + ["audit"] + ranking + access + list(SNOW_COLUMNS)
     )
     for pid, r in sorted(plots.items(), key=lambda item: item[1].get("planner_rank", 0)):
         plan = r.get("planner", {})
@@ -858,6 +904,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     *(", ".join(plan.get(k, [])) if k == "view_targets" else plan.get(k) for k in ranking[1:]),
                     *([r.get("road_src", "osm"), r.get("rdCtg", ""), parcel.get("municipality", r["municipality"])]
                       if access else []),
+                    *snow_fields(snow.get(pid)),
                 ]
             )
     return output.getvalue()

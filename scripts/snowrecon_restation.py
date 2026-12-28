@@ -89,7 +89,8 @@ def screen_station(name, g, p, parcels, indices, *, policy=None, region=None, re
     cat = bst.cat_route(low, top, crs)
     approach = bst.cat_route(road, low, crs) if road else None
     clear, _ = b.filter_lots([r[0] for r in parcels], *indices[:2])
-    floor = b.floor(name, low, region=region, version=policy["regions"].get(region)) if policy else b.floor(name, low)
+    floor = b.floor(name, low, region=region, version=policy["regions"].get(region),
+                    source=policy.get("mesh_src", b.climate.MESH_SRC)) if policy else b.floor(name, low)
     gates = dict(road=distance <= 1000, snow=floor == "pass",
                  tbar=bool(lift and bst.contained(g, lift[1], None)),
                  cat=all(bool(c and c["feasible"]) for c in (approach, cat)),
