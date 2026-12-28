@@ -695,10 +695,12 @@ def robust(g, source, step):
                 runs.append(metrics["steep_max_run_m"])
     mid, q = map(float, np.percentile(spans, [50, 25]))
     return dict(
-        median_m=round(mid, 2),
-        p25_m=round(q, 2),
+        median_m=mid,
+        p25_m=q,
         max_steep_m=max(runs),
-        passed=mid >= 150 and q >= 140 and max(runs) < 100,
+        passed=mid >= batch.inputs.RETURN_MIN
+        and q >= batch.inputs.RETURN_P25_MIN
+        and max(runs) < batch.inputs.STEEP_LIMIT,
     )
 
 
@@ -713,6 +715,7 @@ def road_index(code):
         return sh.STRtree(sh.from_geojson(['{"type":"LineString","coordinates":' + s + "}" for s in f]))
 
 
+RELIEF_MIN_M = 150
 DISCRETION_MARGIN_M = 5
 VERTICAL_GATES = {"relief": ("G4", "relief_m"), "return": ("G6", "return_m")}
 
@@ -726,7 +729,8 @@ def single_shortfall(row):
     value = row[field]
     if value is None or row["gates"][gate] is not False:
         return None
-    shortfall = Decimal(batch.inputs.RETURN_MIN) - Decimal(str(value))
+    limit = RELIEF_MIN_M if reason == "relief" else batch.inputs.RETURN_MIN
+    shortfall = Decimal(limit) - Decimal(str(value))
     if not 0 < shortfall <= DISCRETION_MARGIN_M:
         return None
     # Snow is attached after the terrain replay. Require it before issuing a card.
@@ -739,6 +743,7 @@ def discretion_cards(rows):
     cards = []
     for row in rows:
         gap = single_shortfall(row)
+        stats = row["robustness"] or {}
         if (
             gap is None
             or row["gates"].get("G7") is not True
@@ -746,10 +751,13 @@ def discretion_cards(rows):
             or row["dem"] != "DEM1A"
             or row["provisional_dem"]
             or row["lane"] != "strict"
-            or not (row["robustness"] or {}).get("passed")
+            or stats.get("median_m", 0) < batch.inputs.RETURN_MIN - DISCRETION_MARGIN_M
+            or stats.get("p25_m", 0) < batch.inputs.RETURN_P25_MIN - DISCRETION_MARGIN_M
+            or stats.get("max_steep_m", float("inf")) >= batch.inputs.STEEP_LIMIT
         ):
             continue
         reason = row["first_stop"]
+        limit = RELIEF_MIN_M if reason == "relief" else batch.inputs.RETURN_MIN
         value = row[VERTICAL_GATES[reason][1]]
         cards.append(
             dict(
@@ -757,8 +765,10 @@ def discretion_cards(rows):
                 tier="discretion",
                 base_status=PENDING,
                 measured_m=value,
+                median_m=stats["median_m"],
+                p25_m=stats["p25_m"],
                 shortfall_m=str(gap),
-                caption=f"{reason} {value} m - {gap} m under {batch.inputs.RETURN_MIN} m, included by discretion",
+                caption=f"{reason} {value} m - {gap} m under {limit} m, included by discretion",
             )
         )
     return cards
@@ -820,7 +830,7 @@ def measure(code, parcels, status, ratio, backup):
     gates.update(
         G2=base.covers(low),
         G3=True,
-        G4=relief >= batch.inputs.RETURN_MIN,
+        G4=relief >= RELIEF_MIN_M,
         G5=not m["steep_sustained"],
         G6=descent >= batch.inputs.RETURN_MIN,
         G8=distance <= 1000,

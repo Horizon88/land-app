@@ -170,7 +170,7 @@ def test_exact_discretion_boundary(reason, value, gap):
         dem="DEM1A",
         lane="strict",
         provisional_dem=False,
-        robustness={"passed": True},
+        robustness={"passed": True, "median_m": 150, "p25_m": 135, "max_steep_m": 99},
         snow_v2="pass",
     )
     row[field] = value
@@ -186,10 +186,46 @@ def test_exact_discretion_boundary(reason, value, gap):
         assert not belt.discretion_cards([dict(row, gates={**gates, other: False})])
     for change in (
         dict(snow_v2=None),
-        dict(snow_v2="unverified"),
+        dict(snow_v2="marginal"),
         dict(robustness=None),
         dict(robustness={"passed": False}),
+        dict(robustness=dict(row["robustness"], median_m=144.999)),
+        dict(robustness=dict(row["robustness"], p25_m=129.999)),
+        dict(robustness=dict(row["robustness"], max_steep_m=100)),
         dict(provisional_dem=True),
         dict(lane="base+ski-through"),
     ):
         assert not belt.discretion_cards([dict(row, **change)])
+
+
+def test_measure_147_return_to_discretion_card(monkeypatch):
+    row = next(r for r in belt.read(belt.OUT)["rows"] if r["lane"] == "strict")
+    lots = row["parcels"]
+    point = belt.union(lots).representative_point()
+    monkeypatch.setattr(belt, "surface", lambda *args: (None, None, 1))
+    grid = np.array([[0.0, 50.0], [147.0, 160.0]])
+    monkeypatch.setattr(belt.lidar, "resample", lambda *args: (grid, 1, np.ones_like(grid, bool)))
+    monkeypatch.setattr(
+        belt.terrain,
+        "diagnose",
+        lambda *args: (dict(steep_sustained=False, steep_max_run_m=99), {"return": grid <= 147}),
+    )
+    monkeypatch.setattr(belt.core, "from_metres", lambda *args: point)
+    monkeypatch.setattr(belt, "road_index", lambda code: None)
+    monkeypatch.setattr(belt.batch, "access", lambda *args: (200, True))
+    monkeypatch.setattr(
+        belt.lidar,
+        "msr",
+        lambda *args, **kwargs: dict(
+            return_msr={"estimates": [130] * 5 + [147] * 11}, steep_msr={"estimates": [99] * 16}
+        ),
+    )
+    result = belt.measure(row["code"], lots, "notice", 1, False)
+    monkeypatch.setattr(belt, "depth_table", lambda cells, edition: dict.fromkeys(cells, 300))
+    belt.snow([result], belt.read(belt.OUT)["calibration"])
+    assert result["first_stop"] == "return" and not result["robustness"]["passed"]
+    assert not result["gates"]["G6"] and not result["p1_candidate"]
+    (card,) = belt.discretion_cards([result])
+    assert card["tier"] == "discretion"
+    assert card["measured_m"] == card["median_m"] == 147
+    assert card["p25_m"] == 130 and card["shortfall_m"] == "3.0"
