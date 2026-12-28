@@ -229,3 +229,12 @@ def test_measure_147_return_to_discretion_card(monkeypatch):
     assert card["tier"] == "discretion"
     assert card["measured_m"] == card["median_m"] == 147
     assert card["p25_m"] == 130 and card["shortfall_m"] == "3.0"
+
+
+def test_rebuild_forest_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(belt, "CACHE", tmp_path)
+    parts = [sh.box(138, 37, 138.1, 37.1), sh.box(138.2, 37, 138.3, 37.1)]
+    monkeypatch.setattr(belt, "shape_files", lambda pref, layer: iter(parts))
+    belt.slice_layers("15")
+    assert all(len(tree.geometries) == 2 for tree in belt.forest("15").values())
+    belt.forest.cache_clear()

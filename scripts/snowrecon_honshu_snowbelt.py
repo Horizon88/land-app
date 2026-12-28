@@ -436,7 +436,7 @@ def slice_layers(pref):
         path = CACHE / f"{pref}-{layer}.wkb"
         if not path.exists():
             features = list(shape_files(pref, layer))
-            path.write_bytes(sh.GeometryCollection(core.to_metres(features, projected(pref))).wkb)
+            path.write_bytes(sh.GeometryCollection(list(core.to_metres(features, projected(pref)))).wkb)
             print(pref, layer, len(features), flush=True)
 
 
