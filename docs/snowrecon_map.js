@@ -1878,7 +1878,7 @@
 
   global.SnowReconMap = {
     westernDeck,
-    mountLiftPreview, mountDecision,
+    mountLiftPreview, mountDecision, makeSlope, satelliteLayer, topoLayer,
     STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,

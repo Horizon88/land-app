@@ -1768,6 +1768,11 @@ def main():
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    if __package__:
+        from .check_carson import check_carson
+    else:
+        from check_carson import check_carson
+    check_carson(json.loads((DOCS/"snowrecon_us/carson/index.json").read_bytes()))
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_swmt(DOCS/"snowrecon_us/swmt")
