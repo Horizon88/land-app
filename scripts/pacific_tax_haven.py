@@ -526,11 +526,16 @@ UNITS = [(r"sq\.?\s*f(?:ee)?t\.?|ft²|ft2|square\s+f(?:ee|oo)t", 0.09290304),
          (r"hectares?\b|ha\b", 10000), (r"acres?\b|ac\b", 4046.86), (r"manzanas?\b|mz\b", 7025.6)]
 AREA = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:" + "|".join(f"({u})" for u, _ in UNITS) + ")", re.I)
 
-def area_m2(s):
-    """'1,521 sqm' / '191,984.92 Sq Ft.' / '4.74 Hectares' / '30.68 Acres' / '2.5 manzanas' -> m² (first match)."""
-    m = AREA.search(html.unescape(s or "").replace("\xa0", " "))
-    if not m: return None
-    n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
+def area_m2(s, *, prefer_m2=False):
+    """Convert the first area to m², optionally preferring explicit m² over rounded conversions."""
+    n = None
+    for m in AREA.finditer(html.unescape(s or "").replace("\xa0", " ")):
+        factor = next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
+        if n is None or factor == 1:
+            n = float(m[1].replace(",", "")) * factor
+        if not prefer_m2 or factor == 1:
+            break
+    if n is None: return None
     return round(n, 1) if n < 100 else int(round(n))
 
 PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+(?:request|application)|POA|[ie]nquire\s+within", re.I)
@@ -1591,70 +1596,77 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-ESTATE_AREA_VERSION = 2  # 2: lot ranges in subdivision/zoning/neighbour asides are ignored
+ESTATE_AREA_VERSION = 3  # Recheck partial tables, mixed offers and lot-range asides.
 LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
 LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
 MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
 LOT_NUMBER = r"\d[\d,]*(?:\.\d+)?"
 LOT_UNIT = r"(?:m²|m2|sqm|acres?|ha|hectares?)\b"
 LOT_SIZE = rf"{LOT_NUMBER}\s*{LOT_UNIT}"
+LOT_PRICE = rf"(?:(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern}(?:\s*USD\b)?|{AMOUNT.pattern}\s*(?:USD\b|US\$|\$))"
 # Keep the size and price on the same row. A second label, sold notice or
 # unrelated dollar amount must not supply the price for this area.
 LOT_ROW = re.compile(
     rf"\b(?P<label>{LOT_LABEL}|[a-z]\d+\b)\s*[:(-]?\s*(?P<size>{LOT_SIZE})"
     rf"[\s):,-]*(?:\|[^|$]{{0,60}}\|\s*)?(?:price\s*:?\s*)?"
-    rf"(?P<ask>(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern}|{AMOUNT.pattern}\s*(?:USD\b|US\$))?", re.I)
+    rf"(?P<ask>{LOT_PRICE})?", re.I)
 LOT_RANGE = re.compile(
     rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
     rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
-# Sizes for what the land could become, or what neighbours sold, are not this listing's lots.
-# "Subdivided" alone is a finished subdivision, so it stays.
+# Neighbours' sales and hypothetical splits can quote prices per lot, too.
+# "Already subdivided" describes existing lots.
+OTHER_LOTS = re.compile(rf"\b(?:neighbou?ring|potential|possible|proposed)\s+{LOT_TYPES}s\b|"
+                        r"\b(?:can|could|may|might)\s+be\s+subdivided\b", re.I)
 RANGE_ASIDE = re.compile(r"\bsubdivid(?:e|es|ing|able)\b|\bcould\b|zoning|potential|neighbou?ring", re.I)
-# Lots offered one by one, even in a sentence with an aside.
-INDIVIDUAL_SALE = re.compile(rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b|"
-                             r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
-# The header ask itself stated as a per-lot price.
-PER_LOT_ASK = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?P<lead>(?:US)?\$\s*{AMOUNT.pattern})|"
-                         rf"(?P<tail>(?:US)?\$\s*{AMOUNT.pattern})\s+(?:per\s+{LOT_TYPES}\b|each\b)", re.I)
+INDIVIDUAL_SALE = re.compile(r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
+PER_LOT = rf"\bper\s+{LOT_TYPES}\b"
+PER_LOT_ASK = re.compile(rf"(?P<ask>{LOT_PRICE})\s+(?:{PER_LOT}|each\b)", re.I)
+STARTING_ASK = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?P<ask>{LOT_PRICE})", re.I)
 LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
-LOT_PRICING = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?:US)?\$|"
-                         rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b", re.I)
 WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire (?:property|farm|development)|"
                         r"as a whole|as one|as a single (?:farm|property|estate)|single parcel|package (?:price|deal)|"
                         r"owner financing)\b", re.I)
 
 def individual_lot_price(title, desc, usd, plot, price_text=""):
     """Withhold a project total only when the advertised lot is demonstrably smaller."""
-    s = DASHES.sub("-", title + " " + desc)
+    # Keep the title separate. An offer elsewhere on the page can clarify a
+    # zoning aside, but a neighbour's per-lot price is never our asking price.
+    sentences = re.split(r"(?<=[.!?])\s+", DASHES.sub("-", title + ". " + desc))
+    sentences = [sentence for sentence in sentences if not OTHER_LOTS.search(sentence)]
+    s = " ".join(sentences)
     rows = {}
     for match in LOT_ROW.finditer(s):
         label = match["label"].lower()
         # Listings can repeat the sizes in prose before the actual price list.
         if label not in rows or match["ask"]:
             rows[label] = area_m2(match["size"]), parse_price(match["ask"])
-    matched = [size for size, price in rows.values() if price == (usd, "USD")]
+    header = (usd, "USD")
+    matched = [size for size, price in rows.values() if price == header]
     if matched:
-        return len(rows) >= 2 and plot > 1.1 * max(matched)
-    # A different header price can be for buying the entire property, unless
-    # the listing states that same price per lot (a partial price table).
-    asks = {parse_price(m["lead"] or m["tail"]) for m in PER_LOT_ASK.finditer(s + " " + price_text)}
-    if any(price for _, price in rows.values()) and (usd, "USD") not in asks:
+        if plot <= 1.1 * max(matched): return False
+        if len(rows) >= 2: return True
+
+    offers = s + ". " + price_text
+    per_lot = {parse_price(m["ask"]) for m in PER_LOT_ASK.finditer(offers)}
+    if WHOLE_SALE.search(offers) and header not in per_lot:
+        return False
+    starting = {parse_price(m["ask"]) for m in STARTING_ASK.finditer(offers)}
+    # A lone matching row needs independent size evidence. An unmatched
+    # table may describe a different offer from the header.
+    if not matched and any(price for _, price in rows.values()) and header not in (per_lot | starting):
         return False
 
-    if WHOLE_SALE.search(s) or re.search(rf"\b(?:potential|possible|proposed)\s+{LOT_TYPES}s\b", s, re.I):
-        return False
-    # Ranges survive in short metadata even when the price table is cut off.
-    # The title is its own sentence, so its wording can't excuse the description's first one.
-    sentences = [DASHES.sub("-", title), *re.split(r"(?<=[.!?])\s+", DASHES.sub("-", desc))]
+    priced_per_lot = bool(per_lot or re.search(PER_LOT, offers, re.I))
+    individual = priced_per_lot or INDIVIDUAL_SALE.search(offers)
     ranges = [area_m2(m[1]) for sentence in sentences
-              if not RANGE_ASIDE.search(sentence) or INDIVIDUAL_SALE.search(sentence)
+              if individual or not RANGE_ASIDE.search(sentence)
               for m in LOT_RANGE.finditer(sentence)]
     if ranges:
         return plot > 1.1 * max(ranges)
 
     # A stale introductory price need not equal today's ask. Require actual
     # lot sizes as well as per-lot wording, never a price gap alone.
-    if not LOT_PRICING.search(s + " " + price_text):
+    if not (priced_per_lot or starting):
         return False
     sizes = [size for size, _ in rows.values()]
     listed = LOT_LIST.search(s)
@@ -1734,10 +1746,7 @@ def panamare_page(soup, url):
     labels = soup.select(".lx-stat-label, .lx-card-label, .lpb-label")
     fields = {text(k): text(k.parent.select_one(".lx-stat-value, .lx-card-value, .lpb-value")) for k in labels}
     def size(label):
-        value = fields.get(label) or ""
-        if "(" in value and "m²" in value:
-            value = value.split("(", 1)[1]  # exact m² after rounded hectares
-        return area_m2(value)
+        return area_m2(fields.get(label), prefer_m2=True)
     plot = size("Land Area") or size("Lot Size")
     total, built = size("Total Area"), size("Built Area")
     tp = classify(kind, title)
