@@ -1771,6 +1771,12 @@ def main():
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_swmt(DOCS/"snowrecon_us/swmt")
+    if __package__:
+        from .snowrecon_south_checks import privacy as south_privacy
+    else:
+        from snowrecon_south_checks import privacy as south_privacy
+    # The closed schema excludes SITUS_*, SUB_ADDRESS and DATA_LINK.
+    south_privacy(DOCS/"snowrecon_us/south-cascades", coordinates)
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     from snowrecon_wave2 import validate as check_wave2
     check_wave2(json.loads((DOCS / "snowrecon_us/wave2/plots.json").read_bytes()))
