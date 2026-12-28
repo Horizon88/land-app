@@ -567,6 +567,25 @@ async function check() {
       await page.locator('.snow-floor').waitFor();
       console.log('Verified Japan evidence, snow line, outlines and steepness',hash);
     }
+    await page.setViewportSize({width:375,height:812});
+    for(const id of ['HON-005','HON-028','HON-033']){
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-honshu',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const hold=page.locator('.iwate-hold').first();
+      assert.match(await hold.innerText(),id==='HON-033'?/outside Iwate/:/56.4% matched/);
+      assert.ok(await hold.evaluate(el=>el.getBoundingClientRect().right<=375));
+      if(id!=='HON-033'){
+        await toggleLayer(page.locator('#snowForestCheck'),true);
+        await page.waitForSelector('#snowMap path[stroke="#38dec6"]',{state:'attached'});
+        await page.waitForSelector('#snowMap path[stroke="#ff875e"]',{state:'attached'});
+      }
+      if(process.env.IWATE_SHOTS){
+        await page.locator('#snowMap').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(3500);
+        await page.screenshot({path:path.join(process.env.IWATE_SHOTS,id+'.png')});
+      }
+    }
+    console.log('Verified Morioka-area registry holds and A13 layers at 375px');
     for(const [id,tab,zone] of [['FN-02','furano',true],['IB1-02','japan',false]]){
       await page.goto(`https://land.test/index.html?plot=${id}#snowrecon-${tab}?sort=rank`,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);

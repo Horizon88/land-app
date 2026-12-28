@@ -1404,7 +1404,34 @@ def check_lift_decision():
             "lift preview maps")
 
 
+def check_iwate():
+    import hashlib
+    from snowrecon_inputs import IWATE, IWATE_MAP, cached_payload
+    expected = {
+        "HON-005.png": "bf988a7f407be2d590ff3cd67bd12dc70909c8f5b6936a4c96ea504b65685ed4",
+        "HON-028.png": "645de2453a64cb14341dd34eb321635948c15b3a1fbc1127466022406c3a7661",
+        "HON-033.png": "51b91f7dd9b90b10bfd2e6ba372bf59157bd8cc6e8b3ab075c0970b2e35e88d0"
+    }
+    folder = DOCS / "evidence/run85"
+    require({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == expected,
+            "Iwate map screenshots")
+    # Municipal totals and clipped map context only. No row-level register data.
+    for product, sha in ((IWATE, "72a477d28c48471c0bae301c5cb2c70a037bb361733ad4a6bd3c513a360b8155"),
+                         (IWATE_MAP, "5c86b444c15f5bc58b58a9dff4dd3c28b86e8d1f8c9ad0639f313b7b9df805f5")):
+        data = cached_payload(product)
+        for site in data.get("sites", {}).values():
+            for feature in site["features"]:
+                fields = {"kind", "geometry"}
+                if feature["kind"] == "lot":
+                    fields.add("地番")
+                    require(re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", feature["地番"]), "MOJ number")
+                require(set(feature) == fields, "Iwate map fields")
+        encoded = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+        require(hashlib.sha256(encoded).hexdigest() == sha, "Iwate public evidence")
+
+
 def main():
+    check_iwate()
     check_lift_decision()
     check_return_scale()
     check_minyurin()

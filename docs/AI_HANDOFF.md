@@ -8,6 +8,29 @@
 
 ---
 
+## SnowRecon Run 85 · Iwate stays on registry hold
+
+**No municipality reached the 90% match requirement.** The highest was 八幡平市 at 56.37%. No terrain scan, HB-H allocation or policy preview followed. This result measures source coverage and says nothing about how many suitable slopes exist.
+
+| Municipality | Public-coordinate lots / all | G02 v1 / v2 cells | Lots touching v1 / v2 cells | Matched / A13 09 | A13 10 agreement | ≥50% overlap |
+|---|---:|---:|---:|---:|---:|---:|
+| 03201 盛岡市 | 199,628/379,344 (52.62%) | 0 / 4 | 0 / 55 | 53/33,556 (0.16%) | 52/53 (98.11%) | 17/20 |
+| 03214 八幡平市 | 159,482/173,299 (92.03%) | 59 / 301 | 0 / 6622 | 20,836/36,962 (56.37%) | 19,956/20,836 (95.78%) | 15/20 |
+| 03216 滝沢市 | 78,200/80,732 (96.86%) | 0 / 20 | 0 / 48 | 0/12,900 (0.00%) | — | — |
+| 03301 雫石町 | 95,510/103,433 (92.34%) | 139 / 264 | 46 / 1017 | 10,463/24,913 (42.00%) | 9,740/10,463 (93.09%) | 15/20 |
+| 03302 葛巻町 | 42,886/43,194 (99.29%) | 16 / 53 | 1106 / 1827 | 0/19,532 (0.00%) | — | — |
+| 03483 岩泉町 | 66,249/66,249 (100.00%) | 24 / 141 | 1 / 3646 | 1/36,286 (0.00%) | 1/1 (100.00%) | 1/1 |
+
+The denominator includes every public-coordinate MOJ 2026 筆 intersecting A13 09, including boundary touches and records that cannot supply a usable key. Arbitrary-coordinate sheets enter only the archive totals. G02 cell counts use Run 62’s Tohoku screen on N03 municipality boundaries. A lot touching one of those cells has not passed a site snow test.
+
+Within each town SnowRecon matches unique locality and lot keys. It normalises width, optional leading 大字 and branch separators. The three number fields may each contain separate branched numbers. Blank locality, nonnumeric, ambiguous and omitted numbers cannot establish a match. One lot can match many forest subcompartments. Agreement compares any protective designation against A13 10 intersection on matched lots only. A reproducible sample takes the 20 smallest SHA-256 hashes of normalised whole-lot geometry per municipality, or all matches if fewer. The union of linked 林班/小班 polygons must cover at least half the lot in JGD2011 zone 10. Missing blocks count as zero. These checks cannot certify exact boundaries.
+
+**Live map** — In Honshu, HON-005 and HON-028 show the 八幡平市 hold. Layers → Forest check displays national and protected A13 intersections and numbered MOJ lots where present. HON-033 falls in 北秋田市, outside the source. There are no validated prefectural polygons to display. No forest-register row or per-lot classification is published.
+
+**Sources and permission** — SnowRecon processed [岩手県森林整備課, 森林簿 and 森林資源管理図](https://www.geospatial.jp/ckan/organization/iwate-shinrin) under [PDL 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0) and the [Iwate supplement](https://www.geospatial.jp/ckan/dataset/iwate-sinrin-open). Attribution and a processing credit are required. These planning records cannot establish title, rights or boundaries. The [official code table](https://www.geospatial.jp/ckan/dataset/sinrinbo_code) defines the two public categories in §6. The §31 sharing indicator describes contract type only. The R7 revision is used for 岩泉町.
+
+Run `python3 scripts/snowrecon_iwate_shinrinbo.py --licence --codes --join --validate` with Run 62 sources and an external `SNOWRECON_IWATE_CACHE`. The builder verifies both licence documents and the code table before using any register. Source URLs and hashes are in `scripts/snowrecon_iwate_sources.json`. Run `python3 scripts/snowrecon_batch.py --region honshu --leads HON-005,HON-028,HON-033 --scan tohoku-resorts --prefforest iwate` for the holds. This is a coverage check only. A changed source or newly qualifying municipality requires review before any clearance.
+
 ## SnowRecon Run 84 · Decide whether a surface lift is essential
 
 **Decision for Edmund** — Should a failed straight T-bar fit exclude a site when a feasible road-to-top cat route exists? The live setting stays `tbar_role = "gate"`. A flag alone adds nothing. If graded construction is acceptable, the flag adds one Rusutsu and three Otaru assemblies. These are local previews only. A future policy decision and publication run would still be needed for hand-off.
