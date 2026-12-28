@@ -41,6 +41,19 @@ def capacity_decision(sites, assumptions):
     return rows
 
 
+def floor_scenarios(report, plots):
+    """Yield current hand-off and conditional floor versions without changing eligibility."""
+    for pid in [*report["verified_ids"], *sorted(report["plots"])]:
+        row = plots[pid]
+        preview = report["plots"].get(pid)
+        kamikawa = preview and "Kamikawa" in preview["needed"]
+        version = "v2" if kamikawa else "v1"
+        recorded = row.get("floor_" + version, row["floor"])
+        if recorded != row["floor"]:
+            raise ValueError("unexpected floor version for " + pid)
+        yield pid, "conditional" if preview else "verified", "Kamikawa" if kamikawa else "Shiribeshi", version
+
+
 def lift_scenarios(report, rows):
     """Pair preview totals with both regional settings, without changing the live report."""
     results = []

@@ -1098,14 +1098,14 @@
     const x=Number(code.slice(2,4))*80+Number(code[5])*10+Number(code[7]);
     return [[y/120,100+x/80],[(y+1)/120,100+(x+1)/80]];
   }
-  function bindOpportunity(target,id,{options,button}) {
+  function bindOpportunity(target,id,{options,button},delta=false) {
     const select=document.createElement('select');
     select.id='snowGridMode';
     select.setAttribute('aria-label','Opportunity grid floor policy');
     for (const key of ['active','v1','v2']) select.add(new Option(key,key));
     select.value=options.gridMode;
     select.onchange=()=>options.changeGrid(select.value);
-    button.after(select);
+    if(!delta) button.after(select);
     const layer=L.layerGroup();
     // Leaflet can redraw synchronously on moveend while a frame is pending.
     // That clears the frame ID before teardown can cancel the callback.
@@ -1124,6 +1124,21 @@
     function draw() {
       layer.clearLayers();
       const bounds=target.getBounds().pad(.1);
+      if(delta){
+        if(target.getZoom()<9) return;
+        for(const code in options.delta){
+          const box=meshBounds(code);
+          if(!bounds.intersects(box)) continue;
+          const [,,old,current]=options.delta[code];
+          if(old==null || current==null) continue;
+          const change=current-old;
+          const color=change>0?'#41c5ff':change<0?'#ff8952':'#cdd6da';
+          L.rectangle(box,{renderer,color,weight:1,opacity:.7,fillOpacity:Math.min(.75,.18+Math.abs(change)/60)})
+            .bindTooltip((change>0?'+':'')+change+' cm · '+code).addTo(layer);
+        }
+        button.dataset.visible=layer.getLayers().length;
+        return;
+      }
       for (const group of options.grid.cells) {
         const pass=group[select.value]==='pass';
         const open=pass && group.screen==='open';
@@ -1261,6 +1276,11 @@
           } catch { if(layer) target.removeLayer(layer); failed(); }
         };
       }},
+    {key:'snowDelta', label:'Snow Δ cm · G02-22 − G02-12 (z9+)', group:'terrain',
+      available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasDelta,
+      legend:[{swatch:{rgb:'65,197,255'},text:'Deeper'},{swatch:{rgb:'255,137,82'},text:'Shallower'},
+              {swatch:{rgb:'205,214,218'},text:'Same'}],
+      bind:(target,id,ctx)=>bindOpportunity(target,id,ctx,true)},
     {key:'opportunity', label:'Opportunity grid', group:'terrain',
       available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasGrid,
       legend:[{swatch:{rgb:'33,213,155'},text:'Open'},
@@ -1329,7 +1349,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasDelta:!!options.delta, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');

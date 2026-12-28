@@ -725,8 +725,20 @@ async function check() {
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
+      const normals=policyPanel.locator('#normalsPreview');
+      assert.equal(await normals.isChecked(),false);
+      await normals.check();
+      const changes=policyPanel.locator('#normalResults');
+      assert.equal(await changes.locator(':scope > .normal-row').count(),13);
+      assert.ok(await changes.evaluate(t=>t.getBoundingClientRect().right<=375));
+      if(process.env.SNOWRECON_R89_SCREENSHOT) {
+        await normals.scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'sites.png')});
+      }
+      await normals.uncheck();
       assert.match(await policyPanel.innerText(),/2014 民有林 coverage failed calibration/);
       assert.equal(await policyPanel.locator('a[href="evidence/run83/index.html"]').count(),1);
       assert.equal(await policyPanel.locator('[data-policy="accept_minyurin_2014"]').count(),0);
@@ -917,6 +929,17 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=RN-07#snowrecon-rankoshi?layers=opportunity',{waitUntil:'domcontentloaded'});
     await page.locator('#snowLayers').click();
     await page.locator('#snowOpportunity[aria-pressed="true"]').waitFor();
+    const delta=page.locator('#snowSnowDelta');
+    assert.equal(await delta.getAttribute('aria-pressed'),'false');
+    await delta.click();
+    await page.waitForFunction(()=>Number(document.querySelector('#snowSnowDelta')?.dataset.visible)>0);
+    if(process.env.SNOWRECON_R89_SCREENSHOT){
+      await page.locator('#snowLayers').click();
+      await page.locator('#snowMap').screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'delta.png')});
+      await page.locator('#snowLayers').click();
+    }
+    await delta.click();
+    console.log('Verified both snow normals, 13 site rows and opt-in snowDelta mesh rectangles');
     const gridShots=process.env.SNOW_GRID_EVIDENCE;
     if(gridShots) await page.locator('#snowLayerPanel').screenshot({path:path.join(gridShots,'layers.png')});
     await page.evaluate(()=>{

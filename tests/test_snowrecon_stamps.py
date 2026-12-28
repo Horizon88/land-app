@@ -28,7 +28,7 @@ def test_policy_reads(tmp_path):
     before = stamp(base)
     assert before == stamp(dict(base, return_graded=False, allow_skithrough=False))
     for key in set.union(*i.POLICY_READS.values()):
-        value = {"tbar_role": "flag", "regions": {"Kamikawa": "v2"}, "SNOWRECON_FLOOR_POLICY": "v2"}.get(key, True)
+        value = {"mesh_src": "G02-22", "tbar_role": "flag", "regions": {"Kamikawa": "v2"}, "SNOWRECON_FLOOR_POLICY": "v2"}.get(key, True)
         assert changed(before, stamp({**base, key: value})) == {
             p for p, keys in i.POLICY_READS.items() if key in keys}
 

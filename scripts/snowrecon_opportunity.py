@@ -12,6 +12,7 @@ from shapely.affinity import scale
 import numpy as np
 import shapely as sh
 
+import snowrecon_inputs as inputs
 import snowrecon_core as core
 import snowrecon_japan as japan
 import snowrecon_landuse as landuse
@@ -63,11 +64,21 @@ def area_grid(municipalities=None):
 NORTH_MESH = {"6841": "c85e2206e231e6b7195030efedf0fde943a3e4c014a3d2265de22b99e36775f9"}
 
 
-def depths(grid, fetch):
-    hashes = {**snow.mesh()["sha256"], **NORTH_MESH}
+def tile_hashes(source):
+    if source == snow.MESH_SRC:
+        return {**snow.mesh()["sha256"], **NORTH_MESH}
+    snow.region_key(source)
+    return json.loads((inputs.ROOT / inputs.G02_22).read_bytes())["sha256"]
+
+
+def depths(grid, fetch, *, source=snow.MESH_SRC):
+    hashes = tile_hashes(source)
     available = {tile for tile in hashes if fetch or
-                 (snow.CACHE / f"G02-12_{tile}-jgd_GML.zip").is_file()}
-    return snow.load_mesh({k for k in grid if k[:4] in available}, hashes)
+                 (snow.CACHE / f"{source}_{tile}-jgd_GML.zip").is_file()}
+    codes = {k for k in grid if k[:4] in available}
+    if source == snow.MESH_SRC:
+        return snow.load_mesh(codes, hashes)
+    return snow.load_mesh(codes, hashes, source=source)
 
 
 def labels(region, fit, cm, elevation=None):

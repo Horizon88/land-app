@@ -504,7 +504,7 @@ def check_snowline():
     public = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())
     data = payload("data/snowrecon_snowline.json", data)
     public = payload("docs/snowrecon_snowline.json", public)
-    require(set(data) == {"regions", "plots", "calibration"}, "snow-line keys")
+    require(set(data) == {"regions", "regions_g02_22", "plots", "calibration"}, "snow-line keys")
     expected = model.plots()
     require(set(data["regions"]) == {r["region"] for r in expected.values() if r["region"]},
             "snow-line regions")
@@ -570,6 +570,15 @@ def check_snowline():
     results = model.plot_results(expected, fits, lambda pid, point: data["plots"][pid].get("route_m"))
     model.enrich(expected, fits, results)
     require(data["regions"] == fits, "snow-line fits")
+    require(set(data["regions_g02_22"]) == model.MESH_REGIONS, "comparison regions")
+    for name, fit in data["regions_g02_22"].items():
+        old = fits[name]["stations"]
+        require(len(old) == len(fit["stations"]) and all(
+            s == dict(base, mesh_max_cm=s["mesh_max_cm"]) and type(s["mesh_max_cm"]) is int
+            and 0 <= s["mesh_max_cm"] < 1000 for s, base in zip(fit["stations"], old)),
+            "comparison station fields")
+        expected_fit = model.fit_mesh(fit["stations"], target, source="G02-22")
+        require(fit == dict(expected_fit, floor_v2=fit["floor_v2"]), "comparison fit")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
     require(data["plots"] == results, "snow-line verdicts")
@@ -1661,6 +1670,11 @@ def main():
     check_bitterroot(DOCS/"bitterroot")
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     check_lift_decision()
+    from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
+    import hashlib
+    comparison = cached_payload(FLOOR_CURRENCY)
+    encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(encoded).hexdigest() == "625e7e88c20c779a6f47fe8b0f0ad00a859343ca0f979e237e9f215ff6e31f6c", "reviewed mesh comparison")
     check_return_scale()
     check_minyurin()
     check_forest_review()
