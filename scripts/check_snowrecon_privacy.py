@@ -571,6 +571,8 @@ def check_snowline():
     model.enrich(expected, fits, results)
     require(data["regions"] == fits, "snow-line fits")
     require(set(data["regions_g02_22"]) == model.MESH_REGIONS, "comparison regions")
+    from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
+    pairs = cached_payload(FLOOR_CURRENCY)["regions"]
     for name, fit in data["regions_g02_22"].items():
         old = fits[name]["stations"]
         require(len(old) == len(fit["stations"]) and all(
@@ -578,7 +580,8 @@ def check_snowline():
             and 0 <= s["mesh_max_cm"] < 1000 for s, base in zip(fit["stations"], old)),
             "comparison station fields")
         expected_fit = model.fit_mesh(fit["stations"], target, source="G02-22")
-        require(fit == dict(expected_fit, floor_v2=fit["floor_v2"]), "comparison fit")
+        operator = pairs[name]["G02-22"]["floor_v2"]
+        require(fit == dict(expected_fit, floor_v2=operator), "comparison fit")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
     require(data["plots"] == results, "snow-line verdicts")
@@ -1673,8 +1676,9 @@ def main():
     from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
     import hashlib
     comparison = cached_payload(FLOOR_CURRENCY)
+    require(comparison.pop("preview_source") == policy()["mesh_src"], "snow comparison switch")
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
-    require(hashlib.sha256(encoded).hexdigest() == "625e7e88c20c779a6f47fe8b0f0ad00a859343ca0f979e237e9f215ff6e31f6c", "reviewed mesh comparison")
+    require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_return_scale()
     check_minyurin()
     check_forest_review()

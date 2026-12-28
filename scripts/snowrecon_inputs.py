@@ -211,6 +211,7 @@ def cached_payload(product, root=ROOT):
 
 def v1_projection(data):
     """#112, screen and belt consume only v1. Exclude the feedback edge."""
+    data.pop("regions_g02_22", None)
     for path in (LOCAL, AUDIT):
         data["_inputs"].pop(path, None)
     for fit in data["regions"].values():

@@ -934,7 +934,9 @@ async function check() {
     await delta.click();
     await page.waitForFunction(()=>Number(document.querySelector('#snowSnowDelta')?.dataset.visible)>0);
     if(process.env.SNOWRECON_R89_SCREENSHOT){
-      await page.locator('#snowLayers').click();
+      await page.locator('#snowLayerDone').click();
+      await page.evaluate(()=>{ window.testMap.setZoom(12,{animate:false}); });
+      await page.waitForFunction(()=>document.querySelector('#snowMap img.leaflet-tile-loaded'));
       await page.locator('#snowMap').screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'delta.png')});
       await page.locator('#snowLayers').click();
     }
