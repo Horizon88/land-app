@@ -125,7 +125,19 @@ def check_row(row, slug, coordinates):
         )
     )
     require(re.fullmatch(r"USS[0-9]{4}[A-Z][0-9]{2}S", row["station"]))
-    require(row["tier"] in TIERS and row["return_tier"] in {"pass", "discretion"})
+    require(
+        row["tier"] in TIERS
+        and (
+            row["return_tier"] in {"pass", "discretion"}
+            or (
+                slug == CASCADES
+                and row["return_tier"]
+                == row["tier"]
+                == row["floor_verdict"]
+                == "unverified"
+            )
+        )
+    )
     require(
         row["binding_gate"] in GATES | {None}
         and row["floor_verdict"] in {"pass", "fail", "unverified"}

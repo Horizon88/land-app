@@ -38,6 +38,8 @@ def test_gates():
     assert v["passed"] and v["tier"] == "pass" and v["binding_gate"] is None
     for key, value, tier in [
         ("return_15_25_m", 135, "fail"),
+        ("return_15_25_m", 144, "fail"),
+        ("return_15_25_m", 149, "discretion"),
         ("return_15_25_m", 144.999, "fail"),
         ("return_15_25_m", 145, "discretion"),
         ("return_15_25_m", 149.75, "discretion"),
@@ -69,7 +71,13 @@ def test_gates():
     v.update(vert_above_snowline_m=None, capacity_days=None)
     eo.decide(v)
     assert v["tier"] == "unverified" and v["binding_gate"] == "floor"
-    v.update(return_15_25_m=149)
+    for measured in (145, 147, 149.99):
+        v.update(return_15_25_m=measured)
+        eo.decide(v)
+        assert v["floor_verdict"] == v["tier"] == v["return_tier"] == "unverified"
+        assert v["binding_gate"] == "floor" and v["passed"] is False
+        assert v["shortfall_m"] == 150 - measured
+    v.update(return_15_25_m=144.999)
     eo.decide(v)
     assert v["floor_verdict"] == "unverified" and v["tier"] == "fail"
 
@@ -166,6 +174,14 @@ def test_release():
     assert not check_inholdings(d["rows"])
     for i, v in enumerate(d["rows"], 1):
         validate(v)
+        if v["return_15_25_m"] < eo.CFG["minimum_return_m"]:
+            assert v["shortfall_m"] == eo.CFG["minimum_return_m"] - v["return_15_25_m"]
+            assert 0 < v["shortfall_m"] <= eo.CFG["discretion_margin_m"]
+            assert not v["passed"]
+            if v["floor_m"] is None:
+                assert v["tier"] == v["return_tier"] == "unverified"
+            else:
+                assert v["tier"] == "discretion"
         if v["floor_m"] is None:
             assert v["covered_return_m"] is None
         else:

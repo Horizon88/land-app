@@ -22,6 +22,7 @@ import shapely as sh
 import snowrecon_bitterroot as br
 import snowrecon_inholdings as west
 import snowrecon_snowline as snow
+import snowrecon_us_gates as us
 from shapely.geometry import box, shape
 
 WINDOWS = {
@@ -140,8 +141,8 @@ def query(county, pad):
     return rows
 
 
-# Snapshot of #161 a8338d6c, plus the 28 December discretion rule.
-CFG = json.loads(Path(__file__).with_suffix(".json").read_bytes())
+# Main takes precedence once the shared config includes the discretion margin.
+CFG = json.loads(Path(__file__).with_suffix(".json").read_bytes()) | us.CFG
 OUT = west.DOCS / "snowrecon_us" / "warners-east-cascades"
 
 
@@ -267,6 +268,15 @@ def decide(v):
     shortfall = None
     if not failed:
         tier = "unverified" if unknown else "pass"
+    elif (
+        failed == ["intermediate"]
+        and "floor" in unknown
+        and target - v["return_15_25_m"] <= CFG["discretion_margin_m"]
+    ):
+        # A short return inside the margin still needs snow evidence.
+        tier = "unverified"
+        binding = "floor"
+        shortfall = target - v["return_15_25_m"]
     elif len(failed) != 1 or unknown:
         tier = "fail"
     elif binding in measurements and v["ski_ac_above_floor"] > 0:
@@ -290,11 +300,7 @@ def decide(v):
         binding_gate=binding,
         shortfall_m=shortfall,
         floor_verdict={True: "pass", False: "fail", None: "unverified"}[floor],
-        return_tier="pass"
-        if gates["intermediate"]
-        else "discretion"
-        if tier == "discretion"
-        else "fail",
+        return_tier="pass" if gates["intermediate"] else tier,
     )
 
 
@@ -475,7 +481,9 @@ def rank(v):
         not (v["usfs_adjacent"] or v["blm_adjacent"]),
         v["road_m"] > 100,
         -v["high"],
-        -v["return_15_25_m"],
+        # Preserve original whole-metre ranking ties when deduplicating
+        # assemblies. Gate decisions and published measurements use full precision.
+        -math.floor(v["return_15_25_m"]),
         -v["pilot_capacity_days"],
         v["snowrecon_id"],
     )
