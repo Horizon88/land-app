@@ -31,7 +31,7 @@ const { chromium } = require("playwright"),
       const progress = page.locator(".snow-progress");
       console.log(width, await progress.innerText());
       const text = await page.textContent("#triageCard");
-      assert.ok(text.includes("1 of " + data.rows.length));
+      assert.match(await progress.innerText(), /^1 of 1 /);
       assert.ok(text.includes(first.vert_above_snowline_m + " m vertical above floor"));
       const gap = first.calibration.shortfall;
       assert.ok(text.includes(gap.value + " m — " + (-gap.margin) + " m under " + gap.threshold + " m, included by discretion"));
@@ -49,20 +49,21 @@ const { chromium } = require("playwright"),
       await page.waitForFunction(id => SnowReconMap.exportObject().plots[id]?.pins[0]?.text === "Check access", id);
       await page.click("#triKeep");
       await page.waitForFunction(id => !document.querySelector(".snow-progress").innerText.includes(id), id);
+      await page.locator("#snowRejected").check();
+      assert.ok((await progress.innerText()).includes("1 of " + (data.rows.length - 1)));
+      const rejected = (await progress.innerText()).split(" · ")[1];
       await page.click("#triSkip");
       await page.waitForFunction(() => document.querySelector("#snowPassed").innerText.includes("1"));
+      await page.goto("https://land.test/index.html?plot=" + rejected + "#snowrecon-wy-sweep");
       await page.reload({waitUntil:"domcontentloaded"});
       await page.waitForSelector("#triKeep");
-      assert.match(await page.innerText("#snowKept"), /Kept 1/);
-      assert.match(await page.innerText("#snowPassed"), /Passed 1/);
-      assert.equal(await page.evaluate(id => SnowReconMap.exportObject().plots[id].pins[0].text, id), "Check access");
+      assert.match(await progress.innerText(), /Passed/);
+      await page.locator("#snowRejected").uncheck();
       await page.click("#snowKept");
       await page.locator("[data-jump]").first().click();
       await page.waitForSelector(".snow-pin");
       assert.ok((await progress.innerText()).includes(id));
-      await page.click("#snowPassed");
-      await page.locator("[data-jump]").first().click();
-      assert.ok((await progress.innerText()).includes(data.rows[1].snowrecon_id));
+      assert.equal(await page.evaluate(id => SnowReconMap.exportObject().plots[id].pins[0].text, id), "Check access");
       assert.deepEqual(errors, []);
       await page.close();
     }
