@@ -26,6 +26,7 @@ async function run(engine,width){
     assert.equal(await page.locator('#badge').textContent(),rows[0].tier);
     assert.equal(await page.locator('#snowMap .gn-parcel').count(),rows[0].parcels.length);
     assert.ok((await page.locator('#raw').textContent()).includes(String(rows[0].return_15_25_m)));
+    assert.ok((await page.locator('#raw').textContent()).includes(String(rows[0].m2/4046.8564224)));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(rows.length>1){
       await page.locator('#next').click();

@@ -109,3 +109,27 @@ def test_audit_tampering(key):
         r[key]["extra"] = "unexpected"
     with pytest.raises(ValueError):
         g.validate(deck, report)
+
+
+def test_supported_vertical_counted_once():
+    r = dict(
+        gates=dict(
+            floor=False, vertical=False, road=True, steep=True, cat=True, intermediate=True, capacity=True
+        ),
+        vert_above_snowline_m=147.125,
+        drop=148,
+        road_m=0,
+        steep_sustained=False,
+        return_15_25_m=151,
+        cat=dict(feasible=True),
+        active_capacity_days=3.1,
+        ski_ac_above_floor=40,
+    )
+    assert g.verdict(r) == (
+        "discretion",
+        "floor",
+        dict(measured_m=147.125, threshold_m=150, shortfall_m="2.875"),
+    )
+    r["gates"]["capacity"] = False
+    r["active_capacity_days"] = 2.8
+    assert g.verdict(r)[0] == "fail"

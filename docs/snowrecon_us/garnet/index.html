@@ -101,6 +101,11 @@ function display(i){
     line(r.binding_gate,d.measured_m+' m · '+d.shortfall_m+' m under '+d.threshold_m+' m'+(r.tier==='discretion'?', included by discretion':''));
   }
   el('raw').replaceChildren();
+  for(const value of ['Area '+r.m2/4046.8564224+' ac','Storm interval '+r.pilot_storm_days+' days · '+r.station]){
+    const div=document.createElement('div');
+    div.textContent=value;
+    el('raw').append(div);
+  }
   for(const [k,label] of Object.entries({drop:'Vertical',floor_m:'Snow line',se_m:'Standard error',vert_above_snowline_m:'Above floor',return_15_25_m:'Return',road_m:'Road',public_shared_m:'Shared edge',boundary_m:'Boundary',active_capacity_days:'Capacity (days)'})){
     const div=document.createElement('div');
     div.textContent=label+' '+(r[k]==null?'unverified':r[k]+(k.endsWith('days')?'':' m'));

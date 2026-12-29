@@ -82,7 +82,6 @@ CODES = {4: "Missoula", 46: "Granite", 28: "Powell", 25: "Madison", 18: "Beaverh
 FIPS = {"Missoula": "063", "Granite": "039", "Powell": "077", "Madison": "057", "Beaverhead": "001"}
 FIELDS = "PARCELID,COUNTYCD,PropType"
 TIGER = "https://www2.census.gov/geo/tiger/TIGER2025/"
-MARGIN = CFG["discretion_margin_m"]
 
 
 def grid(name):
@@ -302,6 +301,34 @@ def neighbors(shapes, group, p):
     return dict(type="MultiLineString", coordinates=parts)
 
 
+def verdict(row):
+    # The shared Western helper labels relief and return misses. The current
+    # US evaluator also handles a supported-vertical miss and counts it once.
+    decision = decide(row, CFG)
+    if row["gates"]["floor"] is not False:
+        return decision
+    result = us.evaluate(
+        dict(
+            vert_above_floor_m=row["vert_above_snowline_m"],
+            ski_ac_above_floor=row["ski_ac_above_floor"],
+            road_m=row["road_m"],
+            steep_sustained=row["steep_sustained"],
+            drop=row["drop"],
+            return_15_25_m=row["return_15_25_m"],
+            transport=row["cat"]["feasible"],
+            models={CFG["active"]: dict(days_without_refill=row["active_capacity_days"])},
+        )
+    )
+    if result["tier"] == "discretion" and result["shortfall"]["gate"] == "floor":
+        note = result["shortfall"]
+        return (
+            "discretion",
+            "floor",
+            dict(measured_m=note["value"], threshold_m=note["threshold"], shortfall_m=str(-note["margin"])),
+        )
+    return decision
+
+
 def assess(ds, p, group, zone, county, distance, fit, land, pad, stats):
     win = geometry_window(ds, [p], pad_x=2, pad_y=2)
     dst = ds.window_transform(win)
@@ -312,7 +339,7 @@ def assess(ds, p, group, zone, county, distance, fit, land, pad, stats):
         stats["void"] += 1
         return
     lo, hi = float(samples.min()), float(samples.max())
-    if hi - lo < CFG["minimum_vertical_m"] - MARGIN:
+    if hi - lo < us.screening_relief_m():
         stats["relief_reject"] += 1
         return
     lon, lat = mt.inverse(p.centroid.x, p.centroid.y)
@@ -322,7 +349,7 @@ def assess(ds, p, group, zone, county, distance, fit, land, pad, stats):
     slope = np.degrees(np.arctan(np.hypot(*np.gradient(z, dst.a))))
     above = us.above_floor((z, inside, slope, abs(dst.a * dst.e)), use)
     if use["floor_m"] is not None and (
-        above["vert_above_floor_m"] < CFG["minimum_vertical_m"] - MARGIN or not above["ski_ac_above_floor"]
+        above["vert_above_floor_m"] < us.screening_relief_m() or not above["ski_ac_above_floor"]
     ):
         stats["floor_reject"] += 1
         return
@@ -354,7 +381,7 @@ def assess(ds, p, group, zone, county, distance, fit, land, pad, stats):
     )
     vertical_rank(row)
     row["vert_above_snowline_m"] = above["vert_above_floor_m"]
-    row["tier"], row["binding_gate"], row["discretion"] = decide(row, CFG)
+    row["tier"], row["binding_gate"], row["discretion"] = verdict(row)
     row["passed"] = row["tier"] == "pass"
     return row
 
@@ -575,7 +602,7 @@ def validate(deck, report):
         require(
             r["gates"] == expected
             and r["floor_verdict"] == {True: "pass", False: "fail", None: "unverified"}[floor]
-            and (r["tier"], r["binding_gate"], r["discretion"]) == decide(r, CFG)
+            and (r["tier"], r["binding_gate"], r["discretion"]) == verdict(r)
             and r["passed"] == (r["tier"] == "pass"),
             "Garnet tier",
         )
