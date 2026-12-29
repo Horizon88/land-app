@@ -36,6 +36,9 @@ def test_replays(data):
     assert base["robustness"]["median_m"] == 157.19 and base["robustness"]["passed"]
     assert base["snow_cm"] == 210 and (base["snow_v1"], base["snow_v2"]) == ("fail", "pass")
     assert base["key"] not in data["packet"]
+    assert base["snow_g02_22_cm"] == 151 and base["snow_g02_22_v2"] == "fail"
+    assert base["first_stop"] == "snow_fail_g02_22"
+    assert base["morioka"]["km"] == 138.62 and not base["morioka"]["inside_80km"]
     both = row_by_label(data, "02210", "小国和古婦沢", ["1-6", "1-3"])
     assert both["lane"] == "base+ski-through" and both["key"] not in data["packet"]
     iwate = row_by_label(data, "03214", "古屋敷", ["99-7", "99-8"])
@@ -68,7 +71,11 @@ def test_identity_and_deduplication(data):
         if r["first_stop"] == "registry":
             assert all(r["gates"].values()) and r["robustness"]["passed"] and not r["provisional"]
     assert data["dem1a_tiles"] <= 3000
-    assert Counter((r["stage"], r["lane"]) for r in all_rows if r["stage"] in ("resort", "pool")) == {
+    assert Counter(
+        (r["stage"], r["lane"])
+        for r in all_rows
+        if r["stage"] in ("resort", "pool") and r["code"] not in ledger.NEW_TOWNS
+    ) == {
         ("resort", "strict"): 40,
         ("resort", "base+ski-through"): 15,
         ("pool", "strict"): 94,
@@ -79,16 +86,15 @@ def test_identity_and_deduplication(data):
 
 def test_cache_publication(data, tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "CACHE", tmp_path)
-    # Replay the original G02-12 cache, including its now-held paid rank.
-    base = row_by_label(data, "02210", "小国和古婦沢", ["1-6"])
-    ledger.save("packet.json", dict(data, packet=[base["key"]]))
+    ledger.save("packet.json", data)
+    ledger.save("towns.json", inputs.cached_payload(inputs.IWATE_P2))
     original = inputs.stamped
     monkeypatch.setattr(inputs, "ROOT", tmp_path)
     (tmp_path / "docs").mkdir()
     monkeypatch.setattr(inputs, "stamped", lambda key, obj: original(key, obj, ROOT))
     for _ in range(2):
         ledger.publish()
-        for path in (inputs.HONSHU_LEDGER, inputs.HONSHU_PACKET):
+        for path in (inputs.HONSHU_LEDGER, inputs.HONSHU_PACKET, inputs.IWATE_P2):
             assert (tmp_path / path).read_bytes() == (ROOT / path).read_bytes()
 
 
@@ -106,4 +112,136 @@ def test_closed_schema(data, field):
 def test_packet_matches(data):
     privacy.check_honshu_ledger(data)
     selected = [r for r in data["rows"] if r["key"] in data["packet"]]
-    assert ledger.csv_text(selected[::-1]) == (ROOT / inputs.HONSHU_PACKET).read_text()
+    lookup = {r["key"]: r for r in data["rows"]}
+    assert (
+        ledger.csv_text(selected[::-1], [lookup[k] for k in data["inquiries"]])
+        == (ROOT / inputs.HONSHU_PACKET).read_text()
+    )
+
+
+def test_extension(data):
+    assert set(data["extension"]) == set(ledger.NEW_TOWNS)
+    assert data["p2_acceptance"] == "pending acceptance"
+    rows = data["rows"] + data["alternatives"]
+    for code, counts in data["extension"].items():
+        expected = Counter(r["first_stop"] for r in rows if r["code"] == code and r["stage"] != "resort")
+        assert counts["first_stops"] == expected
+        assert sum(expected.values()) == counts.get("assemblies", 0) + counts["growth"] + counts["subsets"]
+    for r in rows:
+        copy_row = dict(r)
+        ledger.climate_record(copy_row, r["snow_g02_22_cm"])
+        assert r == copy_row
+        if r["code"].startswith("03"):
+            assert r["p2"] in ("clear", "hold", "block")
+            if "parcels" in r:
+                assert len(r["p2_coverage"]) == len(r["parcels"])
+        else:
+            assert r["p2"] == "n/a"
+
+
+def test_packet_priority_and_contract_only():
+    import csv
+
+    def candidate(code, status):
+        return dict(
+            key=code,
+            code=code,
+            p2=status,
+            lane="strict",
+            snow_v1="pass",
+            road_m=50,
+            robustness={"median_m": 160},
+            parcels=[dict(所在="TEST", 地番="1", area_m2=10, through=False)],
+        )
+
+    rows = list(csv.reader(ledger.csv_text([candidate("A", "hold"), candidate("B", "clear")]).splitlines()))
+    assert rows[1][0] == "B" and rows[1][-1] == ledger.CONTRACT
+    assert rows[2][0] == "A" and rows[2][-1] == ledger.CHECKS
+
+
+@pytest.mark.parametrize(
+    "value,tier", [(145, "discretion"), (149, "discretion"), (144, "fail"), (144.99, "fail")]
+)
+def test_one_shortfall(data, value, tier):
+    ref = next(r for r in data["rows"] if r["site"] == "HON-003")
+    margin = ledger.a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
+    assert margin == 5
+    for field, gate in (("relief_m", "G4"), ("return_m", "G6")):
+        row = dict(
+            ref,
+            relief_m=160,
+            return_m=160,
+            registry={"status": "hold"},
+            snow_g02_22_v2="pass",
+            robustness={"passed": True},
+            gates=dict.fromkeys(ref["gates"], True),
+        )
+        row[field] = value
+        row["gates"][gate] = False
+        result = ledger.discretion_review(row, margin)
+        assert result["tier"] == tier
+        assert result["misses"][gate]["tier"] == tier
+        if tier == "discretion":
+            assert result["misses"][gate]["measured_m"] == value
+            assert result["misses"][gate]["shortfall_m"] == str(150 - value)
+            row["discretion_review"] = result
+            assert ledger.eligible_for_lookup(row)
+            row["snow_g02_22_v2"] = None
+            row["gates"]["G7"] = None
+            unresolved = ledger.discretion_review(row, margin)
+            assert unresolved["snow"] == "unverified" and unresolved["tier"] == "unverified"
+            assert not ledger.eligible_for_lookup(row)
+
+
+def test_hon003_separate_misses(data):
+    row = next(r for r in data["rows"] if r["site"] == "HON-003")
+    review = row["discretion_review"]
+    assert review["tier"] == "fail"
+    assert review["misses"] == {
+        "G4": {"tier": "discretion", "measured_m": 147, "shortfall_m": "3"},
+        "G6": {"tier": "fail", "measured_m": 78, "shortfall_m": "72"},
+    }
+    assert row["key"] not in data["packet"]
+
+
+@pytest.mark.parametrize("depth", [None, 172])
+def test_unverified_registry_stop(data, depth):
+    row = copy.deepcopy(data["rows"][0])
+    row["first_stop"] = "registry"
+    ledger.climate_record(row, depth)
+    assert row["first_stop"] == "snow_unverified_g02_22"
+    assert row["gates"]["G7"] is None
+    assert not ledger.eligible_for_lookup(row)
+
+
+def test_inquiries_require_lookup_eligibility(data):
+    assert not data["packet"] and not data["inquiries"]
+    assert len((ROOT / inputs.HONSHU_PACKET).read_text().splitlines()) == 1
+
+
+def test_discretion_reaches_packet_on_hold(data, tmp_path, monkeypatch):
+    row = copy.deepcopy(next(r for r in data["rows"] if r["site"] == "HON-003"))
+    row.update(
+        relief_m=147,
+        return_m=160,
+        first_stop="relief",
+        gates=dict.fromkeys(row["gates"], True),
+        snow_g02_22_cm=210,
+        robustness={"passed": True, "median_m": 160},
+        provisional=False,
+        public_or_contract_30m=False,
+        p2="hold",
+    )
+    row["gates"]["G4"] = False
+    assert row["registry"] == {"status": "hold"}
+    monkeypatch.setattr(ledger, "CACHE", tmp_path)
+    ledger.save("packet.json", dict(rows=[row], alternatives=[], packet=[], inquiries=[]))
+    ledger.save("towns.json", {"towns": {}})
+    monkeypatch.setattr(inputs, "ROOT", tmp_path)
+    monkeypatch.setattr(inputs, "stamped", lambda key, obj: obj)
+    (tmp_path / "docs").mkdir()
+    ledger.publish()
+    result = ledger.load(inputs.HONSHU_LEDGER)
+    assert result["packet"] == [row["key"]]
+    assert result["rows"][0]["discretion_review"]["tier"] == "discretion"
+    assert row["key"] in (tmp_path / inputs.HONSHU_PACKET).read_text()

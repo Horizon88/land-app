@@ -104,13 +104,71 @@ def recover(code, town):
 def check_sources():
     # The extraction stages of A and B have already checked the MOJ archives.
     # Bind this cache to the exact public inputs and refuse to relabel stale metrics.
-    deps = [d for d in inputs.dependencies(inputs.HONSHU_LEDGER) if d != inputs.HONSHU_PACKET]
+    deps = [
+        d
+        for d in inputs.dependencies(inputs.HONSHU_LEDGER)
+        if d not in (inputs.HONSHU_PACKET, inputs.IWATE_P2, inputs.HONSHU_GATES)
+    ]
+    deps.extend(inputs.dependencies(inputs.IWATE_P2))
     expected = inputs.stamp(deps, product=inputs.HONSHU_LEDGER)
     if (CACHE / "sources.json").exists():
         if load("sources.json") != expected:
             raise ValueError("Honshu inputs changed. Start a new external cache.")
     else:
         save("sources.json", expected)
+
+
+NEW_TOWNS = dict(
+    zip(
+        "03366 03303 03213 02343 02202 02201 02206 02321 02323 05207 05464 05327".split(),
+        "西和賀町 岩手町 二戸市 西目屋村 弘前市 青森市 十和田市 鰺ヶ沢町 深浦町 湯沢市 東成瀬村 上小阿仁村".split(),
+    )
+)
+PINS = "scripts/snowrecon_iwate_p2_sources.json"
+
+
+def supplemental(source):
+    return {k[7:11]: pin["sha256"] for k, pin in a.read(PINS).items() if k.startswith(source + "_")}
+
+
+def extend_pool():
+    """Replay r1's pair generation and apply land-use checks before measurement."""
+    sources = a.read(PINS)
+    for code in NEW_TOWNS:
+        (name,) = [k for k in sources if k.startswith(code + "-")]
+        pin = sources[name]
+        path = b.CACHE / name
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != pin["sha256"]:
+            save(code + ".pool", [])
+            save(code + ".funnel", dict(source_unavailable=1))
+            continue
+        b.MANIFEST[code] = pin
+        if not (b.CACHE / (code + ".jsonl")).exists():
+            b.extract(code)
+        if (CACHE / (code + ".funnel")).exists():
+            continue
+        counts = Counter()
+        pairs = b.pool(code, b.roads("tohoku"), counts)
+        counts["screened"] = len(pairs)
+        selected = []
+        if pairs:
+            mask = sh.box(*sh.total_bounds([g for _, pair in pairs for _, g in pair])).buffer(0.001)
+            trees = layers(code, mask)
+            zones = land_layers(code[:2], mask)
+            for _, pair in pairs:
+                flags = [a.classify(g, trees) for _, g in pair]
+                if any(f["kokuyu"] or f["farm"] for f in flags) or all(f["hoan"] for f in flags):
+                    counts["forest_or_farm"] += 1
+                    continue
+                if zones is None or any(b.batch.status(g, zones) not in ("none", "notice") for _, g in pair):
+                    counts["land"] += 1
+                    continue
+                lots = [parcel(p, g, f["hoan"]) for (p, g), f in zip(pair, flags)]
+                selected.append(sorted(lots, key=lambda p: p["through"]))
+        counts["assemblies"] = len(selected)
+        save(code + ".pool", selected)
+        save(code + ".funnel", counts)
+        print(code, counts, flush=True)
 
 
 def recover_pool():
@@ -167,10 +225,12 @@ def measure_lots(code, lots):
     return result
 
 
-def measure():
+def measure(towns=False):
     recover_pool()
     hypotheses = []
-    for code in sorted(b.TOWNS):
+    if towns:
+        extend_pool()
+    for code in sorted(b.TOWNS) + (list(NEW_TOWNS) if towns else []):
         for lots in load(code + ".pool"):
             key = fingerprint(code, lots)
             m = measure_lots(code, lots)
@@ -264,7 +324,14 @@ def evaluate(row, m):
     relief, ret = m.get("relief_m"), m.get("return_15_25_m")
     steep, road = m.get("steep_sustained"), m.get("road_m")
     msr = None
-    if relief is not None and relief >= 150 and not steep and ret is not None and ret >= 150:
+    margin = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
+    if (
+        relief is not None
+        and ret is not None
+        and not steep
+        and min(relief, ret) >= inputs.RETURN_MIN - margin
+        and max(relief, ret) >= inputs.RETURN_MIN
+    ):
         msr = robust(g)
     gates = {
         "G0": True,
@@ -333,7 +400,7 @@ def near(row):
 
 
 def lot_index(code):
-    if code in b.TOWNS:
+    if code in b.TOWNS or code in NEW_TOWNS:
         with (b.CACHE / (code + ".jsonl")).open() as f:
             labels, raw = zip(*(json.loads(line) for line in f))
     else:
@@ -420,6 +487,8 @@ def plan_growth():
         if near(row):
             groups[row["code"]].append(row)
     for code, seeds in sorted(groups.items()):
+        if all((CACHE / (seed["key"] + ".growth")).exists() for seed in seeds):
+            continue
         if all(len(seed["parcels"]) >= 6 for seed in seeds):
             for seed in seeds:
                 save(seed["key"] + ".growth", dict(options=[], stops={}))
@@ -506,8 +575,210 @@ def p1_index():
     save("p1.json", result)
 
 
+STATION = 3647437876
+
+
+def station_graph():
+    """Directed distance on public OSM road ways. Exclude off-road access from route km."""
+    from array import array
+    import osmium
+    import numpy as np
+    from pyproj import Geod
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    path = b.CACHE / "tohoku.pbf"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != b.SOURCES["sha256"][path.name]:
+        raise ValueError("road source")
+    (station,) = [
+        (node.lon, node.lat)
+        for node in osmium.FileProcessor(path, osmium.osm.NODE).with_filter(osmium.filter.IdFilter([STATION]))
+    ]
+    roads = b.batch.scan.routes
+    kinds = roads.ROADS | {kind + "_link" for kind in roads.ROADS}
+    ways = (
+        osmium.FileProcessor(path)
+        .with_locations()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in kinds]))
+    )
+    ids = {}
+    x, y = array("d"), array("d")
+    src, dst = array("I"), array("I")
+    for w in ways:
+        tags = w.tags
+        if any(
+            tags.get(k) in {"no", "private", "customers", "restricted", "permit"}
+            for k in ("access", "motor_vehicle", "motorcar", "vehicle")
+        ):
+            continue
+        oneway = tags.get("oneway") or (
+            "yes" if tags.get("junction") == "roundabout" or tags.get("highway") == "motorway" else "no"
+        )
+        prev = None
+        for n in w.nodes:
+            j = ids.setdefault(n.ref, len(ids))
+            if j == len(x):
+                x.append(n.lon)
+                y.append(n.lat)
+            if prev is not None and prev != j:
+                if oneway != "-1":
+                    src.append(prev)
+                    dst.append(j)
+                if oneway not in {"yes", "true", "1"}:
+                    src.append(j)
+                    dst.append(prev)
+            prev = j
+    del ids
+    x, y = np.asarray(x), np.asarray(y)
+    edges = np.unique(np.asarray(src, dtype="int64") * len(x) + np.asarray(dst))
+    i, j = divmod(edges, len(x))
+    geod = Geod(ellps="GRS80")
+    metres = geod.inv(x[i], y[i], x[j], y[j])[2]
+    graph = csr_matrix((metres, (i, j)), shape=(len(x), len(x)))
+    start = np.argmin(((x - station[0]) * 0.77) ** 2 + (y - station[1]) ** 2)
+    distance = dijkstra(graph, indices=start)
+    np.savez(CACHE / "station.npz", x=x, y=y, distance=distance, station=station, start=start)
+
+
+def drive(point):
+    import numpy as np
+    from pyproj import Geod
+
+    if not (CACHE / "station.npz").exists():
+        station_graph()
+    with np.load(CACHE / "station.npz") as data:
+        x, y, d = data["x"], data["y"], data["distance"]
+        i = np.argmin(((x - point[0]) * 0.77) ** 2 + (y - point[1]) ** 2)
+        geod = Geod(ellps="GRS80")
+        snap = geod.inv(*point, x[i], y[i])[2]
+        start = int(data["start"])
+        origin = geod.inv(*data["station"], x[start], y[start])[2]
+        ok = np.isfinite(d[i]) and snap <= 1000 and origin <= 1000
+        return dict(
+            km=round(float(d[i]) / 1000, 2) if ok else None,
+            inside_80km=bool(d[i] <= 80000) if ok else None,
+            station_snap_m=round(origin, 1),
+            base_snap_m=round(snap, 1),
+        )
+
+
+INQUIRY = "岩手県森林整備課 県有林または分収の有無（はい／いいえ）"
+CONTRACT = "乙区 地上権/分収"
+FIT22 = b.batch.read("data/snowrecon_snowline.json")["regions_g02_22"]["Tohoku"]
+
+
+def climate_record(row, depth):
+    row.update(
+        snow_g02_12_v1=row["snow_v1"],
+        snow_g02_12_v2=row["snow_v2"],
+        snow_g02_22_cm=depth,
+        snow_g02_22_v1=climate.verdict(depth, FIT22["mesh_cm_star"], FIT22["mesh_se_cm"]),
+        snow_g02_22_v2=climate.verdict(depth, FIT22["floor_v2"]["threshold"], FIT22["floor_v2"]["se"]),
+    )
+    verdict = row["snow_g02_22_v2"]
+    row["gates"]["G7"] = {"pass": True, "fail": False}.get(verdict)
+    if row["first_stop"] == "registry" and verdict != "pass":
+        row["first_stop"] = "snow_fail_g02_22" if verdict == "fail" else "snow_unverified_g02_22"
+
+
+def enrich(candidates, towns):
+    import snowrecon_iwate_p2 as iw
+
+    hashes = {**a.read(inputs.G02_22)["sha256"], **supplemental("G02-22")}
+    cells = {k: climate.mesh_code(*r["low"][::-1]) for k, r in candidates.items() if r["low"]}
+    depths = climate.load_mesh({c for c in cells.values() if c[:4] in hashes}, hashes, source="G02-22")
+    lots = defaultdict(dict)
+    for row in candidates.values():
+        if row["code"] in towns:
+            for p in row["parcels"]:
+                lots[row["code"]][identity(row["code"], p)] = geometry(p)
+    evidence = {}
+    for code, group in lots.items():
+        evidence.update(iw.lot_evidence(code, group, CACHE, towns[code]))
+    routes = {}
+    for k, row in candidates.items():
+        climate_record(row, depths.get(cells.get(k)))
+        row.update(p2="n/a", p2_coverage=[], public_or_contract_30m=False, p1_fallback=False, morioka=None)
+        if row["code"] in towns:
+            result = [evidence[identity(row["code"], p)] for p in row["parcels"]]
+            base = [e for p, e in zip(row["parcels"], result) if not p["through"]]
+            row["p2_coverage"] = [e[1] for e in result]
+            row["p1_fallback"] = all(e[2] for e in base)
+            row["public_or_contract_30m"] = any(e[0] == "block" for e in result)
+            if towns[row["code"]]["status"] == "hold":
+                # Keep the adverse evidence for the inquiry even on an incomplete map.
+                row["p2"] = "hold"
+            elif row["public_or_contract_30m"]:
+                row["p2"] = "block"
+
+            else:
+                row["p2"] = "clear" if all(e[0] == "clear" for e in base) else "hold"
+            if row["public_or_contract_30m"] and row["first_stop"] == "registry":
+                row["first_stop"] = "p2_block"
+        if (
+            row["robustness"]
+            and row["robustness"]["passed"]
+            and all(row["gates"]["G" + str(i)] for i in range(7))
+        ):
+            point = tuple(row["low"])
+            if point not in routes:
+                routes[point] = drive(point)
+            row["morioka"] = routes[point]
+
+
+def inquiries(rows, towns):
+    """One eligible assembly per incomplete town, separate from paid ranks."""
+    result = []
+    for code, town in sorted(towns.items()):
+        if town["status"] != "hold":
+            continue
+        eligible = [r for r in rows if r["code"] == code and r["p2"] == "hold" and eligible_for_lookup(r)]
+        if eligible:
+            result.append(max(eligible, key=growth_rank)["key"])
+    return result
+
+
+def funnel(candidates):
+    result = {}
+    for code in NEW_TOWNS:
+        if not (CACHE / (code + ".funnel")).exists():
+            raise ValueError("measure --towns first")
+        counts = load(code + ".funnel")
+        for field in (
+            "numbered",
+            "size",
+            "snow_sample",
+            "unmeasured_mesh",
+            "pairs",
+            "screened",
+            "forest_or_farm",
+            "land",
+            "assemblies",
+        ):
+            counts.setdefault(field, 0)
+        group = [r for r in candidates.values() if r["code"] == code and r["stage"] != "resort"]
+        counts.update(
+            first_stops=Counter(r["first_stop"] for r in group),
+            unmeasured=sum(not r["first_stop"] for r in group),
+            pair_cap_omitted=counts["pairs"] - counts["screened"],
+            growth=sum(r["stage"] == "growth" for r in group),
+            subsets=sum(r["stage"] == "subset" for r in group),
+            terrain_pass=sum(r["morioka"] is not None for r in group),
+        )
+        if (
+            sum(counts["first_stops"].values())
+            != counts.get("assemblies", 0) + counts["growth"] + counts["subsets"]
+        ):
+            raise ValueError("incomplete town " + code)
+        result[code] = counts
+    return result
+
+
 def priority(row):
     return (
+        row.get("discretion_review", {}).get("tier") == "discretion",
+        row.get("p2") != "clear",
         row["snow_v1"] != "pass",
         row["road_m"] if row["road_m"] is not None else float("inf"),
         -(row["robustness"] or {}).get("median_m", 0),
@@ -541,7 +812,7 @@ HEADER = ("key", "rank", "municipality_code", "所在", "地番", "area_m2", "la
 CHECKS = "甲区 owner class; 乙区 地上権/分収"
 
 
-def csv_text(rows):
+def csv_text(rows, inquiries=()):
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(HEADER)
@@ -552,7 +823,22 @@ def csv_text(rows):
             if p["through"] or label in seen:
                 continue
             seen.add(label)
-            writer.writerow((row["key"], rank, *label, p["area_m2"], row["lane"], CHECKS))
+            writer.writerow(
+                (
+                    row["key"],
+                    rank,
+                    *label,
+                    p["area_m2"],
+                    row["lane"],
+                    CONTRACT if row["p2"] == "clear" else CHECKS,
+                )
+            )
+    for row in inquiries:
+        for p in row["parcels"]:
+            label = identity(row["code"], p)
+            if not p["through"] and label not in seen:
+                seen.add(label)
+                writer.writerow(("", "", *label, "", "", INQUIRY))
     return stream.getvalue()
 
 
@@ -561,7 +847,8 @@ def select_rows(rows):
 
     def order(r):
         return (
-            r["first_stop"] != "registry",
+            not eligible_for_lookup(r),
+            r["first_stop"] not in ("registry", "snow_fail_g02_22"),
             r["stage"] == "growth",
             r["origin"] == "ledger",
             not b.hachimantai_seed(r),
@@ -604,7 +891,15 @@ def packet():
         r["a13_09_outside_30m"] = all(
             p1[fingerprint(r["code"], [p])] for p in r["parcels"] if not p["through"]
         )
+    import snowrecon_iwate_p2 as iw
+
+    towns = iw.prepare(CACHE)
+    save("towns.json", dict(towns=towns, acceptance="pending acceptance"))
+    enrich(candidates, towns)
+    review_deck({"rows": list(candidates.values()), "alternatives": []})
+    checks = {key: candidates[key] for key in checks if eligible_for_lookup(candidates[key])}
     rows, alternatives = select_rows(candidates.values())
+    checks.update({r["key"]: r for r in rows if r.get("discretion_review", {}).get("tier") == "discretion"})
     keys = [r["key"] for r in sorted(checks.values(), key=priority)]
     if not set(keys) <= {r["key"] for r in rows}:
         raise ValueError("overlapping packet requires review")
@@ -615,25 +910,89 @@ def packet():
             alternatives=alternatives,
             overlap=data["overlap"],
             packet=keys,
+            inquiries=inquiries(rows, towns),
+            extension=funnel(candidates),
+            station_node=STATION,
+            p2_acceptance="pending acceptance",
             dem1a_tiles=len(load("tiles.json")),
         ),
     )
 
 
+def discretion_review(row, margin):
+    """A gate may be within discretion while the full assembly still fails."""
+    from decimal import Decimal
+
+    misses = {}
+    for gate, field in (("G4", "relief_m"), ("G6", "return_m")):
+        value = row[field]
+        if value is not None and value < inputs.RETURN_MIN:
+            delta = Decimal(inputs.RETURN_MIN) - Decimal(str(value))
+            misses[gate] = dict(
+                measured_m=value, shortfall_m=str(delta), tier="discretion" if delta <= margin else "fail"
+            )
+    if not misses:
+        return None
+    other = [k for k, v in row["gates"].items() if k not in misses and k != "G7" and v is not True]
+    snow = row["snow_g02_22_v2"]
+    if snow not in ("fail", "pass"):
+        snow = "unverified"
+    eligible = (
+        len(misses) == 1
+        and all(m["tier"] == "discretion" for m in misses.values())
+        and not other
+        and snow != "fail"
+        and not row["provisional"]
+        and row["p2"] != "block"
+        and not row["public_or_contract_30m"]
+        and row["registry"]["status"] != "confirmed_block"
+        and row["robustness"] is not None
+        and row["robustness"]["passed"]
+    )
+    return dict(
+        tier=("discretion" if snow == "pass" else "unverified") if eligible else "fail",
+        cutoff_m=inputs.RETURN_MIN,
+        misses=misses,
+        snow=snow,
+        other_gates=other,
+    )
+
+
+def eligible_for_lookup(row):
+    return row["snow_g02_22_v2"] == "pass" and (
+        row["first_stop"] == "registry" or row.get("discretion_review", {}).get("tier") == "discretion"
+    )
+
+
+def review_deck(data):
+    margin = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
+    for row in data["rows"] + data["alternatives"]:
+        climate_record(row, row["snow_g02_22_cm"])
+        review = discretion_review(row, margin)
+        if review and any(m["tier"] == "discretion" for m in review["misses"].values()):
+            row["discretion_review"] = review
+
+
 def publish():
     """Cache-only output. CSV is a stamped companion, never a registry response."""
     data = load("packet.json")
-    # Preserve r1's G02-12 diagnostics. The G02-22 replay in #169 gives 151 cm
-    # for this shared base. Hold both configurations until normals are settled.
-    held = {
-        row["key"]
-        for row in data["rows"]
-        if row["code"] == "02210"
-        and any((p["所在"], p["地番"]) == ("小国和古婦沢", "1-6") for p in row["parcels"])
-    }
-    data["packet"] = [key for key in data["packet"] if key not in held]
-    ordered = [r for r in data["rows"] if r["key"] in data["packet"]]
-    (inputs.ROOT / inputs.HONSHU_PACKET).write_text(csv_text(ordered))
+    review_deck(data)
+    ordered = sorted(
+        (
+            r
+            for r in data["rows"]
+            if eligible_for_lookup(r)
+            and (r["key"] in data["packet"] or r.get("discretion_review", {}).get("tier") == "discretion")
+        ),
+        key=priority,
+    )
+    data["packet"] = [r["key"] for r in ordered]
+    data["inquiries"] = inquiries(data["rows"], load("towns.json")["towns"])
+    lookup = {r["key"]: r for r in data["rows"]}
+    (inputs.ROOT / inputs.HONSHU_PACKET).write_text(csv_text(ordered, [lookup[k] for k in data["inquiries"]]))
+    (inputs.ROOT / inputs.IWATE_P2).write_text(
+        encode(inputs.stamped(inputs.IWATE_P2, load("towns.json"))) + "\n"
+    )
     product = inputs.stamped(inputs.HONSHU_LEDGER, data)
     (inputs.ROOT / inputs.HONSHU_LEDGER).write_text(encode(product) + "\n")
 
@@ -643,12 +1002,20 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=("ingest", "measure", "grow", "packet", "publish"))
-    step = parser.parse_args().step
+    parser.add_argument("--towns", action="store_true", help="include the northern extension during measure")
+    args = parser.parse_args()
+    step = args.step
     CACHE.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("SNOWRECON_DEM_CACHE", str(CACHE / "dem"))
     check_sources()
+    # The B helpers consult this process-local cached dictionary. Extend only during
+    # this CLI run. The shared manifest and fitted policy remain untouched.
+    if step in ("measure", "grow", "packet"):
+        climate.mesh()["sha256"].update(supplemental("G02-12"))
     if step == "measure":
-        measure()
+        if not args.towns:
+            parser.error("northern ledger requires measure --towns")
+        measure(args.towns)
         assemble()
     elif step == "grow":
         grow()

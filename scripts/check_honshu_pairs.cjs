@@ -31,6 +31,16 @@ const root = path.resolve(__dirname,'../docs');
         await page.selectOption('#pick',{index:1});
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       }
+      await page.locator('#discretion summary').click();
+      await page.locator('#reviewCard strong').waitFor();
+      const card=await page.locator('#reviewCard').innerText();
+      assert.match(card,/HON-003 · Overall fail/);
+      assert.match(card,/Relief 147 m − 3 m under 150 m · discretion/);
+      assert.match(card,/Connected return 78 m − 72 m under 150 m · fail/);
+      await page.selectOption('#reviewRows',{index:1});
+      assert.match(await page.locator('#reviewCard').innerText(),/Connected return 147 m/);
+      await page.locator('#discretion summary').click();
+      await page.locator('#facts strong').waitFor();
       await page.getByText('← Honshu deck').click();
       await page.locator('[data-tab="honshu"].on').waitFor();
       assert.deepEqual(errors,[]);

@@ -42,6 +42,14 @@ python3 scripts/snowrecon_decision_deck.py
 python3 scripts/check_snowrecon_polygons.py
 ```
 
+## Honshu northern extension and Iwate P2
+
+[P2 town evidence](snowrecon_iwate_p2.json) is **pending acceptance**. The 森林資源管理図 join uses 林班 and 小班 within each municipality. Multiple rows contribute adverse flags together. Public or sharing-contract land within 30 m prevents clearance. School or ambiguous classifications stay on hold. Town gates are 99% polygon joins, 98% of municipal A13 layer 09 covered, and 19 of the 20 smallest normalized geometry hashes agreeing on protection with layer 10. Only 岩泉町 meets all three. Lot clearance also requires 95% polygon coverage and more than 30 m from layers 08 and 10. Incomplete towns keep their adverse flags and use the 08/09/10 P1 fallback. All registry statuses remain on hold.
+
+Stage the pinned Iwate CSVs and ZIPs from both Iwate manifests and the additional MOJ ZIPs in the external MOJ cache. Run the sequence below with a fresh ledger cache. The northern extension uses r1's first 80 road-ranked pairs per town, then tests growth to six lots. Supplemental G02 files are pinned separately. The four snow verdicts use the measured low point when available. G7 records the G02-22 v2 verdict. Missing or marginal snow remains unverified. 平川市 小国和古婦沢 1-6 fell from 210 cm to 151 cm, below the G02-22 v2 failure cutoff. Morioka distances use the shortest directed public-road path between road nodes nearest station node 3647437876 and the low point. Snap distances are separate. The 80 km ring does not estimate winter travel time.
+
+The [packet](snowrecon_honshu_registry_packet.csv) separates paid ranks from blank-rank yes/no inquiries for 岩手県森林整備課. Both require registry-stage or eligible discretion rows with passing G02-22 v2 snow. The packet is currently header-only. The broader near band is for growth trials only. No inquiry was sent. Never publish register text or replies.
+
 ## Honshu ledger r1
 
 The [ledger](snowrecon_honshu_ledger.json) combines resort groups and the full parcel pool. Selected rows share no lots within a lane. Overlapping alternatives retain their fingerprint and measurements. Strict bases exclude A13 layers 08 and 10 and A12 layer 06. The ski-through lane allows adjacent protection forest without clearing and keeps the low point on the base. Neither lane proves private title. P1 means every base parcel is over 30 m outside A13 layer 09.
@@ -51,7 +59,7 @@ Use B's extracted MOJ and road cache (`SNOWRECON_MOJ_CACHE`), the pinned Honshu 
 ```sh
 export SNOWRECON_DEM_CACHE="$SNOWRECON_LEDGER_CACHE/dem"
 for step in ingest measure grow packet publish; do
-  python3 scripts/snowrecon_honshu_ledger.py "$step" || exit 1
+  python3 scripts/snowrecon_honshu_ledger.py "$step" --towns || exit 1
 done
 ```
 
