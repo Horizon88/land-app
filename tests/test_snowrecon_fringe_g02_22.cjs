@@ -27,7 +27,7 @@ const { chromium } = require("playwright");
     const doc = JSON.parse(
       fs.readFileSync(path.join(docs, "snowrecon_fringe_g02_22.json")),
     );
-    await page.goto("https://land.test/snowrecon_fringe_g02_22.html");
+    await page.goto("https://land.test/snowrecon_fringe_g02_22.html?evidence=1");
     await page
       .locator("#pick option")
       .first()

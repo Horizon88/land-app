@@ -22,7 +22,7 @@ const { chromium } = require("playwright");
         ? route.fulfill({ path: f })
         : route.fulfill({ status: 404 });
     });
-    await page.goto("https://land.test/snowrecon_furano_roads.html");
+    await page.goto("https://land.test/snowrecon_furano_roads.html?evidence=1");
     await page.locator("#map .leaflet-interactive").first().waitFor();
     assert.equal(await page.locator("#pick option").count(), 206);
     assert.equal(await page.locator("#fallback details").count(), 10);

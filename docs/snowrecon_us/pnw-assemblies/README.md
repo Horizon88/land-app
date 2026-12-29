@@ -1,6 +1,6 @@
 # Pacific Northwest assemblies
 
-[Open Plot Swipe](../../index.html#snowrecon-pnw-assemblies) for four passing combinations at two distinct Washington sites and one discretion combination. Keep, Pass and comment pins use the existing plot ID storage. The [diagnostic dossier](index.html) is linked from each card.
+[Open Plot Swipe](../../index.html#snowrecon-pnw-assemblies) for four passing combinations at two distinct Washington sites and one discretion combination. Keep, Pass and comment pins use the existing plot ID storage. The [diagnostic dossier](index.html?evidence=1) is linked from each card.
 
 ## Search and counting
 

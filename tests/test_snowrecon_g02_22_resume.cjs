@@ -13,7 +13,7 @@ const {chromium}=require('playwright');
    const f=path.resolve(docs,new URL(route.request().url()).pathname.slice(1));
    return f.startsWith(docs+path.sep)&&fs.existsSync(f)?route.fulfill({path:f}):route.fulfill({status:404});
  });
- await page.goto('https://land.test/'+file+'.html');
+ await page.goto('https://land.test/'+file+'.html?evidence=1');
  await page.locator('table').waitFor();
  assert.equal(await page.locator('tr td:first-child').count(),8);
  assert.equal(await page.locator('.result').count(),report.sites.length);
@@ -33,7 +33,7 @@ const {chromium}=require('playwright');
  await page.locator('details').first().scrollIntoViewIfNeeded();
  await snap('gates');
  for(const s of report.sites){
-   await page.goto('https://land.test/'+file+'.html#'+s.id);
+   await page.goto('https://land.test/'+file+'.html?evidence=1#'+s.id);
    await page.locator('.lift-map .leaflet-tile-loaded').first().waitFor();
    await page.locator('.lift-map path').first().waitFor();
    await page.locator('path.surrounding-lots').waitFor();
@@ -54,7 +54,7 @@ const {chromium}=require('playwright');
    if(process.env.SNOWRECON_R93_SCREENSHOTS) await page.waitForTimeout(900);
    await snap(s.id);
  }
- await page.goto('https://land.test/'+file+'.html#R93-1a6410910877');
+ await page.goto('https://land.test/'+file+'.html?evidence=1#R93-1a6410910877');
  await page.locator('header small').filter({hasText:'R93-1a6410910877'}).waitFor();
  const map=page.locator('.lift-map');
  const lines=page.locator('[data-layer=rays]');

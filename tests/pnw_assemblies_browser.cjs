@@ -28,14 +28,15 @@ const { rows } = JSON.parse(
         waitUntil: "commit",
       });
       const cards = JSON.parse(fs.readFileSync(path.join(root, "snowrecon_us/pnw-assemblies/index.json"))).rows;
-      await page.waitForSelector('#pnwResult');
+      await page.waitForSelector('.snow-progress');
       assert.ok(page.url().includes('/index.html#snowrecon-pnw-assemblies'));
       const current = async row => {
         await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
         await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
         await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
-        const text=await page.innerText('#pnwResult');
+        assert.equal(await page.inputValue('#snowRegionTab'), 'pnw-assemblies');
+        const text=await page.innerText('#triageCard');
         assert.ok(text.includes(String(row.vert_above_snowline_m)) && text.includes(String(row.return_15_25_m)));
         if(row.tier==="discretion")assert.ok(text.includes(String(-row.calibration.shortfall.margin)));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -67,8 +68,10 @@ const { rows } = JSON.parse(
       await current(cards[0]);
       await page.waitForSelector('#snowMap .snow-pin');
       assert.equal(await page.evaluate(id=>SnowReconMap.exportObject().plots[id].pins[0].text,cards[0].snowrecon_id),'Review approach');
-      await page.locator('#pnwResult a').click();
-      await page.waitForURL("https://land.test/snowrecon_us/pnw-assemblies/index.html");
+      await page.goto('https://land.test/snowrecon_us/pnw-assemblies/index.html',{waitUntil:'commit'});
+      await page.waitForURL('**/index.html#snowrecon-pnw-assemblies');
+      await page.getByRole('link',{name:'Snow evidence',exact:true}).click();
+      await page.waitForURL("https://land.test/snowrecon_us/pnw-assemblies/index.html?evidence=1");
       await page.waitForSelector("#pick");
       assert.equal(await page.locator("#pick option").count(), rows.length);
       await page.locator("summary").click();
