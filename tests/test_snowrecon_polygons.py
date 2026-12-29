@@ -351,7 +351,7 @@ class PublicationTests(unittest.TestCase):
         (root / "tests").mkdir()
         shutil.copy(ROOT / "tests/garnet_windows.json", root / "tests")
         (root / "docs/bitterroot").symlink_to(DOCS / "bitterroot")
-        for deck in ("swan-bigbelt", "bigbelt-seam", "clearwater", "wave2", "panhandle", "garnet", "colorado", "truckee", "nv-sweep"):
+        for deck in ("swan-bigbelt", "bigbelt-seam", "clearwater", "id-sweep", "wave2", "panhandle", "garnet", "colorado", "truckee", "nv-sweep"):
             (root / "docs/snowrecon_us" / deck).symlink_to(DOCS / "snowrecon_us" / deck)
         (root/"docs/snowrecon_us/carson").symlink_to(DOCS/"snowrecon_us/carson")
         (root/"docs/snowrecon_us/utah").symlink_to(DOCS/"snowrecon_us/utah")
