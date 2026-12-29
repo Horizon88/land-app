@@ -2933,6 +2933,12 @@ def main():
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
+    import hashlib
+    for name,digest in {
+        "data/snowrecon_us_winter_access_3.json": "660c1b2694b53dac7f97dcdce4c45629eb213cb60e9e93661e44d32567599bb1",
+        "docs/snowrecon_us/winter-access-3.json": "17230c27fae174189bafc8a2584cef568e2d436ce4b0efb737ebca49ba9dd78b",
+    }.items():
+        require(hashlib.sha256((DOCS.parent/name).read_bytes()).hexdigest() == digest, "Winter approaches " + name)
     from check_ak_terrain_first import check as check_ak_terrain
     for borough in ("fairbanks","anchorage"):
         check_ak_terrain(borough, DOCS/"snowrecon_us/alaska")

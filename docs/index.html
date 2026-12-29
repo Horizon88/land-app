@@ -3948,11 +3948,24 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       (v.wySweep?gate.value:usMetres(gate.value))+' m vertical above floor · margin '+(gate.margin>0?'+':'')+
       usMetres(gate.margin)+' m vs '+gate.threshold+' m target';
   }
+  let winterEvidence;
+  async function showWinterApproach(pid,slot){
+    // Load the display-only projection once. A slow response writes only to its original card.
+    try{
+      winterEvidence ||= readJSON('snowrecon_us/winter-access-3.json');
+      const row=(await winterEvidence)[pid];
+      if(row && slot.isConnected) slot.innerHTML=winterAccessLine(row);
+    }catch{ winterEvidence=null; }
+  }
   function winterAccessLine(v){
     if(!v) return '';
     const km=m=>Number.isFinite(m)?(m/1000).toFixed(2)+' km':'unknown';
     const reached=Number.isFinite(v.nearest_published_plowed_m);
-    const label=reached?(v.access_winter_status==='plowed'?'on a published winter route':
+    const meters=m=>m>0 && m<1?'<1 m':Math.round(m)+' m';
+    const label='target_source' in v ? (reached ?
+      v.access_winter_status+(v.access_winter_status==='partly_plowed'?' ('+meters(v.nearest_published_plowed_m)+' unverified)':'')+
+      ', '+meters(v.nearest_published_plowed_m)+' to the nearest published plowed road ('+v.target_source+')' :
+      'unknown · no verified route distance') : reached?(v.access_winter_status==='plowed'?'on a published winter route':
       'partial · '+km(v.nearest_published_plowed_m)+' unverified to winter service'):'unknown';
     const alerts=[];
     if(v.boundary_gap_m>0.01) alerts.push(Math.round(v.boundary_gap_m)+' m off-road gap');
@@ -3966,7 +3979,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       return '<a href="'+escHtml(url.href)+'" target="_blank" rel="noopener">'+escHtml(s.name)+'</a> '+(s.hits??'unavailable');
     }).join(' · ');
     const end=v.destination==='winter route'?'first treatment segment':v.destination==='highway'?'highway only':'end of connected approach';
-    return '<div class="snow-metrics winter-access" style="overflow-wrap:anywhere"><strong>Winter access · '+label+'</strong>'+
+    return '<div class="snow-metrics winter-access" style="overflow-wrap:anywhere"><strong>Winter access'+('target_source' in v?': ':' · ')+escHtml(label)+'</strong>'+
       (alerts.length?'<div>'+alerts.join(' · ')+'</div>':'')+
       '<details><summary>TIGER approach · '+km(v.length_m)+' to '+end+'</summary>'+
       '<div>'+km(v.local_m)+' on local roads · '+route+'</div>'+
@@ -7590,6 +7603,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.edge?edgeEvidence(r.edge):''}
         ${winterAccessLine(r.winterAccess)}
+        ${/^(R2-(MT|ID|WA)-|WY-SNOW-|AK-MOA-)/.test(pid)?'<div id="winterApproach"></div>':''}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${r.candidate && !r.review.reduced_from?CandidateBook.evidence(r.candidate,escHtml):details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
         ${r.candidate && r.review.reduced_from?`<details><summary>Original assembly evidence · ${r.review.reduced_from} lots</summary><p>These measurements apply only to the original assembly. View and capacity have not been measured for the subset.</p>${CandidateBook.evidence(r.candidate,escHtml)}</details>`:''}
@@ -7619,6 +7633,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <button type="button" class="btn" id="triSkip" style="background:#3a1414;border-color:#ff8080;color:#ffd0d0">Pass</button>
         </div>
       </div>`;
+    const winterSlot=triageCard.querySelector('#winterApproach');
+    if(winterSlot) showWinterApproach(pid,winterSlot);
     bindTabs();
     if(!details) bindSnowSections();
     if(r.candidate){
