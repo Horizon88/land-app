@@ -1048,6 +1048,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   if (location.hash.split('?')[0] === '#snowrecon-carson') return location.replace('snowrecon_us/carson/index.html'+location.search+location.hash);
   if(location.hash.split('?')[0]==='#snowrecon-utah') return location.replace('snowrecon_us/utah/index.html'+location.search+location.hash);
   if (location.hash.split('?')[0]==='#snowrecon-central-cascades') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
+  if (location.hash.split('?')[0]==='#snowrecon-wa-west') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
   loadingEl.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:14px system-ui;color:#9aa3b2;z-index:9999';
@@ -1222,6 +1223,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
     '#snowrecon-bitterroot': 'bitterroot',
+    '#snowrecon-nevada': await import('./nevada/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine,()=>({readJSON,westernListing,westRows,snowValues})); return 'nevada'; }).catch(error=>{ console.error('Nevada deck unavailable',error); return 'nevada'; }),
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
     '#snowrecon-rich': await import('./snowrecon_us/rich/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'rich'; }).catch(()=>null),

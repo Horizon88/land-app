@@ -41,10 +41,30 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 <script>
 (async()=>{
   const central=location.hash.split('?')[0]==='#snowrecon-central-cascades';
-  const slug=central?'central-cascades':'warners-east-cascades';
+  const wa=location.hash.split('?')[0]==='#snowrecon-wa-west';
+  const slug=wa?'wa-west':central?'central-cascades':'warners-east-cascades';
   const root='snowrecon_us/'+slug+'/';
   const {rows,screened,passes,distinct_pass_sites}=await (await fetch(root+'index.json')).json();
   const el=id=>document.getElementById(id);
+  if(wa){
+    document.querySelector('h1').textContent='Washington West Cascades';
+    document.title='Washington West Cascades · Plot Swipe';
+    const summary=document.createElement('p');
+    summary.textContent=passes+' passes · '+distinct_pass_sites+' distinct pass sites · '+rows.filter(v=>v.tier==='unverified').length+' unverified';
+    document.querySelector('h1').after(summary);
+    const links=document.createElement('p');
+    for(const [label,file] of [['R0 snow fits','fits'],['Screening counts','report']]){
+      links.append(Object.assign(document.createElement('a'),{href:root+file+'.json',textContent:label}),'  ');
+    }
+    document.querySelector('details').append(links);
+    const labels=['Window','Lots','Private','Pairs','Routed','Shown'];
+    document.querySelector('thead tr').replaceChildren(...labels.map(label=>Object.assign(document.createElement('th'),{textContent:label})));
+    const notes=document.querySelectorAll('details p');
+    notes[0].textContent='Six Washington windows and two Mount Hood backup windows in Oregon. Each lot is a single polygon of at least 40 acres with its centroid inside the window. Pairs share at least 30 m of boundary.';
+    notes[1].textContent='Washington Current Parcels and Clackamas County taxlots. The private screen excludes tribal land and overlap with all non-private PAD-US 4.0 fee land, including state trust land. Verify title and access separately.';
+    notes[2].textContent='TIGER 2025 roads within 1 km qualify. Winter access is unknown. Elevations use 3DEP resampled at 20 m. Purple shows steepness. Monument boundary distance is informational.';
+    notes[3].textContent='Only the local 60 km snow fit sets the snow line. It needs at least six stations and R² ≥ 0.4. A weak fit leaves snow and capacity unverified. Discretion allows one measured vertical or return miss up to 5 m when every other gate passes.';
+  }
   if(central){
     document.querySelector('h1').textContent='Oregon Central Cascades';
     document.title='Oregon Central Cascades · Plot Swipe';
@@ -59,7 +79,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
   for(const [county,windows] of Object.entries(screened)){
     for(const [name,c] of Object.entries(windows)){
       const tr=el('counts').insertRow();
-      const cells=central?[county,c.screened,c.private,c.above_floor,c.pairs,c.published]:[county+' · '+name,c.singles,c.pairs,c.relief,c.published];
+      const cells=wa?[name,c.screened,c.private,c.assemblies,c.routed,c.published]:central?[county,c.screened,c.private,c.above_floor,c.pairs,c.published]:[county+' · '+name,c.singles,c.pairs,c.relief,c.published];
       for(const value of cells) tr.insertCell().textContent=value;
     }
   }
@@ -119,23 +139,24 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       floor:['Above-floor vertical',v.vert_above_snowline_m],
       vertical:['Relief',v.drop],
       intermediate:['Return',v.return_15_25_m]
-    }[v.binding_gate]||[];
+    }[v.shortfall_gate||v.binding_gate]||[];
     el('card').innerHTML=`
       <header><mark class="${v.tier}">${v.tier} · ${v.binding_gate||'all gates met'}</mark><b>${v.area}</b></header>
       ${v.tier==='discretion'?'<p>'+label+' '+measured+' m · '+v.shortfall_m+' m under 150 m, included by discretion</p>':''}
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       ${shared.length?'<small>Alternative sharing '+shared.join(' + ')+' with another card</small>':''}
-      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>'+(central?label:'Return')+' '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
+      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>'+(wa?label+' '+measured+' m · ':central?label:'Return')+' '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
       ${misses.length?'<p>Below threshold · '+misses.join(', ')+'</p>':''}
-      <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
+      <p>3DEP ${wa?v.low.toFixed(1):v.low}–${wa?v.high.toFixed(1):v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
       <p>Whole-parcel 15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
       ${v.covered_return_m==null?'':'<p>Return inside above-floor cells · '+v.covered_return_m+' m</p>'}
-      <p>Snow line ${floor} · ${v.floor_stations} stations</p>
-      <p>Above-floor capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
+      <p>Snow line ${floor} · ${v.floor_stations} stations${wa?' · R² '+v.floor_r2.toFixed(3):''}</p>
+      <p>Above-floor capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${wa?v.pilot_capacity_days.toFixed(2):v.pilot_capacity_days} days</p>
       ${v.ski_ac_above_floor==null?'':'<p>'+v.ski_ac_above_floor.toFixed(1)+' skiable acres above the floor</p>'}
+      ${wa?'<p>Mount St. Helens monument boundary · '+(v.monument_boundary_m/1000).toFixed(2)+' km · winter access unknown</p>':''}
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
       <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
-      <small>SNOTEL ${v.station} · ${v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
+      <small>SNOTEL ${v.station} · ${wa?v.station_km.toFixed(1):v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
     history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-'+slug+'?layers=slope');
     SnowReconMap.mount({...v,cf:'USA',deck:'west-us',westGeometry:v.geometry});
   }
