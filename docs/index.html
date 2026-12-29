@@ -1029,6 +1029,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="tax_tiers.js"></script>
 <script src="decision_buttons.js"></script>
 <script src="snowrecon_map.js"></script>
+<script src="snowrecon_candidate_book.js"></script>
 <script src="snowrecon_route_layers.js"></script>
 <div id="snowrecon-discretion" role="dialog" aria-modal="true" aria-label="Discretion review" hidden></div>
 <script src="snowrecon_discretion.js"></script>
@@ -1205,6 +1206,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // #snowrecon-furano opens the Furano deck.
   const snowHashes = {
     '#snowrecon': null,
+    '#snowrecon-candidates': 'candidates',
     '#snowrecon-decisions': 'decisions',
     '#snowrecon-landsale': 'landsale',
     '#snowrecon-japan': 'japan',
@@ -3384,6 +3386,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowDeck(tab,restoreUrl){
     let rows=snowBaseDeck(tab);
+    if(tab==='candidates') return rows;
     if(restoreUrl){
       const restored=rows.find(r=>r.u===restoreUrl);
       snowException=restored && !snowMatches(snowFacts(restored))?restored:null;
@@ -3555,7 +3558,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
-      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),loadBitterroot()]);
+      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),loadBitterroot(),CandidateBook.load(readJSON).catch(console.error)]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
@@ -6537,7 +6540,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='bst'||t==='returns'||t==='verify-doyu'||t==='hokkaido-batch'||t==='decisions'||t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='bitterroot'||t==='ruby'||t==='west-us'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='bst'||t==='returns'||t==='verify-doyu'||t==='hokkaido-batch'||t==='decisions'||t==='candidates'||t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='bitterroot'||t==='ruby'||t==='west-us'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -6583,6 +6586,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowBaseDeck(tab){
+    if(tab==='candidates') return CandidateBook.rows;
     if(tab==='landsale'||tab==='decisions') return [];
     if(tab==='hokkaido-screen'){
       return DATA.filter(r=>r.deck===tab && !(r.deal&&r.deal.length))
@@ -7005,6 +7009,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ['landsale', 'For sale (public)'],
       ['hokkaido-batch', 'Japan batch'],
       ['decisions', 'Decisions'],
+      ['candidates', 'Candidate book'],
       ['bst', 'Base + ski-through'],
       ['returns', 'Return & floor review'],
       ['verify-doyu', 'Verify not-道有林'],
@@ -7040,6 +7045,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     document.getElementById('snowKeepsCount').textContent=snowKeeps(snowCatalog()).size;
   }
   function snowKeepLabel(r){
+    if(r.candidate) return escHtml(r.rg+" · "+r.a);
     const facts=snowFacts(r);
     const stats=SnowReconMap.plotStats(r,facts);
     if((!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
@@ -7232,7 +7238,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         if(at>=0){ snowIdx=at; snowList=null; tphoto=0; drawTriage(); }
       });
       triageCard.querySelectorAll('[data-move]').forEach(b=>bindDecision(b, ()=>{
-        const r=DATA.find(x=>x.u===decodeURIComponent(b.dataset.move)); if(!r) return;
+        const r=deck.find(x=>x.u===decodeURIComponent(b.dataset.move)); if(!r) return;
         if(!(snowList==='kept' ? snowApplyPass(r) : snowApplyKeep(r))) return;
         drawTriage();
       }));
@@ -7312,13 +7318,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
-        ${snowFilterBar(deck,r)}</div>
+        ${r.candidate?CandidateBook.picker(r.candidate):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${snowNotice(pid)}
-        ${snowVerdict(r)}
+        ${r.candidate?CandidateBook.heading(r.candidate):snowVerdict(r)}
         ${slides?slidesPane:mapPane}
         ${capacityStrip(pid)}
-        ${snowSections(r,deck)}
+        ${r.candidate?CandidateBook.evidence(r.candidate,escHtml):snowSections(r,deck)}
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
           <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
@@ -7339,11 +7345,17 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </div>
       </div>`;
     bindTabs();
-    bindSnowSections();
+    if(!r.candidate) bindSnowSections();
     const viewMap=document.getElementById('snowViewMap');
     const viewSlides=document.getElementById('snowViewSlides');
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
+    if(r.candidate){
+      snowURL(pid);
+      document.getElementById('candidatePick').onchange=e=>{
+        snowIdx=e.target.selectedIndex; drawTriage();
+      };
+    }
     // Both views show the live note and pin badge.
     SnowReconMap.bindNotes(r);
     if(document.getElementById('snowMap')){

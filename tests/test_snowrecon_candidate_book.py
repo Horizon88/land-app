@@ -52,7 +52,7 @@ def test_packet_and_order():
     doc = book.read(book.REPORT)
     check(doc)
     rows = doc["groups"]
-    assert len(rows) == 14 and sum(len(r["alternatives"]) for r in rows) == 16
+    assert len(rows) == 18 and sum(len(r["alternatives"]) for r in rows) == 16
     assert [s["id"] for s in rows if book.lookup(s)] == ["R93-1a6410910877"]
     s = rows[0]
     assert not book.lookup(dict(s, lane="verify-doyu"))
@@ -61,7 +61,6 @@ def test_packet_and_order():
     assert doc["copernicus"] == book.PIN
     assert doc["source_stamps"] == {
         **book.inputs.stamp(book.DEPS),
-        book.inputs.BATCH: book.sha(book.ROOT / book.inputs.BATCH),
     }
 
 
@@ -94,8 +93,11 @@ def test_source_equality():
                 assert s[k] == ref[k]
         assert abs(s["road_m"] - s["access"]["straight_m"]) < 0.01
         for key, value in s["view_clear_m"].items():
-            assert s["view"]["gsi"]["view_clear_m"][key] == round(value, 4)
-        assert "pending" not in s["layers"]
+            expected = (
+                value if s["id"].startswith(("R96-", "R99-")) else round(value, 4)
+            )
+            assert s["view"]["gsi"]["view_clear_m"][key] == expected
+        assert ("pending" in s["layers"]) == s["id"].startswith(("R96-", "R99-"))
 
 
 def test_no_personal_keys():
@@ -108,7 +110,7 @@ def test_source_lots_and_packet_membership():
 
     doc = book.read(book.REPORT)
     packet = list(csv.DictReader(book.PACKET.read_text().splitlines()))
-    assert len(packet) == len({r["lot_sha256"] for r in packet}) == 83
+    assert len(packet) == len({r["lot_sha256"] for r in packet}) == 99
     assert {r["group"] for r in packet} == {s["id"] for s in doc["groups"]}
     for s in doc["groups"]:
         rows = [r for r in packet if r["group"] == s["id"]]
@@ -125,7 +127,15 @@ def test_summit_and_best_are_distinct():
     doc = book.read(book.REPORT)
     for s in doc["groups"]:
         v = s["view"]
-        assert set(v["bare"]) == set(doc["targets"]) == set(v["dsm"])
+        assert set(doc["targets"]) == set(v["dsm"])
+        if s["id"].startswith(("R96-", "R99-")):
+            assert v["bare"] == {
+                k: None if val is None else val >= book.inputs.MIN_VIEW_CLEARANCE_M
+                for k, val in s["view_clear_m"].items()
+            }
+            assert "best" not in v
+            continue
+        assert set(v["bare"]) == set(doc["targets"])
         for k, margin in v["gsi"]["view_clear_m"].items():
             assert v["bare"][k] == (margin >= book.inputs.MIN_VIEW_CLEARANCE_M)
         assert len(v["best"]["dsm"]["clear"]) >= len(book.clear_targets(s))
@@ -138,3 +148,46 @@ def test_summit_and_best_are_distinct():
     first = doc["groups"][0]["view"]
     assert first["bare"]["yotei"] and not first["dsm"]["yotei"]["clear"]
     assert "yotei" in first["best"]["dsm"]["clear"]
+
+
+def test_switches():
+    data = book.read(book.REPORT)
+    groups = data["groups"]
+    for scenario in data["decisions"]["scenarios"]:
+        enabled = set(scenario["needs"])
+        assert scenario["available"] == [
+            s["id"] for s in groups if set(s["needs"]) <= enabled
+        ]
+    assert len(data["decisions"]["alone"][book.MESH]) == 1
+    assert sum(s["lane"] == "verify-doyu" for s in groups) == 2
+
+
+def test_network_and_disk_guard(monkeypatch, tmp_path):
+    from urllib.parse import urlparse
+
+    calls = []
+
+    class Blocked(Exception):
+        pass
+
+    def guard(self, url, **kwargs):
+        assert (
+            urlparse(url).scheme == "https"
+            and urlparse(url).netloc == "copernicus-dem-30m.s3.amazonaws.com"
+        )
+        calls.append(url)
+        raise Blocked
+
+    monkeypatch.setattr(book.urllib.request.OpenerDirector, "open", guard)
+    monkeypatch.setattr(book, "CACHE", tmp_path)
+    with pytest.raises(Blocked):
+        book.build()
+    assert len(calls) == 1 and not list(tmp_path.iterdir())
+    with pytest.raises(ValueError, match="redirect"):
+        book.NoRedirect().redirect_request(None)
+    monkeypatch.setattr(
+        book.shutil, "disk_usage", lambda path: type("Usage", (), dict(free=2**31 - 1))
+    )
+    with pytest.raises(ValueError, match="2 GiB"):
+        book.build()
+    assert len(calls) == 1

@@ -1,23 +1,37 @@
-# Hokkaido · nine open decisions
+# Hokkaido candidate decisions
 
-[Candidate book](snowrecon_candidate_book.html) · [Lookup packet](../data/snowrecon_candidate_book.csv)
+[Plot Swipe](index.html#snowrecon-candidates) · [Lookup packet](../data/snowrecon_candidate_book.csv)
 
-This is a preview. Live gates, ranks and verified status are unchanged. Only the two audited lots of [R93-1a6410910877](snowrecon_candidate_book.html#R93-1a6410910877) have **lookup now** in the packet. A lookup does not confirm title, legal entry or winter service.
+18 distinct groups. Shared lots are alternatives. Each group counts once. All changes remain pending acceptance.
 
-1. **Move the live snow source to G02-22 (1991–2020)?** The planning recommendation is yes. The #157 review identified a sharp edge in the older surface. All five baseline sites remain on hold under the current normals. At 赤井川村 字山梨 224-1 and 10-2, 154 cm becomes 168 cm. That makes this the first site to clear the current-normal screen without another change. The Yōtei ray clears GSI ground by 5.53 m but falls below the required clearance at the first 30 m Copernicus sample. Check visibility on site.
-2. **Accept constructed returns?** Require 8–25° switchback tracks and at least 150 m drop on both grids. This affects the graded Otaru, Niki and Yoichi sites from Run 93, HB-026, HB-032–034, HB-029 and the Kyogoku registry case. Additional holds still apply.
-3. **Treat a failed straight T-bar fit as a flag?** Keep a feasible cat route mandatory. See each graded site's failed alignment and gap layer before deciding.
-4. **Use the Kamikawa v2 floor?** HB-029 in Biei and HB-035 in Shimukappu depend on it.
-5. **Authorize lookups under the 5 m discretion rule?** 小樽市 R93-96bedbc615a1 is 4.35 m short of the median requirement. 赤井川村 base 33 is 0.58 m short. Its 17 configurations are mutually exclusive. The packet lists their distinct lots once and identifies the configurations that use each lot.
-6. **Allow private 保安林 ski-through without clearing?** Control 3 in Akaigawa has 198.66 m median return, 198.32 m lower quartile and 165 cm current snow. Protected ski-through is its sole hold. It remains outside both the candidate count and the packet.
-7. **Accept coverage certificates valid for every possible missing height?** Run 94 (#205) adds no sites under this option.
-8. **Keep the V2 operating model of 12 riders × 6 laps?** No measured tier lasts to refill. Missing capacity is unknown. Decide whether to change the operating model or keep capacity informational.
-9. **Authorize registry-lane lookups?** 京極町 R93-ee40cba542c8 requires a title check to settle 道有林. Its packet rows remain on hold.
+|Decision|Alone|With other required decisions|
+|---|---|---|
+|G02-22|1 · [R93-1a6410910877](index.html?plot=R93-1a6410910877#snowrecon-candidates)|17 · [b0777f175b50adac](index.html?plot=b0777f175b50adacb288eaf9a65b258da7ff0110d450b8c16f484fc0da248710#snowrecon-candidates), [HB-026](index.html?plot=HB-026#snowrecon-candidates), [R93-96bedbc615a1](index.html?plot=R93-96bedbc615a1#snowrecon-candidates), [HB-035](index.html?plot=HB-035#snowrecon-candidates), [R96-994343341272](index.html?plot=R96-994343341272#snowrecon-candidates), [R93-ee4af399f4e5](index.html?plot=R93-ee4af399f4e5#snowrecon-candidates), [HB-029](index.html?plot=HB-029#snowrecon-candidates), [R93-1442fb311c7d](index.html?plot=R93-1442fb311c7d#snowrecon-candidates), [HB-034](index.html?plot=HB-034#snowrecon-candidates), [HB-032](index.html?plot=HB-032#snowrecon-candidates), [HB-033](index.html?plot=HB-033#snowrecon-candidates), [R99-8f38fa2177c5](index.html?plot=R99-8f38fa2177c5#snowrecon-candidates), [R99-d78acbb0226d](index.html?plot=R99-d78acbb0226d#snowrecon-candidates), [R99-13ad02926dfd](index.html?plot=R99-13ad02926dfd#snowrecon-candidates), [R93-ee40cba542c8](index.html?plot=R93-ee40cba542c8#snowrecon-candidates), [R93-7601a57e109d](index.html?plot=R93-7601a57e109d#snowrecon-candidates), [R93-022f2547172c](index.html?plot=R93-022f2547172c#snowrecon-candidates)|
+|Graded return|0 · —|14 · [HB-026](index.html?plot=HB-026#snowrecon-candidates), [R96-994343341272](index.html?plot=R96-994343341272#snowrecon-candidates), [R93-ee4af399f4e5](index.html?plot=R93-ee4af399f4e5#snowrecon-candidates), [HB-029](index.html?plot=HB-029#snowrecon-candidates), [R93-1442fb311c7d](index.html?plot=R93-1442fb311c7d#snowrecon-candidates), [HB-034](index.html?plot=HB-034#snowrecon-candidates), [HB-032](index.html?plot=HB-032#snowrecon-candidates), [HB-033](index.html?plot=HB-033#snowrecon-candidates), [R99-8f38fa2177c5](index.html?plot=R99-8f38fa2177c5#snowrecon-candidates), [R99-d78acbb0226d](index.html?plot=R99-d78acbb0226d#snowrecon-candidates), [R99-13ad02926dfd](index.html?plot=R99-13ad02926dfd#snowrecon-candidates), [R93-ee40cba542c8](index.html?plot=R93-ee40cba542c8#snowrecon-candidates), [R93-7601a57e109d](index.html?plot=R93-7601a57e109d#snowrecon-candidates), [R93-022f2547172c](index.html?plot=R93-022f2547172c#snowrecon-candidates)|
+|T-bar flag|0 · —|10 · [R93-ee4af399f4e5](index.html?plot=R93-ee4af399f4e5#snowrecon-candidates), [R93-1442fb311c7d](index.html?plot=R93-1442fb311c7d#snowrecon-candidates), [HB-034](index.html?plot=HB-034#snowrecon-candidates), [HB-032](index.html?plot=HB-032#snowrecon-candidates), [HB-033](index.html?plot=HB-033#snowrecon-candidates), [R99-8f38fa2177c5](index.html?plot=R99-8f38fa2177c5#snowrecon-candidates), [R99-d78acbb0226d](index.html?plot=R99-d78acbb0226d#snowrecon-candidates), [R99-13ad02926dfd](index.html?plot=R99-13ad02926dfd#snowrecon-candidates), [R93-7601a57e109d](index.html?plot=R93-7601a57e109d#snowrecon-candidates), [R93-022f2547172c](index.html?plot=R93-022f2547172c#snowrecon-candidates)|
+|Kamikawa v2|0 · —|2 · [HB-035](index.html?plot=HB-035#snowrecon-candidates), [HB-029](index.html?plot=HB-029#snowrecon-candidates)|
+|Discretion lookup|0 · —|2 · [b0777f175b50adac](index.html?plot=b0777f175b50adacb288eaf9a65b258da7ff0110d450b8c16f484fc0da248710#snowrecon-candidates), [R93-96bedbc615a1](index.html?plot=R93-96bedbc615a1#snowrecon-candidates)|
+|Ski-through|0 · —|0 · —|
+|Coverage certificate|0 · —|0 · —|
+|Capacity assumption|0 · —|0 · —|
+|Registry lookup|0 · —|2 · [R96-994343341272](index.html?plot=R96-994343341272#snowrecon-candidates), [R93-ee40cba542c8](index.html?plot=R93-ee40cba542c8#snowrecon-candidates)|
 
-## Reading the evidence
+## Recorded combinations
 
-The book compares the original assembly in each group. The alternatives in the packet are choices, not a larger combined site. A summit result and the best sampled viewpoint can differ. Neither is proof of actual visibility. The DSM represents surface heights including vegetation and buildings. Its resolution, date and vertical reference differ from GSI. A blocked ray identifies a clearance miss without identifying its cause.
+The last column includes groups whose requirements are a subset of the selected decisions.
 
-Network distance runs from the closest mapped OSM road point to a secondary or larger road along eligible centerlines within the local 0.25° search windows. It ignores travel direction and legal entry restrictions. In particular, proximity to a motorway does not establish access. The GSI annotation names the nearest mapped segment in the sampled tiles and reports its offset. Winter service remains unverified for all sites.
+|Decisions|Require exactly these|Total available for review|
+|---|---|---:|
+|G02-22|[R93-1a6410910877](index.html?plot=R93-1a6410910877#snowrecon-candidates)|1|
+|Kamikawa v2 + G02-22|[HB-035](index.html?plot=HB-035#snowrecon-candidates)|2|
+|Discretion lookup + G02-22|[b0777f175b50adac](index.html?plot=b0777f175b50adacb288eaf9a65b258da7ff0110d450b8c16f484fc0da248710#snowrecon-candidates), [R93-96bedbc615a1](index.html?plot=R93-96bedbc615a1#snowrecon-candidates)|3|
+|G02-22 + Graded return|[HB-026](index.html?plot=HB-026#snowrecon-candidates)|2|
+|Kamikawa v2 + G02-22 + Graded return|[HB-029](index.html?plot=HB-029#snowrecon-candidates)|4|
+|G02-22 + Graded return + T-bar flag|[R93-ee4af399f4e5](index.html?plot=R93-ee4af399f4e5#snowrecon-candidates), [R93-1442fb311c7d](index.html?plot=R93-1442fb311c7d#snowrecon-candidates), [HB-034](index.html?plot=HB-034#snowrecon-candidates), [HB-032](index.html?plot=HB-032#snowrecon-candidates), [HB-033](index.html?plot=HB-033#snowrecon-candidates), [R99-8f38fa2177c5](index.html?plot=R99-8f38fa2177c5#snowrecon-candidates), [R99-d78acbb0226d](index.html?plot=R99-d78acbb0226d#snowrecon-candidates), [R99-13ad02926dfd](index.html?plot=R99-13ad02926dfd#snowrecon-candidates), [R93-7601a57e109d](index.html?plot=R93-7601a57e109d#snowrecon-candidates), [R93-022f2547172c](index.html?plot=R93-022f2547172c#snowrecon-candidates)|12|
+|G02-22 + Graded return + Registry lookup|[R96-994343341272](index.html?plot=R96-994343341272#snowrecon-candidates), [R93-ee40cba542c8](index.html?plot=R93-ee40cba542c8#snowrecon-candidates)|4|
 
-T0 is the base. T1 includes reachable clearable lots. T2 adds ski-only land where Run 87 measured it. Tiers are comparison evidence only. The GSI view in each tier is from its own high point.
+Registry lookups do not establish title or clearing rights. Discretion is a lookup hold. The ski-through control remains outside the book. Capacity is informational under the 12-rider, six-lap model. Missing measurements are unknown.
+
+Ground rays retain their original GSI results. Surface rays use the same summit and a 5 m clearance margin. A blockage can reflect terrain, trees or structures. It does not identify the cause.
+
+GLO-30 · Contains modified Copernicus DEM data (2021), © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved.
