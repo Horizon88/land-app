@@ -148,7 +148,8 @@ def build():
     require(shapes[0].covers(sh.Point(cut["low"])) and shapes[0].touches(shapes[1]), "low or adjacency")
     card = dict(
         id="HON-EDGE-01",
-        tier="discretion",
+        tier="boundary_review",
+        first_stop=lead["first_stop"],
         registry="hold",
         key=KEY,
         code=m["code"],

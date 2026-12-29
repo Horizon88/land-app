@@ -17,8 +17,16 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.goto(url,{waitUntil:'domcontentloaded'});
     const lead=page.locator('#honshuEdge');
     await lead.waitFor();
-    assert.match(await lead.innerText(),/DISCRETION · 2 lots/);
-    assert.match(await lead.innerText(),/2.1 m deep, 84 m²/);
+    // Deck rank keeps the unranked exception after all regular Honshu cards.
+    assert.match(await page.innerText('.snow-progress'),/^(\d+) of \1 · HON-EDGE-01/);
+    const label='National forest boundary-review exception · 2 lots';
+    assert.ok((await lead.innerText()).includes(label));
+    assert.doesNotMatch(await lead.innerText(),/discretion/i);
+    assert.match(await lead.innerText(),/Fails the 10 m national forest clearance rule/);
+    for(const value of ['281.25','165.62','151.21','145.49'])
+      assert.ok((await lead.innerText()).includes(value+' m'));
+    assert.match(await page.innerText('#edgeEvidence'),/national_10m_through/);
+    assert.match(await lead.innerText(),/84 m², up to 2\.11 m deep/);
     assert.match(await lead.innerText(),/105.4 m and fails/);
     const evidence=await page.innerText('#edgeEvidence');
     assert.match(evidence,/unconfirmed/);
@@ -40,6 +48,12 @@ module.exports = async function checkEdge(browser, width=375) {
     await lead.waitFor();
     assert.match(await page.innerText('.snow-progress'),/Kept/);
     await page.locator('#snowMap .snow-pin').waitFor();
+    await page.click('#snowKeeps');
+    const kept=page.locator('[data-jump]').filter({hasText:'HON-EDGE-01'});
+    assert.ok((await kept.innerText()).includes(label+' · registry hold'));
+    assert.doesNotMatch(await kept.innerText(),/discretion/i);
+    await kept.click();
+    await lead.waitFor();
     await page.click('#triSkip');
     await lead.waitFor({state:'detached'});
     await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -47,7 +61,7 @@ module.exports = async function checkEdge(browser, width=375) {
     await lead.waitFor();
     assert.match(await page.innerText('.snow-progress'),/Passed/);
     assert.deepEqual(errors,[]);
-    console.log('Honshu discretion, outlines, Keep, Pass and pin OK',width);
+    console.log('Honshu boundary review, outlines, Keep, Pass and pin OK',width);
   } catch(e) {
     console.error(errors, (await page.locator('body').innerText()).slice(-900));
     throw e;

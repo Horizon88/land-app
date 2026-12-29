@@ -19,7 +19,8 @@ def report():
 
 def test_one_site(report):
     c = report["card"]
-    assert c["tier"] == "discretion" and c["registry"] == "hold"
+    assert c["tier"] == "boundary_review" and c["registry"] == "hold"
+    assert c["first_stop"] == "national_10m_through" and not c["forest"]["clear10"]
     assert c["canopy"] == "unconfirmed"
     assert [p["地番"] for p in c["lots"]] == ["622-2", "622-1"]
     assert len(c["alternatives"]) == 5
@@ -76,7 +77,7 @@ def test_edge_limit_is_inclusive_and_cannot_bypass_other_checks():
 
 
 @pytest.mark.parametrize(
-    "key,value", [("tier", "pass"), ("registry", "cleared"), ("owner", "synthetic"), ("住所", "synthetic")]
+    "key,value", [("tier", "pass"), ("tier", "discretion"), ("registry", "cleared"), ("owner", "synthetic"), ("住所", "synthetic")]
 )
 def test_reject_changes(report, key, value):
     changed = deepcopy(report)

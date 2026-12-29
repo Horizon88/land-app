@@ -566,10 +566,6 @@ async function check() {
       }
       assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
       assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
-      // The boundary-review card leads Honshu. Keep the lift and route tests on the first resort.
-      if(hash==='snowrecon-honshu' && await page.locator('#honshuEdge').count()){
-        await page.locator('#snowNext').click();
-      }
       await page.locator('#snowAdd').click();
       await page.locator('#snowNext').click();
       await page.locator('#snowAdd').click();

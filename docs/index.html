@@ -1420,10 +1420,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let honshuEdge;
   async function loadHonshuEdge(){
     const {card:e}=await readJSON('snowrecon_honshu_edge.json');
-    if(e?.tier!=='discretion' || e.registry!=='hold' || e.lots.length!==2) return;
+    if(e?.tier!=='boundary_review' || e.first_stop!=='national_10m_through' || e.registry!=='hold' || e.lots.length!==2) return;
     const [lon,lat]=e.cut.low;
     const name='西川町 大字月岡 '+e.lots.map(p=>p.地番).join(' + ');
-    honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:'discretion',cf:'Japan',rg:'Honshu',
+    honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:e.tier,cf:'Japan',rg:'Honshu',
       name,a:name,rb:'src:snowrecon',lon,lat,u:`https://www.google.com/maps?q=${lat},${lon}#${e.id}`,
       t:'MOJ 2026 · full lot outlines including the excluded edge',edge:e,
       plotGeometry:{type:'GeometryCollection',geometries:e.lots.map(p=>p.geometry)},
@@ -3450,7 +3450,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const sort=snowSortFor(tab);
     if(sort==='planner') return plannerOrder(rows);
     if(sort==='rank'){
-      const tier=r=>r.tier==='pass'?0:r.tier==='discretion'?1:2;
+      const tier=r=>r.tier==='pass'?0:r.tier==='discretion'?1:r.tier==='boundary_review'?3:2;
       return rows.some(r=>r.tier)?rows.sort((a,b)=>tier(a)-tier(b)):rows;
     }
     if(planner.sort==='view') return rows.sort((a,b)=>Number(snowFacts(b).jp_view===true)-Number(snowFacts(a).jp_view===true));
@@ -3690,23 +3690,29 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     }
     return 'Blocked: '+failed.label;
   }
+  function edgeLabel(e){
+    return 'National forest boundary-review exception · '+e.lots.length+' lots';
+  }
   function edgeSummary(e){
     const [base,through]=e.lots, m=e.cut;
     const n=(x,d=1)=>x.toFixed(d);
     return `<section class="snow-metrics" id="honshuEdge">
-      <button id="snowVerdict" type="button" aria-controls="snow-section-checklist"><strong>DISCRETION · ${e.lots.length} lots</strong> Checklist ↓</button>
+      <button id="snowVerdict" type="button" aria-controls="snow-section-checklist"><strong>${edgeLabel(e)}</strong> Checklist ↓</button>
       <strong>西川町 大字月岡 · ${base.地番} + ${through.地番}</strong>
+      <div>Fails the 10 m national forest clearance rule on ${through.地番}. Mapped overlap is ${n(e.forest.overlap_m2,0)} m², up to ${n(e.forest.depth_upper_m,2)} m deep. Registry on hold.</div>
+      <div>After excluding the overlap, all vertical cutoffs pass.</div>
       <div class="edge-stats">
         <span><b>${n(m.relief_m,2)} m</b>Relief</span><span><b>${n(m.return_m,2)} m</b>Return</span>
-        <span><b>${n(m.road_m)} m</b>To road</span><span><b>${m.snow_g02_22_cm} cm</b>G02-22</span>
+        <span><b>${n(m.robustness.median_m,2)} m</b>Median</span><span><b>${n(m.robustness.p25_m,2)} m</b>Lower quartile</span>
       </div>
-      <div>Confirm the boundary and exclude the national forest overlap on ${through.地番} (about ${n(e.forest.depth_upper_m)} m deep, ${n(e.forest.overlap_m2,0)} m²).</div>
+      <div>Road ${n(m.road_m)} m away · G02-22 ${m.snow_g02_22_cm} cm</div>
       <div>With a 10 m setback, return falls to ${n(e.setback.return_m)} m and fails.</div>
     </section>`;
   }
   function edgeEvidence(e){
     const m=e.cut, [base,through]=e.lots;
     return `<section class="snow-metrics" id="edgeEvidence">
+      <div>Failed gate · <code>${escHtml(e.first_stop)}</code>. The map shows both whole lots, including the overlap. Confirm the boundary before excluding that area.</div>
       <strong>Natural skiing only · no clearing on ${through.地番}</strong>
       <div>${base.地番} is the unprotected base. Nearly all the terrain lies on protected ${through.地番}. Registry ownership and prefectural forest status are unchecked.</div>
       <strong>Forest visibility · unconfirmed</strong>
@@ -7227,7 +7233,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowKeepLabel(r){
     const facts=r.review||snowFacts(r);
     const stats=SnowReconMap.plotStats(r,facts);
-    if(r.edge) stats.push('DISCRETION · 2 lots · registry hold');
+    if(r.edge) stats.push(edgeLabel(r.edge)+' · registry hold');
     else if(r.review) stats.push(r.review.tier);
     else if((!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
     const place=[r.rg,r.metrics?.municipality||r.a||r.name].filter(Boolean).join(' · ');
