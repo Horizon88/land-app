@@ -1589,7 +1589,8 @@ def check_us_metrics(row):
         require(-cfg["discretion_margin_m"] <= margin < 0
                 and c.get("shortfall") == dict(gate=key, value=value, threshold=threshold, margin=margin)
                 and (gate["value"], gate["threshold"], gate["margin"]) == (value, threshold, margin)
-                and (key == "vertical" or row["drop"] >= cfg["minimum_vertical_m"])
+                and (key == "vertical" or row["drop"] >= cfg["minimum_vertical_m"]
+                     or (key == "floor" and value <= row["drop"]))
                 and (missing or (c["floor_m"] is not None and c["ski_ac_above_floor"] > 0
                      and c["models"][cfg["active"]]["days_without_refill"] >= cfg["capacity_target_days"])),
                 "US shortfall evidence")

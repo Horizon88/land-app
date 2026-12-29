@@ -295,3 +295,38 @@ def test_bitterroot_unverified_note_survives_re_evaluation():
     row.update(drop=150)
     us.apply(row)
     assert "shortfall" not in row["calibration"]
+
+
+@pytest.mark.parametrize("snow_line, supported, tier", [
+    (1700, 147, "discretion"),  # Snow line below the parcel
+    (1802, 145, "discretion"),  # Snow line inside the parcel
+    (1802.01, 144.99, "fail"),
+])
+def test_short_relief_counts_once_with_verified_snow(monkeypatch, snow_line, supported, tier):
+    from scripts.check_snowrecon_privacy import check_us_metrics
+
+    # 147 m of relief over 400 m of intermediate terrain. Isolate the
+    # vertical decision by supplying a passing independent return gate.
+    z = np.tile(np.linspace(1800, 1947, 41), (200, 1))
+    terrain = z, np.ones_like(z, dtype=bool), np.full_like(z, 20), 100
+    fit = dict(floor_m=snow_line, se_m=50, n=8, r2=0.8, basis="D_star")
+    monkeypatch.setattr(us, "floor", lambda *_: fit)
+    row = dict(drop=float(np.ptp(z)), calibration=us.measure(terrain, 0, 0),
+               road=20, sustained=0, cat=True, return_m=150)
+    us.apply(row)
+    c = row["calibration"]
+    assert c["vert_above_floor_m"] == pytest.approx(supported)
+    assert c["tier"] == tier and c["binding_gate"] == "floor"
+    assert row["passed"] is False
+    assert us.publishable(row) is (tier == "discretion")
+    assert [k for k, ok in row["gates"].items() if not ok] == ["floor"]
+    if tier == "discretion":
+        assert c["shortfall"]["value"] == supported
+        assert c["shortfall"]["margin"] == supported - 150
+    check_us_metrics(row)
+
+    # A return on the same short terrain is a second, independent miss.
+    row["return_m"] = 147
+    us.apply(row)
+    assert c["tier"] == "fail" and "shortfall" not in c
+    assert not us.publishable(row)

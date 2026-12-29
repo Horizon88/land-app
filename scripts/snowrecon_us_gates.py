@@ -221,7 +221,11 @@ def evaluate(row):
         transport=gate(int(row["transport"]), 1),
         capacity=gate(row["models"][CFG["active"]]["days_without_refill"], CFG["capacity_target_days"]),
     )
-    if "drop" in row:
+    # Supported vertical already includes the relief ceiling. Keep raw relief
+    # as a separate gate only when it adds evidence (notably a missing fit).
+    if "drop" in row and not (
+        floor_gate["pass"] is False and floor_gate["value"] <= row["drop"] < CFG["minimum_vertical_m"]
+    ):
         gates["vertical"] = gate(row["drop"], CFG["minimum_vertical_m"])
     failed = [k for k, g in gates.items() if g["pass"] is False]
     unknown = [k for k, g in gates.items() if g["pass"] is None]
@@ -276,8 +280,7 @@ def apply(row):
     west = row.get("deck") == "west-us"
     row["calibration"].pop("shortfall", None)
     inputs = dict(row["calibration"])
-    # Full-relief rows retain the six-gate wire format. A prefilter exception
-    # must count as its own miss, independent of snow-supported vertical.
+    # A short parcel with no fitted floor still needs its measured relief note.
     if row["drop"] < CFG["minimum_vertical_m"]:
         inputs["drop"] = row["drop"]
     if west:
