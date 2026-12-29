@@ -2069,7 +2069,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     let n=0;
     rows.forEach(r=>{
       r._gem=null; r._gemOk=false; r._why=[];
-      if(!(r.upm>0) || !r.m2) return;
+      if(!(r.upm>0) || !r.m2 || requiresRadius(r)) return;
       let pct=null, ratio=1;
       for(const k of cohortKeys(r)){ const g=groups[k];
         if(g && g.length>=10){ pct=lowerBound(g,r.upm)/g.length; const med=g[g.length>>1]; ratio=med? r.upm/med : 1; break; } }
@@ -2132,7 +2132,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const viewLabels = new Set(['sea_view','sea_visible','beachfront','waterfront','ocean',
     'ocean_view','mountain_view','panoramic','lake_view','water_view']);
   const viewClaim = /\b(?:sea|ocean|water|lake|mountain|panoramic|pacific) views?\b|\bviews? of (?:the )?(?:sea|ocean|lake|mountains|pacific)\b/i;
+  function requiresRadius(r){
+    return r.cf==='Thailand' && ['land','house','villa'].includes(r.tp||'land');
+  }
+  function supportedPrice(r){
+    if(r.pin_flag || r.bench?.flag || r.comp_thin_n!=null || r.comp?.confidence==='low') return false;
+    return !requiresRadius(r) || (!r.loc_approx && r.comp?.confidence==='local' && r.comp.radius_km>0 && r.comp.n>=5);
+  }
   function hasView(r){
+    if(r.pin_flag) return false;
     if(r.v==='no_view' || r.v==='none') return false;
     if(r.view_verified===true || r.view_score>=40 || viewLabels.has(r.v)) return true;
     const claim = text => viewClaim.test(text) && !/\b(?:no|without|blocked|obstructed)\b.{0,24}\bviews?\b/i.test(text);
@@ -2140,7 +2148,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   // Keep in sync with rank_listings.confirmed_open_view.
   function confirmedOpenView(r){
-    return r.view_verified===true && r.v!=='sea_visible' && viewLabels.has(r.v);
+    return !r.pin_flag && r.view_verified===true && r.v!=='sea_visible' && viewLabels.has(r.v);
   }
   function strongViewLand(r){
     return r.tp==='land' && (r.view_verified===true || r.view_score>=60) && hasView(r);
@@ -2153,7 +2161,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function topFeed(rows){
     // Preserve country interleaving within each group.
     return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a)
-      || Number(!!b.comp?.priority && !b.bench?.flag)-Number(!!a.comp?.priority && !a.bench?.flag));
+      || Number(!!b.comp?.priority && supportedPrice(b))-Number(!!a.comp?.priority && supportedPrice(a)));
   }
   prepareRanks();
   function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
@@ -2257,7 +2265,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
     view_deals: { label:'🌅 Views at or below comps', desc:'View listings at or below the median asking price per m² of at least five other similar local listings. Value combines discount and seller motivation.',
-      match:r=>r.comp?.priority===true && !r.bench?.flag && REVIEWS[r.u]?.thumb!=='down' },
+      match:r=>r.comp?.priority===true && supportedPrice(r) && REVIEWS[r.u]?.thumb!=='down' },
     cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
       match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     georgia_ski: { label:'🏔 Georgia ski chalets', desc:'Georgia (the country): houses, cottages, villas and plots within 15 km of a ski lift (Svaneti 20 km): Gudauri (Kudebi, Sadzele, Kobi), Bakuriani (Didveli, Kokhta), Mestia (Hatsvali, Tetnuldi), Goderdzi. Foreigners can buy houses and non-agricultural land; agricultural land is not allowed (agricultural plots are left out, houses on agricultural land carry a warning). A residence permit comes with property worth USD 150k+. Cheapest first.',
@@ -2311,7 +2319,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     view_land: { label:'🏞 Raw land with a view', desc:'Land with a verified view or a view score of at least 60. Confirmed open views come first.',
       match:strongViewLand },
     best_view: { label:'🌅 Best views', desc:'Measured from terrain: how much open water is visible from the plot (viewshed over elevation data), plus view words in the listing and photo reviews. Score ≥60.',
-      match:r=>(r.view_score||0)>=60 },
+      match:r=>!r.pin_flag && (r.view_score||0)>=60 },
     your_picks: { label:'📌 Your picks', desc:'Listings you sent in yourself (links, Instagram finds), newest first',
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
@@ -2663,9 +2671,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function srcRating(r){ return r._r_base ?? r.r; }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    // Rows without a local comp still sort by the all-market benchmark discount.
-    // A price or area to verify never supplies a discount.
-    const getV = (r) => k==='discount_pct' ? (r.bench?.flag ? null : (r.comp?.discount_pct ?? r.bench?.disc)) : k==='value' ? (r.bench?.flag ? null : r.comp?.value) : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    const getV = r => {
+      if(k==='view_score' && r.pin_flag) return null;
+      if(k==='discount_pct' || k==='value'){
+        if(!supportedPrice(r)) return null;
+        return r.comp?.[k] ?? (k==='discount_pct' && !requiresRadius(r) ? r.bench?.disc : null);
+      }
+      return k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    };
     return rows.slice().sort((a,b)=>{
       if(state.hunt==='view_land' && k==='view_score' && !state.sortAsc){
         const priority=confirmedOpenView(b)-confirmedOpenView(a);
@@ -4150,7 +4163,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return d===0?'At local median':Math.abs(d)+'% '+(d>0?'below':'above')+' local median';
   }
   function compBasis(c){
-    return (c.scope==='area'?'area':'region')+' · '+(c.view?'similar views':'mixed views');
+    const place=c.radius_km ? 'within '+Number(c.radius_km)+' km' : c.scope==='area'?'area':'region';
+    return place+' · '+(c.view_matched||c.view?'similar views':'mixed views');
   }
   function benchWarning(r, detail=false){
     const flag=r.bench?.flag;
@@ -4161,7 +4175,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const c=r.comp;
     const warning=benchWarning(r, detail);
     if(warning) return warning;
-    if(!Number.isFinite(c?.discount_pct)) return '';
+    if(r.pin_flag) return '<div class="note-warn">⚠ Verify map pin · view excluded from ranking</div>';
+    if(c?.confidence==='low' || r.comp_thin_n!=null){
+      const basis=c ? ' · '+fmtUsd(c.fair_usd)+' estimate from '+Number(c.n)+' asks · '+compBasis(c) : '';
+      const sample=r.comp_thin_n!=null ? Number(r.comp_thin_n)+' comparable asks within 10 km' : 'verify price and area';
+      return '<div class="note-warn">Low confidence · '+sample+basis+'</div>';
+    }
+    if(!supportedPrice(r) || !Number.isFinite(c?.discount_pct)) return '';
     const units=fmtUsd(c.usd_m2)+(c.usd_rai!=null && r.tp && r.tp!=='land'?'/m² of plot':'/m²')+(c.usd_rai!=null?' · '+fmtUsd(c.usd_rai)+'/rai':'');
     const history=[r.days_on_market!=null?Number(r.days_on_market)+' days listed':'',r.drop_30d_pct?'↓ '+Number(r.drop_30d_pct)+'% in 30 days':''].filter(Boolean);
     const evidence=Number(c.n)+' asking prices · '+compBasis(c)+' · '+units;
@@ -4236,7 +4256,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ? `<span title="rank 0-100, scored against similar listings in the same market (${r.rank_tier})">⭐${rank}</span>`
         : useRank && r._gem!=null ? `<span title="gem score (comparable across countries)">✨${rank}</span>` : (rank ?? '—');
       return `<tr class="${cls}" data-u="${r.u}">
-        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(state.sortKey==='r'?srcRating(r):rank)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):state.sortKey==='r'?(srcRating(r)!=null?`<span title="source rating (each source's own scale)">★${srcRating(r)}</span>`:'—'):rankLabel}${flagBadge}${nomBadge}</td>
+        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(state.sortKey==='r'?srcRating(r):rank)}">${state.sortKey==='view_score'?(!r.pin_flag&&r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):state.sortKey==='r'?(srcRating(r)!=null?`<span title="source rating (each source's own scale)">★${srcRating(r)}</span>`:'—'):rankLabel}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${livingM2(r)} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(livingM2(r)||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
@@ -4301,6 +4321,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function fairValue(r){
     if(!r || r.tp==='abandoned_ski' || r.tp==='penthouse' || r.tp==='villa' || r.tp==='house' || r.price_is_official || !r.m2 || !r.usd) return null;
     if(r.rank_tier==='weak' || r.area_est || r.deal?.length || r.restricted_foreign) return null;
+    if(!supportedPrice(r)) return null;
     if(r.comp) return bidGuidance(r, r.comp.usd_m2, r.comp.n, compBasis(r.comp));
     const rows = compsFor(r.cf);
     if(!rows) return undefined;
@@ -4454,7 +4475,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${r.warn&&r.warn.length?`<div class="detail-flag">⚠ ${r.warn.join(' · ')}</div>`:''}
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
       ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
-      ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
+      ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), !r.pin_flag&&r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
       ${compNote(r,true)}
       ${r.rank_score!=null?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">⭐ <b>${r.rank_tier==='top'?'Top Pick':'Rank'} · ${r.rank_score}/100</b> <span style="opacity:.75">(${r.rank_tier}, vs similar listings in ${r.cf})</span>${rankPills(r)}</div>`:''}
       ${r.rank_score==null&&r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
