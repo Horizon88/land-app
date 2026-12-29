@@ -5,6 +5,7 @@ export const regions = {
   'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
+  'pnw-assemblies':'Pacific Northwest · assembly evidence',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -44,6 +45,12 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='pnw-assemblies'){
+      // Diagnostic snow comparisons have no plot IDs or evaluated assemblies.
+      const {rows}=await readJSON('snowrecon_us/pnw-assemblies/shadow_dossier.json');
+      notices.set(tab,rows.length+' diagnostic combinations. No new assemblies were evaluated.');
+      return [];
+    }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
       const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
