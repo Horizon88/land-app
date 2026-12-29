@@ -1221,7 +1221,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-swan-bigbelt': location.hash.split('?')[0]==='#snowrecon-swan-bigbelt' ? location.replace('snowrecon_us/swmt/index.html?deck=swan-bigbelt'+location.search.replace('?','&')) : 'swan-bigbelt',
     '#snowrecon-bigbelt-seam': location.hash.split('?')[0]==='#snowrecon-bigbelt-seam' ? location.replace('snowrecon_us/swmt/index.html?deck=bigbelt-seam'+location.search.replace('?','&')) : 'bigbelt-seam',
     '#snowrecon-clearwater': location.hash.split('?')[0]==='#snowrecon-clearwater' ? location.replace('snowrecon_us/swmt/index.html?deck=clearwater'+location.search.replace('?','&')) : 'clearwater',
-    '#snowrecon-mtid-gaps': location.hash.split('?')[0]==='#snowrecon-mtid-gaps' ? location.replace('snowrecon_us/swmt/index.html?deck=mtid-gaps'+location.search.replace('?','&')) : 'mtid-gaps',
     '#snowrecon-id-sweep': location.hash.split('?')[0]==='#snowrecon-id-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=id-sweep'+location.search.replace('?','&')) : 'id-sweep',
     '#snowrecon-pnw-sweep': location.hash.split('?')[0]==='#snowrecon-pnw-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=pnw-sweep'+location.search.replace('?','&')) : 'pnw-sweep',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
@@ -1231,6 +1230,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-nevada': await import('./nevada/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine,()=>({readJSON,westernListing,westRows,snowValues})); return 'nevada'; }).catch(error=>{ console.error('Nevada deck unavailable',error); return 'nevada'; }),
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
+    '#snowrecon-mtid-gaps': 'west-us',
     '#snowrecon-rich': await import('./snowrecon_us/rich/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'rich'; }).catch(()=>null),
     '#snowrecon-truckee': await import('./snowrecon_us/truckee/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'truckee'; }).catch(()=>null),
     '#snowrecon-east-or': location.hash.split('?')[0]==='#snowrecon-east-or' ? location.replace('snowrecon_us/east-or/index.html'+location.search+location.hash) : 'east-or',
@@ -1384,10 +1384,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
-      westRows.push({...westernListing(v),westGeometry:geometry});
+      westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors});
     }
   }
   await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
@@ -3873,7 +3873,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div>15–25° return ${usMetres(v.return_15_25_m)} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
         <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms</div>
         <div>${usCapacity(v)}</div>
-        <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>
+        <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+(v.lap_per_km??v.cat.round_trip_m_per_km)+' m/km round trip':'no grid route'}</div>
         <div>Open downhill sightlines ${v.view_rays}/16 · bare terrain only</div>
         <small>6 laps/day · 8 m tracks · 50% usable area. Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
     }
@@ -6955,7 +6955,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hunt=['montana','orid','ruby','bitterroot','west-us'].includes(snowTab)?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
-    snowJumpToPlot(snowWantedPlot());
+    const gapsStart=location.hash.split('?')[0]==='#snowrecon-mtid-gaps'
+      ? westRows.find(r=>r.snowrecon_id.startsWith('GAP-ID-'))?.snowrecon_id : '';
+    snowJumpToPlot(snowWantedPlot() || gapsStart);
     triageBg.classList.add('show','snow');
     render();
   }

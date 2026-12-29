@@ -122,6 +122,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await require('../tests/mtid_gaps_browser.cjs')(browser);
     await checkNiseko(browser,root);
     await checkStartup(browser,root);
     await page.route('https://land.test/**', route => {
