@@ -69,3 +69,17 @@ def test_owner_key_rejected():
 
 def test_unverified_rows_stay_out_of_packet():
     assert m.packet({"rows": [{"tier": "unverified"}]}) == m.packet({"rows": []})
+
+
+@pytest.mark.parametrize("tier", ["pass", "discretion"])
+@pytest.mark.parametrize("weak", [None, "marginal", "fail"])
+def test_positive_tier_requires_verified_snow_before_hash(tier, weak):
+    row = dict.fromkeys(m.c.SNOW_FIELDS, "pass")
+    row.update(tier=tier, snow_status="pass", gates={"G7": True})
+    for change in [{"snow_status": "unverified"}, {"gates": {"G7": None}}, {"gates": {"G7": False}}] + [
+        {field: weak} for field in m.c.SNOW_FIELDS
+    ]:
+        with pytest.raises(ValueError, match="unverified snow on positive tier"):
+            m.check({"rows": [dict(row, **change)]})
+    for relief in (160, 146):
+        assert m.c.vertical_tier(relief, 160, 150, snow="unverified", capacity_verified=True)["tier"] == "unverified"

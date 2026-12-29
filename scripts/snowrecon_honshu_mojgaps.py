@@ -843,6 +843,19 @@ REVIEWED = "16892451c97b30bf6dc663cdca586216ccc6a1a9abe8596733301889f63510e6"
 
 
 def check(data, writing=False):
+    # Check positive tiers independently of the reviewed payload hash.
+    for row in data["rows"]:
+        if row.get("tier") in ("pass", "discretion"):
+            if (
+                row.get("snow_status") != "pass"
+                or row.get("gates", {}).get("G7") is not True
+                or any(row.get(field) != "pass" for field in c.SNOW_FIELDS)
+            ):
+                raise ValueError("unverified snow on positive tier")
+            replay = dict(row, gates=row["gates"].copy())
+            c.adjudicate(replay)
+            if replay != row:
+                raise ValueError("unsupported positive tier")
     # Bind all nested fields and free text to the reviewed geometry-only release.
     if hashlib.sha256(c.belt.encode(data).encode()).hexdigest() != REVIEWED:
         raise ValueError("unreviewed parcel geometry release")
