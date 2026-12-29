@@ -10,6 +10,7 @@ from collections import Counter, deque
 import shapely as sh
 
 import snowrecon_g02_22_resume as resume
+from snowrecon_pinned_json import pinned
 from snowrecon_g02_22_resume import old, b, bst, c, grid, inputs
 
 GROUPS = {
@@ -142,11 +143,10 @@ PRIOR = (
 
 
 def claimed():
-    import snowrecon_coverage_bounds as bounds
 
     used = resume.exclusions()
     hashes = set()
-    book, niseko = [bounds.pinned(*args) for args in PRIOR]
+    book, niseko = [pinned(*args) for args in PRIOR]
     cards = list(niseko["sites"]) + inputs.cached_payload(inputs.RESUME)["sites"]
     for group in book["groups"]:
         cards.extend([group, *group["alternatives"]])

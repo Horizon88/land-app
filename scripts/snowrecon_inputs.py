@@ -184,7 +184,7 @@ PRODUCTS = {
               "data/snowrecon_snowline.json",
               *(f"scripts/snowrecon_{k}.py" for k in ("furano_roads", "opportunity", "g02_22_search",
                 "g02_22_resume", "bst", "components", "restation", "lidar", "handoff_audit",
-                "scan", "hb_discretion", "coverage_bounds"))), "furano_roads.py --groups furano-core,minami"),
+                "scan", "hb_discretion", "pinned_json"))), "furano_roads.py --groups furano-core,minami"),
     NISEKO_SEARCH: ((CURRENT_SEARCH, CURRENT_CARDS, BATCH, DECISIONS, TBAR_DECISION, DECISION_PROOF,
                      FLOOR_CURRENCY, POLICY, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
                      "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
