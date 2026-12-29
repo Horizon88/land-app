@@ -2685,6 +2685,10 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_mt_assemblies3 import validate as check_mt_wave3
+    check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
+    from snowrecon_mt_assemblies2 import validate as check_mt_wave2
+    check_mt_wave2(DOCS/"snowrecon_us/mt-assemblies-2", check_us_metrics)
     from snowrecon_site_profiles import check as check_site_profiles
     check_site_profiles(DOCS/"snowrecon_us/mtidwy-assemblies")
     from snowrecon_mtidwy_assemblies import validate as check_assemblies
