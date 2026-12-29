@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Ski-through survey | SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1b24;
+      --panel: #132c38;
+      --line: #34505b;
+      --sub: #b1c9d2;
+      --ok: #8be5d2;
+      --wait: #f3c57b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #f1f6f9;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 930px;
+      margin: auto;
+      padding: 16px;
+    }
+    nav,
+    .row,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    nav,
+    b,
+    a {
+      color: var(--ok);
+    }
+    nav,
+    label {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 650;
+    }
+    h1 {
+      font-size: clamp(29px, 5vw, 44px);
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin: 26px 0 10px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p,
+    small,
+    footer,
+    dt {
+      color: var(--sub);
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    #totals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 18px 0;
+    }
+    #totals div {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    #totals b {
+      display: block;
+      font-size: 24px;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      padding: 10px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--ok);
+    }
+    :focus-visible {
+      outline: 3px solid var(--wait);
+    }
+    .controls {
+      margin: 12px 0;
+      justify-content: flex-start;
+    }
+    .controls button {
+      font-size: 13px;
+    }
+    #pick {
+      width: 100%;
+      font-size: 14px;
+    }
+    section,
+    details,
+    footer {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    #map {
+      height: 345px;
+      background: #203943;
+      border-radius: 9px;
+      isolation: isolate;
+    }
+    .survey-rays .leaflet-tooltip.lot {
+      display: none;
+    }
+    .leaflet-tooltip.lot {
+      font-size: 10px;
+      padding: 0 2px;
+      color: #10232c;
+      border: 0;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    #legend {
+      font-size: 12px;
+      margin-top: 7px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    strong {
+      color: var(--wait);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    code {
+      display: block;
+      font-size: 12px;
+      margin: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    #keys {
+      max-height: 164px;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    td,
+    th {
+      padding: 6px 2px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    footer {
+      font-size: 12px;
+    }
+    #summary button {
+      font-size: 13px;
+      padding: 8px 3px;
+    }
+    #summary,
+    #summary td,
+    #summary th {
+      font-size: 12px;
+    }
+    @media (max-width: 690px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      #map {
+        height: 245px;
+      }
+      #totals div {
+        padding: 8px;
+      }
+      #totals b {
+        font-size: 17px;
+        white-space: nowrap;
+      }
+      .controls {
+        gap: 3px;
+      }
+      .controls button {
+        padding: 11px 5px;
+        font-size: 12px;
+      }
+      main {
+        padding: 14px;
+      }
+    }
+  </style>
+  <main>
+    <nav><a href="index.html#snowrecon">Plot Swipe</a><span>Hokkaido · 111</span></nav>
+    <h1>Can the return extend uphill?</h1>
+    <p id="lead" role="status">Loading terrain measurements…</p>
+    <div id="totals"></div>
+    <div id="finds"></div>
+    <p>
+      Preview only. Protected forest may be skied under the proposed rule. It cannot be cleared, graded
+      or used for a lift.
+    </p>
+    <div id="filters" class="controls"></div>
+    <label for="pick">Survey area</label>
+    <select id="pick"></select>
+    <section class="layout">
+      <div>
+        <div id="map" aria-label="Terrain survey"></div>
+        <p id="legend">
+          White · clear base　<span style="color: #8deb9f">Dashed green · ski-through</span>
+        </p>
+        <div class="controls" id="actions"></div>
+        <p id="key"></p>
+      </div>
+      <div id="info" aria-live="polite"></div>
+    </section>
+    <details id="trials" open>
+      <summary>Uphill variants</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Lots</th>
+            <th>Median m</th>
+            <th>p25 m</th>
+            <th>Stop</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <details id="missing">
+      <summary>Unavailable tile keys</summary>
+      <code id="keys"></code>
+    </details>
+    <details open>
+      <summary>Best union return by component</summary>
+      <p>
+        Select a row to inspect its map. Geometry failures are shown for comparison only. The selected
+        trial above gives the full measurements.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Town · #108</th>
+            <th>Contacts</th>
+            <th>Median m</th>
+            <th>p25 m</th>
+            <th>Stop</th>
+          </tr>
+        </thead>
+        <tbody id="summary"></tbody>
+      </table>
+    </details>
+    <details>
+      <summary>Scope and methods</summary>
+      <p>
+        Group A revisits 50 return stops. Group B checks four larger windows. Two Otaru components with
+        changed lot hashes remain on hold outside both groups.
+      </p>
+      <p>
+        Each trial adds up to ten whole protected lots, limited to three times the base area. The search
+        tests up to twenty variants per component. Ski-through is a screening hypothesis. Access and
+        permission require separate confirmation.
+      </p>
+      <p>
+        Return uses the median and lower quartile across 16 DEM1A grids. Sight lines need 5 m terrain
+        clearance. Trees are unmodelled. Terrain outlines are simplified for display.
+      </p>
+    </details>
+    <footer>
+      MOJ 2026 · GSI DEM1A and DEM5A · MLIT A13 and G02-22 · © OpenStreetMap contributors<br /><a
+        href="snowrecon_skithrough_preview.json"
+        >Measurements and tile manifest</a
+      >
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function el(parent, tag, value) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      parent.append(node);
+      return node;
+    }
+    const fmt = (n) => (n == null ? "—" : n.toFixed(2));
+    const stop = (r) =>
+      r.gate === "floor"
+        ? "snow floor"
+        : r.gate === "no_eligible_skithrough"
+          ? "no uphill contact"
+          : r.gate.replaceAll("_", " ");
+    function render([data, prior, source]) {
+      const rows = data.rows,
+        tested = rows.filter((r) => r.trials.length),
+        large = rows.filter((r) => r.group === "B");
+      const original = new Map(source.rows.map((r) => [r.fingerprint, r]));
+      const sites = data.sites.filter((s) => s.ski_ha > 0);
+      $("lead").textContent =
+        "Allowing ski-through adds " +
+        sites.length +
+        " conditional sites in this search. No policy change.";
+      for (const [n, label] of [
+        [rows.length, "Components"],
+        [tested.length, "With variants"],
+        [data.slots + " / 120", "MSR slots"],
+      ]) {
+        const box = el($("totals"), "div", "");
+        el(box, "b", n);
+        box.append(label);
+      }
+      for (const s of data.sites)
+        el($("finds"), "a", s.town + " · " + s.id + " in Plot Swipe →").href = s.map_link;
+      const map = L.map("map", { scrollWheelZoom: false, zoomAnimation: false });
+      SnowReconMap.topoLayer(true).addTo(map);
+      const grid = L.layerGroup().addTo(map),
+        rays = L.layerGroup().addTo(map);
+      const chooser = $("pick");
+      function show(r, t = r.trials.find((v) => v.fingerprint === r.best)) {
+        const site = data.sites.find(
+          (s) => s.parent === r.fingerprint && (!t || t.fingerprint === s.fingerprint),
+        );
+        const info = $("info"),
+          actions = $("actions");
+        info.replaceChildren();
+        actions.replaceChildren();
+        grid.clearLayers();
+        rays.clearLayers();
+        const base = site?.map.base || r.outline;
+        const extent = L.geoJSON(base, { style: { color: "white", weight: 2, fillOpacity: 0.09 } })
+          .addTo(grid)
+          .getBounds();
+        const ski = site?.map.ski || t?.ski_outline;
+        if (ski)
+          extent.extend(
+            L.geoJSON(ski, {
+              style: { color: "#66ec90", weight: 2, dashArray: "6 4", fillOpacity: 0.2 },
+            })
+              .addTo(grid)
+              .getBounds(),
+          );
+        if (!site && t?.return_patch)
+          L.geoJSON(t.return_patch, { style: { color: "#6aeeff", weight: 1 } }).addTo(grid);
+        if (site) {
+          for (const p of site.map.parcels)
+            L.geoJSON(p.geometry, {
+              style: { color: p.role === "base" ? "white" : "#66ec90", weight: 1, fill: false },
+            })
+              .bindTooltip(document.createTextNode(p["地番"]), { permanent: true, className: "lot" })
+              .addTo(grid);
+          if (site.map.natural) L.geoJSON(site.map.natural, { style: { color: "#6aeeff" } }).addTo(grid);
+          for (const [coords, color] of [
+            [site.map.cat, "#fab643"],
+            [site.map.tbar, "#fff"],
+            [site.map.track?.coordinates, "#46f1ff"],
+          ]) {
+            if (coords)
+              L.polyline(
+                coords.map(([x, y]) => [y, x]),
+                { color, weight: 3, dashArray: coords === site.map.tbar && site.flag ? "6 6" : null },
+              ).addTo(grid);
+          }
+        }
+        function fit() {
+          rays.clearLayers();
+          map.fitBounds(extent, { padding: [10, 10], animate: false });
+          $("key").textContent = site
+            ? "Cyan return · Amber cat route · White lift attempt"
+            : t?.return_patch
+              ? "Cyan · connected natural return patch"
+              : "";
+        }
+        fit();
+        el(actions, "button", "Fit").onclick = fit;
+        function sight(v, label) {
+          if (!v?.point) return;
+          el(actions, "button", label).onclick = () => {
+            rays.clearLayers();
+            const [x, y] = v.point,
+              span = L.latLngBounds([[y, x]]);
+            for (const [name, margin] of Object.entries(v.margins)) {
+              const [lon, lat] = prior.targets[name].point;
+              span.extend([lat, lon]);
+              const color = margin == null ? "#ffbf56" : v.clear.includes(name) ? "#5cdc8b" : "#dc695c";
+              L.polyline(
+                [
+                  [y, x],
+                  [lat, lon],
+                ],
+                { color, dashArray: margin == null ? "5 6" : null },
+              ).addTo(rays);
+              L.circleMarker([lat, lon], { color, radius: 5 })
+                .bindTooltip(name + " · " + fmt(margin) + " m")
+                .addTo(rays);
+            }
+            map.fitBounds(span, { padding: [12, 12], animate: false });
+            $("key").textContent = label + " · Green clear, red blocked, dashed unknown";
+          };
+        }
+        sight(site?.base_view || r.base_view, "Base rays");
+        sight(site?.ski_view || t?.ski_view, "Ski rays");
+        el(info, "h2", r.town + " · " + r.fingerprint.slice(0, 12));
+        el(info, "strong", stop(t || r));
+        const dl = el(info, "dl", "");
+        function fact(label, v) {
+          el(dl, "dt", label);
+          el(dl, "dd", v);
+        }
+        fact("Base area", fmt(r.base_ha) + " ha");
+        if (r.measurement?.gate === "return") fact("Uphill contacts", r.eligible);
+        if (r.measurement?.median != null) fact("Base median", r.measurement.median + " m");
+        if (r.measurement?.coverage_ratio != null)
+          fact("Base coverage", r.measurement.coverage_ratio * 100 + "%");
+        if (t?.diagnostic) el(info, "p", "Geometry failed. The union return is diagnostic only.");
+        if (r.outside_study?.length)
+          el(
+            info,
+            "p",
+            "Unavailable tiles lie outside the study footprint. Interior DEM gaps remain unfilled.",
+          );
+        if (t) {
+          fact("Ski-through", t.ski_lots.length + " lots · " + fmt(t.ski_ha) + " ha");
+          fact("Union relief", t.relief_1a == null ? "Unavailable" : t.relief_1a + " m");
+          fact("Union median", t.median == null ? "Unavailable" : t.median + " m");
+          fact("Union p25", t.p25 == null ? "Unavailable" : t.p25 + " m");
+          if (t.road_m != null) fact("Road", t.road_m + " m");
+        }
+        if (r.base_view) fact("Base view", r.base_view.clear.join(", ") || "None confirmed");
+        if (t?.ski_view) fact("Ski view", t.ski_view.clear.join(", ") || "None confirmed");
+        if (site) fact("Decisions", site.needs.join(" · "));
+        const tbody = document.querySelector("#trials tbody");
+        tbody.replaceChildren();
+        $("trials").hidden = !r.trials.length;
+        for (const [i, v] of r.trials.entries()) {
+          const tr = el(tbody, "tr", "");
+          const btn = el(el(tr, "td", ""), "button", v.ski_lots.length);
+          btn.setAttribute("aria-pressed", String(v === t));
+          btn.setAttribute("aria-label", "Variant " + (i + 1));
+          btn.onclick = () => show(r, v);
+          el(tr, "td", fmt(v.median));
+          el(tr, "td", fmt(v.p25));
+          el(tr, "td", stop(v));
+        }
+        const missing = [
+          ...new Set([...(r.missing || []), ...(r.extra_missing || []), ...(t?.missing || [])]),
+        ];
+        $("missing").hidden = !missing.length;
+        $("keys").textContent = missing.join(" · ");
+        if (missing.length && !t) {
+          for (const k of original.get(r.fingerprint).keys.filter((k) => missing.includes(k))) {
+            const [z, x, y] = k.split("/").map(Number);
+            L.rectangle(
+              [map.unproject([x * 256, y * 256], z), map.unproject([(x + 1) * 256, (y + 1) * 256], z)],
+              { color: "#f3c57b", weight: 1 },
+            ).addTo(grid);
+          }
+        }
+        history.replaceState(null, "", "#" + r.fingerprint);
+      }
+      chooser.onchange = () => show(rows[Number(chooser.value) - 1]);
+      for (const [label, list] of [
+        ["Variants", tested],
+        ["Large", large],
+        ["All", rows],
+      ]) {
+        if (!list.length) continue;
+        const button = el($("filters"), "button", label + " " + list.length);
+        button.onclick = () => {
+          for (const other of $("filters").children)
+            other.setAttribute("aria-pressed", String(button === other));
+          chooser.replaceChildren();
+          for (const r of list)
+            el(
+              chooser,
+              "option",
+              r.group + " · " + r.priority + " · " + r.town + " · " + stop(r),
+            ).value = r.priority;
+          chooser.onchange();
+        };
+      }
+      for (const r of tested) {
+        const t = r.trials.find((v) => v.fingerprint === r.best);
+        const tr = el($("summary"), "tr", "");
+        const jump = el(el(tr, "td", ""), "button", r.town + " · " + r.order);
+        jump.onclick = () => {
+          $("filters").firstChild.click();
+          chooser.value = r.priority;
+          chooser.onchange();
+          $("filters").scrollIntoView();
+        };
+        for (const value of [r.eligible, fmt(t.median), fmt(t.p25), stop(t)]) el(tr, "td", value);
+      }
+      const linked = rows.find((r) => r.fingerprint === location.hash.slice(1));
+      if (linked) {
+        $("filters").lastChild.click();
+        chooser.value = linked.priority;
+        chooser.onchange();
+      } else $("filters").firstChild.click();
+    }
+    Promise.all(
+      ["skithrough_preview", "view_first", "cache_complete"].map((k) =>
+        fetch("snowrecon_" + k + ".json").then((r) => r.json()),
+      ),
+    )
+      .then(render)
+      .catch((e) => {
+        $("lead").textContent = "Survey unavailable";
+        console.error(e);
+      });
+  </script>
+</html>

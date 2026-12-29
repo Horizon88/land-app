@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs'), origin='https://land.test/';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
-const rejected=['nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
+const rejected=['orwa-assemblies-3','nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
 async function check(browser,viewport){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
@@ -59,6 +59,7 @@ async function check(browser,viewport){
         await card.locator('#snowRejected').check();
       }
       await controls();
+      if(hash==='#snowrecon-idwy-assemblies-2') assert.match(await progress.innerText(),/IDW-/);
       if(hash==='#snowrecon-mtid-gaps') assert.match(await progress.innerText(),/GAP-ID-/);
       if(hash==='#snowrecon-mtidwy-assemblies') assert.match(await progress.innerText(),/ASM-/);
       if(hash==='#snowrecon-idwy-assemblies-2') assert.match(await progress.innerText(),/IDW-ID-/);
@@ -66,7 +67,7 @@ async function check(browser,viewport){
       if(hash==='#snowrecon-idwy-assemblies-3') assert.match(await progress.innerText(),/ID3-WY-/);
       if(tab==='mt-assemblies-2') assert.match(await progress.innerText(),/ASM-MT-/);
       if(tab==='top-picks'){
-        assert.match(await progress.innerText(),/1 of 15 · R93-1a6410910877/);
+        assert.match(await progress.innerText(),/1 of 18 · R93-1a6410910877/);
         assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
       }
       console.log(viewport.width,hash,await progress.innerText());

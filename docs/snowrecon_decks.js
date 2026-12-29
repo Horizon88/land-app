@@ -11,6 +11,7 @@ export const regions = {
   'mt-assemblies-2':'Montana assemblies · wave 2',
   'orwa-assemblies-2':'Eastern Oregon & Washington · assemblies 2',
   'pnw-assemblies':'Pacific Northwest · assemblies',
+  'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -50,29 +51,42 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='top-picks'){
+      const [book]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),import('./snowrecon_candidate_book.js')]);
+      window.CandidateBook.setBook(book);
+      return book.groups.map(s=>({...candidate(s,findListing(s.id)),candidate:s}));
+    }
+    if(tab==='fringe'){
+      // One review identity, including votes and note pins, across both views.
+      await ensure('top-picks');
+      return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
+    }
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
       return cards(readJSON,candidate);
     }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
-      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
-      const sites=new Map([...plots('top-picks'),...plots('fringe')].map(r=>[r.snowrecon_id,r]));
+      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks')]);
+      const sites=new Map(plots('top-picks').map(r=>[r.snowrecon_id,r]));
       return Object.entries(report.sites).map(([id,s])=>{
         const row=sites.get(id);
-        return {...row,review:{...row.review,capacity:s.tiers}};
+        return {...row,candidate:null,review:{...row.review,capacity:s.tiers}};
       });
     }
     if(country(tab)==='Japan'){
       const files={
         'backlog-105':['backlog_105'],
         decisions:['decisions','current_cards'],
-        'top-picks':['candidate_book','niseko_g02_22'],
-        fringe:['fringe_g02_22'], 'rankoshi-resume':['rankoshi_resume'],
+        'rankoshi-resume':['rankoshi_resume'],
         'furano-roads':['furano_roads'], ashibetsu:['ashibetsu_g02_22']
       };
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
+    }
+    if(tab==='orwa-assemblies-3'){
+      const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
+      notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
@@ -116,7 +130,7 @@ export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
-  const assembly=/^(PNA|OW2)-/.test(r.snowrecon_id);
+  const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
