@@ -1769,6 +1769,8 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
+    from snowrecon_panhandle import validate as check_panhandle
+    check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
