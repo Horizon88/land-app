@@ -816,10 +816,19 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/carson/index.json").read_bytes())["rows"]):
             return 1
+        northwest = ASSETS / "snowrecon_us/panhandle/index.json"
+        if northwest.exists():
+            from snowrecon_panhandle import check_neighbors
+            check_neighbors(json.loads(northwest.read_bytes())["rows"])
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
+        from snowrecon_south_checks import polygons as south_polygons
+        if (ASSETS / "snowrecon_us/south-cascades").exists():
+            south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
+        from snowrecon_wyoming_map import check as check_wyoming
+        check_wyoming(ASSETS / "snowrecon_us/wyoming")
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
         lots = inventory()

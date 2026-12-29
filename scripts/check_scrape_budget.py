@@ -113,7 +113,7 @@ class PublicationTest(unittest.TestCase):
 
         def publish():
             with patch.multiple(it, PATH=str(self.store.legacy), SEARCHES=[PROV], get=site.get):
-                it.main(budget_minutes=0.005)
+                it.main(budget_minutes=0.005, cursor=self.store.docs / "cursor")
 
         self.check_publication(publish, URL + "1")
 

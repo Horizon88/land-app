@@ -1340,15 +1340,16 @@
   "a": "Hua-hin",
   "ac": 25432.063,
   "m2": 102920000,
+  "cur": "THB",
+  "lp": "32162500",
   "usd": 893403,
+  "baht": 32162500,
   "upm": 0.009,
   "v": "",
   "el": "",
   "t": "verify title",
   "lat": 12.512603,
   "lon": 99.922945,
-  "cur": "THB",
-  "lp": "32162500",
   "rb": "src:dotproperty+acc+16+size+92+val+10+coast\u226410km+6+foreign_th_land-25",
   "imgs": [
    "https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJpbmdlc3RlclwvMDE5ZjI5NTUtYTc5My03OGMwLThiMWItZTI5ODM1MjQ3M2YzXC83YmE0MWQxZjZmYmNhMzdkYzMyM2FlMTVlM2Q4MWMwYTg5MjExYmM2YTdhNDIwMTA1MjAyZThhY2Q0MTIwNmEzLmpwZWciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6Mzc0LCJoZWlnaHQiOjI0OSwiZml0IjoiY292ZXIifX19"
@@ -1358,7 +1359,7 @@
   "ski_km": null,
   "ski_r": "",
   "coast_km": 2.86,
-  "days_on_market": 177,
+  "days_on_market": 178,
   "first_seen": "2026-07-04",
   "distress": null,
   "distress_breakdown": null,
@@ -1372,15 +1373,16 @@
   "a": "Hua-hin",
   "ac": 364.48,
   "m2": 1475000,
+  "cur": "THB",
+  "lp": "1475000",
   "usd": 40972,
+  "baht": 1475000,
   "upm": 0.028,
   "v": "",
   "el": "",
   "t": "verify title",
   "lat": 12.6134949,
   "lon": 99.9433565,
-  "cur": "THB",
-  "lp": "1475000",
   "rb": "src:dotproperty+acc+16+size+80+val+10+foreign_th_land-25",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/AFtfEaJZ29njM2u8fSbb4Eq0jV4/374x249/unit/5744878/s-17555578.jpg"
@@ -12492,5 +12494,81 @@
   "r": 50,
   "rb": "src:pio",
   "upm": 0.08
+ },
+ {
+  "tp": "land",
+  "cf": "Thailand",
+  "r": 101,
+  "rg": "Phuket",
+  "a": "Thalang",
+  "ac": 24710.516,
+  "m2": 100000000,
+  "cur": "THB",
+  "lp": "244300000",
+  "usd": 6786111,
+  "baht": 244300000,
+  "upm": 0.068,
+  "v": "",
+  "el": "",
+  "t": "verify title",
+  "lat": 7.9917475,
+  "lon": 98.3638573,
+  "rb": "src:dotproperty+acc+16+size+92+val+10+distress+8+foreign_th_land-25",
+  "imgs": [
+   "https://cdn.fazwaz.com/wbr/z72yh4dPVVplBXQzvpPcVtiHOFM/374x249/unit/6031770/whatsapp-image-2026-02-04-at-104552-am.jpeg"
+  ],
+  "u": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-si-sunthon-phuket_14e81357bb57-60d1-3292-be16-fd95d089",
+  "name": "Vacant Land for Sale in Thalang Area",
+  "ski_km": null,
+  "ski_r": "",
+  "coast_km": 12.39,
+  "days_on_market": 323,
+  "first_seen": "2026-02-09",
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "stale >6mo",
+    8
+   ]
+  ],
+  "foreign_friction": -25
+ },
+ {
+  "tp": "land",
+  "cf": "Thailand",
+  "r": 101,
+  "rg": "Surat-thani",
+  "a": "Koh-samui",
+  "ac": 1037.842,
+  "m2": 4200000,
+  "cur": "THB",
+  "lp": "4200000",
+  "usd": 116667,
+  "baht": 4200000,
+  "upm": 0.028,
+  "v": "",
+  "el": "",
+  "t": "verify title",
+  "lat": 9.5712837,
+  "lon": 100.0672883,
+  "rb": "src:dotproperty+acc+16+size+92+val+10+distress+8+foreign_th_land-25",
+  "imgs": [
+   "https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJwcm9wZXJ0aWVzXC8wMTlkNjIwYy03MDcxLTc2OTktOTc1MS0wNzAyOWY5YWVlZGNcLzAxOWQ2MjExLTRmZGItNzM5ZC1iYmYzLTY0ZDdkMjU2NTVhZS5qcGciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6Mzc0LCJoZWlnaHQiOjI0OSwiZml0IjoiY292ZXIifX19"
+  ],
+  "u": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-bo-phut-surat-thani_dcbbf0a07929-8420-0032-8292-d973c089",
+  "name": "Prime Koh Samui Land: Serene Plai Laem Gem!",
+  "ski_km": null,
+  "ski_r": "",
+  "coast_km": 10.83,
+  "days_on_market": 267,
+  "first_seen": "2026-04-06",
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "stale >6mo",
+    8
+   ]
+  ],
+  "foreign_friction": -25
  }
 ]
