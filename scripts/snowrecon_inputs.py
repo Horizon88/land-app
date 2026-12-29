@@ -99,6 +99,8 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+ASHIBETSU = "docs/snowrecon_ashibetsu_g02_22.json"
+ASHIBETSU_PACKET = "data/snowrecon_handoff_ashibetsu.csv"
 FRONTIER = "docs/snowrecon_capacity_frontier.json"
 CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
@@ -150,6 +152,15 @@ PRODUCTS = {
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
         *("docs/snowrecon_us/clearwater/" + f + ".json" for f in ("fits", "report", "sources", "mt-fits", "mt-mask"))),
         "clearwater.py build"),
+    ASHIBETSU: ((GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, COVERAGE_BOUNDS, DECISION_PROOF,
+                 LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS, POLICY_REPORT, TBAR_DECISION,
+                 BATCH, POLICY, CURRENT_CARDS, MESH, G02_22, NISEKO_SEARCH, ASHIBETSU_PACKET,
+                 "docs/snowrecon_candidate_book.json", "data/snowrecon_floor_check.json",
+                 "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+                 "data/snowrecon_snowline.json",
+                 *(f"scripts/snowrecon_{k}.py" for k in ("ashibetsu_g02_22", "tile_plan", "opportunity",
+                   "g02_22_search", "g02_22_resume", "bst", "components", "restation", "lidar", "handoff_audit",
+                   "scan", "hb_discretion", "niseko_g02_22", "coverage_bounds"))), "ashibetsu_g02_22.py --survey-only"),
     FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
     CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
     DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
@@ -397,6 +408,7 @@ POLICY_READS = {
     COVERAGE_BOUNDS: FLOOR | GATES | {"mesh_src"},
     NISEKO_SEARCH: FLOOR | GATES | {"mesh_src"},
     RESUME: FLOOR | GATES | {"mesh_src"},
+    ASHIBETSU: FLOOR | GATES | {"mesh_src"},
     CURRENT_SEARCH: FLOOR | GATES | {"mesh_src"},
     PREVIEW_SEARCH: FLOOR | GATES,
     FLOOR_CURRENCY: {"mesh_src"},
@@ -431,6 +443,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
     COVERAGE_BOUNDS: {"plots": LOTS},
+    ASHIBETSU: {"plots": LOTS | {"parcel_geometries"}},
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     ROUTE_LAYERS: {"plots": {"dem", "dem1a_sha256", "return_single_3m", "lift"}},
@@ -626,6 +639,7 @@ PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[
 PROJECTIONS[WHOLELOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[NISEKO_SEARCH, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[RESUME, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[ASHIBETSU, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
 PROJECTIONS[PIPELINE, POLICY_REPORT] = PROJECTIONS[RESTATION, POLICY_REPORT]
 for consumer in BATCH_READS:
