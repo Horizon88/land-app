@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Niseko ring · Few-lot survey</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #15392e;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 16px;
+    }
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    nav {
+      font-weight: 700;
+      font-size: 13px;
+      border-bottom: 1px solid #bbcec4;
+      padding: 4px 0 12px;
+    }
+    a {
+      color: inherit;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+      margin: 14px 0 2px;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.4px;
+    }
+    small,
+    .note {
+      color: #49665e;
+      font-size: 13px;
+    }
+    section {
+      margin: 16px 0;
+      border: 1px solid #ccd8d0;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #b8cec1;
+      border-radius: 8px;
+      padding: 8px;
+      max-width: 100%;
+      min-height: 42px;
+    }
+    select {
+      font-size: 14px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:active {
+      background: #daf2e8;
+    }
+    .pad {
+      padding: 13px;
+    }
+    #map {
+      height: clamp(220px, 31vh, 380px);
+      background: #203c39;
+    }
+    #tag {
+      background: #f9e8cd;
+      color: #754917;
+      padding: 3px 7px;
+      font-size: 12px;
+      border-radius: 5px;
+      font-weight: 650;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 10px 0 2px;
+    }
+    strong {
+      display: block;
+      font-size: 17px;
+    }
+    #tools {
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #tools small {
+      margin-right: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+    th,
+    td {
+      padding: 8px 3px;
+      border-bottom: 1px solid #e2eae4;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    td a {
+      font-weight: bold;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    details p {
+      padding-top: 8px;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="index.html">Plot Swipe</a
+      ><span>HOKKAIDO &nbsp; / &nbsp; 115</span>
+    </nav>
+    <h1>Niseko ring &amp; Shakotan</h1>
+    <p id="totals" aria-live="polite">Loading the survey…</p>
+    <p class="note">
+      AMX 2024 · Geometry only, unaudited. MOJ 2026 identity pending. No title
+      lookup.
+    </p>
+    <section id="panel" hidden>
+      <div class="pad">
+        <select id="group" aria-label="Town and screen"></select>
+        <select id="pick" aria-label="Lot set"></select>
+        <div class="line">
+          <h2 id="title"></h2>
+          <span id="tag"></span>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <p class="note" id="detail"></p>
+      </div>
+      <div id="map"></div>
+      <div id="tools">
+        <small id="mesh"></small><button id="base">Topo</button
+        ><button id="fit">Recenter</button>
+      </div>
+      <div id="find" class="pad" hidden></div>
+    </section>
+    <section class="pad" id="ranked" hidden>
+      <h2>Pending MOJ audit</h2>
+      <p class="note">
+        Ranked by lot count first. Overlapping alternatives are excluded here.
+        No site is verified.
+      </p>
+      <div id="links"></div>
+    </section>
+    <section class="pad">
+      <h2>Connected sets · ≥ 3 ha</h2>
+      <p class="note">
+        G02-22 v1 cells and sets by lot count. Overlapping sets are
+        alternatives. A set overlapping a retained smaller find stops before
+        native testing. Select a town to inspect its first set.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Town</th>
+            <th>Cells</th>
+            <th>1 lot</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th>5</th>
+          </tr>
+        </thead>
+        <tbody id="table"></tbody>
+      </table>
+      <p class="note" id="coverage"></p>
+    </section>
+    <details open>
+      <summary>Reading the survey</summary>
+      <p>
+        White outlines show reconstructed AMX geometry. A missing tile means
+        coverage is unknown. Zero sets does not rule out terrain in uncovered
+        areas.
+      </p>
+      <p>
+        First screen — DEM5A relief ≥ 150 m and mapped road within 1.5 km.
+        Native checks use DEM1A and R0, with median return ≥ 150 m and lower
+        quartile ≥ 135 m. A dash means unmeasured. Sets need full native
+        coverage, less than 100 m of sustained steep terrain and a base road
+        within 1 km.
+      </p>
+      <p>
+        Only three-lot cores reaching 130 m return can grow to four or five
+        lots. Listed towns require forest confirmation. All policy decisions
+        remain open.
+      </p>
+      <p>
+        <a href="snowrecon_fewlot_niseko_ring.json">Survey evidence</a> · AMX
+        2024 via Smart Maps / Source Cooperative, MLIT, GSI and © OpenStreetMap
+        contributors
+      </p>
+    </details>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const labels = {
+      smaller_find: "Smaller set retained",
+      alternative: "Alternative",
+      return: "Return short",
+      geometry: "Geometry hold",
+      coarse_void: "DEM5A gap",
+      coarse_road: "Road screen",
+      coarse_relief: "Relief short",
+      coverage: "DEM1A gap",
+      pending: "Tiles pending",
+      pending_moj: "Audit pending",
+      road: "Road hold",
+      floor: "Snow hold",
+      steep: "Steep hold",
+      cat: "Cat route hold",
+      relief: "Relief short",
+    };
+    const lots = (n) => n + " lot" + (n === 1 ? "" : "s");
+    const value = (x) => (x == null ? "—" : x.toFixed(2) + " m");
+    async function start() {
+      const d = await (await fetch("snowrecon_fewlot_niseko_ring.json")).json();
+      const rows = d.rows;
+      const ranked = d.finds.map((f) =>
+        rows.findIndex((r) => r.lots.join() === f.lots.join()),
+      );
+      el("ranked").hidden = !ranked.length;
+      for (const i of ranked) {
+        const r = rows[i],
+          a = document.createElement("a");
+        a.href = "#set-" + (i + 1);
+        a.textContent =
+          lots(r.lot_count) +
+          " · " +
+          r.town +
+          " · " +
+          r.ha.toFixed(2) +
+          " ha · " +
+          r.lots[0].slice(0, 10);
+        a.style.display = "block";
+        a.style.padding = "8px 0";
+        a.onclick = () => el("panel").scrollIntoView();
+        el("links").append(a);
+      }
+      const measured = rows.filter((r) => r.median != null);
+      el("totals").textContent =
+        rows.length.toLocaleString("en") +
+        " sets · " +
+        measured.length +
+        " returns measured · " +
+        d.finds.length +
+        " pending";
+      const pick = el("pick");
+      const order = rows
+        .map((r, i) => i)
+        .sort(
+          (i, j) =>
+            rows[i].lot_count - rows[j].lot_count ||
+            Number(rows[j].median != null) - Number(rows[i].median != null) ||
+            i - j,
+        );
+      // Keep the native phone picker short even for dense clusters.
+      const menu = el("group"),
+        groups = [],
+        groupOf = new Map();
+      for (const town of d.town_order) {
+        const byGate = new Map();
+        for (const i of order) {
+          const r = rows[i];
+          if (r.town !== town) continue;
+          const label =
+            lots(r.lot_count) +
+            " · " +
+            town +
+            " · " +
+            (labels[r.gate] || r.gate);
+          if (!byGate.has(label)) byGate.set(label, []);
+          byGate.get(label).push(i);
+        }
+        for (const [label, ids] of byGate) {
+          for (let n = 0; n < ids.length; n += 150) {
+            const page = ids.slice(n, n + 150);
+            const suffix =
+              ids.length <= 150
+                ? ids.length
+                : n + 1 + "–" + (n + page.length) + " of " + ids.length;
+            menu.add(new Option(label + " (" + suffix + ")", groups.length));
+            page.forEach((i) => groupOf.set(i, groups.length));
+            groups.push(page);
+          }
+        }
+      }
+      menu.onchange = () =>
+        (location.hash = "set-" + (groups[menu.value][0] + 1));
+      for (const town of d.town_order) {
+        const t = d.towns[town],
+          tr = el("table").insertRow(),
+          cell = tr.insertCell(),
+          i = order.find((i) => rows[i].town === town);
+        if (i == null) cell.textContent = town;
+        else {
+          const a = document.createElement("a");
+          a.href = "#set-" + (i + 1);
+          a.textContent = town;
+          a.onclick = () => el("panel").scrollIntoView();
+          cell.append(a);
+        }
+        const n = (k) => Object.values(t.counts[k]).reduce((x, y) => x + y, 0);
+        for (const v of [t.cells.length, n(1), n(2), n(3), n(4), n(5)])
+          tr.insertCell().textContent = v;
+      }
+      el("coverage").textContent = d.town_order
+        .filter((t) => !d.towns[t].cover.some((k) => d.amx[k]))
+        .map((t) => t + " — no AMX tiles in the screen.")
+        .join(" ");
+      if (!rows.length) return;
+      el("panel").hidden = false;
+      const map = L.map("map", {
+        zoomSnap: 0.25,
+        zoomAnimation: false,
+        fadeAnimation: false,
+      });
+      const layers = [
+        SnowReconMap.satelliteLayer(true),
+        SnowReconMap.topoLayer(true),
+      ];
+      layers[0].addTo(map);
+      el("base").onclick = () => {
+        layers[0].remove();
+        layers.reverse();
+        layers[0].addTo(map);
+        el("base").textContent =
+          el("base").textContent === "Topo" ? "Photo" : "Topo";
+      };
+      let outline, marker;
+      el("fit").onclick = () =>
+        map.fitBounds(outline.getBounds(), { padding: [20, 20] });
+      function draw() {
+        const i = location.hash.startsWith("#set-")
+            ? Number(location.hash.slice(5)) - 1
+            : ranked[0],
+          r = rows[i] || rows[order[0]];
+        const selected = rows[i] ? i : order[0];
+        menu.value = groupOf.get(selected);
+        pick.replaceChildren(
+          ...groups[menu.value].map((index) => {
+            const item = rows[index];
+            return new Option(
+              lots(item.lot_count) +
+                " · " +
+                item.ha.toFixed(2) +
+                " ha · " +
+                (item.median == null
+                  ? "relief " + value(item.coarse_m)
+                  : "R0 " + value(item.median)) +
+                " · " +
+                (index + 1),
+              index,
+            );
+          }),
+        );
+        pick.value = selected;
+        el("title").textContent = lots(r.lot_count) + " · " + r.town;
+        el("tag").textContent = labels[r.gate] || r.gate;
+        el("metrics").innerHTML = [
+          ["Area", r.ha.toFixed(2) + " ha"],
+          [
+            r.relief_1a == null ? "DEM5A" : "DEM1A",
+            value(r.relief_1a ?? r.coarse_m),
+          ],
+          ["R0 median", value(r.median)],
+        ]
+          .map(
+            ([name, x]) =>
+              "<div><small>" +
+              name +
+              "</small><strong>" +
+              x +
+              "</strong></div>",
+          )
+          .join("");
+        el("detail").textContent =
+          "p25 " +
+          value(r.p25) +
+          " · Graded " +
+          value(r.graded) +
+          " · " +
+          (r.road_m == null ? "Nearest " : "Base road ") +
+          value(r.road_m ?? r.near_m);
+        if (r.steep != null)
+          el("detail").textContent += " · Sustained steep " + value(r.steep);
+        if (r.gate === "coverage")
+          el("detail").textContent +=
+            " · DEM1A " + (100 * r.coverage_ratio).toFixed(4) + "%";
+        if (r.lane === "verify-doyu")
+          el("detail").textContent += " · Forest confirmation required";
+        el("mesh").textContent = "Mesh " + r.mesh;
+        if (marker) marker.remove();
+        el("find").hidden = !r.view;
+        if (r.view) {
+          marker = L.circleMarker([...r.point].reverse(), {
+            radius: 5,
+            color: "#fff",
+            fillColor: "#ee8142",
+            fillOpacity: 1,
+          }).addTo(map);
+          el("find").replaceChildren();
+          for (const line of [
+            "Needs " +
+              r.needs
+                .map(
+                  (key) =>
+                    ({
+                      "mesh_src=G02-22": "G02-22 snow normals",
+                      return_graded: "graded return",
+                      tbar_flag: "lift exception",
+                      moj2026_audit: "MOJ 2026 audit",
+                      "verify-doyu": "forest confirmation",
+                    })[key],
+                )
+                .join(" · "),
+            "Base " +
+              r.point[1].toFixed(6) +
+              ", " +
+              r.point[0].toFixed(6) +
+              " · Cat " +
+              r.cat_km.toFixed(2) +
+              " km · Lift " +
+              (r.tbar ? "fits" : "flag required"),
+            "Best view · " +
+              (r.view.clear.join(", ") || "no confirmed target") +
+              " · " +
+              r.view.samples +
+              " viewpoints",
+            "Base lifts · " +
+              Object.entries(r.km)
+                .map(([name, km]) => name + " " + km.toFixed(1) + " km")
+                .join(" · "),
+            "Snow · " + (r.both ? "both normals" : "G02-22 only"),
+          ]) {
+            const p = document.createElement("p");
+            p.className = "note";
+            p.textContent = line;
+            el("find").append(p);
+          }
+        }
+        if (outline) outline.remove();
+        outline = L.geoJSON(
+          r.lots.map((k) => d.shapes[k]),
+          {
+            style: {
+              color: "#fff",
+              weight: 2,
+              fillColor: "#3bcca7",
+              fillOpacity: 0.32,
+            },
+          },
+        ).addTo(map);
+        el("fit").onclick();
+      }
+      pick.onchange = () => (location.hash = "set-" + (+pick.value + 1));
+      window.addEventListener("hashchange", draw);
+      draw();
+    }
+    start().catch((e) => {
+      el("totals").textContent = "Unable to load the survey.";
+      throw e;
+    });
+  </script>
+</html>
