@@ -2403,6 +2403,8 @@ def main():
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_mtidwy_recovery import validate as check_recovery
+    check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
