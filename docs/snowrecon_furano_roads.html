@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Furano · Road census | SnowRecon</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b1923;
+        color: #f0f6fb;
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 860px;
+        margin: auto;
+        padding: 16px;
+      }
+      nav,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      nav,
+      footer {
+        padding: 10px 0;
+        border-bottom: 1px solid #35505c;
+      }
+      small,
+      a,
+      .accent {
+        color: #8aead0;
+      }
+      small {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      p {
+        margin: 7px 0 10px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.12;
+        letter-spacing: -0.8px;
+      }
+      h2 {
+        font-size: 20px;
+        margin-top: 22px;
+      }
+      p,
+      footer {
+        font-size: 14px;
+        color: #b8ced9;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .stats div {
+        background: #193140;
+        border-radius: 9px;
+        padding: 9px 10px;
+        font-size: 12px;
+        color: #c2d6df;
+      }
+      .stats b {
+        font-size: 23px;
+        display: block;
+        color: #fff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid #2d4553;
+        padding: 8px 1px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 500;
+        color: #91b5c6;
+      }
+      select,
+      button {
+        background: #17303d;
+        border: 1px solid #436371;
+        color: inherit;
+        border-radius: 7px;
+        cursor: pointer;
+        font: inherit;
+        padding: 8px;
+      }
+      select {
+        width: 100%;
+        margin: 4px 0 9px;
+        min-width: 0;
+        font-size: 14px;
+      }
+      #map,
+      .site {
+        height: 345px;
+        border-radius: 10px;
+        background: #1d3544;
+      }
+      .leaflet-control-attribution {
+        font-size: 9px !important;
+      }
+      .amber {
+        color: #ffd081;
+      }
+      summary {
+        padding: 12px 0;
+        color: #9be5d6;
+        cursor: pointer;
+      }
+      details {
+        border-bottom: 1px solid #304653;
+      }
+      .entry {
+        padding: 12px 0;
+        border-bottom: 1px solid #35505c;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      @media (min-width: 750px) {
+        .cols {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+        .cols h2 {
+          margin-top: 15px;
+        }
+        #map {
+          height: 400px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <small>SnowRecon　/　北海道</small
+        ><a href="../data/snowrecon_handoff_furano.csv">Lookup CSV ↓</a>
+      </nav>
+      <h1>Furano road census</h1>
+      <p>Run 97 · G02-22 v1 · Preview only</p>
+      <div id="summary">Loading the road inventory…</div>
+      <div class="cols">
+        <section>
+          <h2>Road screen by town</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Town</th>
+                <th>Snow</th>
+                <th>GSI in</th>
+                <th>&gt;2 km</th>
+                <th>404 only</th>
+              </tr>
+            </thead>
+            <tbody id="towns"></tbody>
+          </table>
+          <p>
+            Snow counts cells that cleared the v1 floor and previously stopped
+            at the OSM road screen. No change to the 1,000 m final gate.
+          </p>
+          <details>
+            <summary>Coverage and snow versions</summary>
+            <p id="notes"></p>
+            <div id="snow"></div>
+          </details>
+        </section>
+        <section>
+          <h2>Nearest mapped road</h2>
+          <select
+            id="pick"
+            aria-label="Snow-pass mesh, sorted by GSI distance"
+          ></select>
+          <div id="map"></div>
+          <p>
+            <span class="accent">Mint cell</span> ·
+            <span class="amber">amber GSI segment</span> · white distance line
+          </p>
+          <div id="distance"></div>
+        </section>
+      </div>
+      <section id="fallback"></section>
+      <section id="sites"></section>
+      <footer>
+        Source data · GSI experimental_rdcl z16, DEM1A, DEM5A, MLIT G02-22, A13
+        and N03, Ministry of Justice 2026 XML and © OpenStreetMap contributors.
+        Road classification does not establish legal entry or winter service.
+        All gates and live policy remain unchanged.
+      </footer>
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const el = (k) => document.getElementById(k),
+        fmt = (n) => (n == null ? "—" : n.toFixed(2)),
+        ll = (p) => [p[1], p[0]];
+      function newMap(container) {
+        const map = L.map(container, { zoomAnimation: false });
+        const topo = SnowReconMap.topoLayer(true).addTo(map);
+        L.control
+          .layers(
+            { Topo: topo, Photo: SnowReconMap.satelliteLayer(true) },
+            { Slope: SnowReconMap.makeSlope() },
+          )
+          .addTo(map);
+        return map;
+      }
+      function siteCard(s) {
+        const section = document.createElement("section");
+        section.id = s.id;
+        section.innerHTML = `<h2>${s.town} · ${s.id}</h2><p>${s.tier} · ${s.lane} · ${s.needs.join(" + ")}</p>
+ <p>${fmt(s.ha)} ha · relief ${fmt(s.relief)} m · median ${fmt(s.median)} m [p25 ${fmt(s.p25)} m] · steep ${fmt(s.steep)} m</p>
+ <p>Road ${fmt(s.road_m)} m · ${s.access.rdCtg || s.road_src} · cat ${s.cat_km} km · T-bar ${s.reason}</p>
+ <div class="site"></div>`;
+        el("sites").append(section);
+        const map = newMap(section.querySelector(".site")),
+          m = s.map,
+          overlays = {};
+        const lots = L.featureGroup().addTo(map);
+        for (const p of m.parcels)
+          L.geoJSON(p.geometry, {
+            style: { color: "white", weight: 2, fillOpacity: 0.05 },
+          })
+            .bindTooltip(String(p.地番), {
+              permanent: true,
+              direction: "center",
+            })
+            .addTo(lots);
+        const add = (key, obj) => (overlays[key] = obj.addTo(map));
+        add(
+          "Road",
+          L.geoJSON(s.access.segment, { style: { color: "#ffba44" } }),
+        );
+        add(
+          "Access",
+          L.polyline([ll(s.low), ll(s.access.point)], {
+            color: "white",
+            dashArray: "5 4",
+          }),
+        );
+        for (const [key, g, color] of [
+          ["Natural", m.natural, "#56efa6"],
+          ["Graded", m.track, "#fbca44"],
+          ["Steep", m.steep, "#8020dc"],
+        ])
+          if (g) add(key, L.geoJSON(g, { style: { color } }));
+        add("Cat", L.polyline(m.cat.map(ll), { color: "#50dbff" }));
+        if (m.tbar)
+          add(
+            "T-bar",
+            L.polyline(m.tbar.map(ll), {
+              color: "#ff80d6",
+              dashArray: s.flag ? "6 4" : null,
+            }),
+          );
+        L.control.layers({}, overlays).addTo(map);
+        map.fitBounds(lots.getBounds().extend(ll(s.access.point)), {
+          padding: [14, 14],
+        });
+      }
+      async function draw() {
+        const doc = await (await fetch("snowrecon_furano_roads.json")).json();
+        const groups = Object.values(doc.groups),
+          towns = Object.assign({}, ...groups.map((g) => g.towns));
+        const cells = Object.entries(doc.cells)
+          .filter(([k, r]) => r.v1 === "pass")
+          .sort((a, b) => a[1].gsi_m - b[1].gsi_m);
+        const admitted = cells.filter(([k, r]) => r.admitted).length;
+        el("summary").innerHTML =
+          `<div class="stats"><div><b>${cells.length}</b>Snow pass</div><div><b>${admitted}</b>GSI admitted</div><div><b>${doc.sites.length}</b>Lookup sites</div></div>`;
+        for (const [n, t] of Object.entries(towns)) {
+          el("towns").insertAdjacentHTML(
+            "beforeend",
+            `<tr><td>${n}</td><td>${t.v1}</td><td>${t.admitted}</td><td>${t.beyond}</td><td>${t.unknown}</td></tr>`,
+          );
+          el("snow").insertAdjacentHTML(
+            "beforeend",
+            `<p>${n} · ${t.screened} screened, ${t.v1} v1, ${t.screened - t.v1} v2 only</p>`,
+          );
+        }
+        el("notes").textContent =
+          `${doc.tiles} tiles pinned across both road checks, including ${doc.absent} sparse 404s. The >2 km column uses available mapped lines. Windows with no tile data are separate. Partial windows may have missing roads. Only in-use 国道, 都道府県道 and 市町村道 count. Mixed 市区町村道等 and その他 are excluded. V2-only cells are shown for context and remain outside the search.`;
+        const pick = el("pick"),
+          map = newMap("map"),
+          lines = L.featureGroup().addTo(map);
+        pick.innerHTML = cells
+          .map(
+            ([k, r]) =>
+              `<option value="${k}">${r.town}　${k} · ${r.road === "unknown" ? "404 only" : fmt(r.gsi_m) + " m"}</option>`,
+          )
+          .join("");
+        function select() {
+          const r = doc.cells[pick.value];
+          lines.clearLayers();
+          for (const [g, color, weight] of [
+            [r.box, "#13a684", 3],
+            [r.segment, "#ffae25", 6],
+            [r.link, "white", 4],
+          ]) {
+            if (!g || (r.road === "unknown" && g !== r.box)) continue;
+            L.geoJSON(g, {
+              style: { color: "#162636", weight: weight + 3, fillOpacity: 0 },
+            }).addTo(lines);
+            L.geoJSON(g, { style: { color, weight, fillOpacity: 0.18 } }).addTo(
+              lines,
+            );
+          }
+          map.fitBounds(lines.getBounds(), { padding: [18, 18] });
+          el("distance").innerHTML =
+            `<b>${r.cm} cm snow · OSM ${fmt(r.osm_m)} m</b><p>${r.road === "unknown" ? "No GSI tile returned data in the search window." : `Nearest sampled GSI line · ${r.rdCtg} · ${r.state} · ${fmt(r.gsi_m)} m. ${fmt(Math.abs(r.gsi_m - 2000))} m ${r.gsi_m > 2000 ? "outside" : "inside"} the screen.`} ${r.absent} of ${r.tiles} window tiles returned 404.</p>`;
+        }
+        select();
+        pick.onchange = select;
+        const core = doc.groups["furano-core"],
+          trials = groups.flatMap((g) => g.trials);
+        el("fallback").innerHTML =
+          `<h2>${core.backup ? "Backup A · unresolved parcels" : "Whole-lot search"}</h2>
+ <p>Complete MOJ 2026 lots in the selected cells and their one-cell halo. Marginal snow stays outside, including ${towns["美瑛町"].parcel_marginal.length} unresolved Biei cells.</p>
+ <table><tr><th>Town</th><th>Cells</th><th>Lots</th><th>Clear</th><th>BST</th><th>Groups</th></tr>
+ ${Object.entries(towns)
+   .map(
+     ([n, t]) =>
+       `<tr><td>${n}</td><td>${t.codes.length}</td><td>${t.inventory?.lots || 0}</td><td>${t.inventory?.clearable || 0}</td><td>${t.growth?.base_only || 0}</td><td>${t.inventory?.relief || 0}</td></tr>`,
+   )
+   .join("")}</table>
+ <p>Groups are components reaching coarse relief. Core used ${core.slots} of 120 measurements and ${core.tiles} of 1,500 DEM1A tiles. 南富良野町 is registry only.</p>
+ <h2>DEM1A trials</h2><p>${trials.length} measurements across ${new Set(trials.map((t) => t.outline)).size} distinct outlines. Vertical values in metres. Shortfalls use unrounded measurements. Expand a row for the source values.</p>
+ ${trials
+   .map(
+     (
+       t,
+     ) => `<details><summary>${t.stage.toUpperCase()} · ${t.outline.slice(0, 12)} · ${t.gate}</summary>
+ <p>${t.town} · mesh ${t.code} ${t.intersects?.length === 0 ? "(halo)" : ""} · ${fmt(t.coverage_ratio * 100)}% coverage</p>
+ <p>Relief ${t.relief_1a ?? "—"} · return median ${t.median ?? "—"} · p25 ${t.p25 ?? "—"} · steep ${t.steep ?? "—"}</p>
+ <p>${t.certificate ? "Run 94 · " + t.certificate + (t.certificate_reason ? " · " + t.certificate_reason : "") : ""} ${t.road_m != null ? "Road " + fmt(t.road_m) + " m" : ""} ${t.floor || ""}</p></details>`,
+   )
+   .join("")}`;
+        el("sites").innerHTML =
+          `<h2>Lookup packet</h2><p>${doc.sites.length ? "Audited lots only." : "No pass or discretion sites. The CSV contains headers only."}</p>`;
+        doc.sites.forEach(siteCard);
+        if (location.hash)
+          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }
+      draw().catch((e) => {
+        el("summary").textContent = "Road evidence unavailable · " + e.message;
+        throw e;
+      });
+    </script>
+  </body>
+</html>
