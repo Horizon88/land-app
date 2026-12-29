@@ -106,6 +106,9 @@ HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
 WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
+FRINGE = "docs/snowrecon_fringe_g02_22.json"
+FRINGE_PACKET = "data/snowrecon_handoff_fringe.csv"
+FRINGE_RDCL = "data/snowrecon_gsi_rdcl_manifest_r99.json"
 COVERAGE_BOUNDS = "docs/snowrecon_coverage_bounds.json"
 COVERAGE_PACKET = "data/snowrecon_handoff_coverage.csv"
 FURANO_ROADS = "docs/snowrecon_furano_roads.json"
@@ -131,6 +134,15 @@ US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.j
                   "scripts/snowrecon_core.py", "scripts/snowrecon_snowline.py",
                   "data/snowrecon_snowline.json", "docs/snowrecon_v2.json")
 PRODUCTS = {
+    FRINGE: ((GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, COVERAGE_BOUNDS, DECISION_PROOF,
+              LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS, POLICY_REPORT, TBAR_DECISION,
+              BATCH, POLICY, CURRENT_CARDS, MESH, G02_22, FRINGE_PACKET, FRINGE_RDCL,
+              "docs/snowrecon_candidate_book.json", "data/snowrecon_floor_check.json",
+              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+              "data/snowrecon_snowline.json",
+              *(f"scripts/snowrecon_{k}.py" for k in ("fringe_g02_22", "opportunity", "g02_22_search",
+                "g02_22_resume", "bst", "components", "restation", "lidar", "handoff_audit",
+                "scan", "hb_discretion", "pinned_json", "niseko_g02_22", "coverage_bounds"))), "fringe_g02_22.py --groups rusutsu-south"),
     COVERAGE_BOUNDS: ((CURRENT_SEARCH, CURRENT_CARDS, DECISIONS, POLICY_REPORT, TBAR_DECISION,
                        DECISION_PROOF, FLOOR_CURRENCY, COMPONENTS, PIPELINE, SEEDS, TRIM, GRID,
                        DOYU_TABLE, MESH, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
@@ -413,6 +425,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    FRINGE: FLOOR | GATES | {"mesh_src"},
     COVERAGE_BOUNDS: FLOOR | GATES | {"mesh_src"},
     FURANO_ROADS: FLOOR | GATES | {"mesh_src"},
     NISEKO_SEARCH: FLOOR | GATES | {"mesh_src"},
@@ -450,6 +463,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    FRINGE: {"plots": LOTS | {"parcel_geometries"}},
     COVERAGE_BOUNDS: {"plots": LOTS},
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
@@ -642,6 +656,7 @@ PROJECTIONS = {
 }
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
+PROJECTIONS[FRINGE, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[
     CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[WHOLELOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
