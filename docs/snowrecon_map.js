@@ -960,8 +960,9 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
-      plotLayer = L.geoJSON(ft, {
-        style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+      const members = row.nevada?.parcel_shapes;
+      plotLayer = L.geoJSON(members || ft, {
+        style: members ? {...STYLE.parcel, weight:1.35, className:'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
@@ -1499,7 +1500,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    else if (!row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 

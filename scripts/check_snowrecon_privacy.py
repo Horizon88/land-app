@@ -2086,6 +2086,11 @@ def main():
         from check_carson import check_carson
     check_carson(json.loads((DOCS/"snowrecon_us/carson/index.json").read_bytes()))
     if __package__:
+        from .check_nevada import check_nevada
+    else:
+        from check_nevada import check_nevada
+    check_nevada(json.loads((DOCS/"nevada/index.json").read_bytes()))
+    if __package__:
         from .check_utah import check_utah
     else:
         from check_utah import check_utah
@@ -2109,6 +2114,8 @@ def main():
     # The closed schema excludes SITUS_*, SUB_ADDRESS and DATA_LINK.
     south_privacy(DOCS/"snowrecon_us/south-cascades", coordinates)
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
+    from check_wa_west import privacy as wa_west_privacy
+    wa_west_privacy(DOCS/"snowrecon_us/wa-west", coordinates)
     from snowrecon_bear_river import check as check_bear_river
     check_bear_river()
     from snowrecon_wave2 import validate as check_wave2
