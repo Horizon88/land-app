@@ -19,6 +19,7 @@ jobs:
       - run: python3 scripts/snowrecon_guard.py consistent
       - run: python -m pip install -r requirements.txt
       - run: python3 scripts/check_snowrecon_core_usage.py
+      - run: python scripts/check_snowrecon_candidate_book.py
       - run: python3 scripts/check_snowrecon_candidate_ops.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
@@ -73,6 +74,7 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_106.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs

@@ -1470,6 +1470,35 @@ def fringe_fields(data):
             geometry(lot["geometry"], "Polygon")
 
 
+def check_candidate_book():
+    import csv
+    import hashlib
+    from snowrecon_inputs import BOOK95, CANDIDATE_BOOK, CANDIDATE_PACKET, CANDIDATE_SHEET, cached_payload
+
+    data = cached_payload(CANDIDATE_BOOK)
+    for group in data["groups"]:
+        for site in [group, *group["alternatives"]]:
+            for p in site["map"]["parcels"]:
+                fields = {"所在", "地番", "geometry", "area_m2", "hash"}
+                require(set(p) in (fields, fields | {"fingerprint"}) and
+                        set(p["geometry"]) == {"type", "coordinates"} and
+                        p["geometry"]["type"] == "Polygon", "candidate lot fields")
+    header = "group rank needs town 所在 地番 area_m2 map_link G02-12_cm G02-22_cm DSM_clear highway winter lookup_now lot_sha256 configurations"
+    with (DOCS.parent / CANDIDATE_PACKET).open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    require(rows[0] == header.split() and all(len(row) == len(rows[0]) for row in rows[1:]), "candidate packet fields")
+    # Pin reviewed public evidence, independent of regenerated input stamps.
+    for key, expected in (
+        (BOOK95, "b5da0fd732c50f54e9cee610c9ca95d8d9dbf06fb04c2a01f510b50ca245599c"),
+        (CANDIDATE_BOOK, "a8c1f383da0860f3c4ae5b0ac10f079b1b1ae69832640ed3e39f8f6a2f3d4a9d"),
+        (CANDIDATE_PACKET, "67809dcdf7b5fc017e07a696944f41c220201118755df681636ce3d732a78b01"),
+        (CANDIDATE_SHEET, "9f4562dcbee9ec882acf6169b5b921faf2bb4b4c7bc155d8e10de836d2e4d5ff"),
+    ):
+        raw = (json.dumps(cached_payload(key), sort_keys=True, allow_nan=False).encode()
+               if key in (BOOK95, CANDIDATE_BOOK) else (DOCS.parent / key).read_bytes())
+        require(hashlib.sha256(raw).hexdigest() == expected, key)
+
+
 def check_backlog_106():
     """Only native diagnostics, whole-lot references, routes and approved gate fields."""
     import hashlib
@@ -2822,6 +2851,7 @@ def main():
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_fringe()
+    check_candidate_book()
     check_backlog_106()
     check_lift_growth()
     check_return_scale()
