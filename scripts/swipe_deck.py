@@ -27,6 +27,8 @@ def aerial(lat, lon, w_km=0.5, h_km=0.36):
             f"bbox={lon-dx:.5f},{lat-dy:.5f},{lon+dx:.5f},{lat+dy:.5f}&bboxSR=4326&imageSR=3857&size=900,640&format=jpg&f=image")
 
 def score(r):
+    if r.get("pin_flag") or "comp_thin_n" in r or (r.get("comp") or {}).get("confidence") == "low":
+        return 0
     v = r.get("view_score") or 0
     c, s = r.get("coast_km"), r.get("ski_km")
     sea = 22 if (c is not None and c <= 0.1) else 14 if (c is not None and c <= 0.3) else 6 if (c is not None and c <= 1) else 0
@@ -46,6 +48,8 @@ def bench_pick(r):
     return rank_listings.bench_deal(r) and r.get("rank_tier") != "weak"
 
 def special(r):
+    if r.get("pin_flag") or "comp_thin_n" in r:
+        return False
     c, s = r.get("coast_km"), r.get("ski_km")
     big_wild = (r.get("state") in ("AK", "MT") and (r.get("ac") or 0) >= 5 and (r.get("view_score") or 0) >= 40) or \
                (r.get("state") == "AK" and (((r.get("ac") or 0) >= 5 and bool(r.get("imgs"))) or (c is not None and c <= 0.5)
@@ -93,7 +97,7 @@ def main(out, n_cards):
         if r.get("user_added") or r.get("owner_pick") or r.get("code") in must:
             if r["code"] not in [x["code"] for x in first]: first.append(r)
             continue
-        if not r.get("usd"): continue
+        if not r.get("usd") or r.get("pin_flag"): continue
         # Keep verified Thai company villas outside the general country quota
         # so the whole collection survives a refresh without displacing land.
         if (r.get("cf") == "Thailand" and r.get("tp") == "villa" and r.get("company_owned")
@@ -161,7 +165,8 @@ def write_cards(out, picks):
                 "pick": bool(r.get("user_added") or r.get("owner_pick")), "lat": round(r["lat"], 5), "lon": round(r["lon"], 5), "cat": r.get("cat_score"), "cat_vert": r.get("cat_vert"), "cat_vert3": r.get("cat_vert3"), "mt": r.get("mt_score"), "mt_vert": r.get("mt_vert"), "mt_ski": r.get("mt_ski"),
                 "ac": r.get("ac"), "m2": r.get("m2"), "living_m2": r.get("living_m2"), "beds": r.get("beds"),
                 "year": r.get("year_built"), "coast_km": c, "ski_km": s, "ski_r": r.get("ski_r") or "",
-                "view": r.get("view_score"), "view_deg": r.get("view_deg"), "v": r.get("v") or "",
+                **({"pin_flag": r["pin_flag"]} if r.get("pin_flag") else {}),
+                "view": None if r.get("pin_flag") else r.get("view_score"), "view_deg": r.get("view_deg"), "v": r.get("v") or "",
                 "approx": bool(r.get("loc_approx")), "sat": sat, "perks": (r.get("perks") or [])[:3],
                 "warn": (r.get("warn") or [])[:2], "img": f"img/{r['code']}.jpg",
                 # more photos for the public family page (it can load them straight from the listing site)

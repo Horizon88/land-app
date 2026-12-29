@@ -13,7 +13,7 @@ from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_dist
 def plot(i, price=100, **fields):
     return dict({"u": f"https://example.test/{i}", "code": str(i), "tp": "land",
                  "cf": "Thailand", "rg": "Phuket", "a": "Kata", "m2": 1600,
-                 "usd": price * 1600, "lat": 8 + i / 1000, "lon": 98, "imgs": ["x"],
+                 "usd": price * 1600, "lat": 8 + i / 1000, "lon": 98.35, "imgs": ["x"],
                  "v": "sea_view", "view_score": 75}, **fields)
 
 
@@ -61,6 +61,8 @@ class Pricing(unittest.TestCase):
         others = peers(15, 20, rg="Surat Thani", a="เกาะสมุย", m2=8000,
                        usd=800000, v="", view_score=0)
         rows = [r] + views + others
+        for row in rows:
+            row.update(lat=9.5 + int(row["code"]) / 1000, lon=100)
         preview = rank.prepare_feeds(rows)
         self.assertEqual(len(rows), 26)
         self.assertTrue(r["price_suspect"])
@@ -111,20 +113,21 @@ class Pricing(unittest.TestCase):
     def test_local_median_discount_and_rai_ignore_source_upm(self):
         r = plot(0, 75, upm=999, view_verified=True)
         rows = [r] + [plot(i, p) for i, p in enumerate([60, 90, 100, 110, 200], 1)]
-        rank.rank_listings(rows + peers(20, 10, price=500, a="Other"))
-        self.assertEqual(r["comp"], dict(scope="area", n=5, usd_m2=100, usd_rai=160000,
-                                         fair_usd=160000, discount_pct=25, value=55, view=True, priority=True))
+        rank.rank_listings(rows + peers(20, 10, price=500, a="Other", lon=98.7))
+        self.assertEqual(r["comp"], dict(scope="radius", radius_km=3, n=5, usd_m2=100, usd_rai=160000,
+                                         confidence="local", view_matched=True,
+                                         fair_usd=160000, discount_pct=25, value=55, priority=True))
         self.assertEqual(r["upm"], 999)
 
-    def test_view_to_view_then_region_then_mixed(self):
+    def test_view_to_view_across_district_boundary_then_mixed(self):
         r = plot(0, 85)
         mixed = peers(8, 10, v="", view_score=0, price=60)
         rows = [r] + peers(4) + mixed
         rank.rank_listings(rows + [plot(8, a="Other")])
-        self.assertEqual((r["comp"]["scope"], r["comp"]["n"], r["comp"]["usd_m2"]), ("region", 5, 100))
+        self.assertEqual((r["comp"]["scope"], r["comp"]["n"], r["comp"]["usd_m2"]), ("radius", 5, 100))
         rank.rank_listings(rows)
-        self.assertEqual((r["comp"]["scope"], r["comp"]["n"], r["comp"]["usd_m2"]), ("area", 12, 60))
-        self.assertNotIn("view", r["comp"])
+        self.assertEqual((r["comp"]["scope"], r["comp"]["n"], r["comp"]["usd_m2"]), ("radius", 12, 60))
+        self.assertFalse(r["comp"]["view_matched"])
         self.assertFalse(rank.acquisition(r))
         self.assertLess(r["comp"]["discount_pct"], 0)
 
@@ -151,8 +154,11 @@ class Pricing(unittest.TestCase):
             for row in island:
                 self.assertEqual(rank.market_area(row), (label, ""))
                 self.assertEqual(rank.market_area(plot(0, rg=row["a"])), (label, "kata"))
-            rank.rank_listings([r] + island + peers(10, 10, rg=province, price=50))
-            self.assertEqual((r["comp"]["scope"], r["comp"]["n"]), ("region", 5))
+            y, x = {"Koh Samui": (9.5, 100), "Koh Phangan": (9.73, 100.01), "Koh Chang": (12.05, 102.32)}[label]
+            for i, row in enumerate([r] + island):
+                row.update(lat=y + i / 1000, lon=x)
+            rank.rank_listings([r] + island + peers(10, 10, rg=province, price=50, lat=y, lon=x))
+            self.assertEqual((r["comp"]["scope"], r["comp"]["n"]), ("radius", 5))
             self.assertEqual(r["comp"]["discount_pct"], 20)
 
     def test_thai_province_spellings_share_one_market(self):
@@ -202,7 +208,7 @@ class Pricing(unittest.TestCase):
                 self.assertEqual(r["rank_tier"], "top" if promoted else "weak")
                 if not promoted:
                     self.assertIn("⚠ verify price and area", r["rank_reasons"])
-                    self.assertEqual(swipe_deck.score(r), swipe_deck.score(dict(r, comp=None)))
+                    self.assertEqual(swipe_deck.score(r), 0)
 
     def test_photo_required_for_promotion_even_on_saved_annotations(self):
         r = plot(0, 75)
@@ -274,6 +280,95 @@ class Pricing(unittest.TestCase):
         self.assertFalse(any("owner_pick" in x or "user_added" in x for x in rows))
         rank.prepare_feeds([r])
         self.assertNotIn("comp", r)
+
+
+class RadiusPricing(unittest.TestCase):
+    def test_smallest_supported_radius_and_price_per_living_metre(self):
+        for delta, radius in ((.02, 3), (.04, 5), (.08, 10)):
+            with self.subTest(radius=radius):
+                home = plot(0, tp="house", living_m2=100, usd=9000)
+                others = [plot(i, tp="house", living_m2=100, usd=10_000) for i in range(1, 5)]
+                others.append(plot(5, lat=8 + delta, tp="house", living_m2=100, usd=12_000))
+                others += peers(8, 10, tp="house", living_m2=210, usd=90_000)
+                others += peers(8, 20, tp="house", living_unknown=True, m2=100)
+                others += peers(8, 30, tp="villa", living_m2=100)
+                rank.rank_listings([home] + others)
+                c = home["comp"]
+                self.assertEqual((c["radius_km"], c["n"], c["fair_usd"]), (radius, 5, 10000))
+                self.assertTrue(c["view_matched"])
+                self.assertNotIn("usd_rai", c)
+
+    def test_mixed_then_wider_view_sample_and_no_self_duplicates(self):
+        subject = plot(0, 90)
+        near = peers(5, price=160, view_score=30)
+        far = [plot(i, lat=8.06 + i / 1000, view_score=65) for i in range(10, 20)]
+        clones = [dict(subject, u="duplicate"), dict(far[0], u="also-duplicate", view_score=68)]
+        rows = [subject] + near + far[:-1] + clones
+        rank.rank_listings(rows)
+        c = subject["comp"]
+        self.assertEqual((c["radius_km"], c["n"], c["view_matched"]), (3, 5, False))
+        rank.rank_listings(rows + far[-1:])
+        c = subject["comp"]
+        self.assertEqual((c["radius_km"], c["n"], c["view_matched"]), (10, 10, True))
+        self.assertEqual(c["discount_pct"], 10)
+        rank.rank_listings(list(reversed(rows + far[-1:])))
+        self.assertEqual(subject["comp"], c)
+
+    def test_region_and_thin_pool_cannot_promote_or_score_price(self):
+        r = plot(0, 40, view_verified=True, pressure=60)
+        nearby = peers(4)
+        rank.rank_listings([r] + nearby)
+        self.assertEqual(r["comp_thin_n"], 4)
+        self.assertNotIn("comp", r)
+        self.assertNotEqual(r["rank_tier"], "top")
+        score = r["rank_score"]
+        distant = [plot(i, lat=7.86 + i / 10000, a="Other") for i in range(10, 25)]
+        rank.prepare_feeds([r] + nearby + distant)
+        c = r["comp"]
+        self.assertEqual((c["scope"], c["confidence"], c["radius_km"], c["n"]), ("region", "low", None, 19))
+        self.assertEqual(c["fair_usd"], 160000)
+        self.assertTrue({"priority", "discount_pct", "value"}.isdisjoint(c))
+        self.assertEqual(r["rank_score"], score)
+        r.update(bench=dict(conf="high", n=30, disc=60, score=90))
+        self.assertFalse(rank.bench_deal(r))
+        self.assertFalse(rank.acquisition(dict(r, comp=dict(c, priority=True))))
+        self.assertFalse(swipe_deck.special(r))
+        self.assertEqual(swipe_deck.score(r), 0)
+        rank.rank_listings([r] + nearby + [plot(5)])
+        self.assertNotIn("comp_thin_n", r)
+        self.assertEqual(r["comp"]["confidence"], "low")  # >50% off needs ten peers
+
+    def test_agricultural_land_and_missing_views(self):
+        r = plot(0, 90, name="Rubber plantation", view_score=None)
+        farms = peers(5, ag_land=True, view_score=0)
+        rank.prepare_feeds([r] + farms + peers(20, 10, price=400))
+        self.assertEqual(r["comp"]["n"], 5)
+        self.assertFalse(r["comp"]["view_matched"])
+        self.assertEqual(r["comp"]["discount_pct"], 10)
+        self.assertFalse(rank.acquisition(r))
+
+    def test_suspect_pins_neither_supply_peers_nor_score_views_and_recover(self):
+        r = plot(0, view_score=99, view_verified=True, coast_km=.01)
+        for fields, flag in [
+                (dict(lat=8, lon=98), "at sea"),
+                (dict(rg="Surat Thani", a="Ko Samui", lat=9.52683, lon=99.68426), "off island"),
+                (dict(lat=8.5), "far from district"),
+                (dict(lat=7.85, subdistrict="Here"), "far from subdistrict")]:
+            with self.subTest(flag=flag):
+                bad = dict(r, **fields)
+                neighbors = peers(5, subdistrict="Here")
+                rank.rank_listings([bad] + neighbors)
+                self.assertEqual(bad["pin_flag"], flag)
+                self.assertEqual(bad["rank_tier"], "weak")
+                self.assertEqual(rank.setting(bad)[0], 0)
+                self.assertFalse(rank.confirmed_open_view(bad))
+                self.assertFalse(swipe_deck.special(bad))
+                self.assertEqual(swipe_deck.score(bad), 0)
+                self.assertTrue(all("comp" not in item for item in [bad] + neighbors))
+                bad.update(r)
+                rank.rank_listings([bad] + neighbors)
+                self.assertNotIn("pin_flag", bad)
+                self.assertTrue(rank.acquisition(bad))
 
 
 class PriceHistory(unittest.TestCase):

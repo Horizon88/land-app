@@ -509,7 +509,7 @@ RB_TOKEN = re.compile(r"src:krungsri-npa|acc|size(?:-\d{1,3})?|forced-sale|forei
                       r"|kw:[a-z]+(?:,[a-z]+)*|\d{1,3}")
 # numbers: this scraper's own and those other pipelines compute from them (ranking, distress, history,
 # geography, view); bools likewise
-NUM_FIELDS = {"r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km", "ski_km", "foreign_friction", "rai",
+NUM_FIELDS = {"comp_thin_n", "r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km", "ski_km", "foreign_friction", "rai",
               "baht", "baht_rai", "baht_wah", "distress", "plot_m2", "floor_m2", "living_m2", "normal_thb",
               "special_thb", "promo_cut_pct", "appraised_thb", "discount_pct", "total_drop_pct", "days_on_market",
               "dom_src", "drop_30d_pct", "rank_score", "pressure", "th_distress_score", "th_distress_lift", "elev_m",
@@ -519,7 +519,8 @@ BOOL_FIELDS = {"npa", "distressed", "area_est", "loc_approx", "view_verified", "
 # short labels and reasons other pipelines compute from structured data (airport, ski area, rank tier,
 # rank / pressure reasons); a value that the privacy scrubber would change is not one of them (it holds
 # a phone, a contact label, a name after a title...), so the whole field is dropped
-LABEL_RX = {"rank_tier": re.compile(r"top|strong|standard|weak"), "v": re.compile(r"[a-z_]{0,30}"),
+LABEL_RX = {"pin_flag": re.compile(r"missing|outside Thailand|off island|at sea|far from (?:sub)?district"),
+            "rank_tier": re.compile(r"top|strong|standard|weak"), "v": re.compile(r"[a-z_]{0,30}"),
             # airport / ski-area names (OSM): Latin text, never Thai bank text
             "apt": re.compile(r"[^\u0E00-\u0E7F]{0,80}"), "ski_r": re.compile(r"[^\u0E00-\u0E7F]{0,80}")}
 REASON_FIELDS = {"rank_reasons", "pressure_why"}                    # [reason, ...]
@@ -537,6 +538,7 @@ _TH_DISTRESS = [rf"(?:bank NPA|AMC NPA|court auction)(?: \({_BANK}\))?", rf"{_N}
 COMPUTED_TEMPLATES = {
     "rank_reasons": [
         rf"💰 cheaper than {_N}% of similar (?:plots|homes) per m² in {_PLACE}",
+        r"💎 [0-9]{1,3}(?:\.[0-9])?% below [0-9]{1,6} (?:plots|homes) in its (?:district|region)",
         rf"💰 cheaper than {_N}% of similar {_N}-bed homes in {_PLACE}",
         rf"🌲 {_N} ac", rf"🏠 {_N} m²", rf"🌊 {_N} (?:m|km) to sea", rf"🏞 {_N} (?:m|km) to lake", rf"⛷ {_N} km to lift",
         rf"🌅 view {_N}/100", rf"⏳ {_N} days listed", rf"📉 price cut {_N}%", rf"📉 {_N}% cut in {_N} days",
@@ -596,7 +598,8 @@ def derived_text(x, limit=160):
 def _pairs(v):
     return isinstance(v, list) and all(isinstance(x, list) and len(x) == 2 and derived_text(x[0], 120) and _num(x[1])
                                        for x in v)
-COMP_FIELDS = {"scope": ("area", "region"), "n": int, "usd_m2": float, "fair_usd": float, "discount_pct": float,
+COMP_FIELDS = {"scope": ("area", "region", "radius"), "radius_km": (None, 3, 5, 10),
+               "confidence": ("local", "low"), "view_matched": bool, "n": int, "usd_m2": float, "fair_usd": float, "discount_pct": float,
                "value": float, "usd_rai": float, "view": bool, "priority": bool}
 
 def _num(v):
@@ -953,7 +956,7 @@ COORD_DERIVED = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "re
                  "view_retry", "view_verified", "coast_km", "coast_side", "apt", "apt_km", "ski_km", "ski_r",
                  "ski_lifts", "v", "el", "viewpoints", "loc_approx", "loc_src",
                  # ...and what is ranked or compared from it (rank_listings, th_pressure re-derive them)
-                 "rank_score", "rank_tier", "rank_reasons", "comp", "pressure", "pressure_why")
+                 "rank_score", "rank_tier", "rank_reasons", "comp", "pin_flag", "comp_thin_n", "pressure", "pressure_why")
 
 # a property-type change under the same code is a new listing: nothing of the old property is kept
 # (no point, sizes, appraisal, first_seen, days on market, plot code, nor a price "cut" from the old
@@ -1072,7 +1075,7 @@ def merge(listings, scraped, health, today=None, history=None):
                             or any(_size(previous.get(k)) != _size(row.get(k)) for k in SIZE_FIELDS)):
                         # the ask or the size changed: a comparable valuation (fair value, discount,
                         # priority) and the rank built on it are stale (rank_listings recomputes them)
-                        for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
+                        for k in ("comp", "comp_thin_n", "rank_score", "rank_tier", "rank_reasons"):
                             listings[i].pop(k, None)
                     npa.update_row(listings[i], row, today)
                     listings[i]["u"] = keep_u
@@ -1404,7 +1407,7 @@ DISTANCES_GRACE = 3         # seconds a timed-out pass gets to remove its scratc
 # priority) and what is built on them: stale once those change, so they are dropped and rank_listings
 # recomputes them
 DISTANCE_RANK_INPUTS = ("coast_km", "ski_km")
-DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons", "comp")
+DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons", "comp", "comp_thin_n")
 
 def _kill_group(proc):
     try:
