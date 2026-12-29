@@ -39,7 +39,7 @@ const { chromium } = require("playwright");
     const queue = doc.rows
       .filter((r) => r.rank)
       .sort((a, b) => a.rank - b.rank);
-    assert.equal(await page.locator("#pick option").count(), queue.length);
+    assert.equal(await page.locator("#pick option").count(), doc.rows.length);
     const layout = async () =>
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= 375),
@@ -66,7 +66,11 @@ const { chromium } = require("playwright");
       await page.selectOption("#pick", String(r.rank));
       assert.equal(
         await page.innerText("#status"),
-        r.gate === "road" ? "Road hold" : r.gate.replaceAll("_", " "),
+        r.gate === "road" ? "Road hold" : "DEM1A pending",
+      );
+      assert.equal(
+        await page.locator(".discretion").count(),
+        Object.keys(r.discretion).length,
       );
       for (const [key, margin] of Object.entries(r.margins)) {
         const label =
@@ -95,6 +99,46 @@ const { chromium } = require("playwright");
     await page.reload();
     await page.waitForSelector("#lines button");
     assert.equal(await page.inputValue("#pick"), String(queue.length));
+    const near = doc.rows.filter(
+      (r) => !r.rank && Object.keys(r.discretion).length,
+    );
+    assert.equal(near.length, 19);
+    for (const r of near) {
+      await page.selectOption("#pick", r.fingerprint);
+      assert.match(await page.innerText("#result"), /Unranked/);
+      assert.ok(await page.isDisabled("#focus"));
+      assert.equal(
+        await page.locator(".discretion").count(),
+        Object.keys(r.discretion).length,
+      );
+      assert.match(await page.innerText("#review"), /Discretion/);
+      assert.match(
+        await page.innerText("#status"),
+        r.gate === "blocked" ? /Blocked/ : /Incomplete/,
+      );
+      assert.equal(
+        await page.locator("#map path[stroke='#49efad']").count(),
+        0,
+      );
+      await layout();
+    }
+    const closest = near.reduce((a, b) =>
+      Math.max(...Object.values(a.discretion)) >
+      Math.max(...Object.values(b.discretion))
+        ? a
+        : b,
+    );
+    await page.selectOption("#pick", closest.fingerprint);
+    await page.reload();
+    await page.waitForSelector("#lines button");
+    assert.equal(await page.inputValue("#pick"), closest.fingerprint);
+    await page
+      .locator("#review")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    if (process.env.SNOWRECON_EVIDENCE)
+      await page.screenshot({
+        path: path.resolve(process.env.SNOWRECON_EVIDENCE, "discretion.png"),
+      });
     assert.deepEqual(errors, []);
     console.log(
       "375 × 812 survey queue, zoom, sight lines, deep link OK",

@@ -144,3 +144,44 @@ def test_screen_unknown_and_margin(monkeypatch):
         )
         assert row["gate"] == gate
     assert row["missing"] == row["keys"]
+
+
+def test_discretion_does_not_promote_or_demote():
+    def row(value, gate):
+        return dict(
+            margins=dict(furano=None, yotei=value),
+            clear=["yotei"] if value is not None and value >= 5 else [],
+            gate=gate,
+        )
+
+    rows = [row(x, "dem1a_pending") for x in (None, -0.001, 0, 4.999999, 5, 10, 10.001)]
+    assert v.classify_views(rows) == ["furano"]
+    assert [bool(r["discretion"]) for r in rows] == [
+        False,
+        False,
+        True,
+        True,
+        True,
+        True,
+        False,
+    ]
+    assert [r["gate"] for r in rows] == ["view_unknown"] + ["blocked"] * 3 + [
+        "dem1a_pending"
+    ] * 3
+    assert rows[3]["discretion"]["yotei"] < 0
+    assert rows[4]["discretion"]["yotei"] == 0
+    assert all("rank" not in r for r in rows)
+    assert v.classify_views(rows[:1]) == ["furano", "yotei"]
+    assert rows[0]["gate"] == "view_unknown"
+
+
+def test_published_review_band():
+    from collections import Counter
+
+    d = v.inputs.cached_payload(v.inputs.VIEW_FIRST)
+    assert d["unavailable_targets"] == ["furano"]
+    assert Counter(r["gate"] for r in d["rows"]) == dict(
+        blocked=43, view_unknown=24, road=1, dem1a_pending=10
+    )
+    assert sum(len(r["discretion"]) for r in d["rows"]) == 49
+    assert sum(bool(r["discretion"]) and "rank" not in r for r in d["rows"]) == 19

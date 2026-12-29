@@ -142,7 +142,8 @@ US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.j
 VIEW_FIRST = "docs/snowrecon_view_first.json"
 VIEW_FIRST_PACKET = "data/snowrecon_handoff_view_first.csv"
 PRODUCTS = {
-    VIEW_FIRST: ((CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY, BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME,
+    VIEW_FIRST: ((RANKOSHI_RESUME, RANKOSHI_MANIFEST, "scripts/snowrecon_view_first_sources.json",
+                  CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY, BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME,
                   NISEKO_SEARCH, FURANO_ROADS, FRINGE, DECISION_PROOF, DOYU_TABLE, LANDUSE,
                   PERMITS, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, VIEW_FIRST_PACKET,
                   G02_22, MESH, POLICY_REPORT, TBAR_DECISION, "scripts/snowrecon_us_gates.json",

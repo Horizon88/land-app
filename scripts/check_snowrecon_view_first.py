@@ -1,6 +1,5 @@
 """Verify the survey and pending footprints from committed evidence alone."""
 
-import json
 import re
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from snowrecon_view_first import inputs, sh, require
 
 def check():
     d = inputs.cached_payload(inputs.VIEW_FIRST)
-    require(d["snapshots"] == json.loads(json.dumps(v.SNAPSHOTS)), "prior survey pins")
+    require(d["snapshots"] == v.b.read(v.SOURCES)["sources"], "prior survey pins")
     require(
         d["cache_bytes"] <= v.MAX_CACHE
         and d["cache_bytes"] <= d["peak_bytes"] <= v.LIMIT,
@@ -52,7 +51,7 @@ def check():
             and sum("measurement" in r for r in rows) == t["measured"],
             "town totals",
         )
-    _, used = v.claimed(historical=False)
+    _, used = v.claimed()
     for key in ("native", "roads", "anchors", "coarse"):
         require(
             all(
@@ -61,8 +60,14 @@ def check():
             ),
             "source hashes",
         )
-    for site in inputs.cached_payload(inputs.CAPACITY_NEW_SITES)["sites"].values():
-        used.update(p[0] for p in site["tiers"][0]["lots"])
+    unavailable = sorted(
+        k for k in d["targets"] if all(r["margins"][k] is None for r in d["rows"])
+    )
+    require(unavailable == d["unavailable_targets"], "unavailable targets")
+    active = set(d["targets"]) - set(unavailable)
+    band = v.b.read("scripts/snowrecon_us_gates.json")["discretion_margin_m"]
+    for k, h in v.b.read(v.SOURCES)["native"].items():
+        require(d["native"].get(k, h) == h, "R101 evidence")
     queue = []
     for r in d["rows"]:
         name = r["town"]
@@ -92,11 +97,24 @@ def check():
             if m is not None and m >= inputs.MIN_VIEW_CLEARANCE_M
         )
         require(clear == r["clear"], "clearance")
+        expected = {
+            k: m - inputs.MIN_VIEW_CLEARANCE_M
+            for k, m in r["margins"].items()
+            if m is not None
+            and inputs.MIN_VIEW_CLEARANCE_M - band
+            <= m
+            <= inputs.MIN_VIEW_CLEARANCE_M + band
+        }
+        require(r["discretion"] == expected, "review band")
         if not clear:
             require(
                 "rank" not in r
                 and r["gate"]
-                == ("view_unknown" if None in r["margins"].values() else "blocked"),
+                == (
+                    "blocked"
+                    if active and all(r["margins"][k] is not None for k in active)
+                    else "view_unknown"
+                ),
                 "screen",
             )
             continue

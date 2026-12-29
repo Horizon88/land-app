@@ -182,7 +182,7 @@
     <p id="summary">Loading the view screen…</p>
     <nav>
       <button id="prev" aria-label="Previous window">←</button
-      ><select id="pick" aria-label="Ranked survey windows"></select
+      ><select id="pick" aria-label="Survey windows"></select
       ><button id="next" aria-label="Next window">→</button>
     </nav>
     <div class="grid">
@@ -208,7 +208,8 @@
           <div class="row">
             <strong id="name"></strong><span id="status"></span>
           </div>
-          <strong class="clear" id="targets"></strong>
+          <strong id="targets"></strong>
+          <p id="review" style="color: #844809; font-weight: 600"></p>
           <p id="metrics"></p>
           <p id="result"></p>
           <table>
@@ -268,18 +269,44 @@
       const fmt = (x) => (x == null ? "—" : x.toFixed(2));
       async function loadQueue() {
         const d = await (await fetch("snowrecon_view_first.json")).json();
-        const rows = d.rows
+        const queue = d.rows
           .filter((r) => r.rank)
           .sort((a, b) => a.rank - b.rank);
+        const near = d.rows
+          .filter((r) => !r.rank && Object.keys(r.discretion).length)
+          .sort(
+            (a, b) =>
+              Math.max(...Object.values(b.discretion)) -
+              Math.max(...Object.values(a.discretion)),
+          );
+        const rest = d.rows.filter(
+          (r) => !r.rank && !Object.keys(r.discretion).length,
+        );
+        const rows = [...queue, ...near, ...rest];
+        const ref = (r) => String(r.rank || r.fingerprint);
+        const outcome = (r) =>
+          ({
+            blocked: "Blocked on measured targets",
+            view_unknown: "Incomplete rays",
+            road: "Road hold",
+            dem1a_pending: "DEM1A pending",
+          })[r.gate] || r.gate.replaceAll("_", " ");
         $("summary").textContent =
-          rows.length +
+          queue.length +
           " of " +
-          d.rows.length +
-          " windows have a clear ray. " +
-          rows.filter((r) => r.measurement).length +
+          rows.length +
+          " windows clear · " +
+          queue.filter((r) => r.measurement).length +
           " measured on DEM1A · " +
           d.sites.length +
-          " finds.";
+          " finds. " +
+          near.length +
+          " more windows have near misses. Discretion flags rays within ±5 m of the cutoff for review only.";
+        if (d.unavailable_targets.length)
+          $("summary").textContent +=
+            " No complete ray to " +
+            d.unavailable_targets.map((k) => labels[k]).join(", ") +
+            ".";
         for (const [n, t] of Object.entries(d.towns)) {
           const tr = $("towns").insertRow();
           for (const x of [
@@ -300,13 +327,33 @@
           group = L.layerGroup().addTo(map);
         L.control.scale({ imperial: false }).addTo(map);
         const pick = $("pick");
-        for (const r of rows)
-          pick.add(
-            new Option(
-              "#" + r.rank + " · " + r.town + " · " + r.clear.length + " clear",
-              r.rank,
-            ),
-          );
+        for (const [title, list] of [
+          ["Ranked queue", queue],
+          ["Discretion · below cutoff", near],
+          ["Other unranked windows", rest],
+        ]) {
+          if (!list.length) continue;
+          const group = document.createElement("optgroup");
+          group.label = title + " (" + list.length + ")";
+          for (const r of list) {
+            const prefix = r.rank ? "#" + r.rank : r.fingerprint.slice(0, 8);
+            const note = Object.keys(r.discretion).length
+              ? " · Discretion"
+              : "";
+            group.append(
+              new Option(
+                prefix +
+                  " · " +
+                  r.town +
+                  note +
+                  " · " +
+                  (r.rank ? r.clear.length + " clear" : outcome(r)),
+                ref(r),
+              ),
+            );
+          }
+          pick.append(group);
+        }
         function show(index) {
           const r = rows[index],
             t = d.towns[r.town],
@@ -314,9 +361,9 @@
           pick.selectedIndex = index;
           $("prev").disabled = !index;
           $("next").disabled = index === rows.length - 1;
-          history.replaceState(null, "", "#" + r.rank);
+          history.replaceState(null, "", "#" + ref(r));
           group.clearLayers();
-          for (const other of rows) {
+          for (const other of queue) {
             if (r === other) continue;
             L.circleMarker(latlng(other.observer), {
               radius: 3,
@@ -386,6 +433,17 @@
             td.textContent = unknown
               ? "Unknown"
               : fmt(m) + " m · " + (ok ? "clear" : "blocked");
+            if (key in r.discretion) {
+              const badge = document.createElement("div");
+              badge.className = "discretion";
+              const delta = r.discretion[key];
+              badge.textContent =
+                "Discretion · " +
+                fmt(Math.abs(delta)) +
+                " m " +
+                (delta < 0 ? "below" : delta > 0 ? "above" : "at cutoff");
+              td.append(badge);
+            }
           }
           L.circleMarker(origin, {
             radius: 6,
@@ -397,16 +455,24 @@
             .bindTooltip(r.town + " · " + fmt(r.observer[2]) + " m");
           $("local").onclick = () => frame(outline.getBounds(), "local");
           $("rays").onclick = () => frame(all, "rays");
+          $("focus").disabled = !r.clear.length;
           $("focus").onclick = () => frame(clear, "focus");
           $("local").click();
           $("name").textContent = r.town + (t.registry ? " · verify-doyu" : "");
-          $("status").textContent =
-            r.gate === "road" ? "Road hold" : r.gate.replaceAll("_", " ");
+          $("status").textContent = outcome(r);
           $("targets").textContent =
-            r.clear.map((k) => labels[k]).join(" · ") +
+            (r.clear.length
+              ? r.clear.map((k) => labels[k]).join(" · ")
+              : "No confirmed view") +
             " from " +
             fmt(r.observer[2]) +
             " m";
+          $("review").textContent = Object.keys(r.discretion).length
+            ? "Discretion · " +
+              Object.keys(r.discretion)
+                .map((k) => labels[k] + " " + fmt(r.margins[k]) + " m")
+                .join(" · ")
+            : "";
           const nearest = Object.keys(r.km).sort(
             (a, b) => r.km[a] - r.km[b],
           )[0];
@@ -453,18 +519,25 @@
               "Stopped at " +
               r.gate +
               "."
-            : "DEM1A pending · " +
-              r.missing.length +
-              " of " +
-              r.keys.length +
-              " tiles missing";
+            : !r.rank
+              ? "Unranked · no DEM1A retest. " +
+                (r.gate === "blocked"
+                  ? "All available targets are below 5 m."
+                  : "Some sight lines lack terrain samples.")
+              : "DEM1A pending · " +
+                r.missing.length +
+                " of " +
+                r.keys.length +
+                " tiles missing";
           $("source").textContent = "Ray surface · " + r.view_dem.join(" / ");
           $("need").textContent =
-            "Inputs · " + t.archive + " · " + r.keys.length + " tiles";
+            "Inputs · " +
+            t.archive +
+            (r.rank ? " · " + r.keys.length + " tiles" : "");
           $("keys").textContent = [
             r.fingerprint,
             "Snow cell " + r.snow_cell,
-            ...r.keys.map(
+            ...(r.keys || []).map(
               (k) => k + (r.missing.includes(k) ? " needed" : " verified"),
             ),
             ...(r.extra_missing || []).map((k) => k + " needed for access"),
@@ -476,7 +549,7 @@
         show(
           Math.max(
             0,
-            rows.findIndex((r) => String(r.rank) === location.hash.slice(1)),
+            rows.findIndex((r) => ref(r) === location.hash.slice(1)),
           ),
         );
       }

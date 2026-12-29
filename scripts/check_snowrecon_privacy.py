@@ -1675,12 +1675,15 @@ def check_view_first():
     import hashlib
     from snowrecon_inputs import VIEW_FIRST, VIEW_FIRST_PACKET, cached_payload
     data = cached_payload(VIEW_FIRST)
+    sources = DOCS.parent / "scripts/snowrecon_view_first_sources.json"
+    require(hashlib.sha256(sources.read_bytes()).hexdigest() ==
+            "25a3e2412c3fdc1ddc7abfa3da7ade209c0ce7a1ea88a1fb76467b9f454d6559", "Run 104 source projections")
 
     def fields(row, names, optional=""):
         required = set(names.split())
         require(required <= set(row) <= required | set(optional.split()), "Run 104 fields")
 
-    fields(data, "towns rows targets lifts native inventory snapshots coarse anchors roads peak_bytes cache_bytes sites")
+    fields(data, "towns rows targets lifts native inventory snapshots unavailable_targets coarse anchors roads peak_bytes cache_bytes sites")
     require(not data["sites"], "Run 104 queue only")
     for town in data["towns"].values():
         fields(town, "archive sha256 registry verified cells region clear measured",
@@ -1691,7 +1694,7 @@ def check_view_first():
         fields(lift, "node point way")
     for row in data["rows"]:
         fields(row, "fingerprint lots ha relief dem codes town observer view_dem margins clear "
-               "snow_cell margin_cm km road outline bounds gate", "rank keys missing measurement extra_missing")
+               "snow_cell margin_cm km road outline bounds gate discretion", "rank keys missing measurement extra_missing")
         geom = row["outline"]
         fields(geom, "type coordinates")
         depth = {"Polygon": 2, "MultiPolygon": 3}.get(geom["type"])
@@ -1708,7 +1711,7 @@ def check_view_first():
         require(list(csv.reader(f)) == [header.split()], "Run 104 empty packet")
     evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(evidence).hexdigest() ==
-            "06ba78ad1eefd3b6f015965f2f007216bbcbf3a51032fea14044540fb88b53b6", "Run 104 evidence")
+            "bc5be875542a4d02b562d439b5a74999057dc48777e06e520ffafc6ec69ed0f2", "Run 104 evidence")
 
 
 def check_ashibetsu():

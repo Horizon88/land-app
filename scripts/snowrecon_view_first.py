@@ -47,20 +47,7 @@ def allowed(url):
 def guard():
     original = urllib.request.OpenerDirector.open
     connect = socket.socket.connect
-    launch = subprocess.Popen
     permitted = threading.local()
-
-    def local_git(command, *args, **kwargs):
-        require(
-            isinstance(command, list)
-            and command[:2] == ["git", "show"]
-            and command[2:]
-            in [[rev + ":" + path] for rev, path, _ in SNAPSHOTS.values()]
-            and kwargs.get("env", {}).get("GIT_NO_LAZY_FETCH") == "1"
-            and not kwargs.get("shell"),
-            "nonlocal subprocess",
-        )
-        return launch(command, *args, **kwargs)
 
     def guarded_connect(sock, address):
         require(getattr(permitted, "active", False), "network denied")
@@ -77,7 +64,9 @@ def guard():
     with (
         patch.object(urllib.request.OpenerDirector, "open", checked),
         patch.object(socket.socket, "connect", guarded_connect),
-        patch.object(subprocess, "Popen", local_git),
+        patch.object(
+            subprocess, "Popen", side_effect=ValueError("nonlocal subprocess")
+        ),
     ):
         yield
 
@@ -177,7 +166,7 @@ def cells(names):
     return result
 
 
-def claimed(*, historical=True):
+def claimed():
     used = set()
     hashes = set()
     for s in b.read(inputs.BATCH)["plots"].values():
@@ -204,12 +193,9 @@ def claimed(*, historical=True):
     for r in b.read(inputs.WHOLELOT)["records"]:
         if r["tier"] == "discretion":
             hashes.update(p["fingerprint"] for p in r["lots"])
-    if not historical:
-        return used, hashes
-    for group in snapshot("book")["groups"]:
-        for s in [group, *group["alternatives"]]:
-            hashes.update(p["hash"] for p in s["map"]["parcels"])
-    for site in snapshot("capacity")["sites"].values():
+    # The reviewed book projection is already covered by main's lot evidence.
+    require(set(b.read(SOURCES)["book_lots"]) <= hashes, "book exclusion drift")
+    for site in inputs.cached_payload(inputs.CAPACITY_NEW_SITES)["sites"].values():
         hashes.update(p[0] for p in site["tiers"][0]["lots"])
     return used, hashes
 
@@ -328,47 +314,9 @@ def component_pool(names, terrain):
         )
 
 
-# These reviews predate their squash merges. Read only local Git objects,
-# never fall back to fetching a missing revision on a shallow checkout.
-R98 = "769d42875a472347a9be23e2ae531713bacd95be"
-SNAPSHOTS = {
-    "resume": (
-        R98,
-        "docs/snowrecon_rankoshi_resume.json",
-        "6632131a23b3071f78f60335c47285ccb1fc6b87f4b9eacf6166447dd2804366",
-    ),
-    "roads": (
-        R98,
-        "data/snowrecon_gsi_rdcl_manifest_r98.json",
-        "f426c90c4ad36932e3841401a9213001ff58baa5193287fc66f989c0efa87c75",
-    ),
-    "finish": (
-        "e06156102a9e48f876a62e81700a34ab1adff06c",
-        "docs/snowrecon_rankoshi_finish.json",
-        "68dfa40f8c026686c0baaaf649010fb18fe447d8bac63ca2d28ca9ee37e873ad",
-    ),
-    "book": (
-        "7cfdbc86d1b07c521113a3391e40a2e87852a4a7",
-        "docs/snowrecon_candidate_book_v2.json",
-        "8a192d2e039fd047c87ceaec8e19847b241d87815943cc7b6c440346019c33f8",
-    ),
-    "capacity": (
-        "85651da441addc4ed48491007edc65d2d0503a6a",
-        "docs/snowrecon_capacity_new_sites.json",
-        "377f3abe4381c117e59bbe10309014351a5eb19ff2cde808c86091e836fea78e",
-    ),
-}
-
-
-def snapshot(key):
-    revision, path, pin = SNAPSHOTS[key]
-    raw = subprocess.check_output(
-        ["git", "show", revision + ":" + path],
-        cwd=ROOT,
-        env=dict(os.environ, GIT_NO_LAZY_FETCH="1"),
-    )
-    require(hashlib.sha256(raw).hexdigest() == pin, "snapshot " + key)
-    return json.loads(raw)
+# Only the two unmerged sources need projections. Commit IDs document
+# provenance and are never resolved during a build.
+SOURCES = "scripts/snowrecon_view_first_sources.json"
 
 
 def native_path(key):
@@ -425,11 +373,9 @@ def native_inventory():
     niseko = inputs.cached_payload(inputs.NISEKO_SEARCH)
     resume = inputs.cached_payload(inputs.RESUME)
     current = inputs.cached_payload(inputs.FRINGE)
-    finish = snapshot("finish")
-    earlier = snapshot("resume")
-    require(
-        not finish["sites"] and not earlier["sites"], "additional exclusions needed"
-    )
+    finish = b.read(SOURCES)
+    earlier = inputs.cached_payload(inputs.RANKOSHI_RESUME)
+    require(not earlier["sites"], "additional exclusions needed")
     for source, data in [("R99", current), ("R101", finish)]:
         add(
             source,
@@ -492,7 +438,7 @@ def road_index(osm):
         b.read(inputs.RDCL),
         b.read(inputs.FURANO_ROADS_RDCL),
         b.read(inputs.FRINGE_RDCL),
-        snapshot("roads"),
+        b.read(inputs.RANKOSHI_MANIFEST),
         b.read(inputs.FRINGE)["road_tiles"],
     ):
         for key, value in manifest.items():
@@ -647,6 +593,25 @@ def measure(row, base, idx, pistes, runner):
     print("MSR", row["fingerprint"][:12], record, flush=True)
 
 
+def classify_views(rows):
+    """Flag close rays for review without changing any clearance or rank."""
+    cutoff = inputs.MIN_VIEW_CLEARANCE_M
+    band = b.read("scripts/snowrecon_us_gates.json")["discretion_margin_m"]
+    targets = {k for row in rows for k in row["margins"]}
+    available = {k for row in rows for k, m in row["margins"].items() if m is not None}
+    for row in rows:
+        margins = row["margins"]
+        row["discretion"] = {
+            k: m - cutoff
+            for k, m in margins.items()
+            if m is not None and abs(m - cutoff) <= band
+        }
+        if not row["clear"]:
+            complete = available and all(margins[k] is not None for k in available)
+            row["gate"] = "blocked" if complete else "view_unknown"
+    return sorted(targets - available)
+
+
 def run(names, terrain):
     verified, counts = native_inventory()
     print("verified native", len(verified), counts, flush=True)
@@ -694,7 +659,8 @@ def run(names, terrain):
         lifts=lifts,
         native=verified,
         inventory=counts,
-        snapshots=SNAPSHOTS,
+        snapshots=b.read(SOURCES)["sources"],
+        unavailable_targets=classify_views(rows),
         coarse=terrain.pins,
         anchors=anchors,
         roads=road_pins,
