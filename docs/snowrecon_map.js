@@ -1016,6 +1016,10 @@
   async function westernDeck(read, shards) {
     const sources = await Promise.allSettled(shards['#snowrecon-west-us'].map(path => read(path)));
     const rows = sources.flatMap(s => Array.isArray(s.value?.rows) ? s.value.rows : []);
+    // Adjoining variants from one seed share the same clipped parcel lines.
+    for (const {value} of sources) {
+      if (value?.contexts) for (const row of value.rows) row.neighbors = value.contexts[row.seed];
+    }
     const adjustments = sources.find(s=>s.value?.adjustments)?.value.adjustments || {};
     for (const v of rows) {
       const update = adjustments[v.snowrecon_id];
@@ -1510,7 +1514,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (!row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    else if (!row.westNeighbors && !row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 

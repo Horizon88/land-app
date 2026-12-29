@@ -154,6 +154,7 @@ async function check() {
     });
     const root = path.resolve('docs');
     await require('../tests/mtid_gaps_browser.cjs')(browser);
+    await require('../tests/mtid_gaps_browser.cjs')(browser, 'mtidwy-assemblies');
     await checkRankoshi(browser,root);
     await checkNiseko(browser,root);
     await checkStartup(browser,root);
