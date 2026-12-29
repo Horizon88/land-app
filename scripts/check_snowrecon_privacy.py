@@ -1421,6 +1421,72 @@ def check_minyurin():
     print("Checked 54 municipal aggregates, 6 aerials and 5 conditional parcel references.")
 
 
+def fringe_fields(data):
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 99 fields")
+
+    def geometry(g, kind):
+        require(set(g) == {"type", "coordinates"} and g["type"] == kind, "Run 99 geometry")
+        points = g["coordinates"]
+        depth = {"LineString": 1, "Polygon": 2, "MultiPolygon": 3}[kind]
+        require(coordinates(points, depth), "Run 99 coordinates")
+
+    fields(data, "cache_bytes census deferred funnel group native peak_bytes road_tiles roads sites slots "
+                 "tiles towns view_tiles")
+    for road in data["roads"].values():
+        fields(road, "absent admitted box cm12 cm22 code gsi_m margin_cm osm_m road source tiles")
+        geometry(road["box"], "Polygon")
+    for town in data["towns"].values():
+        fields(town, "cells codes funnel growth inventory missing_z17 parcel_tiles paths region registry slots "
+                     "stage2 tiles trials xml")
+        for cell in town["cells"]:
+            fields(cell, "box cm12 cm22 code km margin_cm native relief_5a screen source stage1")
+            geometry(cell["box"], "Polygon")
+        for trial in town["trials"]:
+            fields(trial, "base_cell bounds_info cat cells coverage_ratio dem1a_sha256 floor floor_src gate "
+                          "graded_3m graded_5m lots low median outline p25 parent relief_1a road_m stage steep tbar town")
+    for site in data["sites"]:
+        fields(site, "access audit cat_km cat_km_per_100m cat_max_deg cell dem dem_layers fingerprint flag "
+                     "graded ha hoan_pct id km kokuyu_pct lane low map median miss natural needs observer p25 "
+                     "permit reason relief road_m road_src share_le25 snow snow_robust station steep tier town "
+                     "view_clear_m view_status view_targets")
+        fields(site["audit"], "archive area_pct centroid_m errors fixes hashes input_sha256 lane old_pct "
+                              "outline_pct parcels recorded_area_pct seam_pct sha256 status")
+        fields(site["access"], "basis distance_m point road_src segment")
+        geometry(site["access"]["segment"], "LineString")
+        m = site["map"]
+        fields(m, "above35 band base cat natural parcels rays steep tbar track")
+        for key in ("base", "band", "above35", "steep", "natural"):
+            if m[key] is not None:
+                require(m[key]["type"] in ("Polygon", "MultiPolygon"), "Run 99 polygon")
+                geometry(m[key], m[key]["type"])
+        require(coordinates(m["cat"], 1) and coordinates(m["tbar"], 1), "Run 99 routes")
+        track = m["track"]
+        require(set(track) == {"type", "coordinates"} and track["type"] == "LineString" and
+                all(len(p) == 3 and coordinates(p[:2], 0) and type(p[2]) in (int, float)
+                    for p in track["coordinates"]), "Run 99 graded track")
+        for lot in m["parcels"]:
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "Run 99 parcel fields")
+            geometry(lot["geometry"], "Polygon")
+
+
+def check_fringe():
+    import hashlib
+    from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
+    data = cached_payload(FRINGE)
+    fringe_fields(data)
+    import csv
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FRINGE_PACKET).open(newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    require(rows[0] == header.split() and all(len(row) == len(rows[0]) for row in rows[1:]), "Run 99 packet fields")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "03e91713ce7abcca3575099c2da6ee6642e765595bef759a5a6abbc361c85e66", "Run 99 report")
+    require(hashlib.sha256((DOCS.parent / FRINGE_PACKET).read_bytes()).hexdigest() ==
+            "4d5efe55323d39a77547786aaac69f515e8492410c563d354c3418b2296cc2e2", "Run 99 packet")
+
+
 def check_return_scale():
     """Accept only the reviewed measurements and images, without upstream stamp churn."""
     import hashlib
@@ -1518,6 +1584,58 @@ def check_rankoshi_resume():
                 "Run 98 reviewed " + name)
         if path.suffix != ".png":
             privacy(path.read_text())
+
+
+def furano_fields(data):
+    """Run 97 contains no finds. Any site or lookup row needs a new review."""
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 97 fields")
+
+    require(set(data) == {"absent", "cells", "groups", "prior", "sites", "tiles"} and data["sites"] == [],
+            "Run 97 report")
+    for key, row in data["cells"].items():
+        require(re.fullmatch(r"[0-9]{8}", key), "Run 97 mesh")
+        fields(row, "absent admitted box cm gsi_m link margin osm_m rdCtg region rnkWidth road screen "
+                    "segment sha256 state tile tiles town v1")
+        for field, kind, depth in (("box", "Polygon", 2), ("link", "LineString", 1), ("segment", "LineString", 1)):
+            g = row.get(field)
+            if field != "box" and g is None:
+                continue
+            require(set(g) == {"coordinates", "type"} and g["type"] == kind and coordinates(g["coordinates"], depth),
+                    "Run 97 geometry")
+    require(set(data["groups"]) == {"furano-core", "minami"}, "Run 97 groups")
+    for group in data["groups"].values():
+        fields(group, "backup queue slots tiles towns trials")
+        for row in group["queue"].values():
+            fields(row, "cm dem furano_km margin order region relief screen town v1")
+        for trial in group["trials"]:
+            fields(trial, "base_cell certificate certificate_reason code coverage_ratio dem1a_sha256 floor "
+                          "floor_src gate graded_3m graded_5m intersects lots low median outline p25 relief_1a "
+                          "road_m stage steep town")
+        for town in group["towns"].values():
+            fields(town, "admitted beyond certificates codes growth inventory measured parcel_marginal region "
+                         "registry screened stage_two stages unknown v1")
+            fields(town.get("growth", {}), "clear parcels protection base_only bases")
+            fields(town.get("inventory", {}), "area clearable components lots relief")
+            fields(town["stage_two"], "parcel_unknown")
+            fields(town["certificates"], "indeterminate ineligible")
+            fields(town["stages"], "bst component trim")
+            for counts in town["stages"].values():
+                fields(counts, "coverage return floor road")
+
+
+def check_furano_roads():
+    import csv
+    import hashlib
+    from snowrecon_inputs import FURANO_ROADS, FURANO_ROADS_PACKET, cached_payload
+    data = cached_payload(FURANO_ROADS)
+    furano_fields(data)
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "d553da97792b4f5f4d859ef750d08a9ef7c8f4c6a5a6f959d12c6443dc470b97", "Run 97 reviewed values")
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FURANO_ROADS_PACKET).open(newline="", encoding="utf-8") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 97 empty packet")
 
 
 def check_niseko():
@@ -1712,6 +1830,117 @@ def check_bitterroot(folder):
                     coordinates(g["coordinates"], 2), path)
     require(files and set(folder.glob("*.json")) == files | {folder/"index.json"}, folder)
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
+
+
+
+def check_id_sweep(folder):
+    from snowrecon_id_sweep import validate, PRODUCT, STATE, LOCAL, ID_PATTERN, DECKS
+    from snowrecon_swan import TIERS
+
+    validate(folder)
+    files = {"fits.json", "sources.json", "index.json", "report.json", "masks", "README.md"}
+    require({p.name for p in folder.iterdir()} == files, folder)
+    counties = set(
+        """Ada Adams Bannock Bear_Lake Benewah Bingham Blaine Boise Bonner Bonneville Boundary Butte
+        Camas Canyon Caribou Cassia Clark Clearwater Custer Elmore Franklin Fremont Gem Gooding Idaho Jefferson
+        Jerome Kootenai Latah Lemhi Lewis Lincoln Madison Minidoka Nez_Perce Oneida Owyhee Payette Power
+        Shoshone Teton Twin_Falls Valley Washington""".split()
+    )
+    counties = {s.replace("_", " ") for s in counties}
+    src = json.loads((folder / "sources.json").read_bytes())
+    require(set(src) == counties, folder)
+    for name, entry in src.items():
+        require(
+            set(entry) == {"layer", "outFields", "returnCountOnly", "status"}
+            and entry["layer"] in ("state", "county")
+            and entry["outFields"] == (STATE if entry["layer"] == "state" else LOCAL[name])[1]
+            and entry["status"]
+            in ("available", "restricted", "no public layer located", "unreachable", "empty")
+            and (entry["returnCountOnly"] is None or type(entry["returnCountOnly"]) is int),
+            name,
+        )
+    keys = (
+        set(
+            """rows cell lat lon inside n r2 floor_m se_m unverified_cells sites passes distinct_pass_sites
+        screened records tribal public private in_mask singles assemblies invalid road_reject relief_reject routed
+        duplicates prior new_ids ambiguous class_unknown coverage mask sha256 shape affine high query_cells reason
+        totals windows tiers also_in deck zone area parcel snowrecon_id m2 road_m public_adjacent usfs_adjacent
+        station pilot_storm_days view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m
+        lift calibration cat tracked gates passed floor_verdict floor_stations vert_above_snowline_m pilot_capacity_days
+        score tier binding_gate geometry neighbors coordinates type feasible km round_trip_m_per_km basis winter_status
+        vert_above_floor_m ski_ac_above_floor ski_share models gross_models commercial_cat private_tracked tbar
+        ac_per_day days_without_refill floor road steep transport capacity vertical value threshold margin ski_ac
+        shortfall gate""".split()
+        )
+        | set(TIERS)
+        | counties
+    )
+    keys.update("bind_" + k for k in "floor road steep intermediate capacity vertical transport".split())
+    labels = (
+        set(TIERS)
+        | set(DECKS)
+        | set(
+            "D_star west-us Polygon MultiLineString floor road steep intermediate transport capacity vertical unknown".split()
+        )
+    )
+    labels.update(
+        (
+            "no high ground",
+            "excluded ground",
+            "coverage gap",
+            "no intersections",
+            "prior or ambiguous",
+            "no private candidates",
+            "pre-route rejects",
+            "qualified",
+        )
+    )
+
+    def visit(v):
+        if isinstance(v, dict):
+            require(set(v) <= keys, "Idaho field")
+            for x in v.values():
+                visit(x)
+        elif isinstance(v, list):
+            for x in v:
+                visit(x)
+        elif isinstance(v, str):
+            require(
+                v in labels or re.fullmatch(ID_PATTERN, v) or re.fullmatch("USS[0-9A-Z]{8}|[0-9a-f]{64}", v),
+                "Idaho text",
+            )
+        else:
+            require(v is None or math.isfinite(v), "Idaho number")
+
+    for file in files - {"masks"}:
+        text = (folder / file).read_text()
+        require(
+            not re.search(
+                r"owner|mail_|site_|lgl_descr|home_exmpt|website|displaynam|attentionl|mailing|situs|deed|lastsell|address",
+                text,
+                re.I,
+            ),
+            file,
+        )
+    report = json.loads((folder / "report.json").read_bytes())
+    keys.update(str(i) for i in range(391))
+    for pid, decks in report.pop("also_in").items():
+        require(re.fullmatch(ID_PATTERN, pid) and set(decks) <= set(DECKS), "Idaho overlap")
+    visit(report)
+    visit(json.loads((folder / "fits.json").read_bytes()))
+    data = payload(PRODUCT, json.loads((folder / "index.json").read_bytes()))
+    for row in data["rows"]:
+        check_us_metrics(row)
+        pid = row.pop("parcel")
+        require(
+            all(re.fullmatch(ID_PATTERN, k) for k in pid.split("+"))
+            and row.pop("snowrecon_id") == "IDS-" + pid.replace("+", "-")
+            and row["area"].endswith(", ID")
+            and set(row.pop("area")[:-4].split(", ")) <= counties
+            and row.pop("zone") in {"cell-" + k for k in report["windows"]},
+            "Idaho parcel",
+        )
+    visit(data)
 
 
 def check_swan(folder, *, seam=False, clearwater=False):
@@ -2170,6 +2399,7 @@ def main():
     check_decisions()
     check_resume()
     check_rankoshi_resume()
+    check_furano_roads()
     check_niseko()
     if __package__:
         from .check_carson import check_carson
@@ -2198,6 +2428,11 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from check_pnw_sweep import check as check_pnw
+    check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
+    from check_pnw_recovery import check as check_recovery
+    check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
@@ -2219,6 +2454,7 @@ def main():
     require(comparison.pop("preview_source") == policy()["mesh_src"], "snow comparison switch")
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
+    check_fringe()
     check_return_scale()
     check_minyurin()
     check_forest_review()
