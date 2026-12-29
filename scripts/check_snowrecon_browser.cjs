@@ -5,6 +5,37 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+async function checkRankoshi(browser, root) {
+  const report = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_rankoshi_resume.json')));
+  const page = await browser.newPage({viewport:{width:375,height:812},hasTouch:true});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.route('https://land.test/**', route => {
+      const file = path.resolve(root,'.'+new URL(route.request().url()).pathname);
+      return file.startsWith(root+path.sep) && fs.existsSync(file)
+        ? route.fulfill({path:file}) : route.fulfill({status:404});
+    });
+    await page.goto('https://land.test/snowrecon_rankoshi_resume.html');
+    await page.locator('table').waitFor();
+    assert.equal(await page.locator('tr.group').count(),Object.keys(report.groups).length);
+    assert.equal(await page.locator('.result').count(),report.sites.length);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=375));
+    await page.locator('a[href="#roads"]').click();
+    await page.locator('.lift-map .leaflet-tile-loaded').first().waitFor();
+    assert.equal(await page.locator('.lift-map path[stroke-dasharray]').count(),2);
+    assert.deepEqual(await page.locator('.chiban').allTextContents(),['OSM','GSI','Low point']);
+    const road=report.groups['rankoshi-roads'].rows[0];
+    for (const src of ['osm','gsi'])
+      assert.ok((await page.locator('dl').innerText()).includes(road[src].distance_m+' m'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=375));
+    await page.getByText('All results',{exact:false}).click();
+    await page.locator('table').waitFor();
+    assert.deepEqual(errors,[]);
+    console.log('Verified 375px Rankoshi overview, road lines, distances and back link');
+  } finally { await page.close(); }
+}
+
 async function checkNiseko(browser, root) {
   const report = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_niseko_g02_22.json')));
   const page = await browser.newPage({viewport:{width:375,height:812},hasTouch:true});
@@ -123,6 +154,7 @@ async function check() {
     });
     const root = path.resolve('docs');
     await require('../tests/mtid_gaps_browser.cjs')(browser);
+    await checkRankoshi(browser,root);
     await checkNiseko(browser,root);
     await checkStartup(browser,root);
     await page.route('https://land.test/**', route => {

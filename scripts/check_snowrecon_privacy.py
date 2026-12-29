@@ -1561,6 +1561,31 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_rankoshi_resume():
+    import hashlib
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    pins = {
+        "docs/snowrecon_rankoshi_resume.json": "6632131a23b3071f78f60335c47285ccb1fc6b87f4b9eacf6166447dd2804366",
+        "docs/snowrecon_rankoshi_resume.html": "ea0900fdaa13db60ac0b0931fb49acbba536e30437c6c9d0edf0e495f51d7119",
+        "data/snowrecon_gsi_rdcl_manifest_r98.json": "f426c90c4ad36932e3841401a9213001ff58baa5193287fc66f989c0efa87c75",
+        "data/snowrecon_handoff_rankoshi.csv": "6a7fec115b39ab3015f0f25ee8c58f22dab0e49389eb771ca0a7d060f0f99d04",
+        "docs/evidence/run98/gates.png": "95e9f3cc20ef98f027f4f8f7d795fd2bb9a886d135ae188ed9ba3a89607a0e2f",
+        "docs/evidence/run98/overview.png": "61877f5495a2832d5ee1260443fac099144e34b35efb85768502dfe3525615ec",
+        "docs/evidence/run98/roads.png": "26f6daec6cd95cd765706863e50a40531a60e71246f14af8bb6b41129c2bd3f2",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run98"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 98 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 98 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def furano_fields(data):
     """Run 97 contains no finds. Any site or lookup row needs a new review."""
     def fields(row, allowed):
@@ -2441,6 +2466,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_rankoshi_resume()
     check_ashibetsu()
     check_furano_roads()
     check_niseko()
