@@ -127,17 +127,17 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
-  const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
+  const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
   if(v.ak_region){
+    const lots=v.parcels.length;
+    lines[0]+=' · '+lots+(lots===1?' lot':' lots');
     if(v.snowrecon_id.startsWith('AK-MSU-')) lines.push('2022 borough parcel snapshot · current boundaries unverified');
-    if(v.steep_sustained) lines.push('Sustained slope over 35° · '+v.steep_max_run_m+' m');
+    if(v.steep_sustained) lines.push('Sustained slope over 35° · '+metres(v.steep_max_run_m));
     lines.push(v.ak_region+' · R0 '+(v.ak_validation==='validated'?'validated':'unverified'));
     if(v.ownership==='native_corporation') lines.push('Includes Native corporation land · eligibility unresolved');
-    lines.push('Measured relief '+v.drop+' m · return '+v.return_15_25_m+' m');
-    if(Number.isFinite(v.vert_above_snowline_m)) lines.push('Vertical above floor '+v.vert_above_snowline_m+' m');
   }
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
@@ -149,7 +149,7 @@ export function summary(r){
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
     if(exact && miss)
       lines.push(label+' '+value+' m · '+(-miss.margin)+' m short of '+cutoff+' m, included by discretion');
-    else if((assembly || v.ak_region) && miss)
+    else if(assembly && miss)
       lines.push(`${label} ${value} m · ${-miss.margin} m short of ${cutoff} m`);
     else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);

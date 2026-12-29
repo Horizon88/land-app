@@ -30,7 +30,16 @@ async function check(browser,width){
     await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
     await page.waitForSelector('.snow-steepness canvas',{state:'attached'});
     const text=await page.innerText('#triageCard');
-    assert.ok(text.includes(first.return_15_25_m+' m') && text.includes('2022 borough'));
+    assert.ok(text.includes('2022 borough'));
+    for(const row of rows){
+      if(row!==first) await open(row);
+      const card=await page.innerText('#triageCard');
+      assert.ok(card.includes(row.parcels.length+' lots'));
+      assert.ok(card.includes('Relief '+row.drop.toFixed(1)+' m'));
+      assert.ok(card.includes('Return '+row.return_15_25_m.toFixed(1)+' m'));
+      assert.doesNotMatch(card,/\d+\.\d{3,} m\b/);
+    }
+    await open(first);
     assert.ok(await page.locator('#triageCard').evaluate(el=>el.scrollWidth<=el.clientWidth));
     if(await page.locator('#snowHint').isVisible()) await page.click('#snowHint');
     await page.click('#snowPinBtn');
