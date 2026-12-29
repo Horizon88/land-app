@@ -42,7 +42,7 @@ const root = path.resolve(__dirname,'../docs');
       await page.locator('#discretion summary').click();
       await page.locator('#facts strong').waitFor();
       await page.getByText('← Honshu deck').click();
-      await page.locator('[data-tab="honshu"].on').waitFor();
+      await page.locator('#snowRegionTab[data-current="honshu"]').waitFor();
       assert.deepEqual(errors,[]);
       console.log(width,'Honshu map and both screens OK');
       await page.close();

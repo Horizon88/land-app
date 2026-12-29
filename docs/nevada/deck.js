@@ -41,10 +41,9 @@ export function register(load, base, catalog, metrics, land, context) {
       vertical:['relief',v.drop],
       floor:['above-floor vertical',v.vert_above_snowline_m]
     }[missed];
-    const digits = (String(value).split('.')[1] || '').length;
-    const shortfall = (150-value).toFixed(digits);
+    const shortfall = (150-value).toFixed(2);
     const reason = v.tier === 'discretion' ? 'included by discretion' : 'still unverified';
-    return `<div>${label} ${value} m — ${shortfall} m under 150 m, ${reason}</div>`;
+    return `<div>${label} ${value.toFixed(2)} m — ${shortfall} m under 150 m, ${reason}</div>`;
   }
   function evidence(row) {
     const v = row.nevada;

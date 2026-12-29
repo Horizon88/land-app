@@ -27,7 +27,15 @@ const { rows } = JSON.parse(
       await page.goto("https://land.test/index.html#snowrecon-pnw-assemblies", {
         waitUntil: "commit",
       });
-      await page.waitForURL("https://land.test/snowrecon_us/pnw-assemblies/index.html");
+      for (const url of [null, "https://land.test/snowrecon_us/pnw-assemblies/index.html"]) {
+        if (url) await page.goto(url, {waitUntil:"commit"});
+        const panel = page.locator("#triageBg.snow.show #snowEmpty");
+        await panel.waitFor();
+        assert.equal(await page.inputValue("#snowRegionTab"), "pnw-assemblies");
+        assert.ok((await panel.innerText()).includes(rows.length+" diagnostic combinations"));
+      }
+      const report = await page.locator("#snowEmpty a").getAttribute("href");
+      await page.goto(new URL(report, page.url()).href);
       await page.waitForSelector("#pick");
       assert.equal(await page.locator("#pick option").count(), rows.length);
       await page.locator("summary").click();
