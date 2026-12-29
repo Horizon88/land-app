@@ -27,6 +27,9 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 <article id="card">Loading cadastral outlines…</article>
 <textarea rows="2" id="snowNotes" placeholder="Plot notes" aria-label="Plot notes"></textarea>
 <details><summary>Methods and coverage</summary>
+<p>Only R0 sets the snow verdict. R1 uses Oregon SNOTEL stations within 100 km on the same side of a configured, approximate crest. R2 adds nearby NOAA cooperative snow-depth records to R0 within 60 km. Both are diagnostic. All fits use ten complete July–June seasons per station.</p>
+<table><caption>Tier changes after adding snow evidence</caption><thead><tr><th>Tier</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody id="changes"></tbody></table>
+<p><a href="snowrecon_us/east-or-evidence/index.json">Station inputs and fits</a></p>
 <table><thead><tr><th>Window</th><th>Lots</th><th>Pairs</th><th>≥150 m</th><th>Shown</th></tr></thead><tbody id="counts"></tbody></table>
 <p>December 2026 screen of county taxlots in five counties. Mountain labels are search windows, not surveyed range boundaries. In Baker County, the area south of 44.8° is listed separately as foothills. The northern windows split at 117.8° W.
 </p><p>Harney’s source is labeled 2016. Wallowa shows the feature ID followed by the local taxlot number. Feature IDs may change on republication. Grant uses the July 2026 taxlots. Union uses a project copy of ORMAP taxlots with county code 31. Check current boundaries before relying on any identification. The table counts complete DEM screens. Unverified alternatives sharing a taxlot are shown once. A parcel is a private candidate only. Title, availability, legal access, winter maintenance and federal permissions remain unverified.</p>
@@ -40,6 +43,32 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 (async()=>{
   const {rows,screened}=await (await fetch('snowrecon_us/east-or/index.json')).json();
   const el=id=>document.getElementById(id);
+  const ledger=await fetch('snowrecon_us/east-or-evidence/index.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(ledger){
+    for(const tier of ['pass','discretion','near','unverified','fail']){
+      const before=ledger.tier_changes[tier]?.before??0;
+      const after=rows.filter(v=>v.tier===tier).length;
+      const tr=el('changes').insertRow();
+      for(const val of [tier,before,after,after-before]) tr.insertCell().textContent=val;
+    }
+  }else el('changes').closest('table').hidden=true;
+  function snowEvidence(v){
+    const fits=ledger?.cards[v.snowrecon_id];
+    if(!fits) return '<small>Station diagnostics unavailable</small>';
+    const nearest=['R2','R1'].find(k=>fits[k].floor_m!=null);
+    const floor=f=>f.floor_m==null?'Unverified':Math.round(f.floor_m)+' ± '+Math.round(f.se_m)+' m';
+    const r2=f=>f.r2==null?'—':f.r2.toFixed(3);
+    const note=nearest?'Nearest qualifying diagnostic floor '+floor(fits[nearest])+' ('+nearest+', n = '+fits[nearest].n+', R² '+r2(fits[nearest])+').':'Neither diagnostic fit qualifies.';
+    const labels={R0:'R0 · SNOTEL',R1:'R1 · Crest side',R2:'R2 · With COOP'};
+    const body=Object.keys(labels).map(k=>{
+      const f=fits[k];
+      return '<tr><th>'+labels[k]+'</th><td>'+f.n+'</td><td>'+r2(f)+'</td><td>'+floor(f)+'</td></tr>';
+    }).join('');
+    return '<p id="snowEvidence">No qualifying SNOTEL fit within 60 km. '+note+'</p>'+
+      '<details id="rungs"><summary>Snow evidence · only R0 sets the tier</summary>'+
+      '<table><thead><tr><th>Fit</th><th>n</th><th>R²</th><th>Floor ± SE</th></tr></thead><tbody>'+body+'</tbody></table>'+
+      '<small>R1 uses 100 km. R2 uses 60 km. Neither changes the tier or capacity.</small></details>';
+  }
   for(const [county,windows] of Object.entries(screened)){
     for(const [name,c] of Object.entries(windows)){
       const tr=el('counts').insertRow();
@@ -88,7 +117,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       <p>3DEP ${v.low}–${v.high} m · ${metres(v.drop)} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
       <p>15–25° return ${metres(v.return_15_25_m)} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
-      <p>Snow line ${floor} · ${v.floor_stations} stations</p>
+      ${v.floor_m==null?snowEvidence(v):'<p>Snow line '+floor+' · '+v.floor_stations+' stations</p>'}
       <p>Capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
       <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
