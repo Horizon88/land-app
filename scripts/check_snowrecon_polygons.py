@@ -830,6 +830,16 @@ def check_bundle():
             return 1
         from shapely.ops import unary_union
         truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        assemblies = ASSETS / "snowrecon_us/nvca-assemblies"
+        cards = json.loads((assemblies / "index.json").read_bytes())["rows"]
+        if [r["snowrecon_id"] for r in cards] != json.loads((assemblies / "report.json").read_bytes())["new_ids"]:
+            return fail("Nevada assembly inventory mismatch")
+        if cards and check_inholdings(cards):
+            return 1
+        for row in cards:
+            edges = shape(row["neighbors"])
+            if edges.geom_type != "MultiLineString" or not edges.is_valid or edges.is_empty:
+                return fail("Nevada assembly linework " + row["snowrecon_id"])
         sierra = ASSETS / "snowrecon_us/sierra-west"
         west_rows = json.loads((sierra / "plots.json").read_bytes())["rows"]
         if [r["snowrecon_id"] for r in west_rows] != json.loads((sierra / "report.json").read_bytes())["new_ids"]:

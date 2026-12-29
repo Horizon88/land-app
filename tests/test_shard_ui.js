@@ -705,7 +705,9 @@ const directLink = new AsyncFunction('readJSON', 'location', `
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
         userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
   function render(){}
-  ${section('  let MANIFEST;', '  // A code or import link')}
+  // Resolve the same modules as docs/index.html and provide the registration hooks.
+  let loadInholdings, snowBaseDeck, snowCatalog, snowPlanner, snowMetrics, publicLandLine, usDiscretion;
+  ${section('  let MANIFEST;', '  // A code or import link').replaceAll("import('./", "import('../docs/")}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
   ${section('  function mergeListings(', '  // ---- cross-references:')}
