@@ -144,10 +144,20 @@ def check_card_roads():
     batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
     distances = check_batch_distances(cards)
     views = check_batch_views(cards)
+    # Main 87793748 advanced the empty histories by one day. Only accept
+    # this variant as the complete reviewed set of 18 cards.
+    day_one = {}
+    if any(c.get("deck") == "hokkaido-batch" and c.get("days_on_market") == 1 for c in cards):
+        day_one = check_batch_snapshot(
+            cards, {"first_seen", "days_on_market", "price_drops", "total_drop_pct"},
+            '747020a8ea6170f091c8483bc405f64e77e8303c2278b89bfba305efdde478fb', "batch listing history")
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
-            card = checked_hb_history(card)
             pid = card["snowrecon_id"]
+            if pid in day_one:
+                card = {k: v for k, v in card.items() if k not in day_one[pid]}
+            else:
+                card = checked_hb_history(card)
             approved = distances.get(pid, {}).keys() | views.get(pid, {}).keys()
             card = {k: v for k, v in card.items() if k not in approved}
             # The hourly ranking refresh assigns the default pair to unscored HB cards.
@@ -1485,6 +1495,38 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_niseko():
+    import hashlib
+    from snowrecon_inputs import NISEKO_SEARCH, cached_payload
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    data = cached_payload(NISEKO_SEARCH)
+    privacy(json.dumps(data, ensure_ascii=False))
+    for site in data["sites"]:
+        require(all(set(p) == {"所在", "地番", "geometry", "area_m2"} for p in site["map"]["parcels"]),
+                "Run 96 parcel fields")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "a5e16e9fd11361dfd843a50e6f0ac6538caecafd4ed3a086253774713ddc6e73", "Run 96 reviewed evidence")
+    pins = {
+        "docs/snowrecon_niseko_g02_22.html": "bb980720b552202d3ae73a8ae12c56f8810087cc0f0617ad117de5d7b994e2b6",
+        "data/snowrecon_handoff_niseko.csv": "7965ac6418dbd0d41aad57658c8610497d99bb3eed0231cb21248bedfeaa515b",
+        "docs/evidence/run96/R96-994343341272.png": "d06b82c1596e00e807b8ff4452d0401936ee934b8f801771fac18ac7fe218a11",
+        "docs/evidence/run96/gates.png": "776bc9cf1939d0c49ea89a23f3a8c76ff2f5ec8fe2a74fba784a98b1254c89bd",
+        "docs/evidence/run96/overview.png": "4f3e4ebfcc21c3fd2d42c0bbe59b27ec11fc2e572d676f97d265a0a513ea5d10",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run96"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 96 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 96 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def check_resume():
     import hashlib
     from snowrecon_inputs import RESUME, RESUME_PACKET, cached_payload
@@ -2102,6 +2144,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_niseko()
     if __package__:
         from .check_carson import check_carson
     else:
