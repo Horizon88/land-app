@@ -1773,6 +1773,21 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_capacity_new_sites():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
+
+    # Lock both the reviewed public text and the lot-fingerprint-only ledger.
+    digest = hashlib.sha256()
+    product = ROOT / CAPACITY_NEW_SITES
+    for path in (product, product.with_suffix(".html")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    require(digest.hexdigest() == "65445aa42b0fdc6b4be9a02a74426ea266710cb71cb06ea3159c206ed9c32861",
+            "unreviewed capacity report")
+
+
 def check_frontier():
     import hashlib
     from snowrecon_inputs import CAPACITY_AREAS, CAPACITY_SOURCES, FRONTIER, cached_payload
@@ -2433,7 +2448,47 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_sierra_west(folder):
+    import hashlib
+    expected = {
+        "fits.json": "3c41f4ca6d50cccc53d014a998c05c495cb7192c199845a1fe3e7852127ce0db",
+        "mask.json": "2ca6909f3e72ecc0411312741a17d6c8f126a7328a63ef1ec76ecce446ea2aea",
+        "plan.json": "e904472d82daad279d8d40c9e4eb36cd40a67ed74f1dd899dc30fa686bbd51a5",
+        "plots.json": "19303ae2d6b2290f129e276ade481f930e5ed20908a8c63fa441a91c7e224257",
+        "report.json": "e0cdb531f9da3da894e2dba43b65b525c1b9b2d82a48451058eb503dfd4f2747",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks","README.md","deck.js"}, "Sierra inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Sierra data")
+    parts = json.loads((folder/"mask.json").read_bytes())["parts"]
+    require({p.name for p in (folder/"masks").iterdir()} == {r["key"]+".bin" for r in parts}, "Sierra masks")
+    for part in parts:
+        path = folder/"masks"/(part["key"]+".bin")
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == part["sha256"], "Sierra mask")
+
+
+def check_nv_sweep(folder):
+    import hashlib
+    # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
+    expected = {
+        "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
+        "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
+        "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
+        "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+    report = json.loads((folder/"report.json").read_bytes())
+    masks = {k+".bin":w["sha256"] for k,w in report["windows"].items() if w["dem_source"]}
+    require({p.name for p in (folder/"masks").iterdir()} == set(masks), "Nevada mask inventory")
+    for name, digest in masks.items():
+        require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
+
+
 def main():
+    check_sierra_west(DOCS / "snowrecon_us/sierra-west")
+    check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
     truckee_privacy(DOCS / "snowrecon_us/truckee")
     from snowrecon_payette import check as check_payette
@@ -2451,6 +2506,7 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
@@ -2486,9 +2542,13 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from snowrecon_mtid_gaps import privacy as check_mtid_gaps
+    check_mtid_gaps(DOCS/"snowrecon_us/mtid-gaps")
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_mtidwy_recovery import validate as check_recovery
+    check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery

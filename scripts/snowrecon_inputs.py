@@ -99,6 +99,7 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+CAPACITY_NEW_SITES = "docs/snowrecon_capacity_new_sites.json"
 ASHIBETSU = "docs/snowrecon_ashibetsu_g02_22.json"
 ASHIBETSU_PACKET = "data/snowrecon_handoff_ashibetsu.csv"
 FRONTIER = "docs/snowrecon_capacity_frontier.json"
@@ -156,6 +157,23 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    "docs/snowrecon_us/mtidwy-recovery/index.json": (("scripts/snowrecon_mtidwy_recovery.py",
+        "scripts/snowrecon_clearwater.py", "scripts/snowrecon_clearwater_mt.py",
+        "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot_evidence.py",
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+        "docs/bitterroot/evidence/base_usfs.json", "docs/bitterroot/evidence/index.json",
+        *(f"docs/snowrecon_us/mtidwy-recovery/{s}.json" for s in ("coverage","audit","report"))),
+        "mtidwy_recovery.py build"),
+    "docs/snowrecon_us/nv-sweep/index.json": (("scripts/snowrecon_nv_sweep.py",
+        "scripts/snowrecon_clearwater.py", "scripts/snowrecon_clearwater_mt.py",
+        "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py",
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+        "docs/nevada/index.json", "docs/snowrecon_us/carson/index.json", PLOTS,
+        "docs/snowrecon_us/snake-schell/plots.json", "docs/snowrecon_us/truckee/plots.json",
+        *("docs/snowrecon_us/nv-sweep/" + f for f in ("fits.json", "plan.json", "report.json", "masks"))),
+        "nv_sweep.py scan"),
     "docs/snowrecon_us/pnw-sweep/index.json": (("scripts/snowrecon_pnw_sweep.py",
         "scripts/snowrecon_clearwater.py", "scripts/snowrecon_clearwater_mt.py",
         "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
@@ -172,6 +190,13 @@ PRODUCTS = {
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
         *("docs/snowrecon_us/clearwater/" + f + ".json" for f in ("fits", "report", "sources", "mt-fits", "mt-mask"))),
         "clearwater.py build"),
+    "docs/snowrecon_us/mtid-gaps/index.json": (("scripts/snowrecon_mtid_gaps.py", "scripts/snowrecon_clearwater.py",
+        "scripts/snowrecon_panhandle.py", "scripts/snowrecon_wave2.py",
+        "scripts/snowrecon_clearwater_mt.py", "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py",
+        "scripts/snowrecon_swan.py", "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py",
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+        *("docs/snowrecon_us/mtid-gaps/" + f + ".json" for f in ("fits", "report", "sources"))),
+        "mtid_gaps.py build"),
     ASHIBETSU: ((GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, COVERAGE_BOUNDS, DECISION_PROOF,
                  LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS, POLICY_REPORT, TBAR_DECISION,
                  BATCH, POLICY, CURRENT_CARDS, MESH, G02_22, NISEKO_SEARCH, ASHIBETSU_PACKET,
@@ -189,6 +214,11 @@ PRODUCTS = {
         *("docs/snowrecon_us/id-sweep/" + f + ".json" for f in ("fits", "report", "sources"))),
         "id_sweep.py"),
     FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
+    CAPACITY_NEW_SITES: (
+        (RESUME, WHOLELOT, CURRENT_CARDS, NISEKO_SEARCH, FRINGE, FRONTIER, *CAPACITY_INPUTS,
+         *(f"scripts/snowrecon_{k}.py" for k in ("capacity_new_sites", "capacity_frontier",
+           "batch_rank", "decision_deck", "resorts", "batch", "bst", "lidar", "core"))),
+        "capacity_new_sites.py"),
     CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
     DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
@@ -201,6 +231,9 @@ PRODUCTS = {
                                          "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "inholdings.py"),
     "docs/bitterroot/index.json": (("scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS),
                                     "bitterroot.py ~/.cache/snowrecon/bitterroot"),
+    "data/snowrecon_us_ladder_validation.json": ((*US_GATE_INPUTS, "scripts/snowrecon_ladder_controls.py",
+        "scripts/snowrecon_ladder_validation.py", "scripts/snowrecon_inholdings.py",
+        "data/snowrecon_us_calibration.json", "docs/bitterroot/index.json"), "ladder_validation.py"),
     "data/snowrecon_ladder_controls.json": ((*US_GATE_INPUTS, "scripts/snowrecon_ladder_controls.py",
         "data/snowrecon_us_calibration.json"), "ladder_controls.py ~/.cache/snowrecon/us-controls"),
     "data/snowrecon_us_calibration.json": ((*US_GATE_INPUTS, "docs/bitterroot/index.json",
@@ -278,6 +311,12 @@ PRODUCTS = {
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
     IWATE: ((IWATE_SOURCES, "scripts/snowrecon_moj2026.json", PERMITS, MESH, "data/snowrecon_snowline.json",
              PLOTS, "data/snowrecon_decks.json"), IWATE_BUILD),
+    "docs/snowrecon_us/sierra-west/plots.json": (("scripts/snowrecon_sierra_west.py",
+        "scripts/snowrecon_carson.py", "scripts/snowrecon_truckee.py", "scripts/snowrecon_clearwater_mt.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_rich.py", "scripts/snowrecon_wave2.py",
+        *US_GATE_INPUTS, "docs/snowrecon_us/sierra-west/fits.json", "docs/snowrecon_us/sierra-west/plan.json",
+        "docs/snowrecon_us/sierra-west/mask.json", "docs/snowrecon_us/sierra-west/report.json"),
+        "sierra_west.py build"),
     "docs/snowrecon_us/truckee/plots.json": (("scripts/snowrecon_truckee.py",
         "scripts/snowrecon_sierra_evidence.py", "scripts/snowrecon_bitterroot_evidence.py",
         "scripts/snowrecon_carson.py", "scripts/snowrecon_rich.py", "scripts/snowrecon_wave2.py",
@@ -752,6 +791,8 @@ def stamp(paths, root=ROOT, *, product=None):
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         pattern = "HON-*.json" if product == HONSHU_RESORTS else "*.json"
+        if key == "docs/snowrecon_us/nv-sweep/masks":
+            pattern = "*.bin"
         for file in sorted(path.glob(pattern)):
             result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
         return result.hexdigest()
