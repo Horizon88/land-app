@@ -17,7 +17,7 @@ from snowrecon_handoff_audit import digest
 from snowrecon_trim import archive
 
 IDS = ("HB-026", "HB-032", "HB-033", "HB-034", "HB-029")
-SUMMARY = inputs.ROOT / "docs/snowrecon_route_layers.json"
+SUMMARY = inputs.ROOT / inputs.ROUTE_LAYERS
 FOLDER = SUMMARY.with_suffix("")
 MOJ = "scripts/snowrecon_moj2026.json"
 

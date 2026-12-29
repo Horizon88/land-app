@@ -34,3 +34,18 @@ test('A first-screen adjustment preserves the original link and parcel exactly o
   assert.equal(rows[1].parcels[0],geometry);
   assert.equal(rows[1].passed,false);
 });
+
+
+test('calibrated Valley County data supersedes the original Wave 2 adjustment',async ()=>{
+  const window={};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../docs/snowrecon_map.js'),'utf8'),{window});
+  const {rows}=await window.SnowReconMap.westernDeck(async key=>JSON.parse(fs.readFileSync(path.join(__dirname,'../docs',key))),
+    {'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json']});
+  const matches=rows.filter(r=>r.parcel==='RP17N02E150005');
+  assert.equal(matches.length,1);
+  const v=matches[0];
+  assert.equal(v.calibration.shortfall.value,v.return_15_25_m);
+  assert.equal(v.calibration.tier,'discretion');
+  assert.equal(v.discretion,undefined);
+  assert.equal(v.passed,false);
+});
