@@ -257,6 +257,8 @@ def check_privacy(docs, coordinates):
         expected = {"index.json", "index.html", "neighbors"}
         if slug == EAST and (folder / "closeout.json").exists():
             expected.add("closeout.json")
+            if (folder / "evidence_sheet.json").exists():
+                expected.add("evidence_sheet.json")
         if slug == CENTRAL:
             expected = {"index.json", "README.md"}
             if data["rows"] or (folder / "neighbors").exists():

@@ -1075,6 +1075,10 @@
     }
     const sites=sources.find(s=>Array.isArray(s.value?.sites) && s.value?.weights)?.value.sites || [];
     const index=new Map(rows.map(v=>[v.snowrecon_id,v]));
+    for(const access of sources.find(s=>Array.isArray(s.value?.paths))?.value.paths || []){
+      const row=index.get(access.representative);
+      if(row) row.winterAccess=access;
+    }
     sites.forEach((site,i)=>{
       if (!site.members?.every(id=>index.has(id)) || !site.members.includes(site.representative)) return;
       const entry={...site,rank:i+1};
