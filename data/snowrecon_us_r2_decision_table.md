@@ -13,7 +13,25 @@
 
 A site joins rows that share a parcel, including transitive links. R0 covers published passes across decks. The R2 studies cover selected gaps and include some parcels with an R0 fit at their centroid. Only two Montana and 19 Idaho shadow pass **rows** lacked a centroid R0 fit. The overlap column removes shared parcel IDs, but adjacent properties can still describe the same mountain. These studies cannot predict the net change from switching every deck to R2.
 
-**Controls.** Of 17 operating areas, R0 cleared 12, R1 cleared 11 and R2 cleared 15. R2 had zero false negatives among the evaluated areas and left two unverified. There were no negative controls or independent snowfall truth. The evidence cannot estimate false positives.
+## Lot counts and close calls
+
+No R2 shadow pass site has 10 or more lots. The [site lists](snowrecon_us_r2_decision_table.json) put the fewest lots first. Counts below group all parcels connected by overlapping shadow passes. Wyoming has no shadow passes, so its row uses the smallest terrain-ready combination per site.
+
+| State | 1 lot | 2 lots | 3 lots | 4 lots | 5 lots | R2 discretion rows | R2 near rows |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Montana | 9 | 2 | 1 | 0 | 0 | 1 | 3 |
+| Idaho | 8 | 2 | 2 | 1 | 0 | 0 | 12 |
+| Washington | 4 | 4 | 2 | 0 | 1 | 1 | 14 |
+| Oregon | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Wyoming (terrain only) | 2 | 2 | 1 | 0 | 1 | 0 | 0 |
+| Nevada | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+
+Both discretion rows fall short of 150 m. Neither contributes to the pass totals.
+
+- Montana `07383224101010000` measured 146.25314354946727 m above the R2 floor, a margin of −3.74685645053273 m.
+- Washington `P51096` measured 145.03322277918096 m of intermediate return, a margin of −4.96677722081904 m.
+
+**Controls.** Of 17 operating areas, R0 cleared 12, R1 cleared 11 and R2 cleared 15. None of the rungs missed an operating area; R2 left 2 unverified versus 5 for R0. There were no negative controls or independent snowfall truth. The evidence cannot estimate false positives.
 
 **Wyoming.** The prior sweep found 158 cells without R0. Of those, 35 qualified under R2 and produced no shadow pass. The [remaining 123 cells](snowrecon_us_wy_terrain_first/report.json) have 27 R1 fits and no R2 fit. Of 3,337 routed candidates, 56 cleared the terrain gates across six distinct sites. Three sites are in Natrona County, two in Fremont and one in Converse. Converse parcel `32773410000800` had the longest non-steep return at 213.33 m. The report includes exact measurements for the smallest qualifying combination at each site. Without a qualifying floor, none can be counted as a pass or discretion.
 
@@ -27,6 +45,6 @@ Of 21,418 mask-intersecting records, 5,582 were ambiguous, 3,859 were excluded b
 
 ## Evidence and replay
 
-The [decision table](snowrecon_us_r2_decision_table.json) lists the source path for each count at [the baseline](https://github.com/Horizon88/land-app/tree/90bde8937317d1624e292477405f73c67fb5e9a4), plus the [separately pinned public-terrain follow-up](https://github.com/Horizon88/land-app/blob/ee435ba80a774162ee51bd6272ae67d2281f3efa/data/snowrecon_us_base_usfs_shadow_2.json) and the Wyoming measurements in this revision.
+The [decision table](snowrecon_us_r2_decision_table.json) lists the source path for each count at [the baseline](https://github.com/Horizon88/land-app/tree/046dad671b8c9defeebc775f9df9bd92d194c3d8), plus the [separately pinned public-terrain follow-up](https://github.com/Horizon88/land-app/blob/ee435ba80a774162ee51bd6272ae67d2281f3efa/data/snowrecon_us_base_usfs_shadow_2.json) and the Wyoming measurements in this revision.
 
 With the baseline geography caches used by #217 and #226 and both commits available locally, run `python scripts/snowrecon_r2_lever.py` from this revision. Use an empty WY_LEVER_WORK directory. Stages are prepare, masks, inventory, plan, run and publish. The parcel service is live. Check the retained ID digest and source hashes before comparing a later run.

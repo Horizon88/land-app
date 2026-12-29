@@ -19,7 +19,7 @@ from snowrecon_wy_sweep import us, mt, swan
 from snowrecon_ak_kenai import save, load
 
 ROOT = ak.ROOT
-BASE = "90bde8937317d1624e292477405f73c67fb5e9a4"
+BASE = "046dad671b8c9defeebc775f9df9bd92d194c3d8"
 WORK = Path(os.environ.get("WY_LEVER_WORK", "/tmp/wy20"))
 OUT = ROOT / "data/snowrecon_us_wy_terrain_first.json"
 REPORT = OUT.with_suffix("") / "report.json"
@@ -663,12 +663,20 @@ def decision_table(wy_report, d2):
             r0_sources=Counter(p for p, _ in published),
         )
         if state == "NV":
-            row.update(status="pending", r2_pass_rows=None, r2_sites=None, terrain_ready_sites=None)
+            row.update(
+                status="pending",
+                r2_discretion_rows=None,
+                r2_near_rows=None,
+                lot_counts=None,
+                r2_pass_rows=None,
+                r2_sites=None,
+                terrain_ready_sites=None,
+            )
             continue
         if state in ("MT", "ID", "WY"):
             tested = [r for c in a["cells"] if c["state"] == state for r in c.get("sites", [])]
             ref = a["summary"]["states"][state]
-            passed = [r["ids"] for r in tested if r["shadow_tier"] == "pass"]
+            items = [(r["ids"], r) for r in tested]
             blocked = [
                 r["ids"]
                 for r in tested
@@ -685,10 +693,9 @@ def decision_table(wy_report, d2):
         else:
             tested = [r for r in b["cards"] + b["sites"] if r["state"] == state]
             ref = next(r for r in b["summary"][state]["rungs"] if r["rung"] == "R2")
-            passed = [
-                r["parcel"].split("+")
+            items = [
+                (r["parcel"].split("+"), next(v for v in r["rungs"] if v["rung"] == "R2"))
                 for r in tested
-                if next(v for v in r["rungs"] if v["rung"] == "R2")["shadow_tier"] == "pass"
             ]
             blocked = [
                 r["parcel"].split("+")
@@ -713,6 +720,23 @@ def decision_table(wy_report, d2):
                     closure=read(close)["conclusion"],
                     north_blues=read(close)["areas"]["North Blues / Elkhorns"],
                 )
+        passed = [ids for ids, r in items if r["shadow_tier"] == "pass"]
+        groups = sites(passed)
+        assert len(groups) == ref["distinct_shadow_sites"]
+        if state == "WY":
+            groups = [s["example"]["ids"] for s in wy_report["site_examples"]]
+        ordered = sorted(groups, key=lambda g: (len(g), g))
+        discretion = [
+            dict(ids=ids, **r["shortfall"]) for ids, r in items if r["shadow_tier"] == "discretion"
+        ]
+        row.update(
+            r2_discretion_rows=len(discretion),
+            r2_discretion=discretion,
+            r2_near_rows=sum(r["shadow_tier"] == "near" for _, r in items),
+            lot_basis="terrain_ready_minimum" if state == "WY" else "shadow_pass_component",
+            sites_by_lot_count=ordered,
+            lot_counts=dict(sorted(Counter(len(g) for g in ordered).items())),
+        )
         assert len(passed) == ref["shadow_passes"]
         row.update(
             r2_pass_rows=len(passed),

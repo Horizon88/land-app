@@ -127,3 +127,26 @@ def test_ledger_reconciles():
         assert sum(r["r0_sources"].values()) == r["r0_pass_rows"] >= r["r0_sites"]
         if state != "NV":
             assert r["r2_pass_rows"] >= r["r2_sites"] >= r["r2_sites_without_published_parcel_overlap"]
+
+
+def test_lot_counts_and_discretion():
+    rows = d.load(d.TABLE)["rows"]
+    for state, counts, near in [
+        ("MT", [9, 2, 1], 3),
+        ("ID", [8, 2, 2, 1], 12),
+        ("WA", [4, 4, 2, 0, 1], 14),
+        ("OR", [1], 1),
+        ("WY", [2, 2, 1, 0, 1], 0),
+    ]:
+        r = rows[state]
+        groups = r["sites_by_lot_count"]
+        assert groups == sorted(groups, key=lambda g: (len(g), g))
+        assert [len(g) for g in groups] == [i for i, n in enumerate(counts, 1) for _ in range(n)]
+        assert r["r2_near_rows"] == near
+        assert r["r2_discretion_rows"] == len(r["r2_discretion"]) == int(state in ("MT", "WA"))
+    for state, pid, margin in [
+        ("MT", "07383224101010000", -3.74685645053273),
+        ("WA", "P51096", -4.96677722081904),
+    ]:
+        (entry,) = rows[state]["r2_discretion"]
+        assert entry["ids"] == [pid] and entry["margin"] == margin
