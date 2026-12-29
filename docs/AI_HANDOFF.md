@@ -42,6 +42,23 @@ python3 scripts/snowrecon_decision_deck.py
 python3 scripts/check_snowrecon_polygons.py
 ```
 
+## Honshu ledger r1
+
+The [ledger](snowrecon_honshu_ledger.json) combines resort groups and the full parcel pool. Selected rows share no lots within a lane. Overlapping alternatives retain their fingerprint and measurements. Strict bases exclude A13 layers 08 and 10 and A12 layer 06. The ski-through lane allows adjacent protection forest without clearing and keeps the low point on the base. Neither lane proves private title. P1 means every base parcel is over 30 m outside A13 layer 09.
+
+Use B's extracted MOJ and road cache (`SNOWRECON_MOJ_CACHE`), the pinned Honshu and water archives (`SNOWRECON_HONSHU_BATCH_CACHE`, `SNOWRECON_LANDUSE_CACHE`) and an external `SNOWRECON_LEDGER_CACHE` with A's cache under `resorts/` and a dedicated `dem/`. Start a new cache if inputs change.
+
+```sh
+export SNOWRECON_DEM_CACHE="$SNOWRECON_LEDGER_CACHE/dem"
+for step in ingest measure grow packet publish; do
+  python3 scripts/snowrecon_honshu_ledger.py "$step" || exit 1
+done
+```
+
+Growth allows 0.1 ha connectors, six lots and 200 attempts per seed within a 3,000-tile DEM1A budget. G0–G8 cover numbered lots, overlays, base low point, DEM, relief, steep runs, connected return, diagnostic v2 snow and road access. DEM5A stays provisional. Cache-only `publish` stamps the [lookup CSV](snowrecon_honshu_registry_packet.csv) into the JSON. Store only registry status. No HB allocation.
+
+**Paid registry lookup on hold pending the snow-normals decision.** At the measured low point of 平川市 小国和古婦沢 1-6, G02-12 reports 210 cm and passes diagnostic v2 only. The G02-22 replay in #169 reports 151 cm, below both Tohoku floors (v1 236.4 cm and v2 172 cm). This affects the strict base and its ski-through configuration with 1-3. Neither is in the paid packet. Choosing v2 alone would leave both below the newer floor.
+
 ## SnowRecon Run 88 · Search under the three pending decisions
 
 Open [Policy decisions](index.html?search=88#snowrecon-hokkaido-batch) to compare the recorded replay with the bounded search. The [search evidence](snowrecon_preview_search.json) records each attempt by outline hash. Counts include the live five. A slot is a terrain evaluation, and several trials can use the same tiles or share a lot. A limit is unresolved, including when the cat-route window would exceed the tile cap.

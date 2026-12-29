@@ -1803,6 +1803,82 @@ def check_snake_schell(folder):
                 all(type(r[k]) is int and r[k] >= 0 for k in counts) and
                 (r["max_private_m"] is None or type(r["max_private_m"]) is float and
                  math.isfinite(r["max_private_m"])), "White Pine totals")
+def check_honshu_ledger(data=None, packet=None):
+    import csv
+    import hashlib
+    import io
+    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, cached_payload
+
+    if data is None:
+        data = cached_payload(HONSHU_LEDGER)
+    if packet is None:
+        packet = (DOCS.parent / HONSHU_PACKET).read_text()
+    forbidden = re.compile(r"所有者|氏名|住所|owner|name_of|address|holder", re.I)
+
+    def inspect(item):
+        if isinstance(item, dict):
+            for key, value in item.items():
+                require(not forbidden.search(key), "Honshu restricted field")
+                inspect(value)
+        elif isinstance(item, list):
+            for value in item:
+                if isinstance(value, (dict, list)):
+                    inspect(value)
+
+    inspect(data)
+    require(set(data) == {"rows", "alternatives", "overlap", "packet", "dem1a_tiles"}, "ledger fields")
+    require(0 <= data["dem1a_tiles"] <= 3000, "Honshu tile budget")
+    fields = set(("key code lane origin stage site registry gates snow_v1 snow_v2 snow_cm dem provisional "
+                  "low road_m relief_m return_m steep_m robustness first_stop tile_ids a13_09_outside_30m").split())
+    allowed = {"registry", "relief", "steep", "return", "snow", "road", "provisional", "robustness",
+               "low_outside_base", "no_dem", "tile_budget"}
+    seen = set()
+    for group in ("rows", "alternatives"):
+        for row in data[group]:
+            expected = fields | ({"parcels"} if group == "rows" else set())
+            require(set(row) - {"growth"} == expected, "Honshu row fields")
+            require(row["key"] not in seen and re.fullmatch("[0-9a-f]{64}", row["key"]), "ledger fingerprint")
+            seen.add(row["key"])
+            require(row["registry"] in ({"status": "hold"}, {"status": "confirmed_clear"},
+                                        {"status": "confirmed_block"}), "registry status only")
+            require(row["lane"] in ("strict", "base+ski-through") and row["origin"] in ("A", "B", "ledger")
+                    and row["first_stop"] in allowed, "Honshu lane or stop")
+            require(set(row["gates"]) == {f"G{i}" for i in range(9)}
+                    and all(v is None or type(v) is bool for v in row["gates"].values()), "Honshu gates")
+            require(row["robustness"] is None or set(row["robustness"]) ==
+                    {"median_m", "p25_m", "max_steep_m", "passed"}, "Honshu robustness")
+            if "growth" in row:
+                g = row["growth"]
+                require(set(g) == {"attempts", "stops", "best"} and
+                        sum(g["stops"].values()) == g["attempts"] <= 200, "growth attempts")
+                require(set(g["stops"]) <= allowed | {"national", "farm", "disconnected_base",
+                        "land_permit", "land_blocked", "land_unknown", "land_unavailable"}, "growth stops")
+            for p in row.get("parcels", []):
+                require(set(p) == {"所在", "地番", "geometry", "through", "area_m2"}, "ledger parcel fields")
+                require(re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", p["地番"]), "ledger MOJ number")
+                require(set(p["geometry"]) == {"type", "coordinates"} and p["geometry"]["type"] == "Polygon"
+                        and coordinates(p["geometry"]["coordinates"], 2), "ledger polygon")
+    table = list(csv.reader(io.StringIO(packet)))
+    require(table and not any(forbidden.search(k) for k in table[0]), "Honshu restricted CSV column")
+    require(table[0] == ["key", "rank", "municipality_code", "所在", "地番", "area_m2", "lane", "checks"],
+            "Honshu packet columns")
+    rows = {r["key"]: r for r in data["rows"]}
+    expected = []
+    labels = set()
+    for rank, key in enumerate(data["packet"], 1):
+        require(key in rows and rows[key]["first_stop"] == "registry", "packet eligibility")
+        row = rows[key]
+        for p in row["parcels"]:
+            label = row["code"], p["所在"], p["地番"]
+            if p["through"] or label in labels:
+                continue
+            labels.add(label)
+            expected.append([key, str(rank), *label, str(p["area_m2"]), row["lane"], "甲区 owner class; 乙区 地上権/分収"])
+    require(table[1:] == expected, "Honshu packet content")
+    # Pin reviewed public labels and measurements, including all free text and nested values.
+    encoded = json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+    require(hashlib.sha256(encoded).hexdigest() == "119c3be074e80280098d2cb33621b6f27f32025e9294cfd28f5d464f9b0f2b7b", "reviewed Honshu ledger")
+    print("Checked Honshu ledger and", len(labels), "registry requests.")
 
 
 def main():
@@ -1814,6 +1890,7 @@ def main():
     check_privacy(DOCS, coordinates)
     from snowrecon_wyoming_map import check as check_wyoming
     check_wyoming(DOCS / "snowrecon_us/wyoming")
+    check_honshu_ledger()
     check_preview_search()
     check_iwate()
     check_frontier()
