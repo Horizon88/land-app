@@ -1,5 +1,7 @@
 # NRCS-RUN · retained R0 decisions
 
+> Historical snapshot. See the [separate manual NRCS comparison](snowrecon_us_awdb_manual.md) for the delivered observations.
+
 **No refit was performed.** GitHub accepted one [manual dispatch](https://github.com/Horizon88/land-app/actions/runs/52542098700)
 on 2026-12-29 at commit `046dad671b8c9defeebc775f9df9bd92d194c3d8`.
 The [fetch job](https://github.com/Horizon88/land-app/actions/runs/52542098700/job/162562288793)

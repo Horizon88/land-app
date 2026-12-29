@@ -53,7 +53,7 @@ def test_request_and_manifest(tmp_path, monkeypatch):
         fetch.main(folder)
     url = request.call_args.args[0][-1]
     assert url.startswith(fetch.URL + "?stationTriplets=" + key)
-    assert "elements=SNWD&duration=DAILY&beginDate=POR&endDate=2026-06-30" in url
+    assert "elements=SNWD&duration=DAILY&beginDate=1900-01-01&endDate=2026-06-30" in url
     assert (folder / fetch.filename(key)).read_bytes() == raw
     manifest = json.loads((folder / "manifest.json").read_bytes())
     assert manifest["entries"][key]["sha256"] == sha256(raw).hexdigest()
