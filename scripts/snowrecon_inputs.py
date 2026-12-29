@@ -171,6 +171,9 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    "docs/snowrecon_us/mtidwy-assemblies/sites.json": ((
+        "scripts/snowrecon_site_profiles.py", "docs/snowrecon_us/mtidwy-assemblies/index.json",
+        "docs/snowrecon_us/mtidwy-assemblies/assemblies.json", *US_GATE_INPUTS), "site_profiles.py build"),
     "docs/snowrecon_us/mtidwy-assemblies/index.json": ((
         *(f"scripts/snowrecon_{s}.py" for s in ("mtidwy_assemblies", "mtidwy_recovery", "id_sweep",
             "mtid_gaps", "clearwater_mt", "clearwater", "swmt", "swan", "bigbelt", "inholdings",
@@ -376,6 +379,13 @@ PRODUCTS = {
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py",
         "docs/snowrecon_us/wa-west/fits.json", "docs/snowrecon_us/wa-west/report.json",
         "docs/snowrecon_us/wa-west/neighbors"), "wa_west.py"),
+    "docs/snowrecon_us/wy-sweep/index.json": (("scripts/snowrecon_wy_sweep.py", "scripts/snowrecon_wy_ranch.py",
+        "docs/snowrecon_us/id-sweep/index.json",
+        "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py",
+        *("docs/snowrecon_us/wy-sweep/" + f + ".json" for f in ("fits", "report", "idaho/fits", "idaho/report"))),
+        "wy_sweep.py build"),
     "docs/snowrecon_us/plateaus/index.json": (("scripts/snowrecon_plateaus.py",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "plateaus.py"),
@@ -468,6 +478,13 @@ PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((
     "docs/snowrecon_us/pnw-sweep/index.json", "scripts/snowrecon_pnw_recovery.py",
     "docs/snowrecon_us/pnw-recovery/audit.json", "docs/snowrecon_us/pnw-recovery/report.json",
     "docs/snowrecon_us/east-or/closeout.json"), "pnw_recovery.py")
+
+
+PRODUCTS["docs/snowrecon_us/pnw-assemblies/index.json"] = ((
+    *PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"][0],
+    "scripts/snowrecon_pnw_assemblies.py", "scripts/snowrecon_pnw_expand.py",
+    *(f"docs/snowrecon_us/pnw-assemblies/{name}.json" for name in ("seeds", "plan", "assemblies", "report"))),
+    "pnw_expand.py")
 
 
 def dependencies(product, root=ROOT):
