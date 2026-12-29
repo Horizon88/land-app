@@ -2024,6 +2024,26 @@ def check_view_clear():
             "unreviewed Run 110 survey or screenshots")
 
 
+def check_fewlot_furano():
+    import hashlib
+    from snowrecon_inputs import FEWLOT_FURANO, FEWLOT_FURANO_PACKET, ROOT
+
+    product = ROOT / FEWLOT_FURANO
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FEWLOT_FURANO_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run114").iterdir())
+    require(0 < len(shots) <= 5, "Run 114 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 114 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "18dd4998726898ebecf562dffc7d7b184db9a485be381c6d258c2892e9f42beb",
+            "unreviewed Run 114 survey or screenshots")
+
+
 def check_backlog_105():
     import hashlib
     from snowrecon_inputs import BACKLOG_105, BACKLOG_105_PACKET, ROOT
@@ -2846,6 +2866,7 @@ def main():
     check_cache_complete()
     check_fewlot_niseko_ring()
     check_view_clear()
+    check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
     check_capacity_new_sites()
