@@ -119,6 +119,8 @@ CANDIDATE_OPS_IDS = (
 CANDIDATE_OPS = "docs/snowrecon_candidate_ops.json"
 WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
+BACKLOG_106 = "docs/snowrecon_backlog_106.json"
+BACKLOG_106_PACKET = "data/snowrecon_handoff_backlog_106.csv"
 LIFT_GROWTH = "docs/snowrecon_lift_growth.json"
 LIFT_GROWTH_PACKET = "data/snowrecon_handoff_lift_growth.csv"
 FRINGE = "docs/snowrecon_fringe_g02_22.json"
@@ -160,6 +162,19 @@ BACKLOG_105_PACKET = "data/snowrecon_handoff_backlog_105.csv"
 VIEW_FIRST = "docs/snowrecon_view_first.json"
 VIEW_FIRST_PACKET = "data/snowrecon_handoff_view_first.csv"
 PRODUCTS = {
+    BACKLOG_106: ((BACKLOG_106_PACKET, LIFT_GROWTH, CACHE_COMPLETE, FRINGE, FRINGE_RDCL,
+                   NISEKO_SEARCH, FURANO_ROADS, FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES,
+                   GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, LANDUSE, PERMITS, DOYU_TABLE, RDCL,
+                   WHOLELOT, DECISIONS, BATCH, POLICY, CURRENT_CARDS, MESH, G02_22,
+                   "docs/snowrecon_candidate_book.json", "data/snowrecon_floor_check.json",
+                   "scripts/snowrecon_moj2026.json", "scripts/snowrecon_lift_growth_sources.json",
+                   "scripts/snowrecon_us_gates.json", "data/snowrecon_snowline.json",
+                   *(f"scripts/snowrecon_{k}.py" for k in ("backlog_106", "lift_growth", "tile_plan",
+                     "fringe_g02_22", "g02_22_search", "g02_22_resume", "bst", "components", "restation",
+                     "lidar", "handoff_audit", "scan", "hb_discretion", "niseko_g02_22", "tbar",
+                     "terrain", "batch", "core", "preview_search", "routes", "parcels_src", "japan",
+                     "tbar_decision", "bst_publish", "permits", "landuse", "forest", "opportunity", "snowline"))),
+                  "backlog_106.py --max-new-tiles 3000"),
     LIFT_GROWTH: ((LIFT_GROWTH_PACKET, FRINGE, FRINGE_RDCL, NISEKO_SEARCH, FURANO_ROADS,
                    FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES, GRID, CURRENT_SEARCH,
                    RESUME, FLOOR_CURRENCY, LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS,
@@ -675,6 +690,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    BACKLOG_106: FLOOR | GATES | {"mesh_src"},
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
@@ -720,6 +736,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    BACKLOG_106: {"plots": LOTS | {"parcel_geometries"}},
     LIFT_GROWTH: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_FIRST: {"plots": LOTS | {"parcel_geometries"}},
     CACHE_COMPLETE: {"plots": LOTS | {"parcel_geometries"}},
@@ -920,6 +937,7 @@ PROJECTIONS = {
 }
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
+PROJECTIONS[BACKLOG_106, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[LIFT_GROWTH, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FRINGE, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[
