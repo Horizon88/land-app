@@ -19,7 +19,7 @@ th{color:#b9cbd9;font-weight:500}th:first-child{text-align:left}td{width:24%}
 details p{font-size:.92rem}
 @media(max-width:520px){table{font-size:13px}td{width:23%}section{padding:10px}}
 </style>
-<nav><a href="../../index.html#snowrecon-pnw-sweep">Original sweep</a><a href="../pnw-recovery/index.html">Recovery audit</a></nav>
+<nav><a href="../../index.html#snowrecon-pnw-assemblies">Open assemblies in Plot Swipe</a><a href="../../index.html#snowrecon-pnw-sweep">Original sweep</a><a href="../pnw-recovery/index.html">Recovery audit</a></nav>
 <small>SNOWRECON &nbsp; / &nbsp; DIAGNOSTIC ONLY</small>
 <h1>Pacific Northwest snow evidence</h1>
 <p id="outcome" role="status">Loading station evidence…</p>
@@ -31,9 +31,9 @@ details p{font-size:.92rem}
 <p>Missing values (—) mean the fit could not establish that measurement. Distances below are in metres.</p>
 <details><summary>Exact measurements and station IDs</summary><div id="stations"></div></details>
 </section>
-<h2>Assembly search pending</h2>
-<p id="plan">No new assembly decisions have been made.</p>
-<nav><a href="shadow_dossier.json">Snow evidence</a><a href="seeds.json">Seeds and exclusions</a><a href="plan.json">Resume plan</a></nav>
+<h2>R0 assembly search</h2>
+<p id="plan">Loading screening results…</p>
+<nav><a href="shadow_dossier.json">Snow evidence</a><a href="seeds.json">Seeds and exclusions</a><a href="report.json">Results</a><a href="plan.json">Search plan</a></nav>
 <script>
 const el=id=>document.getElementById(id);
 const get=async path=>{const res=await fetch(path);if(!res.ok)throw Error(path);return res.json()};
@@ -54,10 +54,10 @@ function show(site){
     el('stations').append(p);
   }
 }
-Promise.all([get('shadow_dossier.json'),get('plan.json')]).then(([data,plan])=>{
+Promise.all([get('shadow_dossier.json'),get('plan.json'),get('report.json')]).then(([data,plan,report])=>{
   const {rows,sites}=data;
   el('outcome').textContent='All '+rows.length+' combinations lack a verified R0 snow floor. Washington has '+sites.WA.R1.length+' distinct sites under R1 and '+sites.WA.R2.length+' under R2. Oregon adds one R2 site in Baker County.';
-  el('plan').textContent=plan.seeds.length+' seeds across '+plan.cells.length+' cells await testing. Available disk space was below the 5 GiB minimum. No new plots have been ranked.';
+  el('plan').textContent=plan.seeds.length+' seeds across '+plan.cells.length+' cells yielded '+report.routed+' connected configurations. Plot Swipe includes '+report.passes+' new passes at '+report.distinct_pass_sites+' sites and '+report.published.discretion+' discretion card.';
   rows.forEach((r,i)=>el('pick').add(new Option(r.county+', '+r.state+' · '+r.parcel,i)));
   el('pick').onchange=()=>show(rows[el('pick').selectedIndex]);
   show(rows[0]);el('panel').hidden=false;

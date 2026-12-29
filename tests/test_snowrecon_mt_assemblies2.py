@@ -70,3 +70,13 @@ def test_discretion():
         wave.us.apply(row)
         assert row["calibration"]["tier"] == tier
         assert row["passed"] is (tier == "pass")
+
+
+def test_extensions_are_not_new_sites():
+    report = wave.read(wave.OUT / "report.json")
+    assert report["new_pass_sites"] == 0
+    assert report["extension_sites"] == report["distinct_pass_sites"] == 2
+    passes = {r["snowrecon_id"] for r in wave.read(wave.OUT / "index.json")["rows"] if r["passed"]}
+    assert len(passes) == 20 and set(report["extensions"]) == passes
+    assert "ASM-MT-D69DA6EA1AD53120" in report["extensions"]["ASM-MT-3FFC3E889881C72E"]
+    assert "ASM-MT-3C220778867CD07B" in report["extensions"]["ASM-MT-1BA943C07878D7E9"]

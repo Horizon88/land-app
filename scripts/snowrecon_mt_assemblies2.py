@@ -412,12 +412,51 @@ def publish():
     )()
 
 
+    label_sites()
+
+
+def site_history(rows):
+    """Match whole connected components, including indirect parcel overlap."""
+    prior_passes = [(set(members(r)), identity(r)) for r in read(asm.OUT / "assemblies.json")["rows"]
+                    if r["passed"] and r["area"].endswith(", MT")]
+    extensions = {}
+    sites = asm.sites(rows)
+    existing = 0
+    for site in sites:
+        keys = set(site)
+        matches = sorted(pid for group, pid in prior_passes if group & keys)
+        if not matches:
+            continue
+        existing += 1
+        for row in rows:
+            if row["passed"] and keys.intersection(members(row)):
+                extensions[identity(row)] = matches
+    return dict(new_pass_sites=len(sites) - existing, extension_sites=existing, extensions=extensions)
+
+
+def label_sites():
+    report = read(OUT / "report.json")
+    index = read(OUT / "index.json")
+    index.pop("_inputs")
+    history = site_history(index["rows"])
+    report.update(history)
+    index.update(history)
+    mt.save(OUT / "report.json", report)
+    mt.save(OUT / "index.json", asm.stamped(PRODUCT, index))
+
+
+
 def validate(folder=OUT, metrics=None):
-    extra = "a b c assembly no_contact missing_fit wave1 repeat selected central west regeneration bitterroot".split()
+    extra = "new_pass_sites extension_sites extensions a b c assembly no_contact missing_fit wave1 repeat selected central west regeneration bitterroot".split()
     check_fields = configured(
         asm.check_fields, DECKS=asm.DECKS + extra + ["swmt", "mtidwy-recovery", "Deer Lodge, MT"]
     )
     configured(asm.validate, PRODUCT=PRODUCT, check_fields=check_fields)(folder, metrics)
+    history = site_history(read(folder / "assemblies.json")["rows"])
+    for name in ("report.json", "index.json"):
+        data = read(folder / name)
+        if any(data.get(k) != v for k, v in history.items()):
+            raise ValueError("Prior site classification")
     if read(folder / "seeds.json")["decisions"] != decisions():
         raise ValueError("Prior decisions changed")
 

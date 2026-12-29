@@ -6,7 +6,7 @@ export const regions = {
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
   'mt-assemblies-2':'Montana assemblies · wave 2',
-  'pnw-assemblies':'Pacific Northwest · assembly evidence',
+  'pnw-assemblies':'Pacific Northwest · assemblies',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -46,12 +46,6 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
-    if(tab==='pnw-assemblies'){
-      // Diagnostic snow comparisons have no plot IDs or evaluated assemblies.
-      const {rows}=await readJSON('snowrecon_us/pnw-assemblies/shadow_dossier.json');
-      notices.set(tab,rows.length+' diagnostic combinations. No new assemblies were evaluated.');
-      return [];
-    }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
       const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
@@ -72,7 +66,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
-    const {rows,contexts,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
         dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
@@ -81,7 +75,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
       const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
-      if(tab==='mt-assemblies-2') listing.westNeighbors=contexts[v.seed];
+      if(tab==='mt-assemblies-2'){
+        listing.westNeighbors=contexts[v.seed];
+        listing.priorSite=extensions[v.snowrecon_id]?.[0];
+      }
       return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
         members:v.parcel_shapes||v.parcels,review:v,
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
@@ -107,8 +104,10 @@ export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
+  const assembly=r.snowrecon_id?.startsWith("PNA-");
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(r.priorSite) lines.push("Extension of an existing #240 pass site · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
   if(miss || v.tier==='discretion'||v.shortfall_m!=null){
@@ -118,6 +117,8 @@ export function summary(r){
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
     if(exact && miss)
       lines.push(label+' '+value+' m · '+(-miss.margin)+' m short of '+cutoff+' m, included by discretion');
+    else if(assembly && miss)
+      lines.push(`${label} ${value} m · ${-miss.margin} m short of ${cutoff} m`);
     else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
@@ -130,9 +131,10 @@ export function summary(r){
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
   } else {
+    if(assembly) lines.push('Above floor '+v.vert_above_snowline_m+' m'+(miss?'':' · Return '+v.return_15_25_m+' m'));
     lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
-      'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+' · above floor '+metres(v.vert_above_snowline_m??v.above_m),
-      'Return '+metres(v.return_15_25_m??v.return_m)+' · road '+metres(v.road_m)+' · winter access unverified',
+      'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+(assembly?'':' · above floor '+metres(v.vert_above_snowline_m??v.above_m)),
+      (assembly?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
       'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
     if(r.westNeighbors && v.usfs_shared_m!=null)
       lines.push('USFS frontage '+v.usfs_shared_m+' m · '+(v.usfs_adjacent?'USFS within 50 m':'No USFS within 50 m')+(v.inholding?' · inholding':''));

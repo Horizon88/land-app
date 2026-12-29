@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'), path=require('node:path'), fs=requir
 const root=path.resolve('docs'), origin='https://land.test/';
 const {rows}=require('../docs/snowrecon_us/mt-assemblies-2/index.json');
 const first=rows.find(r=>r.tier==='discretion')||rows[0];
-const other=rows.find(r=>r.tier!=='fail' && r!==first);
+const other=rows.find(r=>r.passed);
 async function check(browser,width){
   const page=await browser.newPage({viewport:{width,height:844}});
   const errors=[];
@@ -39,6 +39,7 @@ async function check(browser,width){
     await page.click('.snow-pin-save');
     await page.click('#triKeep');
     await open(other);
+    assert.match(await page.innerText('#triageCard'),/Extension of an existing #240 pass site · ASM-MT-/);
     await page.click('#triSkip');
     await page.reload({waitUntil:'domcontentloaded'});
     await open(first);
