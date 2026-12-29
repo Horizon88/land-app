@@ -705,7 +705,9 @@ const directLink = new AsyncFunction('readJSON', 'location', `
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
         userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
   function render(){}
-  ${section('  let MANIFEST;', '  // A code or import link')}
+  // Deck adapters resolve relative to docs/index.html. Their render hooks live outside this slice.
+  let loadInholdings, snowBaseDeck, snowCatalog, snowMetrics, publicLandLine, snowPlanner, snowVerdict;
+  ${section('  let MANIFEST;', '  // A code or import link').replaceAll("import('./", "import('../docs/")}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
   ${section('  function mergeListings(', '  // ---- cross-references:')}
