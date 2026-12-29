@@ -124,6 +124,8 @@ PRODUCTS = {
                                          "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "inholdings.py"),
     "docs/bitterroot/index.json": (("scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS),
                                     "bitterroot.py ~/.cache/snowrecon/bitterroot"),
+    "data/snowrecon_ladder_controls.json": ((*US_GATE_INPUTS, "scripts/snowrecon_ladder_controls.py",
+        "data/snowrecon_us_calibration.json"), "ladder_controls.py ~/.cache/snowrecon/us-controls"),
     "data/snowrecon_us_calibration.json": ((*US_GATE_INPUTS, "docs/bitterroot/index.json",
                                            "docs/snowrecon_inholdings.json", "docs/snowrecon_terrain.json"),
                                           "us_gates.py ~/.cache/snowrecon/us-controls"),
