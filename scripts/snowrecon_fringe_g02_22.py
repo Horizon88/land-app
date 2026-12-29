@@ -22,7 +22,8 @@ import numpy as np
 import shapely as sh
 from PIL import Image
 
-import snowrecon_coverage_bounds as bounds
+from snowrecon_niseko_g02_22 import gaps
+from snowrecon_pinned_json import pinned
 import snowrecon_g02_22_resume as resume
 import snowrecon_parcels_src as xml
 import snowrecon_resorts as resorts
@@ -389,7 +390,7 @@ def claimed():
                 c.digest(sh.geometry.shape(p["geometry"]))
                 for p in card["map"]["parcels"]
             )
-    prior = [bounds.pinned(*args) for args in PRIOR]
+    prior = [pinned(*args) for args in PRIOR]
     cards = [r for d in prior for r in d["sites"]] + inputs.cached_payload(
         inputs.RESUME
     )["sites"]
@@ -745,9 +746,13 @@ def search(name, town, rows, idx, pistes, inventory, runner):
             runner.test(row, base, idx, pistes)
         if row["gate"] == "coverage":
             if (row.get("coverage_ratio") or 0) >= 0.99 and budget.reserve(set()):
-                info, _ = bounds.measure(
-                    bounds.item("r99", GROUP, name, stage, g, base, record=row)
-                )
+                # Run 96's read-only diagnostics check the surface digest.
+                # Retain the Run 99 subset without changing the coverage hold.
+                info = gaps(g, row, stage == "component")["bounds"]
+                # Run 96 omits mode. Run 99 explicitly records null where
+                # neither return mode could be certified.
+                if info.get("terrain") in ("indeterminate", "certified fail"):
+                    info["mode"] = None
                 row["bounds_info"] = {
                     k: info[k]
                     for k in (

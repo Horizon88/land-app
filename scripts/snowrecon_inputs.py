@@ -139,7 +139,7 @@ PRODUCTS = {
               "data/snowrecon_snowline.json",
               *(f"scripts/snowrecon_{k}.py" for k in ("fringe_g02_22", "opportunity", "g02_22_search",
                 "g02_22_resume", "bst", "components", "restation", "lidar", "handoff_audit",
-                "scan", "hb_discretion", "coverage_bounds"))), "fringe_g02_22.py --groups rusutsu-south"),
+                "scan", "hb_discretion", "pinned_json", "niseko_g02_22", "coverage_bounds"))), "fringe_g02_22.py --groups rusutsu-south"),
     COVERAGE_BOUNDS: ((CURRENT_SEARCH, CURRENT_CARDS, DECISIONS, POLICY_REPORT, TBAR_DECISION,
                        DECISION_PROOF, FLOOR_CURRENCY, COMPONENTS, PIPELINE, SEEDS, TRIM, GRID,
                        DOYU_TABLE, MESH, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
