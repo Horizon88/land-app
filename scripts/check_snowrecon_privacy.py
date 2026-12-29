@@ -1692,6 +1692,21 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_capacity_new_sites():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
+
+    # Lock both the reviewed public text and the lot-fingerprint-only ledger.
+    digest = hashlib.sha256()
+    product = ROOT / CAPACITY_NEW_SITES
+    for path in (product, product.with_suffix(".html")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    require(digest.hexdigest() == "65445aa42b0fdc6b4be9a02a74426ea266710cb71cb06ea3159c206ed9c32861",
+            "unreviewed capacity report")
+
+
 def check_frontier():
     import hashlib
     from snowrecon_inputs import CAPACITY_AREAS, CAPACITY_SOURCES, FRONTIER, cached_payload
@@ -2370,6 +2385,7 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
