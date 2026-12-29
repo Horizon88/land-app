@@ -37,6 +37,17 @@ def test_packet():
 
 
 def test_seeds_and_discretion():
+    plan = a.read(a.OUT / "plan.json")
+    assert set(plan) == {
+        "status",
+        "minimum_free_bytes",
+        "scratch_limit_bytes",
+        "estimated_bytes",
+        "cells",
+        "seeds",
+        "minimum_shared_m",
+        "max_parcels",
+    }
     rows = a.seeds()["rows"]
     assert len(rows) == 12 and len({r["cell"] for r in rows}) == 8
     assert all(

@@ -22,18 +22,6 @@ DECKS = (
     "warners-east-cascades",
 )
 GIB = 2**30
-# The planner supplied regional counts, not survey coordinates for every area.
-PROBES = [
-    ("Olympics", None, None, [2, 4], None, None, None),
-    ("Siskiyou OR", 42.10, -123.2, 2, None, None, None),
-    ("Kalmiopsis", None, None, 1, None, None, None),
-    ("Strawberry Mountains", 44.30, -118.7, 5, 0.23, None, None),
-    ("Wallowa high", 45.25, -117.3, 5, 0.04, None, None),
-    ("Ochoco", None, None, 2, None, None, None),
-    ("Hart Mountain", None, None, 0, None, None, None),
-    ("Mount Baker west", 48.80, -121.9, None, None, 475, 257),
-    ("Mount Baker north", 48.95, -121.6, None, None, 911, 109),
-]
 
 
 def read(path):
@@ -105,10 +93,6 @@ def plan(seed_data):
         "seeds": seed_data["rows"],
         "minimum_shared_m": 20,
         "max_parcels": 5,
-        "planner_probes": [
-            dict(zip(("area", "lat", "lon", "n", "r2", "floor_m", "se_m"), v))
-            for v in PROBES
-        ],
     }
 
 
