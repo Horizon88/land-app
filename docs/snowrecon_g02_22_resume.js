@@ -13,18 +13,23 @@
     .map(k=>switches[k]).join(' · ') || (s.miss?'Return exception':'No extra switches');
   const gates={floor:'Snow floor',return:'Return',coverage:'Incomplete DEM',geometry:'Geometry',
     cat:'Cat route',road:'Road',steep:'Sustained steep slope',corridor:'Trim search',limit:'Budget limit',
-    relief:'Relief',repeat:'Repeat',shared_lot:'Shared lot',audit:'Audit',passed:'Find'};
+    relief:'Relief',repeat:'Repeat',shared_lot:'Shared lot',audit:'Audit',passed:'Find',discretion:'Discretion',unverified:'Unverified'};
   const breakdown=x=>Object.entries(x.gates).map(([key,n])=>esc(gates[key]||key)+' '+n).join(' · ');
   function summary({sites,groups}){
     const towns=Object.values(groups).flatMap(g=>Object.entries(g.towns));
     const total=k=>towns.reduce((n,[,x])=>n+x.inputs[k],0);
-    const counts=[['Deferred',total('records')],['Measured',total('measured')],['Full DEM',total('full')],['Finds',sites.length]];
+    const counts=[['Deferred',total('records')],['Measured',total('measured')],['Full DEM',total('full')],['Finds',sites.filter(s=>s.tier==='conditional').length],
+      ['Discretion',sites.filter(s=>s.tier==='discretion').length]];
+    const pending=Object.values(groups).flatMap(g=>g.rows.flatMap(r=>[r,...(r.trims||[])]
+      .filter(t=>t.gate==='unverified' && t.miss)
+      .map(t=>`<li>${esc(r.town)} · ${esc(t.outline.slice(0,12))} · ${esc(t.miss.metric)} ${t.miss.measured_m} m · ${t.miss.shortfall_m} m under ${t.miss.cutoff_m} m · snow unverified</li>`)));
     root.innerHTML=`<div class="tag">Run 93 · G02-22</div><h1>Hokkaido search results</h1>
       <p>Only outlines deferred in Run 90. Snow checks use 1991–2020 normals. Live policy is unchanged.</p>
       <div class="counts">${counts.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
-      <h2>Run 93 finds</h2>${sites.map((s,i)=>`<a class="result" href="#${s.id}"><strong>${i+1}. ${esc(s.town)} ${esc(s.map.parcels[0].所在)} ↗</strong>
+      <h2>Run 93 sites</h2>${sites.map((s,i)=>`<a class="result" href="#${s.id}"><strong>${i+1}. ${esc(s.town)} ${esc(s.map.parcels[0].所在)} ↗</strong>
         ${esc(s.tier)} · ${needs(s)}<br><small>${s.snow['G02-22'].cm} cm · ${s.natural?'Natural':'Graded'} return · Steep run ${s.steep} m</small></a>`).join('') ||
         '<p>No new site cleared the required gates in this search.</p>'}
+      ${pending.length?`<h2>Unverified snow</h2><ul>${pending.join('')}</ul>`:''}
       <h2>Deferred outlines</h2><table><thead><tr><th>Town</th><th>In</th><th>DEM1A</th><th>Full</th><th>Left</th></tr></thead>
       <tbody>${Object.entries(groups).map(([key,g])=>`<tr class="group"><th colspan="5">${labels[key]}</th></tr>`+
         Object.entries(g.towns).map(([n,{inputs:x}])=>`<tr><td>${esc(n)}</td><td>${x.records}</td><td>${x.measured}</td><td>${x.full}</td><td>${x.limit}</td></tr>`).join('')).join('')}</tbody></table>
@@ -41,12 +46,12 @@
     const lots=s.map.parcels.map(p=>p.地番);
     const lines=Object.entries(s.view_clear_m).map(([name,v])=>
       name+' '+(v==null?'unverified':s.view_targets.includes(name)?'clear':v>0?'marginal':'blocked')).join(' · ');
-    root.innerHTML=`<header><a href="#">← Run 93 finds</a><small>${s.id}</small></header>
+    root.innerHTML=`<header><a href="#">← Run 93 sites</a><small>${s.id}</small></header>
       <h1>${esc(s.town)} · ${esc(location)}</h1>
       <b class="warn">${esc(s.tier)}</b> · ${needs(s)}
       <div><small>Run 93 scenario only. Live policy unchanged.</small></div>
       ${m?`<p class="warn">${esc(m.metric)} ${m.measured_m} m · ${m.shortfall_m} m under ${m.cutoff_m} m, included by discretion</p>`:''}
-      <p>G02-22 ${s.snow['G02-22'].cm} cm pass · G02-12 ${s.snow['G02-12'].cm} cm ${s.snow['G02-12'].verdict}</p>
+      <p>G02-22 ${s.snow['G02-22'].cm} cm ${s.snow['G02-22'].verdict||'unverified'} · G02-12 ${s.snow['G02-12'].cm} cm ${s.snow['G02-12'].verdict}</p>
       <div class="lift-map" aria-label="Site map"></div><div class="lift-keys"></div>
       <dl>${field('Base lat, lon',s.low[1]+', '+s.low[0])}
       ${field('Lots',lots.join(', '))}

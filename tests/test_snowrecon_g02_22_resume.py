@@ -52,8 +52,29 @@ def test_priority_and_rank():
 
 def test_minimal_needs():
     assert r.needs(True, True, None, False) == ["mesh_src=G02-22"]
-    assert r.needs(False, False, True, True) == [
-        "mesh_src=G02-22", "return_graded", "tbar_flag", "discretion", "verify-doyu"]
+    assert r.needs(True, True, True, False) == ["mesh_src=G02-22", "discretion"]
+    for natural, fits, registry in [(False, True, False), (True, False, False), (True, True, True)]:
+        with pytest.raises(ValueError, match="discretion"):
+            r.needs(natural, fits, True, registry)
+
+
+def test_exception_requires_every_other_gate():
+    metrics = dict(return_msr=dict(median=146, p25=135), relief_1a=150)
+    _, miss = r.exception(metrics)
+    assert r.classification(metrics, "pass", True, True, miss, False) == "discretion"
+    for floor in (None, "marginal", "unknown"):
+        assert r.classification(metrics, floor, True, True, miss, False) == "unverified"
+    assert r.classification(metrics, "fail", True, True, miss, False) is None
+    for natural, fits, registry in [(False, True, False), (True, False, False), (True, True, True)]:
+        assert r.classification(metrics, "pass", natural, fits, miss, registry) is None
+
+
+def test_separate_counts_and_packet_stamp():
+    data = r.inputs.cached_payload(r.inputs.RESUME)
+    assert r.inputs.RESUME_PACKET in json.loads(r.REPORT.read_bytes())["_inputs"]
+    trims = data["groups"]["otaru"]["towns"]["小樽市"]["expansions"]
+    assert trims["discretion"] == trims["finds"] == 1
+    assert trims["gates"]["passed"] == trims["gates"]["discretion"] == 1
 
 
 def test_discretion():
@@ -98,7 +119,7 @@ def test_published_gate_decisions_and_lookup_rows():
         assert ("tbar_flag" in s["needs"]) == s["flag"]
         assert ("return_graded" in s["needs"]) == (not s["natural"])
         if s["miss"]:
-            assert s["tier"] == "discretion" and "discretion" in s["needs"]
+            assert s["tier"] == "discretion" and s["needs"] == ["mesh_src=G02-22", "discretion"]
             m = s["miss"]
             assert 0 < Decimal(m["cutoff_m"]) - Decimal(m["measured_m"]) == Decimal(
                 m["shortfall_m"]) <= r.discretion.MARGIN
@@ -109,7 +130,7 @@ def test_published_gate_decisions_and_lookup_rows():
             if s["lane"] == "verify-doyu":
                 expected.append("verify-doyu")
             assert s["needs"] == expected
-            assert (s["tier"] == "verified on current normals") == (len(expected) == 1)
+            assert s["tier"] == "conditional"
         for p in s["map"]["parcels"]:
             assert set(p) == {"所在", "地番", "geometry", "area_m2"}
             counts[s["town"],p["所在"],p["地番"]] += 1

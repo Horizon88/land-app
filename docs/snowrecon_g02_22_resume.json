@@ -12,7 +12,10 @@
     "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
     "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e",
     "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
-    "scripts/snowrecon_us_gates.json": "e58f2ee4aa57088b270748de152ce9cc6ffec8e622237194beb007f1a444451b"
+    "scripts/snowrecon_us_gates.json": "6f75260e103c13349404dc2fb1809a9c3f960707691a7e828778b41538c4a263",
+    "scripts/snowrecon_hb_discretion.py": "7ec74c4fc69eff4a16bded8b5edfdd72eede7f44440229e2ded0493a3b75957a",
+    "scripts/snowrecon_g02_22_resume.py": "3bd9c76c1bf6147b05db9f8382d2e9cf431cd175e43d402021209e7b86242d15",
+    "data/snowrecon_handoff_resume.csv": "66e6665265ace002d0bf40e2ae7b3ebadbd7e1eb920343d13d20c7c9d4a9b471"
   },
   "discretion_sha256": "891163c1cff1ef8f9be95cadc301629a784e7c6e32576fe50426655f493fbc7b",
   "groups": {
@@ -172,7 +175,7 @@
           "trims": [
             {
               "outline": "96bedbc615a1a2ceea9080a85498a14941fd7cf527528706f0b44c52f149b15d",
-              "gate": "passed",
+              "gate": "discretion",
               "coverage_ratio": 1.0,
               "relief_1a": 166.07,
               "graded_3m": null,
@@ -1715,6 +1718,7 @@
               "shared_lot": 3,
               "floor": 3
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           },
@@ -1730,6 +1734,7 @@
                 "shared_lot": 3,
                 "floor": 3
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 0
             },
@@ -1742,6 +1747,7 @@
                 "coverage": 4,
                 "return": 2
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 0
             }
@@ -1752,9 +1758,11 @@
             "full": 6,
             "gates": {
               "shared_lot": 4,
-              "passed": 2
+              "discretion": 1,
+              "passed": 1
             },
-            "finds": 2,
+            "discretion": 1,
+            "finds": 1,
             "limit": 0
           }
         },
@@ -1770,6 +1778,7 @@
               "floor": 5,
               "corridor": 1
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           },
@@ -1783,6 +1792,7 @@
                 "coverage": 3,
                 "floor": 5
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 0
             },
@@ -1795,6 +1805,7 @@
                 "coverage": 1,
                 "corridor": 1
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 0
             }
@@ -1806,6 +1817,7 @@
             "gates": {
               "repeat": 1
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           }
@@ -4252,6 +4264,7 @@
               "limit": 1,
               "floor": 4
             },
+            "discretion": 0,
             "finds": 1,
             "limit": 1
           },
@@ -4266,6 +4279,7 @@
                 "shared_lot": 3,
                 "floor": 4
               },
+              "discretion": 0,
               "finds": 1,
               "limit": 0
             },
@@ -4279,6 +4293,7 @@
                 "return": 2,
                 "limit": 1
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 1
             }
@@ -4291,6 +4306,7 @@
               "limit": 1,
               "shared_lot": 1
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 1
           }
@@ -4309,6 +4325,7 @@
               "passed": 1,
               "limit": 16
             },
+            "discretion": 0,
             "finds": 1,
             "limit": 16
           },
@@ -4324,6 +4341,7 @@
                 "passed": 1,
                 "limit": 12
               },
+              "discretion": 0,
               "finds": 1,
               "limit": 12
             },
@@ -4337,6 +4355,7 @@
                 "coverage": 2,
                 "limit": 4
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 4
             }
@@ -4348,6 +4367,7 @@
             "gates": {
               "limit": 1
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 1
           }
@@ -4364,6 +4384,7 @@
               "floor": 3,
               "limit": 6
             },
+            "discretion": 0,
             "finds": 2,
             "limit": 6
           },
@@ -4379,6 +4400,7 @@
                 "floor": 3,
                 "limit": 4
               },
+              "discretion": 0,
               "finds": 2,
               "limit": 4
             },
@@ -4391,6 +4413,7 @@
                 "return": 6,
                 "limit": 2
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 2
             }
@@ -4400,6 +4423,7 @@
             "measured": 0,
             "full": 0,
             "gates": {},
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           }
@@ -6479,6 +6503,7 @@
               "passed": 1,
               "limit": 5
             },
+            "discretion": 0,
             "finds": 1,
             "limit": 5
           },
@@ -6493,6 +6518,7 @@
                 "coverage": 7,
                 "passed": 1
               },
+              "discretion": 0,
               "finds": 1,
               "limit": 0
             },
@@ -6506,6 +6532,7 @@
                 "corridor": 1,
                 "limit": 5
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 5
             }
@@ -6517,6 +6544,7 @@
             "gates": {
               "limit": 1
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 1
           }
@@ -6531,6 +6559,7 @@
               "road": 5,
               "limit": 7
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 7
           },
@@ -6544,6 +6573,7 @@
                 "road": 5,
                 "limit": 4
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 4
             },
@@ -6555,6 +6585,7 @@
                 "coverage": 1,
                 "limit": 3
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 3
             }
@@ -6564,6 +6595,7 @@
             "measured": 0,
             "full": 0,
             "gates": {},
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           }
@@ -6580,6 +6612,7 @@
               "geometry": 4,
               "limit": 7
             },
+            "discretion": 0,
             "finds": 0,
             "limit": 7
           },
@@ -6595,6 +6628,7 @@
                 "geometry": 4,
                 "limit": 5
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 5
             },
@@ -6606,6 +6640,7 @@
                 "coverage": 1,
                 "limit": 1
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 1
             },
@@ -6616,6 +6651,7 @@
               "gates": {
                 "limit": 1
               },
+              "discretion": 0,
               "finds": 0,
               "limit": 1
             }
@@ -6625,6 +6661,7 @@
             "measured": 0,
             "full": 0,
             "gates": {},
+            "discretion": 0,
             "finds": 0,
             "limit": 0
           }
@@ -6679,7 +6716,7 @@
       "lane": "base",
       "natural": true,
       "miss": null,
-      "tier": "verified on current normals",
+      "tier": "conditional",
       "relief": 205.89,
       "median": 185.73866605009988,
       "p25": 185.40880711062576,

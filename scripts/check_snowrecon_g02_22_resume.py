@@ -25,7 +25,7 @@ def source_rows(rows, towns):
     require(not expected, "missing limit records")
 
 
-def check_group(group, data, passed):
+def check_group(group, data, published):
     rows = data["rows"]
     towns = r.scope(group)
     source_rows(rows, towns)
@@ -54,16 +54,19 @@ def check_group(group, data, passed):
                 require(trial["gate"] in {"limit", "repeat"}, "missing measurement")
             if "station" in trial:
                 count += 2
-            if trial["gate"] == "passed":
+            if trial["gate"] in ("passed", "discretion"):
+                require((trial["gate"] == "discretion") == bool(trial.get("miss")), "miscounted exception")
+                if trial["gate"] == "discretion":
+                    require(trial["tbar"] is True and not towns[row["town"]]["registry"], "exception hold")
                 key = trial["outline"]
-                require(key not in passed and trial["floor"] == "pass" and trial["cat"] and
+                require(key not in published and trial["floor"] == "pass" and trial["cat"] and
                         trial["coverage_ratio"] == 1 and trial["steep"] < inputs.STEEP_LIMIT and
                         trial["road_m"] <= 1000, "failed gate")
-                passed[key] = group, row["town"], trial
+                published[key] = group, row["town"], trial
     require(count == data["slots"], "MSR accounting")
 
 
-def check_sites(sites, passed):
+def check_sites(sites, published):
     require(sites == sorted(sites, key=r.rank_key), "rank")
     recomputed = []
     used = old.Search({}).used | r.exclusions()
@@ -73,7 +76,12 @@ def check_sites(sites, passed):
         sh.prepare(mask)
         indices, pistes = b.layers(mask), b.ski_index()
     for site in sites:
-        group, name, row = passed.pop(site["fingerprint"])
+        group, name, row = published.pop(site["fingerprint"])
+        require(site["tier"] == ("discretion" if row["gate"] == "discretion" else "conditional"),
+                "gate and card disagree")
+        if site["tier"] == "discretion":
+            require(site["needs"] == ["mesh_src=G02-22", "discretion"] and site["natural"] and
+                    not site["flag"] and site["miss"] == row["miss"], "exception cannot stack")
         towns = r.scope(group)
         require(site["town"] == name and (site["lane"] == "verify-doyu") == towns[name]["registry"],
                 "wrong municipality lane")
@@ -96,23 +104,23 @@ def check_sites(sites, passed):
         require(len(clear) == len(keys), "A13 or farm overlap")
         replay = r.Resume(towns, group)
         result = replay.test_base(name, base, indices, pistes)
-        require(result["gate"] == "passed" and all(row[k] == v for k,v in result.items()), "gate drift")
+        require(result["gate"] == row["gate"] and all(row[k] == v for k,v in result.items()), "gate drift")
         recomputed.extend(replay.sites)
     r.rank(recomputed)
     r.context(recomputed)
-    require(not passed and json.loads(json.dumps(recomputed, allow_nan=False)) == sites, "site evidence")
+    require(not published and json.loads(json.dumps(recomputed, allow_nan=False)) == sites, "site evidence")
 
 
 def main():
     data = json.loads(r.REPORT.read_bytes())
     require(set(data) == {"_inputs","discretion_sha256","groups","sites"} and
-            data["_inputs"] == inputs.stamp(r.DEPS, product=inputs.CURRENT_SEARCH)
+            data["_inputs"] == inputs.stamp(r.DEPS, product=inputs.RESUME)
             and data["discretion_sha256"] == r.DISC_SHA, "stale resume")
     require(list(data["groups"]) == list(r.GROUPS), "group coverage")
-    passed = {}
+    published = {}
     for group, result in data["groups"].items():
-        check_group(group, result, passed)
-    check_sites(data["sites"], passed)
+        check_group(group, result, published)
+    check_sites(data["sites"], published)
     require(r.packet(data["sites"]).encode() == r.PACKET.read_bytes(), "packet changed")
     for path in (r.REPORT, r.PACKET):
         require(not re.search("所有者|氏名|登記名義|住所|owner|proprietor", path.read_text(), re.I), "private field")

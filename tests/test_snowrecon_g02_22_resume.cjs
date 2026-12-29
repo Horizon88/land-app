@@ -17,6 +17,12 @@ const {chromium}=require('playwright');
  await page.locator('table').waitFor();
  assert.equal(await page.locator('tr td:first-child').count(),8);
  assert.equal(await page.locator('.result').count(),report.sites.length);
+ const counts=await page.locator('.counts b').allTextContents();
+ assert.equal(+counts.at(-2),report.sites.filter(s=>!s.miss).length);
+ assert.equal(+counts.at(-1),report.sites.filter(s=>s.miss).length);
+ const otaru=await page.locator('details').filter({hasText:'小樽市'}).innerHTML();
+ assert.match(otaru,/Additional trims[^<]*Discretion 1/);
+ assert.match(otaru,/Additional trims[^<]*Find 1/);
  async function snap(key){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=375));
    assert.deepEqual(errors,[]);

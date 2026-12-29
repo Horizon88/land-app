@@ -1485,6 +1485,21 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_resume():
+    import hashlib
+    from snowrecon_inputs import RESUME, RESUME_PACKET, cached_payload
+    data = cached_payload(RESUME)
+    for site in data["sites"]:
+        require(all(set(p) == {"所在", "地番", "geometry", "area_m2"} for p in site["map"]["parcels"]),
+                "Run 93 parcel fields")
+    # Pin reviewed text and geometry independently of the generator's input stamps.
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "0befc9ef0f1b5b1fe0cb09d28731aa55b0928b7e5366c8e827427eed54053d03", "Run 93 report")
+    require(hashlib.sha256((DOCS.parent / RESUME_PACKET).read_bytes()).hexdigest() ==
+            "66e6665265ace002d0bf40e2ae7b3ebadbd7e1eb920343d13d20c7c9d4a9b471", "Run 93 packet")
+
+
 def check_decisions():
     import csv
     import hashlib
@@ -1819,6 +1834,7 @@ def main():
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    check_resume()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     from snowrecon_panhandle import validate as check_panhandle
     check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))

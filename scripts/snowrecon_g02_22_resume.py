@@ -22,14 +22,14 @@ from snowrecon_tbar_decision import efficiency
 GROUPS = {"otaru": ("小樽市", "古平町"), "kiroro-side": ("赤井川村", "余市町", "仁木町"),
           "niseko-registry": ("京極町", "倶知安町", "喜茂別町")}
 CAPS = {"otaru": (120, 1500), "kiroro-side": (120, 1500), "niseko-registry": (80, 1000)}
-REPORT = inputs.ROOT / "docs/snowrecon_g02_22_resume.json"
-PACKET = inputs.ROOT / "data/snowrecon_handoff_resume.csv"
+REPORT = inputs.ROOT / inputs.RESUME
+PACKET = inputs.ROOT / inputs.RESUME_PACKET
 DISCRETION = "docs/snowrecon_discretion.json"
 REVISION = "be38ba1e141e8065d9689fdd871218989ff5a6f1"
 DISC_SHA = "891163c1cff1ef8f9be95cadc301629a784e7c6e32576fe50426655f493fbc7b"
-DEPS = (inputs.CURRENT_SEARCH, inputs.CURRENT_CARDS, inputs.BATCH, inputs.DECISIONS,
-        inputs.TBAR_DECISION, inputs.DECISION_PROOF, inputs.FLOOR_CURRENCY, inputs.POLICY,
-        inputs.G02_22, inputs.LANDUSE, inputs.PERMITS, old.pipeline.MANIFEST, discretion.CONFIG)
+DEPS = inputs.dependencies(inputs.RESUME)
+# The packet is generated alongside the report, then stamped into it.
+SOURCES = tuple(path for path in DEPS if path != inputs.RESUME_PACKET)
 
 
 def exclusions():
@@ -124,14 +124,21 @@ def resolve(name, previous, rows, studies, paths, indices, budget):
 
 
 def exception(metrics):
-    # Discretion is a separate tier. Prefer a regular graded pass over a waiver.
-    for mode in ("natural", "graded"):
-        fields = discretion.terrain(dict(metrics, return_mode=mode))
-        result = discretion.review(fields, floor="pass", other_gates=True)
-        if not result and all(v is not None for v, _ in fields.values()):
-            return None
-        if result and result["tier"] == "discretion":
-            return mode, result["misses"][0]
+    """Screen terrain only. A shortfall is not eligible until the card audit."""
+    fields = discretion.terrain(dict(metrics, return_mode="natural"))
+    result = discretion.review(fields, floor=None, other_gates=None)
+    if result and result["tier"] == "unverified" and all(v is not None for v, _ in fields.values()):
+        return "natural", result["misses"][0]
+
+
+def classification(metrics, floor, natural, fits, miss, registry):
+    if not miss:
+        return "conditional" if floor == "pass" else "unverified"
+    result = discretion.review(discretion.terrain(dict(metrics, return_mode="natural")),
+                               floor=floor, other_gates=natural and fits and not registry)
+    if not result or result["misses"] != [miss] or result["tier"] == "fail":
+        return None
+    return result["tier"]
 
 
 def construction(name, base, geom, indices, review, budget, mode):
@@ -161,13 +168,15 @@ def construction(name, base, geom, indices, review, budget, mode):
     if not cat or not cat["feasible"]:
         return None, "cat"
     lift = bst.lift_line(b.core.to_metres(geom, crs), z, dst, crs, road)
-    if lift and not geom.covers(lift[1]):
+    if not lift or not geom.covers(lift[1]):
         return None, "lift"
     return dict(metrics=metrics, evidence=ev, low=review["low"], top=top, distance=distance,
-                cat=cat, lift=lift), "passed"
+                cat=cat, lift=lift), "discretion"
 
 
 def needs(natural, fits, miss, registry):
+    if miss and (not natural or not fits or registry):
+        raise ValueError("discretion requires a natural return, lift fit and clear registry")
     keys = ["mesh_src=G02-22"]
     if not natural:
         keys.append("return_graded")
@@ -215,11 +224,13 @@ def card(name, base, geom, result, town, mode, miss, road, station):
     cell = b.climate.mesh_code(*low[::-1])
     snow = {}
     for src in ("G02-12", "G02-22"):
-        snow[src] = dict(cm=grid.depths({cell}, True, source=src)[cell],
+        snow[src] = dict(cm=grid.depths({cell}, True, source=src).get(cell),
                          verdict=b.floor(name, low, region=town["region"], version="v1", source=src))
-    if snow[old.SOURCE]["verdict"] != "pass":
-        raise ValueError("snow gate changed")
     lift = result["lift"]
+    floor = snow[old.SOURCE]["verdict"]
+    tier = classification(m, floor, natural, bool(lift), miss, registry)
+    if not tier or floor == "fail":
+        return
     attempt = (dict(reason="fits", line=list(lift[1].coords)) if lift else
                bst.lift_line(local, ev["grid"], ev["dst"], crs, road, fixed_base=station, diagnose=True))
     vertical = m["return_msr"]["median"] if natural else m["graded_1a"]
@@ -227,7 +238,7 @@ def card(name, base, geom, result, town, mode, miss, road, station):
     return dict(town=name, fingerprint=key, audit=audit, permit=permit, snow=snow, low=low, cell=cell,
                 snow_robust=snow["G02-12"]["verdict"] == "pass", needs=keys,
                 lane="verify-doyu" if registry else "base", natural=natural, miss=miss,
-                tier="discretion" if miss else "conditional" if len(keys)>1 else "verified on current normals",
+                tier=tier,
                 relief=m["relief_1a"], median=m["return_msr"]["median"], p25=m["return_msr"]["p25"],
                 graded=[m["graded_3m"], m["graded_5m"]], steep=m["steep_msr"]["median"],
                 road_m=result["distance"], **efficiency(result["cat"], vertical), station=station,
@@ -267,6 +278,8 @@ class Resume(old.Search):
         miss = None
         if row["gate"] == "road" and c.natural(m):
             result = self.restation(name, row, base, geom, indices, town["region"], m)
+        if row["gate"] == "floor" and row.get("floor") != "fail" and exception(m):
+            row.update(gate="unverified", miss=exception(m)[1])
         if row["gate"] in ("relief", "return") and exception(m):
             mode, miss = exception(m)
             result, row["gate"] = construction(name, base, geom, indices, review, self.budget, mode)
@@ -283,7 +296,9 @@ class Resume(old.Search):
                 station = row.get("station") == "passed"
                 access = low if station else b.access(low, indices[4])[1]
                 site = card(name, base, geom, result, town, mode, miss, access, station)
-                if site:
+                if site and site["tier"] == "unverified":
+                    row.update(gate="unverified", floor=site["snow"][old.SOURCE]["verdict"])
+                elif site:
                     site["km"] = old.distances(geom, self.lifts, self.areas)
                     self.used.update(lots)
                     self.sites.append(site)
@@ -341,7 +356,7 @@ def measure(group):
         trial = search.test_base(row["town"], [base[i] for i in ids], indices, pistes)
         row["trims"].append(trial)
         print(group, row["town"], row["index"], "trim", trial["gate"], budget.used, len(budget.keys), flush=True)
-        if trial["gate"] not in ("passed", "shared_lot", "limit"):
+        if trial["gate"] not in ("passed", "discretion", "shared_lot", "limit"):
             queue.append((row,base,chain))
     return dict(rows=[r for r,_ in work], slots=budget.used, tiles=len(budget.keys)), search.sites
 
@@ -369,6 +384,7 @@ def funnel(rows):
     return dict(records=len(rows), measured=sum("coverage_ratio" in r for r in rows),
                 full=sum(r.get("coverage_ratio")==1 for r in rows),
                 gates=dict(Counter(r["gate"] for r in rows)),
+                discretion=sum(r["gate"]=="discretion" for r in rows),
                 finds=sum(r["gate"]=="passed" for r in rows),
                 limit=sum(r["gate"]=="limit" for r in rows))
 
@@ -414,8 +430,9 @@ def context(sites):
 
 def publish(report):
     context(report["sites"])
-    REPORT.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2)+"\n")
     PACKET.write_text(packet(report["sites"]))
+    report["_inputs"][inputs.RESUME_PACKET] = hashlib.sha256(PACKET.read_bytes()).hexdigest()
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2)+"\n")
 
 
 def main():
@@ -424,7 +441,7 @@ def main():
     names = parser.parse_args().groups.split(",")
     if names != [k for k in GROUPS if k in names]:
         parser.error("use ordered groups")
-    stamps = inputs.stamp(DEPS, product=inputs.CURRENT_SEARCH)
+    stamps = inputs.stamp(SOURCES, product=inputs.RESUME)
     groups, sites = {}, []
     with ProcessPoolExecutor(len(names)) as pool:
         jobs = {k:pool.submit(measure, k) for k in names}
@@ -437,7 +454,7 @@ def main():
             groups[group] = result
             sites.extend(found)
     rank(sites)
-    if stamps != inputs.stamp(DEPS, product=inputs.CURRENT_SEARCH):
+    if stamps != inputs.stamp(SOURCES, product=inputs.RESUME):
         raise ValueError("inputs changed")
     if names == list(GROUPS):
         report = dict(_inputs=stamps, discretion_sha256=DISC_SHA, groups=groups, sites=sites)

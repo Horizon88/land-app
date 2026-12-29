@@ -1,6 +1,6 @@
 id,town,所在,地番,area_m2,lane,tier,needs,G02-12_cm,G02-22_cm,audit,map
-R93-1a6410910877,赤井川村,字山梨,224-1,303578.83,base,verified on current normals,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
-R93-1a6410910877,赤井川村,字山梨,10-2,7112.9,base,verified on current normals,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
+R93-1a6410910877,赤井川村,字山梨,224-1,303578.83,base,conditional,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
+R93-1a6410910877,赤井川村,字山梨,10-2,7112.9,base,conditional,mesh_src=G02-22,154,168,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-1a6410910877
 R93-96bedbc615a1,小樽市,朝里川温泉１丁目,361,11292.95,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
 R93-96bedbc615a1,小樽市,朝里川温泉１丁目,362,17999.08,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
 R93-96bedbc615a1,小樽市,朝里川温泉１丁目,363,285.11,base,discretion,mesh_src=G02-22 discretion,188,238,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#R93-96bedbc615a1
