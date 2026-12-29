@@ -4,6 +4,9 @@
     "carson": "9611508b11dd8a7652cc4531ad684d48f6528022",
     "snake-schell": "4806493623b2230680f38c60ba5a04aafadf0c01"
   },
+  "conclusion": "No additional passing site in the screened Ruby, Jarbidge, Independence, Toiyabe or Santa Rosa windows. Missing snow evidence remains unverified.",
+  "follow_up": "docs/snowrecon_us/truckee/evidence.json",
+  "north_elko": "docs/snowrecon_us/truckee/report.json",
   "windows": {
     "Ruby": {
       "source": "nevada",
@@ -40,6 +43,9 @@
       "tiers": {
         "pass": 1,
         "fail": 4
+      },
+      "published_failures": {
+        "intermediate": 4
       },
       "resort_controls": 0,
       "binding": {
@@ -109,6 +115,11 @@
       "tiers": {
         "unverified": 6,
         "fail": 32
+      },
+      "published_failures": {
+        "intermediate": 29,
+        "steep": 1,
+        "road": 2
       },
       "resort_controls": 0,
       "binding": {
@@ -345,6 +356,10 @@
       "tiers": {
         "fail": 2
       },
+      "published_failures": {
+        "intermediate": 1,
+        "steep": 1
+      },
       "resort_controls": 0,
       "binding": {
         "return": 1,
@@ -399,6 +414,9 @@
       "tiers": {
         "fail": 2
       },
+      "published_failures": {
+        "intermediate": 2
+      },
       "resort_controls": 0,
       "binding": {
         "return": 2
@@ -451,6 +469,11 @@
       "records": 1917,
       "tiers": {
         "fail": 17
+      },
+      "published_failures": {
+        "intermediate": 9,
+        "steep": 7,
+        "road": 1
       },
       "resort_controls": 0,
       "binding": {
@@ -578,6 +601,7 @@
       ],
       "records": 853,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],
@@ -616,6 +640,7 @@
       ],
       "records": 238,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],
@@ -655,6 +680,9 @@
       "records": 88,
       "tiers": {
         "fail": 1
+      },
+      "published_failures": {
+        "steep": 1
       },
       "resort_controls": 0,
       "binding": {
@@ -704,6 +732,11 @@
       "tiers": {
         "unverified": 5,
         "fail": 25
+      },
+      "published_failures": {
+        "intermediate": 18,
+        "road": 4,
+        "steep": 3
       },
       "resort_controls": 0,
       "binding": {
@@ -903,6 +936,7 @@
       "tiers": {
         "pass": 1
       },
+      "published_failures": {},
       "resort_controls": 1,
       "binding": {},
       "decisions": [
@@ -949,6 +983,7 @@
       "tiers": {
         "pass": 1
       },
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [
@@ -993,6 +1028,7 @@
       ],
       "records": 816,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],
@@ -1031,6 +1067,7 @@
       ],
       "records": 19,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],
@@ -1069,6 +1106,7 @@
       ],
       "records": 8,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],
@@ -1107,6 +1145,7 @@
       ],
       "records": 107,
       "tiers": {},
+      "published_failures": {},
       "resort_controls": 0,
       "binding": {},
       "decisions": [],

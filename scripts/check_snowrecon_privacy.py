@@ -144,10 +144,20 @@ def check_card_roads():
     batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
     distances = check_batch_distances(cards)
     views = check_batch_views(cards)
+    # Main 87793748 advanced the empty histories by one day. Only accept
+    # this variant as the complete reviewed set of 18 cards.
+    day_one = {}
+    if any(c.get("deck") == "hokkaido-batch" and c.get("days_on_market") == 1 for c in cards):
+        day_one = check_batch_snapshot(
+            cards, {"first_seen", "days_on_market", "price_drops", "total_drop_pct"},
+            '747020a8ea6170f091c8483bc405f64e77e8303c2278b89bfba305efdde478fb', "batch listing history")
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
-            card = checked_hb_history(card)
             pid = card["snowrecon_id"]
+            if pid in day_one:
+                card = {k: v for k, v in card.items() if k not in day_one[pid]}
+            else:
+                card = checked_hb_history(card)
             approved = distances.get(pid, {}).keys() | views.get(pid, {}).keys()
             card = {k: v for k, v in card.items() if k not in approved}
             # The hourly ranking refresh assigns the default pair to unscored HB cards.
@@ -1537,6 +1547,38 @@ def check_furano_roads():
         require(list(csv.reader(f)) == [header.split()], "Run 97 empty packet")
 
 
+def check_niseko():
+    import hashlib
+    from snowrecon_inputs import NISEKO_SEARCH, cached_payload
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    data = cached_payload(NISEKO_SEARCH)
+    privacy(json.dumps(data, ensure_ascii=False))
+    for site in data["sites"]:
+        require(all(set(p) == {"所在", "地番", "geometry", "area_m2"} for p in site["map"]["parcels"]),
+                "Run 96 parcel fields")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "a5e16e9fd11361dfd843a50e6f0ac6538caecafd4ed3a086253774713ddc6e73", "Run 96 reviewed evidence")
+    pins = {
+        "docs/snowrecon_niseko_g02_22.html": "bb980720b552202d3ae73a8ae12c56f8810087cc0f0617ad117de5d7b994e2b6",
+        "data/snowrecon_handoff_niseko.csv": "7965ac6418dbd0d41aad57658c8610497d99bb3eed0231cb21248bedfeaa515b",
+        "docs/evidence/run96/R96-994343341272.png": "d06b82c1596e00e807b8ff4452d0401936ee934b8f801771fac18ac7fe218a11",
+        "docs/evidence/run96/gates.png": "776bc9cf1939d0c49ea89a23f3a8c76ff2f5ec8fe2a74fba784a98b1254c89bd",
+        "docs/evidence/run96/overview.png": "4f3e4ebfcc21c3fd2d42c0bbe59b27ec11fc2e572d676f97d265a0a513ea5d10",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run96"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 96 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 96 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def check_resume():
     import hashlib
     from snowrecon_inputs import RESUME, RESUME_PACKET, cached_payload
@@ -1699,9 +1741,14 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
-def check_swan(folder, *, seam=False):
+def check_swan(folder, *, seam=False, clearwater=False):
     from snowrecon_swan import TIERS, pass_sites
-    if seam:
+    if clearwater:
+        from snowrecon_clearwater import WINDOWS, PRODUCT, check_masks
+        WINDOWS = set(WINDOWS) | {"montana"}
+        COUNTIES = {"Madison", "Park", "Gallatin"}
+        check_masks(folder)
+    elif seam:
         from snowrecon_bigbelt import WINDOWS, COUNTIES as codes
         COUNTIES = codes.values()
     else:
@@ -1721,6 +1768,11 @@ def check_swan(folder, *, seam=False):
         keys.update({"ring", "above_floor", "also_in", "floor_rejects"})
     keys.update("bind_" + k for k in "floor intermediate capacity transport vertical road steep".split())
 
+    if clearwater:
+        labels.update({"unknown", "Clearwater, ID", "Latah, ID"})
+        keys.update("above_floor winter_status prior new_ids ambiguous".split())
+        keys.update(k.replace("bind_", "binding_") for k in list(keys) if k.startswith("bind_"))
+
     def visit(item):
         if isinstance(item, dict):
             require(set(item) <= keys, "Swan field " + str(set(item) - keys))
@@ -1730,22 +1782,30 @@ def check_swan(folder, *, seam=False):
             for child in item:
                 visit(child)
         elif isinstance(item, str):
-            require(item in labels or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
+            require(item in labels or (clearwater and re.fullmatch(
+                        r"(?:CW-(?:ID|MT)-)?(?:[A-Z]{2}[A-Z0-9]{12}|[0-9]{17})(?:[-+](?:[A-Z]{2}[A-Z0-9]{12}|[0-9]{17})){0,2}", item))
+                    or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
                     or (item.endswith(", MT") and set(item[:-4].split(", ")) <= set(COUNTIES)), "Swan text")
         else:
             require(item is None or math.isfinite(item), "Swan number")
 
     files = {"fits.json", "report.json", "index.json", "README.md"}
-    require({p.name for p in folder.iterdir()} == files, folder)
-    for path in folder.iterdir():
+    extra = {"masks", "mt-mask.json", "mt-fits.json", "sources.json"} if clearwater else set()
+    require({p.name for p in folder.iterdir()} == files | extra, folder)
+    for path in (folder / name for name in files):
         text = path.read_text()
         require(not re.search(r"owner|mail_|situs_|site_add|propertycardlink|coparcel_url|geocode|svc[.]mt[.]gov/msl/cadastral", text, re.I), path)
         if path.suffix == ".json":
-            visit(json.loads(text))
+            data = json.loads(text)
+            visit(payload(PRODUCT, data) if clearwater and path.name == "index.json" else data)
     data = json.loads((folder/"index.json").read_bytes())
     for r in data["rows"]:
         check_us_metrics(r)
-        if seam:
+        if clearwater:
+            state = "MT" if r["zone"] == "montana" else "ID"
+            require(r["snowrecon_id"] == "CW-" + state + "-" + r["parcel"].replace("+", "-")
+                    and r["area"].endswith(", " + state) and r["winter_status"] == "unknown", "Clearwater row")
+        if seam or clearwater:
             from snowrecon_bigbelt import us
             measured = dict(r["calibration"], road_m=r["road_m"], steep_sustained=r["steep_sustained"],
                             return_15_25_m=r["return_15_25_m"], transport=r["cat"]["feasible"])
@@ -1759,7 +1819,9 @@ def check_swan(folder, *, seam=False):
                 == r["calibration"]["binding_gate"]
                 and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
         require(r["tier"] == r["calibration"]["tier"] and r["passed"] is (r["tier"] == "pass")
-                and r["zone"] in WINDOWS and re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
+                and r["zone"] in WINDOWS and re.fullmatch(
+                    r"[A-Z]{2}[A-Z0-9]{12}(?:[+][A-Z]{2}[A-Z0-9]{12}){0,2}" if clearwater and state == "ID"
+                    else r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
     require(data["distinct_pass_sites"] == len(pass_sites(data["rows"])), folder)
     print("Checked Montana window fits, parcels and outlines", len(data["rows"]))
 
@@ -2114,6 +2176,10 @@ def check_disposals(root=DOCS.parent):
 
 
 def main():
+    from check_truckee import privacy as truckee_privacy
+    truckee_privacy(DOCS / "snowrecon_us/truckee")
+    from snowrecon_payette import check as check_payette
+    check_payette()
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     check_disposals()
     if __package__:
@@ -2131,6 +2197,7 @@ def main():
     check_decisions()
     check_resume()
     check_furano_roads()
+    check_niseko()
     if __package__:
         from .check_carson import check_carson
     else:
@@ -2157,6 +2224,7 @@ def main():
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
+    check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
