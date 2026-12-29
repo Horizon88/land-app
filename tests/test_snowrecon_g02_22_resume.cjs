@@ -54,6 +54,27 @@ const {chromium}=require('playwright');
    if(process.env.SNOWRECON_R93_SCREENSHOTS) await page.waitForTimeout(900);
    await snap(s.id);
  }
+ await page.goto('https://land.test/'+file+'.html#R93-1a6410910877');
+ await page.locator('header small').filter({hasText:'R93-1a6410910877'}).waitFor();
+ const map=page.locator('.lift-map');
+ const lines=page.locator('[data-layer=rays]');
+ for(const [width,height] of [[390,844],[1280,1000],[1440,1000],[1920,1000]]){
+   await page.setViewportSize({width,height});
+   const box=await map.boundingBox();
+   const expectedWidth=width<1000?width-36:Math.min(1600,width*.94);
+   const expectedHeight=width<1000?height*.42:Math.max(400,height*.96-270);
+   assert.ok(Math.abs(box.width-expectedWidth)<1 && Math.abs(box.height-expectedHeight)<1,
+     width+'px viewport: '+box.width+' × '+box.height);
+   assert.equal(await lines.getAttribute('aria-pressed'),'false');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ const paths=map.locator('path[stroke="#80cfff"]');
+ assert.equal(await paths.count(),0);
+ await lines.click();
+ assert.ok(await paths.count()>0);
+ await lines.click();
+ assert.equal(await paths.count(),0);
+ assert.deepEqual(errors,[]);
  console.log('375px verified',report.sites.length,'decision maps, 8 town totals and gate details');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

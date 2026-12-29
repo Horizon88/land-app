@@ -901,6 +901,11 @@
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
+    if (row.westNeighbors) {
+      neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
+        interactive:false, style:{color:STYLE.parcel.color,weight:1.35,opacity:0.9,fill:false}
+      }));
+    }
     const lat = row.lat, lon = row.lon;
     const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
     if (outlines?.type || outlines?.[0]?.type) {
@@ -999,7 +1004,7 @@
     if (ft) {
       const members = row.members || row.nevada?.parcel_shapes;
       plotLayer = L.geoJSON(members || ft, {
-        style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+        style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
@@ -1683,6 +1688,14 @@
     else prompt('Copy notes & pins JSON', text);
   }
 
+  // Leaflet tracks window resizes, but dialogs and cards can resize independently.
+  function observeMapSize(target) {
+    if (!global.ResizeObserver) return;
+    const observer = new ResizeObserver(() => target.invalidateSize({animate:false}));
+    observer.observe(target.getContainer());
+    target.once('unload', () => observer.disconnect());
+  }
+
   function unmountMap() {
     clearTimeout(terrainState.timer);
     clearTimeout(tbarState.timer);
@@ -1783,6 +1796,7 @@
       boxZoom: true,
       attributionControl: true
     });
+    observeMapSize(map);
     map._snowRow = row;
     selection = readLayers();
     setBase(selection.base);
@@ -1924,6 +1938,7 @@
 
   function mountLiftPreview(dialog, row, decision=false, capacity) {
     const target = L.map(dialog.querySelector('.lift-map'), {touchZoom:true, scrollWheelZoom:true});
+    observeMapSize(target);
     const photo=satelliteLayer(true).addTo(target);
     const topo=decision ? topoLayer(true) : null;
     const base = L.geoJSON(row.map.base, {style:{color:STYLE.base.color,weight:3,fillOpacity:.03}}).addTo(target);
@@ -1946,7 +1961,7 @@
     };
     const bounds = base.getBounds().extend(layers.route.getBounds());
     target.fitBounds(bounds,{padding:[16,16]});
-    const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
+    const keys=[...LAYERS,{key:'rays',label:'View lines'}];
     if(decision){
       Object.assign(layers,{base,parcels,photo});
       if(row.neighbors){
@@ -1984,7 +1999,7 @@
       };
       const spec=envelopes.find(e=>e.key===key);
       if(spec) button.style.setProperty('--ink',spec.color);
-      toggle(!spec);
+      toggle(!spec && key!=='rays');
       button.onclick=()=>{
         const on=!target.hasLayer(layer);
         toggle(on);
@@ -1997,7 +2012,7 @@
 
   global.SnowReconMap = {
     westernDeck,
-    mountLiftPreview, mountDecision, makeSlope, satelliteLayer, topoLayer,
+    mountLiftPreview, mountDecision, observeMapSize, makeSlope, satelliteLayer, topoLayer,
     appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,

@@ -181,6 +181,17 @@
           margin-top: 0;
         }
       }
+      @media (min-width: 1000px) {
+        main {
+          max-width: 1600px;
+        }
+        .columns {
+          grid-template-columns: 2fr minmax(320px, 1fr);
+        }
+        #map {
+          height: max(520px, calc(100vh - 160px));
+        }
+      }
     </style>
   </head>
   <body>
@@ -291,7 +302,7 @@
        `<tr><td>${targetName(k)}</td><td>${v.bare[k] == null ? "no data" : v.bare[k] ? "clear" : "blocked"}</td><td class="${d.clear ? "yes" : "no"}">${d.clear ? "clear" : "blocked at " + d.at_m + " m"}</td></tr>`,
    )
    .join("")}</table>
- <p>Red rays mark blocked views. Dots mark first clearance misses. Green rays clear the surface. Best points shows the GSI pick in white and DSM pick in pink, with dashed green lines for its clear views.</p>
+ <p>Turn on View lines to see blocked views in red and clear views in green. Dots mark first clearance misses. Best points shows the GSI pick in white and DSM pick in pink, with dashed green lines for its clear views.</p>
  <p>Best DSM point · <b class="${v.best.dsm.clear.length ? "yes" : "no"}">${v.best.dsm.clear.length ? list(v.best.dsm.clear) + " clear" : "no clear targets"}</b></p>
  <details><summary>Best viewpoints · ${v.best.dsm.sampled} points</summary>
  ${Object.entries(v.best)
@@ -317,6 +328,7 @@
         const target = (map = L.map("map", { zoomAnimation: false })),
           api = SnowReconMap,
           photo = api.satelliteLayer(true).addTo(map);
+        api.observeMapSize(target);
         function button(name, action) {
           const btn = document.createElement("button");
           btn.textContent = name;
@@ -436,17 +448,10 @@
           );
           layer(name, overlay, key === "returnPitch");
         }
-        layer("DSM rays", rays, true);
+        layer("View lines", rays);
         layer("Best points", best);
         layer("Slope", api.makeSlope());
         layer("Topo", api.topoLayer(true));
-        button("All targets", () => {
-          rays.addTo(map);
-          map.fitBounds(rays.getBounds(), { padding: [12, 12] });
-          [...el("toggles").children]
-            .find((b) => b.textContent === "DSM rays")
-            .setAttribute("aria-pressed", true);
-        });
         button("Site", home);
       }
       fetch("snowrecon_candidate_book.json")

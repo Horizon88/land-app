@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs'), origin='https://land.test/';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
-const empty=['nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
-const rejected=['pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
+const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
+const rejected=['mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 async function check(browser,viewport){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
   const errors=[], requests=[];
@@ -48,7 +48,7 @@ async function check(browser,viewport){
     for(const hash of all){
       await open('index.html?case='+all.size+hash.slice(1)+hash);
       const tab=await card.locator('#snowRegionTab').inputValue();
-      assert.equal(tab,({'#snowrecon':'japan','#snowrecon-us':'montana','#snowrecon-or-id':'orid','#snowrecon-clear':'clearable','#snowrecon-furano':'snowrecon-furano'})[hash]||hash.slice(11),hash);
+      assert.equal(tab,({'#snowrecon-mtid-gaps':'west-us','#snowrecon':'japan','#snowrecon-us':'montana','#snowrecon-or-id':'orid','#snowrecon-clear':'clearable','#snowrecon-furano':'snowrecon-furano'})[hash]||hash.slice(11),hash);
       if(tab==='landsale'){await card.locator('#salePanel').waitFor();continue;}
       if(empty.includes(tab)){
         assert.ok(await card.locator('#snowEmpty').count()||/0 of 0/.test(await progress.innerText()));
@@ -59,6 +59,7 @@ async function check(browser,viewport){
         await card.locator('#snowRejected').check();
       }
       await controls();
+      if(hash==='#snowrecon-mtid-gaps') assert.match(await progress.innerText(),/GAP-ID-/);
       if(tab==='top-picks'){
         assert.match(await progress.innerText(),/1 of 15 · R93-1a6410910877/);
         assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
@@ -67,6 +68,7 @@ async function check(browser,viewport){
     }
     const jp='R93-1a6410910877',pnw='PNW-53041-034866001000';
     for(const [url,id] of [
+      ['snowrecon_us/swmt/index.html?deck=mtidwy-recovery#REC-ID-45N03E220200','REC-ID-45N03E220200'],
       ['snowrecon_us/pnw-recovery/index.html?plot=REC-53015-EV1201002-1','REC-53015-EV1201002-1'],
       ['snowrecon_capacity_new_sites.html#'+jp,jp],
       ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],

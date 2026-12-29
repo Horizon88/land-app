@@ -4,7 +4,7 @@ export const regions = {
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
   'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
-  'or-gaps':'Douglas County, OR',
+  'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -67,7 +67,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
-        dem_gap.length?'elevation requests failed for '+dem_gap.length+' cells':''].filter(Boolean).join(' · '));
+        dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
     }
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);

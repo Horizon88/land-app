@@ -29,11 +29,23 @@ const { chromium } = require("playwright"),
       await page.locator('#triageBg.snow #snowEmpty').waitFor();
       assert.equal(await page.inputValue('#snowRegionTab'),'nv-sweep');
       assert.equal(await page.textContent('#snowRegionTab option:checked'), "Nevada high ground");
-      assert.ok((await page.textContent("#snowEmpty")).includes("elevation requests failed for "+data.dem_gap.length+" cells"));
+      const summary = await page.textContent("#snowEmpty");
+      assert.ok(summary.includes(data.scanned.length + " cells scanned"));
+      if (data.dem_gap.length) {
+        assert.ok(summary.includes("elevation requests failed for "+data.dem_gap.length+" cells"));
+      } else {
+        assert.doesNotMatch(summary, /elevation requests failed/);
+      }
       assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
-      console.log(width,await page.textContent("#snowEmpty"));
+      console.log(width,summary);
+      // Exercise the partial-coverage message even after all cells have been filled.
       await page.route("**/nv-sweep/index.json", route=>route.fulfill({
-        json:{...data,scanned:[],not_scanned:[...data.scanned,...data.dem_gap],dem_gap:[],screened:0}
+        json:{...data,rows:[],scanned:data.scanned.slice(1),dem_gap:data.scanned.slice(0,1)}
+      }),{times:1});
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.locator('#snowEmpty').filter({hasText:'elevation requests failed for 1 cell'}).waitFor();
+      await page.route("**/nv-sweep/index.json", route=>route.fulfill({
+        json:{...data,rows:[],scanned:[],not_scanned:[...data.scanned,...data.dem_gap],dem_gap:[],screened:0}
       }));
       await page.reload({waitUntil:"domcontentloaded"});
       await page.locator('#snowEmpty').filter({hasText:'20 cells not scanned'}).waitFor();

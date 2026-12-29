@@ -60,6 +60,12 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
         const map=panel.locator('.lift-map');
         const count=()=>map.locator('.leaflet-overlay-pane path').count();
         const before=await count();
+        const lines=panel.locator('[data-layer="rays"]');
+        assert.equal(await lines.getAttribute('aria-pressed'),'false');
+        await lines.click();
+        assert.ok(await count()>before);
+        await lines.click();
+        assert.equal(await count(),before);
         for(const key of keys){
           const toggle=panel.locator('.rl-tools [data-layer="'+key+'"]');
           assert.equal(await toggle.getAttribute('aria-pressed'),'false');
@@ -97,6 +103,22 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
     await page.locator('#snowEvidence').click();
     await page.locator('[data-evidence="liftGap"] .rl-scale').waitFor();
     assert.match(await page.locator('[data-evidence="liftGap"]').innerText(),/HB-033/);
+
+    await page.goto('https://land.test/snowrecon_candidate_book.html#R93-1a6410910877');
+    const views=page.getByRole('button',{name:'View lines',exact:true});
+    const best=page.getByRole('button',{name:'Best points',exact:true});
+    const paths=page.locator('#map path[stroke="#ff645c"], #map path[stroke="#55f991"]');
+    await views.waitFor();
+    assert.equal(await views.getAttribute('aria-pressed'),'false');
+    assert.equal(await best.getAttribute('aria-pressed'),'false');
+    assert.equal(await paths.count(),0);
+    await views.click();
+    assert.ok(await paths.count()>0);
+    await best.click();
+    await page.selectOption('#pick',{index:1});
+    await page.locator('#toggles button[aria-pressed="false"]').filter({hasText:'View lines'}).waitFor();
+    assert.equal(await best.getAttribute('aria-pressed'),'false');
+    assert.equal(await paths.count(),0);
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });
