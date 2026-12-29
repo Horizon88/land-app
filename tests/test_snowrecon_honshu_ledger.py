@@ -266,8 +266,8 @@ def test_exact_tier(value, tier):
             assert pending["shortfall_m"] == result["shortfall_m"]
             assert "snow unverified" in pending["label"]
             assert "included" not in pending["label"]
-    assert ledger.vertical_tier(147, 147, 140)["tier"] == "fail"
-    assert ledger.vertical_tier(150, 147, 137)["tier"] == "fail"
+    assert ledger.vertical_tier(147, 147, 140)["tier"] == "unverified"
+    assert ledger.vertical_tier(150, 147, 137, snow="pass")["tier"] == "discretion"
     assert ledger.vertical_tier(150, 150, 135, snow="pass")["tier"] == "discretion"
     assert (
         ledger.vertical_tier(150, 147.31, 140, snow="pass")["label"]
@@ -393,3 +393,22 @@ def test_v5_off_matches_r2(data):
     bad["rows"][0]["kokuyu2025"] = {}
     with pytest.raises(ValueError, match="forest columns"):
         ledger.validate_evidence(bad)
+
+
+@pytest.mark.parametrize("span,tier", [(144.999, "fail"), (145, "discretion"), (149.999, "discretion")])
+def test_retier_limiting_span(data, tmp_path, monkeypatch, span, tier):
+    row = copy.deepcopy(data["rows"][0])
+    row.update(
+        gates=dict.fromkeys(row["gates"], True), site=None, provisional=False, p2="hold",
+        public_or_contract_30m=False, relief_m=149, return_m=round(span), first_stop="relief",
+        snow_g02_22_v2="pass", morioka={"km": 1},
+    )
+    row["gates"].update(G4=False, G6=row["return_m"] >= 150)
+    monkeypatch.setattr(ledger, "CACHE", tmp_path)
+    metrics = dict(relief_m=149, median_m=148, p25_m=137, max_steep_m=10)
+    ledger.save(row["key"] + ".raw", metrics)
+    monkeypatch.setattr(ledger, "exact_metrics", lambda lots: dict(metrics, connected_m=span))
+    ledger.retier(row, row["parcels"])
+    assert row["tier"] == tier
+    assert row["return_m"] == span and row["gates"]["G6"] is False
+    assert ledger.eligible_for_lookup(row) == (tier == "discretion")

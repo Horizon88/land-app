@@ -1,0 +1,1020 @@
+{
+  "coverage": {
+    "03214": {
+      "host": "www.city.hachimantai.lg.jp",
+      "read": 38,
+      "status": "partial"
+    },
+    "03301": {
+      "host": "www.town.shizukuishi.iwate.jp",
+      "read": 10,
+      "status": "partial"
+    },
+    "04324": {
+      "host": "www.town.kawasaki.miyagi.jp",
+      "read": 0,
+      "status": "robots_unavailable"
+    },
+    "05210": {
+      "host": "www.city.yurihonjo.lg.jp",
+      "read": 62,
+      "status": "partial"
+    },
+    "05213": {
+      "host": "www.city.kitaakita.akita.jp",
+      "read": 25,
+      "status": "partial"
+    },
+    "06201": {
+      "host": "www.city.yamagata-yamagata.lg.jp",
+      "read": 67,
+      "status": "partial"
+    },
+    "06203": {
+      "host": "www.city.tsuruoka.lg.jp",
+      "read": 56,
+      "status": "partial"
+    },
+    "06365": {
+      "host": "www.vill.ohkura.yamagata.jp",
+      "read": 22,
+      "status": "partial"
+    },
+    "06367": {
+      "host": "www.vill.tozawa.yamagata.jp",
+      "read": 13,
+      "status": "partial"
+    },
+    "06401": {
+      "host": "www.town.oguni.yamagata.jp",
+      "read": 0,
+      "status": "robots_unavailable"
+    },
+    "07210": {
+      "host": "www.city.nihonmatsu.lg.jp",
+      "read": 28,
+      "status": "partial"
+    },
+    "15210": {
+      "host": "www.city.tokamachi.lg.jp",
+      "read": 21,
+      "status": "partial"
+    },
+    "15217": {
+      "host": "www.city.myoko.niigata.jp",
+      "read": 54,
+      "status": "partial"
+    },
+    "15225": {
+      "host": "www.city.uonuma.lg.jp",
+      "read": 3,
+      "status": "partial"
+    },
+    "15226": {
+      "host": "www.city.minamiuonuma.niigata.jp",
+      "read": 31,
+      "status": "partial"
+    },
+    "15461": {
+      "host": "www.town.yuzawa.lg.jp",
+      "read": 28,
+      "status": "partial"
+    },
+    "15482": {
+      "host": "www.town.tsunan.niigata.jp",
+      "read": 0,
+      "status": "robots_unavailable"
+    },
+    "15581": {
+      "host": "www.vill.sekikawa.niigata.jp",
+      "read": 0,
+      "status": "robots_unavailable"
+    },
+    "16210": {
+      "host": "www.city.nanto.toyama.jp",
+      "read": 20,
+      "status": "partial"
+    },
+    "20201": {
+      "host": "www.city.nagano.nagano.jp",
+      "read": 66,
+      "status": "partial"
+    },
+    "20202": {
+      "host": "www.city.matsumoto.nagano.jp",
+      "read": 70,
+      "status": "partial"
+    },
+    "20206": {
+      "host": "www.city.suwa.lg.jp",
+      "read": 65,
+      "status": "partial"
+    },
+    "20211": {
+      "host": "www.city.nakano.nagano.jp",
+      "read": 58,
+      "status": "partial"
+    },
+    "20213": {
+      "host": "www.city.iiyama.nagano.jp",
+      "read": 3,
+      "status": "partial"
+    },
+    "20214": {
+      "host": "www.city.chino.lg.jp",
+      "read": 65,
+      "status": "partial"
+    },
+    "20321": {
+      "host": "www.town.karuizawa.lg.jp",
+      "read": 40,
+      "status": "partial"
+    },
+    "20324": {
+      "host": "www.town.tateshina.nagano.jp",
+      "read": 17,
+      "status": "partial"
+    },
+    "20350": {
+      "host": "www.town.nagawa.nagano.jp",
+      "read": 18,
+      "status": "partial"
+    },
+    "20425": {
+      "host": "www.vill.kiso.nagano.jp",
+      "read": 2,
+      "status": "partial"
+    },
+    "20485": {
+      "host": "www.vill.hakuba.lg.jp",
+      "read": 20,
+      "status": "partial"
+    },
+    "20486": {
+      "host": "www.vill.otari.nagano.jp",
+      "read": 12,
+      "status": "partial"
+    },
+    "20561": {
+      "host": "www.town.yamanouchi.nagano.jp",
+      "read": 16,
+      "status": "partial"
+    },
+    "20562": {
+      "host": "www.vill.kijimadaira.lg.jp",
+      "read": 36,
+      "status": "partial"
+    },
+    "20563": {
+      "host": "www.vill.nozawaonsen.nagano.jp",
+      "read": 34,
+      "status": "partial"
+    },
+    "20583": {
+      "host": "www.town.shinano.lg.jp",
+      "read": 36,
+      "status": "partial"
+    },
+    "20602": {
+      "host": "www.vill.sakae.nagano.jp",
+      "read": 0,
+      "status": "tls_error"
+    },
+    "21203": {
+      "host": "www.city.takayama.lg.jp",
+      "read": 30,
+      "status": "partial"
+    },
+    "21217": {
+      "host": "www.city.hida.gifu.jp",
+      "read": 51,
+      "status": "partial"
+    },
+    "21604": {
+      "host": "www.vill.shirakawa.lg.jp",
+      "read": 28,
+      "status": "partial"
+    }
+  },
+  "sources": [
+    {
+      "code": null,
+      "url": "https://kankocho.jp/search/real-estate/",
+      "sha256": "22d8c62ad2e68413f4817d3e65e2901d533107df9ca6bca00b3733c575426c2f",
+      "retrieved": "2026-12-29",
+      "review": "static_only"
+    },
+    {
+      "code": "20214",
+      "url": "https://www.city.chino.lg.jp/life/2/19/",
+      "sha256": "faa3eb6609d93abec178823a62599e8e73045c6a69108d75fa35e70ba7820687",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20214",
+      "url": "https://www.city.chino.lg.jp/life/2/19/112/",
+      "sha256": "a5cc68461a9b481d589058422d69c320e5a23612a139298efb04120d2e1b8d7c",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20214",
+      "url": "https://www.city.chino.lg.jp/life/3/25/",
+      "sha256": "6acaf329f6b2b81c5b75c6ce820ac4be0024260ee6d9572395f20e3f7beff4c5",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20214",
+      "url": "https://www.city.chino.lg.jp/uploaded/attachment/42135.xlsx",
+      "sha256": "d5aeb819c58193d47a22822a14e957c4b2402387b3a2f8c56fb9967160d84092",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "03214",
+      "url": "https://www.city.hachimantai.lg.jp/life/2/25/",
+      "sha256": "21003020b02a0ed9c4a3373c5b53d6d550ce8fa62c678818680ec9dd9543a33f",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03214",
+      "url": "https://www.city.hachimantai.lg.jp/life/2/25/124/",
+      "sha256": "d7f42aefe10389c5e7786b9781b5d015456766c0b7b1ae5c2f2b9f5132da8d47",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03214",
+      "url": "https://www.city.hachimantai.lg.jp/soshiki/shiminka/22388.html",
+      "sha256": "8f190c4aacc8387f51a1e3ef626341f58afaf901fac463a6c5394ac9a7929572",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03214",
+      "url": "https://www.city.hachimantai.lg.jp/uploaded/attachment/27708.pdf",
+      "sha256": "c6103ec4c3e3cc01a0515abeac8b0f3600f5d61f278f990a195e6534df6a293f",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "21217",
+      "url": "https://www.city.hida.gifu.jp/life/2/",
+      "sha256": "21aa6051d16667b79f3db040c95ff6c815c19222f184264386325355a3ee0cf6",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21217",
+      "url": "https://www.city.hida.gifu.jp/life/2/26/",
+      "sha256": "36cf1a5463b440e2ce20fe0f4b91edea4fe122906dbb527640f6307e84b97256",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21217",
+      "url": "https://www.city.hida.gifu.jp/soshiki/5/88924.html",
+      "sha256": "5951721a638ff34cfcc1f1ce65f2595a601d43fa213a9731f5141327f6c46868",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21217",
+      "url": "https://www.city.hida.gifu.jp/uploaded/attachment/35858.pdf",
+      "sha256": "feba640462f7eb5003b6013479e9c8143bd8c02fe529b01332735ca4bad8b201",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "20213",
+      "url": "https://www.city.iiyama.nagano.jp/",
+      "sha256": "1160559ae48d0ec2d9217d8f9cbf925d3b283bfaa25cfe5abb6bf14485d1612b",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "05213",
+      "url": "https://www.city.kitaakita.akita.jp/genre/shisei",
+      "sha256": "706794ce73b2ce46584b1c92ec464d19195ffac3e4a9963d1a9c3d46e04ebd58",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/life/6/25/",
+      "sha256": "63c0d95f1979c3ecc821110ea7f4289eb477aa3ce03015fffb8e403c93411280",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/site/nyusatsu-keiyaku/",
+      "sha256": "4e85567dc0c004a181196769248b2ac502939974254f5c8beedc1255f111055b",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/soshiki/13/121109.html",
+      "sha256": "1d7334c961834836fb052f378b02dd473fa37132d86e870448614d20c430fd7d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/122955.pdf",
+      "sha256": "42328a5c56161f105d78c1a6574f7c73becbe48314a2efe4db610385e9a1debc",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/123160.pdf",
+      "sha256": "f32cd856ab1c6a0d7e89f1c7219dd58907ff07d11f6f81af83269e6c88777955",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/137491.pdf",
+      "sha256": "a0e0b6496d6fe4be1c97964501c87652750a19e5955898c2864be6f77ffdf630",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/137492.pdf",
+      "sha256": "40cccc826c7c0ddaf22acb82339183bdbc2a244025165c11d80342194aa823f3",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/137493.pdf",
+      "sha256": "f2445b9d5cfcdff2b60e940eb6fcb60db4442318fe261411a7bf147f7b6c2de5",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/137494.pdf",
+      "sha256": "40a72e74524bf95fcb1939b62097de161bca4decde623d53494c97e92dacb90a",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20202",
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/84281.pdf",
+      "sha256": "0d30d7f22e8f45d110858d52e0408365c95043f8edb2b9852494ccdb2d9d2903",
+      "retrieved": "2026-12-29",
+      "review": "insufficient_text"
+    },
+    {
+      "code": "15226",
+      "url": "https://www.city.minamiuonuma.niigata.jp/docs/40208.html",
+      "sha256": "4ca06081363c7e990e469d0f6065677bbbfbee720b2cc0b5c15fc3eda5c7dc79",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15226",
+      "url": "https://www.city.minamiuonuma.niigata.jp/docs/41871.html",
+      "sha256": "715bcedd3a0f7ed8f282d8eeb2def01c593d7833a0a2fce96a86932019946238",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15226",
+      "url": "https://www.city.minamiuonuma.niigata.jp/konnatoki/nyusatsu/",
+      "sha256": "33569b4c4da4b71f08f6a8cb6e14d7c040a8131d1f780f4056e7ebe697b67a5d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15217",
+      "url": "https://www.city.myoko.niigata.jp/docs/785.html",
+      "sha256": "b441801bd1ea47562ede8d775ad88bec2ce87edfcd16e7b5709ee5b73e63da64",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15217",
+      "url": "https://www.city.myoko.niigata.jp/fs/2/9/8/3/8/4/_/%E7%89%A9%E4%BB%B6%E8%AA%BF%E6%9B%B8%EF%BC%88%E7%89%A9%E4%BB%B6%E7%95%AA%E5%8F%B71%EF%BC%89.pdf",
+      "sha256": "26d474c9ce7f882ffe18f53f10dcdc0e04ca99a33da31dee92737c94f7a9bcb7",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "15217",
+      "url": "https://www.city.myoko.niigata.jp/fs/2/9/8/3/8/5/_/%E7%89%A9%E4%BB%B6%E8%AA%BF%E6%9B%B8%EF%BC%88%E7%89%A9%E4%BB%B6%E7%95%AA%E5%8F%B72%EF%BC%89.pdf",
+      "sha256": "83aab48abce2935c108cd4667fdbfe2a96d52a66b69c33e5c1f56f1028e78359",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "15217",
+      "url": "https://www.city.myoko.niigata.jp/industry/application/bid/",
+      "sha256": "fa8ed8a5af9e01a8049a7828c69263dbebc0f3963b43b70f49add53c5a20b7ad",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15217",
+      "url": "https://www.city.myoko.niigata.jp/industry/bid/",
+      "sha256": "9b888532b506daf1f674207870593ac4f3e0e512b663a75067894e888661f2c6",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/documents/112/6koteishisandaicho.xlsx",
+      "sha256": "e2bb841e7db5829b3a5f06c51290bc56d464fb2a44fc55d7c0541a8ad1f3a4c9",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/documents/22312/366126.pdf",
+      "sha256": "64b13e994ee4437efb7c23a208c99c8b9b0cd4b4f1e6fe4259217e6e15457b97",
+      "retrieved": "2026-12-29",
+      "review": "sounding_only"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/documents/22312/371664.pdf",
+      "sha256": "6159b8c7654c8d8c350dacd2b8b40f1416e7f07c6dccd3fbe2be3b21889e48e4",
+      "retrieved": "2026-12-29",
+      "review": "sounding_only"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/menu/7/2/index.html",
+      "sha256": "556db4de870ed5699cc60c0e486d3e52cb93b2d2cea09e2f4c73458badb1e855",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/n027500/contents/p005706.html",
+      "sha256": "4d6ab7597680f7468c98e560c7597705bceb4ab136c8c15a76df719a91e95a4c",
+      "retrieved": "2026-12-29",
+      "review": "sounding_only"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/n028000/contents/p003826.html",
+      "sha256": "8d44b46361218acb2604e5c15431ca1563792d44bfd80d8b7f963689ca05ce6a",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20201",
+      "url": "https://www.city.nagano.nagano.jp/n061000/contents/p003830.html",
+      "sha256": "5df1b3d4342bb256ad614fbbe9268f4bb353d1d9b0eb79737bcd74e33f8d2bd6",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20211",
+      "url": "https://www.city.nakano.nagano.jp/categories/bunya/sangyo/nyusatsu/",
+      "sha256": "28bbb17f7af32cc3f40749217f36e400f086c33b5319245950effa197f145e59",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20211",
+      "url": "https://www.city.nakano.nagano.jp/docs/2025030400062/file_contents/01-4_R06.xlsx",
+      "sha256": "d99cf666a0f9a1fc1a3c8e9d76ff34ccf2cb78b8ce6bf3b00a9e97a3d9d67a42",
+      "retrieved": "2026-12-29",
+      "review": "conflicting_labels"
+    },
+    {
+      "code": "20211",
+      "url": "https://www.city.nakano.nagano.jp/docs/2025042800034/",
+      "sha256": "a32ef193575274be0c5f3732e9f1557bb43b868c355de55c384375cce1597e47",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20211",
+      "url": "https://www.city.nakano.nagano.jp/docs/2026111900051/",
+      "sha256": "7a28ee6188efa674c92f9e953502c85318ae1689258883ac9070b4da7f485ebb",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "16210",
+      "url": "https://www.city.nanto.toyama.jp/soshiki/kaikei/4_1/2/1822.html",
+      "sha256": "d3bf9b6e55d0274c6ae3f847e853a8fbf590c777692df75ada0ebb4e3baa889d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "16210",
+      "url": "https://www.city.nanto.toyama.jp/soshiki/kaikei/4_1/2/index.html",
+      "sha256": "da5b41b1e95a61c6e6dffe5d9ac0db2631e2fa536ca7577356c16634830af402",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "16210",
+      "url": "https://www.city.nanto.toyama.jp/soshiki/kaikei/4_1/index.html",
+      "sha256": "24f8812d267accec9d92cd5a053177dbf9e7c3c152cfc70ead2db85c36881ba1",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "07210",
+      "url": "https://www.city.nihonmatsu.lg.jp/lifeevent_jumppage/nyu_keiyaku.html",
+      "sha256": "5c5eecc845ae7305b271f8050d5b4610c56eb7eeba89907f83c8e41c8e536e95",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "07210",
+      "url": "https://www.city.nihonmatsu.lg.jp/shigoto_sangyo/nyu_keiyaku/",
+      "sha256": "af77c5f8d2f9ef5a5f9af56b131c12de74e3be5f08cc417e065470f92e515b5f",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "07210",
+      "url": "https://www.city.nihonmatsu.lg.jp/shigoto_sangyo/nyu_keiyaku/nyu_keiyaku_seido/",
+      "sha256": "8d99c4d1177a84ea35ae1f179a3c53dafeaba2e86de707986d71c7eed5c917bc",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20206",
+      "url": "https://www.city.suwa.lg.jp/life/2/18/",
+      "sha256": "340eaba4aeca354842837879df93566152afa33900a2fb59d2a93d2b9bffdc4b",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20206",
+      "url": "https://www.city.suwa.lg.jp/life/2/18/96/",
+      "sha256": "5a7e3f0e1c824524ed8b2f50a18aa4138950f2f7c6c613e47ffe38260baee500",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20206",
+      "url": "https://www.city.suwa.lg.jp/soshiki/14/72834.html",
+      "sha256": "2f8923e6908967fdb9518c62e6b3336431a36ed34d24dffdaa34e522994f6fe8",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20206",
+      "url": "https://www.city.suwa.lg.jp/uploaded/life/80873_173436_misc.xlsx",
+      "sha256": "c1ebcf77b826446221f085ed0b10e76c2647afe63dacd4af5c5ff2a1b46073e7",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "21203",
+      "url": "https://www.city.takayama.lg.jp/1005232/1000242/1003799.html",
+      "sha256": "6429ad40e100edb283b996cb1d16b6111763a7a09cfc643ba457386531469ed5",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21203",
+      "url": "https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/021/716/r6koteisisandaityou_toti.xls",
+      "sha256": "bc1bd23d0529d5e0abbf1cba15e7e8eb76212d79fcddc6d90e4f978eab62277a",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "21203",
+      "url": "https://www.city.takayama.lg.jp/shisei/1000068/index.html",
+      "sha256": "5484c54aceb1800c691162635290196d18177ed52069d1e72d2fc4b26f59e79e",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15210",
+      "url": "https://www.city.tokamachi.lg.jp/",
+      "sha256": "2a30a139fe8923c4336559f35658521f9e19d96c466be64475f68db8e831f4e8",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15210",
+      "url": "https://www.city.tokamachi.lg.jp/material/files/group/5/R6koteishisan.pdf",
+      "sha256": "89cc3973d99d71e55149c1d2df76c68c1437d706004e90994503696b6846565f",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/sangyo/nyusatsu/index.html",
+      "sha256": "841cadfb6a09fb06214e0e353451ddbdba606649c4a49884ae063d384f84c188",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/sangyo/nyusatsu/nyusatukoukoku/kyusyokuadvisory.html",
+      "sha256": "f3d376acdb2372bd740ee851f9aef3a991b637de32631575c552964d64263842",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/sangyo/nyusatsu/nyuusatukeiyakuseido/index.html",
+      "sha256": "9c82a17177e9f7e8869b736843b41df5543ca69879656d8236ac9934cd2f202d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/atkikaku20160929.files/100-16.pdf",
+      "sha256": "ca5950c14a7381844edb4ce62d67b2066b9caa50797a5e618772c5460e14690b",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/atkikaku20160929.files/100-17.pdf",
+      "sha256": "0ef5f2c4b9d66f38c78e665d2e0b4863b77890469ed6a5aa13dc57e7d03c936a",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/atkikaku20160929.files/100-30.pdf",
+      "sha256": "8db18b56e52747b5d6cc7741345d261d0c5433a3d4eaed5ba8d23cfccd8be63e",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/atkikaku20160929.files/100-40.pdf",
+      "sha256": "dd5070e240340b9e0d2117a3c3ccfabd0d90b1b0a141d50613b617fda04563f3",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/kobushigaoka.files/bukkentyousyoR8.10.pdf",
+      "sha256": "9d570725ae4ef914ffa9a03c91b1656cecb91535ee142335b9441df987acc620",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "06203",
+      "url": "https://www.city.tsuruoka.lg.jp/shisei/shiyakusyo/zaisan/fudosan-baikyaku/turuokatiiki.files/bukkenntyousyo.pdf",
+      "sha256": "2d616a17a51ee01195c3aae8d45b53760006c9da298b478abe6f223ab7d55d99",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "15225",
+      "url": "https://www.city.uonuma.lg.jp/",
+      "sha256": "12e1c58841b891d84f12d1081545c0edb5a9fb396b33e96ccd1fd327d88a18e5",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06201",
+      "url": "https://www.city.yamagata-yamagata.lg.jp/_res/projects/default_project/_page_/001/002/429/jigyou_tochi06.pdf",
+      "sha256": "3171b6c4f3eeb32b260edef35ba327947efffb57dd43e251dba7e9a1da8f1eed",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "06201",
+      "url": "https://www.city.yamagata-yamagata.lg.jp/jigyosya/nyusatsu/1006744/1013539/1013989.html",
+      "sha256": "b1ed860650e0e94c4598f309d327b95c51453c9fb36d3feedb37aa48c1c8da06",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06201",
+      "url": "https://www.city.yamagata-yamagata.lg.jp/jigyosya/nyusatsu/1006744/index.html",
+      "sha256": "c03b3d333a3baa20b3905705b24fe391aae8634e7feb96ccfac17389bc30c0cf",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06201",
+      "url": "https://www.city.yamagata-yamagata.lg.jp/jigyosya/nyusatsu/index.html",
+      "sha256": "d5ca6a64ba8a0cec07870a3e44507e5393f8a35cc6db97ee34138b66b6e44614",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "05210",
+      "url": "https://www.city.yurihonjo.lg.jp/1000002/1001873/1003049.html",
+      "sha256": "f9659c6103439a1f157f67d68317092254f20d0894ae922c773366e92b72dbe8",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "05210",
+      "url": "https://www.city.yurihonjo.lg.jp/1000002/1011699/1011700.html",
+      "sha256": "58c92768192393bb729ff2a66fb8014351669685878e1d70184ab9493cd42194",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "05210",
+      "url": "https://www.city.yurihonjo.lg.jp/1000002/1011699/index.html",
+      "sha256": "e4500107583a01c548db09cdb495dfad8e07ba5158268b04e30214c9cd85620e",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20321",
+      "url": "https://www.town.karuizawa.lg.jp/life/4/16/",
+      "sha256": "db7dae46f9281692a202a89dfdf64ab944f275685b25e75fb1516d733ddd9ba6",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20321",
+      "url": "https://www.town.karuizawa.lg.jp/page/1403.html",
+      "sha256": "d49fb82a8c84d57421b2d0a65645da7327e7d3e538740f00edafc8458d8be9d7",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20321",
+      "url": "https://www.town.karuizawa.lg.jp/page/18590.html",
+      "sha256": "98cba8b7d3a51220752059fb5c9596da76354545433cb739dd35d874d76132d7",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20350",
+      "url": "https://www.town.nagawa.nagano.jp/shigoto/nyusatsu/index.html",
+      "sha256": "eabf67c5f26dee9ec911f121b3acc8d146203536cc241f025c36ff63db957d6d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20583",
+      "url": "https://www.town.shinano.lg.jp/docs/13362183.html",
+      "sha256": "435d08d9a30e67f9f4cc365530f480bfac71818986c936ea8459a8ecc42c489a",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20583",
+      "url": "https://www.town.shinano.lg.jp/docs/14311550.html",
+      "sha256": "d6806b2d404d880e71584c469c61b8861cb9ddeae50e04bbe88a01ddbf98c8c7",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20583",
+      "url": "https://www.town.shinano.lg.jp/fs/7/9/4/3/8/0/_/____3______.pdf",
+      "sha256": "a295dc819c99fe7c12cb36a09530f804342dca75931a62823efa1b3317d74400",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20583",
+      "url": "https://www.town.shinano.lg.jp/fs/7/9/6/9/3/4/_/01_____________.pdf",
+      "sha256": "a06086fee8aeabe0f2cd629fea876bc9dfb1c4efea3c4f2888f5cdf47fa79e57",
+      "retrieved": "2026-12-29",
+      "review": "no_target_in_text"
+    },
+    {
+      "code": "20583",
+      "url": "https://www.town.shinano.lg.jp/sangyo/nyusatsu/",
+      "sha256": "341de9c063d0450e2fff9cc38180ee254eaecc21028dda3750f7c7e9c8ebfc63",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03301",
+      "url": "https://www.town.shizukuishi.iwate.jp/category/zokusei/nyusatsu/",
+      "sha256": "99341134e31d74423e7e5c221dd9e1c7c3fc846e202bfa2fd7adec1f942c5412",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03301",
+      "url": "https://www.town.shizukuishi.iwate.jp/docs/2025121500039/",
+      "sha256": "e6c760966d70efd4bf2d7db5eba45a390f08d441bf6447653d435a06162c9060",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "03301",
+      "url": "https://www.town.shizukuishi.iwate.jp/docs/2026102100040/",
+      "sha256": "e86a1004ae1733c197befea449703c3d0f4c6a90d7eb708b20245cc552ef233a",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20324",
+      "url": "https://www.town.tateshina.nagano.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html",
+      "sha256": "ffc96cdddca979dd23d356976c56468f4496ef69424816e5a57e2835b024af54",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20561",
+      "url": "https://www.town.yamanouchi.nagano.jp/gyosei_joho/gyozaisei/koyuzaisan/index.html",
+      "sha256": "0d4ccb9c4d6deec7c1e1ec9257811449c6a1c23ec22e8c417a66026ccfb71102",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20561",
+      "url": "https://www.town.yamanouchi.nagano.jp/soshiki/kanzai/gyomu/nyusatsu_keiyaku/index.html",
+      "sha256": "4bc6c7bde5f9e38f0ddf0cd34468f17cb7127aafa8151b08b3dad702e9e79c5f",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20561",
+      "url": "https://www.town.yamanouchi.nagano.jp/soshiki/kanzai/gyomu/nyusatsu_keiyaku/nyusatsu/820.html",
+      "sha256": "22867696c1161a27a4d0a13846134a9d7ba79afb6430d04bc77bdab19079724d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15461",
+      "url": "https://www.town.yuzawa.lg.jp/kurashinojoho/kanko_sangyo_business/5/1/index.html",
+      "sha256": "5d56f1e77e0a9e725fd8924e0d24c2f0c8d80250f52f30c40b4c784273b601e5",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15461",
+      "url": "https://www.town.yuzawa.lg.jp/kurashinojoho/kanko_sangyo_business/5/3/3648.html",
+      "sha256": "bb0e796586490d203f6ed5ffe02e14df85ba5abcacc8f5ce033aedc582302fb6",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15461",
+      "url": "https://www.town.yuzawa.lg.jp/kurashinojoho/kanko_sangyo_business/5/index.html",
+      "sha256": "f70a98937c117b028a5d3ff3d72ee81d820aadfb89048791c631d87dd3942ffd",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "15461",
+      "url": "https://www.town.yuzawa.lg.jp/material/files/group/4/28koteisisan.xlsx",
+      "sha256": "7a8bf8100f09699a70d6c2596de1f1a7606473e7f5d872dbd5695d7eaa198ade",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "20485",
+      "url": "https://www.vill.hakuba.lg.jp/gyosei/gyoseijoho/kouyuuzaisann/8652.html",
+      "sha256": "2a709d528e5a71d0c53a797ca08d884b4b4f367ddc27433ff9573995ec9070e9",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20485",
+      "url": "https://www.vill.hakuba.lg.jp/gyosei/gyoseijoho/kouyuuzaisann/index.html",
+      "sha256": "7fdc5d0bfa24f2bbf2389f6ccc6619d3e0cc656768f60f99fa453fc7a0e35fda",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20485",
+      "url": "https://www.vill.hakuba.lg.jp/gyosei/gyoseijoho/public-involvement/13025.html",
+      "sha256": "982288518a99664f80c3576d40ecaa4bb55f8f0aa500d7fab6ee607882b0fe5f",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20562",
+      "url": "https://www.vill.kijimadaira.lg.jp/articles/2026052700017/",
+      "sha256": "ce659d2ab30294c83a581d2535754d7bd384674baf4e59872330a5e8a778583c",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20562",
+      "url": "https://www.vill.kijimadaira.lg.jp/categories/kubun/gyousei/nyuusatsu/",
+      "sha256": "f3867560148a70308082c3ff9311d1e23b13dfe70c592a6c276980c42b8e6bda",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20562",
+      "url": "https://www.vill.kijimadaira.lg.jp/categories/kubun/gyousei/nyuusatsu/kensetsukouji/",
+      "sha256": "0e56fbbeadb74fbc85771db00b06d2bb47dcdeb31f44522b0ddacb7d15b01552",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20425",
+      "url": "https://www.vill.kiso.nagano.jp/",
+      "sha256": "def71ec79d8faf716545d351dcfa679f7a814223617920f18ed72ad58b02117f",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20563",
+      "url": "https://www.vill.nozawaonsen.nagano.jp/www/contents/1728026219435/index.html",
+      "sha256": "c55443164db2d720fff6533049c892a888e30b17b8f48838ba25fc6a31b74bb2",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20563",
+      "url": "https://www.vill.nozawaonsen.nagano.jp/www/contents/1755500618387/index.html",
+      "sha256": "a9d23481b1c13b1858558b0f153fc7a8ea1df66fa2a9389d08efb98e2528646d",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20563",
+      "url": "https://www.vill.nozawaonsen.nagano.jp/www/genre/1000000000003/index.html",
+      "sha256": "1c94dbab148e7df104d2f672d81c9e6b438457bd35a85482344b27500acdb60e",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06365",
+      "url": "https://www.vill.ohkura.yamagata.jp/shigoto_sangyo/nyusatsu_keiyaku/2377.html",
+      "sha256": "d79712f1816bd88c23e012b8728e75adf8cefac6d948b4e13ba5fe1fb5360103",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06365",
+      "url": "https://www.vill.ohkura.yamagata.jp/shigoto_sangyo/nyusatsu_keiyaku/2379.html",
+      "sha256": "74d04e17dd902eb3112e0a00e43998ff1f05c98fbcc189a5fa5727af1ae5e251",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06365",
+      "url": "https://www.vill.ohkura.yamagata.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html",
+      "sha256": "d2153177540a97381f952c016a0e9760de7df257f6eb5448d5cd7ea81b22af41",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20486",
+      "url": "https://www.vill.otari.nagano.jp/",
+      "sha256": "d536a25e596d195353b8f39456f653e025470a7b811dbe8a67394569eec6cf94",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "20486",
+      "url": "https://www.vill.otari.nagano.jp/material/files/group/4/R6koteisisandaicyo.xlsx",
+      "sha256": "bfa2b119ff8cfa16e05f949727f2c43419b98a89ba2c8dd1c1cb33b5e049f0a1",
+      "retrieved": "2026-12-29",
+      "review": "journal_only"
+    },
+    {
+      "code": "21604",
+      "url": "https://www.vill.shirakawa.lg.jp/1306.htm",
+      "sha256": "a59a863f24360513685b4d73602ee9e9f67cfd25554828637eb237f785dcdc99",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21604",
+      "url": "https://www.vill.shirakawa.lg.jp/2243.htm",
+      "sha256": "55bec67bab837a219c4addf59f3528ebf0c65214889a93595e6da0df88332111",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "21604",
+      "url": "https://www.vill.shirakawa.lg.jp/secure/1095/R6_koteishisan.xlsx",
+      "sha256": "96ac7e3685eb6b3f1908b53612ee6d1fab21faf1efcb33654327b8620ae9209b",
+      "retrieved": "2026-12-29",
+      "review": "asset"
+    },
+    {
+      "code": "06367",
+      "url": "https://www.vill.tozawa.yamagata.jp/pages/164/",
+      "sha256": "c7fc0d9b605a65db48c162b625bf96d2b47e0ff2dea782fa6713e88b274d6b86",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06367",
+      "url": "https://www.vill.tozawa.yamagata.jp/pages/165/",
+      "sha256": "6ebddc8801bf1a8c7f9129d46d0e3ca0b8a22c734fb273c8e91b2b1b5c04aebe",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    },
+    {
+      "code": "06367",
+      "url": "https://www.vill.tozawa.yamagata.jp/pages/166/",
+      "sha256": "fdb72d7feadccd7f883346261df007a258a13edcc35f2abf68761e982ca5a2dd",
+      "retrieved": "2026-12-29",
+      "review": "discovery"
+    }
+  ]
+}

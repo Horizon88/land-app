@@ -1889,7 +1889,9 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     import csv
     import hashlib
     import io
-    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, IWATE_P2, HONSHU_CORRIDORS_B, cached_payload
+    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, IWATE_P2, HONSHU_CORRIDORS_B, cached_payload, RETURN_MIN, HONSHU_GATES
+
+    margin = json.loads((DOCS.parent / HONSHU_GATES).read_bytes())["discretion_margin_m"]
 
     if data is None:
         data = cached_payload(HONSHU_LEDGER)
@@ -1967,8 +1969,12 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
             require(row["tier"] in ("pass", "discretion", "unverified", "fail") and row["registry"] == {"status": "hold"},
                     "Honshu pending tier")
             snow = row["snow_g02_22_v2"]
+            connected = row["return_m"]
+            connected_ok = row["gates"]["G6"] is True or (
+                row["gates"]["G6"] is False and row["tier"] in ("discretion", "unverified")
+                and connected is not None and RETURN_MIN - margin <= connected < RETURN_MIN)
             require(row["snow_status"] == (snow if snow in ("pass", "fail") else "unverified")
-                    and (row["tier"] == "fail" or (row["gates"]["G6"] is True and
+                    and (row["tier"] == "fail" or (connected_ok and
                          row["snow_status"] == ("unverified" if row["tier"] == "unverified" else "pass"))),
                     "Honshu snow and connected return")
             if "discretion_review" in row:
@@ -2044,8 +2050,20 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     print("Checked Honshu ledger and", len(labels), "lookup labels.")
 
 
+def check_disposals(root=DOCS.parent):
+    """Pin every reviewed field, free-text value, URL and CSV byte, including input stamps."""
+    import hashlib
+    for name, digest in (
+        ("docs/snowrecon_honshu_disposals.json", "404e085fe2286ef33120ca3aee3869b8449f96d1ec988d8c73cfd14c4d5c7b68"),
+        ("docs/snowrecon_honshu_disposals_packet.csv", "6d2b06394ee0d96837001307e7888605bfbd317f873a72e7b86abe59f9c858e8"),
+        ("scripts/snowrecon_honshu_disposals_sources.json", "c48d0e4bc6eda14403dd5ae24de55fd7aedcacdb49b5adbe1a9f7a55ebe60eac"),
+    ):
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
+
+
 def main():
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
+    check_disposals()
     if __package__:
         from .snowrecon_mountain_checks import check_privacy
     else:
