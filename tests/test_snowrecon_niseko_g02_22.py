@@ -92,3 +92,21 @@ def test_private_fields_rejected():
     )
     with pytest.raises(ValueError):
         check.privacy("owner")
+
+
+def test_registered_stamps_and_map_links():
+    inputs = run.inputs
+    data = inputs.cached_payload(inputs.NISEKO_SEARCH)
+    assert report()["_inputs"] == inputs.stamp(inputs.dependencies(inputs.NISEKO_SEARCH))
+    assert inputs.NISEKO_PACKET in report()["_inputs"]
+    assert run.packet(data["sites"]) == run.PACKET.read_text()
+    for site in data["sites"]:
+        link = f"/{run.MAP_REVISION}/docs/snowrecon_niseko_g02_22.html#{site['id']}"
+        assert run.PACKET.read_text().count(link) == len(site["map"]["parcels"])
+
+
+def test_bounds_never_release_a_coverage_stop():
+    data = report()
+    stopped = [r for town in data["towns"].values() for r in town["trials"] if "gaps" in r]
+    assert stopped and all(r["gate"] == "coverage" for r in stopped)
+    assert {r["outline"] for r in stopped}.isdisjoint(s["fingerprint"] for s in data["sites"])

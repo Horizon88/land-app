@@ -46,8 +46,8 @@ def check_lane(site):
 
 
 def check_scope(report):
-    require(set(report) == {"provenance", "book_commit", "book_sha256", "towns", "sites"}, "schema")
-    require(report["provenance"] == run.stamp(), "stale inputs")
+    require(set(report) == {"_inputs", "book_commit", "book_sha256", "towns", "sites"}, "schema")
+    require(report["_inputs"] == inputs.stamp(inputs.dependencies(inputs.NISEKO_SEARCH), product=inputs.NISEKO_SEARCH), "stale inputs")
     require((report["book_commit"], report["book_sha256"]) == (run.BOOK, run.BOOK_SHA), "book pin")
     previous = inputs.cached_payload(inputs.CURRENT_SEARCH)["groups"]
     known = {name for group in previous.values() for name in group["towns"]}

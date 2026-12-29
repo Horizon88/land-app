@@ -16,8 +16,8 @@ from snowrecon_g02_22_resume import b, bst, c, grid, inputs, old
 
 TOWNS = ("ニセコ町", "蘭越町", "真狩村")
 CAPS = dict(zip(TOWNS, [(120, 1500), (120, 1500), (60, 800)]))
-REPORT = inputs.ROOT / "docs/snowrecon_niseko_g02_22.json"
-PACKET = inputs.ROOT / "data/snowrecon_handoff_niseko.csv"
+REPORT = inputs.ROOT / inputs.NISEKO_SEARCH
+PACKET = inputs.ROOT / inputs.NISEKO_PACKET
 REGION = "Shiribeshi"
 
 
@@ -370,25 +370,20 @@ def enrich(sites):
         site["map"]["outlines"] = surrounding(site, g)
 
 
+# The first published map revision already contains these exact lots.
+MAP_REVISION = "7b91e2f41556ba5b1c4b4fa51e17aebac427b737"
+
+
 def packet(sites):
-    return resume.packet(sites).replace("snowrecon_g02_22_resume.html#", "snowrecon_niseko_g02_22.html#")
+    return resume.packet(sites).replace(
+        "https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_g02_22_resume.html#",
+        f"https://rawcdn.githack.com/Horizon88/land-app/{MAP_REVISION}/docs/snowrecon_niseko_g02_22.html#",
+    )
 
 
 def stamp():
-    paths = (
-        *resume.SOURCES,
-        inputs.GRID,
-        inputs.RESUME,
-        inputs.CURRENT_CARDS,
-        inputs.WHOLELOT,
-        inputs.COVERAGE_BOUNDS,
-        inputs.AUDIT,
-        "data/snowrecon_snowline.json",
-        "scripts/snowrecon_niseko_g02_22.py",
-        "scripts/snowrecon_coverage_bounds.py",
-        "scripts/snowrecon_g02_22_resume.py",
-    )
-    return inputs.stamp(tuple(dict.fromkeys(paths)), product=inputs.RESUME)
+    paths = tuple(p for p in inputs.dependencies(inputs.NISEKO_SEARCH) if p != inputs.NISEKO_PACKET)
+    return inputs.stamp(paths, product=inputs.NISEKO_SEARCH)
 
 
 def run_town(args):
@@ -421,10 +416,9 @@ def main():
     enrich(sites)
     if stamp() != before:
         raise ValueError("inputs changed during search")
-    report = dict(provenance=before, book_commit=BOOK, book_sha256=BOOK_SHA, towns=towns, sites=sites)
-    text = bounds.serialize(report)
-    REPORT.write_text(text + "\n")
+    report = dict(book_commit=BOOK, book_sha256=BOOK_SHA, towns=towns, sites=sites)
     PACKET.write_text(packet(sites))
+    REPORT.write_text(bounds.serialize(inputs.stamped(inputs.NISEKO_SEARCH, report)) + "\n")
     print("Registry previews", len(sites), "verified 0")
 
 
