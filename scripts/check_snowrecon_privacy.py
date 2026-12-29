@@ -2000,6 +2000,26 @@ def check_backlog_105():
             "unreviewed Run 108 survey or screenshots")
 
 
+def check_skithrough_preview():
+    import hashlib
+    from snowrecon_inputs import SKITHROUGH_PREVIEW, SKITHROUGH_PREVIEW_PACKET, ROOT
+
+    product = ROOT / SKITHROUGH_PREVIEW
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / SKITHROUGH_PREVIEW_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run111").iterdir())
+    require(0 < len(shots) <= 6, "Run 111 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 111 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3905fc801492e578b9f386cb6b18fedefb22dde537d173bace17bb21a3576c3b",
+            "unreviewed Run 111 survey or screenshots")
+
+
 def check_capacity_new_sites():
     import hashlib
     from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
@@ -2754,6 +2774,7 @@ def main():
     check_cache_complete()
     check_view_clear()
     check_backlog_105()
+    check_skithrough_preview()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
