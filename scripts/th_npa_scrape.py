@@ -3,10 +3,11 @@
 Sources (plain HTTP, no browser, no relay):
   ghb  GHB Home Center (Government Housing Bank NPA), server-rendered HTML.
        List: https://www.ghbhomecenter.com/property-for-sale?pt[]=6&pg=N   (pt 6 land, 4 condo,
-       1/2/3 houses), 20 cards a page with id / price / type / location / area. Coordinates are
-       only on the detail page /property-<id> (geoLat / geoLong), so details are fetched only for
-       rows we have never placed, inside the time budget. The site sits behind Incapsula; when it
-       answers with the Incapsula wall the source is reported "blocked" and nothing is retried.
+       1/2/3 houses), 20 cards per page. Join the corresponding /property-search-maps-2 markers
+       by property ID. Only try /property-<id> for remaining gaps after bulk paging. Stop on walls.
+       Search coastal provinces first, then the national inventory. Budget stops resume at the
+       unfinished list/map pair. Commit docs/shards/cursors/ghb.json with shard refreshes.
+       --limit starts fresh and leaves the cursor alone. A resumed run never prunes.
   sam  SAM (Sukhumvit Asset Management, state AMC), POST https://www.sam.or.th/site/npa/page_list.php
        layout=list  limit=100 &page=N: type / code / location / area / asking price
        layout=map   page=N (100 a page): the same ids with coordinates.
@@ -35,7 +36,7 @@ to /tmp/th_npa_health.json and the exit code is 1 (other sources still merge). A
 docs/shards store when it is docs/listings.json), and not at all if it changed during the scrape.
 
 Usage: python3 scripts/th_npa_scrape.py [--sources ghb,sam,bam,ktb] [--limit N] [--budget MIN]
-                                         [--dry-run] [--houses] [--listings FILE]
+                                         [--dry-run] [--houses] [--listings FILE] [--ghb-cursor FILE]
 """
 import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.request
@@ -68,6 +69,8 @@ KTB_TYPES = {"land": ("1", "2"), "condo": ("11",), "house": ("3", "4", "5", "36"
 # coastal / island view markets are searched first so a budget cut still covers them
 KTB_FOCUS = ("Phuket", "Surat Thani", "Krabi", "Phang Nga", "Trat", "Prachuap Khiri Khan", "Chonburi")
 GHB_PT = {"land": 6, "condo": 4, "house": (1, 2, 3)}
+# Public search form slugs. Surat Thani includes Samui and Trat includes Koh Chang.
+GHB_FOCUS = ("Phuket", "SuratThani", "Krabi", "Phangnga", "Trat", "ChonBuri", "PrachuapKhiriKhan", "Rayong")
 SOURCES = ("ghb", "sam", "bam", "ktb")
 SRC_TAG = {"ghb": "src:ghb-npa", "sam": "src:sam-npa", "bam": "src:bam", "ktb": "src:ktb-npa"}
 BANK = {"ghb": "GHB", "sam": "SAM", "bam": "BAM", "ktb": "KTB"}
@@ -229,10 +232,11 @@ def placed_point(lat, lon):
     return (la, lo) if in_thailand(la, lo) else None
 
 BLOCK_MARKERS = ("_Incapsula_Resource", "Incapsula incident", "cf-chl-", "Attention Required! | Cloudflare",
-                 "Access Denied")
+                 "/cdn-cgi/challenge-platform/", "Access Denied", "captcha challenge", "verify you are human")
 
 def is_blocked(text):
-    return any(m in (text or "")[:5000] for m in BLOCK_MARKERS)
+    head = (text or "")[:5000].lower()
+    return any(m.lower() in head for m in BLOCK_MARKERS) or bool(re.search(r"<title[^>]*>[^<]*captcha", head))
 
 
 # ---------------------------------------------------------------- GHB
@@ -269,6 +273,24 @@ def parse_ghb_list(text):
             "promo": "ราคาพิเศษ" in card or "โปรโมชั่น" in card,
         })
     return out
+
+def parse_ghb_map(text):
+    """Desktop and mobile repeat the same markers. Never combine two different cards' axes."""
+    if is_blocked(text):
+        raise Blocked("wall on GHB map")
+    points = {}
+    for card in re.split(r'<input\b[^>]*\bname="propertyId"', text or "")[1:]:
+        pid = re.match(r'[^>]*\bvalue="([0-9]+)"', card)
+        if not pid:
+            continue
+        key = pid.group(1)
+        # The live HTML has no space between id="lat_..." and type="hidden".
+        axes = dict(re.findall(r'<input\b[^>]*\bid="(lat|long)_' + key + r'"[^>]*\bvalue="([^"]*)"', card))
+        pt = placed_point(axes.get("lat"), axes.get("long"))
+        if pt:
+            if points.setdefault(key, pt) != pt:
+                points[key] = None  # conflicting copies are unsafe even if a third agrees
+    return {k: v for k, v in points.items() if v}
 
 def _ghb_field(text, label):
     m = re.search(r'property-label[^"]*">\s*' + re.escape(label) + r'\s*</div>\s*<div[^>]*>([\s\S]*?)</div>', text)
@@ -806,9 +828,13 @@ class Http:
                 body = urllib.parse.urlencode(data).encode()
                 headers["Content-Type"] = "application/x-www-form-urlencoded"
             req = urllib.request.Request(url, data=body, headers=headers)
-            self.last = time.monotonic(); self.requests += 1
+            self.last = time.monotonic()
+            remaining = self.deadline - self.last
+            if remaining <= 0:
+                raise OutOfTime(url)
+            self.requests += 1
             try:
-                with urllib.request.urlopen(req, timeout=40) as r:
+                with urllib.request.urlopen(req, timeout=min(40, remaining)) as r:
                     code = r.status
                     text = r.read().decode("utf-8", "replace")
                 self.codes[code] = self.codes.get(code, 0) + 1
@@ -817,14 +843,18 @@ class Http:
                 return text
             except urllib.error.HTTPError as e:
                 self.codes[e.code] = self.codes.get(e.code, 0) + 1
-                if e.code in (401, 403, 429):
+                if e.code in (401, 403, 429) or is_blocked(e.read(5000).decode("utf-8", "replace")):
                     raise Blocked(f"HTTP {e.code} from {urllib.parse.urlparse(url).netloc}")
                 last = f"HTTP {e.code}"
             except Blocked:
                 raise
             except Exception as e:
                 last = str(e)[:160]
-            time.sleep(min(2 ** (i + 1), 10))
+            if i + 1 < tries:
+                delay = min(2 ** (i + 1), 10)
+                if time.monotonic() + delay >= self.deadline:
+                    raise OutOfTime(url)
+                time.sleep(delay)
         raise RuntimeError(last or f"failed: {url}")
 
 
@@ -841,9 +871,9 @@ def keepable(rec, houses):
     m2 = rec.get("m2") or 0
     return not m2 or not ((rec["tp"] == "land" and m2 < 200) or (rec["tp"] == "apartment" and m2 < 18))
 
-def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
+def page_inventory(fetch_page, size, kind, rows, h, limit, houses, start_page=1):
     """Verify each search independently, counting all distinct IDs before filtering."""
-    total, page = None, 1
+    total, page = None, start_page
     observed = h.setdefault("_observed", set())
     start = len(observed)
     try:
@@ -852,7 +882,7 @@ def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
             h["pages"] += 1
             if result["blocked"]:
                 raise Blocked(f"wall on {kind} page {page}")
-            if page == 1:
+            if page == start_page:
                 total = result["total"]
                 h["listed"] += total or 0
             previous = len(observed)
@@ -883,7 +913,7 @@ def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
             if len(observed) - previous != expected:
                 h["note"] = f"{kind}: saw {len(observed) - start} of {total} distinct IDs through page {page}"
                 return False
-            if len(observed) - start == total:
+            if (start_page - 1) * size + len(observed) - start == total:
                 return True
             page += 1
     except OutOfTime:
@@ -896,22 +926,78 @@ def finish_inventory(rows, h, complete, limit):
     h["inventory_complete"] = complete and limit is None and not h.get("timed_out", False)
     return rows, h, h["inventory_complete"] and not h["no_coord"]
 
-def scrape_ghb(http, held, limit=None, houses=False, log=print):
-    """Place land before paging condos so the detail budget goes to land first."""
-    kinds = [("land", GHB_PT["land"]), ("condo", GHB_PT["condo"])]
-    if houses:
-        kinds += [("house", pt) for pt in GHB_PT["house"]]
-    rows, h, complete = [], {"listed": 0, "pages": 0}, True
-    for name, pt in kinds:
-        def fetch_page(page):
-            return parse_ghb_list(http.fetch(f"{GHB}/property-for-sale?pt%5B%5D={pt}&pg={page}"))
-        start = len(rows)
-        if not page_inventory(fetch_page, 20, name, rows, h, limit, houses):
+def ghb_page(http, province, types, page, known, houses, h):
+    """Pair each price page with its public map before moving to the next page."""
+    path = "/" + province if province else ""
+    query = urllib.parse.urlencode({"pt[]": types, "pg": page}, doseq=True)
+    result = parse_ghb_list(http.fetch(f"{GHB}/property-for-sale{path}?{query}"))
+    if result["blocked"]:
+        raise Blocked("wall on GHB list")
+    missing = [r for r in result["rows"] if keepable(r, houses) and not known.get(r["url"])]
+    if not missing:
+        return result
+    query = urllib.parse.urlencode({"pg": page, **{f"pt[{i}]": pt for i, pt in enumerate(types)}})
+    try:
+        markers = parse_ghb_map(http.fetch(f"{GHB}/property-search-maps-2{path}?{query}"))
+        h["map_pages"] += 1
+    except RuntimeError:
+        h["map_errors"] = h.get("map_errors", 0) + 1
+        markers = {}
+    for r in missing:
+        point = markers.get(r["id"])
+        if point:
+            known[r["url"]] = point
+            h["map_placed"] += 1
+        else:
+            h["map_missing"] += 1
+    return result
+
+def scrape_ghb(http, held, limit=None, houses=False, log=print, cursor=None):
+    """Coastal head start, then nationwide verification. Only one full national pass can prune."""
+    types = (GHB_PT["land"], GHB_PT["condo"]) + (GHB_PT["house"] if houses else ())
+    searches = {province: (province, types) for province in GHB_FOCUS}
+    searches.update({str(pt): ("", (pt,)) for pt in types})
+    cursor = cursor or {}
+    resume, page = cursor.get("search"), cursor.get("page")
+    if limit or resume not in searches or type(page) is not int or page < 1:
+        resume, page = None, 1
+    h = {"listed": 0, "pages": 0, "map_pages": 0, "map_placed": 0, "map_missing": 0}
+    known, rows, coastal_ids = dict(held), [], set()
+    complete = not resume
+    if resume:
+        h["resumed"] = resume
+    for key, (province, pts) in searches.items():
+        if resume and key != resume:
+            continue
+        resume = None
+        if not province and "coastal_listed" not in h:
+            # These searches overlap. Count national IDs independently of the coastal preview.
+            h["coastal_listed"], h["listed"] = h["listed"], 0
+            coastal_ids = h.pop("_observed", set())
+        def fetch_page(number):
+            h["next_cursor"] = {"search": key, "page": number}
+            result = ghb_page(http, province, pts, number, known, houses, h)
+            # Inventory may shrink between runs. A cursor beyond the end must not stall
+            # every subsequent refresh on the same empty last page.
+            if number == page and page > 1 and result["total"] is not None and result["total"] <= (page - 1) * 20:
+                h["stale_cursor"] = True
+            return result
+        if not page_inventory(fetch_page, 20, key, rows, h, limit, houses, start_page=page):
             complete = False
-        fill_coords(http, rows[start:], held, parse_ghb_detail, h)
-        if h.get("timed_out") or (limit and len(rows) >= limit):
+        if h.get("timed_out"):
             break
-    return finish_inventory(rows, h, complete, limit)
+        h.pop("next_cursor", None)
+        if limit and len(rows) >= limit:
+            break
+        page = 1
+    if complete and not coastal_ids.issubset(h["_observed"]):
+        complete = False
+        h["note"] = "coastal IDs missing from national search"
+    # Keep the latest price and the first-seen order for any remaining detail lookups.
+    rows = list({r["url"]: r for r in rows}.values())
+    fill_coords(http, rows, known, parse_ghb_detail, h)
+    rows, h, verified = finish_inventory(rows, h, complete, limit)
+    return rows, h, verified and not h["map_missing"]
 
 def scrape_sam(http, held, limit=None, houses=False, log=print):
     rows, coords, h = [], {}, {"listed": 0, "pages": 0}
@@ -987,6 +1073,8 @@ def fill_coords(http, recs, held, parse_detail, h):
             if is_blocked(text):
                 raise Blocked("wall on detail page")
             d = parse_detail(text)
+            if parse_detail is parse_ghb_detail and d and d["id"] != r["id"]:
+                d = None
             fetched += 1
         except Blocked:
             raise
@@ -1060,7 +1148,7 @@ def scrape_ktb(http, held, limit=None, houses=False, log=print):
 SCRAPERS = {"ghb": scrape_ghb, "sam": scrape_sam, "bam": scrape_bam, "ktb": scrape_ktb}
 
 
-def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None, log=None):
+def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None, log=None, ghb_cursor=None):
     """Scrape the sources inside the time budget. Returns ({source: rows}, health)."""
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
@@ -1074,7 +1162,8 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
         t0 = time.monotonic()
         h = {}
         try:
-            recs, h, complete = SCRAPERS[src](http, held, limit=limit, houses=houses, log=log)
+            options = {"cursor": ghb_cursor} if src == "ghb" and ghb_cursor else {}
+            recs, h, complete = SCRAPERS[src](http, held, limit=limit, houses=houses, log=log, **options)
             observed = h.pop("_observed", set())
             rows = [x for x in (build_row(src, r, today) for r in recs) if x]
             h["kept"] = sum(placed_point(r["lat"], r["lon"]) is not None for r in rows)
@@ -1100,11 +1189,38 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
     return scraped, health
 
 
+def cursor_snapshot(path):
+    """Compare the exact file, including a missing or malformed starting cursor."""
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def publish_ghb_cursor(path, snapshot, cursor, report):
+    """Called under the inventory lock, after any listing changes have been saved."""
+    ghb = report["sources"]["ghb"]
+    next_cursor = ghb.get("next_cursor", {})
+    if cursor == next_cursor:
+        return
+    try:
+        if cursor_snapshot(path) != snapshot:
+            ghb["cursor_conflict"] = True
+            return
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        write_atomic(path, next_cursor)
+    except OSError as e:
+        report["error"] = f"GHB cursor update failed: {e}"
+        print(report["error"], file=sys.stderr)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--sources", default="ghb,sam,bam,ktb")
     ap.add_argument("--limit", type=int, default=None, help="at most N rows per source (no removals)")
-    ap.add_argument("--budget", type=float, default=20.0, help="minutes for the whole run (default 20)")
+    ap.add_argument("--budget", "--max-minutes", type=float, default=20.0, help="minutes for the whole run (default 20)")
+    ap.add_argument("--ghb-cursor", help="GHB progress JSON (default: shard cursors or beside --listings)")
     ap.add_argument("--dry-run", action="store_true", help="no write; print a sample")
     ap.add_argument("--houses", action="store_true", help="also houses / townhouses")
     ap.add_argument("--listings", default=LISTINGS)
@@ -1116,17 +1232,34 @@ def main(argv=None):
         ap.error(f"unknown source(s): {', '.join(bad)} (known: {', '.join(SOURCES)})")
     if a.limit is not None and a.limit <= 0:
         ap.error("--limit must be positive")
+    if not math.isfinite(a.budget) or a.budget <= 0:
+        ap.error("time budget must be positive and finite")
     store = shards.store_for(a.listings)
-    if store is not None:
-        with store.locked():
+    cursor_path, snapshot, cursor = None, None, {}
+    if "ghb" in sources and not a.limit:
+        suffix = "ghb-houses.json" if a.houses else "ghb.json"
+        cursor_path = a.ghb_cursor or (store.dir / "cursors" / suffix if store else a.listings + "." + suffix)
+        if os.path.realpath(cursor_path) in (os.path.realpath(a.listings), os.path.realpath(a.health)):
+            ap.error("GHB cursor must be separate from listings and health")
+    with shards.locked(a.listings):
+        if store is not None:
             version = store.fingerprint()
             listings = store.load()
-    else:
-        with open(a.listings) as f:
-            version = file_version(os.fstat(f.fileno()))
-            listings = json.load(f)
+        else:
+            with open(a.listings) as f:
+                version = file_version(os.fstat(f.fileno()))
+                listings = json.load(f)
+        if cursor_path:
+            snapshot = cursor_snapshot(cursor_path)
+            try:
+                saved = json.loads(snapshot or b"{}")
+                if isinstance(saved, dict) and isinstance(saved.get("search"), str):
+                    cursor = saved
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
     today = date.today().isoformat()
-    scraped, health = run(sources, listings, limit=a.limit, budget_min=a.budget, houses=a.houses, today=today)
+    scraped, health = run(sources, listings, limit=a.limit, budget_min=a.budget, houses=a.houses,
+                          today=today, ghb_cursor=cursor)
     n_before = len(listings)
     failed = merge(listings, scraped, health, today)
     for s in sources:
@@ -1139,14 +1272,22 @@ def main(argv=None):
         sample = [r for rows in scraped.values() for r in rows[:3]]
         print(json.dumps(sample, ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    elif any(h.get(k) for h in health.values() for k in ("added", "updated", "removed")):
-        listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
-        try:
-            write_atomic(a.listings, listings, expected_version=version)
-            print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
-        except ListingsChanged as e:
-            report["error"] = str(e)
-            print(e, file=sys.stderr)
+    else:
+        changed = any(h.get(k) for h in health.values() for k in ("added", "updated", "removed"))
+        if changed:
+            listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
+        # Cursor-only runs also take the inventory lock. Another run may have
+        # advanced progress without changing the listings fingerprint.
+        with shards.locked(a.listings):
+            if changed:
+                try:
+                    write_atomic(a.listings, listings, expected_version=version)
+                    print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
+                except ListingsChanged as e:
+                    report["error"] = str(e)
+                    print(e, file=sys.stderr)
+            if cursor_path and "error" not in report and ("ghb" not in failed or health["ghb"].get("stale_cursor")):
+                publish_ghb_cursor(cursor_path, snapshot, cursor, report)
     with open(a.health, "w") as f:
         json.dump(report, f, indent=1, ensure_ascii=False)
     return 1 if failed or "error" in report else 0

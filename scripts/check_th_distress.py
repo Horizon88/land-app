@@ -318,7 +318,8 @@ def inventory(src, total, ids):
     return header + "".join(card.format(1000 + i) for i in ids)
 
 def refresh(src, listings, replies, **options):
-    with patch.object(npa.Http, "fetch", side_effect=replies) as fetch:
+    # These fixtures exercise the national inventory in isolation.
+    with patch.object(npa, "GHB_FOCUS", ()), patch.object(npa.Http, "fetch", side_effect=replies) as fetch:
         rows, health = npa.run([src], listings, log=lambda _: None, **options)
     npa.merge(listings, rows, health)
     return health[src], fetch.call_count
@@ -374,7 +375,7 @@ def test_details():
     page = inventory("ghb", 2, [2, 3])
     empty = inventory("ghb", 0, [])
     for case, replies, status in (("wall", [page, fx("ghb_blocked.html")], "blocked"),
-                                   ("unplaced", [page, "", "", empty], "failed"),
+                                   ("unplaced", [page, "", empty, "", ""], "failed"),
                                    ("deadline", [page, npa.OutOfTime()], "failed")):
         listings = [held_row(i, "ghb") for i in range(2)]
         before = copy.deepcopy(listings)
@@ -383,15 +384,13 @@ def test_details():
               and listings == before, h)
     for failure in (RuntimeError(), npa.OutOfTime()):
         listings = [held_row(i, "ghb") for i in range(2)]
-        replies = [inventory("ghb", 2, [0, 2]), failure]
-        if not isinstance(failure, npa.OutOfTime):
-            replies.append(empty)
+        replies = [inventory("ghb", 2, [0, 2]), "", empty, failure]
         h, calls = refresh("ghb", listings, replies)
         check(f"ghb: {type(failure).__name__} during placement disables pruning", h["status"] == "partial"
               and calls == len(replies) and h["kept"] == 1 and h["no_coord"] == 1 and h["removed"] == 0, h)
     listings = [held_row(i, "ghb") for i in range(4)]
     before = copy.deepcopy(listings)
-    h, _ = refresh("ghb", listings, [inventory("ghb", 2, [0, 4]), "", empty])
+    h, _ = refresh("ghb", listings, [inventory("ghb", 2, [0, 4]), "", empty, ""])
     check("ghb: unplaced rows cannot satisfy the 50% guard", h["status"] == "too few" and listings == before, h)
     for code in (401, 403, 429):
         error = npa.urllib.error.HTTPError(npa.GHB, code, "denied", {}, None)
