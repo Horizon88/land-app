@@ -14,6 +14,7 @@ from rasterio.features import geometry_mask, geometry_window
 import shapely as sh
 from shapely.ops import transform
 
+import snowrecon_discretion as discretion
 import snowrecon_swmt as mt
 import snowrecon_inholdings as west
 import snowrecon_us_gates as us
@@ -277,6 +278,32 @@ def private(name, ds, rows, pad, tribes, w, mask, stats):
     return lots, names, shapes
 
 
+def verdict(row):
+    """Translate shared terrain decisions into the western calibration schema."""
+    c = row["calibration"]
+    flags = dict(row["gates"])
+    flags["transport"] = flags.pop("cat")
+    tier, binding, evidence = discretion.decide(
+        dict(
+            gates=flags,
+            drop=row["drop"],
+            return_15_25_m=row["return_15_25_m"],
+            active_capacity_days=c["models"][us.CFG["active"]]["days_without_refill"],
+        ),
+        us.CFG,
+    )
+    key = {"return": "intermediate", "relief": "vertical"}.get(binding, binding)
+    result = dict(tier=tier, binding_gate="floor" if tier == "unverified" else key)
+    if evidence:
+        result["shortfall"] = dict(
+            gate=key,
+            value=evidence["measured_m"],
+            threshold=evidence["threshold_m"],
+            margin=-float(evidence["shortfall_m"]),
+        )
+    return result
+
+
 def measure(ds, p, name, fit, group, roads, land, pad, county):
     lon, lat = mt.inverse(p.centroid.x, p.centroid.y)
     # Window fits drive acquisition. A missing window fit cannot be upgraded.
@@ -313,7 +340,12 @@ def measure(ds, p, name, fit, group, roads, land, pad, county):
         **t,
     )
     west.rank(row)
-    row.update(tier=row["calibration"]["tier"], binding_gate=row["calibration"]["binding_gate"])
+    decision = verdict(row)
+    row["calibration"].pop("shortfall", None)
+    row["calibration"].update(decision)
+    row.update(
+        tier=decision["tier"], binding_gate=decision["binding_gate"], passed=decision["tier"] == "pass"
+    )
     return row
 
 
@@ -345,6 +377,7 @@ def run(name):
     layers = flags(name)
     if not len(roads):
         raise ValueError("Missing roads " + name)
+    min_relief = us.CFG["minimum_vertical_m"] - us.CFG["discretion_margin_m"]
     stats = Counter(records=len(features), tribal_features=len(tribes))
     cards = []
     best_failed = None
@@ -366,7 +399,7 @@ def run(name):
             win = geometry_window(ds, [p])
             z = raster[win.toslices()]
             samples = z[geometry_mask([p], z.shape, ds.window_transform(win), invert=True)]
-            if not samples.size or float(samples.max()) - float(samples.min()) < us.screening_relief_m():
+            if not samples.size or float(samples.max()) - float(samples.min()) < min_relief:
                 stats["relief_reject"] += 1
                 continue
             stats["routed"] += 1
@@ -443,8 +476,6 @@ def publish(results):
 def build():
     from concurrent.futures import ProcessPoolExecutor
 
-    if not hasattr(us, "screening_relief_m"):
-        raise RuntimeError("Use the shared discretion evaluator from #176 or later")
     ready()
     with ProcessPoolExecutor(3) as pool:
         results = {}

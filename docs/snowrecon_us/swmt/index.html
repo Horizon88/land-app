@@ -90,12 +90,11 @@ function display(i){
   el('parcel').textContent=r.parcel.replaceAll('+',' + ');
   el('parcel').scrollTop=0;
   el('metrics').replaceChildren();
-  const format=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'trunc'});
-  const metres=m=>m==null?'—':(swan?format.format(m):Math.round(m))+' m';
-  if(c.shortfall){
-    const g=c.shortfall, shown=format.format(g.value);
-    const metric={floor:'Above floor',intermediate:'Return',vertical:'Relief'}[g.gate];
-    line(metric+' '+shown+' m',(g.threshold-Number(shown)).toFixed(2)+' m under '+g.threshold+' m · '+r.tier);
+  const metres=m=>m==null?'—':(swan?m:Math.round(m))+' m';
+  if(swan && c.shortfall){
+    const g=c.shortfall;
+    const metric=g.gate==='intermediate'?'Return':'Relief';
+    line(metric+' '+metres(g.value),-g.margin+' m under '+g.threshold+' m · '+r.tier);
   }
   line('Snow line · '+c.n+' stations',metres(c.floor_m));
   line('Vertical above snow line',metres(c.vert_above_floor_m));
@@ -104,14 +103,14 @@ function display(i){
   line('Sustained over 35°',r.steep_sustained?'Yes':'No');
   line('Road distance',metres(r.road_m));
   line('Cat route',r.cat.feasible?r.cat.km+' km':'No');
-  line('Private capacity',c.gates.capacity.value==null?'—':c.gates.capacity.value.toFixed(2)+' days');
+  line('Private capacity',c.gates.capacity.value==null?'—':(swan?c.gates.capacity.value:c.gates.capacity.value.toFixed(2))+' days');
   if(swan){
     line('Storm interval',r.pilot_storm_days+' days');
     line('Surface lift / tracked', [r.lift,r.tracked.feasible].map(v=>v?'Yes':'No').join(' / '));
     const flags=['wilderness','scenic','roadless'].filter(k=>r[k]);
     if(flags.length)line('Within 50 m',flags.join(', '));
   }
-  el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',swan?r.lat.toFixed(6)+', '+r.lon.toFixed(6):r.lat+', '+r.lon].join(' · ');
+  el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',r.lat+', '+r.lon].join(' · ');
   SnowReconMap.unmount();
   el('back').disabled=i===0;el('next').disabled=i===rows.length-1;
   el('link').href=location.pathname+(swan?'?deck=swan-bigbelt':'')+'#'+r.snowrecon_id+'?layers=slope';

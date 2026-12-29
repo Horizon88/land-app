@@ -17,20 +17,7 @@ The 112 routed candidates include 97 failures, nine unverified results and no ne
 
 ## Rebuild
 
-From the repository root with the SnowRecon Python dependencies, run `python scripts/snowrecon_swan.py fits` and publish fits.json before running `python scripts/snowrecon_swan.py build`. The build requires the shared #176 evaluator. For the pre-merge checkout use its exact shared module and config as follows.
-
-```sh
-pin=92a5f2440bade1cca605e34827e0df6f3abeab5e
-tmp=$(mktemp -d)
-mkdir "$tmp/scripts"
-ln -s "$PWD/docs" "$tmp/docs"
-ln -s "$PWD/data" "$tmp/data"
-for ext in py json
-do
-  git show "$pin:scripts/snowrecon_us_gates.$ext" > "$tmp/scripts/snowrecon_us_gates.$ext"
-done
-PYTHONPATH="$tmp/scripts:scripts" python -m snowrecon_swan build
-```
+From the repository root with the SnowRecon Python dependencies, run `python scripts/snowrecon_swan.py fits` and publish fits.json before running `python scripts/snowrecon_swan.py build`. The builder uses the shared US gate measurements and `snowrecon_discretion.decide` from this checkout. Only a single return or relief miss within the configured margin can receive discretion. The floor and capacity gates must both pass.
 
 Raw data stays in `~/.cache/snowrecon/us/`. Fits use the default station selection and McCall crossing. No crest variant. Window fits control the 10 m USGS 3DEP connected-component mask, starting one standard error below the snow line and requiring 150 m relief above it. An unqualified window uses a terrain-only mask and keeps its snow evidence unverified. In qualifying windows the shared model refits at each candidate centroid. A missing fit cannot yield a pass or discretion.
 
@@ -39,5 +26,5 @@ Raw data stays in `~/.cache/snowrecon/us/`. Fits use the default station selecti
 - Records count DNRC vacant and improved features returned inside each query envelope. Screened counts unique, valid single polygons by centroid with a 1,050 m terrain buffer and an eligible DNRC county code. Windows with an empty terrain mask skip parcel acquisition.
 - Exclude all TIGER 2025 AIANNH intersections and all positive-area PAD-US fee overlaps except PVT. Private is a candidate classification only. Aerial boundaries, title, sale status, winter access and permits need independent verification.
 - In-mask singles touch the relief mask. Assemblies share at least 20 m of edge and are capped at 200 ha. The cap does not apply to individual parcels. The assembly search includes qualifying pairs and greedy shared-edge merges.
-- TIGER 2025 S1100, S1200 and S1400 road distance and raw relief screen candidates before routing. Decisions use full precision. The display truncates metres to centimetres. The active four-rider capacity and all terrain thresholds come from the shared evaluator.
+- TIGER 2025 S1100, S1200 and S1400 road distance and raw relief screen candidates before routing. Decisions use full precision. The viewer shows the measured metres and recorded shortfall at stored precision. The active four-rider capacity and all terrain thresholds come from the shared evaluator.
 - Context within 50 m includes public fee land, PAD-US 4.1 wilderness and scenic/botanical/volcanic designations, and the USFS inventoried roadless baseline. These flags confer no access rights. Neighbor lines show nearby mapped vacant and improved parcels only.

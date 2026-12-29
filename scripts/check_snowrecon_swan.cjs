@@ -62,16 +62,19 @@ const { chromium } = require("playwright"),
         a[1].includes(data.distinct_pass_sites + " distinct pass sites"),
       );
       assert.equal(a[2], data.rows[0].parcel.replaceAll("+", " + "));
+      const metrics = await page.textContent("#metrics");
+      for (const field of ["drop", "return_15_25_m", "road_m", "vert_above_snowline_m"])
+        assert.ok(metrics.includes(data.rows[0][field] + " m"), field);
       await page.click("#next");
       assert.equal(
         await page.textContent("#parcel"),
         data.rows[1].parcel.replaceAll("+", " + "),
       );
       await page.selectOption("#tier", "unverified");
-      assert.match(
-        await page.textContent("#metrics"),
-        /under 150 m · unverified/,
-      );
+      const note = data.rows.find(r => r.tier === "unverified").calibration.shortfall;
+      const text = await page.textContent("#metrics");
+      assert.ok(text.includes("Return " + note.value + " m"));
+      assert.ok(text.includes(-note.margin + " m under 150 m · unverified"));
       await page.selectOption("#tier", "fail");
       assert.equal(await page.textContent("#badge"), "fail");
       assert.deepEqual(errors, []);

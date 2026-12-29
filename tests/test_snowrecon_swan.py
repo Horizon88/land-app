@@ -121,3 +121,42 @@ def test_public_fee_and_tribal_exclusion():
     table = json.loads((scan.OUT / "report.json").read_bytes())
     assert table["windows"]["swan-west"]["tribal"] > 0
     assert table["windows"]["swan-west"]["in_mask"] == 0
+
+
+@pytest.mark.parametrize(
+    "gate,tier",
+    [("floor", "fail"), ("capacity", "fail"), ("vertical", "discretion"), ("intermediate", "discretion")],
+)
+def test_single_shortfall_requires_verified_floor_and_capacity(gate, tier):
+    row = json.loads((scan.OUT / "index.json").read_bytes())["rows"][0]
+    row["gates"][gate] = False
+    c = row["calibration"]
+    c["models"][scan.us.CFG["active"]]["days_without_refill"] = 1 if gate == "capacity" else 4
+    row["drop"] = 147 if gate == "vertical" else 200
+    row["return_15_25_m"] = 149.0219517448627 if gate == "intermediate" else 155
+    if gate == "floor":
+        c["vert_above_floor_m"] = 147
+    result = scan.verdict(row)
+    assert result["tier"] == tier and result["binding_gate"] == gate
+    assert ("shortfall" in result) == (tier == "discretion")
+    if gate == "intermediate":
+        assert result["shortfall"]["margin"] == -0.9780482551373
+        row["gates"].update(floor=None, capacity=None)
+        assert scan.verdict(row)["tier"] == "unverified"
+        row["gates"].update(floor=False, capacity=True)
+        assert scan.verdict(row)["tier"] == "fail"
+
+
+def test_swan_rejects_floor_discretion(tmp_path):
+    # A valid #176 floor exception must not escape the stricter Swan adjudication.
+    for name in ("fits.json", "report.json", "README.md"):
+        (tmp_path / name).write_bytes((scan.OUT / name).read_bytes())
+    data = json.loads((scan.OUT / "index.json").read_bytes())
+    row = data["rows"][0]
+    row["calibration"]["vert_above_floor_m"] = 147
+    scan.us.apply(row)
+    assert row["calibration"]["tier"] == "discretion"
+    row.update(tier="discretion", binding_gate="floor")
+    (tmp_path / "index.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Swan gate decision"):
+        check_swan(tmp_path)

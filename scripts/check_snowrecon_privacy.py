@@ -1633,7 +1633,7 @@ def check_bitterroot(folder):
 
 
 def check_swan(folder):
-    from snowrecon_swan import WINDOWS, COUNTIES, TIERS, pass_sites
+    from snowrecon_swan import WINDOWS, COUNTIES, TIERS, pass_sites, verdict
 
     labels = set(WINDOWS) | set(TIERS) | set("D_star Polygon MultiLineString west-us floor road steep intermediate transport capacity vertical".split())
     keys = set("""n r2 floor_m se_m basis bounds center fits windows totals tiers sites screened passes distinct_pass_sites
@@ -1671,6 +1671,10 @@ def check_swan(folder):
     data = json.loads((folder/"index.json").read_bytes())
     for r in data["rows"]:
         check_us_metrics(r)
+        decision = verdict(r)
+        require(decision["tier"] == r["tier"] and decision["binding_gate"] == r["binding_gate"]
+                == r["calibration"]["binding_gate"]
+                and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
         require(r["tier"] == r["calibration"]["tier"] and r["passed"] is (r["tier"] == "pass")
                 and r["zone"] in WINDOWS and re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
     require(data["distinct_pass_sites"] == len(pass_sites(data["rows"])), folder)
