@@ -9,7 +9,8 @@ const root = path.resolve(__dirname, '../docs');
 async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
   const rows = require('../docs/snowrecon_us/'+deck+'/index.json').rows;
   const gaps = deck === 'mtid-gaps';
-  const sample = gaps ? rows : [rows[0], rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
+  const sites = gaps ? [] : require('../docs/snowrecon_us/mtidwy-assemblies/sites.json').sites;
+  const sample = gaps ? rows : [rows.find(r=>r.snowrecon_id===sites[0].representative), rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
   const ids = sample.map(r => r.snowrecon_id);
   const page = await browser.newPage({viewport:{width,height:844}});
   const errors = [];
@@ -44,6 +45,24 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
     if (gaps) assert.equal(ids.length, 5);
     await page.goto('https://land.test/index.html#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
     await selected(ids[0]);
+    if (!gaps) {
+      const profile=page.locator('.assembly-profile').first();
+      await profile.waitFor();
+      assert.ok((await profile.innerText()).includes('Site 1'));
+      await profile.locator('.assembly-evidence summary').click();
+      assert.match(await profile.innerText(),/winter access unknown/);
+      await page.locator('#snowMap .assembly-return').first().waitFor({state:'attached'});
+      await profile.locator('.assembly-variants summary').click();
+      const links=profile.locator('.assembly-variants a');
+      assert.equal(await links.count(),sites[0].members.length-1);
+      await links.first().click();
+      await selected(sites[0].members[1]);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await selected(sites[0].members[1]);
+      assert.match(await profile.innerText(),/Variant/);
+      await open(sites.find(s=>s.profile==='partial').representative,deck);
+      assert.match(await profile.textContent(),/Partial profile/);
+    }
     for (const [i,id] of ids.entries()) {
       await open(id, i % 2 ? 'west-us' : deck);
       if (!gaps && sample[i].tier==='discretion') {
