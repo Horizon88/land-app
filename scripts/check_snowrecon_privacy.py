@@ -2815,8 +2815,12 @@ def main():
     check_idwy3(metrics=check_us_metrics)
     from snowrecon_idwy_newsites import validate as check_newsites
     check_newsites(metrics=check_us_metrics)
+    from snowrecon_id_residual import validate as check_id_residual
+    check_id_residual()
     from snowrecon_mtidwy_recovery import validate as check_recovery
     check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
+    from check_orwa_assemblies3 import check as check_orwa3
+    check_orwa3(DOCS/"snowrecon_us/orwa-assemblies-3", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery

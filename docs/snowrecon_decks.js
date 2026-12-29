@@ -11,6 +11,7 @@ export const regions = {
   'mt-assemblies-2':'Montana assemblies · wave 2',
   'orwa-assemblies-2':'Eastern Oregon & Washington · assemblies 2',
   'pnw-assemblies':'Pacific Northwest · assemblies',
+  'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -83,6 +84,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
     }
+    if(tab==='orwa-assemblies-3'){
+      const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
+      notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
+    }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
     const access=tab==='pnw-assemblies'
@@ -125,7 +130,7 @@ export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
-  const assembly=/^(PNA|OW2)-/.test(r.snowrecon_id);
+  const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
