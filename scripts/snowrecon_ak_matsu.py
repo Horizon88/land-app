@@ -292,7 +292,125 @@ def mask():
     )
 
 
+def control_input(path):
+    # Pin the eligible, owner-free station columns from a committed AK-0 run.
+    import subprocess
+
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    region = data["regions"]["Southcentral"]
+    git_path = "data/" + path.name
+    rev = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", "--", git_path],
+        cwd=path.parent.parent,
+        text=True,
+    ).strip()
+    if (
+        not rev
+        or subprocess.check_output(
+            ["git", "show", rev + ":" + git_path], cwd=path.parent.parent
+        )
+        != raw
+    ):
+        raise ValueError("Commit the AK-0 input before use")
+    return {
+        "commit": rev,
+        "path": git_path,
+        "sha256": sha(raw),
+        "region": "Southcentral",
+        "verdict": region["verdict"],
+        "reasons": region["reasons"],
+        "stations": [
+            {k: r[k] for k in ("id", "lat", "lon", "elev_m", "snow_days")}
+            for r in data["stations"]
+            if r["eligible"]
+        ],
+    }
+
+
+def screen(fit_path=None):
+    import snowrecon_ak_matsu_land as land
+    import snowrecon_ak_matsu_routes as routes
+    from snowrecon_inputs import stamped
+    from snowrecon_swan import pass_sites
+
+    guard()
+    table = read(OUT / "matsu_cells.json")
+    if any(r.get("missing", 0) for r in table["rows"]):
+        raise ValueError("Incomplete road mask")
+    if fit_path:
+        save(OUT / "matsu/ak0.json", control_input(fit_path))
+    polys, classes, context, sources = land.acquire()
+    stats, rows, rejects = routes.assess(polys, classes, routes.fit_at)
+    control = read(OUT / "matsu/ak0.json")
+    fit_cells = {}
+    for cell_id in table["selected"]:
+        i, j = map(int, cell_id.split("_"))
+        f, _ = routes.fit_at(sh.Point((i + 0.5) * GRID, (j + 0.5) * GRID))
+        fit_cells[cell_id] = {k: f[k] for k in ("floor_m", "r2", "se_m", "n")}
+    examples = []
+    seen = set()
+    for r in sorted(rejects, key=lambda r: -r["return_15_25_m"]):
+        keys = set(r["parcel"].split(" + "))
+        if seen & keys:
+            continue
+        examples.append(r)
+        seen.update(keys)
+        if len(examples) == 6:
+            break
+
+    def cards(group):
+        return [routes.card(r, polys, context) for r in group]
+
+    sites = pass_sites([dict(r, parcel=r["parcel"].replace(" ", "")) for r in rows])
+    summary = dict(
+        **stats,
+        prior=0,
+        passes=stats["tiers"].get("pass", 0),
+        distinct_pass_sites=len(sites),
+        routed=len(rows) + len(rejects),
+        published=len(rows),
+        rejected_examples=len(examples),
+        assemblies=stats["counts"].get("high_point", 0)
+        + stats["counts"].get("return_directed", 0),
+    )
+    report = dict(
+        **summary,
+        windows={"02170": summary},
+        fit_cells=fit_cells,
+        ak0=control["verdict"],
+        pass_sites=sites,
+        binding=stats["binding_gates"],
+        max_stations=max((r["floor_stations"] for r in rows + rejects), default=0),
+        local_fits=sum(r["floor_m"] is not None for r in rows + rejects),
+    )
+    sources.update(
+        mask_commit="bfb279ac13fc1b8a32aea9005d1f75d305778548",
+        live_unavailable=land.LIVE,
+        area_method="EPSG:3338 polygon area",
+        snapshot="2022-09-16",
+        allowlist_checked=True,
+    )
+    shard = {
+        "rows": cards(rows),
+        "rejected": cards(examples),
+        "notice": f"Mat-Su · 2022 parcel snapshot · {summary['routed']} terrain tests · {summary['passes']} passes · Southcentral R0 {control['verdict'].replace('_', ' ')}",
+    }
+    guard()
+    save(OUT / "matsu/sources.json", sources)
+    save(OUT / "matsu/report.json", report)
+    save(OUT / "matsu.json", stamped("docs/snowrecon_us/alaska/matsu.json", shard))
+    print(summary, guard())
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] != ["mask"]:
-        raise SystemExit("Use mask first")
-    mask()
+    if sys.argv[1:] == ["mask"]:
+        mask()
+    elif sys.argv[1:2] == ["screen"]:
+        import argparse
+
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--fit", type=Path)
+        screen(parser.parse_args(sys.argv[2:]).fit)
+    else:
+        raise SystemExit("Use mask then screen")

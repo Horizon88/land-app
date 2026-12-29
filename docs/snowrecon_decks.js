@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  alaska:'Alaska',
   'backlog-106':'Lift growth · Run 109',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
@@ -75,7 +76,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
-    const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='alaska'){
+      const parts=await Promise.all(data.shards.map(id=>readJSON('snowrecon_us/alaska/'+id+'.json')));
+      data={rows:parts.flatMap(part=>part.rows),rejected:parts.flatMap(part=>part.rejected||[])};
+      notices.set(tab,parts.map(part=>part.notice).filter(Boolean).join(' · '));
+    }
+    const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=data;
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
         dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
@@ -116,6 +123,14 @@ export function summary(r){
   const assembly=/^(PNA|OW2)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.ak_region){
+    if(v.snowrecon_id.startsWith('AK-MSU-')) lines.push('2022 borough parcel snapshot · current boundaries unverified');
+    if(v.steep_sustained) lines.push('Sustained slope over 35° · '+v.steep_max_run_m+' m');
+    lines.push(v.ak_region+' · R0 '+(v.ak_validation==='validated'?'validated':'unverified'));
+    if(v.ownership==='native_corporation') lines.push('Includes Native corporation land · eligibility unresolved');
+    lines.push('Measured relief '+v.drop+' m · return '+v.return_15_25_m+' m');
+    if(Number.isFinite(v.vert_above_snowline_m)) lines.push('Vertical above floor '+v.vert_above_snowline_m+' m');
+  }
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
@@ -126,7 +141,7 @@ export function summary(r){
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
     if(exact && miss)
       lines.push(label+' '+value+' m · '+(-miss.margin)+' m short of '+cutoff+' m, included by discretion');
-    else if(assembly && miss)
+    else if((assembly || v.ak_region) && miss)
       lines.push(`${label} ${value} m · ${-miss.margin} m short of ${cutoff} m`);
     else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
