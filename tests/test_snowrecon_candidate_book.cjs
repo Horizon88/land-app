@@ -95,6 +95,8 @@ const { chromium, webkit } = require("playwright");
     await page.locator("#snowMap .leaflet-popup").waitFor();
     await page.locator(".snow-pin-input").fill("candidate pin");
     await page.locator(".snow-pin-save").tap();
+    const selected = await page.inputValue("#candidatePick");
+    assert.equal(new URL(page.url()).searchParams.get("plot"), selected);
     let passed;
     for (const button of ["#triKeep", "#triSkip"]) {
       const id = await page.inputValue("#candidatePick");
@@ -104,6 +106,7 @@ const { chromium, webkit } = require("playwright");
         (prev) => document.getElementById("candidatePick")?.value !== prev,
         id,
       );
+      assert.equal(new URL(page.url()).searchParams.get("plot"), selected);
     }
     await page.locator("#snowKeeps").tap();
     await page.locator("[data-jump]").first().tap();
@@ -134,6 +137,7 @@ const { chromium, webkit } = require("playwright");
     );
     await page.locator("#candidatePick").waitFor();
     assert.equal(await page.inputValue("#candidatePick"), parent.id);
+    assert.equal(new URL(page.url()).searchParams.get("plot"), parent.id);
     assert.match(await page.innerText(".snow-body"), /parent assembly/);
     await page.goto(
       "https://land.test/index.html?plot=unknown#snowrecon-candidates",

@@ -7025,7 +7025,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     snowIdx=snowFirstOpen(0);
     const prefix={'#snowrecon-mtid-gaps':'GAP-ID-', '#snowrecon-mtidwy-assemblies':'ASM-', '#snowrecon-idwy-assemblies-2':'IDW-'}[location.hash.split('?')[0]];
     const wanted=snowWantedPlot() || (prefix && westRows.find(r=>r.snowrecon_id?.startsWith(prefix))?.snowrecon_id);
-    snowJumpToPlot(tab==='top-picks' ? CandidateBook.resolve(wanted) : wanted);
+    const resolved=tab==='top-picks' ? CandidateBook.resolve(wanted) : wanted;
+    if(resolved && resolved!==wanted) snowURL(resolved);
+    snowJumpToPlot(resolved);
     triageBg.classList.add('show','snow');
     render();
   }
@@ -7485,9 +7487,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     bindTabs();
     if(!details) bindSnowSections();
     if(r.candidate){
-      snowURL(pid);
+      // Keep and Pass advance the deck without replacing the selected deep link.
       document.getElementById('candidatePick').onchange=e=>{
-        snowIdx=e.target.selectedIndex; drawTriage();
+        snowIdx=e.target.selectedIndex;
+        snowURL(e.target.value);
+        drawTriage();
       };
     }
     const viewMap=document.getElementById('snowViewMap');
