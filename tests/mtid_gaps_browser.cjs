@@ -11,7 +11,7 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
   const gaps = deck === 'mtid-gaps';
   const sites = deck === 'mtidwy-assemblies' ? require('../docs/snowrecon_us/mtidwy-assemblies/sites.json').sites : null;
   const first = sites ? rows.find(r=>r.snowrecon_id===sites[0].representative) : rows[0];
-  const sample = gaps ? rows : [first, rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
+  const sample = deck==='idwy-newsites' ? [first,rows[1],rows.find(r=>r.area==='Madison, ID'),rows.at(-1)] : gaps ? rows : [first, rows.find(r=>r.tier==='discretion'), deck==='idwy-assemblies-3' ? rows[1] : rows.find(r=>r.tier==='near'), rows.at(-1)];
   const ids = sample.map(r => r.snowrecon_id);
   const page = await browser.newPage({viewport:{width,height:844}});
   const errors = [];
@@ -72,6 +72,9 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
     }
     for (const [i,id] of ids.entries()) {
       await open(id, i % 2 ? 'west-us' : deck);
+      if (deck==='idwy-assemblies-3' && sample[i].passed) {
+        assert.match(await page.locator('.prior-pass:visible').innerText(), /Extension of an existing #240 pass site · ASM-WY-/);
+      }
       if (!gaps && sample[i].tier==='discretion') {
         const c = sample[i].calibration;
         const content = await page.locator('body').textContent();

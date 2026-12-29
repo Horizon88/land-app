@@ -1232,6 +1232,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-mtid-gaps': 'west-us',
     '#snowrecon-mtidwy-assemblies': 'west-us',
     '#snowrecon-idwy-assemblies-2': 'west-us',
+    '#snowrecon-idwy-assemblies-3': 'west-us',
+    '#snowrecon-idwy-newsites': 'west-us',
     '#snowrecon-rich': await import('./snowrecon_us/rich/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'rich'; }).catch(()=>null),
     '#snowrecon-sierra-west': await import('./snowrecon_us/sierra-west/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowPlanner]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,()=>({readJSON,westernListing,westRows,snowValues,tab:()=>snowTab})); return 'sierra-west'; }),
     '#snowrecon-truckee': await import('./snowrecon_us/truckee/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'truckee'; }).catch(()=>null),
@@ -1395,7 +1397,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json','snowrecon_us/mtidwy-assemblies/index.json','snowrecon_us/mtidwy-assemblies/sites.json','snowrecon_us/mtidwy-assemblies/winter_access.json','snowrecon_us/idwy-assemblies-2/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json','snowrecon_us/mtidwy-assemblies/index.json','snowrecon_us/mtidwy-assemblies/sites.json','snowrecon_us/mtidwy-assemblies/winter_access.json','snowrecon_us/idwy-assemblies-2/index.json','snowrecon_us/idwy-assemblies-3/index.json','snowrecon_us/idwy-newsites/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
       westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors,site:v.site,winterAccess:v.winterAccess});
@@ -3626,7 +3628,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const c=v.calibration, g=c?.shortfall;
     if(!g || !['discretion','unverified'].includes(c.tier)) return '';
     const metric={intermediate:'Return',floor:'Vertical above floor',vertical:'Relief'}[g.gate];
-    if(c.tier==='discretion' && /^(ASM|IDW)-/.test(v.snowrecon_id)) return metric+' '+g.value+' m — '+(-g.margin)+' m under '+g.threshold+' m, included by discretion';
+    if(c.tier==='discretion' && /^(ASM|IDW|ID3|NS18)-/.test(v.snowrecon_id)) return metric+' '+g.value+' m — '+(-g.margin)+' m under '+g.threshold+' m, included by discretion';
     const value=v.wySweep?g.value:usMetres(g.value);
     // The displayed gap must add back to the cutoff, even just below it.
     const gap=v.wySweep?-g.margin:(g.threshold-Number(value)).toFixed(2);
@@ -3950,8 +3952,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.deck==='west-us'){
       const v=snowFacts(r);
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
-        ${/^(ASM|IDW)-/.test(v.snowrecon_id)?`<div>Private assembly · ${v.inholding?'Inholding · ':''}${v.usfs_shared_m} m shared with USFS</div>
-        <div>Seed R0 floor · ${v.floor_m} m · ${v.calibration.vert_above_floor_m} m above floor · ${v.drop} m relief</div>`:''}
+        ${/^(ASM|IDW|ID3|NS18)-/.test(v.snowrecon_id)?`<div>${v.snowrecon_id.startsWith('NS18-')?(v.parcel.includes(' + ')?'Assembly':'Single parcel'):'Private assembly'} · ${v.inholding?'Inholding · ':''}${Number(v.usfs_shared_m).toFixed(1)} m ${/^(ID3|NS18)-/.test(v.snowrecon_id)?'within 10 m of USFS':'shared with USFS'}</div>
+        <div>Seed R0 floor · ${v.floor_m==null?'unverified':v.floor_m+' m · '+v.calibration.vert_above_floor_m+' m above floor'} · ${v.drop} m relief</div>`:''}
         <div>Western screen ${v.score}/100 · ${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
         <div>3DEP ${v.low}–${v.high} m · ${usMetres(v.drop)} m relief</div>
         ${usDiscretion(v)?'<strong>'+escHtml(usDiscretion(v))+'</strong>':''}
@@ -7047,7 +7049,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hunt=reviews.country(snowTab)==='USA'?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
-    const prefix={'#snowrecon-mtid-gaps':'GAP-ID-', '#snowrecon-mtidwy-assemblies':'ASM-', '#snowrecon-idwy-assemblies-2':'IDW-'}[location.hash.split('?')[0]];
+    const prefix={'#snowrecon-mtid-gaps':'GAP-ID-', '#snowrecon-mtidwy-assemblies':'ASM-', '#snowrecon-idwy-assemblies-2':'IDW-', '#snowrecon-idwy-assemblies-3':'ID3-', '#snowrecon-idwy-newsites':'NS18-'}[location.hash.split('?')[0]];
     snowJumpToPlot(snowWantedPlot() || (prefix && westRows.find(r=>r.snowrecon_id?.startsWith(prefix))?.snowrecon_id));
     triageBg.classList.add('show','snow');
     render();
@@ -7481,6 +7483,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
+        ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${slides?slidesPane:mapPane}
         ${winterAccessLine(r.winterAccess)}
         ${r.site?assemblyProfile(snowFacts(r)):''}
