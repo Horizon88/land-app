@@ -11,12 +11,12 @@ const { rows } = JSON.parse(
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [390, 1280]) {
+    for (const width of [390, 1280]) for (const deck of ["pnw-assemblies","orwa-assemblies-2"]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("response", (response) => {
-        if (response.url().startsWith("https://land.test/snowrecon_us/pnw-assemblies/") && response.status() >= 400) errors.push(response.status() + " " + response.url());
+        if (response.url().startsWith("https://land.test/snowrecon_us/"+deck+"/") && response.status() >= 400) errors.push(response.status() + " " + response.url());
       });
       await page.route("https://land.test/**", (route) => {
         const file = path.resolve(root, "." + new URL(route.request().url()).pathname);
@@ -24,18 +24,18 @@ const { rows } = JSON.parse(
           return route.fulfill({ status: 404 });
         return route.fulfill({ path: file });
       });
-      await page.goto("https://land.test/index.html#snowrecon-pnw-assemblies", {
+      await page.goto("https://land.test/index.html#snowrecon-"+deck, {
         waitUntil: "commit",
       });
-      const cards = JSON.parse(fs.readFileSync(path.join(root, "snowrecon_us/pnw-assemblies/index.json"))).rows;
+      const cards = JSON.parse(fs.readFileSync(path.join(root, "snowrecon_us/"+deck+"/index.json"))).rows;
       await page.waitForSelector('.snow-progress');
-      assert.ok(page.url().includes('/index.html#snowrecon-pnw-assemblies'));
+      assert.ok(page.url().includes('/index.html#snowrecon-'+deck));
       const current = async row => {
         await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
         await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
         await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
-        assert.equal(await page.inputValue('#snowRegionTab'), 'pnw-assemblies');
+        assert.equal(await page.inputValue('#snowRegionTab'), deck);
         const text=await page.innerText('#triageCard');
         assert.ok(text.includes(String(row.vert_above_snowline_m)) && text.includes(String(row.return_15_25_m)));
         if(row.tier==="discretion")assert.ok(text.includes(String(-row.calibration.shortfall.margin)));
@@ -61,13 +61,19 @@ const { rows } = JSON.parse(
       assert.equal(await page.innerText('#snowKept'),'Kept 1');
       assert.equal(await page.innerText('#snowPassed'),'Passed 1');
       for (const row of cards.slice(3)) {
-        await page.goto('https://land.test/index.html?plot='+row.snowrecon_id+'#snowrecon-pnw-assemblies',{waitUntil:'domcontentloaded'});
+        await page.goto('https://land.test/index.html?plot='+row.snowrecon_id+'#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
         await current(row);
       }
-      await page.goto('https://land.test/index.html?plot='+cards[0].snowrecon_id+'#snowrecon-pnw-assemblies',{waitUntil:'domcontentloaded'});
+      await page.goto('https://land.test/index.html?plot='+cards[0].snowrecon_id+'#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
       await current(cards[0]);
       await page.waitForSelector('#snowMap .snow-pin');
       assert.equal(await page.evaluate(id=>SnowReconMap.exportObject().plots[id].pins[0].text,cards[0].snowrecon_id),'Review approach');
+      if (deck === "orwa-assemblies-2") {
+        assert.deepEqual(errors, []);
+        await page.close();
+        console.log(width, "px verified", cards.length, deck, "cards, slope, decisions and pin");
+        continue;
+      }
       await page.goto('https://land.test/snowrecon_us/pnw-assemblies/index.html',{waitUntil:'commit'});
       await page.waitForURL('**/index.html#snowrecon-pnw-assemblies');
       await page.getByRole('link',{name:'Snow evidence',exact:true}).click();

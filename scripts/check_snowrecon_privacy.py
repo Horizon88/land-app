@@ -1721,6 +1721,30 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_candidate_ops():
+    import hashlib
+    from snowrecon_inputs import CANDIDATE_OPS, CANDIDATE_OPS_IDS, ROOT
+
+    report = ROOT / CANDIDATE_OPS
+    folder = report.with_suffix("")
+    paths = [report, report.with_suffix(".html"), *sorted(folder.iterdir())]
+    require({f.name for f in paths[2:]} == {key + ".geojson" for key in CANDIDATE_OPS_IDS},
+            "Run 107 layer inventory")
+    shots = sorted((DOCS / "evidence/run107").iterdir())
+    require(0 < len(shots) <= 7, "Run 107 evidence count")
+    digest = hashlib.sha256()
+    for file in paths + shots:
+        raw = file.read_bytes()
+        if file in shots:
+            require(file.suffix == ".png" and len(raw) <= 300000, "Run 107 screenshot")
+        else:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
+        digest.update(file.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "5b291abf46beb28c39948fb5ff3b97a229f4f62a4a880e19015ada92dadb0de7",
+            "unreviewed operating evidence")
+
+
 def check_view_first():
     import csv
     import hashlib
@@ -2577,7 +2601,25 @@ def check_nv_sweep(folder):
         require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
 
 
+def check_nvca_assemblies(folder):
+    import hashlib
+    # Pin the reviewed inventory, route measurements and adjacency evidence.
+    expected = {
+        "index.json": "9c88b00d37a8f8c6ed12a5a8c538aac58d890eebf2771d383a94c9c051ef4321",
+        "report.json": "cef66053aa60561222040fb1aa5bfa7e52db7e81ad0677a6959a845108f775b4",
+        "seeds.json": "5a222f124c264e1eb37ed22409df242d83d214dcce77fd0051fd2293bdd1d608",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"deck.js", "README.md"},
+            "Nevada assemblies inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest,
+                "Nevada assembly evidence")
+    for row in json.loads((folder / "index.json").read_bytes())["rows"]:
+        check_us_metrics(row)
+
+
 def main():
+    check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
@@ -2602,6 +2644,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_candidate_ops()
     check_view_first()
     check_rankoshi_finish()
     check_rankoshi_resume()
@@ -2660,6 +2703,8 @@ def main():
     check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
     from check_pnw_assemblies import check as check_assemblies
     check_assemblies(DOCS/"snowrecon_us/pnw-assemblies")
+    from check_orwa_assemblies2 import check as check_orwa
+    check_orwa(DOCS/"snowrecon_us/orwa-assemblies-2", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
