@@ -57,7 +57,8 @@ def test_allowlist(tmp_path, name, fields):
     [
         ("../bitterroot/index", "637ea5eb2e6bb6812867ec79d8711479424ee5d4f3fe2db75b0201f404c7741e"),
         ("clearwater/index", "162b0ccaa412f710a50fd6e8438d8e8711806503d79acd46095712a4551bec7a"),
-        ("wy-sweep/index", "4ac702098877d70982f0ad6ae5430562e44020012f5d4467b6fa34581dfe8c7b"),
+        # Nine Wyoming cards after removing the duplicate Teton pair already in id-sweep.
+        ("wy-sweep/index", "dec8269bf3e84fe24d7c66cab013d16bbd55cae9b8fe5035c9a63b320ca3a7a3"),
         ("id-sweep/index", "4b65a0c2211dad360987eb7a7435874b0548adb373a262931f6ae2b867a32345"),
     ],
 )
