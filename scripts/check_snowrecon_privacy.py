@@ -2084,6 +2084,11 @@ def main():
         from check_carson import check_carson
     check_carson(json.loads((DOCS/"snowrecon_us/carson/index.json").read_bytes()))
     if __package__:
+        from .check_nevada import check_nevada
+    else:
+        from check_nevada import check_nevada
+    check_nevada(json.loads((DOCS/"nevada/index.json").read_bytes()))
+    if __package__:
         from .check_utah import check_utah
     else:
         from check_utah import check_utah
