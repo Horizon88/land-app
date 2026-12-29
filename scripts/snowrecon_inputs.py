@@ -626,6 +626,17 @@ PRODUCTS["docs/snowrecon_us/pnw-assemblies/shadow_dossier.json"] = ((
     "pnw_assemblies.py")
 
 
+PRODUCTS["data/snowrecon_us_base_usfs_shadow_2.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "scripts/snowrecon_base_usfs_shadow.py",
+    "scripts/snowrecon_bitterroot_evidence.py", "scripts/snowrecon_public_contact.py",
+    "scripts/snowrecon_public_contact.json", "scripts/snowrecon_terrain.py", *US_GATE_INPUTS,
+    "data/snowrecon_us_base_usfs_shadow.json", "data/snowrecon_us_base_usfs_shadow.plan.json",
+    "data/snowrecon_us_base_usfs_shadow_2.plan.json"), "base_usfs_shadow2.py build")
+PRODUCTS["docs/snowrecon_us/base-usfs/index.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "data/snowrecon_us_base_usfs_shadow_2.json"),
+    "base_usfs_shadow2.py build")
+
+
 PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((
     *PRODUCTS["docs/snowrecon_us/pnw-sweep/index.json"][0],
     "docs/snowrecon_us/pnw-sweep/index.json", "scripts/snowrecon_pnw_recovery.py",

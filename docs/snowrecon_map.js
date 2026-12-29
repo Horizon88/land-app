@@ -906,6 +906,14 @@
         interactive:false,style:{className:'assembly-return',color:'#00e5c0',weight:4,opacity:1}
       }));
     }
+    if (row.studyRoutes) {
+      neighborLayer.addLayer(L.geoJSON({type:'LineString',coordinates:row.studyRoutes.ski},{
+        interactive:false,style:{className:'study-return',color:'#00e5c0',weight:4,opacity:1}
+      }));
+      neighborLayer.addLayer(L.geoJSON({type:'LineString',coordinates:row.studyRoutes.road},{
+        interactive:false,style:{className:'private-road',color:'#ffcf55',weight:4,opacity:1,dashArray:'6 4'}
+      }));
+    }
     if (row.westNeighbors) {
       neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}

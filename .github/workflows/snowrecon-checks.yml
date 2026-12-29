@@ -82,6 +82,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nvca_assemblies_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/base_usfs_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies3_browser.cjs
