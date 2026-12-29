@@ -28,13 +28,59 @@ window.CandidateBook = (() => {
     "verify-doyu": "registry lookup",
   };
   const fmt = (n) => (n == null ? "—" : n.toFixed(2));
-  function picker(s) {
-    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${c.id}" ${s === c ? "selected" : ""}>${c.rank} · ${c.town} · ${c.id.slice(0, 16)}</option>`).join("")}</select>`;
+  let notice = "";
+  function resolve(id) {
+    notice = "";
+    if (!id) return "";
+    const parent = book.groups.find(
+      (s) => s.id === id || s.id.slice(0, 16) === id,
+    );
+    if (parent) return parent.id;
+    const matches = book.groups.filter((s) =>
+      s.alternatives.some((c) => c.id === id || c.id.slice(0, 16) === id),
+    );
+    if (matches.length === 1) {
+      notice =
+        "Alternative configuration. Showing its parent assembly on the map.";
+      return matches[0].id;
+    }
+    notice = "Candidate link not found. Select a group below.";
+    return "";
   }
-  function heading(s) {
-    return `<div class="snow-meta"><strong>${s.town} · Pending acceptance</strong><br>Needs ${s.needs.map((k) => labels[k]).join(" + ")}<br>Relief ${fmt(s.relief)} m · return ${fmt(s.median)} m · p25 ${fmt(s.p25)} m</div>`;
+  function picker(s, esc) {
+    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${c.rank} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
+  }
+  function heading(s, esc) {
+    const message = notice;
+    notice = "";
+    return `<div class="snow-meta">${message ? `<p role="status">${esc(message)}</p>` : ""}<strong>${esc(s.town)} · Pending acceptance</strong><br>Needs ${s.needs.map((k) => labels[k]).join(" + ")}<br>Relief ${fmt(s.relief)} m · return ${fmt(s.median)} m · p25 ${fmt(s.p25)} m</div>`;
+  }
+  function capacity(t, esc) {
+    const days = fmt(t.storm_days);
+    if (t.missing || t.capacity_days == null)
+      return (
+        "Unmeasured · " +
+        esc(t.missing || "no capacity reported") +
+        (t.storm_days != null ? " · refill " + days + " d" : "")
+      );
+    const verdict =
+      t.lasts_to_refill == null
+        ? "unknown"
+        : t.lasts_to_refill
+          ? "lasts to refill"
+          : "short";
+    return fmt(t.capacity_days) + " d / " + days + " d · " + verdict;
   }
   function evidence(s, esc) {
+    const rd = s.access.rdcl;
+    const centreline = rd
+      ? [rd.rdCtg, rd.rnkWidth, rd.state].map(esc).join(" / ") +
+        " · " +
+        fmt(rd.distance_m) +
+        " m from OSM point"
+      : "rdcl" in s.access
+        ? "no match in sampled tiles"
+        : "not recorded";
     const v = s.view,
       status = (b) => (b == null ? "unmeasured" : b ? "clear" : "blocked");
     return `<div class="snow-meta" style="overflow-wrap:anywhere">
@@ -42,21 +88,27 @@ window.CandidateBook = (() => {
       <p>${s.map.parcels.map((p) => esc(p.所在 + " " + p.地番)).join(" · ")}</p>
       <p>Road ${fmt(s.road_m)} m · ${esc(s.access.osm?.highway || s.road_class || s.road_src)} · winter service ${esc(s.access.winter)}<br>
       ${s.access.network_m != null ? "Road network to major road · " + fmt(s.access.network_m) + " m<br>" : ""}
+      GSI experimental_rdcl centreline · ${centreline}<br>
       Cat ${fmt(s.cat_km)} km · straight lift ${s.flag ? "failed · " + esc(s.reason) : "fits"} · steep ${fmt(s.steep)} m<br>
       Snow G02-12 / G02-22 · ${s.snow["G02-12"].cm} / ${s.snow["G02-22"].cm} cm</p>
-      <p>${s.layers.pending || "Return pitch and lift fit available on map"}</p>
+      <p>${esc(s.layers.pending) || "Return pitch and lift fit available on map"}</p>
       <strong>Summit view · 5 m clearance</strong>
       ${Object.entries(v.dsm)
         .map(
           ([k, d]) =>
-            `<p><b>${k}</b> · GSI ${status(v.bare[k])}${v.gsi.view_clear_m[k] != null ? " (" + fmt(v.gsi.view_clear_m[k]) + " m)" : ""} · DSM ${status(d.clear)}${d.clear ? " (" + fmt(d.margin) + " m)" : " at " + d.at_m + " m"}</p>`,
+            `<p><b>${esc(k)}</b> · GSI ${status(v.bare[k])}${v.gsi.view_clear_m[k] != null ? " (" + fmt(v.gsi.view_clear_m[k]) + " m)" : ""} · DSM ${status(d.clear)}${d.clear ? " (" + fmt(d.margin) + " m)" : " at " + d.at_m + " m"}</p>`,
         )
         .join("")}
       ${v.best ? `<p>Best sampled view · GSI ${v.best.bare.clear.join(", ") || "none"} · DSM ${v.best.dsm.clear.join(", ") || "none"}</p>` : ""}
-      <small>${book.attribution} Surface height includes structures and vegetation.</small>
-      <p>${s.capacity.length ? s.capacity.map((t) => `T${t.tier} · ${t.capacity_days == null ? "unmeasured" : fmt(t.capacity_days) + " days / " + fmt(t.storm_days) + " days to refill"}`).join("<br>") : "Capacity unmeasured"}</p>
-      ${s.alternatives.length ? `<details><summary>Choose one · ${1 + s.alternatives.length} configurations</summary>${[s, ...s.alternatives].map((c) => `<p>${c.id.slice(0, 12)} · ${fmt(c.median)} m · ${c.map.parcels.map((p) => esc(p.地番)).join(", ")}</p>`).join("")}</details>` : ""}
-      <a href="../data/snowrecon_candidate_book.csv">Lookup CSV</a> · <a href="snowrecon_edmund_decisions.md">Decision counts</a>
+      <small>${esc(book.attribution)} Surface height includes structures and vegetation.</small>
+      <h3>Storm capacity</h3>
+      <p>12 riders × 6 laps · days to track out / refill</p>
+      <p>${s.capacity.length ? s.capacity.map((t) => `T${t.tier} · ${capacity(t, esc)}`).join("<br>") : "Capacity unmeasured · no tiers in this source"}</p>
+      <details id="candidateQuestions"><summary>Nine decisions · including 赤井川村 ski-through control 3</summary>
+      <ol>${book.guidance.questions.map(([q, a]) => `<li><strong>${esc(q)}</strong> ${esc(a)}</li>`).join("")}</ol></details>
+      <details><summary>Reading the evidence</summary>${book.guidance.notes.map((note) => `<p>${esc(note)}</p>`).join("")}</details>
+      ${s.alternatives.length ? `<details><summary>Choose one · ${1 + s.alternatives.length} configurations</summary>${[s, ...s.alternatives].map((c) => `<p>${esc(c.id.slice(0, 12))} · ${fmt(c.median)} m · ${c.map.parcels.map((p) => esc(p.地番)).join(", ")}</p>`).join("")}</details>` : ""}
+      <a href="../data/snowrecon_candidate_book.csv">Lookup CSV</a> · <a href="snowrecon_edmund_decisions.md">Decision sheet</a>
     </div>`;
   }
   // Attach only to the existing Plot Swipe Leaflet instance. The standard
@@ -179,6 +231,7 @@ window.CandidateBook = (() => {
     get rows() {
       return rows;
     },
+    resolve,
     picker,
     heading,
     evidence,

@@ -191,3 +191,34 @@ def test_network_and_disk_guard(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="2 GiB"):
         book.build()
     assert len(calls) == 1
+
+
+def test_guidance():
+    data = book.read(book.REPORT)
+    g = data["guidance"]
+    assert len(g["questions"]) == 9
+    text = book.sheet(data)
+    for term in (
+        "4.35 m",
+        "0.58 m",
+        "198.66 m",
+        "198.32 m",
+        "165 cm",
+        "Motorway",
+        "vertical reference",
+        "京極町",
+        "T2",
+    ):
+        assert term in text
+    assert not data["decisions"]["alone"]["allow_skithrough"]
+
+
+def test_cached_replay_needs_no_download_space(monkeypatch, tmp_path):
+    monkeypatch.setattr(book, "CACHE", tmp_path)
+    monkeypatch.setattr(book, "PIN", {"fixture": "invalid"})
+    (tmp_path / "fixture.tif").touch()
+    monkeypatch.setattr(
+        book, "space", lambda: pytest.fail("download guard on cache hit")
+    )
+    with pytest.raises(ValueError, match="fixture"):
+        book.mosaic(tmp_path)

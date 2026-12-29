@@ -1490,9 +1490,9 @@ def check_candidate_book():
     # Pin reviewed public evidence, independent of regenerated input stamps.
     for key, expected in (
         (BOOK95, "b5da0fd732c50f54e9cee610c9ca95d8d9dbf06fb04c2a01f510b50ca245599c"),
-        (CANDIDATE_BOOK, "3689cfd53d6aa39c03ad4b772fde375820ef2149e7b6907af029df98b21e50e2"),
+        (CANDIDATE_BOOK, "a8c1f383da0860f3c4ae5b0ac10f079b1b1ae69832640ed3e39f8f6a2f3d4a9d"),
         (CANDIDATE_PACKET, "67809dcdf7b5fc017e07a696944f41c220201118755df681636ce3d732a78b01"),
-        (CANDIDATE_SHEET, "e05d6bee5b2f2c826028ba3ac78d56e60028279642dea36243ac448960698a4c"),
+        (CANDIDATE_SHEET, "9f4562dcbee9ec882acf6169b5b921faf2bb4b4c7bc155d8e10de836d2e4d5ff"),
     ):
         raw = (json.dumps(cached_payload(key), sort_keys=True, allow_nan=False).encode()
                if key in (BOOK95, CANDIDATE_BOOK) else (DOCS.parent / key).read_bytes())

@@ -1,16 +1,18 @@
 const fs = require("node:fs"),
   path = require("node:path"),
   assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 (async () => {
   const root = path.resolve("docs");
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = process.env.BOOK_WEBKIT
+    ? await webkit.launch()
+    : await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({
       viewport: { width: 375, height: 812 },
       hasTouch: true,
     });
-    page.setDefaultTimeout(10000);
+    page.setDefaultTimeout(30000);
     const errors = [];
     page.on("pageerror", (e) => {
       console.log(e.stack);
@@ -36,6 +38,25 @@ const { chromium } = require("playwright");
     );
     await page.locator("#candidatePick").waitFor();
     assert.equal(await page.inputValue("#candidatePick"), fresh[0].id);
+    await page.locator("#candidateQuestions summary").tap();
+    assert.equal(await page.locator("#candidateQuestions li").count(), 9);
+    assert.match(
+      await page.innerText("#candidateQuestions"),
+      /198.66 m.*198.32 m.*165 cm/,
+    );
+    await page.selectOption("#candidatePick", data.groups[0].id);
+    assert.match(
+      await page.innerText(".snow-body"),
+      /GSI experimental_rdcl centreline.*from OSM point/,
+    );
+    assert.match(await page.innerText(".snow-body"), /d · short/);
+    const missing = data.groups.find((s) => s.capacity.some((t) => t.missing));
+    await page.selectOption("#candidatePick", missing.id);
+    assert.ok(
+      (await page.innerText(".snow-body")).includes(
+        missing.capacity.find((t) => t.missing).missing,
+      ),
+    );
     const previous = data.groups.find((s) => s.layers.file);
     await page.selectOption("#candidatePick", previous.id);
     await page
@@ -64,8 +85,10 @@ const { chromium } = require("playwright");
     await page.locator("#snowMap .leaflet-popup").waitFor();
     await page.locator(".snow-pin-input").fill("candidate pin");
     await page.locator(".snow-pin-save").tap();
+    let passed;
     for (const button of ["#triKeep", "#triSkip"]) {
       const id = await page.inputValue("#candidatePick");
+      if (button === "#triSkip") passed = id;
       await page.locator(button).tap();
       await page.waitForFunction(
         (prev) => document.getElementById("candidatePick")?.value !== prev,
@@ -76,6 +99,30 @@ const { chromium } = require("playwright");
     await page.locator("[data-jump]").first().tap();
     await page.locator("#snowNoteBadge").waitFor();
     assert.match(await page.innerText("#snowNoteBadge"), /1 pin/);
+    const kept = await page.inputValue("#candidatePick");
+    await page.reload();
+    await page.locator("#snowNoteBadge").waitFor();
+    assert.equal(await page.inputValue("#candidatePick"), kept);
+    assert.match(await page.innerText("#snowNoteBadge"), /1 pin/);
+    assert.match(await page.innerText(".snow-progress"), /Kept/);
+    await page.selectOption("#candidatePick", passed);
+    assert.match(await page.innerText(".snow-progress"), /Passed/);
+    const parent = data.groups.find((s) => s.alternatives.length);
+    await page.goto(
+      "https://land.test/snowrecon_candidate_book.html#" +
+        parent.alternatives[0].id,
+    );
+    await page.locator("#candidatePick").waitFor();
+    assert.equal(await page.inputValue("#candidatePick"), parent.id);
+    assert.match(await page.innerText(".snow-body"), /parent assembly/);
+    await page.goto(
+      "https://land.test/index.html?plot=unknown#snowrecon-candidates",
+    );
+    await page.locator("#candidatePick").waitFor();
+    assert.match(
+      await page.innerText(".snow-body"),
+      /Candidate link not found/,
+    );
     assert.deepEqual(errors, []);
     console.log(
       "375px Plot Swipe · four new groups, lot labels, DSM rays, Keep, Pass and saved pin OK",

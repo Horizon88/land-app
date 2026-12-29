@@ -105,6 +105,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def download(name, path, remaining):
     require(name in PIN, "unknown DSM tile")
+    space()
     url = f"https://{HOST}/{name}/{name}.tif"
     with (
         urllib.request.build_opener(NoRedirect).open(url, timeout=90) as response,
@@ -121,7 +122,6 @@ def mosaic(folder):
     total = 0
     grid = np.empty((7200, 10800), np.float32)
     for name, pin in PIN.items():
-        space()
         path = CACHE / (name + ".tif")
         if not path.exists():
             path = folder / path.name
@@ -271,6 +271,64 @@ def decisions(groups):
     )
 
 
+def guidance(groups, example):
+    by_id = {s["id"]: s for s in groups}
+    first = by_id["R93-1a6410910877"]
+    otaru = by_id["R93-96bedbc615a1"]
+    (base,) = [
+        s for s in groups if s["town"] == "赤井川村" and "discretion" in s["needs"]
+    ]
+    registry = " and ".join(
+        f"{s['town']} {s['id']}" for s in groups if s["lane"] == "verify-doyu"
+    )
+    questions = [
+        (
+            "Switch the live snow source to G02-22 (1991–2020)?",
+            f"The planning recommendation is yes. Review #157 found abrupt jumps in the older surface. The five baseline sites remain on hold under current normals. At 赤井川村 {first['id']}, {first['snow']['G02-12']['cm']} cm becomes {first['snow']['G02-22']['cm']} cm. Only its two audited lots are ready for lookup now. The summit ray to Yōtei clears GSI ground by {first['view']['gsi']['view_clear_m']['yotei']:.2f} m but misses the clearance at the first Copernicus sample, {first['view']['dsm']['yotei']['at_m']} m out. Check visibility on site.",
+        ),
+        (
+            "Accept constructed returns?",
+            "Require an 8–25° switchback track with at least 150 m of drop on both grids. Other holds still apply.",
+        ),
+        (
+            "Treat a failed straight T-bar fit as a flag?",
+            "Keep a feasible cat route mandatory. Review the failed alignment and gap wherever route layers are available.",
+        ),
+        (
+            "Use the Kamikawa v2 floor?",
+            "HB-029 in 美瑛町 and HB-035 in 占冠村 depend on it.",
+        ),
+        (
+            "Authorize lookups within 5 m of a single cutoff?",
+            f"小樽市 {otaru['id']} misses the median return by {float(otaru['miss']['shortfall_m']):.2f} m. 赤井川村 base 33 misses by {base['miss']['shortfall']:.2f} m. Its {1 + len(base['alternatives'])} configurations are mutually exclusive. The packet lists each lot once with its configurations. Discretion remains a lookup hold.",
+        ),
+        (
+            "Allow private 保安林 ski-through without clearing?",
+            f"赤井川村 control 3 has {example['median']:.2f} m median return, {example['p25']:.2f} m lower quartile and {example['base_cm']} cm of G02-22 snow. Ski-through is its only hold. This comparison stays outside the candidate count and packet.",
+        ),
+        (
+            "Accept coverage certificates that hold for every possible missing height?",
+            "Run 94 (#205) found no additional sites under this option.",
+        ),
+        (
+            "Keep the V2 operating model of 12 riders × 6 laps?",
+            "No measured tier in this book lasts to refill. Missing capacity is unknown. Decide whether to change the operating model or keep capacity informational.",
+        ),
+        (
+            "Authorize registry-lane lookups?",
+            f"{registry} need a title check to settle 道有林 status. Both remain on hold. Lookup does not establish title or clearing rights.",
+        ),
+    ]
+    return dict(
+        questions=questions,
+        notes=[
+            "The map shows the original assembly. Alternatives share lots and cannot be combined. A summit and the best sampled viewpoint can differ. Neither proves visibility. The DSM includes vegetation and buildings. Its date, resolution and vertical reference differ from GSI. A blocked ray does not identify the obstruction.",
+            "Network distance follows eligible OSM centrelines from the nearest road point to a secondary or larger road within local 0.25° windows. It ignores travel direction and legal entry restrictions. Motorway proximity does not establish access. The GSI offset measures from the OSM point to the nearest mapped centreline in sampled tiles. Winter service remains unverified.",
+            "T0 is the base. T1 adds reachable clearable lots. T2 adds ski-only terrain where measured. Each tier uses its own high point for the GSI view. The comparison grants no additional rights.",
+        ],
+    )
+
+
 def sheet(data):
     table = data["decisions"]
 
@@ -289,6 +347,18 @@ def sheet(data):
         "[Plot Swipe](index.html#snowrecon-candidates) · [Lookup packet](../data/snowrecon_candidate_book.csv)",
         "",
         f"{len(data['groups'])} distinct groups. Shared lots are alternatives. Each group counts once. All changes remain pending acceptance.",
+        "",
+        "## Nine open questions",
+        "",
+        *(
+            f"{i}. **{q}** {answer}"
+            for i, (q, answer) in enumerate(data["guidance"]["questions"], 1)
+        ),
+        "",
+        "## Reading the evidence",
+        "",
+        *[line for note in data["guidance"]["notes"] for line in (note, "")],
+        "## Groups affected",
         "",
         "|Decision|Alone|With other required decisions|",
         "|---|---|---|",
@@ -313,10 +383,6 @@ def sheet(data):
         )
     lines.extend(
         [
-            "",
-            "Registry lookups do not establish title or clearing rights. Discretion is a lookup hold. The ski-through control remains outside the book. Capacity is informational under the 12-rider, six-lap model. Missing measurements are unknown.",
-            "",
-            "Ground rays retain their original GSI results. Surface rays use the same summit and a 5 m clearance margin. A blockage can reflect terrain, trees or structures. It does not identify the cause.",
             "",
             data["attribution"],
             "",
@@ -368,7 +434,6 @@ def snapshot():
 
 
 def build():
-    space()
     data = inputs.cached_payload(inputs.BOOK95)
     targets = data["targets"]
     pins = {Path(p["url"]).name: p["sha256"] for p in read(layers.MOJ)}
@@ -417,10 +482,12 @@ def build():
     groups.sort(key=ranking)
     for i, s in enumerate(groups, 1):
         s["rank"] = i
+    example = control()
     return dict(
         groups=groups,
         targets=targets,
-        decision_only=control(),
+        decision_only=example,
+        guidance=guidance(groups, example),
         rdcl=data["rdcl"],
         decisions=decisions(groups),
         copernicus=PIN,
@@ -430,7 +497,6 @@ def build():
 
 
 if __name__ == "__main__":
-    space()
     data = snapshot()
     if "_inputs" not in data:
         (ROOT / inputs.BOOK95).write_text(

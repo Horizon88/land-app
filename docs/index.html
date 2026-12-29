@@ -6961,7 +6961,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hunt=['montana','orid','ruby','bitterroot','west-us'].includes(snowTab)?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
-    snowJumpToPlot(snowWantedPlot());
+    const wanted=snowWantedPlot();
+    snowJumpToPlot(tab==='candidates' ? CandidateBook.resolve(wanted) : wanted);
     triageBg.classList.add('show','snow');
     render();
   }
@@ -7321,10 +7322,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
-        ${r.candidate?CandidateBook.picker(r.candidate):snowFilterBar(deck,r)}</div>
+        ${r.candidate?CandidateBook.picker(r.candidate,escHtml):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${snowNotice(pid)}
-        ${r.candidate?CandidateBook.heading(r.candidate):snowVerdict(r)}
+        ${r.candidate?CandidateBook.heading(r.candidate,escHtml):snowVerdict(r)}
         ${slides?slidesPane:mapPane}
         ${capacityStrip(pid)}
         ${r.candidate?CandidateBook.evidence(r.candidate,escHtml):snowSections(r,deck)}
