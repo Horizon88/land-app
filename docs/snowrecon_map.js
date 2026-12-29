@@ -952,7 +952,7 @@
         group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
         bringFront(plotLayer);
       }).catch(err => console.warn('SnowRecon', err));
-    } else if (!row.review && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
+    } else if (!row.review && !row.edge && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
       fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
