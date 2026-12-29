@@ -157,6 +157,18 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    "docs/snowrecon_us/mt-assemblies-2/index.json": ((
+        *(f"scripts/snowrecon_{s}.py" for s in ("mt_assemblies2", "nv_sweep", "mtidwy_assemblies", "mtidwy_recovery", "id_sweep",
+            "mtid_gaps", "clearwater_mt", "clearwater", "swmt", "swan", "bigbelt", "inholdings",
+            "terrain", "routes", "wyoming")), *US_GATE_INPUTS,
+        *(f"docs/snowrecon_us/{d}/index.json" for d in ("clearwater", "mtidwy-recovery", "swmt",
+            "mtidwy-assemblies", "swan-bigbelt", "garnet", "bigbelt-seam")),
+        "docs/snowrecon_us/clearwater/mt-fits.json",
+        "docs/snowrecon_inholdings.json", "docs/snowrecon_us/colorado/montana-index.json",
+        "docs/snowrecon_us/mtidwy-assemblies/seeds.json", "docs/snowrecon_us/mtidwy-assemblies/assemblies.json",
+        "docs/snowrecon_us/wave2/plots.json", "docs/bitterroot/index.json",
+        *(f"docs/snowrecon_us/mt-assemblies-2/{f}.json" for f in ("seeds","plan","report","assemblies"))),
+        "mt_assemblies2.py build"),
     "docs/snowrecon_us/mtidwy-assemblies/index.json": ((
         *(f"scripts/snowrecon_{s}.py" for s in ("mtidwy_assemblies", "mtidwy_recovery", "id_sweep",
             "mtid_gaps", "clearwater_mt", "clearwater", "swmt", "swan", "bigbelt", "inholdings",

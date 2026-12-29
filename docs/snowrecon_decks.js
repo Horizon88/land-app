@@ -5,6 +5,7 @@ export const regions = {
   'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
+  'mt-assemblies-2':'Montana assemblies · wave 2',
   'pnw-assemblies':'Pacific Northwest · assembly evidence',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
@@ -71,7 +72,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
-    const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    const {rows,contexts,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
         dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
@@ -80,6 +81,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
       const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      if(tab==='mt-assemblies-2') listing.westNeighbors=contexts[v.seed];
       return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
         members:v.parcel_shapes||v.parcels,review:v,
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
@@ -103,7 +105,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 
 export function summary(r){
   const v=r.review;
-  const metres=x=>Number.isFinite(x)?Math.round(x)+' m':'unverified';
+  const exact=!!r.westNeighbors && v.tier==='discretion';
+  const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
   const miss=v.miss||v.calibration?.shortfall;
@@ -113,7 +116,9 @@ export function summary(r){
     const value=Number(miss?.measured_m??miss?.value??measured[gate]);
     const cutoff=Number(miss?.cutoff_m??miss?.minimum??miss?.threshold??150);
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
-    if(Number.isFinite(value))
+    if(exact && miss)
+      lines.push(label+' '+value+' m · '+(-miss.margin)+' m short of '+cutoff+' m, included by discretion');
+    else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
   if(r.cf==='Japan'){
@@ -129,6 +134,8 @@ export function summary(r){
       'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+' · above floor '+metres(v.vert_above_snowline_m??v.above_m),
       'Return '+metres(v.return_15_25_m??v.return_m)+' · road '+metres(v.road_m)+' · winter access unverified',
       'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
+    if(r.westNeighbors && v.usfs_shared_m!=null)
+      lines.push('USFS frontage '+v.usfs_shared_m+' m · '+(v.usfs_adjacent?'USFS within 50 m':'No USFS within 50 m')+(v.inholding?' · inholding':''));
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
     if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));

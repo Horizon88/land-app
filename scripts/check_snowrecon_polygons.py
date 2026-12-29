@@ -865,6 +865,9 @@ def check_bundle():
         check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/mt-assemblies-2").exists():
+            from snowrecon_mtidwy_assemblies import check_geometry as check_mt_wave2
+            check_mt_wave2(ASSETS / "snowrecon_us/mt-assemblies-2")
         if (ASSETS / "snowrecon_us/mtidwy-assemblies").exists():
             from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
             check_assemblies(ASSETS / "snowrecon_us/mtidwy-assemblies")
