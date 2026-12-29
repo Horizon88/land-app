@@ -63,6 +63,15 @@ async function check(browser,width){
     await open(other);
     assert.match(await page.innerText('.snow-progress'),/Passed/);
     assert.deepEqual(errors,[]);
+    const short=shards[1].rows.filter(r=>r.calibration.shortfall);
+    assert.equal(short.length,5);
+    for(const row of short){
+      await open(row);
+      const text=await page.innerText('#triageCard');
+      assert.match(text,/Return 149.26 m · 0.74 m short of 150 m/);
+      assert.doesNotMatch(text,/terrain passes/);
+    }
+    assert.deepEqual(errors,[]);
     console.log(width,'Alaska shards, boundaries, steepness, votes and pin persistence OK');
   } finally{await page.close();}
 }

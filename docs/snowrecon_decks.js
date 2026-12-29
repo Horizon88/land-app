@@ -168,7 +168,7 @@ export function summary(r){
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
     if(exact && miss)
       lines.push(label+' '+value+' m · '+(-miss.margin)+' m short of '+cutoff+' m, included by discretion');
-    else if((assembly || v.ak_region) && miss)
+    else if((assembly || (v.ak_region && v.tier!=='unverified')) && miss)
       lines.push(`${label} ${value} m · ${-miss.margin} m short of ${cutoff} m`);
     else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
@@ -189,7 +189,7 @@ export function summary(r){
     }
     lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
       'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+(assembly?'':' · above floor '+metres(v.vert_above_snowline_m??v.above_m)),
-      (assembly?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
+      (assembly || (v.ak_region && miss?.gate==='intermediate')?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
       'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
     if(v.growth==='return'){
       lines.push('Return extended '+v.extension.map(s=>s.direction+' via '+s.added).join(' · '),

@@ -134,3 +134,26 @@ def test_publication(name):
         row["tier"] in ("pass", "discretion")
         for row in t.ak.read(t.OUT / (name + ".json"))["rows"]
     )
+
+
+def test_anchorage_leads_and_shortfalls():
+    rows = t.ak.read(t.OUT / "anchorage.json")["rows"]
+    leaders = rows[:5]
+    assert [len(v["parcels"]) for v in leaders] == [1, 1, 1, 3, 3]
+
+    def order(v):
+        return len(v["parcels"]), -v["return_15_25_m"], v["parcel"]
+
+    for leader in leaders:
+        layouts = [v for v in rows if v["site_id"] == leader["snowrecon_id"]]
+        assert min(layouts, key=order) == leader
+    assert rows[5:] == sorted(rows[5:], key=order)
+    misses = [v for v in rows if not v["terrain_ready"]]
+    assert len(misses) == 5
+    assert misses[0]["parcel"] == "02016137000 + 02016138000 + 02016139000"
+    for v in misses:
+        miss = v["calibration"]["shortfall"]
+        assert v["tier"] == "unverified" and not v["passed"]
+        assert miss["value"] == v["return_15_25_m"]
+        assert miss["margin"] == miss["value"] - 150
+        assert round(-miss["margin"], 2) == 0.74

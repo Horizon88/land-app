@@ -144,7 +144,10 @@ def assess(name, fit_path):
             else "private",
             private_proxy="private_proxy" in kinds,
         )
-        if not r["terrain_ready"]:
+        if not r["terrain_ready"] and not (
+            r["tier"] in ("unverified", "discretion")
+            and "shortfall" in r["calibration"]
+        ):
             if not validated:
                 r.update(tier="unverified", passed=False, binding_gate=misses[0])
             rejected.append(r)
@@ -168,7 +171,8 @@ def assess(name, fit_path):
         binding=binding,
         failed_gates=failed,
         max_nonsteep_return_m=top,
-        terrain_ready=len(rows),
+        terrain_ready=sum(r["terrain_ready"] for r in rows),
+        shortfalls=sum(not r["terrain_ready"] for r in rows),
         distinct_sites=len(sites),
         passes=sum(r["passed"] for r in rows),
     )
@@ -177,9 +181,7 @@ def assess(name, fit_path):
         and top is not None
         and top < routes.us.CFG["minimum_return_m"]
     ):
-        report["finding"] = (
-            "No non-steep 150 m return in this Fairbanks sample. The Mat-Su and Kenai road-belt samples also failed on terrain regardless of snow."
-        )
+        report["finding"] = "No non-steep 150 m return in this Fairbanks sample."
     print(report, ak.guard(), flush=True)
     ak.save(ak.WORK / "report.json", report)
     ak.save(ak.WORK / "examples.json", [routes.card(r, polys, context) for r in rows])

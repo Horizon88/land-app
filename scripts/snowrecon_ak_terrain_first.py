@@ -171,14 +171,15 @@ def publish(name):
         | {"transport": r["cat"]["feasible"]}
         for r in rows + rejects
     ]
-    # Show the best return in each shared-parcel component before alternatives.
+    # Prefer fewer lots, then the longest return within each lot count.
+    rows.sort(key=lambda r: (r["parcel"].count("+"), -r["return_15_25_m"], r["parcel"]))
     sites = pass_sites(
         [{"passed": True, "parcel": r["parcel"].replace(" ", "")} for r in rows]
     )
     component = {key: i for i, group in enumerate(sites) for key in group}
     leaders = {}
     lines = {}
-    for row in rows:
+    for row in sorted(rows, key=lambda r: not r["terrain_ready"]):
         site = component[row["parcel"].split(" + ")[0]]
         leaders.setdefault(site, row["snowrecon_id"])
         row["neighbor_indices"] = [
@@ -193,7 +194,9 @@ def publish(name):
     ]
     ak.save(output / "report.json", report)
     maximum = report["max_nonsteep_return_m"]
-    note = f"{AREA[name]} · {len(rows)} terrain-ready of {report['routed']} tests"
+    note = f"{AREA[name]} · {report['terrain_ready']} terrain-ready of {report['routed']} tests"
+    if report["shortfalls"]:
+        note += f" · {report['shortfalls']} additional shortfalls"
     if maximum is not None:
         note += f" · longest non-steep return {maximum:.1f} m"
     if report["verdict"] != "validated":

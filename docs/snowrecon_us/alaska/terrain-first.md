@@ -1,13 +1,13 @@
 # Fairbanks and Anchorage terrain screen
 
-[Open Plot Swipe](../../index.html#snowrecon-alaska). The first five Anchorage cards show the longest measured return in each group of overlapping layouts. The other cards are alternatives. Two layouts belong to the same site if they share a parcel, including through a chain of other layouts. Site counts do not establish separate usable slopes, title, availability or rights of access.
+[Open Plot Swipe](../../index.html#snowrecon-alaska). The first five Anchorage cards show the fewest terrain-ready lots in each group of overlapping layouts, breaking ties by longest return. Alternatives follow in ascending lot count. Two layouts belong to the same site if they share a parcel, including through a chain of other layouts. Site counts do not establish separate usable slopes, title, availability or rights of access.
 
 | Borough | Road cells with qualifying terrain | Eligible kilometre squares | Masked features | Full tests | Longest non-steep return | Terrain-ready layouts | Distinct sites |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Fairbanks North Star | 20 of 23 | 926 | 7,710 | 270 | 115.90170423464917 m | 0 | 0 |
-| Municipality of Anchorage | 8 of 12 | 426 | 8,183 | 3,029 | 212.94458104831028 m | 491 | 5 |
+| Fairbanks North Star | 20 of 23 | 926 | 7,710 | 270 | 115.90 m | 0 | 0 |
+| Municipality of Anchorage | 8 of 12 | 426 | 8,183 | 3,029 | 212.94 m | 491 | 5 |
 
-Four Anchorage layouts are single parcels. The other 487 are assemblies. All 491 are unverified. Both AK-0 and AK-0b leave Interior and Southcentral unvalidated, so the snow floor, snow-supported vertical and capacity are unknown. No R2 result affects a decision.
+Four terrain-ready Anchorage layouts are single parcels and 487 are assemblies. Five additional assemblies have a 149.26 m return, 0.74 m short of 150 m. All 496 cards remain unverified. Both AK-0 and AK-0b leave Interior and Southcentral unvalidated, so the snow floor, snow-supported vertical and capacity are unknown. No R2 result affects a decision.
 
 ## What was measured
 

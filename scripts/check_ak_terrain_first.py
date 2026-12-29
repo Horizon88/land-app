@@ -104,7 +104,9 @@ def check(name, folder=ak.OUT):
         modes[m["mode"]] += 1
         if gates["steep"]:
             maximum = max(maximum or 0, m["return_15_25_m"])
-        if routes.ready(gates):
+        if routes.ready(gates) or (
+            outcome["tier"] == "unverified" and "shortfall" in outcome
+        ):
             rows[m["parcel"]] = m
             decisions[m["parcel"]] = routes.routes.evaluate(
                 dict(
@@ -125,7 +127,10 @@ def check(name, folder=ak.OUT):
     )
     require(
         report["passes"] == 0
-        and report["terrain_ready"] == len(rows) == len(shard["rows"])
+        and report["terrain_ready"] + report["shortfalls"]
+        == len(rows)
+        == len(shard["rows"])
+        and report["shortfalls"] == sum("shortfall" in d for d in decisions.values())
     )
     sites = pass_sites([{"passed": True, "parcel": p.replace(" ", "")} for p in rows])
     require(len(sites) == report["distinct_sites"])
@@ -224,8 +229,7 @@ def check(name, folder=ak.OUT):
         require(
             r["tier"] == "unverified"
             and not r["passed"]
-            and r["terrain_ready"]
-            and routes.ready(r["gates"])
+            and r["terrain_ready"] == routes.ready(r["gates"])
         )
         require(
             r["floor_m"] is None
