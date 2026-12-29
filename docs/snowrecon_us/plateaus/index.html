@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Southern Utah plateaus · Plot Swipe</title>
+<link rel="stylesheet" href="../../vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141d;color:#f3f8fb;font:15px/1.45 system-ui}
+main{max-width:960px;margin:auto;padding:14px}a{color:#9ddcff}nav,header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:23px;margin:10px 0}h2{font-size:17px;overflow-wrap:anywhere;margin:7px 0}
+select,button{background:#1a2a39;color:inherit;font:inherit;min-height:42px;border:1px solid #41586c;padding:7px 11px;border-radius:9px;cursor:pointer;max-width:100%}
+select{flex:1}button[aria-pressed=true]{background:#53418b;border-color:#bdacff}#keep[aria-pressed=true]{background:#296354}
+#snowMap{height:clamp(290px,46vh,540px);margin:10px 0;border-radius:12px;background:#263541}
+article{border-radius:12px;padding:14px;background:#152432;margin:10px 0}
+mark{display:inline-block;padding:3px 9px;border-radius:6px;background:#e3d5ff;color:#271153;font-weight:700;text-transform:uppercase;font-size:12px}
+.pass{background:#aff6d5;color:#08432e}.near{background:#ffdc98;color:#512800}
+small,details,#position{color:#b5cbda}p{margin:6px 0}.bar{justify-content:flex-start}footer button{flex:1}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}dd{overflow-wrap:anywhere;margin:0;font-size:19px;font-weight:650}dt{color:#a6c1d6;font-size:13px}
+details{margin:16px 0}summary{cursor:pointer}
+@media(max-width:540px){dl{grid-template-columns:repeat(2,1fr)}body{font-size:14px}main{padding:10px}#region{flex-basis:50%}}
+#passes{scroll-margin-top:12px}details div{overflow-x:auto}table{border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}td,th{padding:9px;border-bottom:1px solid #35495d}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#0b141d;white-space:normal;min-width:130px;max-width:220px;overflow-wrap:anywhere}th{color:#ebf6ff}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../index.html#snowrecon-us">← Plot Swipe US</a><span id="position"></span></nav>
+<header><h1>Southern Utah plateaus</h1><button id="keep" aria-pressed="false">☆ Keep</button></header>
+<div class="bar">
+<select id="region" aria-label="Mountain window"><option value="">All windows</option></select>
+<select id="tier" aria-label="Screening tier"><option value="">All tiers</option><option value="pass">Pass</option><option value="discretion">Discretion</option><option value="near">Near</option><option value="unverified">Unverified</option><option value="kept">Kept here</option></select>
+</div>
+<div id="snowMap" aria-label="Parcel map"></div>
+<div class="bar"><button id="slope" aria-pressed="true">Purple slope</button><button id="topo" aria-pressed="false">Topo</button><small>White parcel edges</small></div>
+<article id="card" aria-live="polite">Loading Southern Utah parcels…</article>
+<footer><button id="prev">← Previous</button><button id="next">Next →</button></footer>
+<details id="passes">
+<summary>All passing plots</summary>
+<p>Each plot passes the snow, vertical, road, sustained slope, return, cat route and four-rider capacity tests. Select a parcel ID to open its map. Distances and verticals are in metres.</p>
+<div><table><thead><tr><th>Parcel ID</th><th>County</th><th>Latitude</th><th>Longitude</th><th>Acres</th><th>Relief</th><th>Floor</th><th>Above floor</th><th>Return</th><th>Road</th><th>Edge ≤50 m</th><th>Cat km</th><th>Tracked</th><th>T-bar</th><th>Capacity days</th><th>Storm days</th></tr></thead><tbody></tbody></table></div>
+</details>
+<details id="coverage"><summary>Coverage by window</summary>
+<p>Records intersect the search window. Singles meet land and geometry filters. Pairs share at least 30 m of boundary. Routed counts include both singles and pairs after preliminary gates.</p>
+<div><table><thead><tr><th>Window</th><th>Records</th><th>Singles</th><th>Pairs</th><th>Routed</th><th>Shown</th><th>Pass</th></tr></thead><tbody></tbody></table></div>
+</details>
+<details><summary>Screening assumptions and limits</summary>
+<p>UGRC parcels classified as private of at least 10 acres, alone or sharing at least 30 m of boundary. Up to 1% PAD-US fee overlap allowed. Title, restrictions, availability, road rights and winter maintenance remain unverified.</p>
+<p>Each finalist must have exactly one matching record countywide, including small fragments outside the search window.</p>
+<p>USGS 3DEP at 20 m. Minimum 150 m above the fitted snow line and a 150 m intermediate return. Discretion requires exactly one relief, above-floor vertical or return shortfall of at most 5 m. Other gates must pass. Reject sustained slopes above 35° for 100 m or longer. Require a modeled cat route and a TIGER road within 1 km. Routes are tested across the whole site.</p>
+<p>GHCN SNOTEL within 60 km, ten complete seasons per station. A fitted floor requires at least six stations, a positive slope and R² ≥ 0.4. The ± value is one standard error. An extrapolated floor lies outside the station elevation range. Storm intervals use the nearest reporting station. Capacity uses 50% of the 15–35° area above the floor, four riders, six daily laps, 8 m track width and a 22° descent. Three days is the minimum. Near covers capacity from 2.25 to under 3 days when the other gates pass. Near and discretion do not count as passes.</p>
+<p>Map shading uses Terrarium elevation tiles. Purple starts at 23°, pink at 35°. Keeps are local to the Southern Utah deck on this device.</p></details>
+</main>
+<script src="../../vendor/leaflet.js"></script>
+<script src="../../snowrecon_map.js"></script>
+<script src="plateaus.js"></script>
+</body>
+</html>

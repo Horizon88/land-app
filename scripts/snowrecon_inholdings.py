@@ -192,9 +192,9 @@ def terrain(ds, p, lat, lon):
         view_rays=int(clear.sum()),
         low=math.floor(z[low]),
         high=math.floor(z[high]),
-        drop=math.floor(drop),
+        drop=drop,
         intermediate=t["pct_15_25"],
-        return_15_25_m=math.floor(ret),
+        return_15_25_m=ret,
         steep_sustained=t["steep_sustained"],
         steep_max_run_m=t["steep_max_run_m"],
         lift=lift,
@@ -296,7 +296,7 @@ def build():
     for state, rows in zip(ZONES, results):
         counts[state] = len(rows)
         for v, g in rows:
-            if v["drop"] >= us.CFG["minimum_vertical_m"]:
+            if us.publishable(v):
                 cards.append(dict(v, geometry=g.__geo_interface__))
     cards.sort(key=lambda v: (us.tier_order(v), -v["score"], v["snowrecon_id"]))
     for i, v in enumerate(cards, 1):
