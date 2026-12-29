@@ -1085,10 +1085,12 @@ async function check() {
     assert.equal(await review.locator('.cap-strip meter').count(),4);
     assert.match(await review.locator('.cap-t2').innerText(),/0.34 d[\s\S]*Yōtei/);
     for(const button of await layers.all()){
-      const extra=(await button.getAttribute('data-layer')).startsWith('envelope');
-      for(const expected of extra?['true','false']:['false','true']){
+      const key=await button.getAttribute('data-layer');
+      const startsOff=key==='rays' || key.startsWith('envelope');
+      assert.equal(await button.getAttribute('aria-pressed'),String(!startsOff),key+' initial state');
+      for(const expected of [startsOff,!startsOff]){
         await button.click();
-        assert.equal(await button.getAttribute('aria-pressed'),expected);
+        assert.equal(await button.getAttribute('aria-pressed'),String(expected),key+' after click');
       }
     }
     assert.ok(await page.evaluate(()=>{
