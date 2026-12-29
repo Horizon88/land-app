@@ -1769,6 +1769,8 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
+    from snowrecon_panhandle import validate as check_panhandle
+    check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     if __package__:
         from .check_plateaus import check_plateaus
@@ -1776,6 +1778,12 @@ def main():
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swmt(DOCS/"snowrecon_us/swmt")
+    if __package__:
+        from .snowrecon_south_checks import privacy as south_privacy
+    else:
+        from snowrecon_south_checks import privacy as south_privacy
+    # The closed schema excludes SITUS_*, SUB_ADDRESS and DATA_LINK.
+    south_privacy(DOCS/"snowrecon_us/south-cascades", coordinates)
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     from snowrecon_wave2 import validate as check_wave2
     check_wave2(json.loads((DOCS / "snowrecon_us/wave2/plots.json").read_bytes()))
@@ -1798,6 +1806,7 @@ def main():
     check_restation(cached_payload(RESTATION), cached_payload(BATCH))
     check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     __import__("snowrecon_honshu_snowbelt").check(cached_payload("docs/snowrecon_honshu_snowbelt.json"))
+    __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

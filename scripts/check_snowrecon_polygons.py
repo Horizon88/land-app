@@ -814,10 +814,17 @@ def check_bundle():
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        northwest = ASSETS / "snowrecon_us/panhandle/index.json"
+        if northwest.exists():
+            from snowrecon_panhandle import check_neighbors
+            check_neighbors(json.loads(northwest.read_bytes())["rows"])
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
             return 1
+        from snowrecon_south_checks import polygons as south_polygons
+        if (ASSETS / "snowrecon_us/south-cascades").exists():
+            south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_landuse import inventory
