@@ -1894,6 +1894,8 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     if p2 is None:
         p2 = cached_payload(IWATE_P2)
     inspect(data)
+    from snowrecon_honshu_ledger import validate_evidence
+    data = validate_evidence(data)
     inspect(p2)
     if corridors is None:
         corridors = cached_payload(HONSHU_CORRIDORS_B)

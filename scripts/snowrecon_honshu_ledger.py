@@ -110,7 +110,7 @@ def check_sources():
     deps = [
         d
         for d in inputs.dependencies(inputs.HONSHU_LEDGER)
-        if d not in (inputs.HONSHU_PACKET, inputs.IWATE_P2, inputs.HONSHU_GATES, inputs.HONSHU_CORRIDORS_B)
+        if d not in (inputs.KOKUYU_2025, inputs.HONSHU_PACKET, inputs.IWATE_P2, inputs.HONSHU_GATES, inputs.HONSHU_CORRIDORS_B)
     ]
     deps.extend(inputs.dependencies(inputs.IWATE_P2))
     expected = inputs.stamp(deps, product=inputs.HONSHU_LEDGER)
@@ -439,7 +439,7 @@ def land_layers(pref, mask):
     return None, None, zones, sh.STRtree([g for _, _, g in zones]), None, None
 
 
-def additions(seed, labels, index):
+def additions(seed, labels, index, rejected_rows=None):
     """Breadth first, shared edges only. Test up to 200 distinct extensions."""
     code = seed["code"]
     base = seed["parcels"]
@@ -474,7 +474,10 @@ def additions(seed, labels, index):
             f = flags[i]
             extended = lots + [parcel(labels[i], h, f["hoan"])]
             if f["kokuyu"] or f["farm"]:
-                rejected["national" if f["kokuyu"] else "farm"] += 1
+                stop = "national" if f["kokuyu"] else "farm"
+                rejected[stop] += 1
+                if rejected_rows is not None:
+                    rejected_rows.append(dict(code=code, key=key, seed=seed["key"], source="growth", stop=stop, parcels=extended))
             elif f["land"] not in ("none", "notice"):
                 rejected["land_" + f["land"]] += 1
             elif union([p for p in extended if not p["through"]]).geom_type != "Polygon":
@@ -1430,6 +1433,54 @@ def combine(north, sources):
     return data
 
 
+def mojgaps_summary(product):
+    """Consume A's pinned results without importing requests or approximate outlines."""
+    if product["registry"] != "hold" or product["status"] != "pending acceptance":
+        raise ValueError("unexpected gap status")
+    return dict(
+        counts=product["counts"],
+        corridors=len(product["corridors"]),
+        resorts=len(product["resorts"]),
+        rows=[{k: r[k] for k in ("code", "key", "geometry_basis", "first_stop", "tier")} for r in product["rows"]],
+    )
+
+
+
+def attach_evidence(data, evidence):
+    """Keep diagnostic outcomes out of the live ranks until policy is accepted."""
+    for row in data["rows"] + data["alternatives"]:
+        keys = evidence["ledger"][row["key"]]
+        for field in ("kokuyu2025", "a13_08_sliver"):
+            # Miyagi's two historical rows are outside v5's eight prefectures.
+            row[field] = None if row["code"] == "04324" else {
+                key: evidence["lots"][key][field] for key in keys
+            }
+    data["diagnostics"] = {
+        lane: [r["key"] for r in evidence["diagnostics"]
+               if r["tested_lane"] == lane and r["first_stop"] == "pending_acceptance"]
+        for lane in ("national_resolved", "farm_skiover")
+    }
+    data["mojgaps"] = evidence["mojgaps"]
+    data["forest_credit"] = evidence["credit"]
+
+
+def validate_evidence(data, evidence=None):
+    """Verify the exact reviewed evidence, then return the unchanged r2 projection."""
+    if evidence is None:
+        evidence = inputs.cached_payload(inputs.KOKUYU_2025)
+    digest = hashlib.sha256((encode(evidence) + "\n").encode()).hexdigest()
+    if digest != "9ee678a9f701332c5497998fbd8ec41d92bfd5e93e9de9f46bce2c7888a5ea23":
+        raise ValueError("unreviewed forest evidence")
+    base = {k: v for k, v in data.items() if k not in ("diagnostics", "mojgaps", "forest_credit")}
+    for group in ("rows", "alternatives"):
+        base[group] = [{k: v for k, v in r.items() if k not in ("kokuyu2025", "a13_08_sliver")} for r in data[group]]
+    expected = dict(base, rows=[r.copy() for r in base["rows"]], alternatives=[r.copy() for r in base["alternatives"]])
+    attach_evidence(expected, evidence)
+    if encode(expected) != encode(data):
+        raise ValueError("unexpected forest columns")
+    return base
+
+
 def publish():
     """Cache-only replay. Keep the P2 product and original measurements intact."""
     pins = a.read(B_PINS)
@@ -1441,6 +1492,7 @@ def publish():
     data = combine(
         north, dict(snowbelt=load("snowbelt.json"), corridors_a=load("a.json"), corridors_b=corridor)
     )
+    attach_evidence(data, inputs.cached_payload(inputs.KOKUYU_2025))
     publish_products(data, corridor)
 
 
