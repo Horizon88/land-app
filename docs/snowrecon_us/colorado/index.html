@@ -90,12 +90,14 @@ function display(i){
   el('parcel').scrollTop=0;
   el('metrics').replaceChildren();
   const metres=m=>m==null?'—':m+' m';
+  const covered=c.gates.floor.pass===false && c.gates.floor.value<=r.drop;
   const measured=key=>{
+    if(key==='vertical' && covered)return metres(r.drop);
     const g=c.gates[key];
     return metres(g.value)+(g.margin<0?' — '+(c.shortfall_m??-g.margin)+' m under '+metres(g.threshold)+
       (r.tier==='discretion'?', included by discretion':''):'');
   };
-  const failed=Object.keys(c.gates).filter(k=>c.gates[k].pass===false);
+  const failed=Object.keys(c.gates).filter(k=>c.gates[k].pass===false && !(k==='vertical' && covered));
   if(failed.length)line('Below standard',failed.join(', '));
   if(c.floor_m==null)line('Snow evidence','Unverified');
   line('Snow line · '+c.n+' stations',metres(c.floor_m));
