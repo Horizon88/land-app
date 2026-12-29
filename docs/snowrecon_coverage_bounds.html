@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hokkaido · Coverage bounds | SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0c1922;--ink:#edf6f8;--dim:#adbfcd;--rule:#334856;--mint:#7ee5cb;--gold:#f4c67a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:800px;padding:18px;margin:auto}nav,header,.counts,.lift-keys,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav,header{justify-content:space-between}nav{border-bottom:1px solid var(--rule)}nav b,.tag{color:var(--mint);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2,p{margin:6px 0 12px}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.8px}h2{font-size:20px;margin-top:22px}p,small,footer{color:var(--dim)}
+a{color:var(--mint);text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid white}
+.counts{margin:16px 0}.counts div{flex:1;padding:10px 4px;background:#172a37;text-align:center;border-radius:7px;color:var(--dim);font-size:12px}
+.counts b{display:block;font-size:23px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:9px 2px;border-bottom:1px solid var(--rule)}th{color:var(--dim);font-weight:500}td:first-child,th:first-child{text-align:left}
+tr.group th{text-align:left;color:var(--mint);font-size:12px;text-transform:uppercase;letter-spacing:1.4px;padding-top:16px}
+details{border-bottom:1px solid var(--rule);padding:10px 0}summary,button{cursor:pointer}details p{font-size:14px}
+.warn{color:var(--gold)}.result{display:block;text-decoration:none;background:#182e3a;padding:14px;border-radius:8px;margin:9px 0}.result strong{display:block;color:var(--ink)}
+.lift-map{height:clamp(285px,42vh,475px);border-radius:8px;background:#233746}.lift-keys{margin:9px 0;gap:5px}button{border-radius:6px;border:1px solid var(--rule);background:#152737;color:#cedde4;padding:9px}
+button[aria-pressed=true]{border-color:var(--ink);color:white}button:before{content:"";display:inline-block;width:11px;height:3px;vertical-align:middle;background:var(--ink);margin-right:4px}
+dl{margin:12px 0}dl div{border-bottom:1px solid var(--rule);padding:8px 0;display:grid;grid-template-columns:34% 1fr;gap:8px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+footer{padding:22px 0;font-size:13px}#content{overflow-wrap:anywhere}li{margin-bottom:5px}
+.map-head{display:flex;gap:6px;align-items:center;justify-content:space-between}
+select{width:100%;font:inherit;padding:10px;background:#182e3a;color:var(--ink);border:1px solid #4a6877;border-radius:6px}
+h1{line-height:1.15;margin:13px 0}h2{line-height:1.25}
+main{padding-top:24px}.bar{display:flex;height:7px;overflow:hidden;border-radius:4px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.dot{display:inline-block;background:var(--c);width:10px;height:10px;border-radius:2px;margin-right:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;color:var(--dim);font-size:12px}
+.stats div{padding:9px 12px;background:#172a37;border-radius:7px}.stats b{display:block;font-size:18px;color:var(--ink)}
+.lift-map{height:clamp(310px,46vh,500px);margin:12px 0}.lift-keys button{font-size:12px}
+table{font-size:13px}td:first-child{overflow-wrap:anywhere}td,th{vertical-align:top}
+tr:last-child td{border:0}.focus{color:#ffd27d}#content{scroll-margin:10px}
+</style></head>
+<body>
+<nav><b>SnowRecon / 94</b><a href="index.html#snowrecon-decisions">Decision deck ↗</a></nav>
+<main><div id="content" aria-live="polite">Loading DEM1A measurements…</div>
+<footer><a href="snowrecon_coverage_bounds.json">Measurement records</a> · MOJ 2026 · GSI DEM1A · MLIT G02 · © OpenStreetMap contributors</footer></main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script src="snowrecon_route_layers.js"></script>
+<script>
+'use strict';
+const root=document.getElementById('content');
+let report, map;
+L.Map.mergeOptions({zoomAnimation:false});
+L.Map.addInitHook(function(){map=this});
+const m=x=>x==null?'—':x.toFixed(2);
+const byId=id=>report.rows.find(r=>r.id===id);
+const key=(name,color)=>'<span><i class="dot" style="--c:'+color+'"></i>'+name+'</span>';
+function overview(){
+  const {rows,examples,sites,controls}=report;
+  const selected=rows.filter(r=>r.ratio>=.99);
+  const categories=[['indeterminate','#f4c67a'],['certified fail','#e48186'],['ineligible','#91a6b6'],['rejected','#b89fdc'],['certified pass','#7ee5cb'],['discretion','#8bbdff']]
+    .map(([k,c])=>[k,c,selected.filter(r=>r.verdict===k).length]).filter(a=>a[2]);
+  const groups=[...new Set(rows.map(r=>r.group))];
+  root.innerHTML='<div class="tag">Hokkaido · DEM1A coverage</div><h1>What the gaps leave uncertain</h1>'+
+    '<p>We tested '+selected.length+' records with at least 99% coverage. A gap can hide a steep descent or break the evidence for a return.</p>'+
+    '<div class="counts"><div><b>'+sites.length+'</b>New previews</div><div><b>'+controls.length+'</b>Full controls</div><div><b>Off</b>Live switch</div></div>'+
+    '<div class="bar">'+categories.map(([,c,n])=>'<span style="flex:'+n+';background:'+c+'"></span>').join('')+'</div>'+
+    '<div class="legend">'+categories.map(([k,c,n])=>key(n+' '+k,c)).join('')+'</div>'+
+    (sites.length?'<h2>Conditional hand-off</h2>':'')+
+    sites.map(id=>link(byId(id))).join('')+'<h2>Inspect a gap</h2>'+
+    examples.map(id=>link(byId(id))).join('')+
+    '<details><summary>How to read the bounds</summary><p>We exclude missing footprints and their neighbours from the 15–25° return. A steep path may cross unknown cells in any downhill direction. The range covers possible sustained lengths across 16 grids. A wide range means more survey work is needed.</p><p>PR #130’s comparison uses assumed heights. It cannot admit a plot. Results are displayed to two decimals. Decisions use the unrounded data.</p></details>'+
+    '<h2>All source records</h2><p>Repeated outlines remain visible by run. '+(rows.length-selected.length)+' Run 80 records fall below the coverage cutoff.</p>'+
+    groups.map(g=>'<details><summary>'+g+' · '+rows.filter(r=>r.group===g).length+'</summary>'+
+    '<table><tr><th>Outline</th><th>Return ≥ m</th><th>Steep ≤ m</th><th>Bounds<br>#130 preview</th></tr>'+
+    rows.filter(r=>r.group===g).map(r=>'<tr><td>'+r.town+'<br>'+r.outline.slice(0,7)+'</td><td>'+m(r.return_lb?.median)+'</td><td>'+m(r.steep_ub?.median)+'</td><td>'+(r.reason||r.verdict)+'<br><small>'+(r.preview130?.verdict||'—')+'</small></td></tr>').join('')+'</table></details>').join('');
+}
+function link(r){
+  return '<a class="result" href="#'+r.id+'"><strong>'+r.town+' · '+r.group+' ↗</strong>'+r.verdict+' · '+r.patches.length+' void patches · '+m(r.return_lb.median)+' m return bound</a>';
+}
+function detail(r){
+  const stats=[['Coverage',(r.ratio*100).toFixed(4)+'%'],['Largest gap',r.patches.length?Math.max(...r.patches.map(p=>p.area_m2))+' m²':'Collar only'],
+    ['Return ≥ median [p25]',m(r.return_lb.median)+' ['+m(r.return_lb.p25)+'] m'],['Steep range',m(r.steep_lb.median)+'–'+m(r.steep_ub.median)+' m']];
+  root.innerHTML='<div class="map-head"><a href="#">← All records</a><span class="tag">'+r.group+'</span></div>'+
+    '<h1>'+r.town+'</h1><p class="focus">'+r.verdict+' · '+r.id+'</p>'+
+    '<div class="stats">'+stats.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>'+
+    '<div class="lift-map" aria-label="DEM1A coverage map"></div><div class="legend">'+key('Void hatch','#ffbe57')+key('Unknown','#c0c8d0')+key('Return','#00f2d0')+key('Steep','#ff6679')+'</div><div class="lift-keys"></div>'+
+    '<p>Map shows the 3 m reference grid. Bounds above use all 16 grids.</p>'+
+    '<p>'+(r.needs?.join(' · ')||'Diagnostic study only. No hand-off.')+'</p>'+
+    '<dl>'+[['Relief ≥',r.relief_lb+' m'],['Graded 3 / 5 m',m(r.graded_3m)+' / '+m(r.graded_5m)],['Snow 2012 / 2022',r.snow['G02-12'].cm+' / '+r.snow['G02-22'].cm+' cm'],['Road',m(r.road_m)+' m'],['Cat route',m(r.cat_km)+' km'],['T-bar',r.tbar==null?'Not reached':r.tbar?'Fits':'No fit'],['View',r.view_targets.join(', ')||'No clear target'],['Lane',r.lane],['Audit',r.audit],['Other failed checks',Object.keys(r.gates).filter(k=>r.gates[k]===false).join(', ')||'None recorded'],['Gap survey',r.bridge?.status||'—'],['Gap to return',r.patches.map(p=>p.to_return_m==null?'—':p.to_return_m+' m').join(' / ')||'—'],['#130 preview',r.preview130?.verdict||'—']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>';
+  if(r.map) SnowReconMap.mountDecision(root,r);
+  else {
+    map=L.map(root.querySelector('.lift-map'));
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxNativeZoom:18,maxZoom:20,attribution:'GSI seamlessphoto'}).addTo(map);
+    L.geoJSON(r.base,{style:{color:SnowReconMap.STYLE.base.color,weight:2,fill:false}}).addTo(map);
+    L.geoJSON(r.layers.winner,{style:{color:'#00f2d0',weight:1,fillOpacity:.55}}).addTo(map);
+  }
+  const layer=(name,color,opacity)=>L.geoJSON(r.layers[name],{interactive:false,style:{color,weight:1,fillOpacity:opacity}}).addTo(map);
+  layer('steep','#ff6679',.5);
+  layer('unknown','#c0c8d0',.75);
+  const holes=layer('void','#ffbe57',1);
+  const all=L.geoJSON(r.base).getBounds();
+  const patches=r.layers.void.type==='MultiPolygon'?r.layers.void.coordinates:[r.layers.void.coordinates];
+  const largest=patches.filter(Boolean).map(coords=>L.geoJSON({type:'Polygon',coordinates:coords}).getBounds())
+    .sort((a,b)=>b.getSouthWest().distanceTo(b.getNorthEast())-a.getSouthWest().distanceTo(a.getNorthEast()))[0];
+  if(!r.map) map.fitBounds(largest||all,{padding:[40,40],maxZoom:19});
+  const svg=map.getPanes().overlayPane.querySelector('svg');
+  svg.insertAdjacentHTML('afterbegin','<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="5" fill="#452c12"/><rect width="2" height="5" fill="#ffbe57"/></pattern></defs>');
+  holes.eachLayer(l=>{if(l.getElement())l.getElement().setAttribute('fill','url(#hatch)')});
+  const focus=()=>map.fitBounds(holes.getBounds().isValid()?holes.getBounds():all,{padding:[30,30],maxZoom:19});
+  for(const [text,handler] of [['Zoom to gaps',focus],['Whole outline',()=>map.fitBounds(all,{padding:[14,14]})]]){
+    const button=document.createElement('button');button.textContent=text;button.onclick=handler;root.querySelector('.lift-keys').prepend(button);
+  }
+
+}
+function draw(){
+  SnowReconMap.unmount();
+  if(map&&map.getContainer()._leaflet_id){map.remove();map=null}
+  const r=byId(location.hash.slice(1));
+  if(r?.layers)detail(r);else overview();
+  scrollTo(0,0);
+}
+fetch('snowrecon_coverage_bounds.json').then(r=>r.json()).then(data=>{
+  report=data;draw();addEventListener('hashchange',draw);
+}).catch(e=>{root.textContent='Coverage evidence unavailable.';console.error(e)});
+</script>
+</body></html>
