@@ -234,6 +234,11 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    **{f"docs/snowrecon_us/{deck}/winter_access.json": ((
+        "scripts/snowrecon_winter_access.py", "scripts/snowrecon_site_profiles.py",
+        f"docs/snowrecon_us/{deck}/index.json",
+        *(("docs/snowrecon_us/mtidwy-assemblies/sites.json",) if deck=="mtidwy-assemblies" else ())),
+        "winter_access.py build") for deck in ("mtidwy-assemblies","pnw-assemblies")},
     "docs/snowrecon_us/mt-assemblies-3/index.json": ((
         *(f"scripts/snowrecon_{s}.py" for s in ("mt_assemblies3", "public_contact", "mt_assemblies2", "nv_sweep", "mtidwy_assemblies", "mtidwy_recovery", "id_sweep",
             "mtid_gaps", "clearwater_mt", "clearwater", "swmt", "swan", "bigbelt", "inholdings",
