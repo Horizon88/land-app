@@ -399,8 +399,9 @@ def classify(row):
     row["vert_above_snowline_m"] = c.get("vert_above_floor_m")
     misses = [k for k, g in gates.items() if g["pass"] is False]
     missing = [k for k, g in gates.items() if g["pass"] is None]
-    # Keep raw relief independent of supported vertical. A two-gate miss
-    # can never be rescued by the temporary discretion mirror.
+    # Keep both card measurements, but count only the limiting vertical.
+    if "floor" in misses and "vertical" in misses and gates["floor"]["value"] <= row["drop"]:
+        misses.remove("vertical")
     if misses:
         k = misses[0]
         g = gates[k]
