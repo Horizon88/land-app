@@ -67,7 +67,7 @@ async function check(browser,viewport){
       if(hash==='#snowrecon-idwy-assemblies-3') assert.match(await progress.innerText(),/ID3-WY-/);
       if(tab==='mt-assemblies-2') assert.match(await progress.innerText(),/ASM-MT-/);
       if(tab==='top-picks'){
-        assert.match(await progress.innerText(),/1 of 15 · R93-1a6410910877/);
+        assert.match(await progress.innerText(),/1 of 18 · R93-1a6410910877/);
         assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
       }
       console.log(viewport.width,hash,await progress.innerText());

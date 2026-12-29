@@ -51,25 +51,34 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='top-picks'){
+      const [book]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),import('./snowrecon_candidate_book.js')]);
+      window.CandidateBook.setBook(book);
+      return book.groups.map(s=>({...candidate(s,findListing(s.id)),candidate:s}));
+    }
+    if(tab==='fringe'){
+      // One review identity, including votes and note pins, across both views.
+      await ensure('top-picks');
+      return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
+    }
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
       return cards(readJSON,candidate);
     }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
-      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
-      const sites=new Map([...plots('top-picks'),...plots('fringe')].map(r=>[r.snowrecon_id,r]));
+      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks')]);
+      const sites=new Map(plots('top-picks').map(r=>[r.snowrecon_id,r]));
       return Object.entries(report.sites).map(([id,s])=>{
         const row=sites.get(id);
-        return {...row,review:{...row.review,capacity:s.tiers}};
+        return {...row,candidate:null,review:{...row.review,capacity:s.tiers}};
       });
     }
     if(country(tab)==='Japan'){
       const files={
         'backlog-105':['backlog_105'],
         decisions:['decisions','current_cards'],
-        'top-picks':['candidate_book','niseko_g02_22'],
-        fringe:['fringe_g02_22'], 'rankoshi-resume':['rankoshi_resume'],
+        'rankoshi-resume':['rankoshi_resume'],
         'furano-roads':['furano_roads'], ashibetsu:['ashibetsu_g02_22']
       };
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
