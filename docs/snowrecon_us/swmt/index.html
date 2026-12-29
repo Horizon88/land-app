@@ -54,13 +54,14 @@ Return and transport are separate full-parcel terrain checks. Road distance uses
 const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const seam=params.get('deck')==='bigbelt-seam';
-const clearwater=params.get('deck')==='clearwater';
+const nv=params.get('deck')==='nv-sweep';
+const clearwater=nv || params.get('deck')==='clearwater';
 const swan=clearwater || seam || params.get('deck')==='swan-bigbelt';
-const shard=clearwater?'clearwater':seam?'bigbelt-seam':'swan-bigbelt';
+const shard=nv?'nv-sweep':clearwater?'clearwater':seam?'bigbelt-seam':'swan-bigbelt';
 const folder='snowrecon_us/'+(swan?shard:'swmt')+'/';
 if(swan){
-  document.querySelector('small').textContent=clearwater?'SNOWRECON  /  IDAHO & MONTANA':'SNOWRECON  /  MONTANA';
-  document.title=document.querySelector('h1').textContent=clearwater?'Clearwater timber & Montana uplands':seam?'Big Belt seam & Bangtail':'Swan, Big Belts & nearby ranges';
+  document.querySelector('small').textContent=nv?'SNOWRECON  /  NEVADA':clearwater?'SNOWRECON  /  IDAHO & MONTANA':'SNOWRECON  /  MONTANA';
+  document.title=document.querySelector('h1').textContent=nv?'Nevada high ground':clearwater?'Clearwater timber & Montana uplands':seam?'Big Belt seam & Bangtail':'Swan, Big Belts & nearby ranges';
   el('fitBasis').textContent='The screen checks stations within 60 km of the window center, then refits at each candidate centroid in qualifying windows.';
   el('scope').textContent='Includes one rejected example per routed window. Discretion means a single terrain shortfall within the configured margin. An unknown snow line remains unverified.';
   for(const a of document.querySelectorAll('details a'))a.href=a.href.replace('/swmt/','/'+shard+'/');
@@ -127,6 +128,26 @@ Promise.all([fetch(folder+'index.json').then(r=>r.json()),SnowReconMap.load()]).
   if(swan){
     el('summary').hidden=false;
     el('summary').textContent=data.passes+' pass rows · '+data.distinct_pass_sites+' distinct pass sites · '+data.screened+' parcels screened';
+  }
+  if(nv){
+    el('summary').textContent+=' · '+data.dem_gap.length+' cells without elevation coverage';
+    el('scope').textContent='Only Nevada land with a qualifying snow line and complete elevation coverage is screened. A single measured shortfall of up to 5 m requires all other gates to pass for discretion. See the run report for coverage.';
+    if(!rows.length){
+      el('snowMap').hidden=el('tier').hidden=true;
+      document.querySelector('section').style.display='block';
+      document.querySelector('nav').style.display='none';
+      el('badge').textContent='No new plots to display';
+      el('badge').className='unverified';
+      el('county').textContent='Elevation coverage incomplete';
+      el('context').textContent='Missing elevation data leaves the terrain untested. The existing Ruby pair remains in the Nevada deck.';
+      el('parcel').remove();
+      for(const [label,file] of [['Snow-line fits','fits.json'],['Cell report','report.json'],['Survey plan','plan.json']]){
+        const a=document.createElement('a');
+        a.textContent=label;a.href=folder+file;
+        el('metrics').append(a,'  ');
+      }
+      return;
+    }
   }
   if(seam && !data.passes){
     el('summary').textContent+=' · No new passes.';

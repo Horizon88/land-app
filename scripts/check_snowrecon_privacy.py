@@ -2081,7 +2081,23 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_nv_sweep(folder):
+    import hashlib
+    # The reviewed fallback contains only fits, coverage counters and a terrain control.
+    # Any resumed scan, including new mask files, must be reviewed before publication.
+    expected = {
+        "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
+        "index.json": "67c2a933ef3599b351552bebafd2a337639b2b1393b9fd55426d8d13566045f6",
+        "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
+        "report.json": "0a6257a2c5cf323ddb20ed7dca85a2b33e509eb92aba392adba21990804c8da1",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected), "Nevada sweep inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+
+
 def main():
+    check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     check_disposals()
     if __package__:
