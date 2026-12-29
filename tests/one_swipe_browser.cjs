@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs'), origin='https://land.test/';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
-const empty=['elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
-const rejected=['bigbelt-seam','wy-ranch','colorado'];
+const empty=['nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
+const rejected=['pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 async function check(browser,viewport){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
   const errors=[], requests=[];
@@ -19,7 +19,9 @@ async function check(browser,viewport){
     const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
     if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
     requests.push(u.pathname);
-    return file.startsWith(root+path.sep)&&fs.existsSync(file)?r.fulfill({path:file}):r.fulfill({status:404});
+    if(file.startsWith(root+path.sep)&&fs.existsSync(file)) return r.fulfill({path:file});
+    errors.push('Missing local file '+u.pathname);
+    return r.fulfill({status:404});
   });
   const card=page.locator('#triageBg.snow.show');
   const progress=card.locator('.snow-progress');
@@ -65,6 +67,8 @@ async function check(browser,viewport){
     }
     const jp='R93-1a6410910877',pnw='PNW-53041-034866001000';
     for(const [url,id] of [
+      ['snowrecon_us/pnw-recovery/index.html?plot=REC-53015-EV1201002-1','REC-53015-EV1201002-1'],
+      ['snowrecon_capacity_new_sites.html#'+jp,jp],
       ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],
       ['snowrecon_fringe_g02_22.html#R99-13ad02926dfd','R99-13ad02926dfd'],
       ['snowrecon_niseko_g02_22.html','R96-994343341272'],
@@ -75,6 +79,15 @@ async function check(browser,viewport){
       await open(url);
       await controls();
       assert.ok((await progress.innerText()).includes(id),url);
+      if(id===jp || id.startsWith('R96-')){
+        await card.locator('#snowMap .review-neighbors').first().waitFor({state:'attached'});
+        assert.ok(!requests.includes('/snowrecon_neighbors/'+id+'.geojson'));
+      }
+      if(url.includes('capacity_new_sites')){
+        assert.equal(await card.locator('#snowRegionTab').inputValue(),'capacity-new-sites');
+        assert.match(await progress.innerText(),/1 of 13/);
+        assert.match(await card.locator('.snow-metrics').last().innerText(),/T3 .context only./);
+      }
       await card.locator('#snowMap .leaflet-overlay-pane path').first().waitFor({state:'attached'});
     }
     assert.match(await card.locator('.snow-metrics').last().innerText(),/floor 1091 m/);

@@ -3,15 +3,20 @@
 (function (global) {
   // The published Japanese reports share this script. Keep the reviewed reports
   // available for evidence while routing their original bookmarks into Swipe.
-  const report = global.location?.pathname?.match(/\/snowrecon_(candidate_book|g02_22_resume|niseko_g02_22|fringe_g02_22)\.html$/);
-  if (report) {
+  const reports = {
+    candidate_book:'top-picks', g02_22_resume:'top-picks', niseko_g02_22:'top-picks',
+    fringe_g02_22:'fringe', capacity_new_sites:'capacity-new-sites',
+    rankoshi_resume:'rankoshi-resume', ashibetsu_g02_22:'ashibetsu', furano_roads:'furano-roads'
+  };
+  const report = global.location?.pathname?.match(/\/snowrecon_(\w+)\.html$/);
+  if (report && Object.hasOwn(reports, report[1])) {
     const url = new URL(global.location.href);
-    if (!url.searchParams.has('evidence')) {
+    if (!url.searchParams.has('evidence') && url.hash !== '#roads') {
       const [id, layers] = url.hash.slice(1).split('?');
       const plot = id || url.searchParams.get('plot') || (report[1] === 'niseko_g02_22' ? 'R96-994343341272' : '');
       if (plot) url.searchParams.set('plot', decodeURIComponent(plot));
       url.pathname = url.pathname.replace(/[^/]+$/, 'index.html');
-      url.hash = (report[1] === 'fringe_g02_22' ? 'snowrecon-fringe' : 'snowrecon-top-picks') + (layers ? '?' + layers : '');
+      url.hash = 'snowrecon-' + reports[report[1]] + (layers ? '?' + layers : '');
       global.location.replace(url);
     }
   }
@@ -897,8 +902,9 @@
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
     const lat = row.lat, lon = row.lon;
-    if (row.review?.neighbors?.type || row.review?.neighbors?.[0]?.type) {
-      neighborLayer.addLayer(L.geoJSON(row.review.neighbors, {
+    const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
+    if (outlines?.type || outlines?.[0]?.type) {
+      neighborLayer.addLayer(L.geoJSON(outlines, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
       }));
     }
@@ -936,7 +942,7 @@
         group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
         bringFront(plotLayer);
       }).catch(err => console.warn('SnowRecon', err));
-    } else if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
+    } else if (!row.review && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
       fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');

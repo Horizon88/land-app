@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<script src="../../snowrecon_legacy.js" data-deck="or-gaps"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Douglas County, Oregon · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101923;color:#f2f6fa;font:16px/1.55 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+header{font-weight:700;letter-spacing:.12em;font-size:.78rem;color:#aedacb}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;letter-spacing:-.04em;margin:2rem 0 .8rem}
+p{color:#c9d4dd;margin:.6rem 0 1.5rem}
+strong{color:#ffd28c}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:clamp(.8rem,3.5vw,1rem)}
+caption{text-align:left;padding:.8rem 0;font-weight:650}
+td,th{padding:.65rem .2rem;border-bottom:1px solid #334252}
+th{font-size:.8em;color:#b8c8d4}td:first-child,th:first-child{text-align:left}
+a{color:#aadeff;text-underline-offset:3px}
+nav,small{font-size:.87rem}small{display:block;color:#a9bace;margin:1rem 0 2rem}
+</style>
+<main>
+<header>SNOWRECON / OREGON <a href="../../index.html#snowrecon-east-or">Eastern Oregon</a></header>
+<h1>Douglas County</h1>
+<strong>No eligible private parcels</strong>
+<p>The high-ground search found 12 distinct taxlots across six southern Cascades cells. All 12 intersect non-private land in PAD-US, including seven multipart taxlots. None advanced to route or capacity testing.</p>
+<table>
+<caption>Snow lines by grid cell</caption>
+<thead><tr><th>Cell</th><th>Latitude</th><th>Longitude</th><th>Hits</th><th>Floor</th><th>SE</th></tr></thead>
+<tbody id="cells"></tbody>
+</table>
+<small>Hits include duplicate records within and across cells. R0 uses stations within 60 km of each cell center. Estimates and standard errors (SE) are shown to the nearest meter.</small>
+<nav><a href="report.json">Run report</a><a href="sources.json">Source status</a><a href="../../index.html#snowrecon-west-us">Western plots</a></nav>
+</main>
+<script>
+fetch('report.json').then(response=>response.json()).then(({windows})=>{
+  const body=document.getElementById('cells');
+  for(const r of Object.values(windows)){
+    const tr=body.insertRow();
+    for(const item of [r.cell,r.lat.toFixed(2),r.lon.toFixed(2),r.received,Math.round(r.fit.floor_m)+' m',Math.round(r.fit.se_m)+' m']){
+      tr.insertCell().textContent=item;
+    }
+  }
+}).catch(()=>document.querySelector('caption').textContent='Could not load the snow lines. Open the run report below.');
+</script>
+</html>

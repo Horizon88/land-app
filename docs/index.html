@@ -7302,7 +7302,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     }
     if(!deck.length && reviewDecks.handles(snowTab)){
       const message=snowBaseDeck(snowTab).length?'No candidates. Select Rejected examples to review the exclusions.':'No plots in this region. Choose another region.';
-      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div><p class="snow-body" id="snowEmpty">${message}</p>`;
+      const reports={
+        'rankoshi-resume':'snowrecon_rankoshi_resume.html','ashibetsu':'snowrecon_ashibetsu_g02_22.html',
+        'furano-roads':'snowrecon_furano_roads.html','pnw-recovery':'snowrecon_us/pnw-recovery/index.html',
+        'or-gaps':'snowrecon_us/or-gaps/index.html','nv-sweep':'snowrecon_us/nv-sweep/report.json'
+      };
+      const report=reports[snowTab];
+      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div><div class="snow-body" id="snowEmpty">
+        <p>${message}</p>${escHtml(reviewDecks.notices.get(snowTab)||'')}
+        ${report?`<p><a href="${report}?evidence=1" target="_blank" rel="noopener">Survey evidence ↗</a></p>`:''}</div>`;
       bindTabs();
       return;
     }
@@ -7348,7 +7356,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, tap Region for towns and ski hills, and use Add comment pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
     const details=r.review?reviews.summary(r).map(escHtml):null;
-    const evidence=snowTab==='fringe'?'fringe_g02_22':snowTab==='top-picks'?
+    const evidence=snowTab==='capacity-new-sites'?'capacity_new_sites':snowTab==='fringe'?'fringe_g02_22':snowTab==='top-picks'?
       (pid.startsWith('R96-')?'niseko_g02_22':'candidate_book'):null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);

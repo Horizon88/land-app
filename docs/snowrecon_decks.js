@@ -1,6 +1,10 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
+  'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
+  'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
+  'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
+  'or-gaps':'Douglas County, OR',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -11,7 +15,7 @@ export const regions = {
   'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
   colorado:'Colorado'
 };
-const japan = new Set(['top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
+const japan = new Set(['capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
@@ -29,7 +33,7 @@ function candidate(site, existing) {
 }
 
 export function register(base,catalog,{readJSON,westernListing,findListing}) {
-  const cache=new Map(), pending=new Map();
+  const cache=new Map(), pending=new Map(), notices=new Map();
   // These pages stored bare IDs locally before they had Swipe votes.
   const legacy=new Map();
   for(const tab of ['carson','plateaus','utah']){
@@ -40,17 +44,31 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='capacity-new-sites'){
+      // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
+      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
+      const sites=new Map([...plots('top-picks'),...plots('fringe')].map(r=>[r.snowrecon_id,r]));
+      return Object.entries(report.sites).map(([id,s])=>{
+        const row=sites.get(id);
+        return {...row,review:{...row.review,capacity:s.tiers}};
+      });
+    }
     if(country(tab)==='Japan'){
       const files={
         decisions:['decisions','current_cards'],
         'top-picks':['candidate_book','niseko_g02_22'],
-        fringe:['fringe_g02_22']
+        fringe:['fringe_g02_22'], 'rankoshi-resume':['rankoshi_resume'],
+        'furano-roads':['furano_roads'], ashibetsu:['ashibetsu_g02_22']
       };
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
-      return sources.flatMap(d=>d.groups||d.sites||d.cards).map(s=>candidate(s,findListing(s.id)));
+      return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
-    const {rows,rejected=[]}=await readJSON('snowrecon_us/'+file+'.json');
+    const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='nv-sweep'){
+      notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
+        dem_gap.length?'elevation requests failed for '+dem_gap.length+' cells':''].filter(Boolean).join(' · '));
+    }
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
@@ -73,7 +91,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     for(const [id,label] of Object.entries(regions)) list.push({id,label,rows:plots(id)});
     return list;
   }
-  return {ensure,handles,plots,tabs,legacy};
+  return {ensure,handles,plots,tabs,legacy,notices};
 }
 
 export function summary(r){
@@ -98,7 +116,7 @@ export function summary(r){
       'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
     if(v.graded) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
-      lines.push('T'+c.tier+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
+      lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
   } else {
     lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
       'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+' · above floor '+metres(v.vert_above_snowline_m??v.above_m),
