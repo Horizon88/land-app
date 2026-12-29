@@ -94,6 +94,65 @@ def floor(lat, lon, radius_km=CFG["radius_km"]):
     return fitted([annual(t) for t in nearby if annual(t)])
 
 
+@lru_cache(None)
+def coop_inventory():
+    """NOAA USC cooperative sites with enough potential SNWD coverage for sl.metric."""
+    catalog = sl.fetch("ghcnd-inventory.txt", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-inventory.txt")
+    candidates = {
+        line[:11] for line in catalog.splitlines()
+        if line.startswith("USC") and line[31:35] == "SNWD"
+        and int(line[36:40]) <= sl.END - sl.SEASONS
+        and int(line[41:45]) >= sl.END - 1
+    }
+    metadata = sl.fetch("stations", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt")
+    return {
+        line[:11]: (float(line[31:37]), (float(line[12:20]), float(line[21:30])))
+        for line in metadata.splitlines()
+        if line[:11] in candidates and float(line[31:37]) > -999
+    }
+
+
+@lru_cache(None)
+def coop_metric(key):
+    return sl.metric(sl.ghcn((key, coop_inventory()[key][0])))
+
+
+def crest_side(point, crest):
+    """Signed side of a configured ridge, interpolated along its dominant axis.
+
+    Beyond the endpoints extend along that axis. Coordinates are latitude, longitude.
+    """
+    axis = crest["axis"]
+    nodes = crest["line"]
+    return point[1-axis] >= np.interp(point[axis], [p[axis] for p in nodes], [p[1-axis] for p in nodes])
+
+
+def station_ladder(lat, lon, state, crest):
+    """Fixed evidence order. Only floor() supplies a gating fit. No fallback."""
+    point = lat, lon
+    diagnostic = CFG["diagnostics"]
+    line = diagnostic["crests"][crest]
+    side = crest_side(point, line)
+    r0 = floor(lat, lon)
+    same_side = [
+        annual(k) for k, (_, _, pos) in sorted(inventory().items())
+        if k.split(":")[1] == state
+        and sl.distance(point, pos) <= diagnostic["r1_radius_km"]
+        and crest_side(pos, line) == side and annual(k)
+    ]
+    nearby = [
+        key for key, (_, pos) in sorted(coop_inventory().items())
+        if abs(lat - pos[0]) <= CFG["radius_km"] / 110
+        and sl.distance(point, pos) <= CFG["radius_km"]
+    ]
+    coop = [coop_metric(k) for k in nearby if coop_metric(k)]
+    return {
+        "R0": r0,
+        "R1": fitted(same_side),
+        "R2": dict(fitted(r0["stations"] + coop), coop_checked=len(nearby)),
+    }
+
+
 def storm_days(daily, water=False):
     gaps, depths = [], []
     months = CFG["winter_months"]
