@@ -21,6 +21,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_core_usage.py
       - name: Run SnowRecon tests including test_snowrecon_niseko_g02_22.py
         run: python -m pytest tests/test_snowrecon_*.py tests/test_shards.py
+      - run: python scripts/check_snowrecon_rankoshi_finish.py
       - run: python scripts/check_snowrecon_rankoshi_resume.py
       - run: python scripts/check_snowrecon_niseko_g02_22.py
       - run: python scripts/check_snowrecon_g02_22_resume.py
