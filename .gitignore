@@ -12,8 +12,9 @@ venv/
 /docs/listings.json
 /docs/.listings_mirror.json
 /docs/shards/.*
-# Interrupted Gate-away cursor writes can leave a pending file here.
+# Interrupted Gate-away and GHB cursor writes can leave pending files here.
 /docs/shards/cursors/.cursor-*/
+/docs/shards/cursors/.th_npa_*.json
 /docs/.listings_migration.sha256
 
 # Local Nominatim responses, including negative lookups

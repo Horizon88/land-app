@@ -1,5 +1,7 @@
 """Offline GHB map joins, budget rotation and merge safety."""
+import fcntl
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -40,11 +42,11 @@ class GhbMap(unittest.TestCase):
         html += marker(6).replace("long_1006", "long_1007")
         self.assertEqual(npa.parse_ghb_map(html), {"1000": (7.95, 98.35)})
 
-    def test_coastal_before_national_reuses_held_and_map_points(self):
-        held = held_row(1, "ghb")
+    def test_full_coastal_then_national_scan_reuses_points_and_prunes_stale_row(self):
+        listings = [held_row(1, "ghb"), held_row(99, "ghb")]
         replies = [page(0, 1, 2), marker(2, "8") + marker(1) + marker(0), page(0, 1, 2), page()]
         with patch.object(npa, "GHB_FOCUS", ("Phuket",)), patch.object(npa.Http, "fetch", side_effect=replies) as get:
-            scraped, health = npa.run(["ghb"], [held], log=lambda *_: None)
+            scraped, health = npa.run(["ghb"], listings, log=lambda *_: None)
         self.assertEqual(get.call_count, 4)
         self.assertIn("/property-for-sale/Phuket?pt%5B%5D=6&pt%5B%5D=4&pg=1", get.call_args_list[0].args[0])
         self.assertIn("/property-search-maps-2/Phuket?pg=1&pt%5B0%5D=6&pt%5B1%5D=4", get.call_args_list[1].args[0])
@@ -52,6 +54,39 @@ class GhbMap(unittest.TestCase):
         self.assertEqual(health["ghb"]["map_placed"], 2)
         self.assertEqual(health["ghb"]["details_fetched"], 0)
         self.assertEqual(health["ghb"]["status"], "ok")
+        self.assertFalse(npa.merge(listings, scraped, health))
+        self.assertEqual(health["ghb"]["removed"], 1)
+        self.assertCountEqual([r["u"] for r in listings], [held_row(i, "ghb")["u"] for i in range(3)])
+
+    def test_missing_coastal_id_in_national_results_disables_pruning(self):
+        listings = [held_row(99, "ghb")]
+        replies = [page(0, 1), marker(0) + marker(1), page(0), page()]
+        with patch.object(npa, "GHB_FOCUS", ("Phuket",)), patch.object(npa.Http, "fetch", side_effect=replies):
+            rows, health = npa.run(["ghb"], listings, log=lambda *_: None)
+        self.assertFalse(npa.merge(listings, rows, health))
+        self.assertEqual(health["ghb"]["note"], "coastal IDs missing from national search")
+        self.assertEqual(health["ghb"]["status"], "partial")
+        self.assertEqual(health["ghb"]["removed"], 0)
+
+    def test_exhausted_map_retries_cannot_prune_even_if_detail_recovers_point(self):
+        def response(body):
+            stream = BytesIO(body.encode())
+            stream.status = 200
+            return stream
+
+        listings = [held_row(99, "ghb")]
+        detail = '<input id="propertyId" value="1000">var geoLat = 8; var geoLong = 99;'
+        replies = [response(page(0)), TimeoutError(), TimeoutError(), TimeoutError(),
+                   response(page()), response(detail)]
+        with patch.object(npa, "GHB_FOCUS", ()), patch.object(npa.time, "sleep"), patch.object(
+                npa.urllib.request, "urlopen", side_effect=replies) as get:
+            rows, health = npa.run(["ghb"], listings, log=lambda *_: None)
+        self.assertEqual(sum("/property-search-maps-2?" in c.args[0].full_url for c in get.call_args_list), 3)
+        self.assertFalse(npa.merge(listings, rows, health))
+        self.assertEqual(health["ghb"]["map_errors"], 1)
+        self.assertEqual(health["ghb"]["status"], "partial")
+        self.assertEqual(health["ghb"]["removed"], 0)
+        self.assertCountEqual([r["u"] for r in listings], [held_row(i, "ghb")["u"] for i in (0, 99)])
 
     def test_incomplete_map_stays_partial_even_with_successful_detail(self):
         listings = [held_row(9, "ghb")]
@@ -125,6 +160,67 @@ class GhbProgress(unittest.TestCase):
             self.scrape([page(0), marker(0), npa.OutOfTime()], expected=1)
         self.assertFalse(self.cursor.exists())
         self.assertEqual(self.listings.read_text(), self.original)
+
+    def test_concurrent_cursor_wins_with_and_without_inventory_changes(self):
+        run = npa.run
+        newer = '{"search":"ChonBuri","page":6}'
+
+        def concurrent_run(*args, **kwargs):
+            result = run(*args, **kwargs)
+            self.cursor.write_text(newer)
+            return result
+
+        with patch.object(npa, "run", side_effect=concurrent_run):
+            for added in (1, 0):
+                self.cursor.write_text('{"search":"Phuket","page":1}')
+                replies = [page(0), marker(0), npa.OutOfTime()] if added else [page(0), npa.OutOfTime()]
+                self.scrape(replies)
+                ghb = json.loads(self.health.read_text())["sources"]["ghb"]
+                self.assertEqual(ghb["added"], added)
+                self.assertEqual(ghb["updated"], 0)
+                self.assertEqual(ghb["next_cursor"]["search"], "SuratThani")
+                self.assertTrue(ghb["cursor_conflict"])
+                self.assertEqual(self.cursor.read_text(), newer)
+
+    def test_sharded_inventory_lock_covers_both_writes(self):
+        store = npa.shards.Store(self.listings.parent)
+        store.save(json.loads(self.original))
+        self.listings = store.legacy
+        self.cursor = store.dir / "cursors" / "ghb.json"
+        write = npa.write_atomic
+        writes = []
+
+        def check_lock(path, *args, **kwargs):
+            fd = os.open(store.docs, os.O_RDONLY)
+            try:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
+            writes.append(Path(path))
+            write(path, *args, **kwargs)
+
+        with patch.object(npa, "write_atomic", side_effect=check_lock):
+            self.scrape([page(0), marker(0), npa.OutOfTime()])
+        self.assertEqual(writes, [self.listings, self.cursor])
+        self.assertEqual(len(store.load()), 2)
+        self.assertEqual(json.loads(self.cursor.read_text())["search"], "SuratThani")
+
+    def test_cursor_write_error_still_reports_saved_listings(self):
+        write = npa.write_atomic
+
+        def fail_cursor(path, *args, **kwargs):
+            if Path(path) == self.cursor:
+                raise PermissionError("read-only cursor")
+            write(path, *args, **kwargs)
+
+        with patch.object(npa, "write_atomic", side_effect=fail_cursor):
+            self.scrape([page(0), marker(0), npa.OutOfTime()], expected=1)
+        report = json.loads(self.health.read_text())
+        self.assertIn("read-only cursor", report["error"])
+        self.assertEqual(report["sources"]["ghb"]["added"], 1)
+        self.assertEqual(len(json.loads(self.listings.read_text())), 2)
+        self.assertFalse(self.cursor.exists())
 
     def test_shrunken_inventory_resets_obsolete_page_without_touching_rows(self):
         self.cursor.write_text('{"search":"4","page":3}')

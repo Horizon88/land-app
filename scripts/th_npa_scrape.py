@@ -1189,6 +1189,32 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
     return scraped, health
 
 
+def cursor_snapshot(path):
+    """Compare the exact file, including a missing or malformed starting cursor."""
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def publish_ghb_cursor(path, snapshot, cursor, report):
+    """Called under the inventory lock, after any listing changes have been saved."""
+    ghb = report["sources"]["ghb"]
+    next_cursor = ghb.get("next_cursor", {})
+    if cursor == next_cursor:
+        return
+    try:
+        if cursor_snapshot(path) != snapshot:
+            ghb["cursor_conflict"] = True
+            return
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        write_atomic(path, next_cursor)
+    except OSError as e:
+        report["error"] = f"GHB cursor update failed: {e}"
+        print(report["error"], file=sys.stderr)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--sources", default="ghb,sam,bam,ktb")
@@ -1209,27 +1235,28 @@ def main(argv=None):
     if not math.isfinite(a.budget) or a.budget <= 0:
         ap.error("time budget must be positive and finite")
     store = shards.store_for(a.listings)
-    if store is not None:
-        with store.locked():
-            version = store.fingerprint()
-            listings = store.load()
-    else:
-        with open(a.listings) as f:
-            version = file_version(os.fstat(f.fileno()))
-            listings = json.load(f)
-    cursor_path, cursor = None, {}
+    cursor_path, snapshot, cursor = None, None, {}
     if "ghb" in sources and not a.limit:
         suffix = "ghb-houses.json" if a.houses else "ghb.json"
         cursor_path = a.ghb_cursor or (store.dir / "cursors" / suffix if store else a.listings + "." + suffix)
         if os.path.realpath(cursor_path) in (os.path.realpath(a.listings), os.path.realpath(a.health)):
             ap.error("GHB cursor must be separate from listings and health")
-        try:
-            with open(cursor_path) as f:
-                saved = json.load(f)
-            if isinstance(saved, dict) and isinstance(saved.get("search"), str):
-                cursor = saved
-        except (FileNotFoundError, json.JSONDecodeError):
-            pass
+    with shards.locked(a.listings):
+        if store is not None:
+            version = store.fingerprint()
+            listings = store.load()
+        else:
+            with open(a.listings) as f:
+                version = file_version(os.fstat(f.fileno()))
+                listings = json.load(f)
+        if cursor_path:
+            snapshot = cursor_snapshot(cursor_path)
+            try:
+                saved = json.loads(snapshot or b"{}")
+                if isinstance(saved, dict) and isinstance(saved.get("search"), str):
+                    cursor = saved
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
     today = date.today().isoformat()
     scraped, health = run(sources, listings, limit=a.limit, budget_min=a.budget, houses=a.houses,
                           today=today, ghb_cursor=cursor)
@@ -1245,21 +1272,22 @@ def main(argv=None):
         sample = [r for rows in scraped.values() for r in rows[:3]]
         print(json.dumps(sample, ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    elif any(h.get(k) for h in health.values() for k in ("added", "updated", "removed")):
-        listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
-        try:
-            write_atomic(a.listings, listings, expected_version=version)
-            print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
-        except ListingsChanged as e:
-            report["error"] = str(e)
-            print(e, file=sys.stderr)
-    # Publish progress only after the corresponding inventory write succeeds.
-    if cursor_path and not a.dry_run and "error" not in report and (
-            "ghb" not in failed or health["ghb"].get("stale_cursor")):
-        next_cursor = health["ghb"].get("next_cursor", {})
-        if cursor != next_cursor:
-            os.makedirs(os.path.dirname(os.path.abspath(cursor_path)), exist_ok=True)
-            write_atomic(cursor_path, next_cursor)
+    else:
+        changed = any(h.get(k) for h in health.values() for k in ("added", "updated", "removed"))
+        if changed:
+            listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
+        # Cursor-only runs also take the inventory lock. Another run may have
+        # advanced progress without changing the listings fingerprint.
+        with shards.locked(a.listings):
+            if changed:
+                try:
+                    write_atomic(a.listings, listings, expected_version=version)
+                    print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
+                except ListingsChanged as e:
+                    report["error"] = str(e)
+                    print(e, file=sys.stderr)
+            if cursor_path and "error" not in report and ("ghb" not in failed or health["ghb"].get("stale_cursor")):
+                publish_ghb_cursor(cursor_path, snapshot, cursor, report)
     with open(a.health, "w") as f:
         json.dump(report, f, indent=1, ensure_ascii=False)
     return 1 if failed or "error" in report else 0
