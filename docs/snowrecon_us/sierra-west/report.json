@@ -1,0 +1,171 @@
+{
+  "windows": {
+    "0": {
+      "scanned": false,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "1": {
+      "scanned": false,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "2": {
+      "scanned": true,
+      "high": 738271,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "3": {
+      "scanned": false,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "4": {
+      "scanned": true,
+      "high": 468300,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "5": {
+      "scanned": true,
+      "high": 102332,
+      "query_cells": 358,
+      "records": 2,
+      "batches": [
+        2
+      ]
+    },
+    "6": {
+      "scanned": true,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "7": {
+      "scanned": true,
+      "high": 2598430,
+      "query_cells": 10109,
+      "records": 11,
+      "batches": [
+        11
+      ]
+    },
+    "8": {
+      "scanned": true,
+      "high": 1302,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "9": {
+      "scanned": true,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    },
+    "10": {
+      "scanned": true,
+      "high": 295072,
+      "query_cells": 256,
+      "records": 2,
+      "batches": [
+        2
+      ]
+    },
+    "11": {
+      "scanned": true,
+      "high": 0,
+      "query_cells": 0,
+      "records": 0,
+      "batches": []
+    }
+  },
+  "totals": {
+    "records": 15,
+    "screened": 15,
+    "duplicates": 0,
+    "invalid": 2,
+    "outside_or_multipart": 1,
+    "public": 10,
+    "private": 2,
+    "singles": 2,
+    "routed": 2,
+    "fail": 2,
+    "binding_floor": 2,
+    "assemblies": 0,
+    "passes": 0,
+    "distinct_pass_sites": 0,
+    "tribal": 0
+  },
+  "tiers": {
+    "pass": 0,
+    "discretion": 0,
+    "near": 0,
+    "unverified": 0,
+    "fail": 2
+  },
+  "sites": [],
+  "screened": 15,
+  "passes": 0,
+  "distinct_pass_sites": 0,
+  "prior": [],
+  "new_ids": [],
+  "also_in": {},
+  "evidence": [
+    {
+      "snowrecon_id": "SW-06003-002090022000",
+      "tier": "fail",
+      "binding_gate": "floor",
+      "drop": 42.492431640625,
+      "road_m": 57.831142543003395,
+      "floor_m": 2335.3017563079597,
+      "vert_above_snowline_m": 42.492431640625,
+      "return_15_25_m": 8.993645227170418,
+      "active_capacity_days": 0.04209356117229924
+    },
+    {
+      "snowrecon_id": "SW-06005-026020046000",
+      "tier": "fail",
+      "binding_gate": "floor",
+      "drop": 67.31884765625,
+      "road_m": 39.40521293685946,
+      "floor_m": 2322.2975133832992,
+      "vert_above_snowline_m": 67.31884765625,
+      "return_15_25_m": 28.866345547092806,
+      "active_capacity_days": 0.18911545820473627
+    }
+  ],
+  "disk": [
+    {
+      "free_bytes": 10797817856,
+      "scratch_bytes": 418930984
+    },
+    {
+      "free_bytes": 10790686720,
+      "scratch_bytes": 418930984
+    },
+    {
+      "free_bytes": 10809561088,
+      "scratch_bytes": 463515238
+    },
+    {
+      "free_bytes": 10745348096,
+      "scratch_bytes": 433183621
+    },
+    {
+      "free_bytes": 12378689536,
+      "scratch_bytes": 476240835
+    }
+  ]
+}
