@@ -4717,7 +4717,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(document.querySelector('#triageBg.snow #snowKeeps')) refreshSnowKeeps();
     const chip=document.getElementById('slChip');
     if(chip){ chip.textContent=`★ ${n}`; chip.style.display=n?'':'none'; }
-    renderWinners();
+    // A direct Plot Swipe link hides Winners. Looking up a saved review plot
+    // here would search every country shard before the pin can be restored.
+    // Closing the dialog loads the main view and hydrate() refreshes this chip.
+    if(!snowDirect || !MANIFEST) renderWinners();
   }
   // ---- winners strip (starred plots, pinned on the main screen) ----
   async function renderWinners(){

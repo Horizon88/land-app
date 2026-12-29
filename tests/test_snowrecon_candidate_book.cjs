@@ -14,12 +14,15 @@ const { chromium, webkit } = require("playwright");
     });
     page.setDefaultTimeout(30000);
     const errors = [];
+    const countryFiles = new Set(require("../docs/shards/manifest.json").shards.map(s => "/" + s.path));
+    const countryRequests = [];
     page.on("pageerror", (e) => {
       console.log(e.stack);
       errors.push(e.message);
     });
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
+      if (countryFiles.has(url.pathname)) countryRequests.push(url.pathname);
       if (url.origin !== "https://land.test") return route.abort();
       const file = path.resolve(root, "." + url.pathname);
       return file.startsWith(root + path.sep) && fs.existsSync(file)
@@ -118,6 +121,7 @@ const { chromium, webkit } = require("playwright");
     assert.equal(await page.inputValue("#candidatePick"), kept);
     assert.match(await page.innerText("#snowNoteBadge"), /1 pin/);
     assert.match(await page.innerText(".snow-progress"), /Kept/);
+    assert.deepEqual(countryRequests, [], "direct candidate links should use the SnowRecon view");
     await page.selectOption("#candidatePick", passed);
     assert.match(await page.innerText(".snow-progress"), /Passed/);
     await page.goto(
