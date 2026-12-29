@@ -65,7 +65,7 @@ def test_carson_inventory():
         assert not check_inholdings(data["rows"])
     seen = set()
     for i, v in enumerate(data["rows"], 1):
-        assert v["deck_rank"] == i and (v["drop"] >= 150 or v["tier"] == "discretion")
+        assert v["deck_rank"] == i and (v["drop"] >= 150 or v["tier"] in ("discretion", "unverified"))
         g = shape(v["geometry"])
         from shapely import union_all
 
@@ -123,18 +123,6 @@ def test_unknown_floor_does_not_qualify_for_discretion():
     assert row["tier"] == "fail"
 
 
-def test_floor_near_boundary_and_other_misses():
-    row = dict(bundle()["rows"][0], vert_above_snowline_m=140, se_m=10)
-    rank(row)
-    assert row["tier"] == "near" and row["binding_gate"] == "floor" and not row["passed"]
-    row.update(vert_above_snowline_m=139.999)
-    rank(row)
-    assert row["tier"] == "fail"
-    row.update(vert_above_snowline_m=149, drop=149)
-    rank(row)
-    assert row["tier"] == "fail"
-
-
 def test_publish_rechecks_discretion_and_passes():
     data = bundle()
     row = data["rows"][0]
@@ -186,5 +174,25 @@ def test_publish_short_return_with_unknown_gate(unknown):
 
 def test_unknown_capacity_cannot_hide_large_floor_miss():
     row = dict(bundle()["rows"][0], private_days=None, vert_above_snowline_m=144.99, se_m=10)
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+@pytest.mark.parametrize("height,tier", [(140, "fail"), (144.999, "fail"), (145, "discretion"), (149, "discretion")])
+def test_relief_and_supported_vertical_count_once(height, tier):
+    row = dict(bundle()["rows"][0], drop=height, vert_above_snowline_m=height, se_m=10)
+    rank(row)
+    assert row["tier"] == tier and row["binding_gate"] == "floor" and not row["passed"]
+    assert "vertical" not in row["gates"]
+    row.update(return_15_25_m=149)
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+def test_short_relief_without_fit_stays_unverified():
+    row = dict(bundle()["rows"][0], drop=145, vert_above_snowline_m=None, private_days=None)
+    rank(row)
+    assert row["tier"] == "unverified" and row["gates"]["vertical"] is False
+    row.update(drop=144.999)
     rank(row)
     assert row["tier"] == "fail"

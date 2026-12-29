@@ -197,14 +197,11 @@ def above_floor(ds, p, fit):
     if not mask.any() or not np.isfinite(z[mask]).all():
         raise ValueError("Incomplete DEM")
     low, high = float(z[mask].min()), float(z[mask].max())
-    minimum = CFG["minimum_vertical_m"]
-    if high - low < minimum - CFG["discretion_margin_m"]:
+    if high - low < us.screening_relief_m():
         return None
     floor = fit["floor_m"]
     vertical = None if floor is None else max(0, high - max(low, floor))
-    if floor is not None and vertical < minimum - max(
-        CFG["discretion_margin_m"], CFG["near_floor_se"] * fit["se_m"]
-    ):
+    if floor is not None and vertical < us.screening_relief_m():
         return None
     gy, gx = np.gradient(z, *ds.res[::-1])
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))

@@ -22,64 +22,29 @@ AREAS = {
 }
 
 
-CFG = us.CFG
-
-
 def classify(v):
-    """Recompute every label from measurements, ignoring supplied gates."""
-    minimum = CFG["minimum_vertical_m"]
+    """Use the shared decision, translating transport to the deck's cat label."""
     vert = v["vert_above_snowline_m"]
-    days = v["private_days"]
-    ret = v["return_15_25_m"]
-    cat = v["cat"]
     result = us.evaluate(
         dict(
+            drop=v["drop"],
             vert_above_floor_m=vert,
             ski_ac_above_floor=v["ski_ac_above_floor"] if vert is not None else None,
-            se_m=v["se_m"],
             road_m=v["road_m"],
             steep_sustained=v["steep_sustained"],
-            return_15_25_m=ret,
-            transport=cat["feasible"],
-            models={CFG["active"]: dict(days_without_refill=days)},
+            return_15_25_m=v["return_15_25_m"],
+            transport=v["cat"]["feasible"],
+            models={us.CFG["active"]: dict(days_without_refill=v["private_days"])},
         )
     )
     gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
-    gates["vertical"] = v["drop"] >= minimum
-    # "cat" is the Western transport gate. Gross relief and above-floor
-    # vertical stay separate. Only one measured cutoff may miss by up to 5 m.
-    failed = [k for k, ok in gates.items() if ok is False]
-    unknown = [k for k, ok in gates.items() if ok is None]
-    shortfalls = {
-        "vertical": minimum - v["drop"],
-        "intermediate": CFG["minimum_return_m"] - ret,
-    }
-    if vert is not None and v["ski_ac_above_floor"] > 0:
-        shortfalls["floor"] = minimum - vert
-    binding = next(iter(failed or unknown), None)
-    exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
-    # Above-floor vertical cannot exceed gross relief. When both are short
-    # they are two failed gates, so neither can receive discretion.
-    if unknown and failed and not exception:
-        # A floor near miss cannot mask a larger shortfall with missing capacity.
-        tier = "fail"
-    elif exception:
-        tier = "unverified" if unknown else "discretion"
-        if unknown:
-            binding = unknown[0]
-    elif not gates["vertical"]:
-        tier = "fail"
-        binding = "vertical"
-    else:
-        tier = result["tier"]
-        binding = result["binding_gate"]
-        if binding == "transport":
-            binding = "cat"
+    tier = result["tier"]
+    binding = result["binding_gate"]
     return dict(
         gates=gates,
         tier=tier,
         passed=tier == "pass",
-        binding_gate=binding,
+        binding_gate="cat" if binding == "transport" else binding,
         floor_verdict={True: "pass", False: "fail", None: "unverified"}[gates["floor"]],
         return_tier=(
             "pass" if gates["intermediate"] else "discretion" if tier == "discretion" else "fail"
@@ -147,7 +112,7 @@ def check_carson(data):
             )
         gates = v["gates"]
         require(
-            set(gates) == set("floor vertical road steep intermediate cat capacity".split())
+            set(gates) - {"vertical"} == set("floor road steep intermediate cat capacity".split())
             and (gates["capacity"] is None or type(gates["capacity"]) is bool)
             and gates["floor"] is {"pass": True, "fail": False}.get(v["floor_verdict"])
             and all(type(b) is bool for k, b in gates.items() if k not in ("floor", "capacity")),
