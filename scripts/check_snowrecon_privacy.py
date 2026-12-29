@@ -2528,6 +2528,8 @@ def main():
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery
     check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
+    from check_pnw_assemblies import check as check_assemblies
+    check_assemblies(DOCS/"snowrecon_us/pnw-assemblies")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy

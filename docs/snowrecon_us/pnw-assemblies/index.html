@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pacific Northwest · Snow evidence</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:900px;margin:auto;padding:clamp(16px,4vw,48px);background:#101b23;color:#f1f6f9;font:16px/1.5 system-ui}
+small,a{color:#90e2ce}small{letter-spacing:.12em;font-weight:650}
+h1,h2{line-height:1.16;margin:.5em 0}h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.04em}
+p{max-width:70ch;color:#cbd7e2}nav{display:flex;gap:1em;flex-wrap:wrap;margin:1.4em 0}
+section{border:1px solid #385260;border-radius:12px;padding:clamp(12px,3vw,25px);background:#172936}
+label{display:block;font-weight:650}select{display:block;margin:.5em 0 1.2em;width:100%;padding:.7em;min-height:44px;font:inherit;border-radius:6px;border:1px solid #7494a7;color:inherit;background:#10202d}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #385260;text-align:right;padding:.55em .2em}
+th{color:#b9cbd9;font-weight:500}th:first-child{text-align:left}td{width:24%}
+#outcome{border-left:3px solid #90e2ce;padding-left:.8em}
+#location,details,td{overflow-wrap:anywhere}summary{padding:.6em 0;cursor:pointer;color:#90e2ce}
+details p{font-size:.92rem}
+@media(max-width:520px){table{font-size:13px}td{width:23%}section{padding:10px}}
+</style>
+<nav><a href="../../index.html#snowrecon-pnw-sweep">Original sweep</a><a href="../pnw-recovery/index.html">Recovery audit</a></nav>
+<small>SNOWRECON &nbsp; / &nbsp; DIAGNOSTIC ONLY</small>
+<h1>Pacific Northwest snow evidence</h1>
+<p id="outcome" role="status">Loading station evidence…</p>
+<p>R0 determines eligibility. R1 uses stations on the same side of the regional divide. R2 adds nearby cooperative stations to R0. The alternatives overlap and do not change any ranking.</p>
+<section id="panel" hidden>
+<label for="pick">County and parcel combination</label><select id="pick"></select>
+<p id="location"></p>
+<table><thead><tr><th>Snow fit</th><th>R0</th><th>R1</th><th>R2</th></tr></thead><tbody id="fits"></tbody></table>
+<p>Missing values (—) mean the fit could not establish that measurement. Distances below are in metres.</p>
+<details><summary>Exact measurements and station IDs</summary><div id="stations"></div></details>
+</section>
+<h2>Assembly search pending</h2>
+<p id="plan">No new assembly decisions have been made.</p>
+<nav><a href="shadow_dossier.json">Snow evidence</a><a href="seeds.json">Seeds and exclusions</a><a href="plan.json">Resume plan</a></nav>
+<script>
+const el=id=>document.getElementById(id);
+const get=async path=>{const res=await fetch(path);if(!res.ok)throw Error(path);return res.json()};
+function show(site){
+  el('location').textContent=site.county+' County, '+site.state+' · '+site.parcel+' · '+site.lat+', '+site.lon;
+  el('fits').replaceChildren();el('stations').replaceChildren();
+  for(const [key,label] of Object.entries({n:'Stations',r2:'R²',floor_m:'Floor (m)',se_m:'Error (m)',vert_above_floor_m:'Vertical (m)',shadow_tier:'Outcome',binding_gate:'Binding gate'})){
+    const tr=el('fits').insertRow(),th=document.createElement('th');
+    th.scope='row';th.textContent=label;tr.append(th);
+    for(const t of site.rungs){
+      const v=t[key];
+      tr.insertCell().textContent=typeof v==='number'&&key!=='n'?v.toFixed(key==='r2'?3:1):v??'—';
+    }
+  }
+  for(const t of site.rungs){
+    const p=document.createElement('p');
+    p.textContent=t.rung+' · R² '+(t.r2??'—')+' · Floor '+(t.floor_m??'—')+' · Standard error '+(t.se_m??'—')+' · Vertical '+(t.vert_above_floor_m??'—')+' · '+t.stations.map(s=>s.id+(s.coop?' (COOP)':'')).join(', ');
+    el('stations').append(p);
+  }
+}
+Promise.all([get('shadow_dossier.json'),get('plan.json')]).then(([data,plan])=>{
+  const {rows,sites}=data;
+  el('outcome').textContent='All '+rows.length+' combinations lack a verified R0 snow floor. Washington has '+sites.WA.R1.length+' distinct sites under R1 and '+sites.WA.R2.length+' under R2. Oregon adds one R2 site in Baker County.';
+  el('plan').textContent=plan.seeds.length+' seeds across '+plan.cells.length+' cells await testing. Available disk space was below the 5 GiB minimum. No new plots have been ranked.';
+  rows.forEach((r,i)=>el('pick').add(new Option(r.county+', '+r.state+' · '+r.parcel,i)));
+  el('pick').onchange=()=>show(rows[el('pick').selectedIndex]);
+  show(rows[0]);el('panel').hidden=false;
+}).catch(()=>el('outcome').textContent='Evidence unavailable. Reload to retry.');
+</script>
+</html>
