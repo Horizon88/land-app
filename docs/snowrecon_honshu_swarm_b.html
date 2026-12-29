@@ -19,10 +19,18 @@ dl{display:grid;grid-template-columns:1fr auto;gap:5px}dd{margin:0;font-variant-
 <a href="index.html#snowrecon-honshu">← Honshu deck</a>
 <h1>Honshu parcel pairs</h1>
 <strong>Registry hold · 0 verified</strong>
+<details id="discretion">
+<summary>Discretion review · relief and return</summary>
+<p>Only one shortfall may qualify. Every other gate must pass. A discretion label on a measurement does not clear the assembly.</p>
+<label>Ledger assembly<select id="reviewRows"></select></label>
+<div id="reviewCard" aria-live="polite"></div>
+</details>
+<div id="pairs">
 <p id="count" role="status">Loading scan…</p>
 <label>Screen<select id="lane"><option value="">Both screens</option><option value="strict">Strict · neither lot intersects 保安林</option><option value="ski-through">Base + ski-through · no clearing on amber</option></select></label>
 <label>Assembly<select id="pick"></select></label>
 <div id="facts"></div>
+</div>
 <details><summary>Screening limits &amp; sources</summary>
 <p>MOJ 2026 public-coordinate lots. Both lots exclude mapped national forest and A12 agricultural zones. Amber marks the entire lot intersecting protection forest. No title, clearing, skiing or road access rights verified. Storm interval, capacity and views remain unmeasured.</p>
 <p>GSI terrain at the pair minimum, G02 annual maximum snow depth normal and straight-line distance to an eligible OSM road. The Tohoku v2 snow test is exploratory in Chubu. A return measures connected vertical span. Vehicle and lift checks cover only the unprotected footprint.</p>
@@ -78,6 +86,51 @@ function show(row){
   facts.append(list);
   line('small','— Unmeasured or no route established');
 }
+const reviewPanel=document.querySelector('#discretion');
+const original=document.querySelector('#pairs');
+const reviewRows=document.querySelector('#reviewRows');
+function reviewCard(row){
+  layer.clearLayers();
+  const review=row.discretion_review;
+  const card=document.querySelector('#reviewCard');
+  card.replaceChildren();
+  function line(tag,text){
+    const node=document.createElement(tag);
+    node.textContent=text;
+    card.append(node);
+  }
+  line('strong',(row.site||row.code)+' · Overall '+review.tier);
+  for(const [key,m] of Object.entries(review.misses)){
+    const label=key==='G4'?'Relief':'Connected return';
+    line('p',label+' '+m.measured_m+' m − '+m.shortfall_m+' m under '+review.cutoff_m+' m · '+m.tier);
+  }
+  const gates={G0:'lot',G1:'overlays',G2:'low point on base',G3:'DEM',G5:'steepness',G7:'G02-12 v2 snow',G8:'road'};
+  if(review.other_gates.length)line('p','Other gates not passed · '+review.other_gates.map(g=>gates[g]||g).join(', '));
+  line('p','G02-22 v2 snow · '+review.snow+' · Registry '+row.registry.status+(row.p2==='n/a'?'':' · P2 '+row.p2+' (pending acceptance)'));
+  if(row.public_or_contract_30m)line('p','Public or sharing-contract polygon within 30 m.');
+  for(const p of row.parcels){
+    L.geoJSON(p.geometry,{color:p.through?'#ffb131':'#28dadf',weight:3,fillOpacity:.35}).addTo(layer);
+    line('div',p.所在+' '+p.地番+(p.through?' · ski-through':''));
+  }
+  map.fitBounds(layer.getBounds(),{padding:[20,20],maxZoom:18});
+}
+let reviews;
+async function toggleReview(){
+  original.hidden=reviewPanel.open;
+  if(!reviewPanel.open){if(pick.onchange)pick.onchange();return;}
+  try{
+    if(!reviews){
+      const data=await fetch('snowrecon_honshu_ledger.json').then(r=>r.json());
+      reviews=data.rows.filter(r=>r.discretion_review);
+      reviewRows.replaceChildren(...reviews.map((r,i)=>new Option(
+        (r.site||r.code)+' · '+r.parcels[0].所在+' '+r.parcels[0].地番,i)));
+      reviewRows.onchange=()=>reviewCard(reviews[reviewRows.value]);
+    }
+    if(reviewPanel.open && reviews.length)reviewRows.onchange();
+  }catch{document.querySelector('#reviewCard').textContent='Could not load the ledger.';}
+}
+reviewPanel.ontoggle=toggleReview;
+if(location.hash==='#discretion')reviewPanel.open=true;
 fetch('snowrecon_honshu_swarm_b.json').then(r=>r.json()).then(({towns,rows})=>{
   function filter(){
     const selected=rows.filter(r=>!lane.value||r.lane===lane.value);
@@ -89,7 +142,7 @@ fetch('snowrecon_honshu_swarm_b.json').then(r=>r.json()).then(({towns,rows})=>{
     statusLine.textContent=selected.length+' assemblies shown · '+Object.keys(towns).length+' municipalities screened';
     pick.replaceChildren(...selected.map((r,i)=>new Option(towns[r.code].name+' · '+r.parcels[0].所在+' '+r.parcels[0].地番,i)));
     pick.onchange=()=>show(selected[pick.value]);
-    if(selected.length) show(selected[0]);
+    if(selected.length && !reviewPanel.open) show(selected[0]);
   }
   lane.onchange=filter;filter();
 }).catch(()=>statusLine.textContent='Could not load the parcel scan.');

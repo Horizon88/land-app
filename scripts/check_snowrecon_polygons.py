@@ -814,6 +814,8 @@ def check_bundle():
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/utah/index.json").read_bytes())["rows"]):
+            return 1
         northwest = ASSETS / "snowrecon_us/panhandle/index.json"
         if northwest.exists():
             from snowrecon_panhandle import check_neighbors
