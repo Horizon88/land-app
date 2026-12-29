@@ -1,0 +1,106 @@
+{
+  "02201-4200-2026.zip": {
+    "sha256": "670fa40d931f7d1731bf17bbff3301fe0561b4877eda7071222fc7e62eb0bd9f",
+    "url": "https://www.geospatial.jp/ckan/dataset/4fb436dc-a820-4830-8f16-6594286e7ef3/resource/e511c0b2-b6d7-4877-8bec-a51ac9d47d72/download/02201-4200-2026.zip"
+  },
+  "02202-4202-2026.zip": {
+    "sha256": "a14b78d620acd1574d59618cc2814fadd2c368933985a095c50d7d89907ecae5",
+    "url": "https://www.geospatial.jp/ckan/dataset/b6ae42d4-8375-4fab-9b39-cd7c24b64230/resource/a2599434-8509-40cd-9f9e-79026015e631/download/02202-4202-2026.zip"
+  },
+  "02206-4234-2026.zip": {
+    "sha256": "ea0ee18e894b77dc61054784c30bf2f50ebd226393537441eddc7c04484f26b4",
+    "url": "https://www.geospatial.jp/ckan/dataset/b06395d8-8c09-486d-b7a7-c805a0ba0de7/resource/86a90ee9-988b-4bdd-abcc-d6fd6cbd3cff/download/02206-4234-2026.zip"
+  },
+  "02321-4201-2026.zip": {
+    "sha256": "433c9307f769723faea0b097a236f96afd34ea66b6d2f00ef9740b09bd8efccb",
+    "url": "https://www.geospatial.jp/ckan/dataset/ab64d192-dc46-4cf9-8bae-6072c2158743/resource/d9a5f8e7-673d-4423-8b9c-ab95b1e03b65/download/02321-4201-2026.zip"
+  },
+  "02323-4201-2026.zip": {
+    "sha256": "193053e99340327c46799b8c7109f8800dcf748a51d9f8134aedca3809199d94",
+    "url": "https://www.geospatial.jp/ckan/dataset/2bc136b6-3fcc-4108-9abc-6251b21cf045/resource/123f8f33-aa63-4d68-9ab2-979a9a6f4517/download/02323-4201-2026.zip"
+  },
+  "02343-4202-2026.zip": {
+    "sha256": "06d0eb420bd010738a1e22c5333cdc9009588a100bdf87b5bfbdb2e77cbc59f4",
+    "url": "https://www.geospatial.jp/ckan/dataset/651ea228-ea2c-4ea9-8c89-aec0bd309c4f/resource/e4d66c0e-aebe-4f18-bfb6-fc9f63e373b9/download/02343-4202-2026.zip"
+  },
+  "03213-4002-2026.zip": {
+    "sha256": "fbad73c782dc402198c576730e7fbe45cd464f26d6054b65405dbe7a047dd691",
+    "url": "https://www.geospatial.jp/ckan/dataset/cf9aea41-c9c8-4857-8d3c-6b80940873a4/resource/31e589fd-023e-47c8-add5-61cc14700469/download/03213-4002-2026.zip"
+  },
+  "03303-4000-2026.zip": {
+    "sha256": "a35936252eef58352ed7fc8282f17288c668c9c76acc11671f624ad90fc90e02",
+    "url": "https://www.geospatial.jp/ckan/dataset/27e72e9f-4e87-4523-bd3f-2fb9f3f4c055/resource/1dc80707-0b17-41b8-8753-e9b4f88c1241/download/03303-4000-2026.zip"
+  },
+  "03366-4001-2026.zip": {
+    "sha256": "60e01ee3b349488a1d5291843d8756e653c5e49c3be7031b5613bb1582002127",
+    "url": "https://www.geospatial.jp/ckan/dataset/4fb2bcf9-7e4f-4b01-9e64-76ffe2ca692e/resource/452642a2-6eca-4599-b65b-b36ded996183/download/03366-4001-2026.zip"
+  },
+  "05207-4106-2026.zip": {
+    "sha256": "0c1e3bf055d1925c85d9947217a93f97e7b8ca031291e5fb76deb6d9f7d800bd",
+    "url": "https://www.geospatial.jp/ckan/dataset/80a9ae42-4e79-44ff-b84e-6339e7617da6/resource/7263f55c-0ae7-4b62-af6c-62fde7bd3c6b/download/05207-4106-2026.zip"
+  },
+  "05327-4103-2026.zip": {
+    "sha256": "761b2de48599386d14f8d355984be19821b514383107c4fc2fee9ef60f127b9c",
+    "url": "https://www.geospatial.jp/ckan/dataset/cb2d8f88-a748-40ea-bc66-e90e48cf5053/resource/8fabc4a5-a363-425c-a805-21d178483873/download/05327-4103-2026.zip"
+  },
+  "05464-4106-2026.zip": {
+    "sha256": "cd31f551d2db0281082b3a9e7024827d998ba27cedf4f2dfabfc1072470dbf1b",
+    "url": "https://www.geospatial.jp/ckan/dataset/2a8e5ded-3592-422d-b4fb-96a02bc92ea6/resource/320a1c61-d294-4505-aa35-e64934c328bb/download/05464-4106-2026.zip"
+  },
+  "G02-12_6039-jgd_GML.zip": {
+    "sha256": "db08e00e9e7adf1568bed32b3f464949b1045b7e3c057b8ca78d17e0a24ec5bd",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/G02-12_6039-jgd_GML.zip"
+  },
+  "G02-12_6139-jgd_GML.zip": {
+    "sha256": "b6c8e8ab01353e181071bd6669524b48cbef6f596a9d61325749923e94ce8de4",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/G02-12_6139-jgd_GML.zip"
+  },
+  "G02-12_6140-jgd_GML.zip": {
+    "sha256": "3f3e3d69c5a112f1a218b492b1d5a21ef75922ef88773565e05e60cd3974c0c6",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/G02-12_6140-jgd_GML.zip"
+  },
+  "G02-12_6141-jgd_GML.zip": {
+    "sha256": "8dd20658b9758323f0e2f2b4e4d84004a0a6a95585ba1395fea971b64774b61d",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/G02-12_6141-jgd_GML.zip"
+  },
+  "G02-22_6039-jgd_GML.zip": {
+    "sha256": "abbd0ef9fc061367947f949f583bc2ee15debca02b3f5e7d2f5e8309f6bc0e13",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-22/G02-22_6039-jgd_GML.zip"
+  },
+  "G02-22_6139-jgd_GML.zip": {
+    "sha256": "8b617b9c1811d35c986df491239ee513ef495d3a0ad97eff5b746a8309a58fcc",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-22/G02-22_6139-jgd_GML.zip"
+  },
+  "G02-22_6140-jgd_GML.zip": {
+    "sha256": "6b44aef101361acdb090c20265b33b5a0019b310847bb80ca8f9e6434116a0d6",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-22/G02-22_6140-jgd_GML.zip"
+  },
+  "G02-22_6141-jgd_GML.zip": {
+    "sha256": "822eb821a0ed0a92b4c7886c5c516fa1585ce34caa3bfc55190a757a4eff2819",
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-22/G02-22_6141-jgd_GML.zip"
+  },
+  "二戸市.csv": {
+    "sha256": "a7f404f24fb7ef54b2cf41338378c66f191dea9bf1c1e9a0b902e248c7147abe",
+    "url": "https://www.geospatial.jp/ckan/dataset/a29d290b-c33b-4bec-bc6f-c2622e828495/resource/7f96d1df-20b3-4a0b-b17f-4131a614765e/download/213_ninohe.csv"
+  },
+  "二戸市.zip": {
+    "sha256": "f9d11037a8dc92bce39880c0721cfa4134ac23f558b3f798fbfe2ef8d3ce3a86",
+    "url": "https://www.geospatial.jp/ckan/dataset/2ef48fde-e7d1-41ec-957b-ae245de78745/resource/652194f3-b1a1-456a-a55b-4977fcfbfea6/download/213_.zip"
+  },
+  "岩手町.csv": {
+    "sha256": "0e604c718bc2bf840f9de3abdd6094e72fbd19de1d491e8bf3280cc87dfb2905",
+    "url": "https://www.geospatial.jp/ckan/dataset/62c78bd6-58a6-4dc7-8268-f7013e051113/resource/56b63669-c96d-4e20-a226-ec81140782e3/download/303_iwate_r7.csv"
+  },
+  "岩手町.zip": {
+    "sha256": "f80bc319ef0dd140c843cee10511fb7a2ef13e10c3f4ce999f9dd525b854402a",
+    "url": "https://www.geospatial.jp/ckan/dataset/673abb54-b74e-4958-845e-de91523cfea5/resource/9dfbb99f-f295-4cb3-9230-7ffad80b1fd3/download/303_r7.zip"
+  },
+  "西和賀町.csv": {
+    "sha256": "c6f2601bc85cabab1ab86fa2550bd41b7efe2f9243a61b6f0e838e29f6cb2f05",
+    "url": "https://www.geospatial.jp/ckan/dataset/a8b7fe0f-6e59-47bb-8177-3f48ec281fe7/resource/c61a910e-a511-4b41-a589-06ac6e347eac/download/366_nishiwaga.csv"
+  },
+  "西和賀町.zip": {
+    "sha256": "4364f5c71eeadac1351ee547339ad1d23cb6f0a8050467bf17408d6e1f89adba",
+    "url": "https://www.geospatial.jp/ckan/dataset/6ab592ac-ac60-4b75-bffd-9d387d0f8a98/resource/1d11959f-8006-4df1-bfe0-36b87e6a4c03/download/366_.zip"
+  }
+}
