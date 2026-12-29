@@ -107,6 +107,16 @@ CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
+CANDIDATE_OPS_IDS = (
+    "R93-1a6410910877",
+    "R96-994343341272",
+    "R99-d78acbb0226d",
+    "R99-13ad02926dfd",
+    "R99-8f38fa2177c5",
+    "b0777f175b50adacb288eaf9a65b258da7ff0110d450b8c16f484fc0da248710",
+    "R93-96bedbc615a1",
+)
+CANDIDATE_OPS = "docs/snowrecon_candidate_ops.json"
 WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
 LIFT_GROWTH = "docs/snowrecon_lift_growth.json"
@@ -311,6 +321,12 @@ PRODUCTS = {
     HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
                       "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
                       MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),
+    CANDIDATE_OPS: ((CAPACITY_NEW_SITES, VIEW_FIRST, RESUME, WHOLELOT, NISEKO_SEARCH, FRINGE,
+                     "scripts/snowrecon_moj2026.json", *(f"docs/snowrecon_candidate_ops/{name}.geojson" for name in CANDIDATE_OPS_IDS),
+                     *(f"scripts/snowrecon_{name}.py" for name in (
+                         "candidate_ops", "capacity_new_sites", "view_first", "route_layers", "routes",
+                         "core", "terrain", "lidar", "bst", "tbar", "trim", "handoff_audit"))),
+                    "candidate_ops.py"),
     ROUTE_LAYERS: ((DECISIONS, TBAR_DECISION, FLOOR_CURRENCY, "scripts/snowrecon_batch_ids.json",
                     "scripts/snowrecon_tbar_seeds.json", "scripts/snowrecon_moj2026.json",
                     "scripts/snowrecon_tbar.py", "scripts/snowrecon_lidar.py", "scripts/snowrecon_terrain.py",
@@ -380,6 +396,14 @@ PRODUCTS = {
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
     IWATE: ((IWATE_SOURCES, "scripts/snowrecon_moj2026.json", PERMITS, MESH, "data/snowrecon_snowline.json",
              PLOTS, "data/snowrecon_decks.json"), IWATE_BUILD),
+    "docs/snowrecon_us/nvca-assemblies/index.json": (("scripts/snowrecon_nvca_assemblies.py",
+        "scripts/snowrecon_nevada.py", "scripts/snowrecon_nv_sweep.py", "scripts/snowrecon_truckee.py",
+        "scripts/snowrecon_carson.py", "scripts/snowrecon_inholdings.py", "scripts/snowrecon_swmt.py",
+        "scripts/snowrecon_wave2.py", "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py",
+        *US_GATE_INPUTS, PLOTS, "docs/nevada/index.json", "docs/snowrecon_us/nv-sweep/index.json",
+        "docs/snowrecon_us/carson/index.json", "docs/snowrecon_us/truckee/plots.json",
+        "docs/snowrecon_us/snake-schell/plots.json", "docs/snowrecon_us/nvca-assemblies/seeds.json",
+        "docs/snowrecon_us/nvca-assemblies/report.json"), "nvca_assemblies.py build"),
     "docs/snowrecon_us/sierra-west/plots.json": (("scripts/snowrecon_sierra_west.py",
         "scripts/snowrecon_carson.py", "scripts/snowrecon_truckee.py", "scripts/snowrecon_clearwater_mt.py",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_rich.py", "scripts/snowrecon_wave2.py",
@@ -520,6 +544,15 @@ PRODUCTS["docs/snowrecon_us/pnw-assemblies/index.json"] = ((
     "scripts/snowrecon_pnw_assemblies.py", "scripts/snowrecon_pnw_expand.py",
     *(f"docs/snowrecon_us/pnw-assemblies/{name}.json" for name in ("seeds", "plan", "assemblies", "report"))),
     "pnw_expand.py")
+
+
+PRODUCTS["docs/snowrecon_us/orwa-assemblies-2/index.json"] = ((
+    *PRODUCTS["docs/snowrecon_us/pnw-assemblies/index.json"][0],
+    "scripts/snowrecon_orwa_assemblies2.py", "scripts/snowrecon_mtidwy_assemblies.py",
+    "docs/snowrecon_us/pnw-assemblies/index.json", "docs/snowrecon_us/pnw-recovery/index.json",
+    "docs/snowrecon_us/pnw-sweep/fits.json", "docs/snowrecon_us/pnw-sweep/report.json",
+    *(f"docs/snowrecon_us/orwa-assemblies-2/{name}.json" for name in ("seeds", "assemblies", "report"))),
+    "orwa_assemblies2.py")
 
 
 def dependencies(product, root=ROOT):
