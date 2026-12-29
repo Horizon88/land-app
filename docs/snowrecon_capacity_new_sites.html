@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storm capacity · Hokkaido · SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1b24;color:#eff8fc;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:920px;margin:auto;padding:20px}
+h1,h2,p{margin:6px 0 14px}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-1px}
+h2{font-size:21px}p,small,dt{color:#b6cbd7}a,b{color:#82ead3}
+header,section{border-bottom:1px solid #39505c;padding:24px 0}
+nav{display:flex;justify-content:space-between;text-transform:uppercase;font-size:12px;letter-spacing:1.4px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.map{height:326px;background:#253e4b;border-radius:8px;isolation:isolate}
+button{background:#142b37;color:#fff;font:inherit;text-align:left;padding:9px 12px;border:1px solid transparent;border-radius:6px;width:100%;margin-bottom:5px}
+button[aria-pressed=true]{border-color:var(--color);background:#203a48}
+button:hover{cursor:pointer}button span{float:right}button small{display:block;font-size:12px}
+meter{display:block;width:100%;height:11px;accent-color:var(--color)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+dd{margin:0;text-align:right}strong{color:#ffd895}
+@media(max-width:690px){.layout{grid-template-columns:1fr;gap:4px}.map{height:270px}main{padding:14px}button{font-size:14px}}
+</style>
+<main>
+<nav><a href="index.html#snowrecon">Plot Swipe</a><b>Hokkaido · 103</b></nav>
+<header>
+<h1>Will the snow last?</h1>
+<h2 id="result" role="status">Reading the capacity estimates…</h2>
+<p>Each bar shows how much of the average interval between storms the terrain can cover at 12 riders × 6 laps a day. Select a tier to compare the footprint, summit and lift distances.</p>
+<p>These are estimates for existing sites. T1 adds clear lots, T2 adds private protected forest for skiing through, and T3 includes public or unverified forest for context only. No expansion counts toward a plot. Registry holds still apply.</p>
+<small>Cached terrain screens use a 3 km cat route and 25° edge limit. Pending means the stamped DEM1A evidence could not confirm the expansion. Views use bare earth, without trees. Area estimates assume linear scaling.</small>
+</header>
+<div id="sites"></div>
+<footer><p>MOJ 2026 · GSI terrain and aerial imagery · MLIT · JMA · © OpenStreetMap contributors</p></footer>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script>
+const labels=['Plot','Clear lots','Ski-through','Context only'];
+const colors=['#fff','#60ebcd','#ffcd64','#fda3be'];
+function add(parent,tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!==undefined) el.textContent=text;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+const fmt=(n,s='')=>n==null?'Unknown':n+s;
+function strip(id,s){
+  const section=add(document.querySelector('#sites'),'section');
+  section.id=id;
+  add(section,'b',id.length===64?'Base 33 · '+id.slice(0,12):id);
+  add(section,'h2',s.town+' · '+s.tiers[0].storm_days+' days between storms');
+  add(section,'p',[s.lane,...s.needs].join(' · '));
+  if(s.miss){
+    const m=s.miss;
+    add(section,'strong',(m.metric||m.cutoff)+' '+(m.measured_m??m.value)+' m · '+(m.shortfall_m??m.shortfall)+' m below '+(m.cutoff_m??m.minimum)+' m');
+  }
+  if(s.archive_pending) add(section,'p','Archive missing or hash mismatch · '+s.archive);
+  const layout=add(section,'div',undefined,'layout'), left=add(layout,'div'),right=add(layout,'div');
+  const el=add(right,'div',undefined,'map');
+  el.setAttribute('aria-label',s.town+' '+id+' capacity footprint');
+  const map=L.map(el,{scrollWheelZoom:false});
+  SnowReconMap.satelliteLayer(true).addTo(map);
+  const layer=L.layerGroup().addTo(map);
+  const status=add(right,'p'), detail=add(left,'dl');
+  status.setAttribute('aria-live','polite');
+  const buttons=s.tiers.map((t,i)=>{
+    const btn=add(left,'button');
+    btn.style.setProperty('--color',colors[i]);
+    add(btn,'span',fmt(t.capacity_days,' days'));
+    add(btn,'b','T'+i+' · '+labels[i]).style.color=colors[i];
+    if(t.capacity_days!=null){
+      const bar=add(btn,'meter');
+      bar.max=t.storm_days;bar.value=t.capacity_days;bar.setAttribute('aria-label','Days until refill covered');
+    }
+    add(btn,'small',t.ha+' ha · '+t.lots.length+' lots · '+(t.check==='stamped'?'Base footprint':t.check));
+    btn.onclick=()=>{
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      layer.clearLayers();
+      const footprint=L.geoJSON(t.outline,{style:{color:colors[i],weight:2,fillOpacity:.23}}).addTo(layer);
+      if(i) L.geoJSON(s.tiers[0].outline,{style:{color:'white',weight:2,fillOpacity:0}}).addTo(layer);
+      const [x,y,z]=t.observer;
+      L.circleMarker([y,x],{radius:5,color:'white',fillColor:'#102635',fillOpacity:1}).bindTooltip(z+' m').addTo(layer);
+      map.fitBounds(footprint.getBounds(),{padding:[16,16],animate:false});
+      status.textContent='T'+i+' · '+(i?'White shows the original plot. ':'')+'Summit '+z+' m. '+[t.reason,t.capacity_pending].filter(Boolean).join('. ');
+      detail.replaceChildren();
+      function field(k,v){add(detail,'dt',k);add(detail,'dd',v)}
+      field('Area needed · linear',fmt(t.required_ha,' ha'));
+      field('Rider-laps per day',fmt(t.rider_laps));
+      field('Clear rays',t.view_targets.join(', ')||'None confirmed');
+      field('Lift km',Object.entries(t.km).map(([k,v])=>k+' '+v).join(' · '));
+      for(const [k,v] of Object.entries(t.view_clear_m)) field(k+' margin',fmt(v,' m'));
+    };
+    return btn;
+  });
+  buttons[0].click();
+}
+fetch('snowrecon_capacity_new_sites.json').then(r=>r.json()).then(data=>{
+  const rows=Object.entries(data.sites), tiers=rows.flatMap(([,s])=>s.tiers.filter(t=>!t.informational));
+  const measured=tiers.filter(t=>t.lasts_to_refill!=null);
+  document.querySelector('#result').textContent=rows.length+' sites · '+measured.filter(t=>t.lasts_to_refill).length+' of '+measured.length+' measured T0–T2 tiers last until refill · '+(tiers.length-measured.length)+' unknown';
+  rows.forEach(([id,s])=>strip(id,s));
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(e=>{document.querySelector('#result').textContent='Capacity report unavailable';console.error(e)});
+</script>
+</html>
