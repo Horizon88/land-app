@@ -830,6 +830,16 @@ def check_bundle():
             return 1
         from shapely.ops import unary_union
         truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        assemblies = ASSETS / "snowrecon_us/nvca-assemblies"
+        cards = json.loads((assemblies / "index.json").read_bytes())["rows"]
+        if [r["snowrecon_id"] for r in cards] != json.loads((assemblies / "report.json").read_bytes())["new_ids"]:
+            return fail("Nevada assembly inventory mismatch")
+        if cards and check_inholdings(cards):
+            return 1
+        for row in cards:
+            edges = shape(row["neighbors"])
+            if edges.geom_type != "MultiLineString" or not edges.is_valid or edges.is_empty:
+                return fail("Nevada assembly linework " + row["snowrecon_id"])
         sierra = ASSETS / "snowrecon_us/sierra-west"
         west_rows = json.loads((sierra / "plots.json").read_bytes())["rows"]
         if [r["snowrecon_id"] for r in west_rows] != json.loads((sierra / "report.json").read_bytes())["new_ids"]:
@@ -850,6 +860,8 @@ def check_bundle():
         from snowrecon_south_checks import polygons as south_polygons
         if (ASSETS / "snowrecon_us/south-cascades").exists():
             south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
+        from snowrecon_wy_sweep import check_geometry as check_wy_sweep
+        check_wy_sweep(json.loads((ASSETS / "snowrecon_us/wy-sweep/index.json").read_bytes())["rows"])
         from snowrecon_bigbelt import check_geometry
         check_geometry(json.loads((ASSETS / "snowrecon_us/bigbelt-seam/index.json").read_bytes())["rows"])
         nv_rows = json.loads((ASSETS / "snowrecon_us/nv-sweep/index.json").read_bytes())["rows"]
@@ -865,17 +877,40 @@ def check_bundle():
         check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/mt-assemblies-3").exists():
+            from snowrecon_mt_assemblies3 import check_geometry as check_mt_wave3
+            check_mt_wave3(ASSETS / "snowrecon_us/mt-assemblies-3")
+        if (ASSETS / "snowrecon_us/mt-assemblies-2").exists():
+            from snowrecon_mtidwy_assemblies import check_geometry as check_mt_wave2
+            check_mt_wave2(ASSETS / "snowrecon_us/mt-assemblies-2")
         if (ASSETS / "snowrecon_us/mtidwy-assemblies").exists():
             from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
             check_assemblies(ASSETS / "snowrecon_us/mtidwy-assemblies")
+        if (ASSETS / "snowrecon_us/idwy-assemblies-2").exists():
+            from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
+            check_assemblies(ASSETS / "snowrecon_us/idwy-assemblies-2")
+        if (ASSETS / "snowrecon_us/idwy-assemblies-3").exists():
+            from snowrecon_idwy_assemblies3 import check_geometry as check_idwy3
+            check_idwy3(ASSETS / "snowrecon_us/idwy-assemblies-3")
+        if (ASSETS / "snowrecon_us/idwy-newsites").exists():
+            from snowrecon_idwy_newsites import check_geometry as check_newsites
+            check_newsites(ASSETS / "snowrecon_us/idwy-newsites")
         if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
             from snowrecon_mtidwy_recovery import check_geometry as check_recovery
             check_recovery(json.loads((ASSETS / "snowrecon_us/mtidwy-recovery/index.json").read_bytes())["rows"])
         if (ASSETS / "snowrecon_us/pnw-sweep").exists():
             from check_pnw_sweep import check_geometry as check_pnw
             check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
+            wave3 = ASSETS / "snowrecon_us/orwa-assemblies-3/index.json"
+            if wave3.exists():
+                cards = json.loads(wave3.read_bytes())
+                check_pnw(cards["rows"] + cards["rejected"])
             if (ASSETS / "snowrecon_us/pnw-recovery").exists():
                 check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-recovery/index.json").read_bytes())["rows"])
+            if (ASSETS / "snowrecon_us/pnw-assemblies/index.json").exists():
+                check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-assemblies/index.json").read_bytes())["rows"])
+            if (ASSETS / "snowrecon_us/orwa-assemblies-2/index.json").exists():
+                check_pnw(json.loads((ASSETS / "snowrecon_us/orwa-assemblies-2/index.json").read_bytes())["rows"])
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_wyoming_map import check as check_wyoming

@@ -790,7 +790,7 @@ def check_fields(files):
 
 def validate(folder=OUT, metrics=None):
     names = ["index", "seeds", "assemblies", "report", "plan"]
-    if {p.name for p in folder.iterdir()} != {*(n + ".json" for n in names), "README.md"}:
+    if {p.name for p in folder.iterdir()} - {"sites.json", "winter_access.json"} != {*(n + ".json" for n in names), "README.md"}:
         raise ValueError("Assembly files")
     live, seeds_data, audit, report, plan = [read(folder / (n + ".json")) for n in names]
     live = payload(PRODUCT, live)

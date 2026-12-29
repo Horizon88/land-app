@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lift survey · SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101a25;
+      color: #edf5f9;
+      font: 15px/1.45 system-ui;
+      margin: auto;
+      padding: 16px;
+      max-width: 760px;
+    }
+    header,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #84d9ed;
+    }
+    a {
+      color: #94e9ff;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.8px;
+      margin: 12px 0 0;
+    }
+    p {
+      margin: 5px 0 12px;
+      color: #c0d0df;
+    }
+    select {
+      display: block;
+      background: #1f3142;
+      color: inherit;
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #526779;
+      border-radius: 7px;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    #map {
+      height: clamp(275px, 39vh, 450px);
+      background: #273c50;
+      border-radius: 10px;
+    }
+    .leaflet-tooltip {
+      padding: 1px 4px;
+      border: 0;
+      background: #0a1728dc;
+      color: white;
+      box-shadow: none;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    nav {
+      font-size: 13px;
+      margin: 7px 0;
+    }
+    strong {
+      color: #ffc978;
+    }
+    label {
+      cursor: pointer;
+    }
+    details {
+      overflow-wrap: anywhere;
+    }
+    #result {
+      font-size: 17px;
+      font-weight: 650;
+      margin-top: 10px;
+    }
+    small {
+      display: block;
+      color: #aec2d4;
+      margin-top: 15px;
+    }
+  </style>
+  <header>SNOWRECON / 106 <a href="index.html">Plot Swipe ↗</a></header>
+  <h1>Can added land fit a lift?</h1>
+  <p id="totals">Loading lift survey…</p>
+  <select id="seed" aria-label="Seed"></select>
+  <select id="variant" aria-label="Growth variant"></select>
+  <div id="map"></div>
+  <nav>
+    <span>Seed</span><span style="color: #36edff">+ Lots</span>
+    <label style="color: #ffafdf"
+      ><input id="line" type="checkbox" checked />Lift</label
+    >
+    <label style="color: #facc15"
+      ><input id="cat" type="checkbox" checked />Seed cat</label
+    >
+  </nav>
+  <div id="result"></div>
+  <p id="status"></p>
+  <p id="compare"></p>
+  <details id="keys">
+    <summary></summary>
+    <div></div>
+  </details>
+  <small
+    >Survey only · White boundaries and cyan additions are whole MOJ 2026 lots.
+    Pink dashes show a failed attempt. The yellow route belongs to the original
+    seed. Coarse fits cannot remove a flag without a full native check. GSI
+    elevation and photo tiles.</small
+  >
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const map = L.map("map", { attributionControl: true });
+    SnowReconMap.satelliteLayer(true).addTo(map);
+    const land = L.featureGroup().addTo(map),
+      route = L.layerGroup().addTo(map),
+      lift = L.layerGroup().addTo(map);
+    for (const [id, layer] of [
+      ["cat", route],
+      ["line", lift],
+    ])
+      $(id).onchange = () =>
+        $(id).checked ? layer.addTo(map) : layer.remove();
+    function draw(p, added) {
+      const text = document.createElement("span");
+      text.textContent = p.地番;
+      if (added) text.style.color = "#36edff";
+      L.geoJSON(p.geometry, {
+        style: {
+          color: added ? "#36edff" : "white",
+          weight: 2,
+          fillOpacity: added ? 0.28 : 0.06,
+        },
+      })
+        .bindTooltip(text, {
+          permanent: true,
+          direction: added ? "top" : "center",
+          offset: added ? [0, -7] : [0, 0],
+        })
+        .addTo(land);
+    }
+    const desc = (l) => (l.fits ? "fits" : l.reason.replaceAll("_", " "));
+    const area = (v) => (100 * v.growth).toFixed(2) + "%";
+    async function start() {
+      const { seeds, sites } = await (
+        await fetch("snowrecon_lift_growth.json")
+      ).json();
+      const all = seeds.flatMap((s) => s.variants);
+      $("totals").textContent =
+        seeds.length +
+        " seeds · " +
+        all.length +
+        " variants · " +
+        all.filter((v) => v.lift.fits).length +
+        " coarse fits · " +
+        sites.length +
+        " confirmed improvements";
+      for (const s of seeds)
+        $("seed").add(
+          new Option(
+            s.town + " · " + s.id + " (" + s.variants.length + ")",
+            s.id,
+          ),
+        );
+      function show() {
+        const s = seeds[$("seed").selectedIndex],
+          v = s.variants[$("variant").selectedIndex];
+        const l = v?.lift ?? s.control,
+          r = v?.review;
+        history.replaceState(null, "", "#" + (v?.fingerprint ?? s.id));
+        for (const group of [land, route, lift]) group.clearLayers();
+        s.base.forEach((p) => draw(p, false));
+        v?.added.forEach((p) => draw(p, true));
+        const latlngs = (pts) => pts.map(([x, y]) => [y, x]);
+        L.polyline(latlngs(s.cat), {
+          ...SnowReconMap.STYLE.route,
+          weight: 3,
+        }).addTo(route);
+        if (l.line)
+          L.polyline(latlngs(l.line), {
+            weight: 4,
+            color: "#ff91cf",
+            dashArray: l.fits ? null : "6 5",
+          }).addTo(lift);
+        $("line").disabled = !l.line;
+        map.fitBounds(land.getBounds(), { padding: [18, 18], animate: false });
+        $("result").textContent = v
+          ? l.dem +
+            " · " +
+            desc(l) +
+            (l.fits ? " · " + l.tbar_len_m.toFixed(2) + " m long" : "")
+          : "No eligible adjacent additions";
+        const data =
+          r?.median != null
+            ? " Natural " +
+              r.median.toFixed(2) +
+              " m [p25 " +
+              r.p25.toFixed(2) +
+              " m]. Graded 3/5 m grids " +
+              [r.graded_3m, r.graded_5m]
+                .map((m) => (m == null ? "—" : m.toFixed(2)))
+                .join(" / ") +
+              " m."
+            : "";
+        $("status").textContent =
+          (!v
+            ? ""
+            : r.gate === "return"
+              ? "DEM1A return failed."
+              : "Full check pending DEM1A · " +
+                v.missing.length +
+                (r.median != null
+                  ? " missing cat window tiles."
+                  : " missing footprint tiles.")) + data;
+        $("compare").textContent =
+          "Original failure · " +
+          s.reason +
+          ". Seed alone on " +
+          s.control.dem +
+          " · " +
+          desc(s.control) +
+          ". Original needs · " +
+          s.needs.join(" + ") +
+          ".";
+        $("keys").hidden = !v?.missing.length;
+        $("keys").open = false;
+        $("keys").querySelector("summary").textContent = "Missing z17 keys";
+        $("keys").querySelector("div").textContent =
+          v?.missing.join(" · ") ?? "";
+      }
+      function choose(hash) {
+        const s = seeds[$("seed").selectedIndex];
+        $("variant").replaceChildren();
+        s.variants.forEach((v, i) =>
+          $("variant").add(
+            new Option(
+              i +
+                1 +
+                " · +" +
+                area(v) +
+                " · " +
+                desc(v.lift) +
+                " · " +
+                v.added.map((p) => p.地番).join(", "),
+              v.fingerprint,
+            ),
+          ),
+        );
+        $("variant").hidden = !s.variants.length;
+        if (s.best)
+          $("variant").value = s.variants.some((v) => v.fingerprint === hash)
+            ? hash
+            : s.best;
+        show();
+      }
+      const hash = location.hash.slice(1);
+      $("seed").value = (
+        seeds.find(
+          (s) =>
+            s.id === hash || s.variants.some((v) => v.fingerprint === hash),
+        ) ?? seeds.find((s) => s.control.fits)
+      ).id;
+      $("seed").onchange = () => choose();
+      $("variant").onchange = show;
+      choose(hash);
+    }
+    start().catch((error) => {
+      $("totals").textContent = "Survey unavailable";
+      throw error;
+    });
+  </script>
+</html>

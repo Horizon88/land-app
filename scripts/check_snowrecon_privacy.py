@@ -1470,6 +1470,94 @@ def fringe_fields(data):
             geometry(lot["geometry"], "Polygon")
 
 
+def check_candidate_book():
+    import csv
+    import hashlib
+    from snowrecon_inputs import BOOK95, CANDIDATE_BOOK, CANDIDATE_PACKET, CANDIDATE_SHEET, cached_payload
+
+    data = cached_payload(CANDIDATE_BOOK)
+    for group in data["groups"]:
+        for site in [group, *group["alternatives"]]:
+            for p in site["map"]["parcels"]:
+                fields = {"所在", "地番", "geometry", "area_m2", "hash"}
+                require(set(p) in (fields, fields | {"fingerprint"}) and
+                        set(p["geometry"]) == {"type", "coordinates"} and
+                        p["geometry"]["type"] == "Polygon", "candidate lot fields")
+    header = "group rank needs town 所在 地番 area_m2 map_link G02-12_cm G02-22_cm DSM_clear highway winter lookup_now lot_sha256 configurations"
+    with (DOCS.parent / CANDIDATE_PACKET).open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    require(rows[0] == header.split() and all(len(row) == len(rows[0]) for row in rows[1:]), "candidate packet fields")
+    # Pin reviewed public evidence, independent of regenerated input stamps.
+    for key, expected in (
+        (BOOK95, "b5da0fd732c50f54e9cee610c9ca95d8d9dbf06fb04c2a01f510b50ca245599c"),
+        (CANDIDATE_BOOK, "a8c1f383da0860f3c4ae5b0ac10f079b1b1ae69832640ed3e39f8f6a2f3d4a9d"),
+        (CANDIDATE_PACKET, "67809dcdf7b5fc017e07a696944f41c220201118755df681636ce3d732a78b01"),
+        (CANDIDATE_SHEET, "9f4562dcbee9ec882acf6169b5b921faf2bb4b4c7bc155d8e10de836d2e4d5ff"),
+    ):
+        raw = (json.dumps(cached_payload(key), sort_keys=True, allow_nan=False).encode()
+               if key in (BOOK95, CANDIDATE_BOOK) else (DOCS.parent / key).read_bytes())
+        require(hashlib.sha256(raw).hexdigest() == expected, key)
+
+
+def check_backlog_106():
+    """Only native diagnostics, whole-lot references, routes and approved gate fields."""
+    import hashlib
+    from snowrecon_inputs import BACKLOG_106, BACKLOG_106_PACKET, cached_payload
+    d = cached_payload(BACKLOG_106)
+    require(set(d) == set("rows preflight manifest limit margin_cm sites peak_bytes cache_bytes summary".split()),
+            "Run 109 report")
+    for row in d["rows"]:
+        require(set(row) <= {"seed", "fingerprint", "review", "audit", "cat", "lift"}, "Run 109 trial")
+        require(set(row.get("lift", {})) <= {"metrics", "line", "reason"}, "Run 109 lift")
+        require(set(row["review"]) <= set("town outline gate lots coverage_ratio relief_1a graded_3m graded_5m "
+                "dem1a_sha256 median p25 steep road_m floor_src floor cat tbar low base_cell needs missing miss".split()),
+                "Run 109 measurements")
+    for site in d["sites"]:
+        require(set(site) <= set("access audit cat_km cat_km_per_100m cat_max_deg cell dem fingerprint flag "
+                "graded ha hoan_pct id km kokuyu_pct lane low map median miss natural needs p25 permit reason "
+                "relief road_m road_src seed share_le25 snow snow_robust station steep tier town".split()), "Run 109 site")
+        m = site["map"]
+        require(set(m) == set("above35 band base cat natural parcels steep tbar track".split()), "Run 109 overlays")
+        for lot in m["parcels"]:
+            g = lot["geometry"]
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"} and set(g) == {"type", "coordinates"}
+                    and g["type"] == "Polygon" and coordinates(g["coordinates"], 2), "Run 109 parcel")
+    for key in ("peak_bytes", "cache_bytes"):
+        require(type(d[key]) is int and 0 <= d[key] <= 1536 * 1024**2, "Run 109 byte counter")
+        del d[key]
+    require(hashlib.sha256(json.dumps(d, sort_keys=True, allow_nan=False).encode()).hexdigest() ==
+            "78a9fc578625b357c8efe3d3e2d47228c55bba545949cc1651863bface81a8f1", "Run 109 reviewed survey")
+    require(hashlib.sha256((DOCS.parent / BACKLOG_106_PACKET).read_bytes()).hexdigest() ==
+            "c8f65658cd36b63fbee09990885bd8c05f16d6c20e12ec642e561e15a9a64e7c", "Run 109 reviewed lookup rows")
+
+
+def check_lift_growth():
+    """Only reviewed public parcel geometry, GSI imagery bytes and gate measurements."""
+    import hashlib
+    from snowrecon_inputs import LIFT_GROWTH, LIFT_GROWTH_PACKET, cached_payload
+
+    data = cached_payload(LIFT_GROWTH)
+    require(set(data) == set("seeds verified coarse roads sites peak_bytes cache_bytes".split())
+            and not data["sites"], "Run 106 survey")
+    for s in data["seeds"]:
+        require(set(s) == set(("archive attempt gap id lots low needs reason sha256 town view cat "
+                               "control base area_m2 registry neighbors variants best").split()), "seed fields")
+        for v in s["variants"]:
+            require(set(v) == set("added fingerprint growth keys lift missing review".split()), "trial fields")
+            require(set(v["review"]) <= set(("base_cell coverage_ratio dem1a_sha256 floor floor_src gate "
+                    "graded_3m graded_5m lots low median outline p25 relief_1a road_m steep town").split()), "gate fields")
+        for parcel in s["base"] + [p for v in s["variants"] for p in v["added"]]:
+            geom = parcel["geometry"]
+            require(set(parcel) == {"fingerprint", "所在", "地番", "geometry", "area_m2"} and
+                    set(geom) == {"type", "coordinates"} and geom["type"] == "Polygon", "Run 106 lot")
+    require((DOCS.parent / LIFT_GROWTH_PACKET).read_bytes() ==
+            "id,town,所在,地番,area_m2,map_link,needs,lane,G02-12_cm,G02-22_cm,median_m,p25_m,road_m,road_src\n".encode(), "Run 106 empty packet")
+    require(hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest() ==
+            "c16220050167c457c60bc758824cbc0827eb3017fa0d6b97beadc99e672a7a26", "Run 106 reviewed measurements")
+    require(hashlib.sha256((DOCS.parent / "scripts/snowrecon_lift_growth_sources.json").read_bytes()).hexdigest() ==
+            "7c3817e1a172c33735fe7f842cf8ff9e95147467ce5bb3368f67cb2c95a6af88", "Run 106 public projection")
+
+
 def check_fringe():
     import hashlib
     from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
@@ -1694,6 +1782,74 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_candidate_ops():
+    import hashlib
+    from snowrecon_inputs import CANDIDATE_OPS, CANDIDATE_OPS_IDS, ROOT
+
+    report = ROOT / CANDIDATE_OPS
+    folder = report.with_suffix("")
+    paths = [report, report.with_suffix(".html"), *sorted(folder.iterdir())]
+    require({f.name for f in paths[2:]} == {key + ".geojson" for key in CANDIDATE_OPS_IDS},
+            "Run 107 layer inventory")
+    shots = sorted((DOCS / "evidence/run107").iterdir())
+    require(0 < len(shots) <= 7, "Run 107 evidence count")
+    digest = hashlib.sha256()
+    for file in paths + shots:
+        raw = file.read_bytes()
+        if file in shots:
+            require(file.suffix == ".png" and len(raw) <= 300000, "Run 107 screenshot")
+        else:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
+        digest.update(file.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "5b291abf46beb28c39948fb5ff3b97a229f4f62a4a880e19015ada92dadb0de7",
+            "unreviewed operating evidence")
+
+
+def check_view_first():
+    import csv
+    import hashlib
+    from snowrecon_inputs import VIEW_FIRST, VIEW_FIRST_PACKET, cached_payload
+    data = cached_payload(VIEW_FIRST)
+    sources = DOCS.parent / "scripts/snowrecon_view_first_sources.json"
+    require(hashlib.sha256(sources.read_bytes()).hexdigest() ==
+            "25a3e2412c3fdc1ddc7abfa3da7ade209c0ce7a1ea88a1fb76467b9f454d6559", "Run 104 source projections")
+
+    def fields(row, names, optional=""):
+        required = set(names.split())
+        require(required <= set(row) <= required | set(optional.split()), "Run 104 fields")
+
+    fields(data, "towns rows targets lifts native inventory snapshots unavailable_targets coarse anchors roads peak_bytes cache_bytes sites")
+    require(not data["sites"], "Run 104 queue only")
+    for town in data["towns"].values():
+        fields(town, "archive sha256 registry verified cells region clear measured",
+               "lots clearable components area relief missing shared")
+    for target in data["targets"].values():
+        fields(target, "point dem")
+    for lift in data["lifts"].values():
+        fields(lift, "node point way")
+    for row in data["rows"]:
+        fields(row, "fingerprint lots ha relief dem codes town observer view_dem margins clear "
+               "snow_cell margin_cm km road outline bounds gate discretion", "rank keys missing measurement extra_missing")
+        geom = row["outline"]
+        fields(geom, "type coordinates")
+        depth = {"Polygon": 2, "MultiPolygon": 3}.get(geom["type"])
+        require(depth and coordinates(geom["coordinates"], depth), "Run 104 component")
+        if "measurement" in row:
+            m = row["measurement"]
+            metrics = "coverage_ratio relief_1a dem1a_sha256 graded_3m graded_5m median p25 steep"
+            fields(m, "gate trims", metrics)
+            for trial in m["trims"]:
+                fields(trial, "town stage outline gate lots", metrics + " low base_cell road_m")
+    packet = DOCS.parent / VIEW_FIRST_PACKET
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with packet.open(encoding="utf-8", newline="") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 104 empty packet")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "bc5be875542a4d02b562d439b5a74999057dc48777e06e520ffafc6ec69ed0f2", "Run 104 evidence")
+
+
 def check_ashibetsu():
     import csv
     import hashlib
@@ -1771,6 +1927,97 @@ def check_decisions():
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     require(digest.hexdigest() == "aaa197159fe5e23823617167a82218465d2ed9088803862ba399cba41c61d8e6",
             "decision deck, packet or evidence")
+
+
+def check_cache_complete():
+    import hashlib
+    from snowrecon_inputs import CACHE_COMPLETE, CACHE_COMPLETE_PACKET, ROOT
+
+    product = ROOT / CACHE_COMPLETE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / CACHE_COMPLETE_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run105").iterdir())
+    require(0 < len(shots) <= 5, "Run 105 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 105 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "b4fa285ddaacfcfe2b847e44b24dfd0d0dc41d7749be520ec6cab3bc141f364b",
+            "unreviewed Run 105 survey or screenshots")
+
+
+def check_view_clear():
+    """A survey-only release. No plot records, lot attributes or lookup rows."""
+    import hashlib
+    from snowrecon_inputs import VIEW_CLEAR, VIEW_CLEAR_PACKET, ROOT, cached_payload
+
+    data = cached_payload(VIEW_CLEAR)
+    require(data["sites"] == [] and all(r["trims"] == [] for r in data["rows"]), "Run 110 survey only")
+    for row in data["rows"]:
+        require(set(row) <= set("bounds median dem1a_sha256 keys fingerprint steep no_data masks view trims "
+                "clipped_share graded_3m relief_1a window_hash coverage_ratio gate missing p25 outline "
+                "graded_5m town".split()), "Run 110 evidence fields")
+        require(set(row.get("masks", {})) <= {"band", "steep", "above35"}, "Run 110 masks")
+        for g in [row["outline"], *row.get("masks", {}).values()]:
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon") and
+                    coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), "Run 110 outline")
+    product = ROOT / VIEW_CLEAR
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / VIEW_CLEAR_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run110").iterdir())
+    require(0 < len(shots) <= 6, "Run 110 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 110 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
+            "unreviewed Run 110 survey or screenshots")
+
+
+def check_backlog_105():
+    import hashlib
+    from snowrecon_inputs import BACKLOG_105, BACKLOG_105_PACKET, ROOT
+
+    product = ROOT / BACKLOG_105
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / BACKLOG_105_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run108").iterdir())
+    require(0 < len(shots) <= 5, "Run 108 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 108 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ce4fff18bc394241993b9cac744691acb4a4d3cab9d8f3e31c644ed5f5301ca0",
+            "unreviewed Run 108 survey or screenshots")
+
+
+def check_skithrough_preview():
+    import hashlib
+    from snowrecon_inputs import SKITHROUGH_PREVIEW, SKITHROUGH_PREVIEW_PACKET, ROOT
+
+    product = ROOT / SKITHROUGH_PREVIEW
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / SKITHROUGH_PREVIEW_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run111").iterdir())
+    require(0 < len(shots) <= 6, "Run 111 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 111 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3905fc801492e578b9f386cb6b18fedefb22dde537d173bace17bb21a3576c3b",
+            "unreviewed Run 111 survey or screenshots")
 
 
 def check_capacity_new_sites():
@@ -2486,7 +2733,25 @@ def check_nv_sweep(folder):
         require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
 
 
+def check_nvca_assemblies(folder):
+    import hashlib
+    # Pin the reviewed inventory, route measurements and adjacency evidence.
+    expected = {
+        "index.json": "9c88b00d37a8f8c6ed12a5a8c538aac58d890eebf2771d383a94c9c051ef4321",
+        "report.json": "cef66053aa60561222040fb1aa5bfa7e52db7e81ad0677a6959a845108f775b4",
+        "seeds.json": "5a222f124c264e1eb37ed22409df242d83d214dcce77fd0051fd2293bdd1d608",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"deck.js", "README.md"},
+            "Nevada assemblies inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest,
+                "Nevada assembly evidence")
+    for row in json.loads((folder / "index.json").read_bytes())["rows"]:
+        check_us_metrics(row)
+
+
 def main():
+    check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
@@ -2506,10 +2771,16 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_cache_complete()
+    check_view_clear()
+    check_backlog_105()
+    check_skithrough_preview()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_candidate_ops()
+    check_view_first()
     check_rankoshi_finish()
     check_rankoshi_resume()
     check_ashibetsu()
@@ -2539,6 +2810,8 @@ def main():
     else:
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
+    from snowrecon_wy_sweep import check_privacy
+    check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
@@ -2547,16 +2820,36 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_winter_access import check as check_winter_access
+    check_winter_access(DOCS/"snowrecon_us")
+    from snowrecon_mt_assemblies3 import validate as check_mt_wave3
+    check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
+    from snowrecon_mt_assemblies2 import validate as check_mt_wave2
+    check_mt_wave2(DOCS/"snowrecon_us/mt-assemblies-2", check_us_metrics)
+    from snowrecon_site_profiles import check as check_site_profiles
+    check_site_profiles(DOCS/"snowrecon_us/mtidwy-assemblies")
     from snowrecon_mtidwy_assemblies import validate as check_assemblies
     check_assemblies(DOCS/"snowrecon_us/mtidwy-assemblies", check_us_metrics)
+    from snowrecon_idwy_assemblies2 import validate as check_idwy2
+    check_idwy2(metrics=check_us_metrics)
+    from snowrecon_idwy_assemblies3 import validate as check_idwy3
+    check_idwy3(metrics=check_us_metrics)
+    from snowrecon_idwy_newsites import validate as check_newsites
+    check_newsites(metrics=check_us_metrics)
+    from snowrecon_id_residual import validate as check_id_residual
+    check_id_residual()
     from snowrecon_mtidwy_recovery import validate as check_recovery
     check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
+    from check_orwa_assemblies3 import check as check_orwa3
+    check_orwa3(DOCS/"snowrecon_us/orwa-assemblies-3", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery
     check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
     from check_pnw_assemblies import check as check_assemblies
     check_assemblies(DOCS/"snowrecon_us/pnw-assemblies")
+    from check_orwa_assemblies2 import check as check_orwa
+    check_orwa(DOCS/"snowrecon_us/orwa-assemblies-2", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
@@ -2579,6 +2872,9 @@ def main():
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_fringe()
+    check_candidate_book()
+    check_backlog_106()
+    check_lift_growth()
     check_return_scale()
     check_minyurin()
     check_forest_review()
