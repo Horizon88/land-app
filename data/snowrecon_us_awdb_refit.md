@@ -1,5 +1,7 @@
 # Nevada and Alaska · NRCS comparison
 
+> Historical snapshot. See the [separate manual NRCS comparison](snowrecon_us_awdb_manual.md) for the delivered observations.
+
 The initial report is a **NOAA baseline pending the first GitHub Actions
 dispatch**. A null run URL means no runner evidence is available. Null AWDB
 values and after-fits are unknown. Empty change lists at that stage say

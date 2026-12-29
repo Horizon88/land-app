@@ -68,7 +68,7 @@ def validate(key, raw):
 
 
 def request(key, out):
-    url = f"{URL}?stationTriplets={key}&elements=SNWD&duration=DAILY&beginDate=POR&endDate={END}-06-30"
+    url = f"{URL}?stationTriplets={key}&elements=SNWD&duration=DAILY&beginDate=1900-01-01&endDate={END}-06-30"
     try:
         raw = subprocess.check_output(
             [

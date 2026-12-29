@@ -21,11 +21,23 @@ const { chromium } = require("playwright"),
   try {
     for (const width of [390, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
-      const errors = [];
+      const errors = [], requested = [];
+      page.on('request', req => {
+        const file=new URL(req.url()).pathname;
+        if(file.endsWith('/snowrecon_us_r2_route_detail.json')) requested.push(path.basename(file));
+        if(file.includes('/r2-shadow/') && file.endsWith('.json')) requested.push(path.basename(file));
+      });
+      page.on('response', res => {
+        if(res.url().includes('/r2-shadow/') && !res.ok()) errors.push(res.url());
+      });
       page.on("pageerror", (e) => { console.log(e.message); errors.push(e.message); });
       await page.route("https://land.test/**", (route) => {
         if(new URL(route.request().url()).pathname === "/data/snowrecon_us_r2_route_detail.json")
           return route.fulfill({json:routes});
+        if (process.env.R2_PINNED_SHARDS && route.request().url().endsWith('/r2-shadow/summary.json')) {
+          const installed = require('../docs/snowrecon_us/r2-shadow/summary.json');
+          return route.fulfill({json:{...installed,states:{...installed.states, ID:{}}}});
+        }
         const shard=extra[new URL(route.request().url()).pathname];
         if (shard) return route.fulfill({json:shard});
         const f = path.resolve(
@@ -38,7 +50,11 @@ const { chromium } = require("playwright"),
       });
       await page.route(/^https?:\/\/(?!land\.test\/)/, route => route.abort());
       const url = "https://land.test/index.html#snowrecon-r2-shadow";
+      await page.goto("https://land.test/index.html#snowrecon", {waitUntil:"domcontentloaded"});
+      await page.waitForSelector("#snowPinBtn");
+      assert.deepEqual(requested, []);
       await page.goto(url, {waitUntil: "domcontentloaded"});
+      await page.waitForSelector("#r2State");
       await page.waitForSelector("#snowPinBtn");
       assert.equal(page.url().split("?")[0], url);
       const [first,second]=data.rows, id=first.snowrecon_id;
@@ -58,7 +74,7 @@ const { chromium } = require("playwright"),
         assert.ok((await page.innerText('.r2-route-detail')).includes(detail.return_line.vertical_m+' m'));
       }
       await page.selectOption('#r2State','MT');
-      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 12'));
+      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 13'));
       assert.ok((await page.textContent('#r2Evidence')).includes(first.parcels[0]));
       const check=routes.rows.find(r=>r.id===id);
       const line=await page.innerText('.r2-route-detail');
@@ -102,6 +118,8 @@ const { chromium } = require("playwright"),
       await page.locator("[data-jump]").first().click();
       assert.ok((await progress.innerText()).includes(second.snowrecon_id));
       assert.match(await page.innerText('#snowVerdict'),/R2 shadow/);
+      assert.match(await page.innerText('#r2Evidence'), /R2 discretion · floor · 146\.25314354946727 m · 3\.74685645053273 m under 150 m/);
+      assert.deepEqual([...new Set(requested)].sort(), ['snowrecon_us_r2_route_detail.json','summary.json', ...Object.keys(require('../docs/snowrecon_us/r2-shadow/summary.json').states).map(s=>s.toLowerCase()+'.json')].sort());
       assert.deepEqual(errors, []);
       await page.close();
     }

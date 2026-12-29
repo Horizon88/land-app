@@ -1,17 +1,19 @@
 import {routeDetails, routeLine} from './route-detail.js';
 // Keep shadow evidence out of the live western deck and qualification checks.
-export function register(load, base, catalog, metrics, verdict, filters, context) {
+export function register(base, catalog, metrics, verdict, filters, context) {
   const id = 'r2-shadow', badge = 'R2 shadow — not adopted — not a pass';
   const states = ['MT','ID','WA','OR','NV'];
+  const listings = [];
   let selected = '', request;
   const format = number => Number.isFinite(number) ? number.toFixed(2) : 'unknown';
   async function readSites() {
-    const {readJSON, westernListing, westRows, snowValues} = context();
+    const {readJSON, westernListing, snowValues} = context();
     const routes = await routeDetails(readJSON).catch(() => new Map());
-    const shards = await Promise.all(states.map(async state => {
+    const summary = await readJSON('snowrecon_us/r2-shadow/summary.json');
+    const installed = states.filter(state => Object.hasOwn(summary.states, state));
+    const shards = await Promise.all(installed.map(async state => {
       const path = 'snowrecon_us/r2-shadow/'+state.toLowerCase()+'.json';
-      // The other states land independently.
-      const shard = state === 'MT' ? await readJSON(path) : await readJSON(path).catch(()=>null);
+      const shard = await readJSON(path);
       return (shard?.rows || []).filter(r=>r.shadow_only && !r.superseded_by_r0);
     }));
     shards.flat().sort((a,b)=>a.parcels.length-b.parcels.length).forEach(({geometry,neighbors,...v},i)=>{
@@ -20,19 +22,17 @@ export function register(load, base, catalog, metrics, verdict, filters, context
       const studyRoutes = detail?.return_line && detail.cat ?
         {ski:detail.return_line.polyline,road:detail.cat.polyline} : undefined;
       snowValues.set(v.snowrecon_id,{...v,routeDetail:detail});
-      westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:neighbors,studyRoutes,r2State:v.state});
+      listings.push({...westernListing(v),westGeometry:geometry,westNeighbors:neighbors,studyRoutes,r2State:v.state});
     });
   }
-  const all = () => base('west-us').filter(r=>r.r2State);
   function plots(tab) {
-    if(tab===id) return all().filter(r=>!selected || r.r2State===selected);
-    if(tab==='west-us') return base(tab).filter(r=>!r.r2State);
+    if(tab===id) return listings.filter(r=>!selected || r.r2State===selected);
     return base(tab);
   }
-  function tabs() { return [...catalog(),{id,label:'R2 shadow',rows:all()}]; }
+  function tabs() { return [...catalog(),{id,label:'R2 shadow',rows:listings}]; }
   function filter(deck,r) {
     if(!r?.r2State) return filters(deck,r);
-    const options=states.filter(s=>all().some(v=>v.r2State===s)).map(s=>
+    const options=states.filter(s=>listings.some(v=>v.r2State===s)).map(s=>
       '<option '+(s===selected?'selected':'')+'>'+s+'</option>').join('');
     return '<label>State <select id="r2State"><option value="">All states</option>'+options+'</select></label>'+filters(deck,r);
   }
@@ -51,7 +51,7 @@ export function register(load, base, catalog, metrics, verdict, filters, context
   function details(r,deck) {
     if(!r.r2State) return metrics(r,deck);
     const {escHtml,snowValues}=context(), v=snowValues.get(r.snowrecon_id);
-    const d=v.profile_data;
+    const d=v.profile_data, miss=d?.shortfall || d?.terrain?.shortfall;
     const evidence=d ? `
       <div>R0 comparison · ${escHtml(d.snow.r0_comparison)} ${d.snow.r0_comparison==='discretion'?' · '+d.snow.r0_vertical_m+' m above floor · '+Math.abs(d.snow.r0_margin_m)+' m under 150 m':''}</div>
       <div>SNODAS diagnostic floor · ${format(d.snow.snodas_floor_m)} m</div>
@@ -63,10 +63,11 @@ export function register(load, base, catalog, metrics, verdict, filters, context
       <strong>${badge}</strong><div>${escHtml(v.parcels.join(' · '))}</div>
       <div>R0 fit ${escHtml(v.r0_status || 'unknown')} · R2 floor ${format(v.floor_m)} m · SE ${format(v.se_m)} m</div>
       <div>${v.routeDetail?"Original 10 m screen · ":""}${format(v.vertical_m)} m above R2 floor · ${format(v.return_m)} m intermediate return</div>
+      ${miss ? `<div>R2 discretion · ${escHtml(miss.gate)} · ${miss.value} m · ${Math.abs(miss.margin)} m under ${miss.threshold} m</div>` : ''}
       <div>Private tracked · ${format(v.days_without_refill)} days · road ${format(v.road_m)} m</div>
       ${v.bitterroot?'<div>Regional lidar confirmed 0 of 14 other sites. This parcel group was outside that study.</div>':''}
       <div>${v.routeDetail?"Original 10 m R2 result · would pass? ":"Would pass if R2 adopted? "}${escHtml(v.would_pass_if_R2)}</div>
       ${routeLine(v.routeDetail)}${evidence}</div></details>`;
   }
-  return [()=>Promise.all([load(),request ||= readSites()]),plots,tabs,details,status,filter];
+  return [()=>request ||= readSites().catch(error=>{request=null; throw error;}),plots,tabs,details,status,filter];
 }

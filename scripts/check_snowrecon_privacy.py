@@ -1949,6 +1949,50 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_fewlot_niseko_ring():
+    """Run 115 permits only geometry and derived evidence, never lot labels."""
+    import hashlib
+    from snowrecon_inputs import RING115, RING115_CSV, ROOT, cached_payload
+
+    data = cached_payload(RING115)
+    require(set(data) == set("preflight basis town_order towns rows shapes finds manifest coarse roads "
+                             "peak_bytes amx_bytes amx ranges controls fields lot_policy pins".split()), "ring fields")
+    for row in data["rows"] + data["finds"]:
+        require(set(row) <= set("lot_count lots town mesh ha coarse_m near_m gate keys missing lane region "
+                "coverage_ratio relief_1a dem1a_sha256 median p25 steep graded graded_3m graded_5m "
+                "floor floor_src road_m station cat tbar base_cell needs point cat_km view both km".split()), "ring measurements")
+        if "view" in row:
+            require(set(row["view"]) == set("samples visible unknown share counts point clear margins lattice void".split())
+                    and set(row["view"]["margins"]) == {"niseko", "rusutsu", "furano", "kiroro", "yotei"}
+                    and set(row["km"]) == {"niseko", "rusutsu", "furano"}, "ring views")
+            require(row["lane"] == "pending_moj" and "moj2026_audit" in row["needs"] and
+                    set(row["needs"]) <= {"moj2026_audit", "return_graded", "mesh_src=G02-22", "tbar_flag", "verify-doyu"},
+                    "AMX pending only")
+        require(all(re.fullmatch("[a-f0-9]{64}", k) for k in row["lots"]), "AMX hashes only")
+    for g in data["shapes"].values():
+        require(set(g) == {"type", "coordinates"} and g["type"] == "Polygon" and
+                coordinates(g["coordinates"], 2), "ring polygon")
+    product = ROOT / RING115
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / RING115_CSV):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    lines = ["lot_count,town,geometry_sha256,lane,needs,basis"]
+    for row in data["finds"]:
+        require(row["gate"] == "pending_moj" and row in data["rows"], "ring find")
+        lines.append(f"{row['lot_count']},{row['town']},{'+'.join(row['lots'])},pending_moj,"
+                     f"{'+'.join(row['needs'])},AMX 2024 (unaudited) geometry only")
+    require((ROOT / RING115_CSV).read_text().splitlines() == lines, "AMX CSV")
+    shots = sorted((DOCS / "evidence/run115").iterdir())
+    require(0 < len(shots) <= 4, "Run 115 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 115 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "f741f037971c58f4306b8bd5b5261139f858320bd262a3e7688c2f2f8ee6446b", "unreviewed Run 115 survey or screenshots")
+
+
 def check_view_clear():
     """A survey-only release. No plot records, lot attributes or lookup rows."""
     import hashlib
@@ -2750,6 +2794,19 @@ def check_nvca_assemblies(folder):
         check_us_metrics(row)
 
 
+def check_nv_shadow(root):
+    """Pin reviewed diagnostic inputs, rows and geometry, including nested keys."""
+    import hashlib
+    reviewed = {
+        "data/nv_shadow/relief.json": "8fe4627f6b87885dd5137bbb462e10b5651bd1e44908e7852c8a6e5be2877210",
+        "data/nv_shadow/sources.json": "b5cfede38c97fa90a5f1d09aaf3f9d504411fe0a5929716941c64337f9520f32",
+        "data/snowrecon_us_nv_shadow.json": "e1ed0735b7b26e6ce146b61dafb20c4e18ca4b9d511a956519b075297c74c5bf",
+        "docs/nevada/terrain_shadow.json": "1c4864da6aa26f9ee614e2d22cbb5483a1dad65a3a88c6e10015c8e44ec1fcc1",
+    }
+    for name, expected in reviewed.items():
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, "Nevada shadow " + name)
+
+
 def check_base_usfs_study():
     import hashlib
     expected = {
@@ -2765,6 +2822,7 @@ def check_base_usfs_study():
 
 def main():
     check_base_usfs_study()
+    check_nv_shadow(DOCS.parent)
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
@@ -2786,6 +2844,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_fewlot_niseko_ring()
     check_view_clear()
     check_backlog_105()
     check_skithrough_preview()
@@ -2836,6 +2895,9 @@ def main():
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
+    from check_ak_terrain_first import check as check_ak_terrain
+    for borough in ("fairbanks","anchorage"):
+        check_ak_terrain(borough, DOCS/"snowrecon_us/alaska")
     from snowrecon_mt_assemblies3 import validate as check_mt_wave3
     check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
     from snowrecon_mt_assemblies2 import validate as check_mt_wave2
