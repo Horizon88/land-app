@@ -26,13 +26,25 @@ const { chromium } = require("playwright"),
         waitUntil: "commit",
       });
       await page.waitForURL(/swmt\/index.html.*nv-sweep/);
-      await page.waitForFunction(()=>document.querySelector("#badge").textContent==="No new plots to display");
+      if (data.rows.length) {
+        await page.waitForSelector(".mt-neighbors");
+        await page.waitForSelector(".snow-steepness canvas");
+        assert.equal(await page.textContent("#parcel"), data.rows[0].parcel.replaceAll("+", " + "));
+      } else {
+        await page.waitForFunction(()=>document.querySelector("#badge").textContent==="No new plots to display");
+      }
       assert.equal(await page.textContent("h1"), "Nevada high ground");
-      assert.ok((await page.textContent("#summary")).includes("elevation requests failed for "+data.dem_gap.length+" cells"));
+      const summary = await page.textContent("#summary");
+      assert.ok(summary.includes(data.scanned.length + " cells scanned"));
+      if (data.dem_gap.length) {
+        assert.ok(summary.includes("elevation requests failed for "+data.dem_gap.length+" cells"));
+      } else {
+        assert.doesNotMatch(summary, /elevation requests failed/);
+      }
       assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       console.log(width,await page.textContent("#summary"));
       await page.route("**/nv-sweep/index.json", route=>route.fulfill({
-        json:{...data,scanned:[],not_scanned:[...data.scanned,...data.dem_gap],dem_gap:[],screened:0}
+        json:{...data,rows:[],scanned:[],not_scanned:[...data.scanned,...data.dem_gap],dem_gap:[],screened:0}
       }));
       await page.reload({waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>document.querySelector("#summary").textContent.includes("20 cells not scanned"));

@@ -2404,9 +2404,9 @@ def check_nv_sweep(folder):
     # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
     expected = {
         "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
-        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
+        "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
-        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
+        "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
     }
     require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
     for name, digest in expected.items():
