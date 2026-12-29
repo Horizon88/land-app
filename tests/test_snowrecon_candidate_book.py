@@ -114,6 +114,13 @@ def test_source_lots_and_packet_membership():
     assert {r["group"] for r in packet} == {s["id"] for s in doc["groups"]}
     for s in doc["groups"]:
         rows = [r for r in packet if r["group"] == s["id"]]
+        primary = {r["lot_sha256"] for r in rows if r["in_primary"] == "yes"}
+        assert primary == set(s.get("primary_hashes", s["audit"]["hashes"]))
+        assert len(primary) == s["lot_count"]
+        assert all(int(r["lot_count"]) == len(primary) for r in rows)
+        if "reduced_from" in s:
+            assert primary < set(s["audit"]["hashes"])
+            assert all(r["evidence_scope"] == "original assembly" for r in rows)
         for c in [s, *s["alternatives"]]:
             selected = [r for r in rows if c["id"] in r["configurations"].split("|")]
             assert {r["lot_sha256"] for r in selected} == set(c["audit"]["hashes"])
@@ -145,7 +152,7 @@ def test_summit_and_best_are_distinct():
         rd = s["access"]["rdcl"]
         if rd:
             assert len(doc["rdcl"][rd["tile"]]) == 64
-    first = doc["groups"][0]["view"]
+    first = next(s for s in doc["groups"] if s["id"] == "R93-1a6410910877")["view"]
     assert first["bare"]["yotei"] and not first["dsm"]["yotei"]["clear"]
     assert "yotei" in first["best"]["dsm"]["clear"]
 

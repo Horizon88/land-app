@@ -897,7 +897,7 @@
     setPinMode(false);
   }
 
-  function addNeighbors(row, inventory) {
+  function addNeighbors(row, inventory, fallback) {
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
@@ -906,15 +906,23 @@
         interactive:false,style:{className:'assembly-return',color:'#00e5c0',weight:4,opacity:1}
       }));
     }
+    if (row.studyRoutes) {
+      neighborLayer.addLayer(L.geoJSON({type:'LineString',coordinates:row.studyRoutes.ski},{
+        interactive:false,style:{className:'study-return',color:'#00e5c0',weight:4,opacity:1}
+      }));
+      neighborLayer.addLayer(L.geoJSON({type:'LineString',coordinates:row.studyRoutes.road},{
+        interactive:false,style:{className:'private-road',color:'#ffcf55',weight:4,opacity:1,dashArray:'6 4'}
+      }));
+    }
     if (row.westNeighbors) {
-      neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
+      fallback.addLayer(L.geoJSON(row.westNeighbors, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
       }));
     }
     const lat = row.lat, lon = row.lon;
     const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
     if (outlines?.type || outlines?.[0]?.type) {
-      neighborLayer.addLayer(L.geoJSON(outlines, {
+      fallback.addLayer(L.geoJSON(outlines, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
       }));
     }
@@ -949,10 +957,10 @@
         return response.json();
       }).then(lines => {
         if (group !== neighborLayer) return;
-        group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
+        fallback.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
         bringFront(plotLayer);
       }).catch(err => console.warn('SnowRecon', err));
-    } else if (!row.review && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
+    } else if (!row.review && !row.edge && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
       fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -967,11 +975,15 @@
                 line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
             }
           }
-          group.addLayer(L.geoJSON(data, {
+          // Forest overlays are independent of the cadastral fallback.
+          if (!nw) group.addLayer(L.geoJSON(data, {
+            filter: feature => !!feature.properties.forest,
+            interactive:false, style:{...STYLE.forest, opacity:0.85, weight:1.6}
+          }));
+          fallback.addLayer(L.geoJSON(data, {
+            filter: feature => nw || !feature.properties.forest,
             interactive: false,
-            style: feature => !nw && feature.properties.forest
-              ? { ...STYLE.forest, opacity: 0.85, weight: 1.6 }
-              : { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
+            style: { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
           }));
           if (currentPlot?.properties.deck === 'japan' && !findPlot(current)) {
             map._snowBoundary = plotBoundary(row, currentPlot, parcelsFc.features, data);
@@ -1009,9 +1021,25 @@
     if (ft) {
       const members = row.members || row.nevada?.parcel_shapes;
       plotLayer = L.geoJSON(members || ft, {
+        smoothFactor:0,
         style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.edge) {
+        plotLayer.setStyle({opacity:0,fill:false,interactive:false});
+        row.edge.lots.forEach((p,i)=>{
+          const lot=L.geoJSON(p.geometry,{style:{...(i?STYLE.skithru:STYLE.base),weight:3,fillOpacity:0.08}});
+          lot.bindTooltip(p.地番+(i?' · protected, no clearing':' · base'),{sticky:true});
+          plotLayer.addLayer(lot);
+        });
+        L.circleMarker([row.lat,row.lon],{radius:5,color:'#fff',fillColor:'#102436',fillOpacity:1})
+          .bindTooltip('DEM1A low on base').addTo(plotLayer);
+      }
       if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
+      if (members || row.wySweep) {
+        plotLayer.addLayer(L.geoJSON(ft, {interactive:false, style:{
+          color:STYLE.plot.color, weight:3, opacity:1, fill:false, smoothFactor:0
+        }}));
+      }
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
       if (wave) wave.parcels.forEach((geometry,i) => {
@@ -1033,7 +1061,7 @@
       if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
-      plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
+      if (!row.edge) plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
       // Keep internal boundaries visible inside a contiguous assembly.
       const nw = northwest.get(currentId);
       if (nw) nw.parcels.forEach((geometry,i) => {
@@ -1571,7 +1599,8 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+    if (row.edge) outlines.splice(0,1,{swatch:STYLE.base,text:'622-2 · base'},{swatch:STYLE.skithru,text:'622-1 · no clearing'});
+    else if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
     else if (!row.westNeighbors && !row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
@@ -1833,16 +1862,33 @@
     setBase(selection.base);
     slopeLayer = makeSlope();
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
+    const fallback = L.featureGroup().addTo(map);
     if (bitterroot) {
       map._snowBoundary = {type:'Feature', properties:{id:currentId}, geometry:bitterroot.plot};
-      neighborLayer = L.geoJSON(bitterroot.lines, {
+      fallback.addLayer(L.geoJSON(bitterroot.lines, {
         interactive:false, style:{color:STYLE.parcel.color, opacity:0.9, weight:1.35}
-      }).addTo(map);
-    } else addNeighbors(row, inventory);
+      }));
+    } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
+    if (row.cf === 'USA') {
+      const target = map, id = currentId;
+      import('./parcel_context/layer.js').then(({attach}) => {
+        if (target === map) return attach(target, 'us', id, fallback);
+      }).catch(() => {
+        if (target === map) {
+          const note = L.control({position:'bottomleft'});
+          note.onAdd = () => {
+            const el = L.DomUtil.create('div','leaflet-control-attribution');
+            el.textContent = 'Wider parcel map unavailable.';
+            return el;
+          };
+          note.addTo(target);
+        }
+      });
+    }
     map.on('click', e => {
       if (!pinMode) return;
       dropPin(e.latlng);
