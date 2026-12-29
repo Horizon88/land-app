@@ -4,10 +4,15 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const root = path.resolve(__dirname, '../docs');
-const ids = require('../docs/snowrecon_us/mtid-gaps/index.json').rows.map(r => r.snowrecon_id);
 
-async function checkGaps(browser) {
-  const page = await browser.newPage({viewport:{width:390,height:844}});
+
+async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
+  const rows = require('../docs/snowrecon_us/'+deck+'/index.json').rows;
+  const gaps = deck === 'mtid-gaps';
+  const sites = gaps ? [] : require('../docs/snowrecon_us/mtidwy-assemblies/sites.json').sites;
+  const sample = gaps ? rows : [rows.find(r=>r.snowrecon_id===sites[0].representative), rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
+  const ids = sample.map(r => r.snowrecon_id);
+  const page = await browser.newPage({viewport:{width,height:844}});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
@@ -37,11 +42,35 @@ async function checkGaps(browser) {
     await selected(id);
   }
   try {
-    assert.equal(ids.length, 5);
-    await page.goto('https://land.test/index.html#snowrecon-mtid-gaps',{waitUntil:'domcontentloaded'});
+    if (gaps) assert.equal(ids.length, 5);
+    await page.goto('https://land.test/index.html#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
     await selected(ids[0]);
+    if (!gaps) {
+      const profile=page.locator('.assembly-profile').first();
+      await profile.waitFor();
+      assert.ok((await profile.innerText()).includes('Site 1'));
+      await profile.locator('.assembly-evidence summary').click();
+      assert.match(await profile.innerText(),/winter access unknown/);
+      await page.locator('#snowMap .assembly-return').first().waitFor({state:'attached'});
+      await profile.locator('.assembly-variants summary').click();
+      const links=profile.locator('.assembly-variants a');
+      assert.equal(await links.count(),sites[0].members.length-1);
+      await links.first().click();
+      await selected(sites[0].members[1]);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await selected(sites[0].members[1]);
+      assert.match(await profile.innerText(),/Variant/);
+      await open(sites.find(s=>s.profile==='partial').representative,deck);
+      assert.match(await profile.textContent(),/Partial profile/);
+    }
     for (const [i,id] of ids.entries()) {
-      await open(id, i % 2 ? 'west-us' : 'mtid-gaps');
+      await open(id, i % 2 ? 'west-us' : deck);
+      if (!gaps && sample[i].tier==='discretion') {
+        const c = sample[i].calibration;
+        const content = await page.locator('body').textContent();
+        for (const value of [c.vert_above_floor_m,c.shortfall.value,-c.shortfall.margin])
+          assert.ok(content.includes(String(value)), 'missing exact measurement '+value);
+      }
     }
     await open(ids[0], 'west-us');
     await page.locator('#snowNotes').fill('Access check');
@@ -50,7 +79,7 @@ async function checkGaps(browser) {
     await page.locator('.snow-pin-input').fill('Check here');
     await page.locator('.snow-pin-save').click();
     for (const [i,button] of ['#triKeep','#triSkip'].entries()) {
-      if (i) await open(ids[i], 'mtid-gaps');
+      if (i) await open(ids[i], deck);
       await page.locator(button).click();
       await page.waitForFunction(id => window.testMap?._snowRow?.snowrecon_id !== id,ids[i]);
     }
@@ -62,7 +91,8 @@ async function checkGaps(browser) {
           Object.entries(JSON.parse(localStorage[k])).some(([url,v])=>url.endsWith('#'+id) && v.k===decision)
         ),[ids[i],decision]), decision);
     }
-    await page.goto('https://land.test/snowrecon_us/swmt/index.html?deck=mtid-gaps#'+ids[0]+'?layers=slope');
+    if (!gaps) await open(ids[0],deck);
+    else await page.goto('https://land.test/snowrecon_us/swmt/index.html?deck=mtid-gaps#'+ids[0]+'?layers=slope');
     await selected(ids[0]);
     await page.reload({waitUntil:'domcontentloaded'});
     await selected(ids[0]);
@@ -70,7 +100,7 @@ async function checkGaps(browser) {
     assert.equal(await page.locator('#snowNotes').inputValue(),'Access check');
     assert.equal(await page.evaluate(id=>SnowReconMap.exportObject().plots[id].pins[0].text,ids[0]),'Check here');
     assert.deepEqual(errors,[]);
-    console.log('Verified five gaps plots, both hashes, legacy URL, Keep, Pass, notes and pins after reload');
+    console.log(deck, 'verified both hashes, Keep, Pass, notes and pins after reload');
   } finally {
     await page.close();
   }
@@ -79,6 +109,6 @@ module.exports = checkGaps;
 if (require.main === module) {
   (async () => {
     const browser = await chromium.launch({channel:'chrome',headless:true});
-    try { await checkGaps(browser); } finally { await browser.close(); }
+    try { await checkGaps(browser,process.argv[2],Number(process.argv[3])||390); } finally { await browser.close(); }
   })().catch(e => { console.error(e); process.exitCode=1; });
 }

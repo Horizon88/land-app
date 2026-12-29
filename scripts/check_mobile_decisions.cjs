@@ -127,7 +127,8 @@ async function check(engine) {
     await count(0);
     await tap('#triKeep');
     for(const tab of await page.locator('.snow-tabs [data-tab]').evaluateAll(els=>els.map(el=>el.dataset.tab))){
-      await page.locator('[data-tab="'+tab+'"]').tap();
+      await page.selectOption('#snowRegionTab',tab);
+      await page.waitForSelector('#snowRegionTab[data-current="'+tab+'"]');
       await checkNav();
     }
     await page.goto(url+'index.html?nav=1&plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});
@@ -147,11 +148,11 @@ async function check(engine) {
     const japan=page.locator('[data-jump]').filter({hasText:'W1-05'});
     assert.match(await japan.innerText(),/ha/);
     await japan.tap();
-    await page.waitForSelector('[data-tab="japan"].on');
+    await page.waitForSelector('#snowRegionTab[data-current="japan"]');
     assert.match(await page.locator('.snow-progress').innerText(),/W1-05/);
     await page.locator('#snowKeeps').tap();
     await page.locator('[data-jump]').filter({hasText:'ORID-001'}).tap();
-    await page.waitForSelector('[data-tab="orid"].on');
+    await page.waitForSelector('#snowRegionTab[data-current="orid"]');
     assert.match(await page.locator('.snow-progress').innerText(),/ORID-001/);
     await tap('#triSkip');
     await count(2);

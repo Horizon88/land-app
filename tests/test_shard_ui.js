@@ -227,6 +227,7 @@ const swipe = new Function('localStorage', `
   const isSwipeSkip=()=>false, archives={}, swipes={}, unarchOverrides=new Set(), bookScope='', roomPicks={};
   const saveArchives=()=>{}, saveUnarch=()=>{}, snowHist=[], snowIdx=0;
   let snowTab='japan';
+  const snowHashes={'#snowrecon-west-us':'west-us'};
   ${section('  const SL_KEY =', '  function markPick(')}
   ${section('  const SNOW_TAB_KEY=', '  const CLEARABLE =')}
   ${section('  function saveSnowTab(', '  function isExtraSnowDeck(')}
@@ -288,11 +289,11 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
   return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
     section('  function westEdge(', '  const snowFlag=')+
     section('  const compareMetrics=', '  function rowNotes(')+
-    'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
+    'const snowDirect=true,reviewDecks={handles:()=>false};'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {snowBaseDeck,returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -303,7 +304,9 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
   const api=plannerFixture('',undefined,false,westRows);
   const cards=require('../docs/snowrecon_inholdings.json').rows;
   for(const v of cards) api.snowValues.set(v.snowrecon_id,v);
-  const rows=api.snowDeck('west-us');
+  const rows=api.snowBaseDeck('west-us');
+  assert.deepEqual(api.snowDeck('west-us').map(r=>r.snowrecon_id),
+    cards.filter(v=>v.calibration.tier!=='fail').map(v=>v.snowrecon_id));
   assert.deepEqual(rows.map(r=>r.snowrecon_id),cards.map(v=>v.snowrecon_id));
   for(const row of rows){
     const facts=api.snowFacts(row);
@@ -705,7 +708,11 @@ const directLink = new AsyncFunction('readJSON', 'location', `
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
         userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
   function render(){}
-  ${section('  let MANIFEST;', '  // A code or import link')}
+  ${section('  let MANIFEST;', '  const snowHashes =')}
+  // This fixture exercises the root route. Region modules resolve relative to
+  // docs/index.html in the browser, not to the test directory under Node.
+  const snowHashes={'#snowrecon':null};
+  ${section('  // A view is a subset', '  // A code or import link')}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
   ${section('  function mergeListings(', '  // ---- cross-references:')}

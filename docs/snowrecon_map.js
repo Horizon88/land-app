@@ -1,6 +1,25 @@
 /* Interactive Leaflet map for SnowRecon Plot Swipe cards.
    Relative fetches only, so GitHub Pages and rawcdn.githack both work. */
 (function (global) {
+  // The published Japanese reports share this script. Keep the reviewed reports
+  // available for evidence while routing their original bookmarks into Swipe.
+  const reports = {
+    candidate_book:'top-picks', g02_22_resume:'top-picks', niseko_g02_22:'top-picks',
+    fringe_g02_22:'fringe', capacity_new_sites:'capacity-new-sites',
+    rankoshi_resume:'rankoshi-resume', ashibetsu_g02_22:'ashibetsu', furano_roads:'furano-roads'
+  };
+  const report = global.location?.pathname?.match(/\/snowrecon_(\w+)\.html$/);
+  if (report && Object.hasOwn(reports, report[1])) {
+    const url = new URL(global.location.href);
+    if (!url.searchParams.has('evidence') && url.hash !== '#roads') {
+      const [id, layers] = url.hash.slice(1).split('?');
+      const plot = id || url.searchParams.get('plot') || (report[1] === 'niseko_g02_22' ? 'R96-994343341272' : '');
+      if (plot) url.searchParams.set('plot', decodeURIComponent(plot));
+      url.pathname = url.pathname.replace(/[^/]+$/, 'index.html');
+      url.hash = 'snowrecon-' + reports[report[1]] + (layers ? '?' + layers : '');
+      global.location.replace(url);
+    }
+  }
   const NOTES_KEY = 'snowrecon_map_notes_v1';
   const ROOMS_KEY = 'snowrecon_map_notes_by_room_v1';
   const PENDING_KEY = 'snowrecon_map_notes_pending_v1';
@@ -573,6 +592,9 @@
 
   function findPlot(id) {
     const row = map?._snowRow;
+    if (row?.plotGeometry && row.snowrecon_id === id) {
+      return {type:'Feature', properties:{id}, geometry:row.plotGeometry};
+    }
     if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
       return {type:'Feature', properties:{id}, geometry:row.westGeometry};
     }
@@ -879,12 +901,23 @@
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
+    if (row.site?.representative===row.snowrecon_id && row.site?.return_line) {
+      neighborLayer.addLayer(L.geoJSON({type:'LineString',coordinates:row.site.return_line},{
+        interactive:false,style:{className:'assembly-return',color:'#00e5c0',weight:4,opacity:1}
+      }));
+    }
     if (row.westNeighbors) {
       neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
-        interactive:false, style:{color:STYLE.parcel.color,weight:1.35,opacity:0.9,fill:false}
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
       }));
     }
     const lat = row.lat, lon = row.lon;
+    const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
+    if (outlines?.type || outlines?.[0]?.type) {
+      neighborLayer.addLayer(L.geoJSON(outlines, {
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
+      }));
+    }
     const pad = 0.18;
     const current = currentId;
     (plotsFc.features || []).forEach(ft => {
@@ -910,7 +943,16 @@
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
     const nw = northwest.has(current);
-    if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
+    if (row.neighborFile) {
+      fetch(row.neighborFile).then(response => {
+        if (!response.ok) throw new Error('Parcel outlines unavailable');
+        return response.json();
+      }).then(lines => {
+        if (group !== neighborLayer) return;
+        group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
+        bringFront(plotLayer);
+      }).catch(err => console.warn('SnowRecon', err));
+    } else if (!row.review && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
       fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -965,10 +1007,11 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
-      const members = row.nevada?.parcel_shapes;
+      const members = row.members || row.nevada?.parcel_shapes;
       plotLayer = L.geoJSON(members || ft, {
-        style: members ? {...STYLE.parcel, weight:1.35, className:'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+        style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
       if (wave) wave.parcels.forEach((geometry,i) => {
@@ -1016,6 +1059,17 @@
   async function westernDeck(read, shards) {
     const sources = await Promise.allSettled(shards['#snowrecon-west-us'].map(path => read(path)));
     const rows = sources.flatMap(s => Array.isArray(s.value?.rows) ? s.value.rows : []);
+    // Adjoining variants from one seed share the same clipped parcel lines.
+    for (const {value} of sources) {
+      if (value?.contexts) for (const row of value.rows) row.neighbors = value.contexts[row.seed];
+    }
+    const sites=sources.find(s=>Array.isArray(s.value?.sites) && s.value?.weights)?.value.sites || [];
+    const index=new Map(rows.map(v=>[v.snowrecon_id,v]));
+    sites.forEach((site,i)=>{
+      if (!site.members?.every(id=>index.has(id)) || !site.members.includes(site.representative)) return;
+      const entry={...site,rank:i+1};
+      for(const id of site.members) index.get(id).site=entry;
+    });
     const adjustments = sources.find(s=>s.value?.adjustments)?.value.adjustments || {};
     for (const v of rows) {
       const update = adjustments[v.snowrecon_id];
@@ -1024,6 +1078,11 @@
     }
     const order = v => ({pass:0, discretion:1, near:2, unverified:3, fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 5);
     // Stable sorting keeps the original order within each tier. Combined ranks change.
+    // Keep each original group of western cards in place, ordering only #240 variants.
+    const ranked=rows.filter(v=>v.site).sort((a,b)=>a.site.rank-b.site.rank ||
+      Number(b.snowrecon_id===b.site.representative)-Number(a.snowrecon_id===a.site.representative));
+    let pos=0;
+    rows.forEach((v,i)=>{ if(v.site) rows[i]=ranked[pos++]; });
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
@@ -1510,7 +1569,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (!row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    else if (!row.westNeighbors && !row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
@@ -1759,6 +1818,11 @@
       boxZoom: true,
       attributionControl: true
     });
+    // Leaflet focuses the whole map on mousedown. In a scrolling card this can
+    // move a pin out from under the pointer before mouseup, losing the click.
+    const focusMap = () => el.focus({preventScroll:true});
+    el.addEventListener('mousedown', focusMap, true);
+    map.once('unload', () => el.removeEventListener('mousedown', focusMap, true));
     observeMapSize(map);
     map._snowRow = row;
     selection = readLayers();

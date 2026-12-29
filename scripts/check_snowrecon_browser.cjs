@@ -5,6 +5,14 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+async function selectRegion(page,tab){
+  if(!await page.locator('#snowRegionTab option[value="'+tab+'"]').count()){
+    await page.selectOption('#snowCountry',['orid','ruby'].includes(tab)?'USA':'Japan');
+  }
+  await page.selectOption('#snowRegionTab',tab);
+  await page.locator('#snowRegionTab[data-current="'+tab+'"]').waitFor();
+}
+
 async function checkRankoshi(browser, root) {
   const report = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_rankoshi_resume.json')));
   const page = await browser.newPage({viewport:{width:375,height:812},hasTouch:true});
@@ -16,7 +24,7 @@ async function checkRankoshi(browser, root) {
       return file.startsWith(root+path.sep) && fs.existsSync(file)
         ? route.fulfill({path:file}) : route.fulfill({status:404});
     });
-    await page.goto('https://land.test/snowrecon_rankoshi_resume.html');
+    await page.goto('https://land.test/snowrecon_rankoshi_resume.html?evidence=1');
     await page.locator('table').waitFor();
     assert.equal(await page.locator('tr.group').count(),Object.keys(report.groups).length);
     assert.equal(await page.locator('.result').count(),report.sites.length);
@@ -47,7 +55,7 @@ async function checkNiseko(browser, root) {
       return file.startsWith(root+path.sep) && fs.existsSync(file)
         ? route.fulfill({path:file}) : route.fulfill({status:404});
     });
-    await page.goto('https://land.test/snowrecon_niseko_g02_22.html');
+    await page.goto('https://land.test/snowrecon_niseko_g02_22.html?evidence=1');
     await page.locator('table').waitFor();
     assert.equal(await page.locator('tbody tr').count(),Object.keys(report.towns).length);
     assert.equal(await page.locator('.result').count(),report.sites.length);
@@ -154,6 +162,7 @@ async function check() {
     });
     const root = path.resolve('docs');
     await require('../tests/mtid_gaps_browser.cjs')(browser);
+    await require('../tests/mtid_gaps_browser.cjs')(browser, 'mtidwy-assemblies');
     await checkRankoshi(browser,root);
     await checkNiseko(browser,root);
     await checkStartup(browser,root);
@@ -325,7 +334,7 @@ async function check() {
     }
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
-    assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    assert.equal(await page.locator('#snowRegionTab').inputValue(), 'rankoshi');
     async function toggleLayer(button, desired) {
       await button.waitFor({state:'attached'});
       if (desired !== undefined && await button.getAttribute('aria-pressed') === String(desired)) return;
@@ -371,7 +380,7 @@ async function check() {
       await page.waitForFunction(() => !window.testMap._animatingZoom);
     };
     for (const [tab,id] of [['rankoshi','RN-01'],['orid','ORID-005'],['ruby','RUBY-001'],['japan','B3-01']]) {
-      if (tab !== 'rankoshi') await page.locator('[data-tab="'+tab+'"]').click();
+      if (tab !== 'rankoshi') await selectRegion(page,tab);
       await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'), 'true');
@@ -442,7 +451,7 @@ async function check() {
       },id);
       console.log('Verified',id);
     }
-    await page.locator('[data-tab="orid"]').click();
+    await selectRegion(page,'orid');
     await page.waitForSelector('#snowMap .snow-pin');
     assert.equal(await page.locator('#snowNotes').inputValue(),'note ORID-005');
     for (const [hash,id] of [['ruby','RUBY-001'],['or-id','ORID-005']]) {
@@ -456,13 +465,13 @@ async function check() {
     assert.equal(geo.get('/snowrecon_parcels.geojson'),200);
     assert.deepEqual([...geo].filter(([,status]) => status!==200),[]);
     await page.locator('#triKeep').click();
-    await page.locator('[data-tab="ruby"]').click();
+    await selectRegion(page,'ruby');
     await page.locator('#triKeep').click();
     for (const reload of [false,true]) {
       if (reload) {
         await page.evaluate(() => { location.hash = 'snowrecon'; });
         await page.reload({waitUntil:'domcontentloaded'});
-        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]', {timeout:120000});
+        await page.waitForSelector('#snowRegionTab[data-current="ruby"]', {timeout:120000});
       }
       await page.keyboard.press('Escape');
       if (!reload) await page.locator('#mMore').click();
@@ -484,11 +493,11 @@ async function check() {
     assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
     await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
-    await page.waitForSelector('.snow-tabs .on[data-tab="snowrecon-furano"]', {timeout:120000});
+    await page.waitForSelector('#snowRegionTab[data-current="snowrecon-furano"]', {timeout:120000});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     await page.waitForSelector('#snowRoutes button');
     console.log('Verified Furano map and route controls');
-    await page.locator('[data-tab="japan"]').click();
+    await selectRegion(page,'japan');
     await page.goto('https://land.test/index.html?plot=HR1-01#snowrecon', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     await toggleLayer(page.locator('#snowLines'), true);
@@ -506,7 +515,7 @@ async function check() {
     await page.waitForSelector('#snowMap path[fill="#8020dc"]', {state:'attached'});
     assert.match(await page.locator('#snowTerrain').innerText(), /sustained/);
     await page.goto('https://land.test/index.html#snowrecon-ruby', {waitUntil:'domcontentloaded'});
-    await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+    await page.waitForSelector('#snowRegionTab[data-current="ruby"]');
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     await toggleLayer(page.locator('#snowLines'), true);
     await page.waitForSelector('#snowMap path[fill="#16d766"]');
@@ -744,7 +753,7 @@ async function check() {
     }));
     console.log('Verified desktop snow line, white outline and purple steepness');
     await page.goto('https://land.test/index.html?screen=bst#snowrecon-bst',{waitUntil:'domcontentloaded'});
-    await page.locator('[data-tab="bst"].on').waitFor();
+    await page.locator('#snowRegionTab[data-current="bst"]').waitFor();
     if (await page.locator('[data-tab="bst"]').innerText().then(t=>t.includes('through 0'))) {
       await page.getByText(/No publishable base/).waitFor();
       const bstText=await page.locator('.snow-body').innerText();
@@ -770,21 +779,19 @@ async function check() {
         path:path.join(process.env.SCREEN_EVIDENCE,name+'.png')});
     };
     await capture('screen');
-    console.log('Verified gate counts', await page.locator('[data-tab] small[title="All gates verified"]')
-      .evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.tab+' '+n.textContent).join(', ')));
-    const furanoCount=page.locator('[data-tab="snowrecon-furano"] small');
+    const furanoCount=async()=> (await page.locator('[data-tab="snowrecon-furano"]').textContent()).match(/✓ \d+$/)[0];
     const deviceSettings=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)
       .filter(([k])=>k!=='snowrecon_floor_preview_v2')));
     const beforePreview=await deviceSettings();
-    assert.equal(await furanoCount.innerText(),'✓ 0');
+    assert.equal(await furanoCount(),'✓ 0');
     await page.locator('#floorPreview').check();
-    assert.equal(await furanoCount.innerText(),'✓ 1');
+    assert.equal(await furanoCount(),'✓ 1');
     assert.deepEqual(await deviceSettings(),beforePreview);
     await page.locator('#floorPreview').uncheck();
-    assert.equal(await furanoCount.innerText(),'✓ 0');
+    assert.equal(await furanoCount(),'✓ 0');
     assert.deepEqual(await deviceSettings(),beforePreview);
     console.log('Verified device-only floor preview, Furano 0 → 1 → 0');
-    await page.locator('[data-tab="rankoshi"]').click();
+    await selectRegion(page,'rankoshi');
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowVerified').click();
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RN-07');
@@ -923,7 +930,7 @@ async function check() {
         assert.doesNotMatch(forestText,/municipality absent/);
       }else{
         await page.goto('https://land.test/index.html?plot=HB-016#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
-        await page.waitForSelector('[data-tab=verify-doyu].on');
+        await page.waitForSelector('#snowRegionTab[data-current=verify-doyu]');
         assert.match(await page.locator('#snowFilters summary').innerText(),/0 of 0/);
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
@@ -973,7 +980,7 @@ async function check() {
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
     assert.match(await page.locator('.snow-permits').innerText(),/run corridor only.*standard.*林地開発許可/s);
     assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
-    assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 1/);
+    assert.match(await page.locator('#snowRegionTab option:checked').textContent(),/✓ 1/);
     await page.locator('#snowFilters summary').click();
     assert.equal(await page.locator('#snowSort').inputValue(),'planner');
     await toggleLayer(page.locator('#snowLines'), true);
@@ -1013,8 +1020,8 @@ async function check() {
     await page.goto('https://land.test/index.html#snowrecon-landsale',{waitUntil:'domcontentloaded'});
     await page.locator('#salePanel h3').waitFor();
     assert.equal(await page.locator('#snowMap').count(),0);
-    await page.locator('[data-tab="japan"]').click();
-    await page.locator('[data-tab="landsale"]').click();
+    await selectRegion(page,'japan');
+    await selectRegion(page,'landsale');
     await page.locator('#salePanel h3').waitFor();
     await page.locator('#snowHome').waitFor();
     await page.locator('#snowKeeps').click();
@@ -1074,13 +1081,14 @@ async function check() {
       });
     }));
     await page.goto('https://land.test/index.html#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowEvidence').click();
     const review=page.locator('#decisionPanel');
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
     const exception=review.locator('#discretionReview');
     assert.match(await exception.innerText(),/Discretion · 0 included/);
     await exception.locator('summary').click();
-    assert.match(await exception.innerText(),/149\.64474482681385 m — 0\.35525517318615 m under 150 m/);
+    assert.match(await exception.innerText(),/149\.64 m — 0\.36 m under 150 m/);
     assert.match(await exception.innerText(),/Current snow unverified/);
     assert.equal(await exception.locator('[data-discretion="discretion"]').count(),0);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -1135,6 +1143,7 @@ async function check() {
     await page.locator('#decisionNav button').last().click();
     assert.match(await review.innerText(),/HB-034/i);
     await page.goto('https://land.test/index.html?plot=HB-029#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowEvidence').click();
     await review.locator('.leaflet-container').waitFor();
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
@@ -1145,6 +1154,7 @@ async function check() {
     const currentCards=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_current_cards.json'))).cards;
     for(const row of currentCards){
       await page.goto('https://land.test/index.html?plot='+row.id+'#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+      await page.locator('#snowEvidence').click();
       await review.locator('.leaflet-container').waitFor();
       assert.ok((await review.innerText()).includes(row.id));
       if(row.floor_v1!=='pass' && row.floor_v2==='pass'){
@@ -1174,6 +1184,7 @@ async function check() {
     }
     console.log('Verified current-normal decision maps at 375px',currentCards.length);
     await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowEvidence').click();
     await review.locator('[data-layer="envelopeT3"]').click();
     await review.locator('pattern[id^="capHatch"]').waitFor({state:'attached'});
     await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
