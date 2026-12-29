@@ -19,7 +19,6 @@ def check(folder):
             "index.json",
             "report.json",
             "assemblies.json",
-            "deck.js",
             "shadow_dossier.json",
             "index.html",
             "plan.json",

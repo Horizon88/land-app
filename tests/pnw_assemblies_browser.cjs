@@ -32,8 +32,8 @@ const { rows } = JSON.parse(
       assert.ok(page.url().includes('/index.html#snowrecon-pnw-assemblies'));
       const current = async row => {
         await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
-        await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
-        await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+        await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
+        await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
         assert.equal(await page.inputValue('#snowRegionTab'), 'pnw-assemblies');
         const text=await page.innerText('#triageCard');
