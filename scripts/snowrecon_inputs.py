@@ -103,6 +103,7 @@ CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
+WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
 RESUME = "docs/snowrecon_g02_22_resume.json"
 RESUME_PACKET = "data/snowrecon_handoff_resume.csv"
@@ -147,6 +148,11 @@ PRODUCTS = {
                     "scripts/snowrecon_tbar_seeds.json", "scripts/snowrecon_moj2026.json",
                     "scripts/snowrecon_tbar.py", "scripts/snowrecon_lidar.py", "scripts/snowrecon_terrain.py",
                     "scripts/snowrecon_route_layers.py", BATCH), "route_layers.py"),
+    WHOLELOT: ((BATCH, TRIM, COMPONENTS, RESTATION, RETURN_SCALE, PIPELINE, TBAR_DECISION,
+                DECISIONS, PREVIEW_SEARCH, FLOOR_CURRENCY, CURRENT_SEARCH, "scripts/snowrecon_us_gates.json",
+                SEEDS, DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
+                "scripts/snowrecon_hokkaido_wholelot.py", "scripts/snowrecon_hb_discretion.py",
+                LANDUSE, PERMITS), "hokkaido_wholelot.py --region hokkaido --retest"),
     CURRENT_CARDS: ((CURRENT_SEARCH, DECISIONS, BATCH, HANDOFF_AUDIT, "scripts/snowrecon_us_gates.json",
                      "scripts/snowrecon_batch_ids.json", FLOOR_CURRENCY, DECISION_PROOF,
                      "scripts/snowrecon_moj2026.json", CAPACITY_SOURCES), "current_cards.py"),
@@ -372,6 +378,10 @@ BATCH_READS = {
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     ROUTE_LAYERS: {"plots": {"dem", "dem1a_sha256", "return_single_3m", "lift"}},
+    WHOLELOT: {"plots": set("municipality relief_1a relief return_msr graded_3m graded_5m graded "
+                             "return_mode needs floor gate stop km median p25".split()),
+                "near_misses": set("region municipality mesh area_ha parcel_count vertical_m return_m "
+                                   "lidar_return_5m lidar_return_10m lidar_grids reserved_id return_mode".split())},
     CURRENT_CARDS: {"plots": READY | {"vertical_m"},
                     "near_misses": {"reserved_id", "municipality", "failed", "lidar_return_5m", "lidar_return_10m"}},
     RESUME: {"plots": LOTS},
@@ -403,6 +413,11 @@ def batch_projection(product, data):
     result = {}
     for section, fields in BATCH_READS[product].items():
         if section == "near_misses":
+            if product == WHOLELOT:
+                # Preserve the original indices, including non-road and non-reserved rows.
+                result[section] = [(i, select(r, fields)) for i, r in enumerate(data[section])
+                                   if r.get("municipality") or r.get("mesh") or r.get("reserved_id")]
+                continue
             gates = {"road", "boundary"} if product == RETURN_SCALE else {"road"}
             result[section] = [(i, select(r, fields)) for i, r in enumerate(data[section])
                                if (r.get("reserved_id") if product == CURRENT_CARDS else r["failed"] in gates)]
@@ -544,6 +559,7 @@ PROJECTIONS = {
 }
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
+PROJECTIONS[WHOLELOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[RESUME, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
 PROJECTIONS[PIPELINE, POLICY_REPORT] = PROJECTIONS[RESTATION, POLICY_REPORT]

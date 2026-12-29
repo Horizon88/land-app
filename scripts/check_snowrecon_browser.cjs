@@ -1122,6 +1122,32 @@ async function check() {
     await page.locator('#capDecision summary').click();
     assert.equal(await page.locator('#capDecision tbody tr').count(),13);
     console.log('Verified 375px decision and verified strips, 11 layers, permission hatch, zoom, pan, 20 search areas and 13 rider examples');
+    const wholelotReview=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_discretion.json')));
+    const panel92=page.locator('#snowrecon-discretion');
+    await page.setViewportSize({width:375,height:812});
+    for(const tier of ['discretion','unverified']){
+      const r=wholelotReview.records.find(x=>x.tier===tier);
+      await page.goto('https://land.test/index.html?discretion='+r.fingerprint+'#snowrecon-hokkaido-batch',
+                      {waitUntil:'domcontentloaded'});
+      await panel92.locator('.snow-steepness').waitFor({state:'attached'});
+      assert.equal(await panel92.locator('path.dr-lot').count(),r.lots.length);
+      assert.equal(await panel92.locator('path.dr-neighbor').count(),r.neighbors.length);
+      assert.equal(await panel92.locator('path.dr-lot').first().getAttribute('stroke'),'#ffffff');
+      const text=await panel92.innerText();
+      assert.ok(text.includes(r.misses[0].shortfall.toFixed(2)+' m under'));
+      assert.ok(text.includes(tier==='unverified'?'Unverified snow':'Included by discretion'));
+      assert.doesNotMatch(text,/\b(verified|pass)\b/i);
+      assert.equal(await panel92.locator('details').count(),tier==='unverified'?0:1);
+      await panel92.getByText('Steepness · on').click();
+      assert.equal(await panel92.locator('.snow-steepness').count(),0);
+      await panel92.getByText('Steepness · off').click();
+      await page.keyboard.press('Escape');
+      await panel92.waitFor({state:'hidden'});
+      assert.ok(!new URL(page.url()).searchParams.has('discretion'));
+    }
+    await page.locator('#dr-open').click();
+    await panel92.locator('.dr-card').waitFor();
+    console.log('Verified discretion and snow holds, lots, neighbours, slope toggle, Escape and reopen');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

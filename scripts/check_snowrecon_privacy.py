@@ -1647,8 +1647,13 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
-def check_swan(folder):
-    from snowrecon_swan import WINDOWS, COUNTIES, TIERS, pass_sites, verdict
+def check_swan(folder, *, seam=False):
+    from snowrecon_swan import TIERS, pass_sites
+    if seam:
+        from snowrecon_bigbelt import WINDOWS, COUNTIES as codes
+        COUNTIES = codes.values()
+    else:
+        from snowrecon_swan import WINDOWS, COUNTIES, verdict
 
     labels = set(WINDOWS) | set(TIERS) | set("D_star Polygon MultiLineString west-us floor road steep intermediate transport capacity vertical".split())
     keys = set("""n r2 floor_m se_m basis bounds center fits windows totals tiers sites screened passes distinct_pass_sites
@@ -1660,6 +1665,8 @@ def check_swan(folder):
         vert_above_floor_m ski_ac_above_floor ski_share models gross_models commercial_cat private_tracked tbar
         ac_per_day days_without_refill floor road steep transport capacity vertical value threshold margin ski_ac
         shortfall gate""".split()) | set(WINDOWS) | set(TIERS)
+    if seam:
+        keys.update({"ring", "above_floor", "also_in", "floor_rejects"})
     keys.update("bind_" + k for k in "floor intermediate capacity transport vertical road steep".split())
 
     def visit(item):
@@ -1686,7 +1693,16 @@ def check_swan(folder):
     data = json.loads((folder/"index.json").read_bytes())
     for r in data["rows"]:
         check_us_metrics(r)
-        decision = verdict(r)
+        if seam:
+            from snowrecon_bigbelt import us
+            measured = dict(r["calibration"], road_m=r["road_m"], steep_sustained=r["steep_sustained"],
+                            return_15_25_m=r["return_15_25_m"], transport=r["cat"]["feasible"])
+            if r["drop"] < us.CFG["minimum_vertical_m"]:
+                measured["drop"] = r["drop"]
+            decision = us.evaluate(measured)
+            require(decision["gates"] == r["calibration"]["gates"], "Seam gates")
+        else:
+            decision = verdict(r)
         require(decision["tier"] == r["tier"] and decision["binding_gate"] == r["binding_gate"]
                 == r["calibration"]["binding_gate"]
                 and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
@@ -2069,6 +2085,7 @@ def main():
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
+    check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy

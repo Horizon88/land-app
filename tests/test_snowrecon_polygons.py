@@ -347,6 +347,8 @@ class PublicationTests(unittest.TestCase):
         (root/"docs/snowrecon_us/plateaus").symlink_to(DOCS/"snowrecon_us/plateaus")
         (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
         (root / "docs/nevada").symlink_to(DOCS / "nevada")
+        for deck in ("swan-bigbelt", "bigbelt-seam"):
+            (root / "docs/snowrecon_us" / deck).symlink_to(DOCS / "snowrecon_us" / deck)
         (root/"docs/snowrecon_us/carson").symlink_to(DOCS/"snowrecon_us/carson")
         (root/"docs/snowrecon_us/utah").symlink_to(DOCS/"snowrecon_us/utah")
         (root / "docs/snowrecon_us/wyoming").symlink_to(DOCS / "snowrecon_us/wyoming")

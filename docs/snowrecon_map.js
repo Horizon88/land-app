@@ -625,7 +625,7 @@
     }
   }
 
-  function makeSlope() {
+  function makeSlope(tint) {
     const layer = L.gridLayer({
       maxNativeZoom: 15, maxZoom: 19, zIndex: 250,
       className: 'snow-steepness', attribution: 'Elevation © Mapzen / AWS Terrain Tiles'
@@ -643,6 +643,11 @@
           const rgb = ctx.getImageData(0, 0, 256, 256);
           shadeSlope(rgb.data, coords);
           ctx.putImageData(rgb, 0, 0);
+          if (tint) {
+            ctx.globalCompositeOperation = 'source-in';
+            ctx.fillStyle = tint;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
         } catch (err) {
           canvas.width = 256;
           done(err, canvas);
