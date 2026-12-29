@@ -104,7 +104,7 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
     await page.locator('[data-evidence="liftGap"] .rl-scale').waitFor();
     assert.match(await page.locator('[data-evidence="liftGap"]').innerText(),/HB-033/);
 
-    await page.goto('https://land.test/snowrecon_candidate_book.html#R93-1a6410910877');
+    await page.goto('https://land.test/snowrecon_candidate_book.html?evidence=1#R93-1a6410910877');
     const views=page.getByRole('button',{name:'View lines',exact:true});
     const best=page.getByRole('button',{name:'Best points',exact:true});
     const paths=page.locator('#map path[stroke="#ff645c"], #map path[stroke="#55f991"]');

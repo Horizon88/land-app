@@ -54,7 +54,7 @@ const {chromium}=require('playwright');
    if(process.env.SNOWRECON_R93_SCREENSHOTS) await page.waitForTimeout(900);
    await snap(s.id);
  }
- await page.goto('https://land.test/'+file+'.html#R93-1a6410910877');
+ await page.goto('https://land.test/'+file+'.html?evidence=1#R93-1a6410910877');
  await page.locator('header small').filter({hasText:'R93-1a6410910877'}).waitFor();
  const map=page.locator('.lift-map');
  const lines=page.locator('[data-layer=rays]');

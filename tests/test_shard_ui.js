@@ -708,7 +708,10 @@ const directLink = new AsyncFunction('readJSON', 'location', `
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
         userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
   function render(){}
-  ${section('  let MANIFEST;', '  const reviews=await import(')}
+  ${section('  let MANIFEST;', '  const snowHashes =')}
+  // This fixture exercises the root route. Region modules resolve relative to
+  // docs/index.html in the browser, not to the test directory under Node.
+  const snowHashes={'#snowrecon':null};
   ${section('  // A view is a subset', '  // A code or import link')}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}

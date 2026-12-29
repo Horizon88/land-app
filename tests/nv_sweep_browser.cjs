@@ -32,7 +32,7 @@ const { chromium } = require("playwright"),
       const summary = await page.textContent("#snowEmpty");
       assert.ok(summary.includes(data.scanned.length + " cells scanned"));
       if (data.dem_gap.length) {
-        assert.ok(summary.includes("elevation requests failed for "+data.dem_gap.length+" cells"));
+        assert.ok(summary.includes("elevation requests failed for "+data.dem_gap.length+(data.dem_gap.length===1?" cell":" cells")));
       } else {
         assert.doesNotMatch(summary, /elevation requests failed/);
       }

@@ -1796,6 +1796,11 @@
       boxZoom: true,
       attributionControl: true
     });
+    // Leaflet focuses the whole map on mousedown. In a scrolling card this can
+    // move a pin out from under the pointer before mouseup, losing the click.
+    const focusMap = () => el.focus({preventScroll:true});
+    el.addEventListener('mousedown', focusMap, true);
+    map.once('unload', () => el.removeEventListener('mousedown', focusMap, true));
     observeMapSize(map);
     map._snowRow = row;
     selection = readLayers();
