@@ -1,6 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
-  'top-picks':'Hokkaido · Top picks',
+  'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -11,7 +11,7 @@ export const regions = {
   'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
   colorado:'Colorado'
 };
-const japan = new Set(['top-picks','decisions','landsale','japan','bst','returns','verify-doyu',
+const japan = new Set(['top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
@@ -41,9 +41,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
     if(country(tab)==='Japan'){
-      const files=tab==='decisions'?['decisions','current_cards']:['candidate_book','niseko_g02_22'];
-      const [a,b]=await Promise.all(files.map(f=>readJSON('snowrecon_'+f+'.json')));
-      return [...(a.groups||a.cards),...(b.sites||b.cards)].map(s=>candidate(s,findListing(s.id)));
+      const files={
+        decisions:['decisions','current_cards'],
+        'top-picks':['candidate_book','niseko_g02_22'],
+        fringe:['fringe_g02_22']
+      };
+      const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
+      return sources.flatMap(d=>d.groups||d.sites||d.cards).map(s=>candidate(s,findListing(s.id)));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,rejected=[]}=await readJSON('snowrecon_us/'+file+'.json');

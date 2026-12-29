@@ -3,7 +3,7 @@
 (function (global) {
   // The published Japanese reports share this script. Keep the reviewed reports
   // available for evidence while routing their original bookmarks into Swipe.
-  const report = global.location?.pathname?.match(/\/snowrecon_(candidate_book|g02_22_resume|niseko_g02_22)\.html$/);
+  const report = global.location?.pathname?.match(/\/snowrecon_(candidate_book|g02_22_resume|niseko_g02_22|fringe_g02_22)\.html$/);
   if (report) {
     const url = new URL(global.location.href);
     if (!url.searchParams.has('evidence')) {
@@ -11,7 +11,7 @@
       const plot = id || url.searchParams.get('plot') || (report[1] === 'niseko_g02_22' ? 'R96-994343341272' : '');
       if (plot) url.searchParams.set('plot', decodeURIComponent(plot));
       url.pathname = url.pathname.replace(/[^/]+$/, 'index.html');
-      url.hash = 'snowrecon-top-picks' + (layers ? '?' + layers : '');
+      url.hash = (report[1] === 'fringe_g02_22' ? 'snowrecon-fringe' : 'snowrecon-top-picks') + (layers ? '?' + layers : '');
       global.location.replace(url);
     }
   }

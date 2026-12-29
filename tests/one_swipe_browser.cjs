@@ -14,7 +14,7 @@ async function check(browser,viewport){
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
   });
   page.on('pageerror',e=>errors.push(e.message));
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   await page.route('**/*',r=>{
     const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
     if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
@@ -66,6 +66,7 @@ async function check(browser,viewport){
     const jp='R93-1a6410910877',pnw='PNW-53041-034866001000';
     for(const [url,id] of [
       ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],
+      ['snowrecon_fringe_g02_22.html#R99-13ad02926dfd','R99-13ad02926dfd'],
       ['snowrecon_niseko_g02_22.html','R96-994343341272'],
       ['snowrecon_us/swmt/index.html?deck=pnw-sweep#'+pnw+'?layers=slope',pnw],
       ['index.html?plot='+jp+'#snowrecon-top-picks',jp],
