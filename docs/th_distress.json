@@ -1,19 +1,19 @@
 {
  "generated": "2026-12-29",
  "counts": {
-  "thai_rows": 19247,
-  "npa_rows": 6237,
-  "score_ge_30": 6346,
-  "score_ge_50": 4025,
-  "score_ge_70": 674,
+  "thai_rows": 19291,
+  "npa_rows": 6239,
+  "score_ge_30": 6360,
+  "score_ge_50": 4027,
+  "score_ge_70": 673,
   "by_province": {
    "Bangkok": 779,
-   "Nakhon Ratchasima": 705,
+   "Nakhon Ratchasima": 708,
    "Songkhla": 407,
-   "Samut Prakan": 403,
+   "Samut Prakan": 405,
    "Phetchaburi": 287,
    "Chonburi": 218,
-   "Pathum Thani": 210,
+   "Pathum Thani": 211,
    "Chiang Mai": 207,
    "Lamphun": 201,
    "Rayong": 199,
@@ -22,15 +22,15 @@
    "Prachuap Khiri Khan": 153,
    "Ayutthaya": 131,
    "Phetchabun": 127,
-   "Khon Kaen": 123,
+   "Khon Kaen": 124,
    "Nonthaburi": 110,
    "Narathiwat": 80,
-   "Phuket": 76,
+   "Phuket": 77,
+   "Ubon Ratchathani": 73,
    "Surat Thani": 72,
-   "Ubon Ratchathani": 72,
    "Lopburi": 71,
+   "Chachoengsao": 71,
    "Chaiyaphum": 70,
-   "Chachoengsao": 70,
    "Saraburi": 66,
    "Nakhon Si Thammarat": 64,
    "Kanchanaburi": 62,
@@ -38,7 +38,7 @@
    "Udon Thani": 60,
    "Krabi": 57,
    "Nakhon Nayok": 50,
-   "Nong Khai": 48,
+   "Nong Khai": 50,
    "Sakon Nakhon": 46,
    "Chiang Rai": 40,
    "Buri Ram": 38,
@@ -65,10 +65,10 @@
    "Phatthalung": 15,
    "Prachin Buri": 14,
    "Phang Nga": 13,
+   "Phichit": 13,
    "Trang": 13,
    "Nong Bua Lamphu": 13,
    "Phayao": 13,
-   "Phichit": 12,
    "Surin": 12,
    "Amnat Charoen": 11,
    "Si Sa Ket": 10,
@@ -88,29 +88,30 @@
    "Yala": 2,
    "Phangnga": 1,
    "Nan": 1,
-   "Mae Hong Son": 1
+   "Mae Hong Son": 1,
+   "Buriram": 1
   },
   "by_source": {
    "src:bam": 3242,
    "src:sam-npa": 1477,
-   "src:ktb-npa": 705,
+   "src:ktb-npa": 707,
    "src:krungsri-npa": 410,
    "src:ghb-npa": 403,
    "src:propertyhub-th": 74,
+   "src:teedin108_th": 13,
    "src:dotproperty": 7,
    "src:fazwaz-deep": 7,
    "src:bkk-rooftop": 6,
    "src:fazwaz": 5,
    "src:fazwaz-southth": 5,
-   "src:fazwaz-cent-east": 4,
-   "src:teedin108_th": 1
+   "src:fazwaz-cent-east": 4
   },
   "by_reason": {
-   "NPA / AMC origin": 6237,
-   "stale on market": 3322,
-   "below province median": 2486,
+   "NPA / AMC origin": 6239,
+   "stale on market": 3334,
+   "below province median": 2497,
    "below appraisal": 558,
-   "price cut": 127,
+   "price cut": 128,
    "urgent-sale keywords": 32,
    "company-held seller": 14,
    "bumped while stale": 6,
@@ -118,8 +119,8 @@
   },
   "by_distress_type": {
    "amc_npa": 4719,
-   "bank_npa": 1518,
-   "listing": 109
+   "bank_npa": 1520,
+   "listing": 121
   }
  },
  "top": [
@@ -210,7 +211,7 @@
      15
     ],
     [
-     "37% of Pathum Thani median THB/rai (192 comps)",
+     "37% of Pathum Thani median THB/rai (193 comps)",
      20
     ]
    ],
@@ -357,7 +358,7 @@
      15
     ],
     [
-     "32% of Bangkok median THB/rai (183 comps)",
+     "32% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -406,7 +407,7 @@
      15
     ],
     [
-     "37% of Pathum Thani median THB/rai (192 comps)",
+     "37% of Pathum Thani median THB/rai (193 comps)",
      20
     ]
    ],
@@ -455,7 +456,7 @@
      15
     ],
     [
-     "37% of Pathum Thani median THB/rai (192 comps)",
+     "37% of Pathum Thani median THB/rai (193 comps)",
      20
     ]
    ],
@@ -602,7 +603,7 @@
      15
     ],
     [
-     "15% of Ubon Ratchathani median THB/rai (79 comps)",
+     "15% of Ubon Ratchathani median THB/rai (80 comps)",
      20
     ]
    ],
@@ -749,7 +750,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -798,7 +799,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -847,7 +848,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -896,7 +897,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -945,7 +946,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -994,7 +995,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -1043,7 +1044,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -1092,7 +1093,7 @@
      15
     ],
     [
-     "40% of Khon Kaen median THB/rai (132 comps)",
+     "40% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -1190,7 +1191,7 @@
      15
     ],
     [
-     "29% of Ubon Ratchathani median THB/rai (79 comps)",
+     "29% of Ubon Ratchathani median THB/rai (80 comps)",
      20
     ]
    ],
@@ -1239,7 +1240,7 @@
      15
     ],
     [
-     "38% of Khon Kaen median THB/rai (132 comps)",
+     "38% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -1310,7 +1311,7 @@
    "cur": "THB",
    "m2": 1916,
    "rai": 1.2,
-   "baht_rai": 297286,
+   "baht_rai": 297348,
    "lat": 19.11712,
    "lon": 99.04795,
    "code": "TH-WG1Y18",
@@ -1435,7 +1436,7 @@
      15
     ],
     [
-     "14% of Chiang Rai median THB/rai (325 comps)",
+     "14% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -1484,7 +1485,7 @@
      15
     ],
     [
-     "14% of Chiang Rai median THB/rai (325 comps)",
+     "14% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -1631,7 +1632,7 @@
      15
     ],
     [
-     "13% of Chiang Rai median THB/rai (325 comps)",
+     "13% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -1729,7 +1730,7 @@
      15
     ],
     [
-     "27% of Chiang Rai median THB/rai (325 comps)",
+     "27% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -1876,7 +1877,7 @@
      15
     ],
     [
-     "24% of Chiang Rai median THB/rai (325 comps)",
+     "24% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -1974,7 +1975,7 @@
      15
     ],
     [
-     "24% of Chiang Rai median THB/rai (325 comps)",
+     "24% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -2170,7 +2171,7 @@
      15
     ],
     [
-     "18% of Nonthaburi median THB/rai (82 comps)",
+     "18% of Nonthaburi median THB/rai (87 comps)",
      20
     ]
    ],
@@ -2317,7 +2318,7 @@
      15
     ],
     [
-     "24% of Chiang Rai median THB/rai (325 comps)",
+     "24% of Chiang Rai median THB/rai (327 comps)",
      20
     ]
    ],
@@ -2758,7 +2759,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (183 comps)",
+     "26% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -2807,7 +2808,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (183 comps)",
+     "26% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -2905,7 +2906,7 @@
      15
     ],
     [
-     "30% of Bangkok median THB/rai (183 comps)",
+     "30% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -2954,7 +2955,7 @@
      15
     ],
     [
-     "39% of Nakhon Pathom median THB/rai (80 comps)",
+     "38% of Nakhon Pathom median THB/rai (82 comps)",
      20
     ]
    ],
@@ -3003,7 +3004,7 @@
      15
     ],
     [
-     "40% of Samut Prakan median THB/rai (359 comps)",
+     "40% of Samut Prakan median THB/rai (361 comps)",
      20
     ]
    ],
@@ -3052,7 +3053,7 @@
      15
     ],
     [
-     "27% of Bangkok median THB/rai (183 comps)",
+     "27% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3297,7 +3298,7 @@
      15
     ],
     [
-     "16% of Udon Thani median THB/rai (70 comps)",
+     "16% of Udon Thani median THB/rai (71 comps)",
      20
     ]
    ],
@@ -3346,7 +3347,7 @@
      15
     ],
     [
-     "23% of Lampang median THB/rai (156 comps)",
+     "23% of Lampang median THB/rai (158 comps)",
      20
     ]
    ],
@@ -3444,7 +3445,7 @@
      15
     ],
     [
-     "16% of Udon Thani median THB/rai (70 comps)",
+     "16% of Udon Thani median THB/rai (71 comps)",
      20
     ]
    ],
@@ -3493,7 +3494,7 @@
      15
     ],
     [
-     "39% of Nakhon Pathom median THB/rai (80 comps)",
+     "38% of Nakhon Pathom median THB/rai (82 comps)",
      20
     ]
    ],
@@ -3542,7 +3543,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (183 comps)",
+     "26% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3591,7 +3592,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (183 comps)",
+     "28% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3640,7 +3641,7 @@
      15
     ],
     [
-     "39% of Nakhon Pathom median THB/rai (80 comps)",
+     "38% of Nakhon Pathom median THB/rai (82 comps)",
      20
     ]
    ],
@@ -3689,7 +3690,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (183 comps)",
+     "28% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3738,7 +3739,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (183 comps)",
+     "25% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3787,7 +3788,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (183 comps)",
+     "25% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3836,7 +3837,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (183 comps)",
+     "25% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -3983,7 +3984,7 @@
      15
     ],
     [
-     "30% of Bangkok median THB/rai (183 comps)",
+     "30% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -4081,7 +4082,7 @@
      15
     ],
     [
-     "33% of Khon Kaen median THB/rai (132 comps)",
+     "33% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -4103,7 +4104,7 @@
    "cur": "THB",
    "m2": 26937,
    "rai": 16.84,
-   "baht_rai": 285110,
+   "baht_rai": 285108,
    "lat": 14.05499,
    "lon": 100.3999,
    "code": "TH-JB6MFG",
@@ -4130,7 +4131,7 @@
      15
     ],
     [
-     "10% of Pathum Thani median THB/rai (192 comps)",
+     "10% of Pathum Thani median THB/rai (193 comps)",
      20
     ]
    ],
@@ -4179,7 +4180,7 @@
      15
     ],
     [
-     "10% of Nakhon Pathom median THB/rai (80 comps)",
+     "9% of Nakhon Pathom median THB/rai (82 comps)",
      20
     ]
    ],
@@ -4277,7 +4278,7 @@
      15
     ],
     [
-     "16% of Nonthaburi median THB/rai (82 comps)",
+     "16% of Nonthaburi median THB/rai (87 comps)",
      20
     ]
    ],
@@ -4326,7 +4327,7 @@
      15
     ],
     [
-     "37% of Udon Thani median THB/rai (70 comps)",
+     "36% of Udon Thani median THB/rai (71 comps)",
      20
     ]
    ],
@@ -4375,7 +4376,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (183 comps)",
+     "25% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -4397,7 +4398,7 @@
    "cur": "THB",
    "m2": 28576,
    "rai": 17.86,
-   "baht_rai": 386338,
+   "baht_rai": 386344,
    "lat": 19.10244,
    "lon": 98.92006,
    "code": "TH-W8KAHK",
@@ -4571,7 +4572,7 @@
      15
     ],
     [
-     "12% of Pathum Thani median THB/rai (192 comps)",
+     "12% of Pathum Thani median THB/rai (193 comps)",
      20
     ]
    ],
@@ -4593,7 +4594,7 @@
    "cur": "THB",
    "m2": 9870,
    "rai": 6.17,
-   "baht_rai": 1604863,
+   "baht_rai": 1604798,
    "lat": 13.78373,
    "lon": 100.8181,
    "code": "TH-0AGHJC",
@@ -4620,7 +4621,7 @@
      15
     ],
     [
-     "20% of Bangkok median THB/rai (183 comps)",
+     "20% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -4767,7 +4768,7 @@
      15
     ],
     [
-     "7% of Nonthaburi median THB/rai (82 comps)",
+     "7% of Nonthaburi median THB/rai (87 comps)",
      20
     ]
    ],
@@ -4789,7 +4790,7 @@
    "cur": "THB",
    "m2": 32523,
    "rai": 20.33,
-   "baht_rai": 541155,
+   "baht_rai": 541152,
    "lat": 8.34858,
    "lon": 100.18713,
    "code": "TH-3SKP3W",
@@ -4865,7 +4866,7 @@
      15
     ],
     [
-     "31% of Bangkok median THB/rai (183 comps)",
+     "31% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -4963,7 +4964,7 @@
      15
     ],
     [
-     "34% of Nakhon Pathom median THB/rai (80 comps)",
+     "33% of Nakhon Pathom median THB/rai (82 comps)",
      20
     ]
    ],
@@ -5208,7 +5209,7 @@
      15
     ],
     [
-     "17% of Bangkok median THB/rai (183 comps)",
+     "17% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -5306,7 +5307,7 @@
      15
     ],
     [
-     "9% of Chachoengsao median THB/rai (95 comps)",
+     "9% of Chachoengsao median THB/rai (98 comps)",
      20
     ]
    ],
@@ -5355,7 +5356,7 @@
      15
     ],
     [
-     "12% of Bangkok median THB/rai (183 comps)",
+     "12% of Bangkok median THB/rai (185 comps)",
      20
     ]
    ],
@@ -5404,7 +5405,7 @@
      15
     ],
     [
-     "32% of Udon Thani median THB/rai (70 comps)",
+     "31% of Udon Thani median THB/rai (71 comps)",
      20
     ]
    ],
@@ -5539,7 +5540,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (132 comps)",
+     "56% of Khon Kaen median THB/rai (133 comps)",
      12
     ]
    ],
@@ -5588,7 +5589,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (132 comps)",
+     "56% of Khon Kaen median THB/rai (133 comps)",
      12
     ]
    ],
@@ -5637,7 +5638,7 @@
      15
     ],
     [
-     "47% of Ubon Ratchathani median THB/rai (79 comps)",
+     "47% of Ubon Ratchathani median THB/rai (80 comps)",
      12
     ]
    ],
@@ -5686,7 +5687,7 @@
      15
     ],
     [
-     "46% of Ubon Ratchathani median THB/rai (79 comps)",
+     "46% of Ubon Ratchathani median THB/rai (80 comps)",
      12
     ]
    ],
@@ -5735,7 +5736,7 @@
      15
     ],
     [
-     "54% of Ubon Ratchathani median THB/rai (79 comps)",
+     "54% of Ubon Ratchathani median THB/rai (80 comps)",
      12
     ]
    ],
@@ -5784,7 +5785,7 @@
      15
     ],
     [
-     "54% of Khon Kaen median THB/rai (132 comps)",
+     "54% of Khon Kaen median THB/rai (133 comps)",
      12
     ]
    ],
@@ -5833,7 +5834,7 @@
      15
     ],
     [
-     "53% of Ubon Ratchathani median THB/rai (79 comps)",
+     "53% of Ubon Ratchathani median THB/rai (80 comps)",
      12
     ]
    ],
@@ -5882,7 +5883,7 @@
      15
     ],
     [
-     "54% of Pathum Thani median THB/rai (192 comps)",
+     "54% of Pathum Thani median THB/rai (193 comps)",
      12
     ]
    ],
@@ -5904,7 +5905,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125338,
+   "baht_rai": 125351,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
@@ -6071,7 +6072,7 @@
      15
     ],
     [
-     "57% of Lampang median THB/rai (156 comps)",
+     "57% of Lampang median THB/rai (158 comps)",
      12
     ]
    ],
@@ -6142,7 +6143,7 @@
    "cur": "THB",
    "m2": 30.6,
    "rai": 0.02,
-   "baht_rai": 111895425,
+   "baht_rai": 112041885,
    "lat": 13.67552,
    "lon": 100.61098,
    "code": "TH-Z9681M",
@@ -6211,7 +6212,56 @@
      15
     ],
     [
-     "48% of Pathum Thani median THB/rai (192 comps)",
+     "48% of Pathum Thani median THB/rai (193 comps)",
+     12
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/50044",
+   "name": "ที่ดินเปล่า บางเลน Nakhon Pathom",
+   "rg": "Nakhon Pathom",
+   "a": "บางเลน",
+   "tp": "land",
+   "usd": 85556,
+   "lp": "3080000",
+   "cur": "THB",
+   "m2": 4436,
+   "rai": 2.77,
+   "baht_rai": 1110911,
+   "lat": 13.99883,
+   "lon": 100.21642,
+   "code": "TH-NDTKJS",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 4076000,
+   "discount_pct": 24.4,
+   "total_drop_pct": 0,
+   "days_on_market": 1717,
+   "distress": 77,
+   "th_distress_score": 77,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "24.4% below appraisal",
+     10
+    ],
+    [
+     "1717 days on market",
+     15
+    ],
+    [
+     "58% of Nakhon Pathom median THB/rai (82 comps)",
      12
     ]
    ],
@@ -6302,7 +6352,7 @@
      15
     ],
     [
-     "47% of Pathum Thani median THB/rai (192 comps)",
+     "47% of Pathum Thani median THB/rai (193 comps)",
      12
     ]
    ],
@@ -6498,7 +6548,7 @@
      15
     ],
     [
-     "46% of Samut Prakan median THB/rai (359 comps)",
+     "46% of Samut Prakan median THB/rai (361 comps)",
      12
     ]
    ],
@@ -6519,8 +6569,8 @@
    "lp": "7500000",
    "cur": "THB",
    "m2": 35592,
-   "rai": 22.25,
-   "baht_rai": 337154,
+   "rai": 22.24,
+   "baht_rai": 337158,
    "lat": 18.21663,
    "lon": 103.34507,
    "code": "TH-6WG6H6",
@@ -6787,7 +6837,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -6873,7 +6923,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -6916,7 +6966,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -6959,7 +7009,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7002,7 +7052,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7045,7 +7095,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7131,7 +7181,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7217,7 +7267,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7260,7 +7310,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -7389,7 +7439,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8163,7 +8213,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8206,7 +8256,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8249,7 +8299,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8292,7 +8342,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8336,7 +8386,7 @@
      15
     ],
     [
-     "37% of Khon Kaen median THB/rai (132 comps)",
+     "38% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -8379,7 +8429,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8422,7 +8472,7 @@
      15
     ],
     [
-     "38% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8466,7 +8516,7 @@
      15
     ],
     [
-     "37% of Khon Kaen median THB/rai (132 comps)",
+     "37% of Khon Kaen median THB/rai (133 comps)",
      20
     ]
    ],
@@ -8509,7 +8559,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8552,7 +8602,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8595,7 +8645,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8638,7 +8688,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8681,7 +8731,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8724,7 +8774,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8767,7 +8817,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8810,7 +8860,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8853,7 +8903,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8896,7 +8946,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8939,7 +8989,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -8982,7 +9032,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9025,7 +9075,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9068,7 +9118,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9111,7 +9161,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9154,7 +9204,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9197,7 +9247,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9240,7 +9290,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9283,7 +9333,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9326,7 +9376,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9369,7 +9419,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9412,7 +9462,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
@@ -9455,50 +9505,7 @@
      15
     ],
     [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
-     20
-    ]
-   ],
-   "th_distress_tags": [
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/9201",
-   "name": "ที่ดินเปล่า ปักธงชัย Nakhon Ratchasima",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-6RQG87",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "total_drop_pct": 0,
-   "days_on_market": 1717,
-   "distress": 75,
-   "th_distress_score": 75,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "1717 days on market",
-     15
-    ],
-    [
-     "37% of Nakhon Ratchasima median THB/rai (1001 comps)",
+     "38% of Nakhon Ratchasima median THB/rai (1006 comps)",
      20
     ]
    ],
