@@ -66,6 +66,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    const access=tab==='pnw-assemblies'
+      ? await readJSON('snowrecon_us/pnw-assemblies/winter_access.json').catch(()=>null) : null;
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
         dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
@@ -76,6 +78,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
       return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
         members:v.parcel_shapes||v.parcels,review:v,
+        winterAccess:access?.paths?.find(p=>p.representative===listing.snowrecon_id),
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
         legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
         rejected:v.tier==='fail'||rejected.includes(v)};

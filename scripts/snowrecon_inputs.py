@@ -171,6 +171,11 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    **{f"docs/snowrecon_us/{deck}/winter_access.json": ((
+        "scripts/snowrecon_winter_access.py", "scripts/snowrecon_site_profiles.py",
+        f"docs/snowrecon_us/{deck}/index.json",
+        *(("docs/snowrecon_us/mtidwy-assemblies/sites.json",) if deck=="mtidwy-assemblies" else ())),
+        "winter_access.py build") for deck in ("mtidwy-assemblies","pnw-assemblies")},
     "docs/snowrecon_us/mtidwy-assemblies/sites.json": ((
         "scripts/snowrecon_site_profiles.py", "docs/snowrecon_us/mtidwy-assemblies/index.json",
         "docs/snowrecon_us/mtidwy-assemblies/assemblies.json", *US_GATE_INPUTS), "site_profiles.py build"),
