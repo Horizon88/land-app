@@ -94,13 +94,15 @@ const { chromium } = require("playwright");
         site.id +
         "#snowrecon-backlog-106";
       await page.goto(url, { waitUntil: "domcontentloaded" });
-      await page.locator("#snowMap .growth-lot").first().waitFor();
+      const reduction = require("../docs/snowrecon_lot_min.json").rows.find(r=>r.id===site.id)?.site;
+      const selector = reduction ? "#snowMap .review-member" : "#snowMap .growth-lot";
+      await page.locator(selector).first().waitFor({state:"attached"});
       assert.equal(
-        await page.locator("#snowMap .growth-lot").count(),
-        site.map.parcels.length,
+        await page.locator(selector).count(),
+        (reduction || site).map.parcels.length,
       );
       assert.ok((await page.innerText(".snow-progress")).includes(site.id));
-      assert.ok((await page.innerText(".snow-body")).includes(site.seed));
+      assert.ok((await page.innerText(".snow-body")).includes(reduction ? "reduced from "+site.map.parcels.length+" lots" : site.seed));
       await fits();
     };
     for (const s of sites) await open(s);

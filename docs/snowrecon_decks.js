@@ -40,6 +40,37 @@ function candidate(site, existing) {
     members:lots.map(p=>p.geometry),review:{...site,area,tier}};
 }
 
+// Keep the original vote key and parcel evidence. A reduction has its own
+// measured geometry. Never carry a parent's terrain or capacity onto it.
+export function lotLabel(count,policy){
+  const label=count+' lot'+(count===1?'':'s');
+  return count>policy.pitch_max_lots
+    ? label+' · not pitched (≥ '+(policy.pitch_max_lots+1)+' lots, '+policy.source.split(' ').slice(0,2).join(' ')+')' : label;
+}
+
+function byLots(rows,report){
+  const results=new Map(report.rows.map(r=>[r.id,r]));
+  return rows.map(source=>{
+    const result=results.get(source.snowrecon_id);
+    const row=result?.site?candidate(result.site,source):source;
+    if(result?.site) {
+      row.originalReview=source.review;
+      if(source.candidate) row.candidate=source.candidate;
+    }
+    const v=row.review;
+    v.lot_count=v.map.parcels.length;
+    v.lotLabel=lotLabel(v.lot_count,report.policy);
+    if(result){
+      const count=result.trials.length;
+      v.lotSearch=result.site?'reduced from '+result.original+' lots · pending acceptance':
+        result.status==='dem1a_pending'?'Terrain tiles pending':
+        result.status==='cap'?'No reduction in '+count+' trials · search capped':
+        'No smaller eligible subset passed · '+count+' tested';
+    }
+    return row;
+  }).sort((a,b)=>a.review.lot_count-b.review.lot_count);
+}
+
 export function register(base,catalog,{readJSON,westernListing,findListing}) {
   const cache=new Map(), pending=new Map(), notices=new Map();
   // These pages stored bare IDs locally before they had Swipe votes.
@@ -53,9 +84,9 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
     if(tab==='top-picks'){
-      const [book]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),import('./snowrecon_candidate_book.js')]);
+      const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
       window.CandidateBook.setBook(book);
-      return book.groups.map(s=>({...candidate(s,findListing(s.id)),candidate:s}));
+      return byLots(book.groups.map(s=>({...candidate(s,findListing(s.id)),candidate:s})),report);
     }
     if(tab==='fringe'){
       // One review identity, including votes and note pins, across both views.
@@ -64,14 +95,15 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
-      return cards(readJSON,candidate);
+      return byLots(await cards(readJSON,candidate),await readJSON("snowrecon_lot_min.json"));
     }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
       const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks')]);
       const sites=new Map(plots('top-picks').map(r=>[r.snowrecon_id,r]));
       return Object.entries(report.sites).map(([id,s])=>{
-        const row=sites.get(id);
+        const entry=sites.get(id);
+        const row=entry.review.reduced_from?candidate(entry.originalReview,entry):entry;
         return {...row,candidate:null,review:{...row.review,capacity:s.tiers}};
       });
     }
@@ -83,7 +115,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         'furano-roads':['furano_roads'], ashibetsu:['ashibetsu_g02_22']
       };
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
-      return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
+      const rows=sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
+      return rows.length?byLots(rows,await readJSON('snowrecon_lot_min.json')):rows;
     }
     if(tab==='orwa-assemblies-3'){
       const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
@@ -141,7 +174,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
-  const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):exact?x:Math.round(x))+' m':'unverified';
+  const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
@@ -174,12 +207,16 @@ export function summary(r){
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
   if(r.cf==='Japan'){
+    if(v.lotLabel) {
+      lines[0]=v.lotLabel+(v.lotSearch?' · '+v.lotSearch:'')+' · '+lines[0];
+    }
+    if(v.shares_lots_with?.length) lines.push('Shared lots · choose one with '+v.shares_lots_with.join(', '));
     if(v.liftGrowth) lines.push(...v.liftGrowth);
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
       'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
-    if(v.graded) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
+    if(v.graded?.some(Number.isFinite)) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
   } else {

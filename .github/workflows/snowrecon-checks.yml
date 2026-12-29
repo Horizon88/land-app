@@ -23,6 +23,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_candidate_ops.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
+      - run: python scripts/check_snowrecon_lot_min.py
       - run: python scripts/check_snowrecon_backlog_106.py
       - run: python scripts/check_snowrecon_lift_growth.py
       - run: python scripts/check_snowrecon_capacity_new_sites.py
@@ -77,6 +78,7 @@ jobs:
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lot_min.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_106.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs

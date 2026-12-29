@@ -17,6 +17,7 @@ import rasterio
 import shapely as sh
 
 import snowrecon_inputs as inputs
+import snowrecon_lot_min as minimum
 import snowrecon_handoff_audit as audit
 
 import snowrecon_resorts as views
@@ -39,6 +40,8 @@ PIN = {
 }
 DEPS = inputs.BOOK_SOURCES + (
     inputs.BOOK95,
+    inputs.LOT_MIN,
+    inputs.LOT_POLICY,
     inputs.NISEKO_SEARCH,
     inputs.FRINGE,
     "scripts/snowrecon_candidate_book.py",
@@ -172,6 +175,7 @@ def clear_targets(site):
 def ranking(s):
     robust = all(s["snow"][k]["verdict"] == "pass" for k in ("G02-12", "G02-22"))
     return (
+        s["lot_count"],
         len(s["needs"]),
         not robust,
         -len(clear_targets(s)),
@@ -184,14 +188,18 @@ def ranking(s):
 
 
 def lookup(s):
-    return s["lane"] != "verify-doyu" and set(s["needs"]) <= {MESH}
+    return (
+        not minimum.label(len(s["map"]["parcels"]))
+        and s["lane"] != "verify-doyu"
+        and set(s["needs"]) <= {MESH}
+    )
 
 
 def packet(book):
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(
-        "group rank needs town 所在 地番 area_m2 map_link G02-12_cm G02-22_cm DSM_clear highway winter lookup_now lot_sha256 configurations".split()
+        "lot_count group rank needs town 所在 地番 area_m2 map_link G02-12_cm G02-22_cm DSM_clear highway winter lookup_now lot_sha256 configurations original_lot_count in_primary pitch evidence_scope".split()
     )
     for s in book["groups"]:
         parts = {}
@@ -203,6 +211,7 @@ def packet(book):
         for h, p in parts.items():
             writer.writerow(
                 [
+                    s["lot_count"],
                     s["id"],
                     s["rank"],
                     "+".join(s["needs"]),
@@ -223,6 +232,10 @@ def packet(book):
                     "yes" if lookup(s) else "no",
                     h,
                     "|".join(members[h]),
+                    len(s["map"]["parcels"]),
+                    "yes" if h in s.get("primary_hashes", s["audit"]["hashes"]) else "no",
+                    s["pitch"],
+                    "original assembly" if "reduced_from" in s else "primary",
                 ]
             )
     return out.getvalue()
@@ -300,7 +313,7 @@ def guidance(groups, example):
         ),
         (
             "Authorize lookups within 5 m of a single cutoff?",
-            f"小樽市 {otaru['id']} misses the median return by {float(otaru['miss']['shortfall_m']):.2f} m. 赤井川村 base 33 misses by {base['miss']['shortfall']:.2f} m. Its {1 + len(base['alternatives'])} configurations are mutually exclusive. The packet lists each lot once with its configurations. Discretion remains a lookup hold.",
+            f"小樽市 {otaru['id']} misses the median return by {float(otaru['miss']['shortfall_m']):.2f} m. The original 赤井川村 base 33 assembly misses by {base['miss']['shortfall']:.2f} m. Its {1 + len(base['alternatives'])} configurations are mutually exclusive. The packet lists each lot once with its configurations. Discretion remains a lookup hold.",
         ),
         (
             "Allow private 保安林 ski-through without clearing?",
@@ -322,7 +335,7 @@ def guidance(groups, example):
     return dict(
         questions=questions,
         notes=[
-            "The map shows the original assembly. Alternatives share lots and cannot be combined. A summit and the best sampled viewpoint can differ. Neither proves visibility. The DSM includes vegetation and buildings. Its date, resolution and vertical reference differ from GSI. A blocked ray does not identify the obstruction.",
+            "Reduced maps show the selected subset. The lookup packet retains original evidence and marks the selected lots in_primary. Alternatives share lots and cannot be combined. A summit and the best sampled viewpoint can differ. Neither proves visibility. The DSM includes vegetation and buildings. Its date, resolution and vertical reference differ from GSI. A blocked ray does not identify the obstruction.",
             "Network distance follows eligible OSM centrelines from the nearest road point to a secondary or larger road within local 0.25° windows. It ignores travel direction and legal entry restrictions. Motorway proximity does not establish access. The GSI offset measures from the OSM point to the nearest mapped centreline in sampled tiles. Winter service remains unverified.",
             "T0 is the base. T1 adds reachable clearable lots. T2 adds ski-only terrain where measured. Each tier uses its own high point for the GSI view. The comparison grants no additional rights.",
         ],
@@ -347,6 +360,17 @@ def sheet(data):
         "[Plot Swipe](index.html#snowrecon-candidates) · [Lookup packet](../data/snowrecon_candidate_book.csv)",
         "",
         f"{len(data['groups'])} distinct groups. Shared lots are alternatives. Each group counts once. All changes remain pending acceptance.",
+        "",
+        "## Smaller assemblies pending acceptance",
+        "",
+        "[Selected lots](../data/snowrecon_handoff_lot_min.csv) · Parent views and capacity do not transfer to smaller assemblies. Groups of ten or more lots are not pitched.",
+        "",
+        "|Group|Town|Original lots|Selected lots|",
+        "|---|---|---:|---:|",
+        *(
+            f"|[{r['id'][:16]}](index.html?plot={r['id']}#snowrecon-{minimum.deck(r['id'])})|{r['town']}|{r['original']}|{r['count']}|"
+            for r in data["reductions"]
+        ),
         "",
         "## Nine open questions",
         "",
@@ -479,12 +503,34 @@ def build():
             }
             require(view.get("dsm", rays) == rays, "Run 95 DSM drift")
             view["dsm"] = rays
+    # Keep the full audited configurations and their measured evidence intact.
+    # Swipe reads the selected geometry from the same stamped Run 113 report.
+    reduced = {
+        r["id"]: r["site"] for r in inputs.cached_payload(inputs.LOT_MIN)["rows"]
+        if "site" in r
+    }
+    for s in groups:
+        for c in [s, *s["alternatives"]]:
+            c["lot_count"] = len(c["map"]["parcels"])
+            c["pitch"] = minimum.label(c["lot_count"])
+        if s["id"] in reduced:
+            site = reduced[s["id"]]
+            hashes = site["audit"]["hashes"]
+            require(set(hashes) < set(s["audit"]["hashes"])
+                    and len(set(hashes)) == site["lot_count"]
+                    and site["reduced_from"] == s["lot_count"], "primary subset")
+            s.update(primary_hashes=hashes, reduced_from=s["lot_count"],
+                     lot_count=site["lot_count"], pitch=site["pitch"])
     groups.sort(key=ranking)
     for i, s in enumerate(groups, 1):
         s["rank"] = i
     example = control()
     return dict(
         groups=groups,
+        reductions=[
+            dict(id=r["id"], town=r["town"], original=r["reduced_from"], count=r["lot_count"])
+            for r in sorted(reduced.values(), key=lambda r: r["lot_count"])
+        ],
         targets=targets,
         decision_only=example,
         guidance=guidance(groups, example),
