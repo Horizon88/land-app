@@ -1,0 +1,252 @@
+{
+  "windows": {
+    "st-helens-w": {
+      "records": 233,
+      "screened": 127,
+      "invalid_id": 0,
+      "private": 83,
+      "tribal": 0,
+      "public": 44,
+      "outside_dem": 0,
+      "singles": 83,
+      "assemblies": 155,
+      "above_floor": 64,
+      "within_margin": 6,
+      "unknown_floor": 0,
+      "routed": 70,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 238
+      },
+      "binding_gates": {
+        "relief": 10,
+        "floor": 164,
+        "road": 0,
+        "steep": 64
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    },
+    "st-helens-e": {
+      "records": 118,
+      "screened": 26,
+      "invalid_id": 0,
+      "private": 0,
+      "tribal": 0,
+      "public": 26,
+      "outside_dem": 0,
+      "singles": 0,
+      "assemblies": 0,
+      "above_floor": 0,
+      "within_margin": 0,
+      "unknown_floor": 0,
+      "routed": 0,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 0
+      },
+      "binding_gates": {
+        "relief": 0,
+        "floor": 0,
+        "road": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    },
+    "lewis-river": {
+      "records": 271,
+      "screened": 83,
+      "invalid_id": 0,
+      "private": 12,
+      "tribal": 0,
+      "public": 71,
+      "outside_dem": 0,
+      "singles": 12,
+      "assemblies": 14,
+      "above_floor": 0,
+      "within_margin": 0,
+      "unknown_floor": 0,
+      "routed": 0,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 26
+      },
+      "binding_gates": {
+        "relief": 9,
+        "floor": 17,
+        "road": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    },
+    "mineral": {
+      "records": 1792,
+      "screened": 197,
+      "invalid_id": 21,
+      "private": 58,
+      "tribal": 0,
+      "public": 118,
+      "outside_dem": 0,
+      "singles": 58,
+      "assemblies": 77,
+      "above_floor": 31,
+      "within_margin": 0,
+      "unknown_floor": 25,
+      "routed": 56,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 5,
+        "fail": 130
+      },
+      "binding_gates": {
+        "relief": 17,
+        "floor": 67,
+        "road": 0,
+        "steep": 50,
+        "intermediate": 1
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 5
+    },
+    "snoqualmie-w": {
+      "records": 533,
+      "screened": 141,
+      "invalid_id": 0,
+      "private": 14,
+      "tribal": 0,
+      "public": 127,
+      "outside_dem": 0,
+      "singles": 14,
+      "assemblies": 19,
+      "above_floor": 11,
+      "within_margin": 0,
+      "unknown_floor": 0,
+      "routed": 11,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 33
+      },
+      "binding_gates": {
+        "relief": 0,
+        "floor": 22,
+        "road": 0,
+        "steep": 11
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    },
+    "stevens-pass-w": {
+      "records": 2516,
+      "screened": 167,
+      "invalid_id": 0,
+      "private": 58,
+      "tribal": 0,
+      "public": 109,
+      "outside_dem": 0,
+      "singles": 58,
+      "assemblies": 81,
+      "above_floor": 11,
+      "within_margin": 0,
+      "unknown_floor": 84,
+      "routed": 95,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 1,
+        "fail": 138
+      },
+      "binding_gates": {
+        "relief": 7,
+        "floor": 38,
+        "road": 0,
+        "steep": 89,
+        "intermediate": 5
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 1
+    },
+    "hood-west": {
+      "records": 3,
+      "screened": 1,
+      "invalid_id": 0,
+      "private": 0,
+      "tribal": 0,
+      "public": 1,
+      "outside_dem": 0,
+      "singles": 0,
+      "assemblies": 0,
+      "above_floor": 0,
+      "within_margin": 0,
+      "unknown_floor": 0,
+      "routed": 0,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 0
+      },
+      "binding_gates": {
+        "relief": 0,
+        "floor": 0,
+        "road": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    },
+    "hood-south": {
+      "records": 10,
+      "screened": 0,
+      "invalid_id": 0,
+      "private": 0,
+      "tribal": 0,
+      "public": 0,
+      "outside_dem": 0,
+      "singles": 0,
+      "assemblies": 0,
+      "above_floor": 0,
+      "within_margin": 0,
+      "unknown_floor": 0,
+      "routed": 0,
+      "tiers": {
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 0
+      },
+      "binding_gates": {
+        "relief": 0,
+        "floor": 0,
+        "road": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "published": 0
+    }
+  },
+  "passes": 0,
+  "distinct_pass_sites": 0
+}
