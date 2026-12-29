@@ -879,6 +879,11 @@
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
+    if (row.westNeighbors) {
+      neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
+      }));
+    }
     const lat = row.lat, lon = row.lon;
     const pad = 0.18;
     const current = currentId;
@@ -964,6 +969,7 @@
       plotLayer = L.geoJSON(members || ft, {
         style: members ? {...STYLE.parcel, weight:1.35, className:'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
       if (wave) wave.parcels.forEach((geometry,i) => {
@@ -1505,7 +1511,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (!row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    else if (!row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.wySweep || row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 

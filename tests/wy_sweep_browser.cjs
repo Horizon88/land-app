@@ -22,69 +22,49 @@ const { chromium } = require("playwright"),
           return route.fulfill({ status: 404 });
         return route.fulfill({ path: f });
       });
-      await page.goto("https://land.test/index.html#snowrecon-wy-sweep", {
-        waitUntil: "commit",
-      });
-      await page.waitForURL(/swmt\/index.html.*wy-sweep/);
-      await page.waitForSelector(".mt-neighbors", { timeout: 30000 });
-      await page.waitForSelector(".snow-steepness canvas", { timeout: 30000 });
-      await page.waitForFunction(
-        () =>
-          [...document.querySelectorAll(".snow-steepness canvas")].some((c) => {
-            const pixels = c.getContext("2d").getImageData(0, 0, 256, 256).data;
-            const [r, g, b] = SnowReconMap.STYLE.violet.rgb;
-            for (let i = 0; i < pixels.length; i += 4)
-              if (
-                pixels[i] === r &&
-                pixels[i + 1] === g &&
-                pixels[i + 2] === b &&
-                pixels[i + 3]
-              )
-                return true;
-            return false;
-          }),
-        null,
-        { timeout: 60000 },
-      );
-      const a = await page.evaluate(() => [
-        document.body.scrollWidth,
-        document.querySelector("#summary").innerText,
-        document.querySelector("#parcel").textContent,
-        Array.from(document.querySelectorAll("path"))
-          .filter((p) => p.getAttribute("fill") === "none")
-          .map((p) => p.getAttribute("stroke"))
-          .slice(0, 20),
-      ]);
-      console.log(width, a, errors);
-      assert.ok(a[0] <= width);
-      assert.ok(a[3].includes("#fff") && a[3].includes("#ffffff"));
-      assert.ok(
-        a[1].includes(data.distinct_pass_sites + " distinct pass sites"),
-      );
-      assert.equal(a[2], data.rows[0].parcel.replaceAll("+", " + "));
-      const metrics = await page.textContent("#metrics");
-      for (const field of ["drop", "return_15_25_m", "road_m", "vert_above_snowline_m"])
-        assert.ok(metrics.includes(data.rows[0][field] + " m"), field);
-      assert.ok(metrics.includes("Winter access") && metrics.includes("unknown"));
-      assert.equal(await page.textContent("#badge"), data.rows[0].tier);
-      const hit = data.rows.find(r => r.tier === "discretion");
-      if (hit) {
-        await page.selectOption("#tier", "discretion");
-        const shortfall = hit.calibration.shortfall;
-        assert.equal(await page.textContent("#badge"), "discretion");
-        const note = await page.textContent("#metrics");
-        assert.ok(note.includes(shortfall.value + " m"));
-        assert.ok(note.includes(-shortfall.margin + " m under " + shortfall.threshold + " m"));
-        assert.ok(note.includes(hit.vert_above_snowline_m + " m"));
-        assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-      }
-      await page.selectOption("#tier", "fail");
-      assert.equal(await page.textContent("#badge"), "fail");
-      const parcel = await page.textContent("#parcel");
-      await page.reload({waitUntil: "domcontentloaded"});
-      await page.waitForSelector(".mt-neighbors");
-      assert.equal(await page.textContent("#parcel"), parcel);
+      await page.route(/^https?:\/\/(?!land\.test\/)/, route => route.abort());
+      const url = "https://land.test/index.html#snowrecon-wy-sweep";
+      await page.goto(url, {waitUntil: "domcontentloaded"});
+      await page.waitForSelector("#snowPinBtn");
+      assert.equal(page.url(), url);
+      const first = data.rows[0], id = first.snowrecon_id;
+      const progress = page.locator(".snow-progress");
+      console.log(width, await progress.innerText());
+      const text = await page.textContent("#triageCard");
+      assert.ok(text.includes("1 of " + data.rows.length));
+      assert.ok(text.includes(first.vert_above_snowline_m + " m vertical above floor"));
+      const gap = first.calibration.shortfall;
+      assert.ok(text.includes(gap.value + " m — " + (-gap.margin) + " m under " + gap.threshold + " m, included by discretion"));
+      assert.ok(await page.locator("#snowExport").isVisible());
+      assert.ok((await progress.innerText()).includes(id));
+      await page.waitForSelector('.mt-neighbors[stroke="#ffffff"]');
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"][fill="none"]');
+      await page.waitForSelector(".snow-steepness canvas", {state:"attached"});
+      assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+      if (await page.locator("#snowHint").isVisible()) await page.click("#snowHint");
+      await page.click("#snowPinBtn");
+      await page.locator("#snowMap").click({position:{x:171,y:120},force:true});
+      await page.locator(".snow-pin-input").fill("Check access");
+      await page.click(".snow-pin-save");
+      await page.waitForFunction(id => SnowReconMap.exportObject().plots[id]?.pins[0]?.text === "Check access", id);
+      await page.click("#triKeep");
+      await page.waitForFunction(id => !document.querySelector(".snow-progress").innerText.includes(id), id);
+      await page.click("#triSkip");
+      await page.waitForFunction(() => document.querySelector("#snowPassed").innerText.includes("1"));
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.waitForSelector("#triKeep");
+      assert.match(await page.innerText("#snowKept"), /Kept 1/);
+      assert.match(await page.innerText("#snowPassed"), /Passed 1/);
+      assert.equal(await page.evaluate(id => SnowReconMap.exportObject().plots[id].pins[0].text, id), "Check access");
+      await page.click("#snowKept");
+      await page.locator("[data-jump]").first().click();
+      await page.waitForSelector(".snow-pin");
+      assert.ok((await progress.innerText()).includes(id));
+      await page.click("#snowPassed");
+      await page.locator("[data-jump]").first().click();
+      assert.ok((await progress.innerText()).includes(data.rows[1].snowrecon_id));
       assert.deepEqual(errors, []);
+      await page.close();
     }
   } finally {
     await browser.close();

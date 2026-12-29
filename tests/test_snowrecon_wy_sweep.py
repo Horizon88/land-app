@@ -102,3 +102,15 @@ def test_published_sweep():
             path.read_text(),
             re.I,
         )
+
+
+def test_idaho_publication_recheck():
+    report = load(sweep.ID.folder / "report.json")
+    previous = sweep.existing(sweep.ID)
+    for pid in ("RP06N43E227800", "RP06N43E270050"):
+        assert "id-sweep" in previous[pid]
+        assert "id-sweep" in report["also_in"][pid]
+    totals = report["totals"]
+    assert totals["prior"] == len(report["also_in"])
+    assert totals["new_ids"] + totals["prior"] == totals["records"]
+    assert totals["prior_after_screen"] <= totals["prior"]

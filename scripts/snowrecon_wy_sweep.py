@@ -82,7 +82,7 @@ ID = State(
     grid(42, -117.2, 16, 17),
     west.PARCELS["ID"][0],
     "PARCEL_ID,County,FIPS,ASR_ACRES,PUBLIC_STD,ASR_CATS",
-    COMMON + ("bear-river/plots", "panhandle/index"),
+    COMMON + ("bear-river/plots", "panhandle/index", "id-sweep/index"),
     mt.CACHE / "clearwater/id.zip",
     "https://www.sciencebase.gov/catalog/file/get/652d4f80d34e44db0e2ee45c?f=__disk__c1%2Fb6%2F23%2Fc1b623d4bbfb5653a3ae1e0968cc5176f6a8e322",
     "955f4e2d388a6869223eddfb9a0dea8a5207a6dc4139be494bd6adaf2495a2ad",
@@ -692,6 +692,25 @@ def summary(stats, rows):
 
 def report(s):
     raw = json.loads(((s.folder if s == MT else s.work) / "screen.json").read_bytes())
+    if s == ID:
+        # Recheck a cached screen against later publications without remodelling
+        # its terrain. Only previously rejected examples may be retired this way.
+        old = existing(s)
+        records = inventory(s, {r["cell"]: counts() for r in selected(s)})
+        overlap = (records.keys() & old.keys()) - raw["also_in"].keys()
+        if overlap:
+            rejected = {pid for row in raw["rows"] if row["tier"] == "fail"
+                        for pid in row["parcel"].split("+")}
+            if not overlap <= rejected:
+                raise ValueError("Idaho inventory changed, rebuild the screen")
+            for pid in sorted(overlap):
+                cell, _ = next(iter(records[pid].values()))
+                stats = raw["audit"][str(cell)]
+                stats["new_ids"] -= 1
+                stats["prior"] = stats.get("prior", 0) + 1
+                stats["prior_after_screen"] = stats.get("prior_after_screen", 0) + 1
+                raw["also_in"][pid] = sorted(old[pid])
+            raw["rows"] = [r for r in raw["rows"] if not overlap.intersection(r["parcel"].split("+"))]
     rows = raw["rows"]
     fits = json.loads((s.folder / "fits.json").read_bytes())["rows"]
     cells = []
@@ -844,7 +863,7 @@ def check_privacy(folder, check_us_metrics):
 
     for s in (WY, ID):
         base = folder if s == WY else folder / "idaho"
-        extra = {"README.md", "index.json", "idaho"} if s == WY else set()
+        extra = {"README.md", "index.json", "idaho", "deck.js"} if s == WY else set()
         require({p.name for p in base.iterdir()} == extra | {"masks", "fits.json", "report.json"})
         fits = read(base / "fits.json")
         require(set(fits) == {"rows"} and [(r["lat"], r["lon"]) for r in fits["rows"]] == s.grid)
@@ -870,7 +889,7 @@ def check_privacy(folder, check_us_metrics):
         cells = {r["cell"] for r in fits["rows"] if r["inside"] and r["floor_m"] is not None}
         require({p.name for p in (base / "masks").iterdir()} == {f"{k}.bin" for k in cells})
         metrics = set(counts()) | set(
-            "ambiguous prior new_ids passes distinct_pass_sites features invalid_ids fragmented off_mask".split()
+            "ambiguous prior prior_after_screen new_ids passes distinct_pass_sites features invalid_ids fragmented off_mask".split()
         )
         metrics.update(
             prefix + k
@@ -913,7 +932,7 @@ def check_privacy(folder, check_us_metrics):
         for pid, refs in report["also_in"].items():
             require(
                 re.fullmatch(pattern, pid)
-                and set(refs) <= {"wave2", "wyoming", "wy-ranch", "west-us", "bear-river", "panhandle"}
+                and set(refs) <= {"wave2", "wyoming", "wy-ranch", "west-us", "bear-river", "panhandle", "id-sweep"}
             )
         for r in cards:
             require(r["area"].endswith(", " + s.code) and set(r["area"][:-4].split(", ")) <= counties)

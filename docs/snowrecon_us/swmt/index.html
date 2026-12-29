@@ -78,7 +78,7 @@ if(sweep){
   document.querySelector('small').textContent='SNOWRECON  /  WYOMING & IDAHO';
   document.title=document.querySelector('h1').textContent='Wyoming high ground';
   el('fitBasis').textContent='Only high ground in cells with a verified 60 km snow fit was queried. Each candidate gets its own centroid fit.';
-  el('scope').textContent='Includes the Idaho backup and one rejected example per routed cell. Discretion requires a single shortfall of at most 5 m with every other gate verified.';
+  el('scope').textContent='Includes the Idaho report and up to one new rejected example per routed cell. Discretion requires a single shortfall of at most 5 m with every other gate verified.';
   const link=document.createElement('a');
   link.href=folder+'idaho/report.json';
   link.textContent='Idaho report';
