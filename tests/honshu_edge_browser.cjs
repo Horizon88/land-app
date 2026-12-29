@@ -1,0 +1,69 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+
+module.exports = async function checkEdge(browser, width=375) {
+  const root = path.resolve('docs');
+  const page = await browser.newPage({viewport:{width,height:840},hasTouch:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('https://land.test/**', route=>{
+    const f=path.resolve(root,'.'+new URL(route.request().url()).pathname);
+    return f.startsWith(root+path.sep)&&fs.existsSync(f)?route.fulfill({path:f}):route.fulfill({status:404});
+  });
+  page.setDefaultTimeout(15000);
+  try {
+    const url='https://land.test/index.html?plot=HON-EDGE-01#snowrecon-honshu';
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    const lead=page.locator('#honshuEdge');
+    await lead.waitFor();
+    // Deck rank keeps the unranked exception after all regular Honshu cards.
+    assert.match(await page.innerText('.snow-progress'),/^(\d+) of \1 · HON-EDGE-01/);
+    const label='National forest boundary-review exception · 2 lots';
+    assert.ok((await lead.innerText()).includes(label));
+    assert.doesNotMatch(await lead.innerText(),/discretion/i);
+    assert.match(await lead.innerText(),/Fails the 10 m national forest clearance rule/);
+    for(const value of ['281.25','165.62','151.21','145.49'])
+      assert.ok((await lead.innerText()).includes(value+' m'));
+    assert.match(await page.innerText('#edgeEvidence'),/national_10m_through/);
+    assert.match(await lead.innerText(),/84 m², up to 2\.11 m deep/);
+    assert.match(await lead.innerText(),/105.4 m and fails/);
+    const evidence=await page.innerText('#edgeEvidence');
+    assert.match(evidence,/unconfirmed/);
+    assert.match(evidence,/no clearing/);
+    assert.match(evidence,/Registry ownership and prefectural forest status are unchecked/);
+    assert.equal(await page.locator('#snowMapWrap').count(),1);
+    await page.click('#edgeEvidence summary');
+    assert.equal(await page.locator('#edgeEvidence li').count(),5);
+    assert.ok(await page.locator('.snow-body').evaluate(e=>e.scrollWidth<=e.clientWidth));
+    await page.locator('#snowMap path[stroke="#35ed89"]').first().waitFor({state:'attached'});
+    await page.click('#snowPinBtn');
+    await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
+    await page.fill('.snow-pin-input','Boundary check');
+    await page.click('.snow-pin-save');
+    await page.click('#triKeep');
+    await lead.waitFor({state:'detached'});
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await lead.waitFor();
+    assert.match(await page.innerText('.snow-progress'),/Kept/);
+    await page.locator('#snowMap .snow-pin').waitFor();
+    await page.click('#snowKeeps');
+    const kept=page.locator('[data-jump]').filter({hasText:'HON-EDGE-01'});
+    assert.ok((await kept.innerText()).includes(label+' · registry hold'));
+    assert.doesNotMatch(await kept.innerText(),/discretion/i);
+    await kept.click();
+    await lead.waitFor();
+    await page.click('#triSkip');
+    await lead.waitFor({state:'detached'});
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await lead.waitFor();
+    assert.match(await page.innerText('.snow-progress'),/Passed/);
+    assert.deepEqual(errors,[]);
+    console.log('Honshu boundary review, outlines, Keep, Pass and pin OK',width);
+  } catch(e) {
+    console.error(errors, (await page.locator('body').innerText()).slice(-900));
+    throw e;
+  } finally { await page.close(); }
+};
