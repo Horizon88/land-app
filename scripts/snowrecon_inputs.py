@@ -157,13 +157,28 @@ US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.j
                   "data/snowrecon_snowline.json", "docs/snowrecon_v2.json")
 CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
+SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
+SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 VIEW_CLEAR = "docs/snowrecon_view_clear_dem1a.json"
 VIEW_CLEAR_PACKET = "data/snowrecon_handoff_view_clear.csv"
 BACKLOG_105 = "docs/snowrecon_backlog_105.json"
 BACKLOG_105_PACKET = "data/snowrecon_handoff_backlog_105.csv"
 VIEW_FIRST = "docs/snowrecon_view_first.json"
 VIEW_FIRST_PACKET = "data/snowrecon_handoff_view_first.csv"
+# Earlier searches use the frozen Run 95 exclusion set. Feeding their own
+# results back to them via the current book would create a dependency cycle.
+BOOK95 = "docs/snowrecon_candidate_book.json"
+CANDIDATE_BOOK = "docs/snowrecon_candidate_book_v2.json"
+CANDIDATE_PACKET = "data/snowrecon_candidate_book.csv"
+CANDIDATE_SHEET = "docs/snowrecon_edmund_decisions.md"
+BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
+                FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    BOOK95: (BOOK_SOURCES, "candidate_book.py"),
+    CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
+                      CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",
+                      "scripts/snowrecon_handoff_audit.py", "scripts/snowrecon_resorts.py"),
+                     "candidate_book.py"),
     BACKLOG_106: ((BACKLOG_106_PACKET, LIFT_GROWTH, CACHE_COMPLETE, FRINGE, FRINGE_RDCL,
                    NISEKO_SEARCH, FURANO_ROADS, FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES,
                    GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, LANDUSE, PERMITS, DOYU_TABLE, RDCL,
@@ -210,6 +225,18 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "cache_complete.py --groups view-blocked,relief-band"),
+    SKITHROUGH_PREVIEW: ((BACKLOG_106, BACKLOG_105, "scripts/snowrecon_skithrough_preview.py",
+                   "scripts/snowrecon_bst_publish.py", "scripts/snowrecon_parcel_compare.py", CACHE_COMPLETE, VIEW_FIRST, "scripts/snowrecon_tile_plan.py",
+                   "scripts/snowrecon_view_first.py", "scripts/snowrecon_backlog_105.py", RANKOSHI_RESUME, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY,
+                      BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME, NISEKO_SEARCH, FURANO_ROADS, FRINGE,
+                      DECISION_PROOF, DOYU_TABLE, LANDUSE, PERMITS, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL,
+                      G02_22, MESH, POLICY_REPORT, TBAR_DECISION, "scripts/snowrecon_us_gates.json",
+                      "data/snowrecon_floor_check.json", "data/snowrecon_snowline.json", SKITHROUGH_PREVIEW_PACKET,
+                      "docs/snowrecon_candidate_book.json", "scripts/snowrecon_moj2026.json",
+                      *(f"scripts/snowrecon_{s}.py" for s in ("cache_complete", "fringe_g02_22", "niseko_g02_22", "components",
+                        "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
+                        "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
+                        "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
     VIEW_CLEAR: ((ASHIBETSU, BACKLOG_105, CACHE_COMPLETE, VIEW_FIRST, "scripts/snowrecon_tile_plan.py",
                       RANKOSHI_RESUME, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY,
                       BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME, NISEKO_SEARCH, FURANO_ROADS, FRINGE,
@@ -763,6 +790,7 @@ POLICY_READS = {
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
+    SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     VIEW_CLEAR: FLOOR | GATES | {"mesh_src"},
     BACKLOG_105: FLOOR | GATES | {"mesh_src"},
     FRINGE: FLOOR | GATES | {"mesh_src"},
@@ -810,6 +838,7 @@ BATCH_READS = {
     LIFT_GROWTH: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_FIRST: {"plots": LOTS | {"parcel_geometries"}},
     CACHE_COMPLETE: {"plots": LOTS | {"parcel_geometries"}},
+    SKITHROUGH_PREVIEW: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_CLEAR: {"plots": LOTS | {"parcel_geometries"}},
     BACKLOG_105: {"plots": LOTS | {"parcel_geometries"}},
     FRINGE: {"plots": LOTS | {"parcel_geometries"}},
@@ -984,7 +1013,15 @@ def gate_csv(raw, root, paths):
     return out.getvalue().encode()
 
 
+def book95_bytes(raw, root, paths):
+    # Reproduce exactly the exclusion snapshot read by the earlier searches.
+    data = json.loads(raw)
+    data.pop("_inputs", None)
+    return (json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+
 PROJECTIONS = {
+    (None, BOOK95): book95_bytes,
     (None, "data/snowrecon_handoff_batch.csv"): gate_csv,
     (None, PREVIEW_CSV): gate_csv,
     (HONSHU_RESORTS, PLOTS): json_projection(lambda data: [
@@ -1010,6 +1047,7 @@ PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
 PROJECTIONS[VIEW_CLEAR, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[BACKLOG_106, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[SKITHROUGH_PREVIEW, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[LIFT_GROWTH, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FRINGE, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[

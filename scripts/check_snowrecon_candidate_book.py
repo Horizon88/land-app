@@ -1,4 +1,4 @@
-"""Replay the standalone book, including XML audit, input hashes and both sight surfaces."""
+"""Check the Plot Swipe book against audited source products and pinned DSM tiles."""
 
 import json
 import re
@@ -11,7 +11,9 @@ def privacy(x):
         for k, v in x.items():
             book.require(
                 not re.search(
-                    "owner|proprietor|address|氏名|所有者|住所|登記名義", k, re.IGNORECASE
+                    "owner|proprietor|address|氏名|所有者|住所|登記名義",
+                    k,
+                    re.IGNORECASE,
                 ),
                 "personal field",
             )
@@ -24,6 +26,23 @@ def privacy(x):
 def check(data):
     privacy(data)
     rows = data["groups"]
+    book.require(data["decisions"] == book.decisions(rows), "switch totals")
+    book.require(book.SHEET.read_text() == book.sheet(data), "decision sheet drift")
+    originals = {s["id"]: s for s in book.additions()}
+    ids = [c["id"] for s in rows for c in [s, *s["alternatives"]]]
+    book.require(
+        len(ids) == len(set(ids)) and originals.keys() <= set(ids), "new site coverage"
+    )
+    for s in rows:
+        if s["id"] in originals:
+            ref = originals[s["id"]]
+            for k, v in ref.items():
+                if k == "view":
+                    book.require(
+                        s[k]["gsi"] == v["gsi"] and s[k]["bare"] == v["bare"], "GSI"
+                    )
+                else:
+                    book.require(s[k] == v, "source " + k)
     book.require(rows == sorted(rows, key=book.ranking), "order")
     seen = set()
     for i, s in enumerate(rows, 1):
@@ -59,11 +78,9 @@ def check(data):
 
 
 if __name__ == "__main__":
-    # Re-run from raw pinned sources rather than trusting cached output fields.
-    replay = json.loads(book.layers.encode(book.build()))
-    data = book.read(book.REPORT)
+    book.snapshot()
+    data = book.inputs.cached_payload(book.inputs.CANDIDATE_BOOK)
     check(data)
+    replay = json.loads(book.layers.encode(book.build()))
     book.require(data == replay, "candidate book drift")
-    print(
-        "Source fields, MOJ/A13, registry, roads, routes, capacity, GSI and DSM replay OK"
-    )
+    print("Source fields, stamped audits, switch counts and DSM replay OK")
