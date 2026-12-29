@@ -1833,7 +1833,7 @@ def check_cache_complete():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 105 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "0dbd13dd41ce2a6a7efea866869fcb027664fbcfcea65d29ebae60fa65ff98c5",
+    require(digest.hexdigest() == "b4fa285ddaacfcfe2b847e44b24dfd0d0dc41d7749be520ec6cab3bc141f364b",
             "unreviewed Run 105 survey or screenshots")
 
 

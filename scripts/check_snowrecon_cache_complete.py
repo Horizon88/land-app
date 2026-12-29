@@ -5,6 +5,7 @@ import hashlib
 import re
 
 import snowrecon_cache_complete as run
+import snowrecon_coverage_bounds as bounds
 from snowrecon_cache_complete import GROUPS, b, fringe, inputs, require
 
 
@@ -147,7 +148,7 @@ def validate(d):
             if "bounds" in r:
                 res = r["bounds"]
                 if "terrain" in res:
-                    require(run.bounds.classify(res)[0] == res["terrain"], "bounds verdict")
+                    require(bounds.classify(res) == (res["terrain"], res["mode"], res["miss"]), "bounds verdict")
                 else:
                     require(res["verdict"] in ("ineligible", "limit"), "bounds hold")
         else:

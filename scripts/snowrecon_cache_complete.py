@@ -18,9 +18,9 @@ from unittest.mock import patch
 import numpy as np
 import shapely as sh
 
-import snowrecon_coverage_bounds as bounds
 import snowrecon_fringe_g02_22 as fringe
 from snowrecon_fringe_g02_22 import b, bst, c, inputs, resorts, require
+from snowrecon_niseko_g02_22 import gaps
 
 COMMIT = "71cd38ba9ed4ea65414d2f00fc9964e88db79117"
 REPORT = "docs/snowrecon_view_first.json"
@@ -323,31 +323,22 @@ def views_from(points, targets, sample):
     return out
 
 
-def backup(row, geom, base, cap):
-    """Run 94 certificates are information only, even on a positive bound."""
-    if not cap.reserve(c.study_keys(geom) & cap.keys_available):
+def backup(row, geom, cap):
+    """Use Run 96's diagnostic-only gap report, never a gate waiver."""
+    require(row["missing"] and row["gate"] == "dem1a_pending", "bounds require pending tiles")
+    keys = c.study_keys(geom)
+    if not cap.reserve(keys & cap.keys_available):
         return dict(verdict="limit")
-    record = dict(stage="component", sha=None, ratio=None, run="r105")
-    result, _ = bounds.measure((record, geom, base, []))
-    return {
-        k: result[k]
-        for k in (
-            "ratio",
-            "sha",
-            "verdict",
-            "reason",
-            "terrain",
-            "mode",
-            "miss",
-            "relief_lb",
-            "return_lb",
-            "steep_lb",
-            "steep_ub",
-            "graded_3m",
-            "graded_5m",
-        )
-        if k in result
-    }
+    # Run 105 components contain only the base. Pin its surface for the
+    # same gap diagnostic as Run 96, then release the raster before replay.
+    ratio, _, sha = b.lidar.surface(geom, tile_keys=keys)[2:5]
+    record = dict(town=row["town"], stage="component", dem1a_sha256=sha)
+    result = gaps(geom, record, component=True)["bounds"]
+    if "terrain" in result:
+        # The pinned incomplete cohort has no certified return mode.
+        require(result["terrain"] in ("indeterminate", "certified fail"), "review new bounds evidence")
+        result["mode"] = None
+    return dict(result, ratio=ratio, sha=sha)
 
 
 def rank_key(site):
@@ -388,7 +379,7 @@ def evaluate(v, prior, terrain, queue, idx, pistes):
             row["coverage"] = pixels(g, row["keys"], partial)
             if row["coverage"]["ratio"] >= b.lidar.MIN_COVERAGE:
                 require("lot_delta" not in row, "unresolved lots on bounds footprint")
-                diagnostics.append((row, g, base))
+                diagnostics.append((row, g))
             continue
         before = len(runner.sites)
         with patch.object(b.lidar, "load", strict), patch.object(
@@ -400,10 +391,10 @@ def evaluate(v, prior, terrain, queue, idx, pistes):
             footprint = sh.geometry.shape(site["map"]["base"])
             site["view"] = viewpoints(footprint, partial, terrain, targets)
         print("Measured", row["town"], row["fingerprint"][:12], row["gate"], row["view"], flush=True)
-    for row, g, base in diagnostics:
+    for row, g in diagnostics:
         v.space()
         with patch.object(b.lidar, "load", partial):
-            row["bounds"] = backup(row, g, base, cap)
+            row["bounds"] = backup(row, g, cap)
         if row["coverage"]["ratio"] == 1:
             row["view"] = viewpoints(g, partial, terrain, targets)
         print("Bounds", row["town"], row["fingerprint"][:12], row["bounds"], flush=True)
