@@ -2859,6 +2859,8 @@ def check_base_usfs_study():
 
 
 def main():
+    from check_wy_snow_evidence import check as check_wy_snow
+    check_wy_snow()
     check_base_usfs_study()
     check_nv_shadow(DOCS.parent)
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")

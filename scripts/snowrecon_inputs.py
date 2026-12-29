@@ -178,6 +178,12 @@ LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    "data/snowrecon_us_wy_snow_evidence.json": ((
+        "scripts/snowrecon_wy_snow_evidence.py", "scripts/snowrecon_r2_lever.py",
+        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_snowline.py",
+        "data/snowrecon_us_wy_terrain_first.json", "data/snowrecon_snowline.json"), "wy_snow_evidence.py"),
+    "docs/snowrecon_us/wyoming/snow-evidence.json": ((
+        "scripts/snowrecon_wy_snow_evidence.py", "data/snowrecon_us_wy_snow_evidence.json"), "wy_snow_evidence.py"),
     **{f"docs/snowrecon_us/alaska/{borough}.json": ((
         *(f"scripts/snowrecon_{s}.py" for s in ("ak_terrain_first", "ak5_land", "ak5_routes", "ak_lidar",
             "ak_matsu", "ak_matsu_land", "ak_matsu_routes", "ak_snowfit", "clearwater_mt", "mtidwy_assemblies",
