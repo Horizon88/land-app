@@ -1741,7 +1741,7 @@ def check_candidate_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "c510b5a347988dc9fef8f0e8a2bd417be67a0eb6ed112494bfdcd42700845b4c",
+    require(digest.hexdigest() == "5b291abf46beb28c39948fb5ff3b97a229f4f62a4a880e19015ada92dadb0de7",
             "unreviewed operating evidence")
 
 

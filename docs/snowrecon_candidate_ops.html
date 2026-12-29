@@ -141,7 +141,7 @@ function render(s){
  add(box,'p',c.review?'Route review needed · display only. Recorded feasibility unchanged.':'Recorded route feasible · no traced segment exceeds 25°.',c.review?'warn':'');
  facts(box,[['Traced length',fmt(c.km,3)+' km'],['Distance ≤25°',fmt(100*c.share_le25)+'%'],['Maximum',fmt(c.max_deg)+'°'],['Steepest 30 m',fmt(c.steepest_30.degrees)+'° at '+fmt(c.steepest_30.start_m,1)+' m'],['Recorded maximum',s.cat_max_deg+'°']]);
  table(box,bands,[c.metres_by_band.map(v=>fmt(v,1)+' m')]);
- if(c.review)add(box,'p',c.alternative?'Alternative · '+c.alternative.cat_route_km+' km':s.status==='dem1a_pending'?'Alternative requires DEM1A.':'No alternative confirmed.');
+ if(c.review)add(box,'p',c.alternative?'Alternative · '+c.alternative.cat_route_km+' km':s.status==='dem1a_pending'?'An alternative needs a native replay after caching GSI tiles.':'No alternative confirmed.');
  box=article('Road access');
  facts(box,[['Road',a.osm?.highway||s.road_class||a.road_src||'Unspecified'],['GSI class',a.rdcl?.rdCtg||'Unknown'],['Width',a.rdcl?.rnkWidth||'Unknown'],['OSM access',a.osm?.access||'Unknown'],['Straight',fmt(a.straight_m)+' m'],['Network',a.network_m==null?'Unknown':a.network_m+' m'],['Winter service',a.osm?.winter_service||'Unknown'],['Seasonal',a.osm?.seasonal||'Unknown'],['Winter access',a.winter]]);
  box=article('Storm capacity · Run 103');
@@ -149,12 +149,12 @@ function render(s){
  add(box,'p','Expansion tiers are informational. Views are from each tier’s top.');
  box=article('Recorded snow · '+s.lane);
  facts(box,Object.entries(s.snow).filter(([k])=>k.startsWith('G02')).map(([k,v])=>[k,v.cm+' cm · '+v.verdict]));
- if(s.missing.length){const d=add(box,'details');add(d,'summary',s.missing.length+' missing DEM1A tile keys');add(d,'code',s.missing.join(' · '))}
+ if(s.missing.length){const d=add(box,'details');add(d,'summary',s.missing.length+' uncached DEM1A tiles · local cache only');add(d,'code',s.missing.join(' · '))}
 }
 async function show(i){
  pos=(i+entries.length)%entries.length;const s=entries[pos];
  $('pick').value=s.id;$('index').textContent=(pos+1)+' / '+entries.length;
- $('mode').textContent=s.surface+(s.status==='dem1a_pending'?' · '+s.basis+' · native pending':' · reproduced');
+ $('mode').textContent=s.surface+(s.status==='dem1a_pending'?' · '+s.basis+' · provisional, native tiles uncached':' · reproduced');
  $('status').textContent='Needs '+s.needs.map(k=>names[k]||k).join(' · ');
  $('swipe').href='index.html?plot='+encodeURIComponent(s.id)+'#snowrecon-'+(s.id.startsWith('R99-')?'fringe':'top-picks');
  history.replaceState(null,'','#'+s.id);
