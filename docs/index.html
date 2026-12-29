@@ -1368,13 +1368,16 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let bitterrootRequest;
   function loadBitterroot(){
-    return bitterrootRequest ||= readJSON('bitterroot/index.json').then(({rows,sites})=>{
+    return bitterrootRequest ||= Promise.all([
+      readJSON('bitterroot/index.json'),
+      readJSON('bitterroot/evidence/base_usfs_2.json').catch(()=>null)
+    ]).then(([{rows,sites},dossier])=>{
       const listings=rows.map((v,i)=>{
         const id='BR-'+v.ids.join('-');
         const rg='Bitterroot, MT';
         const row={...westernListing({...v,deck:'bitterroot',snowrecon_id:id,deck_rank:i+1}),
           rg,a:v.ids.join(' + '),name:rg+' · '+v.ids.join(' + ')};
-        snowValues.set(id,{...v,siteData:sites[v.site],
+        snowValues.set(id,{...v,baseReview:dossier?.cards?.[id],siteData:sites[v.site],
           floor_verdict:({true:'pass',false:'fail'})[v.gates.floor]??'unverified',steep_sustained:!v.gates.steep,
           return_15_25_m:v.return_m,osm_road_m:v.road,osm_road_class:'TIGER road',
           cat:{feasible:v.cat,round_trip_m_per_km:v.round_trip},lift:v.tbar});
@@ -3724,6 +3727,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       },
       summary:r=>{
         const v=snowFacts(r);
+        if(r.deck==='bitterroot' && v.baseReview) return 'Base + USFS (diagnostic) · '+v.baseReview.verdict+' · '+usFloorStatus(v);
         if(r.deck==='west-us' || r.deck==='bitterroot') return usDiscretion(v)||usFloorStatus(v)+' · '+usCapacity(v);
         return ('floor_verdict_v2' in v?floorPair(v):'Floor '+snowSymbol(snowFloorCheck(v)))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
       }},
@@ -3935,6 +3939,23 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       (s.usfs_units.length?' · '+escHtml(s.usfs_units.join(', '))+' · '+s.usfs_gap_within_50_m.toFixed(2)+' m gap':'')+'</div>'+
       '<div>'+escHtml(s.wilderness)+' · '+n(s.wilderness_m/1000)+' km</div></details></div>';
   }
+  function baseDossier(d){
+    if(!d) return '';
+    const road=d.private_road, ret=d.public_return;
+    const floors=['R1','R2','east_100'].map(k=>{
+      const f=d.floors[k], label=k==='east_100'?'East':k;
+      return label+' '+f.label+' · '+(f.floor_m==null?'no fit':usMetres(f.floor_m)+' m floor, '+usMetres(f.vert_above_floor_m)+' m above');
+    });
+    return `<div class="base-dossier"><strong>Base + USFS (diagnostic) · ${escHtml(d.verdict)}</strong>
+      <div>1 m lidar on a 3 m grid · R0 unverified</div>
+      <div>15–25° public return · ${ret?ret.vertical_m+' m drop over '+usMetres(ret.length_m)+' m':'none found'} · private return ${usMetres(d.private_return_m)} m</div>
+      <div>Earlier pixel test on lidar · ${usMetres(d.pixel_return_from_above_m)} m from above East. The route also checks each step’s grade.</div>
+      <div>Private road route · ${road?usMetres(road.length_m)+' m, '+usMetres(road.max_deg)+'° maximum · transfer gap '+usMetres(d.transfer_gap_m)+' m':escHtml(d.road_status)}</div>
+      <div>Longest steep run ${usMetres(d.steep_run_m)} m · wilderness ${usMetres(d.wilderness_m)} m away</div>
+      <div>East diagnostic · ${usMetres(d.reachable_public_ac)} reachable acres · ${usMetres(d.days_without_refill)} days without refill</div>
+      <div>${floors.map(escHtml).join('<br>')}</div>
+      <small>Over-snow vehicle designation unknown. Commercial guiding requires a USFS outfitter-guide permit. Private grade unchanged.</small></div>`;
+  }
   function snowMetrics(r){
     if(r.deck==='bitterroot'){
       const v=snowValues.get(r.snowrecon_id);
@@ -3949,6 +3970,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div>${usFloor(v)}</div>
         <div>${name} SNOTEL · ${v.siteData.elev} m · winter median ${v.siteData.depth} cm · mean interval ${v.storm} days between ≥10 cm depth gains</div>
         <div>${usCapacity(v)}</div>
+        ${baseDossier(v.baseReview)}
         <a href="bitterroot/methods.html" target="_blank" rel="noopener">Sources and screening limits</a></div>`;
     }
     if(r.deck==='west-us'){
