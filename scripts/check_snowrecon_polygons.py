@@ -825,6 +825,8 @@ def check_bundle():
             south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
+        from snowrecon_wyoming_map import check as check_wyoming
+        check_wyoming(ASSETS / "snowrecon_us/wyoming")
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
         lots = inventory()

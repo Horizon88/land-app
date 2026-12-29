@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyoming terrain review · SnowRecon</title>
+<link rel="stylesheet" href="../../vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b171c;color:#eef5f5;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:24px}
+header,nav,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.045em}h2{font-size:25px;letter-spacing:-.03em}
+small{color:#75e4e7;letter-spacing:.14em;font-size:12px;font-weight:700}
+p,footer,.legend,td{color:#b8cdd0}
+header{margin-bottom:18px}nav{margin:14px 0}
+select,button{color:inherit;font:inherit;background:#1c343d;border:1px solid #415760;border-radius:9px;padding:10px 15px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45}#next{background:#91f2ea;color:#11262b;border-color:transparent;font-weight:650}
+section{display:grid;grid-template-columns:1.32fr 1fr;border-radius:16px;border:1px solid #32464d;overflow:hidden;background:#14262e}
+#map{min-height:520px;background:#102027}
+article{padding:22px;min-width:0}
+.row{padding:8px 0;border-bottom:1px solid #2a4048;font-variant-numeric:tabular-nums}
+.row span{color:#afc2c6}
+#keys{font:14px/1.55 ui-monospace,monospace;color:#d6e2e5;overflow-wrap:anywhere;margin:10px 0}
+#decision{display:inline-block;padding:5px 10px;color:#ffbc98;background:#422c27;border-radius:6px;font-size:14px;font-weight:700;margin-bottom:10px}
+#decision.unknown{color:#e4ceff;background:#392b52}
+#reason{margin-bottom:10px;color:white}
+#location,footer,.legend,#extra{font-size:14px}#extra{margin-top:14px}
+#location{margin-top:12px}
+.legend{justify-content:start;margin:12px 0;gap:10px 20px}
+.legend span:before{content:"";display:inline-block;width:18px;height:3px;margin:0 6px 4px 0;background:var(--swatch)}
+details{border-top:1px solid #32464d;padding:14px 0}summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #284047;padding:7px;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+a{color:#8ee5e7}footer{margin-top:10px}
+@media(max-width:750px){main{padding:12px}section{display:block}#map{height:36vh;min-height:240px}article{padding:14px}header{gap:8px;margin-bottom:10px}button,select{padding:8px 12px}nav{margin:10px 0}h2{font-size:22px}.row{padding:6px 0}}
+</style>
+<main>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; FIELD REVIEW</small><h1>Wyoming terrain screen</h1></div>
+<select id="zone" aria-label="Study window"><option value="">All Wyoming options</option></select></header>
+<p id="summary">Loading the screening results…</p>
+<nav><button id="prev">← Previous</button><span id="position" aria-live="polite"></span><button id="next">Next →</button></nav>
+<section>
+<div id="map" aria-label="Terrain, selected parcels and neighbouring cadastral boundaries"></div>
+<article aria-live="polite">
+<b id="decision"></b><h2 id="name"></h2><div id="keys"></div>
+<p id="reason"></p><div id="metrics"></div>
+<p id="location"></p><p id="extra"></p>
+</article>
+</section>
+<div class="legend"><span style="--swatch:#22d3ee">Selected footprint</span><span style="--swatch:white">Parcel boundaries</span><span style="--swatch:#ad72df">25–35°</span><span style="--swatch:#e896ff">Above 35°</span></div>
+<details><summary>Window results and rejection counts</summary>
+<div style="overflow:auto"><table><thead><tr><th>Window</th><th>Stations</th><th>Floor (m)</th><th>Records</th><th>Screened</th><th>Options</th><th>Road misses</th><th>Floor misses</th><th>Return misses</th><th>Full evaluations</th></tr></thead><tbody id="counts"></tbody></table></div>
+<p>Counts include overlapping assembly alternatives. Early rejections record the first failed screen. A missing snow fit keeps a window unverified but does not excuse a measured terrain failure.</p></details>
+<footer>USGS 3DEP terrain · NOAA GHCN and SNOTEL · Wyoming and Idaho cadastral services · PAD-US · Census TIGER. White lines cover nearby parcels in the screened pages only. Mapped roads and public-land edges do not establish title, winter access or ski rights. <a href="methods.md">Methods</a> · <a href="../../index.html#snowrecon-west-us">Western deck</a></footer>
+</main>
+<script src="../../vendor/leaflet.js"></script>
+<script src="review.js"></script>
+</html>
