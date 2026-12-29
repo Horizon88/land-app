@@ -1561,6 +1561,30 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_rankoshi_finish():
+    import hashlib
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    pins = {
+        "docs/snowrecon_rankoshi_finish.json": "68dfa40f8c026686c0baaaf649010fb18fe447d8bac63ca2d28ca9ee37e873ad",
+        "docs/snowrecon_rankoshi_finish.html": "8663a034474d6ff0f6d02635ecbe15b3e514f5dd9df63e8484e18e928badd131",
+        "data/snowrecon_handoff_rankoshi_finish.csv": "6a7fec115b39ab3015f0f25ee8c58f22dab0e49389eb771ca0a7d060f0f99d04",
+        "docs/evidence/run101/gates.png": "8c310d9febc3d7e9a6f0f8f2f37050402347b2dab717f7859ee8e03092acbb36",
+        "docs/evidence/run101/overview.png": "36d78e19ba9b651d05e063f4c2187d93704d45c96376cf6934aa70071b49a5f3",
+        "docs/evidence/run101/surveys.png": "0fa32a21f422ed35a39a5cf83ef6578efb68f5ac0a16a83a32343fad813ef980",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run101"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 101 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 101 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def check_rankoshi_resume():
     import hashlib
     from check_snowrecon_niseko_g02_22 import privacy
@@ -2531,6 +2555,7 @@ def main():
     check_decisions()
     check_resume()
     check_view_first()
+    check_rankoshi_finish()
     check_rankoshi_resume()
     check_ashibetsu()
     check_furano_roads()
@@ -2573,6 +2598,8 @@ def main():
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery
     check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
+    from check_pnw_assemblies import check as check_assemblies
+    check_assemblies(DOCS/"snowrecon_us/pnw-assemblies")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
