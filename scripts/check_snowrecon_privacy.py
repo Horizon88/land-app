@@ -1421,6 +1421,72 @@ def check_minyurin():
     print("Checked 54 municipal aggregates, 6 aerials and 5 conditional parcel references.")
 
 
+def fringe_fields(data):
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 99 fields")
+
+    def geometry(g, kind):
+        require(set(g) == {"type", "coordinates"} and g["type"] == kind, "Run 99 geometry")
+        points = g["coordinates"]
+        depth = {"LineString": 1, "Polygon": 2, "MultiPolygon": 3}[kind]
+        require(coordinates(points, depth), "Run 99 coordinates")
+
+    fields(data, "cache_bytes census deferred funnel group native peak_bytes road_tiles roads sites slots "
+                 "tiles towns view_tiles")
+    for road in data["roads"].values():
+        fields(road, "absent admitted box cm12 cm22 code gsi_m margin_cm osm_m road source tiles")
+        geometry(road["box"], "Polygon")
+    for town in data["towns"].values():
+        fields(town, "cells codes funnel growth inventory missing_z17 parcel_tiles paths region registry slots "
+                     "stage2 tiles trials xml")
+        for cell in town["cells"]:
+            fields(cell, "box cm12 cm22 code km margin_cm native relief_5a screen source stage1")
+            geometry(cell["box"], "Polygon")
+        for trial in town["trials"]:
+            fields(trial, "base_cell bounds_info cat cells coverage_ratio dem1a_sha256 floor floor_src gate "
+                          "graded_3m graded_5m lots low median outline p25 parent relief_1a road_m stage steep tbar town")
+    for site in data["sites"]:
+        fields(site, "access audit cat_km cat_km_per_100m cat_max_deg cell dem dem_layers fingerprint flag "
+                     "graded ha hoan_pct id km kokuyu_pct lane low map median miss natural needs observer p25 "
+                     "permit reason relief road_m road_src share_le25 snow snow_robust station steep tier town "
+                     "view_clear_m view_status view_targets")
+        fields(site["audit"], "archive area_pct centroid_m errors fixes hashes input_sha256 lane old_pct "
+                              "outline_pct parcels recorded_area_pct seam_pct sha256 status")
+        fields(site["access"], "basis distance_m point road_src segment")
+        geometry(site["access"]["segment"], "LineString")
+        m = site["map"]
+        fields(m, "above35 band base cat natural parcels rays steep tbar track")
+        for key in ("base", "band", "above35", "steep", "natural"):
+            if m[key] is not None:
+                require(m[key]["type"] in ("Polygon", "MultiPolygon"), "Run 99 polygon")
+                geometry(m[key], m[key]["type"])
+        require(coordinates(m["cat"], 1) and coordinates(m["tbar"], 1), "Run 99 routes")
+        track = m["track"]
+        require(set(track) == {"type", "coordinates"} and track["type"] == "LineString" and
+                all(len(p) == 3 and coordinates(p[:2], 0) and type(p[2]) in (int, float)
+                    for p in track["coordinates"]), "Run 99 graded track")
+        for lot in m["parcels"]:
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "Run 99 parcel fields")
+            geometry(lot["geometry"], "Polygon")
+
+
+def check_fringe():
+    import hashlib
+    from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
+    data = cached_payload(FRINGE)
+    fringe_fields(data)
+    import csv
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FRINGE_PACKET).open(newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    require(rows[0] == header.split() and all(len(row) == len(rows[0]) for row in rows[1:]), "Run 99 packet fields")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "03e91713ce7abcca3575099c2da6ee6642e765595bef759a5a6abbc361c85e66", "Run 99 report")
+    require(hashlib.sha256((DOCS.parent / FRINGE_PACKET).read_bytes()).hexdigest() ==
+            "4d5efe55323d39a77547786aaac69f515e8492410c563d354c3418b2296cc2e2", "Run 99 packet")
+
+
 def check_return_scale():
     """Accept only the reviewed measurements and images, without upstream stamp churn."""
     import hashlib
@@ -1495,6 +1561,58 @@ def decision_refs(cards, current):
     return refs
 
 
+def furano_fields(data):
+    """Run 97 contains no finds. Any site or lookup row needs a new review."""
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 97 fields")
+
+    require(set(data) == {"absent", "cells", "groups", "prior", "sites", "tiles"} and data["sites"] == [],
+            "Run 97 report")
+    for key, row in data["cells"].items():
+        require(re.fullmatch(r"[0-9]{8}", key), "Run 97 mesh")
+        fields(row, "absent admitted box cm gsi_m link margin osm_m rdCtg region rnkWidth road screen "
+                    "segment sha256 state tile tiles town v1")
+        for field, kind, depth in (("box", "Polygon", 2), ("link", "LineString", 1), ("segment", "LineString", 1)):
+            g = row.get(field)
+            if field != "box" and g is None:
+                continue
+            require(set(g) == {"coordinates", "type"} and g["type"] == kind and coordinates(g["coordinates"], depth),
+                    "Run 97 geometry")
+    require(set(data["groups"]) == {"furano-core", "minami"}, "Run 97 groups")
+    for group in data["groups"].values():
+        fields(group, "backup queue slots tiles towns trials")
+        for row in group["queue"].values():
+            fields(row, "cm dem furano_km margin order region relief screen town v1")
+        for trial in group["trials"]:
+            fields(trial, "base_cell certificate certificate_reason code coverage_ratio dem1a_sha256 floor "
+                          "floor_src gate graded_3m graded_5m intersects lots low median outline p25 relief_1a "
+                          "road_m stage steep town")
+        for town in group["towns"].values():
+            fields(town, "admitted beyond certificates codes growth inventory measured parcel_marginal region "
+                         "registry screened stage_two stages unknown v1")
+            fields(town.get("growth", {}), "clear parcels protection base_only bases")
+            fields(town.get("inventory", {}), "area clearable components lots relief")
+            fields(town["stage_two"], "parcel_unknown")
+            fields(town["certificates"], "indeterminate ineligible")
+            fields(town["stages"], "bst component trim")
+            for counts in town["stages"].values():
+                fields(counts, "coverage return floor road")
+
+
+def check_furano_roads():
+    import csv
+    import hashlib
+    from snowrecon_inputs import FURANO_ROADS, FURANO_ROADS_PACKET, cached_payload
+    data = cached_payload(FURANO_ROADS)
+    furano_fields(data)
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "d553da97792b4f5f4d859ef750d08a9ef7c8f4c6a5a6f959d12c6443dc470b97", "Run 97 reviewed values")
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FURANO_ROADS_PACKET).open(newline="", encoding="utf-8") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 97 empty packet")
+
+
 def check_niseko():
     import hashlib
     from snowrecon_inputs import NISEKO_SEARCH, cached_payload
@@ -1525,6 +1643,38 @@ def check_niseko():
                 "Run 96 reviewed " + name)
         if path.suffix != ".png":
             privacy(path.read_text())
+
+
+def check_ashibetsu():
+    import csv
+    import hashlib
+    from snowrecon_inputs import ASHIBETSU, ASHIBETSU_PACKET, cached_payload
+    data = cached_payload(ASHIBETSU)
+    def fields(row, names):
+        require(set(row) == set(names.split()), "Run 100 fields")
+    fields(data, "status census order baseline measured planned slots tiles towns sites road_tiles native missing_z17 peak_bytes cache_bytes")
+    require(data["status"] == "archive_pending" and not data["sites"], "Run 100 survey only")
+    common = "town code source cm12 cm22 margin_cm furano_km relief_5a dem"
+    for row in data["order"]:
+        fields(row, common + " index priority_rank weight new_keys cumulative selected keys gate")
+    for town in data["towns"].values():
+        fields(town, "cells codes expected_xml funnel parcel_tiles region registry stage2 trials")
+        require(not town["trials"], "Run 100 pending trials")
+        for cell in town["cells"]:
+            fields(cell, common + " box native screen stage1" + (" elev_src" if "elev_src" in cell else ""))
+            fields(cell["box"], "type coordinates")
+            require(cell["box"]["type"] == "Polygon", "Run 100 mesh shape")
+            fields(cell["native"], "gate ratio relief_m sha256 voids")
+            fields(cell["native"]["voids"], "count largest_m2 area_m2")
+    packet = DOCS.parent / ASHIBETSU_PACKET
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with packet.open(encoding="utf-8", newline="") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 100 empty packet")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "ce2ee46f70050877b7d96fed582f7e518b5cf6027b44100b7e4b28c042a4e85b", "Run 100 report")
+    require(hashlib.sha256(packet.read_bytes()).hexdigest() ==
+            "5d1a208d1a8a1113a1c4ba248c8e7c780043c3202c343a2c138d5d08aa7d4c17", "Run 100 packet")
 
 
 def check_resume():
@@ -1572,6 +1722,21 @@ def check_decisions():
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     require(digest.hexdigest() == "aaa197159fe5e23823617167a82218465d2ed9088803862ba399cba41c61d8e6",
             "decision deck, packet or evidence")
+
+
+def check_capacity_new_sites():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
+
+    # Lock both the reviewed public text and the lot-fingerprint-only ledger.
+    digest = hashlib.sha256()
+    product = ROOT / CAPACITY_NEW_SITES
+    for path in (product, product.with_suffix(".html")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    require(digest.hexdigest() == "65445aa42b0fdc6b4be9a02a74426ea266710cb71cb06ea3159c206ed9c32861",
+            "unreviewed capacity report")
 
 
 def check_frontier():
@@ -2234,7 +2399,27 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_nv_sweep(folder):
+    import hashlib
+    # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
+    expected = {
+        "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
+        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
+        "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
+        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+    report = json.loads((folder/"report.json").read_bytes())
+    masks = {k+".bin":w["sha256"] for k,w in report["windows"].items() if w["dem_source"]}
+    require({p.name for p in (folder/"masks").iterdir()} == set(masks), "Nevada mask inventory")
+    for name, digest in masks.items():
+        require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
+
+
 def main():
+    check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
     truckee_privacy(DOCS / "snowrecon_us/truckee")
     from snowrecon_payette import check as check_payette
@@ -2252,9 +2437,12 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_ashibetsu()
+    check_furano_roads()
     check_niseko()
     if __package__:
         from .check_carson import check_carson
@@ -2285,9 +2473,13 @@ def main():
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
     from snowrecon_mtid_gaps import privacy as check_mtid_gaps
     check_mtid_gaps(DOCS/"snowrecon_us/mtid-gaps")
+    from check_or_gaps import check as check_or_gaps
+    check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
+    from check_pnw_recovery import check as check_recovery
+    check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
@@ -2309,6 +2501,7 @@ def main():
     require(comparison.pop("preview_source") == policy()["mesh_src"], "snow comparison switch")
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
+    check_fringe()
     check_return_scale()
     check_minyurin()
     check_forest_review()
