@@ -1,0 +1,670 @@
+{
+  "sources": {
+    "nevada": "ad63d65854111895c1bc89f53d5c06ae7dbba8b7",
+    "carson": "9611508b11dd8a7652cc4531ad684d48f6528022",
+    "snake-schell": "4806493623b2230680f38c60ba5a04aafadf0c01"
+  },
+  "windows": {
+    "Ruby": {
+      "source": "nevada",
+      "county": "Elko",
+      "lat": 40.515,
+      "lon": -115.44999999999999,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 6,
+          "r2": 0.9413694911195739,
+          "floor_m": 2442.5921944246443,
+          "se_m": 18.26062270505233
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 6,
+          "r2": 0.9413694911195739,
+          "floor_m": 2442.5921944246443,
+          "se_m": 18.26062270505233
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 8,
+          "r2": 0.6777585379724917,
+          "floor_m": 2501.440861337483,
+          "se_m": 75.16731493881078
+        }
+      ],
+      "records": 1876,
+      "tiers": {
+        "pass": 1,
+        "fail": 4
+      },
+      "resort_controls": 0,
+      "binding": {
+        "intermediate": 4
+      },
+      "stop": "Existing terrain pass retained. No additional site verified."
+    },
+    "East Humboldt": {
+      "source": "nevada",
+      "county": "Elko",
+      "lat": 40.925,
+      "lon": -115.09,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 4,
+          "r2": 0.9243608616391497,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.4866416252845258,
+          "floor_m": 2511.952237869889,
+          "se_m": 102.66499586385859
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 11,
+          "r2": 0.5933728773726712,
+          "floor_m": 2487.217054411943,
+          "se_m": 76.63711924681182
+        }
+      ],
+      "records": 457,
+      "tiers": {
+        "unverified": 6,
+        "fail": 32
+      },
+      "resort_controls": 0,
+      "binding": {
+        "floor": 6,
+        "intermediate": 29,
+        "steep": 1,
+        "road": 2
+      },
+      "stop": "Insufficient local snow evidence. Remaining cards failed measured gates."
+    },
+    "Jarbidge": {
+      "source": "nevada",
+      "county": "Elko",
+      "lat": 41.805,
+      "lon": -115.42,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 13,
+          "r2": 0.3302435363820071,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 13,
+          "r2": 0.3302435363820071,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 17,
+          "r2": 0.47256538572235735,
+          "floor_m": 2351.9370427529184,
+          "se_m": 61.502130323802085
+        }
+      ],
+      "records": 390,
+      "tiers": {
+        "fail": 2
+      },
+      "resort_controls": 0,
+      "binding": {
+        "intermediate": 1,
+        "steep": 1
+      },
+      "stop": "All published cards failed measured gates."
+    },
+    "Independence": {
+      "source": "nevada",
+      "county": "Elko",
+      "lat": 41.45,
+      "lon": -116.025,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 10,
+          "r2": 0.1462559240098821,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 14,
+          "r2": 0.43903995260545847,
+          "floor_m": 2348.1896386442986,
+          "se_m": 76.21393463377792
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 19,
+          "r2": 0.45937337686953617,
+          "floor_m": 2379.108347948836,
+          "se_m": 62.025769001429104
+        }
+      ],
+      "records": 209,
+      "tiers": {
+        "fail": 2
+      },
+      "resort_controls": 0,
+      "binding": {
+        "intermediate": 2
+      },
+      "stop": "All published cards failed measured gates."
+    },
+    "Toiyabe North": {
+      "source": "nevada",
+      "county": "Lander",
+      "lat": 39.355000000000004,
+      "lon": -117.12,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 2,
+          "r2": 1.0000000000000002,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 1917,
+      "tiers": {
+        "fail": 17
+      },
+      "resort_controls": 0,
+      "binding": {
+        "intermediate": 9,
+        "steep": 7,
+        "road": 1
+      },
+      "stop": "All published cards failed measured gates."
+    },
+    "Toiyabe South": {
+      "source": "nevada",
+      "county": "Nye",
+      "lat": 38.74,
+      "lon": -117.31,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 0,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 853,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No card survived the original terrain and publication filters."
+    },
+    "Toquima": {
+      "source": "nevada",
+      "county": "Nye",
+      "lat": 38.755,
+      "lon": -116.85499999999999,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 0,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 1,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 238,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No card survived the original terrain and publication filters."
+    },
+    "Monitor": {
+      "source": "nevada",
+      "county": "Nye",
+      "lat": 38.69,
+      "lon": -116.54499999999999,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 0,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 0,
+          "r2": null,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 2,
+          "r2": 1.0000000000000002,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 88,
+      "tiers": {
+        "fail": 1
+      },
+      "resort_controls": 0,
+      "binding": {
+        "steep": 1
+      },
+      "stop": "All published cards failed measured gates."
+    },
+    "Santa Rosa": {
+      "source": "nevada",
+      "county": "Humboldt",
+      "lat": 41.635000000000005,
+      "lon": -117.645,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 4,
+          "r2": 0.8143580569187678,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 5,
+          "r2": 0.8193431614454857,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.6064124733378783,
+          "floor_m": 2458.340728874492,
+          "se_m": 143.65479042274163
+        }
+      ],
+      "records": 830,
+      "tiers": {
+        "unverified": 5,
+        "fail": 25
+      },
+      "resort_controls": 0,
+      "binding": {
+        "floor": 5,
+        "intermediate": 18,
+        "road": 4,
+        "steep": 3
+      },
+      "stop": "Insufficient local snow evidence. Remaining cards failed measured gates."
+    },
+    "Mount Rose": {
+      "source": "carson",
+      "county": "Washoe",
+      "lat": 39.345,
+      "lon": -119.9025,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 495,
+      "tiers": {
+        "pass": 1
+      },
+      "resort_controls": 1,
+      "binding": {},
+      "stop": "Existing Diamond Peak control only."
+    },
+    "Spooner": {
+      "source": "carson",
+      "county": "Carson City",
+      "lat": 39.155,
+      "lon": -119.87,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 224,
+      "tiers": {
+        "pass": 1
+      },
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "Existing terrain pass retained. No additional site verified."
+    },
+    "Kingsbury": {
+      "source": "carson",
+      "county": "Douglas",
+      "lat": 38.935,
+      "lon": -119.88,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 3,
+          "r2": 0.8385066816373232,
+          "floor_m": null,
+          "se_m": null
+        }
+      ],
+      "records": 816,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No card survived the original terrain and publication filters."
+    },
+    "Snake South": {
+      "source": "snake-schell",
+      "county": "White Pine",
+      "lat": 39.0,
+      "lon": -114.35,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 6,
+          "r2": 0.6093883106647386,
+          "floor_m": 3065.8815513281347,
+          "se_m": 177.65250646761496
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.6188743106324467,
+          "floor_m": 3067.901568306938,
+          "se_m": 172.4147797449287
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 9,
+          "r2": 0.5723531114676581,
+          "floor_m": 3123.3214306464974,
+          "se_m": 186.6357273021856
+        }
+      ],
+      "records": 19,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No eligible parcel reached the floor minus one standard error."
+    },
+    "Snake North": {
+      "source": "snake-schell",
+      "county": "White Pine",
+      "lat": 39.325,
+      "lon": -114.3,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 6,
+          "r2": 0.6139024441388762,
+          "floor_m": 3079.681239838878,
+          "se_m": 209.41463102310587
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.6188743106324467,
+          "floor_m": 3067.901568306938,
+          "se_m": 172.4147797449287
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.6188743106324467,
+          "floor_m": 3067.901568306938,
+          "se_m": 172.4147797449287
+        }
+      ],
+      "records": 8,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No eligible parcel reached the floor minus one standard error."
+    },
+    "Schell Creek": {
+      "source": "snake-schell",
+      "county": "White Pine",
+      "lat": 39.3,
+      "lon": -114.64,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 7,
+          "r2": 0.6188743106324467,
+          "floor_m": 3067.901568306938,
+          "se_m": 172.4147797449287
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 9,
+          "r2": 0.5723531114676581,
+          "floor_m": 3123.3214306464974,
+          "se_m": 186.6357273021856
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 9,
+          "r2": 0.5723531114676581,
+          "floor_m": 3123.3214306464974,
+          "se_m": 186.6357273021856
+        }
+      ],
+      "records": 107,
+      "tiers": {},
+      "resort_controls": 0,
+      "binding": {},
+      "stop": "No eligible parcel reached the floor minus one standard error."
+    }
+  },
+  "diagnostics": {
+    "East Humboldt": {
+      "lat": 40.95,
+      "lon": -115.17,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 5,
+          "r2": 0.30333091252344213,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 8,
+          "r2": 0.6190898895424392,
+          "floor_m": 2537.161693580063,
+          "se_m": 103.61779515020254
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 12,
+          "r2": 0.4782649766796682,
+          "floor_m": 2468.9414332208003,
+          "se_m": 87.30315271555764
+        }
+      ]
+    },
+    "Santa Rosa": {
+      "lat": 41.68,
+      "lon": -117.6,
+      "fits": [
+        {
+          "radius_km": 60,
+          "diagnostic": false,
+          "n": 4,
+          "r2": 0.8143580569187678,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 80,
+          "diagnostic": true,
+          "n": 5,
+          "r2": 0.8193431614454857,
+          "floor_m": null,
+          "se_m": null
+        },
+        {
+          "radius_km": 100,
+          "diagnostic": true,
+          "n": 7,
+          "r2": 0.6064124733378783,
+          "floor_m": 2458.340728874492,
+          "se_m": 143.65479042274163
+        }
+      ]
+    }
+  }
+}
