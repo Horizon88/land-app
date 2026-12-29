@@ -2750,7 +2750,21 @@ def check_nvca_assemblies(folder):
         check_us_metrics(row)
 
 
+def check_base_usfs_study():
+    import hashlib
+    expected = {
+        "data/snowrecon_us_base_usfs_shadow_2.plan.json": "6c2a2f31c20261c2c33d0081faf7707919d3ebea5512372821177af44a2145a4",
+        "data/snowrecon_us_base_usfs_shadow_2.json": "8ba1977eb828f9f89a4a56e5284b9cb36f6d9cc7479723cdfbdfd0f1531beb82",
+        "docs/snowrecon_us/base-usfs/index.json": "d2b463602e812956a72dea3a7e1b2439936506f783fa2ad6e3224e8b26fec6cd",
+    }
+    folder = DOCS / "snowrecon_us/base-usfs"
+    require({p.name for p in folder.iterdir()} == {"index.json", "deck.js", "README.md"}, "USFS study inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((DOCS.parent / name).read_bytes()).hexdigest() == digest, "USFS study evidence")
+
+
 def main():
+    check_base_usfs_study()
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
