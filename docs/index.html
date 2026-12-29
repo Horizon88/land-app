@@ -3925,7 +3925,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.deck==='west-us'){
       const v=snowFacts(r);
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
-        ${/^(ASM|IDW|ID3)-/.test(v.snowrecon_id)?`<div>Private assembly · ${v.inholding?'Inholding · ':''}${v.usfs_shared_m} m ${v.snowrecon_id?.startsWith('ID3-')?'within 10 m of USFS':'shared with USFS'}</div>
+        ${/^(ASM|IDW|ID3)-/.test(v.snowrecon_id)?`<div>Private assembly · ${v.inholding?'Inholding · ':''}${Number(v.usfs_shared_m).toFixed(1)} m ${v.snowrecon_id?.startsWith('ID3-')?'within 10 m of USFS':'shared with USFS'}</div>
         <div>Seed R0 floor · ${v.floor_m} m · ${v.calibration.vert_above_floor_m} m above floor · ${v.drop} m relief</div>`:''}
         <div>Western screen ${v.score}/100 · ${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
         <div>3DEP ${v.low}–${v.high} m · ${usMetres(v.drop)} m relief</div>
@@ -7456,6 +7456,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
+        ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${slides?slidesPane:mapPane}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}

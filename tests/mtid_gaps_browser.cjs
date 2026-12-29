@@ -66,6 +66,9 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
     }
     for (const [i,id] of ids.entries()) {
       await open(id, i % 2 ? 'west-us' : deck);
+      if (deck==='idwy-assemblies-3' && sample[i].passed) {
+        assert.match(await page.locator('.prior-pass:visible').innerText(), /Extension of an existing #240 pass site · ASM-WY-/);
+      }
       if (!gaps && sample[i].tier==='discretion') {
         const c = sample[i].calibration;
         const content = await page.locator('body').textContent();

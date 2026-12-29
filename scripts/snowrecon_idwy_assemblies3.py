@@ -677,7 +677,14 @@ def publish():
     data["distinct_prior"] = len({tuple(x["parcels"]) for v in data["also_in"].values() for x in v})
     mt.save(OUT / "report.json", data)
     p = OUT / "index.json"
-    mt.save(p, first.stamped(PRODUCT, read(p)))
+    label_variants(p, data)
+
+
+def label_variants(p, data):
+    live = read(p)
+    for row in live["rows"]:
+        row["extends"] = data["extends"].get(first.identity(row), [])
+    mt.save(p, first.stamped(PRODUCT, live))
 
 
 def check_geometry(folder=OUT):
@@ -752,6 +759,9 @@ def validate(metrics=None):
     rows = read(OUT / "assemblies.json")["rows"]
     if data["decisions"] != snapshots() or any(report[k] != v for k, v in details(rows).items()):
         raise ValueError("Outcome drift")
+    for card in read(OUT / "index.json")["rows"]:
+        if card["extends"] != report["extends"].get(first.identity(card), []):
+            raise ValueError("Prior site drift")
     previous_groups = {members(r) for _, r in earlier()}
     passed = [set(members(r)) for _, r in earlier() if r["passed"]]
     for r in rows:
