@@ -7,6 +7,7 @@ export const regions = {
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
   'mt-assemblies-3':'Montana · return extensions',
   'mt-assemblies-2':'Montana assemblies · wave 2',
+  'orwa-assemblies-2':'Eastern Oregon & Washington · assemblies 2',
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
@@ -105,7 +106,7 @@ export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
-  const assembly=r.snowrecon_id?.startsWith("PNA-");
+  const assembly=/^(PNA|OW2)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
@@ -132,7 +133,10 @@ export function summary(r){
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
   } else {
-    if(assembly) lines.push('Above floor '+v.vert_above_snowline_m+' m'+(miss?'':' · Return '+v.return_15_25_m+' m'));
+    if(assembly) {
+      if(miss?.gate!=='floor') lines.push('Above floor '+v.vert_above_snowline_m+' m');
+      if(miss?.gate!=='intermediate') lines.push('Return '+v.return_15_25_m+' m');
+    }
     lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
       'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+(assembly?'':' · above floor '+metres(v.vert_above_snowline_m??v.above_m)),
       (assembly?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
