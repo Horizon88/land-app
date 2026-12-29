@@ -2788,7 +2788,35 @@ def check_nvca_assemblies(folder):
         check_us_metrics(row)
 
 
+def check_nv_shadow(root):
+    """Pin reviewed diagnostic inputs, rows and geometry, including nested keys."""
+    import hashlib
+    reviewed = {
+        "data/nv_shadow/relief.json": "8fe4627f6b87885dd5137bbb462e10b5651bd1e44908e7852c8a6e5be2877210",
+        "data/nv_shadow/sources.json": "b5cfede38c97fa90a5f1d09aaf3f9d504411fe0a5929716941c64337f9520f32",
+        "data/snowrecon_us_nv_shadow.json": "e1ed0735b7b26e6ce146b61dafb20c4e18ca4b9d511a956519b075297c74c5bf",
+        "docs/nevada/terrain_shadow.json": "1c4864da6aa26f9ee614e2d22cbb5483a1dad65a3a88c6e10015c8e44ec1fcc1",
+    }
+    for name, expected in reviewed.items():
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, "Nevada shadow " + name)
+
+
+def check_base_usfs_study():
+    import hashlib
+    expected = {
+        "data/snowrecon_us_base_usfs_shadow_2.plan.json": "6c2a2f31c20261c2c33d0081faf7707919d3ebea5512372821177af44a2145a4",
+        "data/snowrecon_us_base_usfs_shadow_2.json": "8ba1977eb828f9f89a4a56e5284b9cb36f6d9cc7479723cdfbdfd0f1531beb82",
+        "docs/snowrecon_us/base-usfs/index.json": "d2b463602e812956a72dea3a7e1b2439936506f783fa2ad6e3224e8b26fec6cd",
+    }
+    folder = DOCS / "snowrecon_us/base-usfs"
+    require({p.name for p in folder.iterdir()} == {"index.json", "deck.js", "README.md"}, "USFS study inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((DOCS.parent / name).read_bytes()).hexdigest() == digest, "USFS study evidence")
+
+
 def main():
+    check_base_usfs_study()
+    check_nv_shadow(DOCS.parent)
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
@@ -2860,6 +2888,9 @@ def main():
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
+    from check_ak_terrain_first import check as check_ak_terrain
+    for borough in ("fairbanks","anchorage"):
+        check_ak_terrain(borough, DOCS/"snowrecon_us/alaska")
     from snowrecon_mt_assemblies3 import validate as check_mt_wave3
     check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
     from snowrecon_mt_assemblies2 import validate as check_mt_wave2
@@ -2929,6 +2960,7 @@ def main():
     __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
     __import__("snowrecon_honshu_mojgaps").check(cached_payload("docs/snowrecon_honshu_mojgaps.json"))
     __import__("snowrecon_honshu_gassan").check(cached_payload("docs/snowrecon_honshu_gassan.json"))
+    __import__("snowrecon_honshu_edge").check(cached_payload("docs/snowrecon_honshu_edge.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

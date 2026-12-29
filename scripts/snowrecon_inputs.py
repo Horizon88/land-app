@@ -176,6 +176,13 @@ LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    **{f"docs/snowrecon_us/alaska/{borough}.json": ((
+        *(f"scripts/snowrecon_{s}.py" for s in ("ak_terrain_first", "ak5_land", "ak5_routes", "ak_lidar",
+            "ak_matsu", "ak_matsu_land", "ak_matsu_routes", "ak_snowfit", "clearwater_mt", "mtidwy_assemblies",
+            "mt_assemblies3", "swan", "terrain", "inholdings", "routes", "id_sweep")),
+        *US_GATE_INPUTS, "data/snowrecon_us_ak_snowfit.json", "data/snowrecon_us_ak_snowfit_2.json",
+        *(f"docs/snowrecon_us/alaska/{borough}/{file}.json" for file in ("cells","sources","report"))),
+        f"ak_terrain_first.py publish {borough}") for borough in ("fairbanks","anchorage")},
     BOOK95: (BOOK_SOURCES, "candidate_book.py"),
     CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
                       CANDIDATE_SHEET, LOT_MIN, LOT_POLICY, "scripts/snowrecon_candidate_book.py",
@@ -501,6 +508,7 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    "docs/snowrecon_honshu_edge.json": (("scripts/snowrecon_honshu_edge.py", "scripts/snowrecon_honshu_edge_sources.json", "docs/snowrecon_honshu_gassan.json", HONSHU_LEDGER), "honshu_edge.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
@@ -671,6 +679,17 @@ PRODUCTS["docs/snowrecon_us/pnw-assemblies/shadow_dossier.json"] = ((
     "pnw_assemblies.py")
 
 
+PRODUCTS["data/snowrecon_us_base_usfs_shadow_2.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "scripts/snowrecon_base_usfs_shadow.py",
+    "scripts/snowrecon_bitterroot_evidence.py", "scripts/snowrecon_public_contact.py",
+    "scripts/snowrecon_public_contact.json", "scripts/snowrecon_terrain.py", *US_GATE_INPUTS,
+    "data/snowrecon_us_base_usfs_shadow.json", "data/snowrecon_us_base_usfs_shadow.plan.json",
+    "data/snowrecon_us_base_usfs_shadow_2.plan.json"), "base_usfs_shadow2.py build")
+PRODUCTS["docs/snowrecon_us/base-usfs/index.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "data/snowrecon_us_base_usfs_shadow_2.json"),
+    "base_usfs_shadow2.py build")
+
+
 PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((
     *PRODUCTS["docs/snowrecon_us/pnw-sweep/index.json"][0],
     "docs/snowrecon_us/pnw-sweep/index.json", "scripts/snowrecon_pnw_recovery.py",
@@ -692,6 +711,19 @@ PRODUCTS["docs/snowrecon_us/orwa-assemblies-2/index.json"] = ((
     "docs/snowrecon_us/pnw-sweep/fits.json", "docs/snowrecon_us/pnw-sweep/report.json",
     *(f"docs/snowrecon_us/orwa-assemblies-2/{name}.json" for name in ("seeds", "assemblies", "report"))),
     "orwa_assemblies2.py")
+
+
+PRODUCTS["data/snowrecon_us_nv_shadow.json"] = ((
+    "scripts/snowrecon_nv_shadow.py", "scripts/snowrecon_nevada.py", "scripts/snowrecon_nv_sweep.py",
+    "scripts/snowrecon_ak_kenai.py", "scripts/snowrecon_mtidwy_assemblies.py",
+    "scripts/snowrecon_idwy_assemblies3.py", "scripts/snowrecon_id_sweep.py",
+    "scripts/snowrecon_clearwater_mt.py", "scripts/snowrecon_clearwater.py",
+    "scripts/snowrecon_bitterroot.py", "scripts/snowrecon_inholdings.py",
+    "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+    "docs/snowrecon_us/nv-sweep/fits.json", "data/nv_shadow/relief.json", "data/nv_shadow/sources.json",
+    "docs/nevada/index.json", "docs/nevada/terrain_shadow.json",
+    *(f"docs/snowrecon_us/{name}/index.json" for name in ("nv-sweep", "carson", "nvca-assemblies"))),
+    "nv_shadow.py fits terrain masks acquire publish")
 
 
 def dependencies(product, root=ROOT):
