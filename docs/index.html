@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if(location.hash.split("?")[0]==="#snowrecon-colorado")location.replace("snowrecon_us/colorado/index.html"+location.search)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coastal Land — 5-Country Comparison</title>
@@ -1039,6 +1040,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
 </script>
 <script>
 (async function(){
+  function openSouthCascades(){ if(location.hash.split('?')[0]==='#snowrecon-south-cascades') location.replace('snowrecon_us/south-cascades/index.html'+location.search+location.hash); } addEventListener('hashchange',openSouthCascades); openSouthCascades();
   if (window.ThaiRecon?.direct) return;
   if(location.hash.split('?')[0]==='#snowrecon-utah') return location.replace('snowrecon_us/utah/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
@@ -1213,6 +1215,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-bitterroot': 'bitterroot',
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
+    '#snowrecon-east-or': location.hash.split('?')[0]==='#snowrecon-east-or' ? location.replace('snowrecon_us/east-or/index.html'+location.search+location.hash) : 'east-or',
     '#snowrecon-clear': 'clearable',
     '#snowrecon-north44': 'north44',
     '#snowrecon-multiparcel': 'multiparcel',
@@ -1363,13 +1366,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
       westRows.push({...westernListing(v),westGeometry:geometry});
     }
   }
   await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
+  await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   function mergeListings(rows){
     if(!slim) rows=rows.concat(westRows);
     COUNTRY_COUNTS_ALL=MANIFEST ? manifestCounts() : slim ? slim.counts : {};
@@ -2090,7 +2094,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function topFeed(rows){
     // Preserve country interleaving within each group.
     return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a)
-      || Number(!!b.comp?.priority)-Number(!!a.comp?.priority));
+      || Number(!!b.comp?.priority && !b.bench?.flag)-Number(!!a.comp?.priority && !a.bench?.flag));
   }
   prepareRanks();
   function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
@@ -2194,7 +2198,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
     view_deals: { label:'🌅 Views at or below comps', desc:'View listings at or below the median asking price per m² of at least five other similar local listings. Value combines discount and seller motivation.',
-      match:r=>r.comp?.priority===true && REVIEWS[r.u]?.thumb!=='down' },
+      match:r=>r.comp?.priority===true && !r.bench?.flag && REVIEWS[r.u]?.thumb!=='down' },
     cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
       match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     georgia_ski: { label:'🏔 Georgia ski chalets', desc:'Georgia (the country): houses, cottages, villas and plots within 15 km of a ski lift (Svaneti 20 km): Gudauri (Kudebi, Sadzele, Kobi), Bakuriani (Didveli, Kokhta), Mestia (Hatsvali, Tetnuldi), Goderdzi. Foreigners can buy houses and non-agricultural land; agricultural land is not allowed (agricultural plots are left out, houses on agricultural land carry a warning). A residence permit comes with property worth USD 150k+. Cheapest first.',
@@ -2600,7 +2604,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function srcRating(r){ return r._r_base ?? r.r; }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    const getV = (r) => (k==='value'||k==='discount_pct') ? r.comp?.[k] : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    // Rows without a local comp still sort by the all-market benchmark discount.
+    // A price or area to verify never supplies a discount.
+    const getV = (r) => k==='discount_pct' ? (r.bench?.flag ? null : (r.comp?.discount_pct ?? r.bench?.disc)) : k==='value' ? (r.bench?.flag ? null : r.comp?.value) : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       if(state.hunt==='view_land' && k==='view_score' && !state.sortAsc){
         const priority=confirmedOpenView(b)-confirmedOpenView(a);
@@ -3914,8 +3920,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function compBasis(c){
     return (c.scope==='area'?'area':'region')+' · '+(c.view?'similar views':'mixed views');
   }
+  function benchWarning(r, detail=false){
+    const flag=r.bench?.flag;
+    if(flag!=='verify area' && flag!=='verify price') return '';
+    return `<div class="${detail?'detail-flag':'gem-why'}" style="color:#ffb86c">⚠ <b>${flag==='verify area'?'Verify area':'Verify price'}</b> · the ask looks implausible against local listings, so no discount is shown${detail?'<br>Check the listed size and price on the source before relying on any estimate.':''}</div>`;
+  }
   function compNote(r, detail=false){
     const c=r.comp;
+    const warning=benchWarning(r, detail);
+    if(warning) return warning;
     if(!Number.isFinite(c?.discount_pct)) return '';
     const units=fmtUsd(c.usd_m2)+(c.usd_rai!=null && r.tp && r.tp!=='land'?'/m² of plot':'/m²')+(c.usd_rai!=null?' · '+fmtUsd(c.usd_rai)+'/rai':'');
     const history=[r.days_on_market!=null?Number(r.days_on_market)+' days listed':'',r.drop_30d_pct?'↓ '+Number(r.drop_30d_pct)+'% in 30 days':''].filter(Boolean);

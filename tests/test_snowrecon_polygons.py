@@ -346,6 +346,8 @@ class PublicationTests(unittest.TestCase):
         (root / "docs/snowrecon_us").mkdir()
         (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
         (root/"docs/snowrecon_us/utah").symlink_to(DOCS/"snowrecon_us/utah")
+        (root / "docs/snowrecon_us/wyoming").symlink_to(DOCS / "snowrecon_us/wyoming")
+        shutil.copy(ROOT / "scripts/check_snowrecon_privacy.py", root / "scripts")
         shutil.copy(DOCS / "snowrecon_opportunity.json", root / "docs")
         for name in ("snowrecon_restation.json", "snowrecon_policy_report.json",
                      "snowrecon_return_scale.json", "snowrecon_tbar_decision.json", "snowrecon_iwate.json",
@@ -365,6 +367,7 @@ class PublicationTests(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assert_unchanged(root)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Checked Wyoming and backup terrain maps", result.stdout)
 
     def test_complete_scans_assemble_verified_units_and_omit_partial_boundaries(self):
         root = self.make_checkout()

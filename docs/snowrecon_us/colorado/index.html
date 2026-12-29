@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Colorado Rockies · SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#172e33;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:18px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.04em}h2{font-size:21px}
+a{color:#12635b}small,footer{color:#496165}small{font-weight:650;letter-spacing:.06em}
+section{display:grid;grid-template-columns:1.3fr 1fr;border-radius:15px;overflow:hidden;background:white;box-shadow:0 2px 10px #1d392d13}
+#snowMap{min-height:460px;background:#bccfc9}article{padding:20px;min-width:0}nav{margin:16px 0}
+select,button{font:inherit;background:white;border:1px solid #b8c8c6;color:inherit;padding:9px 14px;border-radius:9px}
+button{cursor:pointer}button:disabled{opacity:.5}#next{background:#105b50;color:white}
+b{border-radius:5px;background:#e6ebef;padding:3px 9px;font-size:13px;text-transform:uppercase}
+.fail{color:#882b2b;background:#ffe4e2}.discretion{background:#d3e6ff;color:#14448a}.pass{background:#cef1db;color:#105b38}.near{background:#ffebba;color:#724100}.unverified{background:#ebe6fc;color:#50338d}
+#parcel{font:14px/1.45 monospace;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin:12px 0}
+.line{padding:7px 0;border-bottom:1px solid #e6ebe9;font-variant-numeric:tabular-nums}
+#context,footer{font-size:14px;margin-top:15px}#context{color:#41585d}details{margin-top:10px}
+@media(max-width:760px){main{padding:12px}section{display:block}#snowMap{min-height:0;height:32vh}article{padding:14px}nav{margin:10px 0}button,select{padding:8px}}
+</style>
+<main>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; MINING DISTRICTS</small><h1 id="region">Colorado Rockies</h1><a id="switch" href="snowrecon_us/colorado/index.html?region=mt">Little Belt, Castle &amp; Crazy Mountains →</a></div>
+<select id="tier" aria-label="Filter by tier" disabled><option value="">Candidates</option></select></header>
+<p id="summary"></p>
+<section>
+<div id="snowMap" aria-label="Parcel boundary"></div>
+<article aria-live="polite">
+<div class="line"><b id="badge">Loading</b><span id="count"></span></div>
+<h2 id="county"></h2>
+<p id="zone"></p>
+<div id="parcel"></div>
+<div id="metrics"></div>
+<p id="context"></p>
+</article>
+</section>
+<nav><button id="back" disabled>← Previous</button><a id="link">Plot link</a><button id="next" disabled>Next →</button></nav>
+<footer>
+The thick white outline marks the selected land. Thin white lines show surrounding county parcels within the search window. Purple shows slopes from 23° and pink from 35° on Terrarium terrain tiles. The gate calculations use USGS 3DEP.<br>
+Inferred private parcels only. Avalanche exposure requires field review. Title, availability, winter road access and permits are unverified. Assemblies may share parcels.
+<details><summary>How to read this screen</summary>
+Pass requires every gate. Discretion requires exactly one vertical or return miss of at most 5 m with every other gate verified and clear. Near indicates a capacity shortfall within the configured band. Unverified means evidence is missing. A dash means no estimate.
+Snow depth histories within 60 km of each search window determine the fitted snow line. Capacity assumes four guests on terrain above that line.
+Return and transport are separate full-parcel terrain checks. Road distance uses Census TIGER roads. Proximity to public land grants no access.
+Rejected examples show the highest Western score among failures in each routed window. They are excluded from candidate counts. The scan covers selected windows. A mining district does not establish that a parcel is a patented claim.
+<a id="report" href="snowrecon_us/colorado/report.json">Run report</a> · <a id="data" href="snowrecon_us/colorado/index.json">Plot data</a> · <a href="index.html#snowrecon-west-us">Western parcels</a>
+</details></footer>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const mt=new URLSearchParams(location.search).get('region')==='mt';
+if(mt){
+  document.title='Central Montana · SnowRecon';
+  el('region').textContent='Central Montana';
+  el('switch').textContent='Colorado Rockies →';
+  el('switch').href='snowrecon_us/colorado/index.html';
+  el('report').href='snowrecon_us/colorado/montana-report.json';
+  el('data').href='snowrecon_us/colorado/montana-index.json';
+}
+SnowReconMap.STYLE.plot.color=SnowReconMap.STYLE.parcel.color;
+L.Map.addInitHook(function(){
+  if(this.getContainer().id!=='snowMap')return;
+  this.whenReady(()=>{
+    const geom=this._snowRow?.neighbors;
+    if(geom)L.geoJSON(geom,{interactive:false,style:{color:'#fff',weight:1.35,opacity:.9,fill:false,className:'co-neighbors'}}).addTo(this);
+  });
+  this.on('layeradd',({layer})=>{
+    if(layer.feature?.properties?.id===this._snowRow?.snowrecon_id && layer instanceof L.Polygon){
+      layer.setStyle({fill:false});
+    }
+  });
+});
+let rows=[],pos=0;
+function line(name,value){
+  const div=document.createElement('div'), span=document.createElement('span');
+  div.className='line';span.textContent=value;div.append(name,span);el('metrics').append(div);
+}
+function display(i){
+  pos=i;
+  const r=rows[i],c=r.calibration;
+  el('badge').textContent=r.tier;el('badge').className=r.tier;
+  el('count').textContent=(i+1)+' / '+rows.length;
+  el('county').textContent=r.area;
+  el('zone').textContent=r.zone.replaceAll('-',' ')+' · '+(r.m2/4046.8564224).toFixed(1)+' ac';
+  el('parcel').textContent=r.parcel.replaceAll('+',' + ');
+  el('parcel').scrollTop=0;
+  el('metrics').replaceChildren();
+  const metres=m=>m==null?'—':m+' m';
+  const measured=key=>{
+    const g=c.gates[key];
+    return metres(g.value)+(g.margin<0?' — '+(c.shortfall_m??-g.margin)+' m under '+metres(g.threshold)+
+      (r.tier==='discretion'?', included by discretion':''):'');
+  };
+  const failed=Object.keys(c.gates).filter(k=>c.gates[k].pass===false);
+  if(failed.length)line('Below standard',failed.join(', '));
+  if(c.floor_m==null)line('Snow evidence','Unverified');
+  line('Snow line · '+c.n+' stations',metres(c.floor_m));
+  line('Vertical above snow line',measured('floor'));
+  line('Total vertical',measured('vertical'));
+  line('15–25° return',measured('intermediate'));
+  line('Sustained over 35°',r.steep_sustained?'Yes':'No');
+  line('Western score',r.score+' / 100');
+  line('Road distance',metres(r.road_m));
+  line('Tracked route · surface lift',(r.tracked.feasible?'Yes':'No')+' · '+(r.lift?'Yes':'No'));
+  line('Cat route',r.cat.feasible?r.cat.km+' km':'No');
+  line('Storm interval · '+r.station,r.pilot_storm_days+' days');
+  line('Private capacity',c.gates.capacity.value==null?'—':c.gates.capacity.value+' days');
+  el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',r.lat+', '+r.lon].join(' · ');
+  SnowReconMap.unmount();
+  el('back').disabled=i===0;el('next').disabled=i===rows.length-1;
+  el('link').href=location.pathname+(mt?'?region=mt':'')+'#'+r.snowrecon_id+'?layers=slope';
+  history.replaceState(null,'',el('link').href);
+  SnowReconMap.mount({...r,cf:'USA',deck:'west-us',westGeometry:r.geometry});
+}
+Promise.all([fetch(el('data').href).then(r=>r.json()),SnowReconMap.load()]).then(([data])=>{
+  const target=new URLSearchParams(location.search).get('plot')||location.hash.slice(1).split('?')[0];
+  const audit=!data.rows.length||data.rejected.some(r=>r.snowrecon_id===target);
+  rows=audit?data.rejected:data.rows;
+  el('summary').textContent=data.rows.length+' candidates · '+data.rows.filter(r=>r.passed).length+' full passes · '+data.rejected.length+' rejected examples';
+  el('tier').options[0].disabled=!data.rows.length;
+  if(!rows.length){el('badge').textContent='No routed plots';return}
+  for(const tier of ['pass','discretion','near','unverified']){
+    const n=rows.filter(r=>r.tier===tier).length;
+    const opt=new Option(tier+' · '+n,tier);opt.disabled=!n;el('tier').add(opt);
+  }
+  const rejected=new Option('Rejected examples · '+data.rejected.length,'fail');
+  rejected.disabled=!data.rejected.length;el('tier').add(rejected);
+  if(audit)el('tier').value='fail';
+  el('tier').disabled=false;
+  el('tier').onchange=e=>{rows=e.target.value==='fail'?data.rejected:data.rows.filter(r=>!e.target.value||r.tier===e.target.value);display(0)};
+  el('back').onclick=()=>display(pos-1);el('next').onclick=()=>display(pos+1);
+  let start;
+  const card=document.querySelector('article');
+  card.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
+  card.addEventListener('touchend',e=>{
+    if(!start)return;
+    const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(end.clientY-start.clientY))el(dx<0?'next':'back').click();
+    start=null;
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||el('snowMap').contains(e.target))return;
+    if(e.key==='ArrowRight')el('next').click();
+    if(e.key==='ArrowLeft')el('back').click();
+  });
+  display(Math.max(0,rows.findIndex(r=>r.snowrecon_id===target)));
+}).catch(e=>{el('badge').textContent='Unable to load plots';console.error(e)});
+</script>
+</html>

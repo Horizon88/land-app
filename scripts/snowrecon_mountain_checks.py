@@ -130,11 +130,11 @@ def check_row(row, slug, coordinates):
         and (
             row["return_tier"] in {"pass", "discretion"}
             or (
-                slug == CASCADES
-                and row["return_tier"]
-                == row["tier"]
-                == row["floor_verdict"]
-                == "unverified"
+                row["return_tier"] == row["tier"] == "unverified"
+                and row["gates"]["intermediate"] is False
+                and (row["gates"]["floor"] is None or row["gates"]["capacity"] is None)
+                and row["shortfall_m"] is not None
+                and row["shortfall_m"] > 0
             )
         )
     )
