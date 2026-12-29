@@ -1470,6 +1470,33 @@ def fringe_fields(data):
             geometry(lot["geometry"], "Polygon")
 
 
+def check_lift_growth():
+    """Only reviewed public parcel geometry, GSI imagery bytes and gate measurements."""
+    import hashlib
+    from snowrecon_inputs import LIFT_GROWTH, LIFT_GROWTH_PACKET, cached_payload
+
+    data = cached_payload(LIFT_GROWTH)
+    require(set(data) == set("seeds verified coarse roads sites peak_bytes cache_bytes".split())
+            and not data["sites"], "Run 106 survey")
+    for s in data["seeds"]:
+        require(set(s) == set(("archive attempt gap id lots low needs reason sha256 town view cat "
+                               "control base area_m2 registry neighbors variants best").split()), "seed fields")
+        for v in s["variants"]:
+            require(set(v) == set("added fingerprint growth keys lift missing review".split()), "trial fields")
+            require(set(v["review"]) <= set(("base_cell coverage_ratio dem1a_sha256 floor floor_src gate "
+                    "graded_3m graded_5m lots low median outline p25 relief_1a road_m steep town").split()), "gate fields")
+        for parcel in s["base"] + [p for v in s["variants"] for p in v["added"]]:
+            geom = parcel["geometry"]
+            require(set(parcel) == {"fingerprint", "所在", "地番", "geometry", "area_m2"} and
+                    set(geom) == {"type", "coordinates"} and geom["type"] == "Polygon", "Run 106 lot")
+    require((DOCS.parent / LIFT_GROWTH_PACKET).read_bytes() ==
+            "id,town,所在,地番,area_m2,map_link,needs,lane,G02-12_cm,G02-22_cm,median_m,p25_m,road_m,road_src\n".encode(), "Run 106 empty packet")
+    require(hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest() ==
+            "c16220050167c457c60bc758824cbc0827eb3017fa0d6b97beadc99e672a7a26", "Run 106 reviewed measurements")
+    require(hashlib.sha256((DOCS.parent / "scripts/snowrecon_lift_growth_sources.json").read_bytes()).hexdigest() ==
+            "7c3817e1a172c33735fe7f842cf8ff9e95147467ce5bb3368f67cb2c95a6af88", "Run 106 public projection")
+
+
 def check_fringe():
     import hashlib
     from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
@@ -2579,6 +2606,7 @@ def main():
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_fringe()
+    check_lift_growth()
     check_return_scale()
     check_minyurin()
     check_forest_review()
