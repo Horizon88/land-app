@@ -19,25 +19,44 @@ def applies(r):
     return r.get("cf") == "Thailand" and (r.get("tp") or "land") in ("land", "house", "villa")
 
 
+def invalid_pin(r):
+    """Only a definite mismatch blocks pricing. The coastline is approximate."""
+    return bool(r.get("pin_flag") and r["pin_flag"] != "at sea")
+
+
 @lru_cache(maxsize=1)
 def land_edges():
     # Index the buffered shoreline by latitude for a horizontal ray test.
     edges = defaultdict(list)
     path = Path(__file__).parent / "geo" / "th_land.json"
-    for ring in json.loads(path.read_text()):
+    for poly in json.loads(path.read_text()):
+        ring = poly["ring"]
+        districts = tuple(poly["districts"])
         for (x, y), (xx, yy) in zip(ring, ring[1:]):
             for i in range(int(min(y, yy) * 100), int(max(y, yy) * 100) + 1):
-                edges[i].append((x, y, xx, yy))
+                edges[i].append((x, y, xx, yy, districts))
     return edges
 
 
-def at_sea(lat, lon):
+def land_at(lat, lon):
+    """Return island district names, an empty tuple on mainland, or None at sea."""
     if lat >= 15:  # north of the Gulf
-        return False
-    crossings = sum(lon < x + (lat - y) * (xx - x) / (yy - y)
-                    for x, y, xx, yy in land_edges().get(int(lat * 100), ())
-                    if (y > lat) != (yy > lat))
-    return crossings % 2 == 0
+        return ()
+    # Disjoint rings. The nearest crossing identifies the containing ring.
+    count, nearest, names = 0, math.inf, ()
+    for x, y, xx, yy, districts in land_edges().get(int(lat * 100), ()):
+        if (y > lat) == (yy > lat):
+            continue
+        crossing = x + (lat - y) * (xx - x) / (yy - y)
+        if lon < crossing:
+            count += 1
+            if crossing < nearest:
+                nearest, names = crossing, districts
+    return names if count % 2 else None
+
+
+def at_sea(lat, lon):
+    return land_at(lat, lon) is None
 
 
 def km(lat, lon, y, x):
@@ -49,10 +68,10 @@ def flag_pins(rows, market_area):
     """Recompute before pricing. Keep the source coordinates and measurements intact."""
     places = defaultdict(list)
     for r in rows:
-        if not applies(r):
-            continue
         r.pop("pin_flag", None)
         r.pop("comp_thin_n", None)
+        if not applies(r):
+            continue
         lat, lon = r.get("lat"), r.get("lon")
         if not all(type(v) in (int, float) and math.isfinite(v) for v in (lat, lon)):
             r["pin_flag"] = "missing"
@@ -64,12 +83,12 @@ def flag_pins(rows, market_area):
             # The island district also contains small offshore islands. A pin on
             # one of those can be on land and still be far from Samui listings.
             r["pin_flag"] = "off island"
-        elif at_sea(lat, lon):
+        elif (island_districts := land_at(lat, lon)) is None:
             r["pin_flag"] = "at sea"
         elif not r.get("loc_approx"):
-            district = str(r.get("district") or district).casefold().strip()
+            district = str(r.get("district") or district).casefold().replace("-", " ").strip()
             sub = str(r.get("subdistrict") or r.get("tambon") or "").casefold().strip()
-            if district:
+            if district and district not in island_districts:
                 places[region, district, ""].append(r)
             if sub:
                 places[region, district, sub].append(r)

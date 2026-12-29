@@ -555,8 +555,12 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const thin={...deal,comp_thin_n:4,comp:{...comp,confidence:'low',scope:'region',radius_km:null},bench:{disc:90}};
   const badPin={...deal,pin_flag:'at sea',view_score:99};
   const legacy={...deal,comp:{...comp,confidence:undefined,scope:'region',radius_km:null}};
-  assert.deepEqual(api.topFeed([thin,badPin,legacy,deal]),[deal]);
-  for(const row of [thin,badPin,legacy,{...benched,cf:'Thailand',m2:100,usd:2000}]){
+  const verified={...thin,view_verified:true};
+  const approx={...deal,loc_approx:true,view_verified:true};
+  assert.deepEqual(api.topFeed([badPin,deal,verified]),[verified,deal]);
+  assert.deepEqual(api.topFeed([approx]),[approx]);
+  assert.deepEqual(api.topFeed([legacy]),[legacy]);
+  for(const row of [thin,badPin,legacy,approx,{...benched,cf:'Thailand',m2:100,usd:2000}]){
     assert.equal(api.sortRows([row,deal])[0],deal);
     assert.doesNotMatch(api.compNote(row),/below local median/);
     assert.equal(api.fairValue(row),null);
@@ -580,17 +584,22 @@ test('family swipe filter and card show supported deals and tolerate legacy rows
     comp:{scope:'radius',radius_km:5,confidence:'local',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
   const old={...card,code:'2',comp:undefined};
   const flagged={...card,code:'3',bench:{flag:'verify price'}};
+  const approx={...card,code:'4',approx:true};
+  const soft={...card,code:'5',pin_flag:'at sea',view:99};
   const filters={};
   const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
     const mine={},FOCUS=null;
     let country='Views at or below comps';
     ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
     return {queue,cardHtml};
-  `)([old,card,flagged],()=>filters,String,String);
+  `)([old,card,flagged,approx,soft],()=>filters,String,String);
   // A flagged card with a stale priority bit is neither counted nor queued as a deal.
   assert.match(filters.innerHTML,/Views at or below comps · 1/);
   assert.deepEqual(queue(),[card]);
   assert.match(cardHtml(flagged),/Verify price/);
+  assert.doesNotMatch(cardHtml(approx),/local median/);
+  assert.match(cardHtml(soft),/Verify map pin/);
+  assert.doesNotMatch(cardHtml(soft),/Verified view|local median|view 99/);
   assert.doesNotMatch(cardHtml(flagged),/local median/);
   assert.match(cardHtml(card),/25% below local median/);
   assert.match(cardHtml(card),/7 asks within 5 km/);

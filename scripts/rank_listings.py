@@ -122,7 +122,7 @@ def market_area(r):
 
 def market_ask(r):
     """Share the ranker's eligibility blocks with the peer pool."""
-    return (r.get("cf") and r.get("u") and not r.get("pin_flag") and 1000 <= number(r.get("usd")) <= 500_000_000
+    return (r.get("cf") and r.get("u") and not th_local_comps.invalid_pin(r) and 1000 <= number(r.get("usd")) <= 500_000_000
             and r.get("tp") != "abandoned_ski" and not str(r.get("rb") or "").startswith("src:snowrecon")
             and not (r.get("area_est") or r.get("price_is_official") or r.get("poa") or r.get("price_suspect")
                      or r.get("deal") or r.get("restricted_foreign")))
@@ -246,7 +246,7 @@ def local_comp(r, key, n, mid, ratio, cohort=None):
     if key[1] == "land" or key[1].endswith("_plot"):
         comp["usd_rai"] = round(mid * 1600, 2)
     if cohort:
-        low = not cohort.radius_km or needs_discount_verification(ratio, n)
+        low = not cohort.radius_km or bool(r.get("pin_flag")) or needs_discount_verification(ratio, n)
         comp.update(scope="radius" if cohort.radius_km else "region", radius_km=cohort.radius_km,
                     view_matched=cohort.view_matched, confidence="low" if low else "local")
         if low:
@@ -561,7 +561,7 @@ def benchmark(rows, urls):
             flag = "verify price"
         if flag:
             bench["flag"] = flag
-        else:
+        elif not r.get("pin_flag"):
             bench["score"] = deal_score(r, disc, conf)
         r["bench"] = bench
 
@@ -653,7 +653,7 @@ def score(r, groups, duplicate=False, cohort=None):
     tp = r.get("tp") or "land"
     size, usd = area(r), number(r.get("usd"))
     valid_price = 1000 <= usd <= 500_000_000
-    valid_pin = (not r.get("pin_flag") and abs(number(r.get("lat"), 91)) <= 90
+    valid_pin = (not th_local_comps.invalid_pin(r) and abs(number(r.get("lat"), 91)) <= 90
                  and abs(number(r.get("lon"), 181)) <= 180)
     blocked = not valid_pin or not market_ask(r)
     warnings, reasons = [], []
@@ -679,7 +679,8 @@ def score(r, groups, duplicate=False, cohort=None):
             continue
         mid, cheaper = peer_stats(values, unit)
         ratio = unit / mid
-        if cohort and not cohort.radius_km:
+        if cohort and (not cohort.radius_km or r.get("pin_flag")):
+            # Keep the estimate and peer observations, with no price points.
             if .2 <= ratio <= MAX_LOCAL_RATIO:
                 r["comp"] = local_comp(r, key, len(values) - 1, mid, ratio, cohort)
             break
@@ -750,9 +751,11 @@ def score(r, groups, duplicate=False, cohort=None):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and "comp_thin_n" not in r and (
+    eligible = not blocked and (
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
-    r["rank_tier"] = ("weak" if blocked or result < 25 else
+    # A soft shoreline warning removes two scoring dimensions. Keep an
+    # otherwise valid listing neutral even if the remaining points are few.
+    r["rank_tier"] = ("weak" if blocked or (result < 25 and r.get("pin_flag") != "at sea") else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
         "Limited comparable listings" if not any(k in groups for k in keys) else "No standout signals"]
@@ -783,7 +786,7 @@ def rank_listings(rows):
             if unit > 0 and size > 0 and not r.get("loc_approx"):
                 _, kind, region = keys[0][:3]
                 key = (region, kind, not_buildable(r))
-                view = number(r.get("view_score"), None)
+                view = None if r.get("pin_flag") else number(r.get("view_score"), None)
                 peer = th_local_comps.Peer(size, unit, r["lat"], r["lon"], view)
                 local.add(key, peer)
                 subjects[id(r)] = (key, peer)

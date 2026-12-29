@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 from unittest.mock import patch
 
-from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_distress_signals
+from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_distress_signals, th_local_comps
 
 
 def plot(i, price=100, **fields):
@@ -208,7 +208,7 @@ class Pricing(unittest.TestCase):
                 self.assertEqual(r["rank_tier"], "top" if promoted else "weak")
                 if not promoted:
                     self.assertIn("⚠ verify price and area", r["rank_reasons"])
-                    self.assertEqual(swipe_deck.score(r), 0)
+                    self.assertEqual(swipe_deck.score(r), swipe_deck.score(dict(r, comp=None)))
 
     def test_photo_required_for_promotion_even_on_saved_annotations(self):
         r = plot(0, 75)
@@ -314,13 +314,16 @@ class RadiusPricing(unittest.TestCase):
         rank.rank_listings(list(reversed(rows + far[-1:])))
         self.assertEqual(subject["comp"], c)
 
-    def test_region_and_thin_pool_cannot_promote_or_score_price(self):
+    def test_thin_or_regional_comp_preserves_view_selection_without_price_points(self):
         r = plot(0, 40, view_verified=True, pressure=60)
         nearby = peers(4)
         rank.rank_listings([r] + nearby)
         self.assertEqual(r["comp_thin_n"], 4)
         self.assertNotIn("comp", r)
-        self.assertNotEqual(r["rank_tier"], "top")
+        self.assertEqual(r["rank_tier"], "top")
+        self.assertTrue(swipe_deck.special(r))
+        view_score = swipe_deck.score(r)
+        self.assertGreater(view_score, 0)
         score = r["rank_score"]
         distant = [plot(i, lat=7.86 + i / 10000, a="Other") for i in range(10, 25)]
         rank.prepare_feeds([r] + nearby + distant)
@@ -332,8 +335,9 @@ class RadiusPricing(unittest.TestCase):
         r.update(bench=dict(conf="high", n=30, disc=60, score=90))
         self.assertFalse(rank.bench_deal(r))
         self.assertFalse(rank.acquisition(dict(r, comp=dict(c, priority=True))))
-        self.assertFalse(swipe_deck.special(r))
-        self.assertEqual(swipe_deck.score(r), 0)
+        self.assertEqual(r["rank_tier"], "top")
+        self.assertTrue(swipe_deck.special(r))
+        self.assertEqual(swipe_deck.score(r), view_score)
         rank.rank_listings([r] + nearby + [plot(5)])
         self.assertNotIn("comp_thin_n", r)
         self.assertEqual(r["comp"]["confidence"], "low")  # >50% off needs ten peers
@@ -347,10 +351,65 @@ class RadiusPricing(unittest.TestCase):
         self.assertEqual(r["comp"]["discount_pct"], 10)
         self.assertFalse(rank.acquisition(r))
 
-    def test_suspect_pins_neither_supply_peers_nor_score_views_and_recover(self):
+    def test_approximate_and_unsampled_verified_views_do_not_need_a_price_signal(self):
+        for fields in (dict(loc_approx=True), dict(m2=8500)):
+            r = plot(0, view_verified=True, view_score=42, **fields)
+            rank.rank_listings([r] + peers())
+            self.assertEqual(r["rank_tier"], "top")
+            self.assertNotIn("comp", r)
+            self.assertTrue(swipe_deck.special(r))
+            self.assertGreater(swipe_deck.score(r), 0)
+            if r.get("loc_approx"):
+                self.assertEqual(swipe_deck.score(r), swipe_deck.score(dict(r, coast_km=.01)))
+            self.assertFalse(rank.acquisition(r))
+            self.assertFalse(rank.bench_deal(r))
+
+    def test_islands_and_samui_coast_are_land(self):
+        for name, lat, lon in [
+                ("Samet", 12.56, 101.45), ("Phi Phi Don", 7.737, 98.770),
+                ("Lipe", 6.488, 99.302), ("Lone", 7.785, 98.365),
+                ("Ngai", 7.41557, 99.20375), ("Mook", 7.3846, 99.29873),
+                ("Kradan", 7.312, 99.251), ("Bulon", 6.831, 99.588),
+                ("Kham (Trat)", 11.82, 102.46), ("Kham (Sattahip)", 12.573, 100.934),
+                ("Taling Ngam", 9.435, 99.935), ("southwest Samui", 9.42374, 99.92873)]:
+            self.assertFalse(th_local_comps.at_sea(lat, lon), name)
+        # Phi Phi Don is distant from the mainland cluster, in the same district.
+        phi = plot(0, lat=7.73925, lon=98.78476, rg="Krabi", a="Mueang-krabi")
+        town = [plot(i, lat=8.07 + i / 1000, lon=98.91, rg="Krabi", a="Mueang Krabi")
+                for i in range(1, 9)]
+        rank.rank_listings([phi] + town)
+        self.assertNotIn("pin_flag", phi)
+
+    def test_sea_warning_keeps_comp_and_peer_membership_without_ranking_credit(self):
+        r = plot(0, 70, lon=98, view_score=98, view_verified=True, coast_km=.01)
+        others = peers(5, lon=98)
+        rank.rank_listings([r] + others)
+        self.assertEqual(r["pin_flag"], "at sea")
+        self.assertTrue(rank.market_ask(r))
+        self.assertTrue(all(x["comp"]["n"] == 5 for x in [r] + others))
+        self.assertEqual(r["comp"]["fair_usd"], 160000)
+        self.assertTrue({"priority", "discount_pct", "value"}.isdisjoint(r["comp"]))
+        self.assertFalse(r["comp"]["view_matched"])
+        self.assertEqual(rank.setting(r)[0], 0)
+        self.assertFalse(rank.confirmed_open_view(r))
+        self.assertEqual(r["rank_tier"], "standard")
+        self.assertNotIn("⚠ missing or invalid pin", r["rank_reasons"])
+        self.assertEqual(r["rank_score"], others[0]["rank_score"])
+        self.assertEqual(swipe_deck.score(r), 8)
+        self.assertTrue(swipe_deck.special(r))
+
+    def test_reclassification_clears_stale_annotations(self):
+        for fields in (dict(tp="apartment"), dict(cf="Canada")):
+            r = plot(0, pin_flag="off island", comp_thin_n=0, **fields)
+            rank.rank_listings([r])
+            self.assertNotIn("pin_flag", r)
+            self.assertNotIn("comp_thin_n", r)
+            self.assertTrue(rank.market_ask(r))
+
+    def test_hard_pin_mismatches_neither_supply_peers_nor_score_views_and_recover(self):
         r = plot(0, view_score=99, view_verified=True, coast_km=.01)
         for fields, flag in [
-                (dict(lat=8, lon=98), "at sea"),
+                (dict(lat=30, lon=98), "outside Thailand"),
                 (dict(rg="Surat Thani", a="Ko Samui", lat=9.52683, lon=99.68426), "off island"),
                 (dict(lat=8.5), "far from district"),
                 (dict(lat=7.85, subdistrict="Here"), "far from subdistrict")]:
@@ -419,14 +478,23 @@ class PriceHistory(unittest.TestCase):
 
 
 class SwipePricing(unittest.TestCase):
-    def select(self, rows, skip=None):
+    def select(self, rows, skip=None, saved=None):
         with patch.object(swipe_deck.shards, "read_json", return_value=rows), \
              patch.object(swipe_deck.shards.STORE, "tiers", return_value=lambda cf: 1), \
              patch.object(swipe_deck, "write_cards") as write, \
-             patch.object(swipe_deck.json, "load", side_effect=[[], {}, {"skip": skip}, {}]), \
+             patch.object(swipe_deck.json, "load", side_effect=[saved or [], {}, {"skip": skip}, {}]), \
              patch.dict("os.environ", KEEP_CODES=""):
-            swipe_deck.main("unused", len(rows))
+            swipe_deck.main("unused", len(rows) + len(saved or []))
         return write.call_args.args[1]
+
+    def test_soft_warning_keeps_swipe_and_saved_plots_drop_stale_flags(self):
+        offshore = plot(0, lon=98)
+        saved = plot(1, pin_flag="off island", comp_thin_n=3, comp={"priority": True}, bench={"disc": 80})
+        selected = self.select([offshore], saved=[saved])
+        self.assertIn(offshore, selected)
+        self.assertEqual(offshore["pin_flag"], "at sea")
+        self.assertIn(saved, selected)
+        self.assertTrue({"pin_flag", "comp_thin_n", "comp", "bench"}.isdisjoint(saved))
 
     def test_only_supported_deals_with_photos_open_before_fixed_blocks(self):
         fixed = plot(0, cf="Cyprus")

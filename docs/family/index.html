@@ -332,7 +332,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
   const deals='Views at or below comps';
   // A price or area to verify is never a deal, whatever an older deck says.
   const priced=c=>!c.bench?.flag && !c.pin_flag && c.comp?.confidence!=='low' &&
-    (c.cf!=='Thailand' || (c.comp?.confidence==='local' && c.comp.radius_km>0 && c.comp.n>=5));
+    (c.cf!=='Thailand' || (!c.approx && c.comp?.confidence==='local' && c.comp.radius_km>0 && c.comp.n>=5));
   const supported=c=>!!c.comp?.priority && priced(c);
   counts[deals]=deck.filter(supported).length;
   const countries=['All',...(counts[deals]?[deals]:[]),...Object.keys(counts).filter(k=>k!==deals).sort((a,b)=>counts[b]-counts[a])];
@@ -346,7 +346,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
     const rank=c=>c.code===FOCUS?-1:c.pick?0:1; return q.map((c,i)=>[rank(c),i,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
   function cardHtml(c, behind){
     const facts=[];
-    if(c.view_verified) facts.push('✓ Verified view');
+    if(!c.pin_flag && c.view_verified) facts.push('✓ Verified view');
     const d=priced(c) ? c.comp?.discount_pct : null;
     if(c.pin_flag) facts.push('⚠ Verify map pin');
     if(c.comp?.confidence==='low') facts.push('Low confidence');
@@ -356,7 +356,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
       facts.push('Value '+Number(c.comp.value)+'/100');
     }
     if(c.drop_30d_pct) facts.push('↓ '+Number(c.drop_30d_pct)+'% in 30 days');
-    if(c.coast_km!=null && c.coast_km<=3) facts.push('🌊 '+km(c.coast_km)+' to sea');
+    if(!c.pin_flag && c.coast_km!=null && c.coast_km<=3) facts.push('🌊 '+km(c.coast_km)+' to sea');
     if(c.ski_km!=null && c.ski_km<=5) facts.push('⛷ '+km(c.ski_km)+' to lift');
     if(!c.pin_flag && c.view!=null && c.view>=50) facts.push('🌅 view '+c.view);
     if(c.cat>=40) facts.push(`🚜 cat-ski ${c.cat_vert} m vert (+${c.cat_vert3} m nearby)`);

@@ -2137,7 +2137,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function supportedPrice(r){
     if(r.pin_flag || r.bench?.flag || r.comp_thin_n!=null || r.comp?.confidence==='low') return false;
-    return !requiresRadius(r) || (r.comp?.confidence==='local' && r.comp.radius_km>0 && r.comp.n>=5);
+    return !requiresRadius(r) || (!r.loc_approx && r.comp?.confidence==='local' && r.comp.radius_km>0 && r.comp.n>=5);
   }
   function hasView(r){
     if(r.pin_flag) return false;
@@ -2156,7 +2156,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // Server ranks win; the client Gems engine is only a fallback for unranked feeds.
   function isPick(r){
     return (ranked ? r.rank_tier==='top' : r._gemOk) && !r.deal?.length && REVIEWS[r.u]?.thumb!=='down'
-      && (r.owner_pick || r.user_added || (hasView(r) && (!requiresRadius(r) || supportedPrice(r))));
+      && (r.owner_pick || r.user_added || hasView(r));
   }
   function topFeed(rows){
     // Preserve country interleaving within each group.
