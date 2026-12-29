@@ -816,6 +816,9 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
+        from snowrecon_south_checks import polygons as south_polygons
+        if (ASSETS / "snowrecon_us/south-cascades").exists():
+            south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_landuse import inventory
