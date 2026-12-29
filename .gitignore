@@ -1,3 +1,4 @@
+/.plateaus/
 __pycache__/
 *.pyc
 .DS_Store
@@ -26,3 +27,4 @@ venv/
 
 # Public GIS cache for the Western parcel pilot
 /.west/
+/.ut/

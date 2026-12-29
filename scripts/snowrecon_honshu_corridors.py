@@ -326,7 +326,27 @@ def lots(code):
     return labels, sh.STRtree(gs)
 
 
-def cover_ids(points, pixels, low, tree):
+def beam_paths(starts, adj, eligible, hits, complete):
+    """Keep eight competing simple lot paths at each depth, including alternate parents."""
+    paths = [(int(i),) for i in starts]
+    found = {}
+    for _ in range(8):
+        children = {}
+        for path in sorted(paths, key=lambda p: (-sum(hits[i] for i in p), p))[:8]:
+            if complete(path):
+                found.setdefault(frozenset(path), path)
+                continue
+            for j in sorted(adj[path[-1]]):
+                if j not in path and eligible[j]:
+                    candidate = path + (j,)
+                    children.setdefault((frozenset(candidate), j), candidate)
+        paths = children.values()
+        if not paths or len(found) >= 8:
+            break
+    return list(found.values())[:8]
+
+
+def cover_ids(points, pixels, low, tree, *, alternatives=False, shifted=False):
     """Cover a connected >=145 m descent to the original low. Side spurs may be omitted."""
     bases = sorted(tree.query(sh.Point(low), predicate="within").tolist())
     if not bases:
@@ -344,6 +364,10 @@ def cover_ids(points, pixels, low, tree):
         use = (x // 256 == tx) & (y // 256 == ty)
         z[use] = screen_tile(int(tx), int(ty))[y[use] % 256, x[use] % 256]
     start = int(z.argmin())
+    if shifted:
+        lon, lat = xy((x + 0.5) / 256, (y + 0.5) / 256)
+        (start,) = np.flatnonzero((lon == low[0]) & (lat == low[1]))
+
     if not np.array_equal(points[start].coords[0], low):
         raise ValueError("changed corridor low")
     tops = set(owners[1][z[owners[0]] - z[start] >= MIN_SPAN])
@@ -352,23 +376,40 @@ def cover_ids(points, pixels, low, tree):
     x, y = x - x.min(), y - y.min()
     adj = belt.links(gs, metric)
     queue = [(int(i),) for i in np.flatnonzero(ok) if touched[i] in bases]
-    seen = {path[0] for path in queue}
+
+    def complete(path):
+        if touched[path[-1]] not in tops:
+            return False
+        chosen = touched[list(path)]
+        allowed = owners[0][np.isin(owners[1], chosen)]
+        marks = np.zeros((y.max() + 1, x.max() + 1), bool)
+        marks[y[allowed], x[allowed]] = True
+        groups, _ = ndi.label(marks)
+        group = groups[y[start], x[start]]
+        return group and z[groups[y, x] == group].max() - z[start] >= MIN_SPAN
+
+    # Keep the original breadth-first solution even if it falls outside the beam.
+    starts = [path[0] for path in queue]
+    seen = set(starts)
+    results = {}
     for path in queue:
-        i = path[-1]
-        if touched[i] in tops:
-            chosen = touched[list(path)]
-            allowed = owners[0][np.isin(owners[1], chosen)]
-            marks = np.zeros((y.max() + 1, x.max() + 1), bool)
-            marks[y[allowed], x[allowed]] = True
-            groups, _ = ndi.label(marks)
-            group = groups[y[start], x[start]]
-            if group and z[groups[y, x] == group].max() - z[start] >= MIN_SPAN:
-                return chosen.tolist(), None
+        if complete(path):
+            ids = touched[list(path)].tolist()
+            if not alternatives:
+                return ids, None
+            results[frozenset(ids)] = ids
+            break
         if len(path) < 8:
-            for j in sorted(adj[i] - seen, key=lambda k: (-hits[k], k)):
+            for j in sorted(adj[path[-1]] - seen, key=lambda k: (-hits[k], k)):
                 if ok[j]:
                     seen.add(j)
                     queue.append(path + (j,))
+    if alternatives:
+        for path in beam_paths(starts, adj, ok, hits, complete):
+            ids = touched[list(path)].tolist()
+            results.setdefault(frozenset(ids), ids)
+        if results:
+            return list(results.values())[:8], None
     return None, "no_connected_cover"
 
 
@@ -1013,6 +1054,7 @@ def prepare(codes, archive_map):
 def main():
     global ALLOW_DOWNLOAD
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seeds", type=Path, help="replay recovered corridor lows into a separate output")
     parser.add_argument("--prefs", default="06,15,16,20,21")
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--sources", type=Path, default=PINS)
@@ -1020,6 +1062,13 @@ def main():
     parser.add_argument("--rebuild", action="store_true", help="regenerate corridor and lot caches")
     parser.add_argument("--acquire", action="store_true", help="fetch GSI tiles only")
     args = parser.parse_args()
+    if args.seeds:
+        if args.out == OUT:
+            parser.error("use a separate --out for recovered seeds")
+        from snowrecon_honshu_mojgaps import replay
+
+        save(args.out, replay(read(args.seeds)))
+        return
     ALLOW_DOWNLOAD = args.acquire
     WORK.mkdir(mode=0o700, parents=True, exist_ok=True)
     prefs = set(args.prefs.split(","))

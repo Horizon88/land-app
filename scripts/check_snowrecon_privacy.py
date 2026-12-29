@@ -1,5 +1,6 @@
 """Fail closed on unexpected text, attributes or geometry in the public bundle."""
 from collections import Counter
+from decimal import Decimal
 import json
 import math
 import os
@@ -1555,15 +1556,15 @@ def check_us_metrics(row):
     numeric = {"floor_m", "se_m", "n", "r2", "vert_above_floor_m", "ski_ac_above_floor", "ski_share"}
     def number(x):
         return x is None or (type(x) in (float, int) and math.isfinite(x))
-    require(set(c) == numeric | {"basis", "tier", "models", "gross_models", "gates", "binding_gate"}
+    require(set(c) - {"shortfall"} == numeric | {"basis", "tier", "models", "gross_models", "gates", "binding_gate"}
             and all(number(c[k]) for k in numeric) and c["basis"] in {"D_star", "unverified"}
-            and c["tier"] in {"pass", "near", "fail", "unverified"}
+            and c["tier"] in {"pass", "discretion", "near", "fail", "unverified"}
             and row["passed"] is (c["tier"] == "pass"), "US site calibration")
     for models in (c["models"], c["gross_models"]):
         require(set(models) == {"commercial_cat", "private_tracked", "tbar"} and all(
             set(m) == {"ac_per_day", "days_without_refill"} and all(map(number, m.values()))
             for m in models.values()), "US operating models")
-    require(set(c["gates"]) == {"floor", "road", "steep", "intermediate", "transport", "capacity"}
+    require(set(c["gates"]) - {"vertical"} == {"floor", "road", "steep", "intermediate", "transport", "capacity"}
             and c["binding_gate"] in {*c["gates"], None}, "US gate names")
     for key, gate in c["gates"].items():
         require(set(gate) == {"value", "threshold", "margin", "pass"} | ({"ski_ac"} if key=="floor" else set())
@@ -1571,6 +1572,28 @@ def check_us_metrics(row):
                 and (gate["pass"] is None or type(gate["pass"]) is bool)
                 and gate["pass"] is row["gates"]["cat" if key=="transport" and "cat" in row["gates"] else key],
                 "US calibration gate")
+    if c["tier"] == "discretion" or "shortfall" in c:
+        cfg = json.loads(Path(__file__).with_name("snowrecon_us_gates.json").read_bytes())
+        failed = [k for k,g in c["gates"].items() if g["pass"] is False]
+        missing = [k for k,g in c["gates"].items() if g["pass"] is None]
+        require(len(failed) == 1 and failed[0] in {"floor", "intermediate", "vertical"}
+                and row["passed"] is False and c["tier"] == ("unverified" if missing else "discretion")
+                and c["binding_gate"] == (missing or failed)[0], "US shortfall verdict")
+        key = failed[0]
+        gate = c["gates"][key]
+        value = {"floor": c["vert_above_floor_m"], "vertical": row["drop"],
+                 "intermediate": row.get("return_15_25_m", row.get("return_m"))}[key]
+        threshold = cfg["minimum_return_m" if key == "intermediate" else "minimum_vertical_m"]
+        require(number(value) and value is not None, "US shortfall value")
+        margin = float(Decimal(str(value)) - Decimal(str(threshold)))
+        require(-cfg["discretion_margin_m"] <= margin < 0
+                and c.get("shortfall") == dict(gate=key, value=value, threshold=threshold, margin=margin)
+                and (gate["value"], gate["threshold"], gate["margin"]) == (value, threshold, margin)
+                and (key == "vertical" or row["drop"] >= cfg["minimum_vertical_m"]
+                     or (key == "floor" and value <= row["drop"]))
+                and (missing or (c["floor_m"] is not None and c["ski_ac_above_floor"] > 0
+                     and c["models"][cfg["active"]]["days_without_refill"] >= cfg["capacity_target_days"])),
+                "US shortfall evidence")
 
 
 def check_bitterroot(folder):
@@ -1592,7 +1615,7 @@ def check_bitterroot(folder):
                 all(type(row[k]) in (float,int) and math.isfinite(row[k]) for k in numeric) and
                 row["site"] in data["sites"] and type(row["cat"]) is type(row["tbar"]) is bool and
                 (row["round_trip"] is None or type(row["round_trip"]) in (int,float)), folder)
-        require(set(row["gates"]) == {"floor","road","steep","intermediate","capacity","transport"}
+        require(set(row["gates"]) == set(row["calibration"]["gates"])
                 and all(type(b) is bool or (k in ("floor","capacity") and b is None) for k,b in row["gates"].items()), folder)
         require(1 <= len(row["ids"]) <= 2 and all(re.fullmatch(r"13[0-9]{15}", p)
                                                    for p in row["ids"]), folder)
@@ -1607,6 +1630,55 @@ def check_bitterroot(folder):
                     coordinates(g["coordinates"], 2), path)
     require(files and set(folder.glob("*.json")) == files | {folder/"index.json"}, folder)
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
+
+
+def check_swan(folder):
+    from snowrecon_swan import WINDOWS, COUNTIES, TIERS, pass_sites, verdict
+
+    labels = set(WINDOWS) | set(TIERS) | set("D_star Polygon MultiLineString west-us floor road steep intermediate transport capacity vertical".split())
+    keys = set("""n r2 floor_m se_m basis bounds center fits windows totals tiers sites screened passes distinct_pass_sites
+        rows records tribal_features tribal public private in_mask singles assemblies invalid road_reject relief_reject routed
+        deck zone area parcel snowrecon_id lat lon m2 road_m public_adjacent usfs_adjacent station pilot_storm_days
+        view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift calibration cat tracked
+        gates passed floor_verdict floor_stations vert_above_snowline_m pilot_capacity_days score tier binding_gate
+        wilderness scenic roadless geometry neighbors coordinates type feasible km round_trip_m_per_km
+        vert_above_floor_m ski_ac_above_floor ski_share models gross_models commercial_cat private_tracked tbar
+        ac_per_day days_without_refill floor road steep transport capacity vertical value threshold margin ski_ac
+        shortfall gate""".split()) | set(WINDOWS) | set(TIERS)
+    keys.update("bind_" + k for k in "floor intermediate capacity transport vertical road steep".split())
+
+    def visit(item):
+        if isinstance(item, dict):
+            require(set(item) <= keys, "Swan field " + str(set(item) - keys))
+            for value in item.values():
+                visit(value)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+        elif isinstance(item, str):
+            require(item in labels or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
+                    or (item.endswith(", MT") and set(item[:-4].split(", ")) <= set(COUNTIES)), "Swan text")
+        else:
+            require(item is None or math.isfinite(item), "Swan number")
+
+    files = {"fits.json", "report.json", "index.json", "README.md"}
+    require({p.name for p in folder.iterdir()} == files, folder)
+    for path in folder.iterdir():
+        text = path.read_text()
+        require(not re.search(r"owner|mail_|situs_|site_add|propertycardlink|coparcel_url|geocode|svc[.]mt[.]gov/msl/cadastral", text, re.I), path)
+        if path.suffix == ".json":
+            visit(json.loads(text))
+    data = json.loads((folder/"index.json").read_bytes())
+    for r in data["rows"]:
+        check_us_metrics(r)
+        decision = verdict(r)
+        require(decision["tier"] == r["tier"] and decision["binding_gate"] == r["binding_gate"]
+                == r["calibration"]["binding_gate"]
+                and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
+        require(r["tier"] == r["calibration"]["tier"] and r["passed"] is (r["tier"] == "pass")
+                and r["zone"] in WINDOWS and re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
+    require(data["distinct_pass_sites"] == len(pass_sites(data["rows"])), folder)
+    print("Checked Montana window fits, parcels and outlines", len(data["rows"]))
 
 
 def check_swmt(folder):
@@ -1782,6 +1854,138 @@ def check_snake_schell(folder):
                  math.isfinite(r["max_private_m"])), "White Pine totals")
 
 
+def check_honshu_ledger(data=None, packet=None, p2=None):
+    import csv
+    import hashlib
+    import io
+    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, IWATE_P2, cached_payload
+
+    if data is None:
+        data = cached_payload(HONSHU_LEDGER)
+    if packet is None:
+        packet = (DOCS.parent / HONSHU_PACKET).read_text()
+    forbidden = re.compile(r"所有者|氏名|住所|owner|name_of|address|holder", re.I)
+
+    def inspect(item):
+        if isinstance(item, dict):
+            for key, value in item.items():
+                require(not forbidden.search(key), "Honshu restricted field")
+                inspect(value)
+        elif isinstance(item, list):
+            for value in item:
+                if isinstance(value, (dict, list)):
+                    inspect(value)
+
+    if p2 is None:
+        p2 = cached_payload(IWATE_P2)
+    inspect(data)
+    inspect(p2)
+    require(set(p2) == {"towns", "acceptance"} and p2["acceptance"] == data["p2_acceptance"] ==
+            "pending acceptance", "Iwate pending acceptance")
+    require(set(p2["towns"]) == set("03366 03303 03213 03214 03301 03302 03201 03216 03483".split()),
+            "Iwate P2 municipalities")
+    for town in p2["towns"].values():
+        require(set(town) == {"polygons", "joined", "join_rate", "plan_m2", "coverage",
+                "public_or_contract_m2", "sample", "agree", "status"}, "Iwate P2 aggregate fields")
+        require(all(type(v) in (float, int) and v >= 0 for k, v in town.items() if k != "status")
+                and town["status"] in ("hold", "pending acceptance"), "Iwate aggregate values")
+    require(data["station_node"] == 3647437876, "Morioka station")
+    for code, counts in data["extension"].items():
+        require(re.fullmatch(r"0[235][0-9]{3}", code) and set(counts) <= set((
+            "numbered size snow_sample unmeasured_mesh pairs screened forest_or_farm land assemblies "
+            "first_stops growth subsets terrain_pass source_unavailable unmeasured pair_cap_omitted").split()), "extension funnel")
+        require(all(type(v) is int and v >= 0 for k, v in counts.items() if k != "first_stops"),
+                "extension counts")
+    require(set(data) == {"rows", "alternatives", "overlap", "packet", "dem1a_tiles", "extension", "station_node",
+                          "inquiries", "p2_acceptance"}, "ledger fields")
+    require(0 <= data["dem1a_tiles"] <= 3000, "Honshu tile budget")
+    fields = set(("key code lane origin stage site registry gates snow_v1 snow_v2 snow_cm dem provisional "
+                  "snow_g02_12_v1 snow_g02_12_v2 snow_g02_22_v1 snow_g02_22_v2 snow_g02_22_cm "
+                  "p2 p2_coverage public_or_contract_30m p1_fallback morioka low road_m relief_m return_m steep_m robustness first_stop tile_ids a13_09_outside_30m").split())
+    allowed = {"registry", "relief", "steep", "return", "snow", "road", "provisional", "robustness",
+               "low_outside_base", "no_dem", "tile_budget", "snow_fail_g02_22", "snow_unverified_g02_22", "p2_block"}
+    for counts in data["extension"].values():
+        require(set(counts["first_stops"]) <= allowed and all(type(n) is int and n >= 0
+                for n in counts["first_stops"].values()), "extension stops")
+    seen = set()
+    for group in ("rows", "alternatives"):
+        for row in data[group]:
+            expected = fields | ({"parcels"} if group == "rows" else set())
+            require(set(row) - {"growth", "discretion_review"} == expected, "Honshu row fields")
+            if "discretion_review" in row:
+                review = row["discretion_review"]
+                require(set(review) == {"tier", "cutoff_m", "misses", "snow", "other_gates"}
+                        and review["tier"] in ("discretion", "fail", "unverified")
+                        and review["snow"] in ("pass", "fail", "unverified")
+                        and set(review["other_gates"]) <= set(row["gates"])
+                        and set(review["misses"]) <= {"G4", "G6"}, "Honshu discretion review")
+                for miss in review["misses"].values():
+                    require(set(miss) == {"tier", "measured_m", "shortfall_m"}
+                            and miss["tier"] in ("discretion", "fail")
+                            and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", miss["shortfall_m"]), "Honshu shortfall")
+            require(row["key"] not in seen and re.fullmatch("[0-9a-f]{64}", row["key"]), "ledger fingerprint")
+            seen.add(row["key"])
+            require(row["p2"] in (("hold", "clear", "block") if row["code"].startswith("03") else ("n/a",))
+                    and all(type(v) in (int, float) and 0 <= v <= 1 for v in row["p2_coverage"]), "P2 result")
+            require(row["morioka"] is None or set(row["morioka"]) ==
+                    {"km", "inside_80km", "station_snap_m", "base_snap_m"}, "Morioka route")
+            require(all(row[f"snow_g02_{edition}_v{version}"] in (None, "pass", "fail", "marginal")
+                        for edition in (12, 22) for version in (1, 2)), "snow diagnostics")
+            require(row["registry"] in ({"status": "hold"}, {"status": "confirmed_clear"},
+                                        {"status": "confirmed_block"}), "registry status only")
+            require(row["lane"] in ("strict", "base+ski-through") and row["origin"] in ("A", "B", "ledger")
+                    and row["first_stop"] in allowed, "Honshu lane or stop")
+            require(set(row["gates"]) == {f"G{i}" for i in range(9)}
+                    and all(v is None or type(v) is bool for v in row["gates"].values()), "Honshu gates")
+            require(row["robustness"] is None or set(row["robustness"]) ==
+                    {"median_m", "p25_m", "max_steep_m", "passed"}, "Honshu robustness")
+            if "growth" in row:
+                g = row["growth"]
+                require(set(g) == {"attempts", "stops", "best"} and
+                        sum(g["stops"].values()) == g["attempts"] <= 200, "growth attempts")
+                require(set(g["stops"]) <= allowed | {"national", "farm", "disconnected_base",
+                        "land_permit", "land_blocked", "land_unknown", "land_unavailable"}, "growth stops")
+            for p in row.get("parcels", []):
+                require(set(p) == {"所在", "地番", "geometry", "through", "area_m2"}, "ledger parcel fields")
+                require(re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", p["地番"]), "ledger MOJ number")
+                require(set(p["geometry"]) == {"type", "coordinates"} and p["geometry"]["type"] == "Polygon"
+                        and coordinates(p["geometry"]["coordinates"], 2), "ledger polygon")
+    table = list(csv.reader(io.StringIO(packet)))
+    require(table and not any(forbidden.search(k) for k in table[0]), "Honshu restricted CSV column")
+    require(table[0] == ["key", "rank", "municipality_code", "所在", "地番", "area_m2", "lane", "checks"],
+            "Honshu packet columns")
+    rows = {r["key"]: r for r in data["rows"]}
+    expected = []
+    labels = set()
+    def eligible(row):
+        return row["snow_g02_22_v2"] == "pass" and (row["first_stop"] == "registry"
+                or row.get("discretion_review", {}).get("tier") == "discretion")
+
+    for rank, key in enumerate(data["packet"], 1):
+        require(key in rows and eligible(rows[key]), "packet eligibility")
+        row = rows[key]
+        for p in row["parcels"]:
+            label = row["code"], p["所在"], p["地番"]
+            if p["through"] or label in labels:
+                continue
+            labels.add(label)
+            checks = "乙区 地上権/分収" if row["p2"] == "clear" else "甲区 owner class; 乙区 地上権/分収"
+            expected.append([key, str(rank), *label, str(p["area_m2"]), row["lane"], checks])
+    for key in data["inquiries"]:
+        row = rows[key]
+        require(eligible(row) and row["p2"] == "hold" and p2["towns"][row["code"]]["status"] == "hold", "inquiry hold")
+        for p in row["parcels"]:
+            label = row["code"], p["所在"], p["地番"]
+            if not p["through"] and label not in labels:
+                labels.add(label)
+                expected.append(["", "", *label, "", "", "岩手県森林整備課 県有林または分収の有無（はい／いいえ）"])
+    require(table[1:] == expected, "Honshu packet content")
+    # Pin reviewed public labels and measurements, including all free text and nested values.
+    encoded = json.dumps([data, p2], sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+    require(hashlib.sha256(encoded).hexdigest() == "fb5c3cf2e892158e83daf97225791a80fff415ee7f26cb9219b938279dbdfcb1", "reviewed Honshu ledger")
+    print("Checked Honshu ledger and", len(labels), "lookup labels.")
+
+
 def main():
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     if __package__:
@@ -1791,15 +1995,27 @@ def main():
     check_privacy(DOCS, coordinates)
     from snowrecon_wyoming_map import check as check_wyoming
     check_wyoming(DOCS / "snowrecon_us/wyoming")
+    check_honshu_ledger()
     check_preview_search()
     check_iwate()
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    if __package__:
+        from .check_utah import check_utah
+    else:
+        from check_utah import check_utah
+    check_utah(json.loads((DOCS/"snowrecon_us/utah/index.json").read_bytes()))
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     from snowrecon_panhandle import validate as check_panhandle
     check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
+    if __package__:
+        from .check_plateaus import check_plateaus
+    else:
+        from check_plateaus import check_plateaus
+    check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
+    check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
@@ -1808,6 +2024,8 @@ def main():
     # The closed schema excludes SITUS_*, SUB_ADDRESS and DATA_LINK.
     south_privacy(DOCS/"snowrecon_us/south-cascades", coordinates)
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
+    from snowrecon_bear_river import check as check_bear_river
+    check_bear_river()
     from snowrecon_wave2 import validate as check_wave2
     check_wave2(json.loads((DOCS / "snowrecon_us/wave2/plots.json").read_bytes()))
     check_lift_decision()
@@ -1830,6 +2048,8 @@ def main():
     check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     __import__("snowrecon_honshu_snowbelt").check(cached_payload("docs/snowrecon_honshu_snowbelt.json"))
     __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
+    __import__("snowrecon_honshu_mojgaps").check(cached_payload("docs/snowrecon_honshu_mojgaps.json"))
+    __import__("snowrecon_honshu_gassan").check(cached_payload("docs/snowrecon_honshu_gassan.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

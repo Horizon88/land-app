@@ -48,6 +48,22 @@ def test_discretion(value, tier, field):
         assert classify(return_15_25_m=149, drop=146) == "fail"
 
 
+@pytest.mark.parametrize("supported, descent, tier", [
+    (147, 150, "discretion"), (145, 150, "discretion"),
+    (144.99, 150, "fail"), (147, 147, "fail"),
+])
+def test_relief_and_supported_vertical_are_one_miss(supported, descent, tier):
+    entry = dict(drop=147, vert_above_floor_m=supported, ski_ac_above_floor=300, se_m=50,
+                 road_m=20, steep_sustained=False, return_15_25_m=descent,
+                 transport=True, models=co.us.capacity(300, supported))
+    row = dict(drop=147, calibration=co.us.evaluate(entry))
+    co.classify(row)
+    assert row["tier"] == tier and row["passed"] is False
+    assert row["binding_gate"] == "floor"
+    if tier == "discretion":
+        assert row["calibration"]["shortfall_m"] == 150 - supported
+
+
 def test_count_and_field_allowlist(tmp_path, monkeypatch):
     monkeypatch.setattr(co, "CACHE", tmp_path)
     calls = []
@@ -123,7 +139,8 @@ def test_published(backup):
         if r["tier"] in ("pass", "discretion"):
             assert c["floor_m"] is not None and c["gates"]["capacity"]["pass"]
             assert all(g["pass"] is not None for g in c["gates"].values())
-            assert sum(not g["pass"] for g in c["gates"].values()) == int(r["tier"] == "discretion")
+            misses = {"floor" if k == "vertical" else k for k, g in c["gates"].items() if not g["pass"]}
+            assert len(misses) == int(r["tier"] == "discretion")
 
 
 def test_privacy():

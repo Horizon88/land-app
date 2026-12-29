@@ -1,0 +1,145 @@
+{
+  "zones": {
+    "Monte Cristo": {
+      "counts": {
+        "Rich": {
+          "records": 876,
+          "private_proxy": 510,
+          "terrain": 264,
+          "above_floor": 248,
+          "assemblies": 159,
+          "routed": 83
+        },
+        "Cache": {
+          "records": 53,
+          "private_proxy": 7,
+          "terrain": 7,
+          "above_floor": 7,
+          "assemblies": 3,
+          "routed": 1
+        },
+        "Weber": {
+          "records": 30,
+          "private_proxy": 6,
+          "terrain": 6,
+          "above_floor": 6,
+          "assemblies": 0,
+          "routed": 2
+        }
+      },
+      "tiers": {
+        "pass": 9,
+        "discretion": 1,
+        "near": 1
+      },
+      "passes": 9,
+      "distinct_pass_sites": 9
+    },
+    "Bear River Plateau": {
+      "counts": {
+        "Rich": {
+          "records": 947,
+          "private_proxy": 434,
+          "terrain": 53,
+          "above_floor": 44,
+          "assemblies": 37,
+          "routed": 6
+        },
+        "Cache": {
+          "records": 174,
+          "private_proxy": 80,
+          "terrain": 75,
+          "above_floor": 75,
+          "assemblies": 101,
+          "routed": 7
+        },
+        "Weber": {
+          "records": 0,
+          "private_proxy": 0,
+          "terrain": 0,
+          "above_floor": 0,
+          "assemblies": 0,
+          "routed": 0
+        }
+      },
+      "tiers": {
+        "pass": 1
+      },
+      "passes": 1,
+      "distinct_pass_sites": 1
+    },
+    "Garden City": {
+      "counts": {
+        "Rich": {
+          "records": 1270,
+          "private_proxy": 588,
+          "terrain": 37,
+          "above_floor": 12,
+          "assemblies": 18,
+          "routed": 0
+        },
+        "Cache": {
+          "records": 35,
+          "private_proxy": 0,
+          "terrain": 0,
+          "above_floor": 0,
+          "assemblies": 0,
+          "routed": 0
+        },
+        "Weber": {
+          "records": 0,
+          "private_proxy": 0,
+          "terrain": 0,
+          "above_floor": 0,
+          "assemblies": 0,
+          "routed": 0
+        }
+      },
+      "tiers": {},
+      "passes": 0,
+      "distinct_pass_sites": 0
+    },
+    "Woodruff": {
+      "counts": {
+        "Rich": {
+          "records": 105,
+          "private_proxy": 95,
+          "terrain": 95,
+          "above_floor": null,
+          "assemblies": 14,
+          "routed": 16
+        },
+        "Cache": {
+          "records": 0,
+          "private_proxy": 0,
+          "terrain": 0,
+          "above_floor": null,
+          "assemblies": 0,
+          "routed": 0
+        },
+        "Weber": {
+          "records": 22,
+          "private_proxy": 15,
+          "terrain": 15,
+          "above_floor": null,
+          "assemblies": 4,
+          "routed": 10
+        }
+      },
+      "tiers": {
+        "unverified": 3
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0
+    }
+  },
+  "excluded_ambiguous": 0,
+  "passes": 10,
+  "distinct_pass_sites": 10,
+  "tiers": {
+    "pass": 10,
+    "discretion": 1,
+    "near": 1,
+    "unverified": 3
+  }
+}
