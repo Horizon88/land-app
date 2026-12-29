@@ -1,0 +1,1300 @@
+{
+  "NV-ELKO-7070007-7080091": {
+    "zone": "Ruby",
+    "parcel": "7070007 + 7080091",
+    "active_field": "private_days",
+    "private_days": 4.564891332299344,
+    "threshold_days": 3,
+    "resort_control": false,
+    "tier": "pass",
+    "gates": {
+      "floor": {
+        "value": 504.1490165128557,
+        "threshold": 150,
+        "margin": 354.1490165128557,
+        "pass": true,
+        "ski_ac": 540.4969395780458
+      },
+      "road": {
+        "value": 1,
+        "threshold": 1000,
+        "margin": 999.0,
+        "pass": true
+      },
+      "steep": {
+        "value": 0,
+        "threshold": 0,
+        "margin": -0.0,
+        "pass": true
+      },
+      "intermediate": {
+        "value": 290.74285314972485,
+        "threshold": 150,
+        "margin": 140.74285314972485,
+        "pass": true
+      },
+      "transport": {
+        "value": 1,
+        "threshold": 1,
+        "margin": 0.0,
+        "pass": true
+      },
+      "capacity": {
+        "value": 4.564891332299344,
+        "threshold": 3,
+        "margin": 1.564891332299344,
+        "pass": true
+      },
+      "vertical": {
+        "value": 1017.3448486328125,
+        "threshold": 150,
+        "margin": 867.3448486328125,
+        "pass": true
+      }
+    },
+    "binding_gate": null,
+    "base_usfs": {
+      "tier": "base-usfs",
+      "passed": false,
+      "osv_status": "unknown",
+      "radius_m": 3000,
+      "units": [
+        "Humboldt National Forest"
+      ],
+      "excluded_wilderness": [],
+      "wilderness_m": 3217.9989976699517,
+      "public_vert_above_floor_m": 764.8533622159807,
+      "public_ski_ac_above_floor": 2773.2884067441432,
+      "public_steep_max_run_m": 466.2741699796952,
+      "public_return_m": 389.024169921875,
+      "public_return_from_above_floor_m": 389.024169921875,
+      "cat_m": 0.0,
+      "tracked_m": 0.0
+    },
+    "also_in": [
+      {
+        "county": "Elko",
+        "apn": "33002010",
+        "shared_m": 209.6114569476455,
+        "vert_above_snowline_m": 505.1307059659807,
+        "ski_ac_above_floor": 538.4179156788066,
+        "n": 6,
+        "se_m": 18.26062270505233,
+        "private_days": 4.5384950054491,
+        "floor_m": 2442.5921944246443,
+        "lat": 40.693205,
+        "lon": -115.432694,
+        "m2": 4828499,
+        "drop": 1024.1103515625,
+        "road_m": 0.9877047766055617,
+        "steep_sustained": false,
+        "return_15_25_m": 278.1386356363437,
+        "cat": {
+          "feasible": true,
+          "km": 4.178,
+          "round_trip_m_per_km": 122.5
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 5.906,
+          "round_trip_m_per_km": 86.7
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 505.1307059659807,
+            "threshold": 150,
+            "margin": 355.1307059659807,
+            "pass": true,
+            "ski_ac": 538.4179156788066
+          },
+          "road": {
+            "value": 0.9877047766055617,
+            "threshold": 1000,
+            "margin": 999.0122952233944,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 278.1386356363437,
+            "threshold": 150,
+            "margin": 128.1386356363437,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 4.5384950054491,
+            "threshold": 3,
+            "margin": 1.5384950054491,
+            "pass": true
+          },
+          "vertical": {
+            "value": 1024.1103515625,
+            "threshold": 150,
+            "margin": 874.1103515625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Elko",
+        "apn": "7080092",
+        "shared_m": 305.9227091076868,
+        "vert_above_snowline_m": 505.1307059659807,
+        "ski_ac_above_floor": 538.4179156788066,
+        "n": 6,
+        "se_m": 18.26062270505233,
+        "private_days": 4.5384950054491,
+        "floor_m": 2442.5921944246443,
+        "lat": 40.694245,
+        "lon": -115.432702,
+        "m2": 5095484,
+        "drop": 1038.671630859375,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 278.1386356363437,
+        "cat": {
+          "feasible": true,
+          "km": 4.684,
+          "round_trip_m_per_km": 110.9
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 6.351,
+          "round_trip_m_per_km": 81.8
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 505.1307059659807,
+            "threshold": 150,
+            "margin": 355.1307059659807,
+            "pass": true,
+            "ski_ac": 538.4179156788066
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 278.1386356363437,
+            "threshold": 150,
+            "margin": 128.1386356363437,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 4.5384950054491,
+            "threshold": 3,
+            "margin": 1.5384950054491,
+            "pass": true
+          },
+          "vertical": {
+            "value": 1038.671630859375,
+            "threshold": 150,
+            "margin": 888.671630859375,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Elko",
+        "apn": "70800AC",
+        "shared_m": 209.53560173578578,
+        "vert_above_snowline_m": 505.1307059659807,
+        "ski_ac_above_floor": 538.4179156788066,
+        "n": 6,
+        "se_m": 18.26062270505233,
+        "private_days": 4.5384950054491,
+        "floor_m": 2442.5921944246443,
+        "lat": 40.693204,
+        "lon": -115.432673,
+        "m2": 4828339,
+        "drop": 1018.2808837890625,
+        "road_m": 0.9877047766055617,
+        "steep_sustained": false,
+        "return_15_25_m": 278.1386356363437,
+        "cat": {
+          "feasible": true,
+          "km": 3.993,
+          "round_trip_m_per_km": 127.5
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 5.818,
+          "round_trip_m_per_km": 87.5
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 505.1307059659807,
+            "threshold": 150,
+            "margin": 355.1307059659807,
+            "pass": true,
+            "ski_ac": 538.4179156788066
+          },
+          "road": {
+            "value": 0.9877047766055617,
+            "threshold": 1000,
+            "margin": 999.0122952233944,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 278.1386356363437,
+            "threshold": 150,
+            "margin": 128.1386356363437,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 4.5384950054491,
+            "threshold": 3,
+            "margin": 1.5384950054491,
+            "pass": true
+          },
+          "vertical": {
+            "value": 1018.2808837890625,
+            "threshold": 150,
+            "margin": 868.2808837890625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Elko",
+        "apn": "7080117",
+        "shared_m": 977.9566342485075,
+        "vert_above_snowline_m": 505.1307059659807,
+        "ski_ac_above_floor": 538.4179156788066,
+        "n": 6,
+        "se_m": 18.26062270505233,
+        "private_days": 4.5384950054491,
+        "floor_m": 2442.5921944246443,
+        "lat": 40.694724,
+        "lon": -115.433157,
+        "m2": 5257092,
+        "drop": 1043.208984375,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 278.1386356363437,
+        "cat": {
+          "feasible": true,
+          "km": 4.776,
+          "round_trip_m_per_km": 109.2
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 6.426,
+          "round_trip_m_per_km": 81.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 505.1307059659807,
+            "threshold": 150,
+            "margin": 355.1307059659807,
+            "pass": true,
+            "ski_ac": 538.4179156788066
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 278.1386356363437,
+            "threshold": 150,
+            "margin": 128.1386356363437,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 4.5384950054491,
+            "threshold": 3,
+            "margin": 1.5384950054491,
+            "pass": true
+          },
+          "vertical": {
+            "value": 1043.208984375,
+            "threshold": 150,
+            "margin": 893.208984375,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Elko",
+        "apn": "7080118",
+        "shared_m": 113.68113469845697,
+        "vert_above_snowline_m": 505.1307059659807,
+        "ski_ac_above_floor": 538.4179156788066,
+        "n": 6,
+        "se_m": 18.26062270505233,
+        "private_days": 4.5384950054491,
+        "floor_m": 2442.5921944246443,
+        "lat": 40.693173,
+        "lon": -115.432627,
+        "m2": 4821018,
+        "drop": 1018.2808837890625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 278.1386356363437,
+        "cat": {
+          "feasible": true,
+          "km": 3.993,
+          "round_trip_m_per_km": 127.5
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 5.818,
+          "round_trip_m_per_km": 87.5
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 505.1307059659807,
+            "threshold": 150,
+            "margin": 355.1307059659807,
+            "pass": true,
+            "ski_ac": 538.4179156788066
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 278.1386356363437,
+            "threshold": 150,
+            "margin": 128.1386356363437,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 4.5384950054491,
+            "threshold": 3,
+            "margin": 1.5384950054491,
+            "pass": true
+          },
+          "vertical": {
+            "value": 1018.2808837890625,
+            "threshold": 150,
+            "margin": 868.2808837890625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      }
+    ],
+    "excluded": {
+      "public": 4
+    }
+  },
+  "NV-CARSONCITY-702111--702112": {
+    "zone": "Spooner",
+    "parcel": "702111 + 702112",
+    "active_field": "private_days",
+    "private_days": 8.937976945722562,
+    "threshold_days": 3,
+    "resort_control": false,
+    "tier": "pass",
+    "gates": {
+      "floor": {
+        "value": 272.02039128742535,
+        "threshold": 150,
+        "margin": 122.02039128742535,
+        "pass": true,
+        "ski_ac": 571.0111154943256
+      },
+      "road": {
+        "value": 6,
+        "threshold": 1000,
+        "margin": 994.0,
+        "pass": true
+      },
+      "steep": {
+        "value": 0,
+        "threshold": 0,
+        "margin": -0.0,
+        "pass": true
+      },
+      "intermediate": {
+        "value": 154.61208587178498,
+        "threshold": 150,
+        "margin": 4.61208587178498,
+        "pass": true
+      },
+      "transport": {
+        "value": 1,
+        "threshold": 1,
+        "margin": 0.0,
+        "pass": true
+      },
+      "capacity": {
+        "value": 8.937976945722562,
+        "threshold": 3,
+        "margin": 5.937976945722562,
+        "pass": true
+      },
+      "vertical": {
+        "value": 394.5791015625,
+        "threshold": 150,
+        "margin": 244.5791015625,
+        "pass": true
+      }
+    },
+    "binding_gate": null,
+    "base_usfs": {
+      "tier": "base-usfs",
+      "passed": false,
+      "osv_status": "unknown",
+      "radius_m": 3000,
+      "units": [
+        "Toiyabe National Forest"
+      ],
+      "excluded_wilderness": [],
+      "wilderness_m": null,
+      "public_vert_above_floor_m": 563.0467584749254,
+      "public_ski_ac_above_floor": 2857.798447205914,
+      "public_steep_max_run_m": 127.27922061357856,
+      "public_return_m": 71.243408203125,
+      "public_return_from_above_floor_m": 71.243408203125,
+      "cat_m": 0.0,
+      "tracked_m": 0.0
+    },
+    "also_in": [
+      {
+        "county": "Carson City",
+        "apn": "702119",
+        "shared_m": 1602.5104964338793,
+        "vert_above_snowline_m": 273.99866277180035,
+        "ski_ac_above_floor": 634.9125671417346,
+        "n": 23,
+        "se_m": 52.28592087868883,
+        "private_days": 9.86646566157086,
+        "floor_m": 2245.8272649625746,
+        "lat": 39.124782,
+        "lon": -119.90888,
+        "m2": 5101324,
+        "drop": 422.614013671875,
+        "road_m": 8.58684630000968,
+        "steep_sustained": true,
+        "return_15_25_m": 156.2915154590064,
+        "cat": {
+          "feasible": true,
+          "km": 2.921,
+          "round_trip_m_per_km": 72.3
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.435,
+          "round_trip_m_per_km": 61.5
+        },
+        "lift": false,
+        "tier": "fail",
+        "gates": {
+          "floor": {
+            "value": 273.99866277180035,
+            "threshold": 150,
+            "margin": 123.99866277180035,
+            "pass": true,
+            "ski_ac": 634.9125671417346
+          },
+          "road": {
+            "value": 8.58684630000968,
+            "threshold": 1000,
+            "margin": 991.4131536999903,
+            "pass": true
+          },
+          "steep": {
+            "value": 1,
+            "threshold": 0,
+            "margin": -1.0,
+            "pass": false
+          },
+          "intermediate": {
+            "value": 156.2915154590064,
+            "threshold": 150,
+            "margin": 6.2915154590064,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 9.86646566157086,
+            "threshold": 3,
+            "margin": 6.86646566157086,
+            "pass": true
+          },
+          "vertical": {
+            "value": 422.614013671875,
+            "threshold": 150,
+            "margin": 272.614013671875,
+            "pass": true
+          }
+        },
+        "binding_gate": "steep"
+      }
+    ],
+    "excluded": {
+      "public": 5
+    }
+  },
+  "NV-WASHOE-12601060--13001009": {
+    "zone": "Mount Rose",
+    "parcel": "12601060 + 13001009",
+    "active_field": "private_days",
+    "private_days": 3.7363176652479875,
+    "threshold_days": 3,
+    "resort_control": true,
+    "tier": "pass",
+    "gates": {
+      "floor": {
+        "value": 392.21418552991327,
+        "threshold": 150,
+        "margin": 242.21418552991327,
+        "pass": true,
+        "ski_ac": 344.16837530746784
+      },
+      "road": {
+        "value": 0,
+        "threshold": 1000,
+        "margin": 1000.0,
+        "pass": true
+      },
+      "steep": {
+        "value": 0,
+        "threshold": 0,
+        "margin": -0.0,
+        "pass": true
+      },
+      "intermediate": {
+        "value": 224.1760865678557,
+        "threshold": 150,
+        "margin": 74.1760865678557,
+        "pass": true
+      },
+      "transport": {
+        "value": 1,
+        "threshold": 1,
+        "margin": 0.0,
+        "pass": true
+      },
+      "capacity": {
+        "value": 3.7363176652479875,
+        "threshold": 3,
+        "margin": 0.7363176652479875,
+        "pass": true
+      },
+      "vertical": {
+        "value": 618.94482421875,
+        "threshold": 150,
+        "margin": 468.94482421875,
+        "pass": true
+      }
+    },
+    "binding_gate": null,
+    "base_usfs": {
+      "tier": "base-usfs",
+      "passed": false,
+      "osv_status": "unknown",
+      "radius_m": 3000,
+      "units": [
+        "Toiyabe National Forest"
+      ],
+      "excluded_wilderness": [],
+      "wilderness_m": 3578.625944240569,
+      "public_vert_above_floor_m": 562.8274667799133,
+      "public_ski_ac_above_floor": 2963.0653397109263,
+      "public_steep_max_run_m": 142.42640687119285,
+      "public_return_m": 138.395263671875,
+      "public_return_from_above_floor_m": 138.395263671875,
+      "cat_m": 0.0,
+      "tracked_m": 0.0
+    },
+    "also_in": [
+      {
+        "county": "Washoe",
+        "apn": "12601006",
+        "shared_m": 145.83616849300384,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.20621790962997,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7425595674305234,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249351,
+        "lon": -119.91555,
+        "m2": 2865923,
+        "drop": 619.627197265625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.79,
+          "round_trip_m_per_km": 111.1
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.434,
+          "round_trip_m_per_km": 90.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.20621790962997
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7425595674305234,
+            "threshold": 3,
+            "margin": 0.7425595674305234,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.627197265625,
+            "threshold": 150,
+            "margin": 469.627197265625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "12601046",
+        "shared_m": 362.50749963836165,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.1073757570431,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7414879684133635,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249354,
+        "lon": -119.915661,
+        "m2": 2890194,
+        "drop": 619.627197265625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.79,
+          "round_trip_m_per_km": 111.1
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.434,
+          "round_trip_m_per_km": 90.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.1073757570431
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7414879684133635,
+            "threshold": 3,
+            "margin": 0.7414879684133635,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.627197265625,
+            "threshold": 150,
+            "margin": 469.627197265625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "12601056",
+        "shared_m": 72.84369768824,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.1073757570431,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7414879684133635,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249351,
+        "lon": -119.915549,
+        "m2": 2864861,
+        "drop": 619.627197265625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.79,
+          "round_trip_m_per_km": 111.1
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.434,
+          "round_trip_m_per_km": 90.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.1073757570431
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7414879684133635,
+            "threshold": 3,
+            "margin": 0.7414879684133635,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.627197265625,
+            "threshold": 150,
+            "margin": 469.627197265625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "12608028",
+        "shared_m": 516.2791901428704,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.1073757570431,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7414879684133635,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249123,
+        "lon": -119.916711,
+        "m2": 3141468,
+        "drop": 619.85986328125,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 3.197,
+          "round_trip_m_per_km": 96.9
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.706,
+          "round_trip_m_per_km": 83.6
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.1073757570431
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7414879684133635,
+            "threshold": 3,
+            "margin": 0.7414879684133635,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.85986328125,
+            "threshold": 150,
+            "margin": 469.85986328125,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "12629000",
+        "shared_m": 682.4222747588785,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.1073757570431,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7414879684133635,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249405,
+        "lon": -119.915832,
+        "m2": 2930439,
+        "drop": 619.627197265625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.79,
+          "round_trip_m_per_km": 111.1
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.434,
+          "round_trip_m_per_km": 90.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.1073757570431
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7414879684133635,
+            "threshold": 3,
+            "margin": 0.7414879684133635,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.627197265625,
+            "threshold": 150,
+            "margin": 469.627197265625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "12642013",
+        "shared_m": 27.43587123902703,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 345.1073757570431,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7414879684133635,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.249512,
+        "lon": -119.915757,
+        "m2": 2928046,
+        "drop": 619.627197265625,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.79,
+          "round_trip_m_per_km": 111.1
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.434,
+          "round_trip_m_per_km": 90.2
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 345.1073757570431
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7414879684133635,
+            "threshold": 3,
+            "margin": 0.7414879684133635,
+            "pass": true
+          },
+          "vertical": {
+            "value": 619.627197265625,
+            "threshold": 150,
+            "margin": 469.627197265625,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "13001008",
+        "shared_m": 779.4951598138055,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 346.19463943549863,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.7532755576021213,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.248572,
+        "lon": -119.91667,
+        "m2": 3217919,
+        "drop": 666.42333984375,
+        "road_m": 0.0,
+        "steep_sustained": false,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 3.157,
+          "round_trip_m_per_km": 105.6
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.773,
+          "round_trip_m_per_km": 88.3
+        },
+        "lift": false,
+        "tier": "pass",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 346.19463943549863
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 0,
+            "threshold": 0,
+            "margin": -0.0,
+            "pass": true
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.7532755576021213,
+            "threshold": 3,
+            "margin": 0.7532755576021213,
+            "pass": true
+          },
+          "vertical": {
+            "value": 666.42333984375,
+            "threshold": 150,
+            "margin": 516.42333984375,
+            "pass": true
+          }
+        },
+        "binding_gate": null
+      },
+      {
+        "county": "Washoe",
+        "apn": "13001013",
+        "shared_m": 904.8869111360135,
+        "vert_above_snowline_m": 392.74079685803827,
+        "ski_ac_above_floor": 366.3090174869259,
+        "n": 18,
+        "se_m": 61.810914040681475,
+        "private_days": 3.971345957594136,
+        "floor_m": 2206.5582754075867,
+        "lat": 39.247395,
+        "lon": -119.916399,
+        "m2": 3374416,
+        "drop": 622.4937744140625,
+        "road_m": 0.0,
+        "steep_sustained": true,
+        "return_15_25_m": 237.05954876829446,
+        "cat": {
+          "feasible": true,
+          "km": 2.804,
+          "round_trip_m_per_km": 111.0
+        },
+        "tracked": {
+          "feasible": true,
+          "km": 3.448,
+          "round_trip_m_per_km": 90.3
+        },
+        "lift": false,
+        "tier": "fail",
+        "gates": {
+          "floor": {
+            "value": 392.74079685803827,
+            "threshold": 150,
+            "margin": 242.74079685803827,
+            "pass": true,
+            "ski_ac": 366.3090174869259
+          },
+          "road": {
+            "value": 0.0,
+            "threshold": 1000,
+            "margin": 1000.0,
+            "pass": true
+          },
+          "steep": {
+            "value": 1,
+            "threshold": 0,
+            "margin": -1.0,
+            "pass": false
+          },
+          "intermediate": {
+            "value": 237.05954876829446,
+            "threshold": 150,
+            "margin": 87.05954876829446,
+            "pass": true
+          },
+          "transport": {
+            "value": 1,
+            "threshold": 1,
+            "margin": 0.0,
+            "pass": true
+          },
+          "capacity": {
+            "value": 3.971345957594136,
+            "threshold": 3,
+            "margin": 0.971345957594136,
+            "pass": true
+          },
+          "vertical": {
+            "value": 622.4937744140625,
+            "threshold": 150,
+            "margin": 472.4937744140625,
+            "pass": true
+          }
+        },
+        "binding_gate": "steep"
+      }
+    ],
+    "excluded": {
+      "public": 7
+    }
+  }
+}

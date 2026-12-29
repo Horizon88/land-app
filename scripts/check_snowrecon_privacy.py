@@ -2098,6 +2098,8 @@ def check_nv_sweep(folder):
 
 def main():
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
+    from check_truckee import privacy as truckee_privacy
+    truckee_privacy(DOCS / "snowrecon_us/truckee")
     from snowrecon_payette import check as check_payette
     check_payette()
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
