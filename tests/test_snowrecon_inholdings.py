@@ -101,7 +101,7 @@ def test_published_cards():
     assert {v["area"][-2:] for v in rows} == set(ZONES)
     assert len(set(v["snowrecon_id"] for v in rows)) == len(rows)
     for v in rows:
-        assert v["drop"] >= 150
+        assert us.publishable(v)
         poly = shape(v["geometry"])
         assert poly.is_valid
         assert poly.centroid.distance(Point(v["lon"], v["lat"])) < 0.0001

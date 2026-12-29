@@ -1,13 +1,13 @@
 {
   "_inputs": {
-    "scripts/snowrecon_us_gates.py": "7ae9379bb1f8e23faeb25e5c3323a51095432a9cdc4564f8d27167e4a8ad556b",
-    "scripts/snowrecon_us_gates.json": "e58f2ee4aa57088b270748de152ce9cc6ffec8e622237194beb007f1a444451b",
+    "scripts/snowrecon_us_gates.py": "560f57b92fc2b29a3166c636822b7cdde86b21ef636d9e263c1b5f322c320e56",
+    "scripts/snowrecon_us_gates.json": "f38e4dd94aed737a50fa148e1225c3dcbad901ccda2e9f86682c9b222706d0f6",
     "scripts/snowrecon_core.py": "15619f8ad57b7d48f100e1ab94889cad78c32acff80f8372ca6d7a408bcb1a06",
     "scripts/snowrecon_snowline.py": "897ed4b9dbb825663bd24faf61d884ce751f89ed0bdf277d5d1131d4e51a5103",
     "data/snowrecon_snowline.json": "ae16f85f7d589835a108ab0c0af396c31912b3c4e14cbdbd610ee9fbd3929554",
     "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
-    "docs/bitterroot/index.json": "1b3a50625d8c3fb7e2e85ee4467a45290884c9c8eb9dad5e06b14bb84a853c23",
-    "docs/snowrecon_inholdings.json": "16d5292a4bba004895d19a6760357d5aa9be47ea2092ac01a59b25d519ccf37a",
+    "docs/bitterroot/index.json": "e74f7cae98bf6f09d25d32ad046e15a9ce97c13e3a36b6d191f97f72084568db",
+    "docs/snowrecon_inholdings.json": "c3a28c357865b8ff9e20d631a9ce062916dbbfe010689c1ef45cccfe45f538c3",
     "docs/snowrecon_terrain.json": "dcab6068b46807d67e3e41016099551548768bdfced0a22055ddefcd2aa00012"
   },
   "baseline": "6646008e5e95537df329ba5c34b8053aa3a6f9da",
@@ -584,6 +584,7 @@
       "before": {
         "tiers": {
           "pass": 0,
+          "discretion": 0,
           "near": 0,
           "fail": 117,
           "unverified": 0
@@ -595,6 +596,7 @@
       "after": {
         "tiers": {
           "pass": 0,
+          "discretion": 0,
           "near": 0,
           "fail": 98,
           "unverified": 19
@@ -606,7 +608,8 @@
           "steep": 40
         }
       },
-      "passes": []
+      "passes": [],
+      "discretion": []
     },
     "west-us": {
       "screened": 274,
@@ -614,6 +617,7 @@
       "before": {
         "tiers": {
           "pass": 0,
+          "discretion": 0,
           "near": 0,
           "fail": 43,
           "unverified": 0
@@ -626,17 +630,21 @@
       "after": {
         "tiers": {
           "pass": 0,
+          "discretion": 1,
           "near": 0,
-          "fail": 43,
+          "fail": 42,
           "unverified": 0
         },
         "binding": {
-          "intermediate": 4,
-          "floor": 37,
-          "steep": 2
+          "intermediate": 3,
+          "floor": 39,
+          "steep": 1
         }
       },
-      "passes": []
+      "passes": [],
+      "discretion": [
+        "WEST-ID-RP17N02E150005"
+      ]
     }
   },
   "fits": [
@@ -2435,172 +2443,6 @@
       "extrapolated_m": 0.0
     },
     {
-      "floor_m": 1677.2751909226345,
-      "se_m": 45.65971874316137,
-      "n": 8,
-      "r2": 0.8372266458976625,
-      "stations": [
-        {
-          "id": "1016:ID:SNTL",
-          "elev_m": 1490.5,
-          "years": [
-            2015,
-            2016,
-            2017,
-            2018,
-            2019,
-            2021,
-            2022,
-            2023,
-            2024,
-            2026
-          ],
-          "snow_days": 43.6,
-          "max_cm": 72.4,
-          "ghcn_id": "USS0016E18S"
-        },
-        {
-          "id": "319:ID:SNTL",
-          "elev_m": 1630.7,
-          "years": [
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 133.9,
-          "max_cm": 163.85,
-          "ghcn_id": "USS0016E11S"
-        },
-        {
-          "id": "338:ID:SNTL",
-          "elev_m": 2005.6,
-          "years": [
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 178.7,
-          "max_cm": 241.3,
-          "ghcn_id": "USS0015E02S"
-        },
-        {
-          "id": "370:ID:SNTL",
-          "elev_m": 1905.0,
-          "years": [
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 168.7,
-          "max_cm": 260.35,
-          "ghcn_id": "USS0016D09S"
-        },
-        {
-          "id": "439:ID:SNTL",
-          "elev_m": 2090.9,
-          "years": [
-            2016,
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 197.5,
-          "max_cm": 284.45,
-          "ghcn_id": "USS0015E04S"
-        },
-        {
-          "id": "740:ID:SNTL",
-          "elev_m": 1987.3,
-          "years": [
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 168.3,
-          "max_cm": 223.5,
-          "ghcn_id": "USS0015D01S"
-        },
-        {
-          "id": "782:ID:SNTL",
-          "elev_m": 1902.0,
-          "years": [
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 146,
-          "max_cm": 182.9,
-          "ghcn_id": "USS0016E05S"
-        },
-        {
-          "id": "855:ID:SNTL",
-          "elev_m": 1694.7,
-          "years": [
-            2016,
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2024,
-            2025,
-            2026
-          ],
-          "snow_days": 134.1,
-          "max_cm": 176.55,
-          "ghcn_id": "USS0016D08S"
-        }
-      ],
-      "basis": "D_star",
-      "plots": [
-        "WEST-ID-RP18N03E110175",
-        "WEST-ID-RP18N03E027810"
-      ],
-      "extrapolated_m": 0.0
-    },
-    {
       "floor_m": 1698.5789190295598,
       "se_m": 36.134125153932004,
       "n": 8,
@@ -2766,6 +2608,172 @@
         "WEST-ID-RP18N02E340006",
         "WEST-ID-RP18N02E230005",
         "WEST-ID-RP18N02E260006"
+      ],
+      "extrapolated_m": 0.0
+    },
+    {
+      "floor_m": 1677.2751909226345,
+      "se_m": 45.65971874316137,
+      "n": 8,
+      "r2": 0.8372266458976625,
+      "stations": [
+        {
+          "id": "1016:ID:SNTL",
+          "elev_m": 1490.5,
+          "years": [
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2021,
+            2022,
+            2023,
+            2024,
+            2026
+          ],
+          "snow_days": 43.6,
+          "max_cm": 72.4,
+          "ghcn_id": "USS0016E18S"
+        },
+        {
+          "id": "319:ID:SNTL",
+          "elev_m": 1630.7,
+          "years": [
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 133.9,
+          "max_cm": 163.85,
+          "ghcn_id": "USS0016E11S"
+        },
+        {
+          "id": "338:ID:SNTL",
+          "elev_m": 2005.6,
+          "years": [
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 178.7,
+          "max_cm": 241.3,
+          "ghcn_id": "USS0015E02S"
+        },
+        {
+          "id": "370:ID:SNTL",
+          "elev_m": 1905.0,
+          "years": [
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 168.7,
+          "max_cm": 260.35,
+          "ghcn_id": "USS0016D09S"
+        },
+        {
+          "id": "439:ID:SNTL",
+          "elev_m": 2090.9,
+          "years": [
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 197.5,
+          "max_cm": 284.45,
+          "ghcn_id": "USS0015E04S"
+        },
+        {
+          "id": "740:ID:SNTL",
+          "elev_m": 1987.3,
+          "years": [
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 168.3,
+          "max_cm": 223.5,
+          "ghcn_id": "USS0015D01S"
+        },
+        {
+          "id": "782:ID:SNTL",
+          "elev_m": 1902.0,
+          "years": [
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 146,
+          "max_cm": 182.9,
+          "ghcn_id": "USS0016E05S"
+        },
+        {
+          "id": "855:ID:SNTL",
+          "elev_m": 1694.7,
+          "years": [
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2024,
+            2025,
+            2026
+          ],
+          "snow_days": 134.1,
+          "max_cm": 176.55,
+          "ghcn_id": "USS0016D08S"
+        }
+      ],
+      "basis": "D_star",
+      "plots": [
+        "WEST-ID-RP18N03E110175",
+        "WEST-ID-RP18N03E027810"
       ],
       "extrapolated_m": 0.0
     },
@@ -5152,8 +5160,9 @@
     "road_limit_m": "Existing US Plot Swipe road gate.",
     "ski_degrees": "USA Swarm Plan v2 above_floor terrain band, inclusive.",
     "capacity_target_days": "Lower end of the 3\u20135 day planning brief, applied only to the selected model on snow-covered terrain.",
+    "near_floor_se": "Retained for frozen Wave 2 config compatibility. This screen uses the metre cutoff for vertical misses.",
     "near_capacity_ratio": "USA Swarm Plan v2 near example, relative to the selected model target.",
-    "near_floor_se": "USA Swarm Plan v2 near example, one fitted standard error.",
+    "discretion_margin_m": "Edmund, 2026-12-28. Include one vertical or return miss within this margin only when every other gate passes.",
     "min_winter_days": "USA Swarm Plan v2 completeness for storm intervals, independent of annual snow-day fits.",
     "snwd_gain_cm": "USA Swarm Plan v2 daily gain. The independent WTEQ comparison counts any positive water-equivalent increment.",
     "winter_months": "USA Swarm Plan v2 December\u2013March over snowrecon_snowline.SEASONS winters ending at END.",
@@ -5168,7 +5177,7 @@
     "baseline": "Integrated #151 and #152 snapshots before calibration. Prior decks published binary passes only."
   },
   "changes": [
-    "Counts and first binding gates compare the same published IDs. Sites below the existing 150 m relief screen are excluded from both tier distributions.",
+    "The previous deck is retained. One shortfall within the configured discretion margin keeps its note even when missing evidence prevents discretion. Use the unrounded return and vertical measurements.",
     "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. Only the documented Lost Trail station gap is exempt from acceptance. Gross controls are reported separately from snow-supported capacity.",
     "Use AWDB stations matched to GHCN and the unchanged McCall D-star crossing within 60 km of each centroid. Remove Bitterroot minimum station elevation and Western zone-wide floors.",
     "Require at least 150 m above the fitted line with positive 15\u201335 degree acreage. Unqualified fits have no floor or snow-supported capacity.",

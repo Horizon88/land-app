@@ -36,7 +36,7 @@ def test_bitterroot_release():
         assert np.allclose(
             br.inverse(*g.centroid.coords[0]), [row["lon"], row["lat"]], atol=2e-6, rtol=0
         )
-        assert row["drop"] >= 150 and row["return_m"] <= row["drop"]
+        assert br.us.publishable(row) and row["return_m"] <= row["drop"]
         c = row["calibration"]
         assert row["gates"]["floor"] is (
             None

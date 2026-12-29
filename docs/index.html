@@ -1040,8 +1040,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
 </script>
 <script>
 (async function(){
+  if(location.hash.split('?')[0]==='#snowrecon-plateaus') return location.replace('snowrecon_us/plateaus/index.html'+location.search+location.hash);
   function openSouthCascades(){ if(location.hash.split('?')[0]==='#snowrecon-south-cascades') location.replace('snowrecon_us/south-cascades/index.html'+location.search+location.hash); } addEventListener('hashchange',openSouthCascades); openSouthCascades();
   if (window.ThaiRecon?.direct) return;
+  if (location.hash.split('?')[0]==='#snowrecon-central-cascades') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
   loadingEl.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:14px system-ui;color:#9aa3b2;z-index:9999';
@@ -1208,6 +1210,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-resort-belt': 'resort-belt',
     '#snowrecon-hokkaido-screen': 'hokkaido-screen',
     '#snowrecon-elsewhere': 'elsewhere',
+    '#snowrecon-garnet': location.hash.split('?')[0]==='#snowrecon-garnet' ? location.replace('snowrecon_us/garnet/index.html'+location.search+location.hash) : 'garnet',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
@@ -3410,6 +3413,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${SNOW_CHECKS.filter(([key])=>!western||key!=='storm').map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
       ${metrics.map(([key,label])=>line(label,v=>
         key==='private_days' && v.private_days!=null?v.private_days.toFixed(2):
+        v.calibration && ['drop','return_15_25_m'].includes(key)?usMetres(v[key]):
         key==='return_15_25_m' && v.return_msr?msrReturn(v):
         key==='steep_max_run_m' && v.steep_msr?msrSteep(v):Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
@@ -3552,12 +3556,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowTerrain(id){
     if(id?.startsWith('BR-')){
       const v=snowValues.get(id);
-      return v && 'USGS 3DEP · 15–25° '+v.intermediate+'% · continuous downhill return '+v.return_m+' m vertical · >35° '+v.steep+'% · sustained ≥100 m '+v.sustained+'% · north-facing 15–35° '+v.north+'% of lot';
+      return v && 'USGS 3DEP · 15–25° '+v.intermediate+'% · continuous downhill return '+usMetres(v.return_m)+' m vertical · >35° '+v.steep+'% · sustained ≥100 m '+v.sustained+'% · north-facing 15–35° '+v.north+'% of lot';
     }
     const v=snowTerrainRows[id];
     if(!v || typeof v.steep_sustained!=='boolean') return 'terrain unverified';
     if(v.terrain_basis==='dem1a') return `DEM1A · ${msrReturn(v)} · ${msrSteep(v)} · map lines from ${v.dem}`;
-    return `Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+    return `Lines · 15–25°: ${v.pct_15_25}% · return ${id?.startsWith('WEST-')?usMetres(v.return_15_25_m):v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
   }
   function snowTbarLine(r){
     const v=snowFacts(r);
@@ -3570,8 +3574,28 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       'No straight surface-lift line inside the '+(r.deck==='resort-belt'&&!r.resolution?'run corridor':r.deck==='honshu'?'outline':'lot');
     return `<div class="snow-tbar">${result}${model}</div>`;
   }
+  const usCentimetres=new Intl.NumberFormat('en-US',{
+    useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'trunc'
+  });
+  function usMetres(value){
+    return Number.isFinite(value)?usCentimetres.format(value):'unverified';
+  }
+  function usDiscretion(v){
+    const c=v.calibration, g=c?.shortfall;
+    if(!g || !['discretion','unverified'].includes(c.tier)) return '';
+    const metric={intermediate:'Return',floor:'Vertical above floor',vertical:'Relief'}[g.gate];
+    const value=usMetres(g.value);
+    // The displayed gap must add back to the cutoff, even just below it.
+    const gap=(g.threshold-Number(value)).toFixed(2);
+    const status=c.tier==='discretion'?', included by discretion':' · unverified';
+    return metric+' '+value+' m — '+gap+' m under '+g.threshold+' m'+status;
+  }
+  function usFloorStatus(v){
+    return 'Floor '+(v.calibration.tier==='discretion'?snowSymbol(v.gates.floor):v.floor_verdict);
+  }
   function snowBlocker(r,v,gates){
     if(v.snowHold) return 'unverified (snow hold)';
+    if(usDiscretion(v)) return usDiscretion(v);
     if(r.cf==='Japan' && v.jp_base===false){
       const kind=['hoan','kokuyu','doyu'].find(k=>r[k+'_pct']>0);
       return 'Blocked: '+(kind?({hoan:'保安林',kokuyu:'国有林',doyu:'道有林'})[kind]+' '+r[kind+'_pct']+'%':'forest overlap');
@@ -3607,7 +3631,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
       <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
       ${iwateReport?.sites[r.snowrecon_id]?'<span style="color:#ffcc80">'+registryHold(r.snowrecon_id)+'</span>':''}
-      ${v.snowHold?'':`<span>${r.deck==='west-us'?escHtml(westEdge(v)):r.deck==='bitterroot'?'Floor '+v.floor_verdict:escHtml(floorPair(v))}</span>`}
+      ${v.snowHold?'':`<span>${r.deck==='west-us'?escHtml(westEdge(v)):r.deck==='bitterroot'?usFloorStatus(v):escHtml(floorPair(v))}</span>`}
       ${chip?'<span class="normal-chip">Snow line '+chip+'</span>':''}
       ${r.batch?.lane==='restation'?'<span>DEM1A station · '+r.batch.station_votes+'/16 grids · road '+r.batch.coarse_road_m+' → '+r.osm_road_m+' m</span>':''}
       <strong>${v.hb && policyPreview.size?'Preview · ':''}${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
@@ -3653,7 +3677,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       },
       summary:r=>{
         const v=snowFacts(r);
-        if(r.deck==='west-us' || r.deck==='bitterroot') return 'Floor '+v.floor_verdict+' · '+usCapacity(v);
+        if(r.deck==='west-us' || r.deck==='bitterroot') return usDiscretion(v)||usFloorStatus(v)+' · '+usCapacity(v);
         return ('floor_verdict_v2' in v?floorPair(v):'Floor '+snowSymbol(snowFloorCheck(v)))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
       }},
     {key:'terrain',title:'Terrain',order:30,available:()=>true,
@@ -3661,7 +3685,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       summary:r=>{
         const v=snowFacts(r);
         if(v.return_msr) return msrReturn(v);
-        return v.return_15_25_m==null?'Return unverified':'15–25° return '+(v.hb?v.return_15_25_m.toFixed(2):v.return_15_25_m)+' m';
+        return v.return_15_25_m==null?'Return unverified':'15–25° return '+(v.calibration?usMetres(v.return_15_25_m):v.hb?v.return_15_25_m.toFixed(2):v.return_15_25_m)+' m';
       }},
     {key:'access',title:'Access',order:40,available:()=>true,
       render:r=>r.deck==='bitterroot'?snowRoadLine(r)+'<small>Census TIGER 2025 · winter maintenance, legal approach and road-to-base connection unknown. Direct cat line tested inside the parcel only.</small>':
@@ -3802,22 +3826,23 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function usFloor(v){
     const c=v.calibration, gate=c.gates.floor;
-    const verdict='Floor '+v.floor_verdict+' · '+c.n+' stations';
+    const verdict=usFloorStatus(v)+' · '+c.n+' stations';
     if(c.floor_m==null) return verdict;
     return verdict+' · '+c.floor_m.toFixed(1)+' ± '+c.se_m.toFixed(1)+' m (SE) · '+
-      gate.value.toFixed(1)+' m vertical above floor · margin '+(gate.margin>0?'+':'')+
-      gate.margin.toFixed(1)+' m vs '+gate.threshold+' m target';
+      usMetres(gate.value)+' m vertical above floor · margin '+(gate.margin>0?'+':'')+
+      usMetres(gate.margin)+' m vs '+gate.threshold+' m target';
   }
   function snowMetrics(r){
     if(r.deck==='bitterroot'){
       const v=snowValues.get(r.snowrecon_id);
       const name={USS0014C05S:'Lolo Pass',USS0014C12S:'Twin Lakes',USS0014C13S:'Twelvemile Creek',USS0014D02S:'Nez Perce Camp'}[v.site];
       return `<div class="snow-metrics">
-        <strong>${r.ac} ac · ${v.low}–${v.high} m · ${v.drop} m relief</strong>
+        <strong>${r.ac} ac · ${v.low}–${v.high} m · ${usMetres(v.drop)} m relief</strong>
         <div>Inferred private · ${v.ids.join(' + ')} · sale status unknown</div>
         <div>${bitterrootLand(v)}</div>
         <div>TIGER road ${v.road} m · winter access and rights unverified</div>
         <div>Direct cat line ${snowSymbol(v.cat.feasible)} ${v.round_trip==null?'':v.round_trip+' m/km round trip'} · T-bar ${snowSymbol(v.lift)} · sampled terrain only</div>
+        ${usDiscretion(v)?'<strong>'+escHtml(usDiscretion(v))+'</strong>':''}
         <div>${usFloor(v)}</div>
         <div>${name} SNOTEL · ${v.siteData.elev} m · winter median ${v.siteData.depth} cm · mean interval ${v.storm} days between ≥10 cm depth gains</div>
         <div>${usCapacity(v)}</div>
@@ -3827,9 +3852,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const v=snowFacts(r);
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
         <div>Western screen ${v.score}/100 · ${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
-        <div>3DEP ${v.low}–${v.high} m · ${v.drop} m relief</div>
+        <div>3DEP ${v.low}–${v.high} m · ${usMetres(v.drop)} m relief</div>
+        ${usDiscretion(v)?'<strong>'+escHtml(usDiscretion(v))+'</strong>':''}
         <div>${usFloor(v)}</div>
-        <div>15–25° return ${v.return_15_25_m} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
+        <div>15–25° return ${usMetres(v.return_15_25_m)} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
         <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms</div>
         <div>${usCapacity(v)}</div>
         <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>

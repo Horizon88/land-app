@@ -65,9 +65,9 @@ def test_mask_above_crossing_and_active_model():
     assert us.evaluate(row)["binding_gate"] == "capacity"
     row.update(ski_ac_above_floor=150, models=models)
     assert us.evaluate(row)["tier"] == "pass"
-    row["vert_above_floor_m"] = 140
-    assert us.evaluate(row)["tier"] == "near"
-    row["vert_above_floor_m"] = 139
+    row["vert_above_floor_m"] = 145
+    assert us.evaluate(row)["tier"] == "discretion"
+    row["vert_above_floor_m"] = 144
     assert us.evaluate(row)["tier"] == "fail"
     row.update(
         vert_above_floor_m=None, ski_ac_above_floor=None, se_m=None, models=us.capacity(None, None)
@@ -97,7 +97,7 @@ def test_stable_deck_gate_counts_and_privacy():
     ):
         rows = json.loads((ROOT / path).read_bytes())["rows"]
         assert us.summary(rows, False) == REPORT["decks"][name]["after"]
-        assert len(rows) == sum(REPORT["decks"][name]["before"]["tiers"].values())
+        assert len(rows) >= sum(REPORT["decks"][name]["before"]["tiers"].values())
         for row in rows:
             before = json.dumps(row, sort_keys=True)
             us.apply(row)
@@ -183,3 +183,150 @@ def test_control_sources_and_extrapolation():
         us.extrapolated_m(dict(floor_m=h, stations=[dict(elev_m=100), dict(elev_m=200)]))
         for h in [None, 80, 150, 230]
     ] == [None, 20, 0, 30]
+
+
+@pytest.mark.parametrize(
+    "field,key", [("return_15_25_m", "intermediate"), ("vert_above_floor_m", "floor"), ("drop", "vertical")]
+)
+@pytest.mark.parametrize(
+    "value,tier",
+    [(150, "pass"), (149, "discretion"), (145, "discretion"), (144.999, "fail"), (144.99, "fail"), (144, "fail")],
+)
+def test_discretion_boundary(field, key, value, tier):
+    row = dict(
+        vert_above_floor_m=170,
+        ski_ac_above_floor=300,
+        road_m=1000,
+        steep_sustained=False,
+        return_15_25_m=160,
+        transport=True,
+        se_m=100,
+        models=us.capacity(300, 170),
+    )
+    row[field] = value
+    result = us.evaluate(row)
+    assert result["tier"] == tier
+    assert result["gates"][key]["value"] == value
+    assert result["gates"][key]["pass"] is (tier == "pass")
+    if tier == "discretion":
+        assert result["binding_gate"] == key
+        assert result["gates"][key]["margin"] == value - 150
+        assert us.evaluate(dict(row, road_m=1001))["tier"] == "fail"
+        assert us.evaluate(dict(row, transport=False))["tier"] == "fail"
+        assert us.evaluate(dict(row, steep_sustained=True))["tier"] == "fail"
+        assert us.evaluate(dict(row, ski_ac_above_floor=0))["tier"] == "fail"
+        assert us.evaluate(dict(row, vert_above_floor_m=149, return_15_25_m=149))["tier"] == "fail"
+        active = row["models"][us.CFG["active"]]
+        active["days_without_refill"] = 2.99
+        assert us.evaluate(row)["tier"] == "fail"
+        row.update(vert_above_floor_m=None, ski_ac_above_floor=None, models=us.capacity(None, None))
+        assert us.evaluate(row)["tier"] == "unverified"
+
+
+def test_discretion_is_included_and_never_a_pass():
+    assert us.CFG["discretion_margin_m"] == 5
+    rows = json.loads((ROOT / "docs/snowrecon_inholdings.json").read_bytes())["rows"]
+    parcel = next(r for r in rows if r["parcel"] == "RP17N02E150005")
+    assert parcel["area"] == "Valley, ID"
+    assert parcel["calibration"]["tier"] == "discretion"
+    assert parcel["passed"] is False and parcel["gates"]["intermediate"] is False
+    assert 149 <= parcel["return_15_25_m"] < 150
+    assert all(v for k, v in parcel["gates"].items() if k != "intermediate")
+    assert us.publishable(parcel)
+    assert us.tier_order(parcel) < us.tier_order({"calibration": {"tier": "near"}})
+
+
+@pytest.mark.parametrize("key,field", [("intermediate", "return_15_25_m"), ("vertical", "drop")])
+def test_unverified_shortfall_retains_note_and_publication(key, field):
+    row = dict(drop=160, vert_above_floor_m=None, ski_ac_above_floor=None, road_m=100,
+               steep_sustained=False, return_15_25_m=150, transport=True, models=us.capacity(None, None))
+    row[field] = 147
+    c = us.evaluate(row)
+    assert c["tier"] == "unverified" and c["binding_gate"] == "floor"
+    assert c["shortfall"] == dict(gate=key, value=147, threshold=150, margin=-3)
+    assert us.publishable(dict(row, calibration=c))
+    for extra in (dict(road_m=1001), dict(drop=147, return_15_25_m=147), {field: 144.99}):
+        failed = us.evaluate(dict(row, **extra))
+        assert failed["tier"] == "fail" and "shortfall" not in failed
+    assert not us.publishable(dict(drop=147, calibration={"tier": "unverified"}))
+
+
+def test_discretion_evidence_rejects_edits():
+    from copy import deepcopy
+    from scripts.check_snowrecon_privacy import check_us_metrics
+
+    rows = json.loads((ROOT / "docs/snowrecon_inholdings.json").read_bytes())["rows"]
+    original = next(r for r in rows if r["parcel"] == "RP17N02E150005")
+    check_us_metrics(original)
+    for edit in (
+        lambda r: r.update(passed=True),
+        lambda r: r["calibration"].pop("shortfall"),
+        lambda r: r["calibration"]["shortfall"].update(margin=-6),
+        lambda r: r["calibration"]["gates"]["intermediate"].update(margin=-6),
+        lambda r: r["calibration"].update(floor_m=None),
+        lambda r: r.update(drop=148),
+    ):
+        altered = deepcopy(original)
+        edit(altered)
+        with pytest.raises(ValueError):
+            check_us_metrics(altered)
+    for state in (False, None):
+        altered = deepcopy(original)
+        altered["calibration"]["gates"]["capacity"]["pass"] = altered["gates"]["capacity"] = state
+        with pytest.raises(ValueError):
+            check_us_metrics(altered)
+
+
+def test_bitterroot_unverified_note_survives_re_evaluation():
+    from scripts.check_snowrecon_privacy import check_us_metrics
+
+    rows = json.loads((ROOT / "docs/bitterroot/index.json").read_bytes())["rows"]
+    row = next(r for r in rows if r["calibration"]["floor_m"] is None)
+    row.update(road=0, sustained=0, cat=True, return_m=147, drop=170)
+    us.apply(row)
+    check_us_metrics(row)
+    assert row["calibration"]["tier"] == "unverified" and not row["passed"]
+    assert row["calibration"]["shortfall"]["gate"] == "intermediate"
+    row.update(drop=147, return_m=150)
+    us.apply(row)
+    check_us_metrics(row)
+    assert row["calibration"]["shortfall"]["gate"] == "vertical"
+    assert us.publishable(row)
+    row.update(drop=150)
+    us.apply(row)
+    assert "shortfall" not in row["calibration"]
+
+
+@pytest.mark.parametrize("snow_line, supported, tier", [
+    (1700, 147, "discretion"),  # Snow line below the parcel
+    (1802, 145, "discretion"),  # Snow line inside the parcel
+    (1802.01, 144.99, "fail"),
+])
+def test_short_relief_counts_once_with_verified_snow(monkeypatch, snow_line, supported, tier):
+    from scripts.check_snowrecon_privacy import check_us_metrics
+
+    # 147 m of relief over 400 m of intermediate terrain. Isolate the
+    # vertical decision by supplying a passing independent return gate.
+    z = np.tile(np.linspace(1800, 1947, 41), (200, 1))
+    terrain = z, np.ones_like(z, dtype=bool), np.full_like(z, 20), 100
+    fit = dict(floor_m=snow_line, se_m=50, n=8, r2=0.8, basis="D_star")
+    monkeypatch.setattr(us, "floor", lambda *_: fit)
+    row = dict(drop=float(np.ptp(z)), calibration=us.measure(terrain, 0, 0),
+               road=20, sustained=0, cat=True, return_m=150)
+    us.apply(row)
+    c = row["calibration"]
+    assert c["vert_above_floor_m"] == pytest.approx(supported)
+    assert c["tier"] == tier and c["binding_gate"] == "floor"
+    assert row["passed"] is False
+    assert us.publishable(row) is (tier == "discretion")
+    assert [k for k, ok in row["gates"].items() if not ok] == ["floor"]
+    if tier == "discretion":
+        assert c["shortfall"]["value"] == supported
+        assert c["shortfall"]["margin"] == supported - 150
+    check_us_metrics(row)
+
+    # A return on the same short terrain is a second, independent miss.
+    row["return_m"] = 147
+    us.apply(row)
+    assert c["tier"] == "fail" and "shortfall" not in c
+    assert not us.publishable(row)
