@@ -897,7 +897,7 @@
     setPinMode(false);
   }
 
-  function addNeighbors(row, inventory) {
+  function addNeighbors(row, inventory, fallback) {
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
@@ -915,14 +915,14 @@
       }));
     }
     if (row.westNeighbors) {
-      neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
+      fallback.addLayer(L.geoJSON(row.westNeighbors, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
       }));
     }
     const lat = row.lat, lon = row.lon;
     const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
     if (outlines?.type || outlines?.[0]?.type) {
-      neighborLayer.addLayer(L.geoJSON(outlines, {
+      fallback.addLayer(L.geoJSON(outlines, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
       }));
     }
@@ -957,7 +957,7 @@
         return response.json();
       }).then(lines => {
         if (group !== neighborLayer) return;
-        group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
+        fallback.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
         bringFront(plotLayer);
       }).catch(err => console.warn('SnowRecon', err));
     } else if (!row.review && !row.edge && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
@@ -975,11 +975,15 @@
                 line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
             }
           }
-          group.addLayer(L.geoJSON(data, {
+          // Forest overlays are independent of the cadastral fallback.
+          if (!nw) group.addLayer(L.geoJSON(data, {
+            filter: feature => !!feature.properties.forest,
+            interactive:false, style:{...STYLE.forest, opacity:0.85, weight:1.6}
+          }));
+          fallback.addLayer(L.geoJSON(data, {
+            filter: feature => nw || !feature.properties.forest,
             interactive: false,
-            style: feature => !nw && feature.properties.forest
-              ? { ...STYLE.forest, opacity: 0.85, weight: 1.6 }
-              : { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
+            style: { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
           }));
           if (currentPlot?.properties.deck === 'japan' && !findPlot(current)) {
             map._snowBoundary = plotBoundary(row, currentPlot, parcelsFc.features, data);
@@ -1017,6 +1021,7 @@
     if (ft) {
       const members = row.members || row.nevada?.parcel_shapes;
       plotLayer = L.geoJSON(members || ft, {
+        smoothFactor:0,
         style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       if (row.edge) {
@@ -1030,6 +1035,11 @@
           .bindTooltip('DEM1A low on base').addTo(plotLayer);
       }
       if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
+      if (members || row.wySweep) {
+        plotLayer.addLayer(L.geoJSON(ft, {interactive:false, style:{
+          color:STYLE.plot.color, weight:3, opacity:1, fill:false, smoothFactor:0
+        }}));
+      }
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
       if (wave) wave.parcels.forEach((geometry,i) => {
@@ -1852,16 +1862,33 @@
     setBase(selection.base);
     slopeLayer = makeSlope();
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
+    const fallback = L.featureGroup().addTo(map);
     if (bitterroot) {
       map._snowBoundary = {type:'Feature', properties:{id:currentId}, geometry:bitterroot.plot};
-      neighborLayer = L.geoJSON(bitterroot.lines, {
+      fallback.addLayer(L.geoJSON(bitterroot.lines, {
         interactive:false, style:{color:STYLE.parcel.color, opacity:0.9, weight:1.35}
-      }).addTo(map);
-    } else addNeighbors(row, inventory);
+      }));
+    } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
+    if (row.cf === 'USA') {
+      const target = map, id = currentId;
+      import('./parcel_context/layer.js').then(({attach}) => {
+        if (target === map) return attach(target, 'us', id, fallback);
+      }).catch(() => {
+        if (target === map) {
+          const note = L.control({position:'bottomleft'});
+          note.onAdd = () => {
+            const el = L.DomUtil.create('div','leaflet-control-attribution');
+            el.textContent = 'Wider parcel map unavailable.';
+            return el;
+          };
+          note.addTo(target);
+        }
+      });
+    }
     map.on('click', e => {
       if (!pinMode) return;
       dropPin(e.latlng);

@@ -159,6 +159,8 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+RING115 = "docs/snowrecon_fewlot_niseko_ring.json"
+RING115_CSV = "data/snowrecon_pending_moj_niseko_ring.csv"
 VIEW_CLEAR = "docs/snowrecon_view_clear_dem1a.json"
 VIEW_CLEAR_PACKET = "data/snowrecon_handoff_view_clear.csv"
 BACKLOG_105 = "docs/snowrecon_backlog_105.json"
@@ -180,6 +182,13 @@ PRODUCTS = {
         "docs/snowrecon_us/mtid-gaps/shadow.json", "data/snowrecon_us_snodas_truth.json",
         *(f"data/snowrecon_us_r2_dossiers/ID-{n}.json" for n in range(1, 14))),
         "r2_dossiers_id.py"),
+    **{f"docs/snowrecon_us/alaska/{borough}.json": ((
+        *(f"scripts/snowrecon_{s}.py" for s in ("ak_terrain_first", "ak5_land", "ak5_routes", "ak_lidar",
+            "ak_matsu", "ak_matsu_land", "ak_matsu_routes", "ak_snowfit", "clearwater_mt", "mtidwy_assemblies",
+            "mt_assemblies3", "swan", "terrain", "inholdings", "routes", "id_sweep")),
+        *US_GATE_INPUTS, "data/snowrecon_us_ak_snowfit.json", "data/snowrecon_us_ak_snowfit_2.json",
+        *(f"docs/snowrecon_us/alaska/{borough}/{file}.json" for file in ("cells","sources","report"))),
+        f"ak_terrain_first.py publish {borough}") for borough in ("fairbanks","anchorage")},
     BOOK95: (BOOK_SOURCES, "candidate_book.py"),
     CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
                       CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",
@@ -243,6 +252,14 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    RING115: ((VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,
+               BATCH, DECISIONS, CURRENT_CARDS, RESUME, NISEKO_SEARCH, FRINGE, FURANO_ROADS,
+               CANDIDATE_BOOK, WHOLELOT, CAPACITY_NEW_SITES, RANKOSHI_RESUME, PERMITS, LANDUSE,
+               RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, DOYU_TABLE, RING115_CSV,
+               "data/snowrecon_snowline.json", *(f"scripts/snowrecon_{s}.py" for s in
+               ("fewlot_niseko_ring", "view_clear_dem1a", "view_first", "backlog_105", "outlines",
+                "components", "bst", "batch", "lidar", "preview_search", "scan"))),
+              "fewlot_niseko_ring.py --max-lots 3 --max-new-tiles 2500"),
     VIEW_CLEAR: ((ASHIBETSU, BACKLOG_105, CACHE_COMPLETE, VIEW_FIRST, "scripts/snowrecon_tile_plan.py",
                       RANKOSHI_RESUME, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY,
                       BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME, NISEKO_SEARCH, FURANO_ROADS, FRINGE,
@@ -703,6 +720,19 @@ PRODUCTS["docs/snowrecon_us/orwa-assemblies-2/index.json"] = ((
     "orwa_assemblies2.py")
 
 
+PRODUCTS["data/snowrecon_us_nv_shadow.json"] = ((
+    "scripts/snowrecon_nv_shadow.py", "scripts/snowrecon_nevada.py", "scripts/snowrecon_nv_sweep.py",
+    "scripts/snowrecon_ak_kenai.py", "scripts/snowrecon_mtidwy_assemblies.py",
+    "scripts/snowrecon_idwy_assemblies3.py", "scripts/snowrecon_id_sweep.py",
+    "scripts/snowrecon_clearwater_mt.py", "scripts/snowrecon_clearwater.py",
+    "scripts/snowrecon_bitterroot.py", "scripts/snowrecon_inholdings.py",
+    "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+    "docs/snowrecon_us/nv-sweep/fits.json", "data/nv_shadow/relief.json", "data/nv_shadow/sources.json",
+    "docs/nevada/index.json", "docs/nevada/terrain_shadow.json",
+    *(f"docs/snowrecon_us/{name}/index.json" for name in ("nv-sweep", "carson", "nvca-assemblies"))),
+    "nv_shadow.py fits terrain masks acquire publish")
+
+
 def dependencies(product, root=ROOT):
     paths = PRODUCTS[product][0]
     if product in (FOREST, BATCH) and (root / DOYU_POLYGONS).is_file():
@@ -809,6 +839,7 @@ POLICY_READS = {
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
+    RING115: FLOOR | GATES | {"mesh_src"},
     VIEW_CLEAR: FLOOR | GATES | {"mesh_src"},
     BACKLOG_105: FLOOR | GATES | {"mesh_src"},
     FRINGE: FLOOR | GATES | {"mesh_src"},
@@ -857,6 +888,7 @@ BATCH_READS = {
     VIEW_FIRST: {"plots": LOTS | {"parcel_geometries"}},
     CACHE_COMPLETE: {"plots": LOTS | {"parcel_geometries"}},
     SKITHROUGH_PREVIEW: {"plots": LOTS | {"parcel_geometries"}},
+    RING115: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_CLEAR: {"plots": LOTS | {"parcel_geometries"}},
     BACKLOG_105: {"plots": LOTS | {"parcel_geometries"}},
     FRINGE: {"plots": LOTS | {"parcel_geometries"}},
