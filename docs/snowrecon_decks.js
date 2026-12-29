@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'backlog-106':'Lift growth · Run 109',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
@@ -21,7 +22,7 @@ export const regions = {
   'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
   colorado:'Colorado'
 };
-const japan = new Set(['backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
+const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
@@ -50,6 +51,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='backlog-106'){
+      const {cards}=await import('./snowrecon_backlog_106.js');
+      return cards(readJSON,candidate);
+    }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
       const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
@@ -132,6 +137,7 @@ export function summary(r){
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
   if(r.cf==='Japan'){
+    if(v.liftGrowth) lines.push(...v.liftGrowth);
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
