@@ -826,6 +826,9 @@ def check_bundle():
             return 1
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
             return 1
+        if (ASSETS / "snowrecon_us/wa-west").exists():
+            from check_wa_west import polygons as wa_west_polygons
+            wa_west_polygons(ASSETS / "snowrecon_us/wa-west", check_inholdings)
         from snowrecon_south_checks import polygons as south_polygons
         if (ASSETS / "snowrecon_us/south-cascades").exists():
             south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
