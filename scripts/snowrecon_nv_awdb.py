@@ -20,6 +20,7 @@ sl = us.sl
 ROOT = us.ROOT
 DECK = ROOT / "docs/snowrecon_us"
 OUT = ROOT / "data/snowrecon_us_awdb_refit.json"
+MANUAL_OUT = ROOT / "data/snowrecon_us_awdb_manual.json"
 METRICS = ("n", "r2", "floor_m", "se_m")
 
 
@@ -31,12 +32,21 @@ def guard(folder):
         raise RuntimeError("AWDB disk guard")
 
 
+# The station payloads share the workflow schema. Only this immutable manual
+# delivery is also trusted, including its complete provenance and chunk hashes.
+MANUAL_SHA256 = "36c5b7ee84747d443cf460ea787d0779a6775e9ff19efc1e9dafaf4f8a031743"
+
+
 def manifest(folder):
     guard(folder)
-    m = json.loads((folder / "manifest.json").read_bytes())
-    if not re.fullmatch(
+    raw_manifest = (folder / "manifest.json").read_bytes()
+    m = json.loads(raw_manifest)
+    if hashlib.sha256(raw_manifest).hexdigest() == MANUAL_SHA256:
+        # The original run_url field is a descriptive string, not a URL.
+        m["run_url"] = None
+    elif "provenance" in m or not re.fullmatch(
         r"https://github.com/Horizon88/land-app/actions/runs/\d+/attempts/\d+",
-        m["run_url"],
+        m.get("run_url") or "",
         re.I,
     ):
         raise ValueError("Unknown workflow origin")
@@ -67,7 +77,14 @@ def series(folder, m, key, elevation):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
         raise ValueError(key)
-    with patch.object(sl, "fetch", return_value=raw.decode()), patch.dict(
+    # NRCS sometimes supplies a date alone. Normalize only those sparse
+    # observations to null after hash verification. sl.snwd skips nulls.
+    data = fetch.validate(key, raw)
+    for stream in data[0]["data"]:
+        for obs in stream["values"]:
+            if set(obs) == {"date"}:
+                obs["value"] = None
+    with patch.object(sl, "fetch", return_value=json.dumps(data)), patch.dict(
         os.environ, {"SNOWRECON_SCAN": str(path)}
     ):
         item = sl.snwd((key, elevation, sl.AWDB))
@@ -275,6 +292,30 @@ def build(folder=None):
         data["manifest_sha256"] = hashlib.sha256(
             (folder / "manifest.json").read_bytes()
         ).hexdigest()
+        if data["manifest_sha256"] == MANUAL_SHA256:
+            source = m["provenance"]
+            data["provenance"] = {
+                k: source[k]
+                for k in (
+                    "method",
+                    "executor",
+                    "github_actions",
+                    "api",
+                    "started_at",
+                    "completed_at",
+                    "parameters",
+                    "repository",
+                    "source_script_sha256",
+                )
+            }
+            data["provenance"].update(
+                chunked_stations=sorted(source["chunked_stations"]),
+                transport="Manual HTTP and web fetch tools after curl TLS errors. NRCS rejected beginDate=POR (HTTP 400).",
+                missing="Seven empty responses on two attempts, treated as unknown. Date-only records are missing observations.",
+            )
+            data["station_sha256"] = {
+                k: e["sha256"] for k, e in m["entries"].items() if "sha256" in e
+            }
     extra = None
     if ok:
         extra = additions(
@@ -295,5 +336,7 @@ if __name__ == "__main__":
     options = parser.parse_args()
     guard(options.artifact or ROOT / ".west/awdb")
     data = build(options.artifact)
-    OUT.write_text(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n")
+    # Keep the historic #274 baseline and #284 failed dispatch reproducible.
+    output = MANUAL_OUT if data.get("manifest_sha256") == MANUAL_SHA256 else OUT
+    output.write_text(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n")
     print(data["status"], "New Nevada cells:", data["nevada"]["newly_qualified"])
