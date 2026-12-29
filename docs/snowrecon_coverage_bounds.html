@@ -52,7 +52,7 @@ const key=(name,color)=>'<span><i class="dot" style="--c:'+color+'"></i>'+name+'
 function overview(){
   const {rows,examples,sites,controls}=report;
   const selected=rows.filter(r=>r.ratio>=.99);
-  const categories=[['indeterminate','#f4c67a'],['certified fail','#e48186'],['ineligible','#91a6b6'],['rejected','#b89fdc'],['certified pass','#7ee5cb'],['discretion','#8bbdff']]
+  const categories=[['indeterminate','#f4c67a'],['certified fail','#e48186'],['ineligible','#91a6b6'],['unverified','#9ba8ff'],['rejected','#b89fdc'],['certified pass','#7ee5cb'],['discretion','#8bbdff']]
     .map(([k,c])=>[k,c,selected.filter(r=>r.verdict===k).length]).filter(a=>a[2]);
   const groups=[...new Set(rows.map(r=>r.group))];
   root.innerHTML='<div class="tag">Hokkaido · DEM1A coverage</div><h1>What the gaps leave uncertain</h1>'+
@@ -67,7 +67,7 @@ function overview(){
     '<h2>All source records</h2><p>Repeated outlines remain visible by run. '+(rows.length-selected.length)+' Run 80 records fall below the coverage cutoff.</p>'+
     groups.map(g=>'<details><summary>'+g+' · '+rows.filter(r=>r.group===g).length+'</summary>'+
     '<table><tr><th>Outline</th><th>Return ≥ m</th><th>Steep ≤ m</th><th>Bounds<br>#130 preview</th></tr>'+
-    rows.filter(r=>r.group===g).map(r=>'<tr><td>'+r.town+'<br>'+r.outline.slice(0,7)+'</td><td>'+m(r.return_lb?.median)+'</td><td>'+m(r.steep_ub?.median)+'</td><td>'+(r.reason||r.verdict)+'<br><small>'+(r.preview130?.verdict||'—')+'</small></td></tr>').join('')+'</table></details>').join('');
+    rows.filter(r=>r.group===g).map(r=>'<tr><td>'+r.town+'<br>'+r.outline.slice(0,7)+'</td><td>'+m(r.return_lb?.median)+'</td><td>'+m(r.steep_ub?.median)+'</td><td>'+(r.reason||r.verdict)+(r.miss?'<br>'+r.miss.metric+' '+r.miss.measured_m+' m · '+r.miss.shortfall_m+' m under '+r.miss.cutoff_m+' m':'')+'<br><small>'+(r.preview130?.verdict||'—')+'</small></td></tr>').join('')+'</table></details>').join('');
 }
 function link(r){
   return '<a class="result" href="#'+r.id+'"><strong>'+r.town+' · '+r.group+' ↗</strong>'+r.verdict+' · '+r.patches.length+' void patches · '+m(r.return_lb.median)+' m return bound</a>';

@@ -22,8 +22,8 @@ from snowrecon_g02_22_search import b, bst, c, grid, inputs, preview
 from snowrecon_tbar_decision import efficiency
 
 lidar = b.lidar
-REPORT = inputs.ROOT / "docs/snowrecon_coverage_bounds.json"
-PACKET = inputs.ROOT / "data/snowrecon_handoff_coverage.csv"
+REPORT = inputs.ROOT / inputs.COVERAGE_BOUNDS
+PACKET = inputs.ROOT / inputs.COVERAGE_PACKET
 RESUME = "4137d75db2110f164713379d8614ca798d6b7048"
 SHA = "6edd79dea660d344d29f3034fd246fa77daeccdd671b5644d0cb6a0ae30ee1d6"
 SOURCES = "r93,r90,r80,r78,r77,batch"
@@ -161,15 +161,63 @@ def classify(m):
             )
             if any(v is None for v, _ in fields.values()):
                 continue
-            review = discretion.review(fields, floor="pass", other_gates=True)
+            review = discretion.review(fields, floor=None, other_gates=None)
             if not review:
                 return "certified pass", mode, None
-            if review["tier"] == "discretion" and not waiver:
-                waiver = ("discretion", mode, review["misses"][0])
+            if review["tier"] == "unverified" and not waiver:
+                waiver = ("margin", mode, review["misses"][0])
         if waiver:
             return waiver
     # A low lower bound never proves failure.
     return "indeterminate", None, None
+
+
+def capacity_gate(outline):
+    """Use only a measured refill comparison for the exact base, never town averages."""
+    results = set()
+    for product in (inputs.CURRENT_CARDS, inputs.DECISIONS):
+        for card in inputs.cached_payload(product)["cards"]:
+            if c.digest(sh.geometry.shape(card["map"]["base"])) != outline:
+                continue
+            days, interval = card.get("capacity_days"), card.get("storm_days")
+            if (
+                days is not None
+                and interval is not None
+                and card.get("lasts_to_refill") is (days >= interval)
+            ):
+                results.add(days >= interval)
+    return results.pop() if len(results) == 1 else None
+
+
+def margin_review(row):
+    """Only completed gates can turn a potential shortfall into discretion."""
+    gates = row["gates"]
+    required = {
+        "whole",
+        "area",
+        "seams",
+        "forest_farm",
+        "land_use",
+        "ski",
+        "road",
+        "summit",
+        "cat",
+        "boundary",
+        "permit",
+        "audit",
+        "capacity",
+    }
+    if row["mode"] == "graded":
+        required.add("tracks")
+    checks = [gates.get(k) for k in required]
+    other = False if False in checks else True if all(checks) else None
+    fields = discretion.terrain(
+        dict(row, return_mode=row["mode"], relief_1a=row["relief_lb"], return_msr=row["return_lb"])
+    )
+    result = discretion.review(fields, floor=row["floor"], other_gates=other)
+    if result["misses"] != [row["miss"]]:
+        raise ValueError("inconsistent shortfall")
+    return result["tier"]
 
 
 def selections(resume):
@@ -567,7 +615,13 @@ def screen(task, row, ev, indices, pistes):
         snow_robust=all(r[version] == "pass" for r in snow.values()),
         road_m=distance if road else None,
     )
-    gates.update(snow=snow[old.SOURCE][version] == "pass", road=distance <= 1000, summit=bool(top))
+    floor = snow[old.SOURCE][version]
+    gates.update(snow=floor == "pass", road=distance <= 1000, summit=bool(top))
+    if row.get("miss"):
+        row["floor"] = floor
+        gates["capacity"] = capacity_gate(row["outline"])
+        if floor not in ("pass", "fail"):
+            gates["snow"] = None
     if not ev or not road or distance > 1000 or not top:
         return
     e = ev[3]
@@ -585,13 +639,13 @@ def screen(task, row, ev, indices, pistes):
             else row["return_lb"]["median"]
         )
         row.update(efficiency(cat, span) if span else dict(cat_km=cat["cat_route_km"]))
-    if not all(gates.values()) or not row["mode"]:
+    if False in gates.values() or not row["mode"]:
         return
     if row["mode"] == "graded":
         gates["tracks"] = all(g.covers(sh.geometry.shape(ev[s]["track"]["geometry"])) for s in (3, 5))
     location, _ = b.japan.screen_towns({row["outline"]: (g, False)})[row["outline"]]
     gates["boundary"] = bool(location and location[1] == name and (location in b.japan.LISTED) == listed)
-    if not all(gates.values()):
+    if False in gates.values():
         return
     plans = [
         p for p, _ in b.permits.features(b.japan.CACHE / "A13-15_01_GML.zip", g.envelope.buffer(0.001))
@@ -629,6 +683,8 @@ def screen(task, row, ev, indices, pistes):
     row.update(audit=audit["status"], archive=sha)
     gates["audit"] = row["audit"] in inputs.PASSING and not audit["fixes"]
     if not all(gates.values()):
+        return
+    if row["miss"] and margin_review(row) != "discretion":
         return
     needs = ["coverage_certified", "mesh_src=G02-22"]
     if row["mode"] == "graded":
@@ -668,37 +724,15 @@ def exclusions(resume):
     return used
 
 
-def stamp():
-    deps = (
-        inputs.CURRENT_SEARCH,
-        inputs.CURRENT_CARDS,
-        inputs.DECISIONS,
-        inputs.POLICY_REPORT,
-        inputs.TBAR_DECISION,
-        inputs.DECISION_PROOF,
-        inputs.FLOOR_CURRENCY,
-        inputs.COMPONENTS,
-        inputs.PIPELINE,
-        inputs.SEEDS,
-        inputs.TRIM,
-        inputs.GRID,
-        inputs.DOYU_TABLE,
-        inputs.MESH,
-        inputs.G02_22,
-        inputs.LANDUSE,
-        inputs.PERMITS,
-        old.pipeline.MANIFEST,
-        inputs.CAPACITY_SOURCES,
-        "data/snowrecon_snowline.json",
-        inputs.POLICY,
-    )
-    stamps = inputs.stamp(deps, product=inputs.CURRENT_SEARCH)
-    # The US station and access settings are unrelated to this search.
-    stamps[discretion.CONFIG] = hashlib.sha256(
-        json.dumps({"discretion_margin_m": discretion.MARGIN}, sort_keys=True).encode()
-    ).hexdigest()
-    # This consumer needs the historical misses as well as every published lot.
-    stamps[inputs.BATCH] = hashlib.sha256((inputs.ROOT / inputs.BATCH).read_bytes()).hexdigest()
+def stamp(*, fieldwork=False, packet=None):
+    product = inputs.COVERAGE_BOUNDS
+    paths = inputs.dependencies(product)
+    if fieldwork or packet is not None:
+        # The output packet may not exist yet on the first field run.
+        paths = tuple(p for p in paths if p != inputs.COVERAGE_PACKET)
+    stamps = inputs.stamp(paths, product=product)
+    if packet is not None:
+        stamps[inputs.COVERAGE_PACKET] = hashlib.sha256(packet.encode()).hexdigest()
     return stamps
 
 
@@ -776,6 +810,14 @@ def finish(rows, resume, views):
         r.update(km=old.distances(sh.geometry.shape(r["base"]), search.lifts, search.areas))
         r.update(views[r["outline"]])
         r["verdict"] = r.get("verdict") or r["terrain"]
+        if r["verdict"] == "margin":
+            tier = margin_review(r)
+            if tier == "unverified":
+                r.update(verdict=tier, tier=tier)
+            else:
+                r["verdict"] = "discretion" if tier == "discretion" else "rejected"
+                if tier == "fail":
+                    r["reason"] = "other gates"
         if r["verdict"] in ("certified pass", "discretion") and not r.get("needs"):
             r.update(verdict="rejected", reason="other gates")
     sites = []
@@ -807,7 +849,6 @@ def finish(rows, resume, views):
         if "map" in r and r["mode"] == "natural":
             r["map"]["natural"] = r["layers"]["winner"]
     return dict(
-        _inputs=stamp(),
         preview_only={"coverage_certified": False, "accept_bounded_voids": False},
         resume_commit=RESUME,
         resume_sha256=SHA,
@@ -856,25 +897,26 @@ def main():
     work = os.getenv("SNOWRECON_BOUNDS_WORK")
     if work and Path(work).is_file():
         checkpoint = json.loads(Path(work).read_bytes())
-        if checkpoint["inputs"] != stamp() or checkpoint["resume"] != SHA:
+        if checkpoint["inputs"] != stamp(fieldwork=True) or checkpoint["resume"] != SHA:
             raise ValueError("stale bounds checkpoint")
         rows, views = checkpoint["rows"], checkpoint["views"]
         print("Resuming", len(rows), "field measurements")
     else:
         rows = list(evaluate(list(reconstruct(resume))))
         views = batch_views(
-            {r["outline"]: sh.geometry.shape(r["base"]) for r in rows if r.get("verdict") != "control"}, endpoints=True
+            {r["outline"]: sh.geometry.shape(r["base"]) for r in rows if r.get("verdict") != "control"},
+            endpoints=True,
         )
         if work:
-            Path(work).write_text(serialize(dict(inputs=stamp(), resume=SHA, rows=rows, views=views)))
+            Path(work).write_text(
+                serialize(dict(inputs=stamp(fieldwork=True), resume=SHA, rows=rows, views=views))
+            )
     report = finish(rows, resume, views)
-    from check_snowrecon_coverage_bounds import check_scope
 
-    check_scope(report, resume)
-    publish(report)
+    publish(report, resume)
 
 
-def publish(report):
+def publish(report, resume):
     rows = report["rows"]
     sites = sorted((r for r in rows if "rank" in r), key=rank_key)
     print(
@@ -885,8 +927,13 @@ def publish(report):
         len(sites),
         "sites",
     )
+    from check_snowrecon_coverage_bounds import check_scope
+
+    content = packet(sites)
+    report = dict(_inputs=stamp(packet=content), **report)
+    check_scope(report, resume, packet=content)
+    PACKET.write_bytes(content.encode())
     REPORT.write_text(serialize(report) + "\n")
-    PACKET.write_text(packet(sites))
 
 
 if __name__ == "__main__":

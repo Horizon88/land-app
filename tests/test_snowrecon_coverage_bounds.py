@@ -1,5 +1,6 @@
 """A completion may change all slopes and D8 directions touching the hole."""
 
+import ast
 import sys
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def test_stencil_and_limits():
 
 
 @pytest.mark.parametrize(
-    "median,expected", [(145.0, "discretion"), (144.99, "indeterminate"), (150.0, "certified pass")]
+    "median,expected", [(145.0, "margin"), (144.99, "indeterminate"), (150.0, "certified pass")]
 )
 def test_margin(median, expected):
     m = dict(
@@ -68,8 +69,14 @@ def test_margin(median, expected):
 
 def test_read_only():
     for path in (ROOT / "scripts").glob("snowrecon_*.py"):
-        if path.name != "snowrecon_coverage_bounds.py":
-            assert "snowrecon_coverage_bounds" not in path.read_text()
+        if path.name == "snowrecon_coverage_bounds.py":
+            continue
+        for node in ast.walk(ast.parse(path.read_bytes())):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [alias.name for alias in node.names]
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    names.append(node.module)
+                assert all(name.split(".")[-1] != "snowrecon_coverage_bounds" for name in names), path
     assert "coverage_certified" not in cb.inputs.policy()
 
 
@@ -118,8 +125,73 @@ def test_graded_pair_and_discretion_are_distinct():
     )
     assert cb.classify(row)[0] == "indeterminate"
     row["graded_5m"] = 150
-    assert cb.classify(row)[:2] == ("discretion", "graded")
+    assert cb.classify(row)[:2] == ("margin", "graded")
     row["graded_3m"] = 150
     assert cb.classify(row)[:2] == ("certified pass", "graded")
     row["steep_ub"]["median"] = 100
     assert cb.classify(row)[0] == "indeterminate"
+
+
+@pytest.mark.parametrize(
+    "floor,capacity,tier",
+    [
+        ("pass", True, "discretion"),
+        ("pass", None, "unverified"),
+        (None, True, "unverified"),
+        ("marginal", True, "unverified"),
+        (None, None, "unverified"),
+        ("fail", True, "fail"),
+        ("pass", False, "fail"),
+    ],
+)
+def test_review_requires_verified_floor_and_capacity(floor, capacity, tier):
+    gates = dict.fromkeys(
+        "whole area seams forest_farm land_use ski road summit cat boundary permit audit".split(), True
+    )
+    row = dict(
+        steep_lb=dict(median=20),
+        steep_ub=dict(median=80),
+        relief_lb=170,
+        return_lb=dict(median=145.001, p25=140),
+        floor=floor,
+        gates=dict(gates, capacity=capacity),
+    )
+    row["terrain"], row["mode"], row["miss"] = cb.classify(row)
+    assert row["terrain"] == "margin"
+    assert cb.margin_review(row) == tier
+    assert row["miss"]["shortfall_m"] == "4.999"
+    row["gates"]["cat"] = False
+    assert cb.margin_review(row) == "fail"
+
+
+def test_capacity_evidence_is_outline_specific(monkeypatch):
+    card = cb.inputs.cached_payload(cb.inputs.CURRENT_CARDS)["cards"][0].copy()
+    outline = cb.c.digest(cb.sh.geometry.shape(card["map"]["base"]))
+    monkeypatch.setattr(cb.inputs, "cached_payload", lambda product: {"cards": [card]})
+    card.update(capacity_days=4, storm_days=3, lasts_to_refill=True)
+    assert cb.capacity_gate(outline) is True
+    assert cb.capacity_gate("unmatched") is None
+    card.update(capacity_days=None)
+    assert cb.capacity_gate(outline) is None
+    card.update(capacity_days=2, lasts_to_refill=False)
+    assert cb.capacity_gate(outline) is False
+
+
+def test_registered_product_tracks_packet_and_builder(tmp_path):
+    import shutil
+    from snowrecon_stale import changes
+
+    product = cb.inputs.COVERAGE_BOUNDS
+    paths, command = cb.inputs.PRODUCTS[product]
+    assert command == "coverage_bounds.py"
+    for key in (*paths, product):
+        target = tmp_path / key
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / key, target)
+    assert not changes(product, tmp_path)
+    for key in (cb.inputs.COVERAGE_PACKET, "scripts/snowrecon_coverage_bounds.py"):
+        path = tmp_path / key
+        raw = path.read_bytes()
+        path.write_bytes(raw + b"\n")
+        assert changes(product, tmp_path) == [key]
+        path.write_bytes(raw)

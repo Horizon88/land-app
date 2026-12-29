@@ -66,7 +66,7 @@ def check_sites(report, resume):
     assert cb.PACKET.read_text() == cb.packet(sites)
     used = cb.exclusions(resume)
     for rank, r in enumerate(sites, 1):
-        assert r["rank"] == rank and r["verdict"] == r["terrain"] and r["layers"]
+        assert r["rank"] == rank and r["layers"]
         assert "coverage_certified" in r["needs"] and r["audit"] in inputs.PASSING
         assert r["tier"] == ("discretion" if r["miss"] else "conditional")
         assert all(r["gates"].values()) and r["gates"]["cat"] and r["gates"]["audit"]
@@ -102,8 +102,8 @@ def check_sites(report, resume):
             assert replay[k] == r[k], k
 
 
-def check_scope(report, resume):
-    assert report["_inputs"] == cb.stamp()
+def check_scope(report, resume, *, packet=None):
+    assert report["_inputs"] == cb.stamp(packet=packet)
     assert report["preview_only"] == {"coverage_certified": False, "accept_bounded_voids": False}
     assert report["resume_commit"] == cb.RESUME and report["resume_sha256"] == cb.SHA
     assert report["discretion_sha256"] == resume["discretion_sha256"]
@@ -149,8 +149,23 @@ def check_scope(report, resume):
             "indeterminate",
             "rejected",
             "discretion",
+            "unverified",
         )
-        if r.get("terrain"):
+        if r.get("miss"):
+            assert r["terrain"] == "margin"
+            assert r["gates"]["capacity"] is cb.capacity_gate(r["outline"])
+            current = r["snow"][cb.old.SOURCE]
+            assert r["floor"] == (
+                current["v1"] if current["v1"] == "pass" else current.get("v2", current["v1"])
+            )
+            tier = cb.margin_review(r)
+            if tier == "unverified":
+                assert r["verdict"] == r["tier"] == tier and not r.get("needs")
+            elif tier == "fail":
+                assert r["verdict"] == "rejected" and not r.get("needs")
+            else:
+                assert r["verdict"] == "discretion" or r.get("reason") == "shared lot"
+        elif r.get("terrain"):
             assert r["verdict"] == r["terrain"] or (
                 r["verdict"] == "rejected" and r["reason"] in ("other gates", "shared lot")
             )
