@@ -1495,6 +1495,58 @@ def decision_refs(cards, current):
     return refs
 
 
+def furano_fields(data):
+    """Run 97 contains no finds. Any site or lookup row needs a new review."""
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 97 fields")
+
+    require(set(data) == {"absent", "cells", "groups", "prior", "sites", "tiles"} and data["sites"] == [],
+            "Run 97 report")
+    for key, row in data["cells"].items():
+        require(re.fullmatch(r"[0-9]{8}", key), "Run 97 mesh")
+        fields(row, "absent admitted box cm gsi_m link margin osm_m rdCtg region rnkWidth road screen "
+                    "segment sha256 state tile tiles town v1")
+        for field, kind, depth in (("box", "Polygon", 2), ("link", "LineString", 1), ("segment", "LineString", 1)):
+            g = row.get(field)
+            if field != "box" and g is None:
+                continue
+            require(set(g) == {"coordinates", "type"} and g["type"] == kind and coordinates(g["coordinates"], depth),
+                    "Run 97 geometry")
+    require(set(data["groups"]) == {"furano-core", "minami"}, "Run 97 groups")
+    for group in data["groups"].values():
+        fields(group, "backup queue slots tiles towns trials")
+        for row in group["queue"].values():
+            fields(row, "cm dem furano_km margin order region relief screen town v1")
+        for trial in group["trials"]:
+            fields(trial, "base_cell certificate certificate_reason code coverage_ratio dem1a_sha256 floor "
+                          "floor_src gate graded_3m graded_5m intersects lots low median outline p25 relief_1a "
+                          "road_m stage steep town")
+        for town in group["towns"].values():
+            fields(town, "admitted beyond certificates codes growth inventory measured parcel_marginal region "
+                         "registry screened stage_two stages unknown v1")
+            fields(town.get("growth", {}), "clear parcels protection base_only bases")
+            fields(town.get("inventory", {}), "area clearable components lots relief")
+            fields(town["stage_two"], "parcel_unknown")
+            fields(town["certificates"], "indeterminate ineligible")
+            fields(town["stages"], "bst component trim")
+            for counts in town["stages"].values():
+                fields(counts, "coverage return floor road")
+
+
+def check_furano_roads():
+    import csv
+    import hashlib
+    from snowrecon_inputs import FURANO_ROADS, FURANO_ROADS_PACKET, cached_payload
+    data = cached_payload(FURANO_ROADS)
+    furano_fields(data)
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "d553da97792b4f5f4d859ef750d08a9ef7c8f4c6a5a6f959d12c6443dc470b97", "Run 97 reviewed values")
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FURANO_ROADS_PACKET).open(newline="", encoding="utf-8") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 97 empty packet")
+
+
 def check_niseko():
     import hashlib
     from snowrecon_inputs import NISEKO_SEARCH, cached_payload
@@ -2255,6 +2307,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_furano_roads()
     check_niseko()
     if __package__:
         from .check_carson import check_carson
