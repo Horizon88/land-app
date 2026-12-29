@@ -196,6 +196,58 @@ def check_row(row, slug, coordinates):
     )
 
 
+def check_evidence(ledger, rows):
+    """Allow only historical station metrics, numeric fits and unchanged tier counts."""
+    require(set(ledger) == {"stations", "cards", "tier_changes", "reference_fits"})
+    stations = ledger["stations"]
+
+    def number(x):
+        return type(x) in (int, float) and math.isfinite(x)
+
+    def fit(f, extra=()):
+        require(set(f) == {"floor_m", "se_m", "n", "r2", *extra})
+        require(type(f["n"]) is int and f["n"] >= 0)
+        require(all(f[k] is None or number(f[k]) for k in ("r2", "floor_m", "se_m")))
+        require((f["floor_m"] is None) == (f["se_m"] is None))
+
+    for key, s in stations.items():
+        coop = bool(re.fullmatch(r"USC[0-9]{8}", key))
+        require(coop or re.fullmatch(r"[0-9]{1,5}:[A-Z]{2}:SNTL", key))
+        expected = {"id", "point", "years", "snow_days", "max_cm", "elev_m"}
+        if not coop:
+            expected.add("ghcn_id")
+            require(re.fullmatch("USS[0-9]{4}[A-Z][0-9]{2}S", s["ghcn_id"]))
+        require(set(s) == expected and s["id"] == key)
+        require(len(s["years"]) == 10 and all(type(y) is int for y in s["years"]))
+        require(len(s["point"]) == 2 and all(number(x) for x in s["point"]))
+        require(all(number(s[k]) for k in ("snow_days", "max_cm", "elev_m")))
+    require(set(ledger["cards"]) == {v["snowrecon_id"] for v in rows})
+    for v in rows:
+        card = ledger["cards"][v["snowrecon_id"]]
+        require(list(card) == ["R0", "R1", "R2"])
+        require(
+            card["R0"]["floor_m"] == v["floor_m"]
+            and card["R0"]["n"] == v["floor_stations"]
+        )
+        for k, f in card.items():
+            fit(f, ("stations", "coop_checked") if k == "R2" else ("stations",))
+            require(
+                len(set(f["stations"])) == len(f["stations"]) == f["n"]
+                and set(f["stations"]) <= stations.keys()
+            )
+        require(type(card["R2"]["coop_checked"]) is int)
+    counts = {t: sum(v["tier"] == t for v in rows) for t in TIERS | {"fail"}}
+    require(
+        ledger["tier_changes"]
+        == {t: {"before": n, "after": n, "change": 0} for t, n in counts.items()}
+    )
+    require(set(ledger["reference_fits"]) == {"Grant", "Wallowa", "Baker", "Harney"})
+    for table in ledger["reference_fits"].values():
+        require(set(table) == {"60", "80", "100", "150", "100_OR"})
+        for f in table.values():
+            fit(f)
+
+
 def check_privacy(docs, coordinates):
     for slug, counties in COUNTIES.items():
         folder = docs / "snowrecon_us" / slug
@@ -262,6 +314,11 @@ def check_privacy(docs, coordinates):
                 require(all(type(x) is int for x in stats["tiers"].values()))
                 require(all(type(x) is int for k, x in stats.items() if k != "tiers"))
         if slug == EAST:
+            evidence = folder.parent / "east-or-evidence"
+            require({p.name for p in evidence.iterdir()} == {"index.json"})
+            check_evidence(
+                json.loads((evidence / "index.json").read_bytes()), data["rows"]
+            )
             require(set(data["also_in"]) == counties)
             for county, old in data["also_in"].items():
                 for pid, ids in old.items():
