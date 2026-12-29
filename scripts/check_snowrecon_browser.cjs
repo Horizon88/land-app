@@ -166,6 +166,8 @@ async function check() {
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-assemblies-2');
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-assemblies-3');
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-assemblies-3', 1280);
+    await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-newsites');
+    await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-newsites', 1280);
     await checkRankoshi(browser,root);
     await checkNiseko(browser,root);
     await checkStartup(browser,root);
