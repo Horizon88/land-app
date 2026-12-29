@@ -1,0 +1,1 @@
+{"diagnostic":true,"decision_table":"https://github.com/Horizon88/land-app/blob/9abfc4457a8ca3fd58a484f400911b553ca396c5/data/snowrecon_us_r2_decision_table.md","states":{"ID":{"yes":13,"discretion":0,"no":0,"shadow_only":true},"shadow_only":true},"disk_bytes":{"before":8489381888,"after":6213394432,"scratch":825744,"shadow_only":true},"shadow_only":true}

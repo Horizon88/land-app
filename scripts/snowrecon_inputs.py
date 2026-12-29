@@ -174,6 +174,12 @@ CANDIDATE_SHEET = "docs/snowrecon_edmund_decisions.md"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    "docs/snowrecon_us/r2-shadow/id.json": ((
+        "scripts/snowrecon_r2_dossiers_id.py", "scripts/snowrecon_r2_dossier.py",
+        "scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.json",
+        "docs/snowrecon_us/mtid-gaps/shadow.json", "data/snowrecon_us_snodas_truth.json",
+        *(f"data/snowrecon_us_r2_dossiers/ID-{n}.json" for n in range(1, 14))),
+        "r2_dossiers_id.py"),
     BOOK95: (BOOK_SOURCES, "candidate_book.py"),
     CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
                       CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",

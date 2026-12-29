@@ -2764,6 +2764,8 @@ def check_base_usfs_study():
 
 
 def main():
+    from check_r2_id import check as check_r2_id
+    check_r2_id()
     check_base_usfs_study()
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
