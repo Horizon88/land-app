@@ -99,6 +99,7 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+CAPACITY_NEW_SITES = "docs/snowrecon_capacity_new_sites.json"
 ASHIBETSU = "docs/snowrecon_ashibetsu_g02_22.json"
 ASHIBETSU_PACKET = "data/snowrecon_handoff_ashibetsu.csv"
 FRONTIER = "docs/snowrecon_capacity_frontier.json"
@@ -193,6 +194,11 @@ PRODUCTS = {
         *("docs/snowrecon_us/id-sweep/" + f + ".json" for f in ("fits", "report", "sources"))),
         "id_sweep.py"),
     FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
+    CAPACITY_NEW_SITES: (
+        (RESUME, WHOLELOT, CURRENT_CARDS, NISEKO_SEARCH, FRINGE, FRONTIER, *CAPACITY_INPUTS,
+         *(f"scripts/snowrecon_{k}.py" for k in ("capacity_new_sites", "capacity_frontier",
+           "batch_rank", "decision_deck", "resorts", "batch", "bst", "lidar", "core"))),
+        "capacity_new_sites.py"),
     CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
     DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
