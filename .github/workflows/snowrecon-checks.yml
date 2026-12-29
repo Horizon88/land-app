@@ -59,6 +59,8 @@ jobs:
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_honshu_pairs.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_honshu_swarm_a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs

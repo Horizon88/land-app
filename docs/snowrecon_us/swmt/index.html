@@ -130,7 +130,9 @@ Promise.all([fetch(folder+'index.json').then(r=>r.json()),SnowReconMap.load()]).
     el('summary').textContent=data.passes+' pass rows · '+data.distinct_pass_sites+' distinct pass sites · '+data.screened+' parcels screened';
   }
   if(nv){
-    el('summary').textContent+=' · '+data.dem_gap.length+' cells without elevation coverage';
+    el('summary').textContent+=' · '+data.scanned.length+' cells scanned';
+    if(data.not_scanned.length)el('summary').textContent+=' · '+data.not_scanned.length+' cells not scanned';
+    if(data.dem_gap.length)el('summary').textContent+=' · elevation requests failed for '+data.dem_gap.length+' cells';
     el('scope').textContent='Only Nevada land with a qualifying snow line and complete elevation coverage is screened. A single measured shortfall of up to 5 m requires all other gates to pass for discretion. See the run report for coverage.';
     if(!rows.length){
       el('snowMap').hidden=el('tier').hidden=true;
@@ -138,8 +140,8 @@ Promise.all([fetch(folder+'index.json').then(r=>r.json()),SnowReconMap.load()]).
       document.querySelector('nav').style.display='none';
       el('badge').textContent='No new plots to display';
       el('badge').className='unverified';
-      el('county').textContent='Elevation coverage incomplete';
-      el('context').textContent='Missing elevation data leaves the terrain untested. The existing Ruby pair remains in the Nevada deck.';
+      el('county').textContent=data.not_scanned.length?'Some cells were not scanned':data.dem_gap.length?'Elevation requests failed':'No new terrain leads';
+      el('context').textContent=(data.not_scanned.length?'This run used cached tiles only. Uncached cells were not requested. ':data.dem_gap.length?'USGS exports failed for some cells. Their terrain remains untested. ':'')+'The existing Ruby pair remains in the Nevada deck.';
       el('parcel').remove();
       for(const [label,file] of [['Snow-line fits','fits.json'],['Cell report','report.json'],['Survey plan','plan.json']]){
         const a=document.createElement('a');

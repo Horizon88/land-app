@@ -7,6 +7,7 @@ import pytest
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_nv_sweep as nv
+    from snowrecon_inputs import cached_payload
     from check_snowrecon_privacy import check_nv_sweep
 
 
@@ -18,8 +19,31 @@ def test_coverage():
     assert sum(r["inside"] and r["floor_m"] is not None for r in rows) == 16
     report = nv.load("report.json")
     assert len(report["unverified_cells"]) == 246
-    assert report["dem_gap"] == plan["cells"]
-    assert not report["screened"] and not report["passes"]
+    assert set(map(int, report["windows"])) == set(plan["cells"])
+    covered = set(plan["cells"]) - set(report["dem_gap"])
+    assert {284, 299} <= covered
+    assert {int(p.stem) for p in (nv.OUT / "masks").iterdir()} == covered
+    for i in plan["cells"]:
+        info = report["windows"][str(i)]
+        if i in covered:
+            nv.verify_mask(nv.OUT / "masks" / f"{i}.bin", rows[i], info)
+            assert info["hits"] >= info["records"]
+            assert info["records"] == info["screened"] + info["ambiguous"] + info["prior"]
+            assert info["screened"] == info["public"] + info["tribal"] + info["private"]
+        else:
+            assert info["binding_gate"] == "dem_gap" and info["dem_source"] is None
+    for k, n in report["totals"].items():
+        assert n == sum(w.get(k, 0) for w in report["windows"].values())
+    data = cached_payload(nv.PRODUCT)
+    assert data["not_scanned"] == [] and set(data["scanned"]) == covered
+    assert data["screened"] == report["screened"] == report["totals"]["screened"]
+    assert data["passes"] == report["totals"]["pass"] == sum(r["passed"] for r in data["rows"])
+    for r in data["rows"]:
+        if r["tier"] == "discretion":
+            assert not r["passed"] and all(
+                g["pass"] is not None for g in r["calibration"]["gates"].values()
+            )
+    assert report["also_in"]["7070007"] == ["NV-ELKO-7070007-7080091"]
     assert report["peak_scratch_bytes"] < 2 * nv.GIB
     assert abs(report["control"]["low"] - 1929) <= 2 and abs(report["control"]["high"] - 2946) <= 2
     assert len(nv.existing()[1]) == 18
@@ -90,3 +114,19 @@ def test_private_mask_border_and_floor(monkeypatch, tmp_path):
         bits = nv.np.unpackbits(nv.np.frombuffer(raw, dtype="uint8")).reshape(z.shape)
         assert not bits[:20].any() and not bits[:, :2].any()
         assert not bits[25, 20]
+
+
+def test_missing_cache_is_not_a_failed_export(monkeypatch, tmp_path):
+    rows = nv.load("fits.json")["rows"]
+    monkeypatch.setattr(nv, "OUT", tmp_path)
+    monkeypatch.setattr(nv, "control", lambda: {})
+    monkeypatch.setattr(nv, "screen", lambda stats, cached_only: ([], {}))
+    monkeypatch.setattr(nv, "stamped", lambda product, payload: payload)
+    nv.publish(rows, [299], {}, 5 * nv.GIB, True)
+    report = nv.load("report.json")
+    assert report["not_scanned"] == [299] and report["dem_gap"] == []
+    assert report["windows"]["299"]["binding_gate"] == "not_scanned"
+    nv.publish(rows, [299], {}, 5 * nv.GIB, False)
+    report = nv.load("report.json")
+    assert report["not_scanned"] == [] and report["dem_gap"] == [299]
+    assert report["windows"]["299"]["binding_gate"] == "dem_gap"

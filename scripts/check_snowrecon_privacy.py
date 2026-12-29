@@ -2083,17 +2083,21 @@ def check_disposals(root=DOCS.parent):
 
 def check_nv_sweep(folder):
     import hashlib
-    # The reviewed fallback contains only fits, coverage counters and a terrain control.
-    # Any resumed scan, including new mask files, must be reviewed before publication.
+    # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
     expected = {
         "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
-        "index.json": "67c2a933ef3599b351552bebafd2a337639b2b1393b9fd55426d8d13566045f6",
+        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
-        "report.json": "0a6257a2c5cf323ddb20ed7dca85a2b33e509eb92aba392adba21990804c8da1",
+        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
     }
-    require({p.name for p in folder.iterdir()} == set(expected), "Nevada sweep inventory")
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
     for name, digest in expected.items():
         require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+    report = json.loads((folder/"report.json").read_bytes())
+    masks = {k+".bin":w["sha256"] for k,w in report["windows"].items() if w["dem_source"]}
+    require({p.name for p in (folder/"masks").iterdir()} == set(masks), "Nevada mask inventory")
+    for name, digest in masks.items():
+        require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
 
 
 def main():

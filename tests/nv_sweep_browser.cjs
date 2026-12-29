@@ -28,9 +28,15 @@ const { chromium } = require("playwright"),
       await page.waitForURL(/swmt\/index.html.*nv-sweep/);
       await page.waitForFunction(()=>document.querySelector("#badge").textContent==="No new plots to display");
       assert.equal(await page.textContent("h1"), "Nevada high ground");
-      assert.ok((await page.textContent("#summary")).includes(data.dem_gap.length+" cells without elevation coverage"));
+      assert.ok((await page.textContent("#summary")).includes("elevation requests failed for "+data.dem_gap.length+" cells"));
       assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       console.log(width,await page.textContent("#summary"));
+      await page.route("**/nv-sweep/index.json", route=>route.fulfill({
+        json:{...data,scanned:[],not_scanned:[...data.scanned,...data.dem_gap],dem_gap:[],screened:0}
+      }));
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.waitForFunction(()=>document.querySelector("#summary").textContent.includes("20 cells not scanned"));
+      assert.doesNotMatch(await page.innerText("body"),/Elevation coverage incomplete|elevation requests failed for/);
       assert.deepEqual(errors, []);
     }
   } finally {

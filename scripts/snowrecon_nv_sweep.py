@@ -17,9 +17,11 @@ import shapely as sh
 from shapely.ops import transform
 from scipy.ndimage import binary_erosion
 
+from snowrecon_inputs import stamped
 import snowrecon_clearwater_mt as sweep
 from snowrecon_clearwater_mt import mt, us, belt, swan, c
 
+PRODUCT = "docs/snowrecon_us/nv-sweep/index.json"
 OUT = mt.OUT.parent / "nv-sweep"
 WORK = mt.CACHE / "nv-sweep"
 GRID = [(round(35 + i * 0.32, 2), round(-120 + j * 0.4, 2)) for i in range(23) for j in range(16)]
@@ -27,6 +29,7 @@ FIELDS = "APN,Acres,County,PIN"
 SERVICE = "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0"
 IMAGE = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
 GIB = 2**30
+PEAK_BYTES = 0
 
 
 def state():
@@ -69,13 +72,16 @@ def dem(r):
     def tile(index):
         col, row = index % 4, index // 4
         x, y = col * 1080, row * 864
+        fetch_window(x, y, 1080, 864)
+
+    def fetch_window(x, y, w, h):
         left, top = grid * (x, y)
-        right, bottom = grid * (x + 1080, y + 864)
+        right, bottom = grid * (x + w, y + h)
         params = dict(
             bbox=",".join(str(round(v, 7)) for v in (left, bottom, right, top)),
             bboxSR=4326,
             imageSR=4326,
-            size="1080,864",
+            size=f"{w},{h}",
             format="tiff",
             pixelType="F32",
             interpolation="RSP_BilinearInterpolation",
@@ -86,15 +92,21 @@ def dem(r):
                 response = requests.get(IMAGE, params=params, timeout=100)
                 response.raise_for_status()
                 with rasterio.MemoryFile(response.content) as mem, mem.open() as ds:
-                    if ds.shape != (864, 1080) or not np.allclose(
+                    if ds.shape != (h, w) or not np.allclose(
                         ds.bounds, (left, bottom, right, top), rtol=0, atol=1e-6
                     ):
                         raise ValueError("Unexpected extent")
-                    z[y : y + 864, x : x + 1080] = ds.read(1, masked=True).filled(np.nan)
+                    z[y : y + h, x : x + w] = ds.read(1, masked=True).filled(np.nan)
                 return
             except (requests.RequestException, rasterio.errors.RasterioIOError):
-                if attempt:
+                if not attempt:
+                    continue
+                if w <= 540:
                     raise
+                # Retry only a failed export at the same resolution and pixel alignment.
+                for dx in (0, w // 2):
+                    for dy in (0, h // 2):
+                        fetch_window(x + dx, y + dy, w // 2, h // 2)
 
     z = np.empty((height, width), np.float32)
     with ThreadPoolExecutor(6) as pool:
@@ -200,12 +212,14 @@ def acquire(r, info):
         if budget() + size >= 2 * GIB:
             raise SystemExit("Scratch limit")
         save(target, data)
+        budget()
 
     save = mt.save
     try:
         if budget() + a.nbytes + 4096 >= 2 * GIB:
             raise SystemExit("Scratch limit")
         np.savez_compressed(tmp, candidate=a)
+        budget()
         with patch.multiple(sweep, WORK=WORK, FIELDS=FIELDS), patch.object(swan, "DNRC", SERVICE):
             with patch.object(mt, "save", limited_save):
                 sweep.acquire(path)
@@ -215,10 +229,31 @@ def acquire(r, info):
 
 
 def budget():
+    global PEAK_BYTES
     used = sum(p.stat().st_size for p in WORK.rglob("*") if p.is_file())
+    PEAK_BYTES = max(PEAK_BYTES, used)
     if used >= 2 * GIB:
         raise SystemExit("Scratch limit")
     return used
+
+
+def verify_mask(path, row, info):
+    """Accept packed masks only at their original resolution and geographic extent."""
+    h, w = info["shape"]
+    grid = sweep.Affine(*info["affine"])
+    raw = zlib.decompress(path.read_bytes())
+    if (
+        info["dem_source"] not in ("USGS_13", "3DEP ImageServer")
+        or (h, w) != (3456, 4320)
+        or len(raw) != h * w // 8
+        or us.file_digest(path) != info["sha256"]
+        or not np.allclose(
+            rasterio.transform.array_bounds(h, w, grid), sweep.bounds(row), rtol=0, atol=1e-7
+        )
+        or np.unpackbits(np.frombuffer(raw, dtype=np.uint8)).sum() != info["query_cells"]
+        or not 0 <= info["query_cells"] <= info["high"] <= h * w
+    ):
+        raise ValueError("Invalid Nevada mask")
 
 
 def scan(cached_only):
@@ -244,6 +279,7 @@ def scan(cached_only):
         info = dict(dem_source=source, **mask(r, z, grid, land, public, tribes))
         del z
         print("Mask", i, info, flush=True)
+        verify_mask(OUT / "masks" / f"{i}.bin", r, info)
         data = acquire(r, info)
         completed[i] = dict(**info, batches=len(data["counts"]), hits=len(data["features"]), peak=budget())
     publish(rows, cells, completed, free, cached_only)
@@ -259,9 +295,6 @@ def existing():
         "truckee/plots.json",
     ):
         path = OUT.parent / file
-        if file.startswith("truckee") and not path.exists():
-            # #210 e99a5514 publishes seven California records, zero Nevada rows.
-            continue
         for row in json.loads(path.read_bytes())["rows"]:
             if row["area"].endswith(", NV"):
                 for pid in row["parcel"].split("+"):
@@ -394,6 +427,24 @@ def local_terrain(area, cached_only):
             yield ds
 
 
+def binding(counts, info):
+    if not info["high"]:
+        return "elevation"
+    if not info["query_cells"]:
+        return "land_exclusion"
+    if not info["hits"]:
+        return "no_records"
+    if counts["routed"]:
+        return "routed"
+    if counts["road_reject"] or counts["relief_reject"]:
+        return "road" if counts["road_reject"] >= counts["relief_reject"] else "relief"
+    if counts["public"] or counts["tribal"]:
+        return "land_exclusion"
+    if counts["prior"]:
+        return "prior"
+    return "ambiguous"
+
+
 def publish(rows, cells, completed, free, cached_only):
     stats = {i: c.counts() for i in completed}
     cards, cross = screen(stats, cached_only)
@@ -401,18 +452,21 @@ def publish(rows, cells, completed, free, cached_only):
     windows = {}
     totals = c.counts()
     totals.update(prior=0, new_ids=0, ambiguous=0)
-    gaps = []
+    gaps, skipped = [], []
     for i in cells:
         counts = stats.get(i, c.counts())
+        counts.update(prior=0, new_ids=0, ambiguous=0)
         totals.update(counts)
         if i not in completed:
-            gaps.append(i)
+            (skipped if cached_only else gaps).append(i)
         windows[str(i)] = dict(
             **counts,
             **completed.get(i, dict(dem_source=None)),
             passes=counts["pass"],
             distinct_pass_sites=len(swan.pass_sites([r for r in cards if r["zone"] == f"nv-{i}"])),
-            binding_gate="dem_gap" if i in gaps else None,
+            binding_gate=(
+                "not_scanned" if i in skipped else "dem_gap" if i in gaps else binding(counts, completed[i])
+            ),
             tiles=sweep.sources(rows[i]),
         )
     summary = dict(
@@ -420,6 +474,8 @@ def publish(rows, cells, completed, free, cached_only):
         passes=totals["pass"],
         distinct_pass_sites=len(swan.pass_sites(cards)),
         dem_gap=sorted(gaps),
+        not_scanned=sorted(skipped),
+        scanned=sorted(completed),
     )
     report = dict(
         **summary,
@@ -433,13 +489,18 @@ def publish(rows, cells, completed, free, cached_only):
         unverified_cells=[
             {k: r[k] for k in ("cell", "n", "r2")} for r in rows if r["intersects"] and r["floor_m"] is None
         ],
-        peak_scratch_bytes=max([budget()] + [v["peak"] for v in completed.values()]),
+        peak_scratch_bytes=max([budget(), PEAK_BYTES] + [v["peak"] for v in completed.values()]),
         free_before=free,
         free_after=shutil.disk_usage(WORK).free,
     )
     budget()
+    folder = OUT / "masks"
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("*.bin"):
+        if old.stem.isdigit() and int(old.stem) in cells and int(old.stem) not in completed:
+            old.unlink()
     mt.save(OUT / "report.json", report)
-    mt.save(OUT / "index.json", dict(**summary, rows=cards))
+    mt.save(OUT / "index.json", stamped(PRODUCT, dict(**summary, rows=cards)))
     print(summary)
 
 
