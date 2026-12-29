@@ -697,6 +697,19 @@ PRODUCTS["docs/snowrecon_us/orwa-assemblies-2/index.json"] = ((
     "orwa_assemblies2.py")
 
 
+PRODUCTS["data/snowrecon_us_nv_shadow.json"] = ((
+    "scripts/snowrecon_nv_shadow.py", "scripts/snowrecon_nevada.py", "scripts/snowrecon_nv_sweep.py",
+    "scripts/snowrecon_ak_kenai.py", "scripts/snowrecon_mtidwy_assemblies.py",
+    "scripts/snowrecon_idwy_assemblies3.py", "scripts/snowrecon_id_sweep.py",
+    "scripts/snowrecon_clearwater_mt.py", "scripts/snowrecon_clearwater.py",
+    "scripts/snowrecon_bitterroot.py", "scripts/snowrecon_inholdings.py",
+    "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+    "docs/snowrecon_us/nv-sweep/fits.json", "data/nv_shadow/relief.json", "data/nv_shadow/sources.json",
+    "docs/nevada/index.json", "docs/nevada/terrain_shadow.json",
+    *(f"docs/snowrecon_us/{name}/index.json" for name in ("nv-sweep", "carson", "nvca-assemblies"))),
+    "nv_shadow.py fits terrain masks acquire publish")
+
+
 def dependencies(product, root=ROOT):
     paths = PRODUCTS[product][0]
     if product in (FOREST, BATCH) and (root / DOYU_POLYGONS).is_file():
