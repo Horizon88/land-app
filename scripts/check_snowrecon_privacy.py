@@ -1888,6 +1888,26 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_backlog_105():
+    import hashlib
+    from snowrecon_inputs import BACKLOG_105, BACKLOG_105_PACKET, ROOT
+
+    product = ROOT / BACKLOG_105
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / BACKLOG_105_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run108").iterdir())
+    require(0 < len(shots) <= 5, "Run 108 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 108 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ce4fff18bc394241993b9cac744691acb4a4d3cab9d8f3e31c644ed5f5301ca0",
+            "unreviewed Run 108 survey or screenshots")
+
+
 def check_capacity_new_sites():
     import hashlib
     from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
@@ -2640,6 +2660,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_backlog_105()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
@@ -2685,6 +2706,10 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_mt_assemblies3 import validate as check_mt_wave3
+    check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
+    from snowrecon_mt_assemblies2 import validate as check_mt_wave2
+    check_mt_wave2(DOCS/"snowrecon_us/mt-assemblies-2", check_us_metrics)
     from snowrecon_site_profiles import check as check_site_profiles
     check_site_profiles(DOCS/"snowrecon_us/mtidwy-assemblies")
     from snowrecon_mtidwy_assemblies import validate as check_assemblies
