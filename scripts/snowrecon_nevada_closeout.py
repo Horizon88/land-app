@@ -8,8 +8,10 @@ import subprocess
 
 if __package__:
     from . import snowrecon_us_gates as us
+    from .snowrecon_discretion import decide
 else:
     import snowrecon_us_gates as us
+    from snowrecon_discretion import decide
 
 OUT = Path(__file__).resolve().parents[1] / "docs/nevada/report.json"
 SOURCES = {
@@ -38,14 +40,18 @@ def ladder(lat, lon):
 
 
 def summarize(rows):
-    counts = Counter(v["tier"] for v in rows)
-    for v in rows:
-        if v["tier"] == "discretion" and any(x is None for x in v["gates"].values()):
+    decisions = []
+    for row in rows:
+        if row["tier"] == "discretion" and any(x is None for x in row["gates"].values()):
             raise ValueError("Unverified discretion")
+        # The original Nevada and Carson decks call active capacity private_days.
+        tier, binding, evidence = decide(dict(row, active_capacity_days=row["private_days"]), us.CFG)
+        decisions.append(dict(snowrecon_id=row["snowrecon_id"], tier=tier, binding_gate=binding, **(evidence or {})))
     return dict(
-        tiers=dict(counts),
+        tiers=dict(Counter(v["tier"] for v in decisions)),
         resort_controls=sum(bool(v.get("resort_control")) for v in rows),
-        binding=dict(Counter(v["binding_gate"] for v in rows if v["binding_gate"])),
+        binding=dict(Counter(v["binding_gate"] for v in decisions if v["binding_gate"])),
+        decisions=decisions,
     )
 
 

@@ -43,8 +43,35 @@
       },
       "resort_controls": 0,
       "binding": {
-        "intermediate": 4
+        "return": 4
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-ELKO-7070007-7080091",
+          "tier": "pass",
+          "binding_gate": null
+        },
+        {
+          "snowrecon_id": "NV-ELKO-84001021-84001026",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-84001005-84001006",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-6500009-6500011",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-84001037",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "Existing terrain pass retained. No additional site verified."
     },
     "East Humboldt": {
@@ -86,10 +113,201 @@
       "resort_controls": 0,
       "binding": {
         "floor": 6,
-        "intermediate": 29,
-        "steep": 1,
-        "road": 2
+        "return": 31,
+        "steep": 1
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-ELKO-7540004-7540009",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550066-7550067",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110008-8330012",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100020-8100022",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550007-7550026",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530015-7540010",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100031",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110012-8110013",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100018",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110009-8110011",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530029",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110005-8330018",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550009-7550092",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8090002",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110004-8110014",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110003-8110016",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550072-7550073",
+          "tier": "fail",
+          "binding_gate": "steep"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550079-7550085",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8330014",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530008-7530024",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550012-7550056",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550018",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530030",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530026-7530028",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550050-7550055",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110015-8110017",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550006-7550063",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8110006-8110010",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550019-7560007",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7530010-8090003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8090004",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100005-8320002",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100021-8100027",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550051-7550064",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100012-8100025",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8330011-8330013",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7550068-7550069",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-8100004",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "Insufficient local snow evidence. Remaining cards failed measured gates."
     },
     "Jarbidge": {
@@ -129,9 +347,21 @@
       },
       "resort_controls": 0,
       "binding": {
-        "intermediate": 1,
+        "return": 1,
         "steep": 1
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-ELKO-7410003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-7220003",
+          "tier": "fail",
+          "binding_gate": "steep"
+        }
+      ],
       "stop": "All published cards failed measured gates."
     },
     "Independence": {
@@ -171,8 +401,20 @@
       },
       "resort_controls": 0,
       "binding": {
-        "intermediate": 2
+        "return": 2
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-ELKO-5130009-5130014",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-ELKO-5120003-5120014",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "All published cards failed measured gates."
     },
     "Toiyabe North": {
@@ -212,10 +454,95 @@
       },
       "resort_controls": 0,
       "binding": {
-        "intermediate": 9,
-        "steep": 7,
-        "road": 1
+        "return": 17
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-LANDER-1320001-1321001",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1322001-1323001",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-609002",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-545007",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-545017-546003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1310002-1310004",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-608003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-545006",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1332004",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-619003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1332008-1332009",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1329001",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1330002-1332003",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1327001",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1332005",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1332007",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-LANDER-1329002",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "All published cards failed measured gates."
     },
     "Toiyabe South": {
@@ -253,6 +580,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No card survived the original terrain and publication filters."
     },
     "Toquima": {
@@ -290,6 +618,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No card survived the original terrain and publication filters."
     },
     "Monitor": {
@@ -329,8 +658,15 @@
       },
       "resort_controls": 0,
       "binding": {
-        "steep": 1
+        "return": 1
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-NYE-748104",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "All published cards failed measured gates."
     },
     "Santa Rosa": {
@@ -371,11 +707,165 @@
       },
       "resort_controls": 0,
       "binding": {
-        "floor": 5,
-        "intermediate": 18,
-        "road": 4,
-        "steep": 3
+        "floor": 4,
+        "return": 25,
+        "road": 1
       },
+      "decisions": [
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3027109-4014104",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4027105",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020129-4057101",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020109-4020110",
+          "tier": "unverified",
+          "binding_gate": "floor"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4014113",
+          "tier": "unverified",
+          "binding_gate": "return",
+          "measured_m": 145.63569963221198,
+          "threshold_m": 150,
+          "shortfall_m": "4.36430036778802"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3027107-3027113",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3035106-3035107",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020128-4021106",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020126",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4007106-4014102",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4008119-4008126",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3057120-3058102",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020101",
+          "tier": "fail",
+          "binding_gate": "road"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4008120-4008121",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4047119-4047172",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3040108-3045102",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4027102",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3040112-3045104",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3022103-4007104",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4008139-4008141",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4033117-4047155",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3022107",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3036102",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4033103-4033109",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3040184",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3057112",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-3036105-3036106",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020124",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020114",
+          "tier": "fail",
+          "binding_gate": "return"
+        },
+        {
+          "snowrecon_id": "NV-HUMBOLDT-4020113",
+          "tier": "fail",
+          "binding_gate": "return"
+        }
+      ],
       "stop": "Insufficient local snow evidence. Remaining cards failed measured gates."
     },
     "Mount Rose": {
@@ -415,6 +905,13 @@
       },
       "resort_controls": 1,
       "binding": {},
+      "decisions": [
+        {
+          "snowrecon_id": "NV-WASHOE-12601060--13001009",
+          "tier": "pass",
+          "binding_gate": null
+        }
+      ],
       "stop": "Existing Diamond Peak control only."
     },
     "Spooner": {
@@ -454,6 +951,13 @@
       },
       "resort_controls": 0,
       "binding": {},
+      "decisions": [
+        {
+          "snowrecon_id": "NV-CARSONCITY-702111--702112",
+          "tier": "pass",
+          "binding_gate": null
+        }
+      ],
       "stop": "Existing terrain pass retained. No additional site verified."
     },
     "Kingsbury": {
@@ -491,6 +995,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No card survived the original terrain and publication filters."
     },
     "Snake South": {
@@ -528,6 +1033,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No eligible parcel reached the floor minus one standard error."
     },
     "Snake North": {
@@ -565,6 +1071,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No eligible parcel reached the floor minus one standard error."
     },
     "Schell Creek": {
@@ -602,6 +1109,7 @@
       "tiers": {},
       "resort_controls": 0,
       "binding": {},
+      "decisions": [],
       "stop": "No eligible parcel reached the floor minus one standard error."
     }
   },
