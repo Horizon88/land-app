@@ -1721,6 +1721,30 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_candidate_ops():
+    import hashlib
+    from snowrecon_inputs import CANDIDATE_OPS, CANDIDATE_OPS_IDS, ROOT
+
+    report = ROOT / CANDIDATE_OPS
+    folder = report.with_suffix("")
+    paths = [report, report.with_suffix(".html"), *sorted(folder.iterdir())]
+    require({f.name for f in paths[2:]} == {key + ".geojson" for key in CANDIDATE_OPS_IDS},
+            "Run 107 layer inventory")
+    shots = sorted((DOCS / "evidence/run107").iterdir())
+    require(0 < len(shots) <= 7, "Run 107 evidence count")
+    digest = hashlib.sha256()
+    for file in paths + shots:
+        raw = file.read_bytes()
+        if file in shots:
+            require(file.suffix == ".png" and len(raw) <= 300000, "Run 107 screenshot")
+        else:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
+        digest.update(file.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "5b291abf46beb28c39948fb5ff3b97a229f4f62a4a880e19015ada92dadb0de7",
+            "unreviewed operating evidence")
+
+
 def check_view_first():
     import csv
     import hashlib
@@ -2620,6 +2644,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_candidate_ops()
     check_view_first()
     check_rankoshi_finish()
     check_rankoshi_resume()
