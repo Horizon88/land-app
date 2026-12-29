@@ -15,7 +15,7 @@
     #snowrecon-discretion .dr-shell{max-width:660px;margin:auto;padding:0 14px 28px}
     #snowrecon-discretion .dr-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
     #snowrecon-discretion .dr-top{position:sticky;top:0;background:#0d1721;padding:10px 0;z-index:1100}
-    #snowrecon-discretion button,#snowrecon-discretion select{font:600 13px system-ui;min-height:42px;color:inherit;background:#172939;border:1px solid #385164;border-radius:9px;padding:7px 10px;cursor:pointer}
+    #snowrecon-discretion button,#snowrecon-discretion select{font:600 14px system-ui;min-height:44px;color:inherit;background:#172939;border:1px solid #385164;border-radius:9px;padding:7px 10px;cursor:pointer}
     #snowrecon-discretion button:focus-visible,#snowrecon-discretion select:focus-visible{outline:2px solid #8ce5dd}
     #snowrecon-discretion select{width:100%;margin:9px 0}
     #snowrecon-discretion .dr-top strong{font-size:17px}
@@ -54,6 +54,7 @@
     const u=new URL(location.href);
     u.searchParams.delete('discretion');
     history.replaceState(history.state,'',u);
+    document.getElementById('snowMapStage')?.dispatchEvent(new Event('snow-layers-changed'));
     focus?.focus();
   }
   function render(groups, current, row) {
@@ -97,27 +98,22 @@
     if(row.tier==='unverified') el(card,'p','Snow floor pending acceptance · excluded from lookup.','dr-tier');
     const plot=el(card,'div',null,'dr-map');
     map=L.map(plot,{scrollWheelZoom:false});
-    api.satelliteLayer(true).addTo(map);
+    const photo=api.satelliteLayer(true).addTo(map);
+    const parcels=L.featureGroup().addTo(map);
     const slope=api.makeSlope(api.STYLE.steep.color).addTo(map);
     const lotShape=(id,inner)=>L.geoJSON(report.map_lots[id],{
       interactive:false,
       style:{...api.STYLE.base,className:inner?'dr-lot':'dr-neighbor',weight:inner?1.7:1,opacity:inner?1:.65,fill:false}
     });
-    for(const id of row.neighbors) lotShape(id,false).addTo(map);
-    for(const lot of row.lots) lotShape(lot.fingerprint,true).addTo(map);
-    const area=L.geoJSON(row.geometry,{style:{color:api.STYLE.base.color,weight:3,fillColor:'#7de3ce',fillOpacity:.22}});
+    for(const id of row.neighbors) lotShape(id,false).addTo(parcels);
+    for(const lot of row.lots) lotShape(lot.fingerprint,true).addTo(parcels);
+    const area=L.geoJSON(row.geometry,{style:{className:"map-outline",color:api.STYLE.base.color,weight:3,fillColor:'#7de3ce',fillOpacity:.22}});
     map.fitBounds(area.getBounds(),{padding:[9,9]});
     area.addTo(map);
     L.circleMarker([...row.point].reverse(),{radius:6,color:'white',weight:2,fillColor:'#f9b64d',fillOpacity:1}).bindTooltip('Road measurement point').addTo(map);
-    const toggle=el(card,'button','Steepness · on');
-    toggle.style.borderColor=api.STYLE.steep.color;
-    toggle.setAttribute('aria-pressed','true');
-    toggle.onclick=()=>{
-      const on=!map.hasLayer(slope);
-      if(on) slope.addTo(map); else map.removeLayer(slope);
-      toggle.setAttribute('aria-pressed',String(on));
-      toggle.textContent='Steepness · '+(on?'on':'off');
-    };
+    api.observeMapSize(map);
+    SnowControls.preview(map,photo,api.topoLayer(true),slope,parcels,
+      () => map.fitBounds(area.getBounds(),{padding:[12,12]}));
     const grid=el(card,'div',null,'dr-grid');
     for(const [name,value] of [
       ['Relief / p25',fmt(row.values.relief)+' / '+fmt(row.values.p25)+' m'],

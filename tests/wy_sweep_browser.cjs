@@ -49,6 +49,7 @@ const { chromium } = require("playwright"),
       await page.waitForFunction(id => SnowReconMap.exportObject().plots[id]?.pins[0]?.text === "Check access", id);
       await page.click("#triKeep");
       await page.waitForFunction(id => !document.querySelector(".snow-progress").innerText.includes(id), id);
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").check();
       assert.ok((await progress.innerText()).includes("1 of " + (data.rows.length - 1)));
       const rejected = (await progress.innerText()).split(" · ")[1];
@@ -58,6 +59,7 @@ const { chromium } = require("playwright"),
       await page.reload({waitUntil:"domcontentloaded"});
       await page.waitForSelector("#triKeep");
       assert.match(await progress.innerText(), /Passed/);
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").uncheck();
       await page.click("#snowKept");
       await page.locator("[data-jump]").first().click();

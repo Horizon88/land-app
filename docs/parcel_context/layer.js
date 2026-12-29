@@ -65,7 +65,7 @@ export async function attach(map, region, id, fallback) {
         const rings = await decode(region, key, signal);
         if (signal.aborted || token !== revision) return;
         const layer = L.polyline(rings, {renderer, interactive:false, smoothFactor:0,
-          color:'#fff', weight:1.1, opacity:0.8}).addTo(map);
+          color:'#fff', weight:1.6, opacity:1}).addTo(map);
         active.set(key, layer);
       }));
       if (signal.aborted || token !== revision) return;

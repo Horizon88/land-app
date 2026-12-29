@@ -26,6 +26,7 @@ const root = path.resolve("docs");
       assert.match(await empty.innerText(), /26 seeds · 8 extensions · 0 passes/);
       const evidence=await empty.locator('a').getAttribute('href');
       assert.ok(evidence.includes('east-or/evidence_sheet.json'));
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator('#snowRejected').check();
       const {rejected}=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us/orwa-assemblies-3/index.json')));
       const verify=async row=>{

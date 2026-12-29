@@ -22,7 +22,10 @@ module.exports=async function check(deck){
       });
       const link='https://land.test/index.html#snowrecon-'+deck;
       await page.goto(link,{waitUntil:'domcontentloaded'});
-      if(rows.every(r=>r.tier==='fail')) await page.check('#snowRejected');
+      if(rows.every(r=>r.tier==='fail')) {
+        if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
+        await page.check('#snowRejected');
+      }
       const map=page.locator('#snowMap');
       await map.locator('.review-neighbors').first().waitFor({state:'attached'});
       await map.locator('.snow-steepness').waitFor({state:'attached'});
