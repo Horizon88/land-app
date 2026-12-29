@@ -2822,6 +2822,9 @@ def main():
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
+    from check_ak_terrain_first import check as check_ak_terrain
+    for borough in ("fairbanks","anchorage"):
+        check_ak_terrain(borough, DOCS/"snowrecon_us/alaska")
     from snowrecon_mt_assemblies3 import validate as check_mt_wave3
     check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
     from snowrecon_mt_assemblies2 import validate as check_mt_wave2
