@@ -1238,7 +1238,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-pnw-sweep': location.hash.split('?')[0]==='#snowrecon-pnw-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=pnw-sweep'+location.search.replace('?','&')) : 'pnw-sweep',
     '#snowrecon-mtidwy-recovery': location.hash.split('?')[0]==='#snowrecon-mtidwy-recovery' ? location.replace('snowrecon_us/swmt/index.html?deck=mtidwy-recovery'+location.search.replace('?','&')) : 'mtidwy-recovery',
     '#snowrecon-pnw-recovery': location.hash.split('?')[0]==='#snowrecon-pnw-recovery' ? location.replace('snowrecon_us/pnw-recovery/index.html'+location.search) : 'pnw-recovery',
-    '#snowrecon-pnw-assemblies': await import('./snowrecon_us/pnw-assemblies/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowVerdict]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowVerdict,()=>({readJSON,westernListing,westRows,snowValues})); return 'pnw-assemblies'; }),
+    '#snowrecon-pnw-assemblies': await import('./snowrecon_us/pnw-assemblies/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowVerdict]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowVerdict,()=>({readJSON,westernListing,westRows,snowValues})); return 'pnw-assemblies'; }).catch(error=>{ console.error('PNW assemblies unavailable',error); return null; }),
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
