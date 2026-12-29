@@ -830,6 +830,12 @@ def check_bundle():
             return 1
         from shapely.ops import unary_union
         truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        sierra = ASSETS / "snowrecon_us/sierra-west"
+        west_rows = json.loads((sierra / "plots.json").read_bytes())["rows"]
+        if [r["snowrecon_id"] for r in west_rows] != json.loads((sierra / "report.json").read_bytes())["new_ids"]:
+            return fail("Sierra West inventory mismatch")
+        if west_rows and check_inholdings(west_rows):
+            return 1
         if check_inholdings(truckee):
             return 1
         for row in truckee:
