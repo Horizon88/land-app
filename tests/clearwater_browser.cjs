@@ -3,9 +3,10 @@ const { chromium } = require("playwright"),
   path = require("path"),
   assert = require("assert/strict");
 (async () => {
+  const deck = process.argv[2] === "pnw-sweep" ? "pnw-sweep" : "clearwater";
   const root = path.resolve("docs"),
     data = JSON.parse(
-      fs.readFileSync("docs/snowrecon_us/clearwater/index.json"),
+      fs.readFileSync(`docs/snowrecon_us/${deck}/index.json`),
     );
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -22,10 +23,10 @@ const { chromium } = require("playwright"),
           return route.fulfill({ status: 404 });
         return route.fulfill({ path: f });
       });
-      await page.goto("https://land.test/index.html#snowrecon-clearwater", {
+      await page.goto(`https://land.test/index.html#snowrecon-${deck}`, {
         waitUntil: "commit",
       });
-      await page.waitForURL(/swmt\/index.html.*clearwater/);
+      await page.waitForURL(url => url.pathname.endsWith("/swmt/index.html") && url.searchParams.get("deck") === deck);
       await page.waitForSelector(".mt-neighbors", { timeout: 30000 });
       await page.waitForSelector(".snow-steepness canvas", { timeout: 30000 });
       await page.waitForFunction(
