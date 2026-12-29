@@ -1411,6 +1411,72 @@ def check_minyurin():
     print("Checked 54 municipal aggregates, 6 aerials and 5 conditional parcel references.")
 
 
+def fringe_fields(data):
+    def fields(row, allowed):
+        require(set(row) <= set(allowed.split()), "Run 99 fields")
+
+    def geometry(g, kind):
+        require(set(g) == {"type", "coordinates"} and g["type"] == kind, "Run 99 geometry")
+        points = g["coordinates"]
+        depth = {"LineString": 1, "Polygon": 2, "MultiPolygon": 3}[kind]
+        require(coordinates(points, depth), "Run 99 coordinates")
+
+    fields(data, "cache_bytes census deferred funnel group native peak_bytes road_tiles roads sites slots "
+                 "tiles towns view_tiles")
+    for road in data["roads"].values():
+        fields(road, "absent admitted box cm12 cm22 code gsi_m margin_cm osm_m road source tiles")
+        geometry(road["box"], "Polygon")
+    for town in data["towns"].values():
+        fields(town, "cells codes funnel growth inventory missing_z17 parcel_tiles paths region registry slots "
+                     "stage2 tiles trials xml")
+        for cell in town["cells"]:
+            fields(cell, "box cm12 cm22 code km margin_cm native relief_5a screen source stage1")
+            geometry(cell["box"], "Polygon")
+        for trial in town["trials"]:
+            fields(trial, "base_cell bounds_info cat cells coverage_ratio dem1a_sha256 floor floor_src gate "
+                          "graded_3m graded_5m lots low median outline p25 parent relief_1a road_m stage steep tbar town")
+    for site in data["sites"]:
+        fields(site, "access audit cat_km cat_km_per_100m cat_max_deg cell dem dem_layers fingerprint flag "
+                     "graded ha hoan_pct id km kokuyu_pct lane low map median miss natural needs observer p25 "
+                     "permit reason relief road_m road_src share_le25 snow snow_robust station steep tier town "
+                     "view_clear_m view_status view_targets")
+        fields(site["audit"], "archive area_pct centroid_m errors fixes hashes input_sha256 lane old_pct "
+                              "outline_pct parcels recorded_area_pct seam_pct sha256 status")
+        fields(site["access"], "basis distance_m point road_src segment")
+        geometry(site["access"]["segment"], "LineString")
+        m = site["map"]
+        fields(m, "above35 band base cat natural parcels rays steep tbar track")
+        for key in ("base", "band", "above35", "steep", "natural"):
+            if m[key] is not None:
+                require(m[key]["type"] in ("Polygon", "MultiPolygon"), "Run 99 polygon")
+                geometry(m[key], m[key]["type"])
+        require(coordinates(m["cat"], 1) and coordinates(m["tbar"], 1), "Run 99 routes")
+        track = m["track"]
+        require(set(track) == {"type", "coordinates"} and track["type"] == "LineString" and
+                all(len(p) == 3 and coordinates(p[:2], 0) and type(p[2]) in (int, float)
+                    for p in track["coordinates"]), "Run 99 graded track")
+        for lot in m["parcels"]:
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "Run 99 parcel fields")
+            geometry(lot["geometry"], "Polygon")
+
+
+def check_fringe():
+    import hashlib
+    from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
+    data = cached_payload(FRINGE)
+    fringe_fields(data)
+    import csv
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with (DOCS.parent / FRINGE_PACKET).open(newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    require(rows[0] == header.split() and all(len(row) == len(rows[0]) for row in rows[1:]), "Run 99 packet fields")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "03e91713ce7abcca3575099c2da6ee6642e765595bef759a5a6abbc361c85e66", "Run 99 report")
+    require(hashlib.sha256((DOCS.parent / FRINGE_PACKET).read_bytes()).hexdigest() ==
+            "4d5efe55323d39a77547786aaac69f515e8492410c563d354c3418b2296cc2e2", "Run 99 packet")
+
+
 def check_return_scale():
     """Accept only the reviewed measurements and images, without upstream stamp churn."""
     import hashlib
@@ -2146,6 +2212,7 @@ def main():
     require(comparison.pop("preview_source") == policy()["mesh_src"], "snow comparison switch")
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
+    check_fringe()
     check_return_scale()
     check_minyurin()
     check_forest_review()
