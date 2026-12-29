@@ -2750,7 +2750,21 @@ def check_nvca_assemblies(folder):
         check_us_metrics(row)
 
 
+def check_nv_shadow(root):
+    """Pin reviewed diagnostic inputs, rows and geometry, including nested keys."""
+    import hashlib
+    reviewed = {
+        "data/nv_shadow/relief.json": "8fe4627f6b87885dd5137bbb462e10b5651bd1e44908e7852c8a6e5be2877210",
+        "data/nv_shadow/sources.json": "b5cfede38c97fa90a5f1d09aaf3f9d504411fe0a5929716941c64337f9520f32",
+        "data/snowrecon_us_nv_shadow.json": "e1ed0735b7b26e6ce146b61dafb20c4e18ca4b9d511a956519b075297c74c5bf",
+        "docs/nevada/terrain_shadow.json": "1c4864da6aa26f9ee614e2d22cbb5483a1dad65a3a88c6e10015c8e44ec1fcc1",
+    }
+    for name, expected in reviewed.items():
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, "Nevada shadow " + name)
+
+
 def main():
+    check_nv_shadow(DOCS.parent)
     check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
