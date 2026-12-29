@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sapporo · Lift and return survey</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #091d26;
+      color: #eff8fb;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 910px;
+      margin: auto;
+      padding: 14px;
+    }
+    nav,
+    .line,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    nav {
+      font-size: 13px;
+      color: #9ad9d8;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #31505e;
+      font-weight: 700;
+    }
+    a {
+      color: inherit;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.8px;
+      margin-top: 10px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 5px 0;
+    }
+    small,
+    .note {
+      font-size: 13px;
+      color: #b1cbd5;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #163843;
+      border: 1px solid #406472;
+      padding: 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    select {
+      width: 100%;
+      margin: 8px 0;
+    }
+    button[aria-pressed="true"] {
+      background: #a2ebd9;
+      color: #12292f;
+      border-color: transparent;
+    }
+    section {
+      margin: 10px 0;
+      background: #112f3a;
+      border: 1px solid #31505e;
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 12px;
+    }
+    #map {
+      height: clamp(250px, 35vh, 405px);
+      background: #14282c;
+    }
+    .tools {
+      flex-wrap: wrap;
+      justify-content: start;
+      padding: 8px;
+    }
+    .tools button {
+      font-size: 13px;
+      padding: 7px 9px;
+    }
+    #needs {
+      color: #ffcf8a;
+      font-size: 14px;
+    }
+    .badge {
+      color: #9debd7;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    #legend {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #2d4b56;
+      padding: 7px 1px;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #acd0dc;
+    }
+    #variant {
+      width: 100%;
+    }
+    .bars {
+      height: 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      margin: 5px 0 10px;
+    }
+    .bars i {
+      display: block;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #lead {
+      font-size: 22px;
+    }
+    footer {
+      padding: 10px 0 25px;
+    }
+    #place {
+      font-size: 12px;
+      color: #a2c2ce;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="index.html">Plot Swipe</a
+      ><span>SAPPORO &nbsp; / &nbsp; 116</span>
+    </nav>
+    <h1>Can a straight lift fit?</h1>
+    <p class="note">
+      AMX 2024 · Geometry only. MOJ 2026 audit pending. No title lookup.
+    </p>
+    <select id="pick" aria-label="Lead"></select>
+    <div id="content" hidden>
+      <button id="variant" hidden></button>
+      <section>
+        <div class="pad">
+          <div class="line">
+            <h2 id="lead"></h2>
+            <span id="status" class="badge"></span>
+          </div>
+          <p id="needs"></p>
+          <div id="place"></div>
+        </div>
+        <div id="map"></div>
+        <div class="tools" id="tools"></div>
+        <div id="legend"></div>
+      </section>
+      <section class="pad">
+        <h2>Lift search</h2>
+        <p id="lift"></p>
+        <p class="note" id="search"></p>
+      </section>
+      <section class="pad">
+        <h2>Return pitch</h2>
+        <p class="note" id="r0"></p>
+        <div id="routes"></div>
+        <table id="pitch"></table>
+        <p class="note">
+          Share of vertical by 10 m route segment. The longest continuous 15–25°
+          drop and the full connected patch can differ.
+        </p>
+      </section>
+      <section class="pad">
+        <h2>Snowcat &amp; access</h2>
+        <p id="cat"></p>
+        <table id="grades"></table>
+        <p id="access"></p>
+        <p class="note">
+          Road network distance follows mapped OSM centerlines to a secondary or
+          larger road. It ignores driving direction, legal entry and winter
+          closures. GSI road categories are context only.
+        </p>
+      </section>
+      <section class="pad">
+        <h2>Storm capacity</h2>
+        <p id="weather"></p>
+        <table id="capacity"></table>
+        <p class="note" id="model"></p>
+      </section>
+      <section class="pad">
+        <h2>View from the best sampled point</h2>
+        <table id="rays"></table>
+        <p class="note">
+          Clearance in metres. A ray needs ≥ 5 m throughout. GSI models ground.
+          Copernicus DSM includes trees and buildings, with different dates,
+          vertical references and resolution. Check visibility on site.
+        </p>
+      </section>
+      <section class="pad">
+        <h2>Seven leads · still needed</h2>
+        <div id="list"></div>
+      </section>
+      <footer class="note">
+        <a href="snowrecon_sapporo_fewlot_ops.json">Survey evidence</a> · AMX
+        2024 via Source Cooperative, MLIT, GSI and © OpenStreetMap contributors.
+        <p id="credit"></p>
+      </footer>
+    </div>
+    <p id="loading" role="status">Loading survey…</p>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (k) => document.getElementById(k),
+      fmt = (x, n = 2) => (x == null ? "—" : x.toFixed(n)),
+      lots = (n) => n + " lot" + (n === 1 ? "" : "s");
+    const bands = ["<8°", "8–15°", "15–25°", "25–35°", ">35°"],
+      colors = ["#a9c1fa", "#50dafa", "#55f79d", "#ffc35a", "#ff617a"];
+    const reasons = {
+      pitch: "pitch",
+      cross: "cross-slope",
+      clearance: "clearance",
+      avg: "average grade",
+      gain: "gain",
+      length: "length",
+      no_pair: "no pair",
+    };
+    function needs(s) {
+      return s.metrics.needs
+        .map(
+          (k) =>
+            ({
+              "mesh_src=G02-22": "G02-22",
+              return_graded: "graded return",
+              tbar_flag: "T-bar exception",
+              moj2026_audit: "MOJ audit",
+            })[k],
+        )
+        .join(" · ");
+    }
+    function table(key, rows) {
+      const t = el(key);
+      t.replaceChildren();
+      rows.forEach((r, i) => {
+        const tr = t.insertRow();
+        for (const x of r) {
+          const cell = document.createElement(i ? "td" : "th");
+          cell.textContent = x;
+          tr.append(cell);
+        }
+      });
+    }
+    async function read(path) {
+      const r = await fetch(path);
+      if (!r.ok) throw Error(path);
+      return r.json();
+    }
+    async function start() {
+      const data = await read("snowrecon_sapporo_fewlot_ops.json"),
+        pick = el("pick");
+      for (const r of data.rows) {
+        pick.add(
+          new Option(
+            lots(r.lot_count) +
+              " · " +
+              r.hash +
+              " · " +
+              (r.variant ? "lift option" : "needs exception"),
+            r.hash,
+          ),
+        );
+        const a = document.createElement("a");
+        a.href = "#" + r.hash + (r.variant ? "/growth" : "");
+        a.textContent =
+          lots(r.lot_count) +
+          (r.variant ? " → " + lots(r.variant.lot_count) : "") +
+          " · " +
+          r.hash;
+        const p = document.createElement("p");
+        p.className = "note";
+        p.textContent = needs(r.variant || r);
+        el("list").append(a, p);
+      }
+      el("credit").textContent = data.attribution;
+      el("content").hidden = false;
+      const map = L.map("map", {
+        zoomSnap: 0.25,
+        zoomAnimation: false,
+        fadeAnimation: false,
+      });
+      SnowReconMap.satelliteLayer(true).addTo(map);
+      const layers = {};
+      let fit,
+        sequence = 0;
+      const enabled = new Set(["Graded", "Lift"]);
+      function button(text, fn) {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = fn;
+        el("tools").append(b);
+        return b;
+      }
+      function update() {
+        el("tools").replaceChildren();
+        for (const [name, l] of Object.entries(layers)) {
+          const btn = button(name, () => {
+            if (enabled.has(name)) enabled.delete(name);
+            else enabled.add(name);
+            update();
+          });
+          btn.setAttribute("aria-pressed", enabled.has(name));
+          if (enabled.has(name)) l.addTo(map);
+          else l.remove();
+        }
+        button("Fit", () => map.fitBounds(fit, { padding: [22, 22] }));
+        button("All rays", () => {
+          enabled.add("Rays");
+          update();
+          map.fitBounds(layers.Rays.getBounds(), { padding: [8, 8] });
+        });
+      }
+      bands.forEach((k, i) => {
+        let s = document.createElement("span");
+        s.innerHTML =
+          '<i class="dot" style="background:' + colors[i] + '"></i>' + k;
+        el("legend").append(s);
+      });
+      let outline;
+      async function draw() {
+        const token = ++sequence;
+        const [hash, mode] = location.hash.slice(1).split("/");
+        const r = data.rows.find((x) => x.hash === hash) || data.rows[0],
+          v = !!r.variant && mode === "growth",
+          s = v ? r.variant : r;
+        pick.value = r.hash;
+        const fc = await read(
+          "snowrecon_sapporo_fewlot_ops/" + r.hash + ".geojson",
+        );
+        if (sequence !== token) return;
+        el("loading").hidden = true;
+        const toggle = el("variant");
+        toggle.hidden = !r.variant;
+        if (r.variant) {
+          toggle.textContent = v
+            ? "Show original · " + lots(r.lot_count)
+            : "Show lift fit · " + lots(r.variant.lot_count);
+          toggle.onclick = () =>
+            (location.hash = r.hash + (v ? "" : "/growth"));
+        }
+        const m = s.metrics,
+          l = s.lift,
+          p = s.pitch,
+          c = s.cat,
+          a = s.access,
+          w = r.capacity;
+        el("lead").textContent = lots(s.lot_count) + " · " + fmt(m.ha) + " ha";
+        el("status").textContent = v ? "Straight lift fits" : "Lift exception";
+        el("needs").textContent = "Still needs " + needs(s);
+        el("place").textContent =
+          "札幌市 · " + fmt(m.point[1], 6) + ", " + fmt(m.point[0], 6);
+        el("lift").textContent =
+          (v ? "Fits" : "First limit · " + reasons[l.reason]) +
+          " · " +
+          fmt(l.length_m) +
+          " m long · " +
+          fmt(l.gain_m) +
+          " m gain · peak " +
+          fmt(l.max_deg) +
+          "° · cross " +
+          fmt(l.cross_deg) +
+          "°";
+        el("search").textContent =
+          r.trials.length +
+          " expansions tested, up to five lots and 50% extra area. " +
+          (r.variant
+            ? "The straight lift fits with " + lots(r.variant.lot_count) + "."
+            : "No ≤5-lot fit in this search. " +
+              (["cross", "pitch"].includes(l.reason)
+                ? "The original attempt is terrain-limited."
+                : "")) +
+          (r.stations
+            ? " Natural station screen · " + r.stations.eligible + " eligible."
+            : "");
+        el("r0").textContent =
+          "Relief " +
+          fmt(m.relief_1a) +
+          " m · R0 median " +
+          fmt(m.median) +
+          " m · p25 " +
+          fmt(m.p25) +
+          " m · graded " +
+          fmt(m.graded) +
+          " m · sustained steep " +
+          fmt(m.steep) +
+          " m";
+        el("routes").replaceChildren();
+        for (const name of ["natural", "graded"]) {
+          const route = p[name];
+          if (!route) continue;
+          const text = document.createElement("p");
+          text.textContent =
+            (name === "graded" ? "Graded" : "Natural") +
+            " · " +
+            fmt(route.vertical) +
+            " m drop · " +
+            fmt(route.length / 1000, 3) +
+            " km · " +
+            fmt(route.percent[2], 1) +
+            "% at 15–25° · " +
+            fmt(route.longest) +
+            " m longest" +
+            (name === "graded" ? " · " + p.switchbacks + " switchbacks" : "");
+          const bar = document.createElement("div");
+          bar.className = "bars";
+          route.percent.forEach((q, i) => {
+            const x = document.createElement("i");
+            x.style.background = colors[i];
+            x.style.width = q + "%";
+            bar.append(x);
+          });
+          el("routes").append(text, bar);
+        }
+        table("pitch", [
+          ["Drop share", "Natural", "Graded"],
+          ...bands.map((k, i) => [
+            k,
+            ...[p.natural, p.graded].map((r) =>
+              r ? fmt(r.percent[i], 1) + "%" : "—",
+            ),
+          ]),
+        ]);
+        el("cat").textContent =
+          fmt(c.km, 3) +
+          " km · " +
+          fmt(c.km_per_100m, 3) +
+          " km/100 m vertical · " +
+          fmt(100 * c.share_le25, 1) +
+          "% ≤25° · steepest 30 m " +
+          fmt(c.steepest_30.degrees) +
+          "° · " +
+          c.verdict;
+        table("grades", [bands, c.metres_by_band.map((n) => fmt(n, 1) + " m")]);
+        el("access").textContent =
+          a.osm.highway +
+          " · " +
+          fmt(a.straight_m) +
+          " m straight · " +
+          fmt(a.network_m) +
+          " m network · GSI " +
+          (a.rdcl?.rdCtg || "unavailable") +
+          " · winter " +
+          a.winter +
+          " · winter_service " +
+          (a.osm.winter_service || "untagged") +
+          " · seasonal " +
+          (a.osm.seasonal || "untagged") +
+          " · zoning " +
+          data.zoning;
+        el("weather").textContent =
+          "Storm interval " +
+          fmt(w.storm_days) +
+          " days · JMA " +
+          w.station +
+          " (" +
+          fmt(w.km) +
+          " km" +
+          (w.station !== w.nearest ? ", proxy" : "") +
+          ") · " +
+          w.winters.length +
+          " winters";
+        table("capacity", [
+          ["Lots", "Area", "Days", "Refill"],
+          ...[w.T0, w.T1].map((t, i) => [
+            lots(r.lot_count + (i ? r.t1_added.length : 0)) + " T" + i,
+            fmt(t.ha) + " ha",
+            fmt(t.days),
+            t.reason || (t.lasts ? "Lasts" : "Short"),
+          ]),
+        ]);
+        el("model").textContent =
+          "V2 · 12 riders × 6 laps, 8 m tracks, 50% usable. T1 uses the retained fit or the largest tested expansion. Capacity alone does not qualify an expansion.";
+        table("rays", [
+          ["Target", "GSI", "DSM"],
+          ...Object.entries(s.view).map(([k, t]) => [
+            k,
+            fmt(t.bare_m),
+            fmt(t.dsm.margin),
+          ]),
+        ]);
+        for (const old of Object.values(layers)) old.remove();
+        if (outline) outline.remove();
+        const feats = fc.features.filter(
+          (f) =>
+            !!f.properties.variant === v || f.properties.layer === "capacity",
+        );
+        const subset = (fn) => feats.filter((f) => fn(f.properties));
+        outline = L.geoJSON(
+          subset((p) => ["base", "added"].includes(p.layer)),
+          {
+            style: (f) => ({
+              color: f.properties.layer === "base" ? "#fff" : "#ffce64",
+              weight: 2,
+              fillOpacity: 0.08,
+            }),
+          },
+        ).addTo(map);
+        fit = outline.getBounds();
+        map.fitBounds(fit, { padding: [22, 22] });
+        for (const route of ["natural", "graded"])
+          layers[route === "natural" ? "Natural" : "Graded"] = L.geoJSON(
+            subset((p) => p.route === route),
+            { style: (f) => ({ color: colors[f.properties.band], weight: 5 }) },
+          );
+        layers.Lift = L.geoJSON(
+          subset((p) => p.layer === "liftFit"),
+          {
+            style: {
+              color: v
+                ? "#55f79d"
+                : { pitch: "#ff718d", clearance: "#ffd35c", cross: "#efabff" }[
+                    l.reason
+                  ] || "#ffc35a",
+              weight: 4,
+              dashArray: v ? null : "7 5",
+            },
+          },
+        );
+        layers.Cat = L.geoJSON(
+          subset((p) => p.layer === "cat" && p.kind === "trace"),
+          {
+            style: (f) => ({
+              color: f.properties.degrees > 25 ? "#ff617a" : "#00d6ff",
+              weight: 4,
+            }),
+          },
+        );
+        layers.Road = L.geoJSON(
+          subset((p) => p.layer === "road"),
+          { style: { color: "#ffa464", dashArray: "4 5" } },
+        );
+        layers.Rays = L.geoJSON(
+          subset((p) => p.layer === "ray"),
+          {
+            style: (f) => ({
+              color: s.view[f.properties.target].dsm.clear
+                ? "#55f79d"
+                : "#efabff",
+              weight: 2,
+            }),
+            onEachFeature: (f, l) => l.bindTooltip(f.properties.target),
+          },
+        );
+        layers.T1 = L.geoJSON(
+          subset((p) => p.layer === "capacity"),
+          { style: { color: "#55f79d", dashArray: "3 5" } },
+        );
+        update();
+        scrollTo(0, 0);
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.addEventListener("hashchange", draw);
+      await draw();
+    }
+    start().catch((e) => {
+      el("loading").hidden = false;
+      el("loading").textContent = "Survey unavailable.";
+      throw e;
+    });
+  </script>
+</html>
