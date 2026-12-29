@@ -106,6 +106,8 @@ HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
 WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
+COVERAGE_BOUNDS = "docs/snowrecon_coverage_bounds.json"
+COVERAGE_PACKET = "data/snowrecon_handoff_coverage.csv"
 RESUME = "docs/snowrecon_g02_22_resume.json"
 RESUME_PACKET = "data/snowrecon_handoff_resume.csv"
 CURRENT_SEARCH = "docs/snowrecon_g02_22_search.json"
@@ -124,6 +126,12 @@ US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.j
                   "scripts/snowrecon_core.py", "scripts/snowrecon_snowline.py",
                   "data/snowrecon_snowline.json", "docs/snowrecon_v2.json")
 PRODUCTS = {
+    COVERAGE_BOUNDS: ((CURRENT_SEARCH, CURRENT_CARDS, DECISIONS, POLICY_REPORT, TBAR_DECISION,
+                       DECISION_PROOF, FLOOR_CURRENCY, COMPONENTS, PIPELINE, SEEDS, TRIM, GRID,
+                       DOYU_TABLE, MESH, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
+                       CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
+                       "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
+                       "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
     FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
     CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
     DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
@@ -340,6 +348,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    COVERAGE_BOUNDS: FLOOR | GATES | {"mesh_src"},
     RESUME: FLOOR | GATES | {"mesh_src"},
     CURRENT_SEARCH: FLOOR | GATES | {"mesh_src"},
     PREVIEW_SEARCH: FLOOR | GATES,
@@ -374,6 +383,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    COVERAGE_BOUNDS: {"plots": LOTS},
     FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     ROUTE_LAYERS: {"plots": {"dem", "dem1a_sha256", "return_single_3m", "lift"}},
@@ -410,6 +420,11 @@ def select(row, fields):
 def batch_projection(product, data):
     check_batch(data)
     result = {}
+    if product == COVERAGE_BOUNDS:
+        # Replay compares the complete historical miss, including the gate.
+        result["near_misses"] = [r for r in data["near_misses"]
+                                 if r.get("lidar_coverage") == "partial"
+                                 or r.get("replayed", {}).get("gate") == "coverage"]
     for section, fields in BATCH_READS[product].items():
         if section == "near_misses":
             if product == WHOLELOT:
@@ -558,6 +573,8 @@ PROJECTIONS = {
 }
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
+PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[
+    CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[WHOLELOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[RESUME, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
