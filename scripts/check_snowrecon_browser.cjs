@@ -161,6 +161,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await require('../tests/honshu_edge_browser.cjs')(browser);
     await require('../tests/mtid_gaps_browser.cjs')(browser);
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'mtidwy-assemblies');
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-assemblies-2');

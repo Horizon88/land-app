@@ -778,6 +778,27 @@ def check_inholdings(rows):
     print("Checked Western cadastral outlines", len(seen))
 
 
+def check_nv_shadow(rows):
+    from pyproj import Transformer
+    from shapely.ops import transform, unary_union
+
+    project = Transformer.from_crs(4326, 32611, always_xy=True).transform
+    seen = set()
+    for row in rows:
+        pid = row["snowrecon_id"]
+        parcel = transform(project, shape(row["geometry"]))
+        parts = [transform(project, shape(g)) for g in row["parcel_shapes"]]
+        if (pid in seen or not parcel.is_valid or parcel.geom_type != "Polygon" or parcel.is_empty
+                or len(parts) != len(row["parcels"]) or len(parts) != row["lot_count"]
+                or any(p.geom_type != "Polygon" or p.is_empty or not p.is_valid for p in parts)
+                or parcel.symmetric_difference(unary_union(parts)).area > 0.01
+                or abs(parcel.area - row["m2"]) > 0.01
+                or parcel.centroid.distance(Point(*project(row["lon"], row["lat"]))) > 0.01):
+            return fail("Nevada terrain geometry " + pid)
+        seen.add(pid)
+    print("Checked Nevada terrain-only outlines", len(seen))
+
+
 def check_swmt(folder):
     index = json.loads((folder / "index.json").read_bytes())
     if check_inholdings(index["rows"]):
@@ -814,6 +835,8 @@ def check_bundle():
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_nv_shadow(json.loads((ASSETS / "nevada/terrain_shadow.json").read_bytes())["rows"]):
+            return 1
         if check_inholdings(json.loads((ASSETS / "nevada/index.json").read_bytes())["rows"]):
             return 1
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/carson/index.json").read_bytes())["rows"]):
@@ -880,6 +903,10 @@ def check_bundle():
         if (ASSETS / "snowrecon_us/alaska/matsu.json").exists():
             from check_ak_matsu import check as check_matsu
             check_matsu(ASSETS / "snowrecon_us/alaska")
+        if (ASSETS / "snowrecon_us/alaska/fairbanks.json").exists():
+            from check_ak_terrain_first import check as check_ak_terrain
+            for borough in ("fairbanks","anchorage"):
+                check_ak_terrain(borough, ASSETS / "snowrecon_us/alaska")
         if (ASSETS / "snowrecon_us/mt-assemblies-3").exists():
             from snowrecon_mt_assemblies3 import check_geometry as check_mt_wave3
             check_mt_wave3(ASSETS / "snowrecon_us/mt-assemblies-3")

@@ -28,6 +28,7 @@ jobs:
       - run: python scripts/check_snowrecon_capacity_new_sites.py
       - run: python scripts/check_snowrecon_cache_complete.py
       - run: python scripts/check_snowrecon_view_clear_dem1a.py
+      - run: python scripts/check_snowrecon_fewlot_niseko_ring.py
       - run: python scripts/check_snowrecon_backlog_105.py
       - run: python scripts/check_snowrecon_skithrough_preview.py
       - run: python scripts/check_snowrecon_fewlot.py
@@ -88,6 +89,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nvca_assemblies_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/base_usfs_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies3_browser.cjs
@@ -101,3 +103,4 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_skithrough_preview.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fewlot.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_roads.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_terrain_first_browser.cjs

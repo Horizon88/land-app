@@ -1,5 +1,8 @@
 {
   "shards": [
+    "fairbanks",
+    "anchorage",
+    "kenai",
     "matsu"
   ]
 }
