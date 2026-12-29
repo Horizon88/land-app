@@ -2584,6 +2584,8 @@ def main():
     else:
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
+    from snowrecon_wy_sweep import check_privacy
+    check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)

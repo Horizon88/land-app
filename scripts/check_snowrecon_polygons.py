@@ -850,6 +850,8 @@ def check_bundle():
         from snowrecon_south_checks import polygons as south_polygons
         if (ASSETS / "snowrecon_us/south-cascades").exists():
             south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
+        from snowrecon_wy_sweep import check_geometry as check_wy_sweep
+        check_wy_sweep(json.loads((ASSETS / "snowrecon_us/wy-sweep/index.json").read_bytes())["rows"])
         from snowrecon_bigbelt import check_geometry
         check_geometry(json.loads((ASSETS / "snowrecon_us/bigbelt-seam/index.json").read_bytes())["rows"])
         nv_rows = json.loads((ASSETS / "snowrecon_us/nv-sweep/index.json").read_bytes())["rows"]

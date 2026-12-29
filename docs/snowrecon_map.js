@@ -903,7 +903,7 @@
     neighborLayer = L.featureGroup().addTo(map);
     if (row.westNeighbors) {
       neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
-        interactive:false, style:{color:STYLE.parcel.color,weight:1.35,opacity:0.9,fill:false}
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
       }));
     }
     const lat = row.lat, lon = row.lon;
@@ -1006,6 +1006,7 @@
       plotLayer = L.geoJSON(members || ft, {
         style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
       if (wave) wave.parcels.forEach((geometry,i) => {
