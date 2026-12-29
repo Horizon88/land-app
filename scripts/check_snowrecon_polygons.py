@@ -1127,7 +1127,23 @@ def check_bundle():
     return 0
 
 
+def check_resume():
+    from shapely import union_all
+    import snowrecon_g02_22_resume as resume
+    sites = json.loads(resume.REPORT.read_bytes())["sites"]
+    if resume.packet(sites).encode() != resume.PACKET.read_bytes():
+        raise ValueError("Run 93 parcel packet mismatch")
+    for site in sites:
+        base = shape(site["map"]["base"])
+        parts = [shape(p["geometry"]) for p in site["map"]["parcels"]]
+        if (not parts or any(not g.is_valid or g.area <= 0 for g in parts)
+                or not base.equals(union_all(parts)) or resume.c.digest(base) != site["fingerprint"]):
+            raise ValueError("Run 93 lot geometry mismatch")
+    print("Checked Run 93 outlines and packet", len(sites))
+
+
 def main():
+    check_resume()
     from snowrecon_mountain_checks import check_polygons
     check_polygons(ASSETS, check_inholdings)
     from snowrecon_capacity_frontier import check as check_capacity
