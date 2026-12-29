@@ -161,6 +161,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await require('../tests/honshu_edge_browser.cjs')(browser);
     await require('../tests/mtid_gaps_browser.cjs')(browser);
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'mtidwy-assemblies');
     await require('../tests/mtid_gaps_browser.cjs')(browser, 'idwy-assemblies-2');
@@ -565,6 +566,10 @@ async function check() {
       }
       assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
       assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
+      // The boundary-review card leads Honshu. Keep the lift and route tests on the first resort.
+      if(hash==='snowrecon-honshu' && await page.locator('#honshuEdge').count()){
+        await page.locator('#snowNext').click();
+      }
       await page.locator('#snowAdd').click();
       await page.locator('#snowNext').click();
       await page.locator('#snowAdd').click();

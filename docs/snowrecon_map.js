@@ -1011,6 +1011,16 @@
       plotLayer = L.geoJSON(members || ft, {
         style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.edge) {
+        plotLayer.setStyle({opacity:0,fill:false,interactive:false});
+        row.edge.lots.forEach((p,i)=>{
+          const lot=L.geoJSON(p.geometry,{style:{...(i?STYLE.skithru:STYLE.base),weight:3,fillOpacity:0.08}});
+          lot.bindTooltip(p.地番+(i?' · protected, no clearing':' · base'),{sticky:true});
+          plotLayer.addLayer(lot);
+        });
+        L.circleMarker([row.lat,row.lon],{radius:5,color:'#fff',fillColor:'#102436',fillOpacity:1})
+          .bindTooltip('DEM1A low on base').addTo(plotLayer);
+      }
       if (row.wySweep) plotLayer.setStyle({...STYLE.parcel, fill:false});
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);
@@ -1033,7 +1043,7 @@
       if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
-      plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
+      if (!row.edge) plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
       // Keep internal boundaries visible inside a contiguous assembly.
       const nw = northwest.get(currentId);
       if (nw) nw.parcels.forEach((geometry,i) => {
@@ -1567,7 +1577,8 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+    if (row.edge) outlines.splice(0,1,{swatch:STYLE.base,text:'622-2 · base'},{swatch:STYLE.skithru,text:'622-1 · no clearing'});
+    else if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
     else if (!row.westNeighbors && !row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});

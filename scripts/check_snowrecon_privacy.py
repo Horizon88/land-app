@@ -2801,6 +2801,7 @@ def main():
     __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
     __import__("snowrecon_honshu_mojgaps").check(cached_payload("docs/snowrecon_honshu_mojgaps.json"))
     __import__("snowrecon_honshu_gassan").check(cached_payload("docs/snowrecon_honshu_gassan.json"))
+    __import__("snowrecon_honshu_edge").check(cached_payload("docs/snowrecon_honshu_edge.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:
