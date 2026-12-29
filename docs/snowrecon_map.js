@@ -1017,7 +1017,7 @@
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
-      if (v.wave === 2 || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
+      if (v.wave === 2 || v.wave === 'rich' || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
     });
     return {rows};
   }
