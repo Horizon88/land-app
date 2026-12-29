@@ -900,6 +900,10 @@ def check_bundle():
         check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/alaska/fairbanks.json").exists():
+            from check_ak_terrain_first import check as check_ak_terrain
+            for borough in ("fairbanks","anchorage"):
+                check_ak_terrain(borough, ASSETS / "snowrecon_us/alaska")
         if (ASSETS / "snowrecon_us/mt-assemblies-3").exists():
             from snowrecon_mt_assemblies3 import check_geometry as check_mt_wave3
             check_mt_wave3(ASSETS / "snowrecon_us/mt-assemblies-3")

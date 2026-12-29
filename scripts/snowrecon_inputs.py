@@ -174,6 +174,13 @@ CANDIDATE_SHEET = "docs/snowrecon_edmund_decisions.md"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    **{f"docs/snowrecon_us/alaska/{borough}.json": ((
+        *(f"scripts/snowrecon_{s}.py" for s in ("ak_terrain_first", "ak5_land", "ak5_routes", "ak_lidar",
+            "ak_matsu", "ak_matsu_land", "ak_matsu_routes", "ak_snowfit", "clearwater_mt", "mtidwy_assemblies",
+            "mt_assemblies3", "swan", "terrain", "inholdings", "routes", "id_sweep")),
+        *US_GATE_INPUTS, "data/snowrecon_us_ak_snowfit.json", "data/snowrecon_us_ak_snowfit_2.json",
+        *(f"docs/snowrecon_us/alaska/{borough}/{file}.json" for file in ("cells","sources","report"))),
+        f"ak_terrain_first.py publish {borough}") for borough in ("fairbanks","anchorage")},
     BOOK95: (BOOK_SOURCES, "candidate_book.py"),
     CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
                       CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",
