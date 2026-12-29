@@ -1,0 +1,7129 @@
+{
+  "cards": {
+    "EOR-41025-32S33E000000103-32S33E000000106": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41025-32S33E000000201-32S33E000001600": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41025-32S33E000000402-32S33E000000800": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41025-32S33E000000401-32S33E000000600": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41025-31S34E000000700-31S34E000000800": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41025-30S33E000001303-31S33E000000103": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-204899-5900-204924-7200": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 7,
+        "r2": 0.0843001202300218,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8188580940486623,
+        "floor_m": 1731.6826119180344,
+        "se_m": 119.22072585114346,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-200954-3000-201009-9100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8201639755495589,
+        "floor_m": 1739.7472945077488,
+        "se_m": 118.07002940477567,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41025-31S33E000000200-31S33E000000800": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.92076124883491,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL",
+          "USC00355162"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-204773-200-204775-201": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.4464829248985319,
+        "floor_m": 1685.1637095829676,
+        "se_m": 158.48634111875964,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8188580940486623,
+        "floor_m": 1731.6826119180344,
+        "se_m": 119.22072585114346,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-200942-2804-200945-2805": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8201639755495589,
+        "floor_m": 1739.7472945077488,
+        "se_m": 118.07002940477567,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-203143-3502-203159-4200": {
+      "R0": {
+        "n": 6,
+        "r2": 0.06924722852408742,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.2117713162143125,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.764274514119162,
+        "floor_m": 1685.2664373909743,
+        "se_m": 120.49637636489103,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL",
+          "USC00353604",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-203548-3300-204789-700": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.4464829248985319,
+        "floor_m": 1685.1637095829676,
+        "se_m": 158.48634111875964,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8188580940486623,
+        "floor_m": 1731.6826119180344,
+        "se_m": 119.22072585114346,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-14S33E00600-14S33E01200": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-11S27E00400-11S28E01900": {
+      "R0": {
+        "n": 3,
+        "r2": 0.9910916163998689,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.6368071149378345,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S30E03200-12S30E03500": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S34E00500-12S34E01207": {
+      "R0": {
+        "n": 7,
+        "r2": 0.36736706582868117,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.12434189629476783,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.754672404231943,
+        "floor_m": 1900.2659288841717,
+        "se_m": 96.09803025463995,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-10S29E02000-10S29E02001": {
+      "R0": {
+        "n": 4,
+        "r2": 0.3954793083976606,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.4979744093546354,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-10S29E00503-10S29E02100": {
+      "R0": {
+        "n": 3,
+        "r2": 0.9995113437447812,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.5471576910576373,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41063-204763-100-204779-203": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.4464829248985319,
+        "floor_m": 1685.1637095829676,
+        "se_m": 158.48634111875964,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8188580940486623,
+        "floor_m": 1731.6826119180344,
+        "se_m": 119.22072585114346,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-12S27E00400-12S27E00900": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S33E00801-14S33E00900": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S28E00400-12S28E00500": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S28E01400-12S28E01600": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S33E01401-14S33E01500": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-10S29E00202-10S29E02300": {
+      "R0": {
+        "n": 3,
+        "r2": 0.9995113437447812,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.5471576910576373,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S34E00501-14S34E01900": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.12434189629476783,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S28E01700-12S29E01200": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S28E00301-12S28E02000": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S31E02701-14S31E04100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S32E00902-12S32E01000": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-10S31E02100-10S31E02200": {
+      "R0": {
+        "n": 4,
+        "r2": 0.025888725989243327,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.6545761704912961,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S32E00201-14S32E01706": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S30E01502-14S30E02800": {
+      "R0": {
+        "n": 5,
+        "r2": 0.29922191211817245,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.585844460216507,
+        "floor_m": 2234.9661216982554,
+        "se_m": 307.1334183141397,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S29E01502-12S29E02200": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S34E02101-13S34E03301": {
+      "R0": {
+        "n": 7,
+        "r2": 0.34689451950953,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.12434189629476783,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.5921484563609475,
+        "floor_m": 1966.9669423867265,
+        "se_m": 160.2277090018705,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S30E00900-14S30E01400": {
+      "R0": {
+        "n": 5,
+        "r2": 0.29922191211817245,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.585844460216507,
+        "floor_m": 2234.9661216982554,
+        "se_m": 307.1334183141397,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S29E00800-12S29E01903": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S29E02402-14S29E00600": {
+      "R0": {
+        "n": 5,
+        "r2": 0.29954633433580913,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.6421082314574911,
+        "floor_m": 2324.6744918365316,
+        "se_m": 303.6834434723083,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-13S34E04102-13S35E00601": {
+      "R0": {
+        "n": 7,
+        "r2": 0.34689451950953,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.12434189629476783,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.5921484563609475,
+        "floor_m": 1966.9669423867265,
+        "se_m": 160.2277090018705,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S33E00100-14S33E00200": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S30E03100-12S30E03800": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-10S31E00800-10S31E01100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.4051790257444233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "494:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.5207283712567293,
+        "floor_m": 1998.9136801691611,
+        "se_m": 265.81426032564445,
+        "stations": [
+          "304:OR:SNTL",
+          "494:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S32E00400-14S32E01704": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S30E02800-12S30E02900": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S33E02700-12S33E03200": {
+      "R0": {
+        "n": 7,
+        "r2": 0.34689451950953,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.5921484563609475,
+        "floor_m": 1966.9669423867265,
+        "se_m": 160.2277090018705,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-11S28E00200-11S28E00600": {
+      "R0": {
+        "n": 3,
+        "r2": 0.9910916163998689,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.6368071149378345,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S34E04200-14S35E00400": {
+      "R0": {
+        "n": 7,
+        "r2": 0.34689451950953,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.12434189629476783,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.5921484563609475,
+        "floor_m": 1966.9669423867265,
+        "se_m": 160.2277090018705,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S29E00100-14S30E01100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.29922191211817245,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.585844460216507,
+        "floor_m": 2234.9661216982554,
+        "se_m": 307.1334183141397,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-07S30E04400-07S30E05700": {
+      "R0": {
+        "n": 5,
+        "r2": 0.5748537566557625,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "422:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 8,
+        "r2": 0.3524729694991693,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.4899403341412567,
+        "floor_m": 2003.402890445196,
+        "se_m": 301.91458497217957,
+        "stations": [
+          "304:OR:SNTL",
+          "422:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S30E00100-13S30E00108": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S31E01500-12S31E02000": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-09S27E04200-10S27E00601": {
+      "R0": {
+        "n": 3,
+        "r2": 0.902835520911466,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.6858703872162688,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S33E03600-12S33E03606": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-197102-308-197124-3800": {
+      "R0": {
+        "n": 7,
+        "r2": 0.07827696165098003,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.45290760948133646,
+        "floor_m": 1780.3966058136348,
+        "se_m": 133.93019925027758,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "605:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 10,
+        "r2": 0.7171506246202666,
+        "floor_m": 1673.0808811289246,
+        "se_m": 120.08922563667127,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-12S27E01800-12S27E02601": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-08S45E1700200-08S45E1700300": {
+      "R0": {
+        "n": 6,
+        "r2": 0.04624202991280656,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.010894063927634123,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.6824520481891155,
+        "floor_m": 1651.4060236882644,
+        "se_m": 151.51164048913373,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-08S28E00200-08S29E01000": {
+      "R0": {
+        "n": 3,
+        "r2": 0.6881038009278039,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.353504619951606,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.6117446108485067,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "USC00353827",
+          "USC00354291"
+        ],
+        "coop_checked": 3
+      }
+    },
+    "EOR-41023-08S29E02900-09S28E00200": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.6167824945761057,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "608:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-08S45E03500-08S45E3300100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.11810138872131629,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.010894063927634123,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.7456562321619505,
+        "floor_m": 1719.0912083160715,
+        "se_m": 152.15147834792802,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41063-197754-6200-197755-6300": {
+      "R0": {
+        "n": 6,
+        "r2": 0.04894825274414706,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 9,
+        "r2": 0.7678270532412127,
+        "floor_m": 1685.9502354665565,
+        "se_m": 118.90775831112913,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-12S29E01000-12S29E01100": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S27E02002": {
+      "R0": {
+        "n": 3,
+        "r2": 0.4715969593019559,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 8,
+        "r2": 0.12340638032503977,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.8079046719540758,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41063-200597-101-200633-203": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8201639755495589,
+        "floor_m": 1739.7472945077488,
+        "se_m": 118.07002940477567,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41025-36S32VE000000201-36S32VE030000500": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41063-200940-2800-202442-1000": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8201639755495589,
+        "floor_m": 1739.7472945077488,
+        "se_m": 118.07002940477567,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-201688-2300-201695-800": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8188580940486623,
+        "floor_m": 1731.6826119180344,
+        "se_m": 119.22072585114346,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-197629-1502-197681-2400": {
+      "R0": {
+        "n": 5,
+        "r2": 0.05884106893061485,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.7920601191403244,
+        "floor_m": 1731.8413859876312,
+        "se_m": 129.67943062724973,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-203142-3500-203236-3600": {
+      "R0": {
+        "n": 6,
+        "r2": 0.06924722852408742,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.2117713162143125,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.764274514119162,
+        "floor_m": 1685.2664373909743,
+        "se_m": 120.49637636489103,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL",
+          "USC00353604",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-202782-2206-202834-3200": {
+      "R0": {
+        "n": 6,
+        "r2": 0.06924722852408742,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 7,
+        "r2": 0.0843001202300218,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.764274514119162,
+        "floor_m": 1685.2664373909743,
+        "se_m": 120.49637636489103,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL",
+          "USC00353604",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-14S32E00707-14S32E00739": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-203188-700-203192-902": {
+      "R0": {
+        "n": 6,
+        "r2": 0.06924722852408742,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.2117713162143125,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.764274514119162,
+        "floor_m": 1685.2664373909743,
+        "se_m": 120.49637636489103,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL",
+          "USC00353604",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-14S32E00206-14S32E02000": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S28E02101-12S28E02420": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S28E03100-12S28E03200": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S29E02500-12S29E02800": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S30E00300-13S30E00400": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-202734-1500": {
+      "R0": {
+        "n": 6,
+        "r2": 0.06924722852408742,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 7,
+        "r2": 0.0843001202300218,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.764274514119162,
+        "floor_m": 1685.2664373909743,
+        "se_m": 120.49637636489103,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "855:ID:SNTL",
+          "USC00353604",
+          "USC00358997"
+        ],
+        "coop_checked": 5
+      }
+    },
+    "EOR-41023-14S31E03000-14S31E03100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-197188-7800-197195-8500": {
+      "R0": {
+        "n": 6,
+        "r2": 0.0003136438942758217,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 9,
+        "r2": 0.7249343728781806,
+        "floor_m": 1652.145427259934,
+        "se_m": 131.5217237461059,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-13S31E02702-13S32E00406": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S31E00800-14S31E00804": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S31E00800-12S31E01900": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-13S30E00800-13S30E01700": {
+      "R0": {
+        "n": 4,
+        "r2": 0.6467353638535165,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.6037210324862947,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-13S31E00603-13S31E01034": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-09S27E03500-09S27E05100": {
+      "R0": {
+        "n": 3,
+        "r2": 0.902835520911466,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.6858703872162688,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S28E03300-12S28E03400": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S30E02502-13S30E02900": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-13S28E00200-13S28E01500": {
+      "R0": {
+        "n": 4,
+        "r2": 0.2010853205525622,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.7532623734516581,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41025-36S32VE000000500": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41023-12S28E01702-12S28E02700": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41063-197636-700-197637-800": {
+      "R0": {
+        "n": 5,
+        "r2": 0.05884106893061485,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.7920601191403244,
+        "floor_m": 1731.8413859876312,
+        "se_m": 129.67943062724973,
+        "stations": [
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41063-197169-6808-197170-6810": {
+      "R0": {
+        "n": 6,
+        "r2": 0.0003136438942758217,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 9,
+        "r2": 0.7249343728781806,
+        "floor_m": 1652.145427259934,
+        "se_m": 131.5217237461059,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41023-10S28E01901-10S28E02500": {
+      "R0": {
+        "n": 4,
+        "r2": 0.9199379888792172,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.6208249796124603,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "440:OR:SNTL",
+          "608:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-07S30E05600-08S30E00100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.5748537566557625,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "422:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 8,
+        "r2": 0.3524729694991693,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.4899403341412567,
+        "floor_m": 2003.402890445196,
+        "se_m": 301.91458497217957,
+        "stations": [
+          "304:OR:SNTL",
+          "422:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-07S28E02200-08S28E00300": {
+      "R0": {
+        "n": 3,
+        "r2": 0.6881038009278039,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 8,
+        "r2": 0.5940646869503996,
+        "floor_m": 1842.367167360516,
+        "se_m": 124.9748500196786,
+        "stations": [
+          "304:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.5486473246986793,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "304:OR:SNTL",
+          "605:OR:SNTL",
+          "608:OR:SNTL",
+          "USC00353827"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S32E00208-14S32E00209": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-13S32E00105-14S32E00300": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S28E02102-12S28E03301": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-12S29E01900-12S29E01905": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S31E00607-13S31E01041": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S29E02700-13S29E00406": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-13S28E00300-13S28E01200": {
+      "R0": {
+        "n": 3,
+        "r2": 0.4715969593019559,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.8079046719540758,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41025-35S32VE000000900-35S32VE000001000": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "477:OR:SNTL",
+          "759:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41023-12S28E02600-12S28E02900": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.16124090194797566,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S32E01705-14S33E01000": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-11S28E02500-12S28E00900": {
+      "R0": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 9,
+        "r2": 0.11233537177923987,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "440:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 3,
+        "r2": 0.8193827226209113,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41023-14S32E00728-14S32E00734": {
+      "R0": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.53123017261384,
+        "floor_m": 2030.7625556009334,
+        "se_m": 272.73436621786806,
+        "stations": [
+          "357:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-12S29E01904-12S29E01909": {
+      "R0": {
+        "n": 3,
+        "r2": 0.5215236162300972,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 11,
+        "r2": 0.15546153210862387,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "671:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.80366657762478,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "440:OR:SNTL",
+          "563:OR:SNTL",
+          "789:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-09S44E00100": {
+      "R0": {
+        "n": 5,
+        "r2": 0.11810138872131629,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 6,
+        "r2": 0.010894063927634123,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.7456562321619505,
+        "floor_m": 1719.0912083160715,
+        "se_m": 152.15147834792802,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41023-14S32E01702-14S32E01709": {
+      "R0": {
+        "n": 6,
+        "r2": 0.23831962418730807,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.1476399319149537,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "440:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "767:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.5458583352821098,
+        "floor_m": 2010.4675624208319,
+        "se_m": 219.72926033121897,
+        "stations": [
+          "357:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "721:OR:SNTL",
+          "789:OR:SNTL",
+          "821:OR:SNTL",
+          "USC00354291"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41063-202448-300-202456-600": {
+      "R0": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 10,
+        "r2": 0.4414431724671685,
+        "floor_m": 1758.8029339759757,
+        "se_m": 146.98884595743013,
+        "stations": [
+          "1079:OR:SNTL",
+          "302:OR:SNTL",
+          "331:OR:SNTL",
+          "362:OR:SNTL",
+          "422:OR:SNTL",
+          "470:OR:SNTL",
+          "523:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 8,
+        "r2": 0.8201639755495589,
+        "floor_m": 1739.7472945077488,
+        "se_m": 118.07002940477567,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00354622",
+          "USC00358746",
+          "USC00358997"
+        ],
+        "coop_checked": 6
+      }
+    },
+    "EOR-41001-10S44E00200-10S44E00500": {
+      "R0": {
+        "n": 4,
+        "r2": 0.581464228383538,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.9214698154086529,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S45E01100-11S45E01500": {
+      "R0": {
+        "n": 3,
+        "r2": 0.14261563598245233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.904076254765773,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S39E02700-11S39E2600200": {
+      "R0": {
+        "n": 5,
+        "r2": 0.15581454588050686,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.15581454588050686,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41001-10S45E00300-10S45E00301": {
+      "R0": {
+        "n": 4,
+        "r2": 0.581464228383538,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.9214698154086529,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S41E01100-11S41E01300": {
+      "R0": {
+        "n": 8,
+        "r2": 0.1501687942680356,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 9,
+        "r2": 0.7584345788875275,
+        "floor_m": 1731.5651278643818,
+        "se_m": 68.24816069799542,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S38E01000-11S38E02500": {
+      "R0": {
+        "n": 6,
+        "r2": 0.2633034245440221,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 4,
+        "r2": 0.49604411369006524,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.2633034245440221,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41001-11S37E00200-11S37E01500": {
+      "R0": {
+        "n": 7,
+        "r2": 0.3985444792577074,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 3,
+        "r2": 0.038205124725256445,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.3985444792577074,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "357:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "563:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41001-11S40E01200-11S40E02903": {
+      "R0": {
+        "n": 6,
+        "r2": 0.26426821645706683,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.26426821645706683,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41001-09S44E03300-09S44E03700": {
+      "R0": {
+        "n": 5,
+        "r2": 0.11810138872131629,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.7456562321619505,
+        "floor_m": 1719.0912083160715,
+        "se_m": 152.15147834792802,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-09S40E00700-09S41E03800": {
+      "R0": {
+        "n": 9,
+        "r2": 0.2154785737910577,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 11,
+        "r2": 0.7949218036757931,
+        "floor_m": 1702.6533080284635,
+        "se_m": 64.29131394928979,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL",
+          "USC00353604",
+          "USC00358746"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-10S42E03800-11S42E01900": {
+      "R0": {
+        "n": 6,
+        "r2": 0.1138757975158077,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.7562780225947232,
+        "floor_m": 1744.093739806876,
+        "se_m": 91.99084376553967,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S42E01700-11S42E01901": {
+      "R0": {
+        "n": 6,
+        "r2": 0.1138757975158077,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 7,
+        "r2": 0.7562780225947232,
+        "floor_m": 1744.093739806876,
+        "se_m": 91.99084376553967,
+        "stations": [
+          "324:ID:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-09S40E00300-09S40E00600": {
+      "R0": {
+        "n": 9,
+        "r2": 0.2154785737910577,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 11,
+        "r2": 0.7949218036757931,
+        "floor_m": 1702.6533080284635,
+        "se_m": 64.29131394928979,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL",
+          "USC00353604",
+          "USC00358746"
+        ],
+        "coop_checked": 3
+      }
+    },
+    "EOR-41001-10S45E01300-10S45E01500": {
+      "R0": {
+        "n": 4,
+        "r2": 0.581464228383538,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.9214698154086529,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-10S45E03400-11S45E00400": {
+      "R0": {
+        "n": 3,
+        "r2": 0.14261563598245233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.904076254765773,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-10S45E02300-10S45E02800": {
+      "R0": {
+        "n": 3,
+        "r2": 0.14261563598245233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.904076254765773,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-11S44E01500-11S44E01600": {
+      "R0": {
+        "n": 3,
+        "r2": 0.14261563598245233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.904076254765773,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-10S43E02300": {
+      "R0": {
+        "n": 5,
+        "r2": 0.5364425051506116,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "464:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.8747906525337307,
+        "floor_m": 1681.409125140013,
+        "se_m": 82.38959887790615,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "464:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-10S44E02600-11S45E01300": {
+      "R0": {
+        "n": 3,
+        "r2": 0.14261563598245233,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 4,
+        "r2": 0.904076254765773,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    },
+    "EOR-41001-09S43E01100-09S43E01200": {
+      "R0": {
+        "n": 7,
+        "r2": 0.1523059412622795,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "464:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 9,
+        "r2": 0.7725149619024362,
+        "floor_m": 1732.281614743844,
+        "se_m": 106.05676277374249,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "464:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604",
+          "USC00358746"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-10S39E3600200-11S39E00100": {
+      "R0": {
+        "n": 6,
+        "r2": 0.26426821645706683,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 6,
+        "r2": 0.26426821645706683,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ],
+        "coop_checked": 0
+      }
+    },
+    "EOR-41001-09S40E2900500-09S40E2900700": {
+      "R0": {
+        "n": 9,
+        "r2": 0.2154785737910577,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 11,
+        "r2": 0.7949218036757931,
+        "floor_m": 1702.6533080284635,
+        "se_m": 64.29131394928979,
+        "stations": [
+          "331:OR:SNTL",
+          "361:OR:SNTL",
+          "464:OR:SNTL",
+          "494:OR:SNTL",
+          "647:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "821:OR:SNTL",
+          "873:OR:SNTL",
+          "USC00353604",
+          "USC00358746"
+        ],
+        "coop_checked": 2
+      }
+    },
+    "EOR-41001-10S45E00600-10S45E01100": {
+      "R0": {
+        "n": 4,
+        "r2": 0.581464228383538,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R1": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "647:OR:SNTL",
+          "653:OR:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL"
+        ]
+      },
+      "R2": {
+        "n": 5,
+        "r2": 0.9214698154086529,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "302:OR:SNTL",
+          "324:ID:SNTL",
+          "736:OR:SNTL",
+          "812:OR:SNTL",
+          "USC00353604"
+        ],
+        "coop_checked": 1
+      }
+    }
+  },
+  "stations": {
+    "477:OR:SNTL": {
+      "id": "477:OR:SNTL",
+      "elev_m": 2334.8,
+      "years": [
+        2014,
+        2015,
+        2017,
+        2018,
+        2019,
+        2021,
+        2022,
+        2023,
+        2025,
+        2026
+      ],
+      "snow_days": 165.4,
+      "max_cm": 210.85000000000002,
+      "ghcn_id": "USS0018G02S",
+      "point": [
+        42.70993,
+        -118.63219
+      ]
+    },
+    "759:OR:SNTL": {
+      "id": "759:OR:SNTL",
+      "elev_m": 2130.6,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 91.2,
+      "max_cm": 118.15,
+      "ghcn_id": "USS0018G01S",
+      "point": [
+        42.75333,
+        -118.68785
+      ]
+    },
+    "USC00355162": {
+      "id": "USC00355162",
+      "elev_m": 1255.2,
+      "years": [
+        1961,
+        1964,
+        1965,
+        1970,
+        1971,
+        1972,
+        1973,
+        1977,
+        1981,
+        1994
+      ],
+      "snow_days": 0,
+      "max_cm": 13.95,
+      "point": [
+        43.265,
+        -118.8447
+      ]
+    },
+    "302:OR:SNTL": {
+      "id": "302:OR:SNTL",
+      "elev_m": 2255.5,
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 177.1,
+      "max_cm": 176.5,
+      "ghcn_id": "USS0017D02S",
+      "point": [
+        45.21332,
+        -117.19255
+      ]
+    },
+    "647:OR:SNTL": {
+      "id": "647:OR:SNTL",
+      "elev_m": 1755.6,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2026
+      ],
+      "snow_days": 157.8,
+      "max_cm": 193.05,
+      "ghcn_id": "USS0017D06S",
+      "point": [
+        45.27173,
+        -117.68747
+      ]
+    },
+    "653:OR:SNTL": {
+      "id": "653:OR:SNTL",
+      "elev_m": 2411.0,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "snow_days": 132.6,
+      "max_cm": 137.14999999999998,
+      "ghcn_id": "USS0017D18S",
+      "point": [
+        45.26514,
+        -117.17377
+      ]
+    },
+    "736:OR:SNTL": {
+      "id": "736:OR:SNTL",
+      "elev_m": 1645.9,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "snow_days": 146.9,
+      "max_cm": 204.45,
+      "ghcn_id": "USS0017D08S",
+      "point": [
+        45.00107,
+        -117.16522
+      ]
+    },
+    "812:OR:SNTL": {
+      "id": "812:OR:SNTL",
+      "elev_m": 1749.6,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2025,
+        2026
+      ],
+      "snow_days": 119.3,
+      "max_cm": 165.10000000000002,
+      "ghcn_id": "USS0017D07S",
+      "point": [
+        45.07707,
+        -117.55067
+      ]
+    },
+    "1079:OR:SNTL": {
+      "id": "1079:OR:SNTL",
+      "elev_m": 1700.8,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 184.4,
+      "max_cm": 308.6,
+      "ghcn_id": "USS0017D20S",
+      "point": [
+        45.9821,
+        -117.94883
+      ]
+    },
+    "331:OR:SNTL": {
+      "id": "331:OR:SNTL",
+      "elev_m": 1569.7,
+      "years": [
+        2015,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 80.4,
+      "max_cm": 104.1,
+      "ghcn_id": "USS0018D09S",
+      "point": [
+        45.14532,
+        -118.219
+      ]
+    },
+    "523:OR:SNTL": {
+      "id": "523:OR:SNTL",
+      "elev_m": 1499.6,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 141.6,
+      "max_cm": 208.3,
+      "ghcn_id": "USS0018D19S",
+      "point": [
+        45.69682,
+        -118.10657
+      ]
+    },
+    "873:OR:SNTL": {
+      "id": "873:OR:SNTL",
+      "elev_m": 1716.0,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 117,
+      "max_cm": 141.0,
+      "ghcn_id": "USS0018D21S",
+      "point": [
+        45.06704,
+        -118.15185
+      ]
+    },
+    "USC00353604": {
+      "id": "USC00353604",
+      "elev_m": 808.6,
+      "years": [
+        2004,
+        2009,
+        2010,
+        2014,
+        2015,
+        2016,
+        2022,
+        2023,
+        2025,
+        2026
+      ],
+      "snow_days": 8,
+      "max_cm": 50.8,
+      "point": [
+        44.8772,
+        -117.1094
+      ]
+    },
+    "USC00358746": {
+      "id": "USC00358746",
+      "elev_m": 846.4,
+      "years": [
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        2001,
+        2003,
+        2005,
+        2008
+      ],
+      "snow_days": 0,
+      "max_cm": 12.7,
+      "point": [
+        45.1986,
+        -117.8647
+      ]
+    },
+    "USC00358997": {
+      "id": "USC00358997",
+      "elev_m": 892.5,
+      "years": [
+        1977,
+        1979,
+        1980,
+        1981,
+        1982,
+        2017,
+        2018,
+        2019,
+        2020,
+        2026
+      ],
+      "snow_days": 2.4,
+      "max_cm": 22.9,
+      "point": [
+        45.5731,
+        -117.5311
+      ]
+    },
+    "362:OR:SNTL": {
+      "id": "362:OR:SNTL",
+      "elev_m": 1380.7,
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2020,
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "snow_days": 41.5,
+      "max_cm": 68.55,
+      "ghcn_id": "USS0018D20S",
+      "point": [
+        45.36428,
+        -118.46715
+      ]
+    },
+    "422:OR:SNTL": {
+      "id": "422:OR:SNTL",
+      "elev_m": 1472.2,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 9.5,
+      "max_cm": 52.05,
+      "ghcn_id": "USS0018D08S",
+      "point": [
+        45.19107,
+        -118.55015
+      ]
+    },
+    "470:OR:SNTL": {
+      "id": "470:OR:SNTL",
+      "elev_m": 1158.2,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 14.7,
+      "max_cm": 50.8,
+      "ghcn_id": "USS0018D04S",
+      "point": [
+        45.55808,
+        -118.45385
+      ]
+    },
+    "USC00354622": {
+      "id": "USC00354622",
+      "elev_m": 839.7,
+      "years": [
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1975,
+        1976,
+        1977,
+        1978,
+        1980
+      ],
+      "snow_days": 0,
+      "max_cm": 17.75,
+      "point": [
+        45.3167,
+        -118.0747
+      ]
+    },
+    "855:ID:SNTL": {
+      "id": "855:ID:SNTL",
+      "elev_m": 1694.7,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 134.1,
+      "max_cm": 176.55,
+      "ghcn_id": "USS0016D08S",
+      "point": [
+        45.0722,
+        -116.45413
+      ]
+    },
+    "357:OR:SNTL": {
+      "id": "357:OR:SNTL",
+      "elev_m": 1789.2,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 110.6,
+      "max_cm": 158.75,
+      "ghcn_id": "USS0018E16S",
+      "point": [
+        44.24767,
+        -118.51722
+      ]
+    },
+    "494:OR:SNTL": {
+      "id": "494:OR:SNTL",
+      "elev_m": 1649.0,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 80.7,
+      "max_cm": 119.4,
+      "ghcn_id": "USS0018E08S",
+      "point": [
+        44.7638,
+        -118.3117
+      ]
+    },
+    "563:OR:SNTL": {
+      "id": "563:OR:SNTL",
+      "elev_m": 1597.2,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 75.9,
+      "max_cm": 101.6,
+      "ghcn_id": "USS0018E18S",
+      "point": [
+        44.21007,
+        -118.63752
+      ]
+    },
+    "721:OR:SNTL": {
+      "id": "721:OR:SNTL",
+      "elev_m": 1612.4,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "snow_days": 27.7,
+      "max_cm": 68.6,
+      "ghcn_id": "USS0018F01S",
+      "point": [
+        44.00883,
+        -118.83842
+      ]
+    },
+    "789:OR:SNTL": {
+      "id": "789:OR:SNTL",
+      "elev_m": 1600.2,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 36.6,
+      "max_cm": 74.9,
+      "ghcn_id": "USS0019E07S",
+      "point": [
+        44.26423,
+        -119.02162
+      ]
+    },
+    "821:OR:SNTL": {
+      "id": "821:OR:SNTL",
+      "elev_m": 1569.7,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 98.7,
+      "max_cm": 120.65,
+      "ghcn_id": "USS0018E09S",
+      "point": [
+        44.65567,
+        -118.42617
+      ]
+    },
+    "361:OR:SNTL": {
+      "id": "361:OR:SNTL",
+      "elev_m": 1783.1,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 104.5,
+      "max_cm": 149.85,
+      "ghcn_id": "USS0018E05S",
+      "point": [
+        44.83052,
+        -118.18787
+      ]
+    },
+    "440:OR:SNTL": {
+      "id": "440:OR:SNTL",
+      "elev_m": 1783.1,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 92.8,
+      "max_cm": 135.85,
+      "ghcn_id": "USS0019E03S",
+      "point": [
+        44.4465,
+        -119.93012
+      ]
+    },
+    "464:OR:SNTL": {
+      "id": "464:OR:SNTL",
+      "elev_m": 1679.4,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2025,
+        2026
+      ],
+      "snow_days": 85.9,
+      "max_cm": 110.5,
+      "ghcn_id": "USS0018E03S",
+      "point": [
+        44.86887,
+        -118.11387
+      ]
+    },
+    "767:OR:SNTL": {
+      "id": "767:OR:SNTL",
+      "elev_m": 1898.9,
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2020,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 69.8,
+      "max_cm": 91.44999999999999,
+      "ghcn_id": "USS0019F01S",
+      "point": [
+        43.94885,
+        -119.54013
+      ]
+    },
+    "USC00354291": {
+      "id": "USC00354291",
+      "elev_m": 933.6,
+      "years": [
+        1976,
+        1977,
+        1978,
+        1980,
+        1981,
+        1986,
+        1987,
+        1988,
+        1990,
+        1991
+      ],
+      "snow_days": 0,
+      "max_cm": 8.899999999999999,
+      "point": [
+        44.4233,
+        -118.9594
+      ]
+    },
+    "608:OR:SNTL": {
+      "id": "608:OR:SNTL",
+      "elev_m": 1569.7,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 19.3,
+      "max_cm": 59.65,
+      "ghcn_id": "USS0019D03S",
+      "point": [
+        45.10513,
+        -119.49585
+      ]
+    },
+    "671:OR:SNTL": {
+      "id": "671:OR:SNTL",
+      "elev_m": 1655.1,
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2024,
+        2025
+      ],
+      "snow_days": 66.1,
+      "max_cm": 96.5,
+      "ghcn_id": "USS0020E02S",
+      "point": [
+        44.42917,
+        -120.3311
+      ]
+    },
+    "304:OR:SNTL": {
+      "id": "304:OR:SNTL",
+      "elev_m": 1758.7,
+      "years": [
+        2015,
+        2017,
+        2018,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 113.7,
+      "max_cm": 144.75,
+      "ghcn_id": "USS0019D02S",
+      "point": [
+        45.19085,
+        -119.25392
+      ]
+    },
+    "605:OR:SNTL": {
+      "id": "605:OR:SNTL",
+      "elev_m": 1514.9,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 54.4,
+      "max_cm": 86.35,
+      "ghcn_id": "USS0018D06S",
+      "point": [
+        45.27478,
+        -118.8479
+      ]
+    },
+    "324:ID:SNTL": {
+      "id": "324:ID:SNTL",
+      "elev_m": 1883.7,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2024,
+        2025,
+        2026
+      ],
+      "snow_days": 134.6,
+      "max_cm": 181.60000000000002,
+      "ghcn_id": "USS0016E10S",
+      "point": [
+        44.60533,
+        -116.98097
+      ]
+    },
+    "USC00353827": {
+      "id": "USC00353827",
+      "elev_m": 574.5,
+      "years": [
+        1987,
+        1995,
+        2003,
+        2006,
+        2010,
+        2014,
+        2018,
+        2020,
+        2022,
+        2024
+      ],
+      "snow_days": 0,
+      "max_cm": 12.7,
+      "point": [
+        45.3653,
+        -119.5639
+      ]
+    }
+  },
+  "reference_fits": {
+    "Wallowa": {
+      "60": {
+        "n": 5,
+        "r2": 0.038643085874757475,
+        "floor_m": null,
+        "se_m": null
+      },
+      "80": {
+        "n": 9,
+        "r2": 0.1683400955971852,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100": {
+        "n": 19,
+        "r2": 0.47211589010352517,
+        "floor_m": 1735.8968121007129,
+        "se_m": 75.51737442957166
+      },
+      "100_OR": {
+        "n": 14,
+        "r2": 0.40687780885182767,
+        "floor_m": 1744.6736777175063,
+        "se_m": 108.81745210731131
+      },
+      "150": {
+        "n": 29,
+        "r2": 0.5536720438572977,
+        "floor_m": 1725.515100956923,
+        "se_m": 45.70617880451495
+      }
+    },
+    "Grant": {
+      "60": {
+        "n": 5,
+        "r2": 0.2337747184988307,
+        "floor_m": null,
+        "se_m": null
+      },
+      "80": {
+        "n": 10,
+        "r2": 0.237395888286034,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100": {
+        "n": 17,
+        "r2": 0.3792661642421345,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100_OR": {
+        "n": 17,
+        "r2": 0.3792661642421345,
+        "floor_m": null,
+        "se_m": null
+      },
+      "150": {
+        "n": 21,
+        "r2": 0.46779655676695,
+        "floor_m": 1861.4413727155622,
+        "se_m": 68.5462086035649
+      }
+    },
+    "Baker": {
+      "60": {
+        "n": 5,
+        "r2": 0.0131672272667696,
+        "floor_m": null,
+        "se_m": null
+      },
+      "80": {
+        "n": 12,
+        "r2": 0.35029409152437807,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100": {
+        "n": 15,
+        "r2": 0.3743261557349144,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100_OR": {
+        "n": 13,
+        "r2": 0.39468767007697253,
+        "floor_m": null,
+        "se_m": null
+      },
+      "150": {
+        "n": 31,
+        "r2": 0.49062827022599487,
+        "floor_m": 1757.7475025504716,
+        "se_m": 46.76258582669937
+      }
+    },
+    "Harney": {
+      "60": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null
+      },
+      "80": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100": {
+        "n": 3,
+        "r2": 0.9996166316693804,
+        "floor_m": null,
+        "se_m": null
+      },
+      "100_OR": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null
+      },
+      "150": {
+        "n": 8,
+        "r2": 0.6498370269935336,
+        "floor_m": 2306.2997441337416,
+        "se_m": 97.8405534146262
+      }
+    }
+  },
+  "tier_changes": {
+    "pass": {
+      "before": 0,
+      "after": 0,
+      "change": 0
+    },
+    "near": {
+      "before": 0,
+      "after": 0,
+      "change": 0
+    },
+    "discretion": {
+      "before": 0,
+      "after": 0,
+      "change": 0
+    },
+    "unverified": {
+      "before": 135,
+      "after": 135,
+      "change": 0
+    },
+    "fail": {
+      "before": 0,
+      "after": 0,
+      "change": 0
+    }
+  }
+}
