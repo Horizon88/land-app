@@ -2613,6 +2613,8 @@ def main():
     else:
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
+    from snowrecon_wy_sweep import check_privacy
+    check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
@@ -2621,6 +2623,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_site_profiles import check as check_site_profiles
+    check_site_profiles(DOCS/"snowrecon_us/mtidwy-assemblies")
     from snowrecon_mtidwy_assemblies import validate as check_assemblies
     check_assemblies(DOCS/"snowrecon_us/mtidwy-assemblies", check_us_metrics)
     from snowrecon_mtidwy_recovery import validate as check_recovery

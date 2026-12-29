@@ -5,7 +5,7 @@ export const regions = {
   'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
-  'pnw-assemblies':'Pacific Northwest · assembly evidence',
+  'pnw-assemblies':'Pacific Northwest · assemblies',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -45,12 +45,6 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
-    if(tab==='pnw-assemblies'){
-      // Diagnostic snow comparisons have no plot IDs or evaluated assemblies.
-      const {rows}=await readJSON('snowrecon_us/pnw-assemblies/shadow_dossier.json');
-      notices.set(tab,rows.length+' diagnostic combinations. No new assemblies were evaluated.');
-      return [];
-    }
     if(tab==='top-picks'){
       const [book]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),import('./snowrecon_candidate_book.js')]);
       window.CandidateBook.setBook(book);
@@ -112,6 +106,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 
 export function summary(r){
   const v=r.review;
+  const assembly=r.snowrecon_id?.startsWith("PNA-");
   const metres=x=>Number.isFinite(x)?Math.round(x)+' m':'unverified';
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
@@ -122,7 +117,9 @@ export function summary(r){
     const value=Number(miss?.measured_m??miss?.value??measured[gate]);
     const cutoff=Number(miss?.cutoff_m??miss?.minimum??miss?.threshold??150);
     const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
-    if(Number.isFinite(value))
+    if(assembly && miss)
+      lines.push(`${label} ${value} m · ${-miss.margin} m short of ${cutoff} m`);
+    else if(Number.isFinite(value))
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
   if(r.cf==='Japan'){
@@ -134,9 +131,10 @@ export function summary(r){
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
   } else {
+    if(assembly) lines.push('Above floor '+v.vert_above_snowline_m+' m'+(miss?'':' · Return '+v.return_15_25_m+' m'));
     lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
-      'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+' · above floor '+metres(v.vert_above_snowline_m??v.above_m),
-      'Return '+metres(v.return_15_25_m??v.return_m)+' · road '+metres(v.road_m)+' · winter access unverified',
+      'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+(assembly?'':' · above floor '+metres(v.vert_above_snowline_m??v.above_m)),
+      (assembly?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
       'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
