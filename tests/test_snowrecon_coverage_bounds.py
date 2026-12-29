@@ -71,12 +71,19 @@ def test_read_only():
     for path in (ROOT / "scripts").glob("snowrecon_*.py"):
         if path.name == "snowrecon_coverage_bounds.py":
             continue
-        for node in ast.walk(ast.parse(path.read_bytes())):
+        tree = ast.parse(path.read_bytes())
+        for node in ast.walk(tree):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 names = [alias.name for alias in node.names]
                 if isinstance(node, ast.ImportFrom) and node.module:
                     names.append(node.module)
-                assert all(name.split(".")[-1] != "snowrecon_coverage_bounds" for name in names), path
+                if any(name.split(".")[-1] == "snowrecon_coverage_bounds" for name in names):
+                    # Run 96 consumes diagnostics only. Live gate readers remain excluded.
+                    assert path.name == "snowrecon_niseko_g02_22.py", path
+                    assert isinstance(node, ast.Import) and node.names[0].asname == "bounds"
+                    uses = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
+                            and isinstance(n.value, ast.Name) and n.value.id == "bounds"}
+                    assert uses <= {"pinned", "patches", "item", "measure", "polygons", "serialize"}
     assert "coverage_certified" not in cb.inputs.policy()
 
 
