@@ -7,6 +7,7 @@ export const regions = {
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
   'orwa-assemblies-2':'Eastern Oregon & Washington · assemblies 2',
   'pnw-assemblies':'Pacific Northwest · assemblies',
+  'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -64,6 +65,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       };
       const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
       return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
+    }
+    if(tab==='orwa-assemblies-3'){
+      const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
+      notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
@@ -134,6 +139,10 @@ export function summary(r){
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
     if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
+  }
+  if(r.snowrecon_id?.startsWith('OW3-')){
+    lines.push('Measured vertical above floor '+v.vert_above_snowline_m+' m · return '+v.return_15_25_m+' m');
+    if(miss) lines.push(-miss.margin+' m short of '+miss.threshold+' m');
   }
   return lines;
 }

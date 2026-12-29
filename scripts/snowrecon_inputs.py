@@ -557,6 +557,20 @@ def dependencies(product, root=ROOT):
     return paths
 
 
+PRODUCTS["docs/snowrecon_us/east-or/evidence_sheet.json"] = ((
+    "scripts/snowrecon_orwa_assemblies3.py", "docs/snowrecon_us/east-or/closeout.json",
+    "docs/snowrecon_us/pnw-sweep/fits.json", "data/snowrecon_us_ladder_validation.json",
+    *US_GATE_INPUTS), "orwa_assemblies3.py")
+
+PRODUCTS["docs/snowrecon_us/orwa-assemblies-3/index.json"] = ((
+    *PRODUCTS["docs/snowrecon_us/pnw-assemblies/index.json"][0],
+    "docs/snowrecon_us/pnw-assemblies/index.json", "docs/snowrecon_us/pnw-recovery/index.json",
+    "scripts/snowrecon_orwa_assemblies3.py", "scripts/snowrecon_mtidwy_assemblies.py",
+    "scripts/snowrecon_public_contact.py", "scripts/snowrecon_public_contact.json",
+    *(f"docs/snowrecon_us/orwa-assemblies-3/{name}.json" for name in ("plan", "seeds", "assemblies", "report"))),
+    "orwa_assemblies3.py")
+
+
 def cached_payload(product, root=ROOT):
     """Reuse cached metrics only if the product still matches its inputs."""
     import json
