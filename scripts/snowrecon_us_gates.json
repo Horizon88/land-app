@@ -1,0 +1,70 @@
+{
+  "active": "private_tracked",
+  "states": ["MT", "ID", "WY", "UT", "OR", "WA", "NV"],
+  "radius_km": 60,
+  "minimum_vertical_m": 150,
+  "minimum_return_m": 150,
+  "road_limit_m": 1000,
+  "ski_degrees": [15, 35],
+  "capacity_target_days": 3,
+  "near_capacity_ratio": 0.75,
+  "near_floor_se": 1,
+  "discretion_margin_m": 5,
+  "min_winter_days": 110,
+  "snwd_gain_cm": 10,
+  "winter_months": [12, 1, 2, 3],
+  "track_m": 8,
+  "usable": 0.5,
+  "angle_deg": 22,
+  "laps": 6,
+  "models": {
+    "commercial_cat": {"guests": 12},
+    "private_tracked": {"guests": 4},
+    "tbar": {"guests": 4, "limit_by_lift_length": true}
+  },
+  "diagnostics": {
+    "r1_radius_km": 100,
+    "crests": {
+      "wallowas": {"axis": 1, "line": [[45.04,-117.86],[45.14,-117.55],[45.2,-117.32],[45.16,-117.04]]},
+      "blue": {"axis": 1, "line": [[44.82,-119.83],[44.9,-119.28],[44.98,-118.95],[44.95,-118.48]]},
+      "elkhorns": {"axis": 0, "line": [[44.54,-118.22],[44.84,-118.09],[44.98,-118.03],[45.16,-118.12]]},
+      "steens": {"axis": 0, "line": [[42.43,-118.54],[42.64,-118.58],[42.8,-118.65],[42.98,-118.84]]},
+      "west-mountains": {"axis": 0, "line": [[44.28,-116.18],[44.68,-116.17],[44.87,-116.18],[45.12,-116.16]]},
+      "flint-creek": {"axis": 0, "line": [[46.14,-113.24],[46.35,-113.28],[46.49,-113.3]]},
+      "bitterroot": {"axis": 0, "line": [[45.69,-113.96],[46.16,-114.43],[46.7,-114.57],[47.2,-115.2]]},
+      "rattlesnake": {"axis": 0, "line": [[46.92,-113.96],[47.05,-113.96],[47.18,-113.88]]},
+      "tetons": {"axis": 0, "line": [[43.51,-110.95],[43.74,-110.8],[43.92,-110.81],[44.1,-110.78]]}
+    }
+  },
+  "controls": {
+    "montana": {"1335348646": "Montana Snowbowl", "1290903952": "Lost Trail", "1263735248": "Discovery Basin"},
+    "idaho": {"1472725361": "Brundage", "1232164006": "Tamarack"},
+    "wyoming": {"952802401": "Grand Targhee"}
+  },
+  "baseline": "6646008e5e95537df329ba5c34b8053aa3a6f9da",
+  "sources": {
+    "active": "USA Swarm Plan v2 D-A default, small private tracked operation.",
+    "states": "AWDB inventory scope for the Western pilot and calibration controls.",
+    "radius_km": "snowrecon_snowline.RADIUS. The existing fit, qualification, completeness and crossing rules are inherited unchanged.",
+    "minimum_vertical_m": "D-B default, measured above the fitted floor with positive ski acreage.",
+    "minimum_return_m": "Existing Plot Swipe intermediate return minimum, preserving each terrain method.",
+    "road_limit_m": "Existing US Plot Swipe road gate.",
+    "ski_degrees": "USA Swarm Plan v2 above_floor terrain band, inclusive.",
+    "capacity_target_days": "Lower end of the 3–5 day planning brief, applied only to the selected model on snow-covered terrain.",
+    "near_floor_se": "Retained for frozen Wave 2 config compatibility. This screen uses the metre cutoff for vertical misses.",
+    "near_capacity_ratio": "USA Swarm Plan v2 near example, relative to the selected model target.",
+    "discretion_margin_m": "Edmund, 2026-12-28. Include one vertical or return miss within this margin only when every other gate passes.",
+    "min_winter_days": "USA Swarm Plan v2 completeness for storm intervals, independent of annual snow-day fits.",
+    "snwd_gain_cm": "USA Swarm Plan v2 daily gain. The independent WTEQ comparison counts any positive water-equivalent increment.",
+    "winter_months": "USA Swarm Plan v2 December–March over snowrecon_snowline.SEASONS winters ending at END.",
+    "track_m": "Existing Bitterroot and Western pilot track spacing.",
+    "usable": "Both pilots assume half of skiable plan area is usable.",
+    "angle_deg": "Bitterroot 22 degree descent convention replaces the Western pilot's 20 degrees.",
+    "laps": "Existing Plot Swipe daily laps per guest.",
+    "commercial_cat": "Existing 12-rider commercial cat assumption.",
+    "private_tracked": "D-A small group, lower end of the specified 4–6 guests.",
+    "tbar": "Same private party. Daily lift travel budget equals six median ORID/RUBY route lengths at the configured incline. Longer lines reduce laps proportionally.",
+    "controls": "Geofabrik US state extracts, OpenStreetMap landuse=winter_sports way IDs.",
+    "baseline": "Integrated #151 and #152 snapshots before calibration. Prior decks published binary passes only."
+  }
+}

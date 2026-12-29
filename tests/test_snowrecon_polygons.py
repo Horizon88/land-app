@@ -343,11 +343,26 @@ class PublicationTests(unittest.TestCase):
         shutil.copy(DOCS / "snowrecon_v2.json", root / "docs")
         shutil.copy(DOCS / "snowrecon_snowline.json", root / "docs")
         shutil.copy(DOCS / "snowrecon_inholdings.json", root / "docs")
+        (root / "docs/snowrecon_us").mkdir()
+        (root/"docs/snowrecon_us/plateaus").symlink_to(DOCS/"snowrecon_us/plateaus")
+        (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
+        (root / "docs/nevada").symlink_to(DOCS / "nevada")
+        # Clearwater rejects prior Montana parcels and overlapping Idaho windows.
+        (root / "tests").mkdir()
+        shutil.copy(ROOT / "tests/garnet_windows.json", root / "tests")
+        (root / "docs/bitterroot").symlink_to(DOCS / "bitterroot")
+        for deck in ("swan-bigbelt", "bigbelt-seam", "clearwater", "id-sweep", "mtid-gaps", "wave2", "panhandle", "garnet", "colorado", "truckee", "sierra-west", "nv-sweep"):
+            (root / "docs/snowrecon_us" / deck).symlink_to(DOCS / "snowrecon_us" / deck)
+        (root/"docs/snowrecon_us/carson").symlink_to(DOCS/"snowrecon_us/carson")
+        (root/"docs/snowrecon_us/utah").symlink_to(DOCS/"snowrecon_us/utah")
+        (root / "docs/snowrecon_us/wyoming").symlink_to(DOCS / "snowrecon_us/wyoming")
+        shutil.copy(ROOT / "scripts/check_snowrecon_privacy.py", root / "scripts")
         shutil.copy(DOCS / "snowrecon_opportunity.json", root / "docs")
         for name in ("snowrecon_restation.json", "snowrecon_policy_report.json",
                      "snowrecon_return_scale.json", "snowrecon_tbar_decision.json", "snowrecon_iwate.json",
-                     "snowrecon_decisions.json", "snowrecon_capacity_frontier.json",
-                     "snowrecon_capacity_areas.json", "snowrecon_preview_search.json"):
+                     "snowrecon_decisions.json", "snowrecon_floor_currency.json", "snowrecon_capacity_frontier.json",
+                     "snowrecon_capacity_areas.json", "snowrecon_g02_22_search.json", "snowrecon_g02_22_resume.json",
+                     "snowrecon_current_cards.json", "snowrecon_preview_search.json"):
             shutil.copy(DOCS / name, root / "docs")
         shutil.copy(ROOT / "scripts/snowrecon_policy.json", root / "scripts")
         (root / "docs/snowrecon_lifts").symlink_to(ASSETS / "snowrecon_lifts")
@@ -362,6 +377,7 @@ class PublicationTests(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assert_unchanged(root)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Checked Wyoming and backup terrain maps", result.stdout)
 
     def test_complete_scans_assemble_verified_units_and_omit_partial_boundaries(self):
         root = self.make_checkout()

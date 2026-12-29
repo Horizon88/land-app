@@ -182,9 +182,9 @@ def bounded(seed, allowed, links, area, distance):
     return accepted, overflow
 
 
-def candidates(site):
+def candidates(site, *, inventory_data=None):
     pid, town, parts, road, planner = site
-    gs, roles, links, data, pin = town_data(town)
+    gs, roles, links, data, pin = inventory_data or town_data(town)
     digests = {digest(g): i for i, g in enumerate(gs)}
     base = {digests[digest(g)] for g in parts}
     if len(base) != len(parts) or any(roles[i] != 1 for i in base):
@@ -305,9 +305,9 @@ def grow_tier(base, prior, eligible, links, area, grid, labels, distances):
     return prior, {}, limit
 
 
-def measure_site(site):
+def measure_site(site, *, inventory_data=None, natural=False):
     pid, town, parts, road, planner = site
-    gs, roles, links, area, pin, base, potential = candidates(site)
+    gs, roles, links, area, pin, base, potential = candidates(site, inventory_data=inventory_data)
     print(pid, "component", len(potential), flush=True)
     grid, labels, distances, sha = surface_for(gs, potential, road)
     prior = base
@@ -325,7 +325,7 @@ def measure_site(site):
                 not stats
                 or stats["steep_msr"]["median"] >= 100
                 or (
-                    pid in b.read(inputs.POLICY_REPORT)["verified_ids"]
+                    (natural or pid in b.read(inputs.POLICY_REPORT)["verified_ids"])
                     and not b.lidar.natural_pass(stats["return_msr"])
                 )
             ):
@@ -342,6 +342,8 @@ def measure_site(site):
         )
         print(pid, tier, len(ids), sum(area[i] for i in ids), flush=True)
     result = dict(road=road, town=town, tiers=rows, dem=sha, inventory=pin)
+    if inventory_data is not None:
+        return result
     (CACHE / (pid + ".json")).write_text(json.dumps(result))
 
 
@@ -488,8 +490,8 @@ def estimates(ha, days, interval):
     )
 
 
-def evidence(town, record, entry, tier):
-    gs, roles, _, _, pin = town_data(town)
+def evidence(town, record, entry, tier, *, inventory_data=None):
+    gs, roles, _, _, pin = inventory_data or town_data(town)
     if pin != record["inventory"]:
         raise ValueError("lot inventory changed")
     ids = entry["ids"]

@@ -1,0 +1,137 @@
+// Shards stay outside the listing inventory and the verified planner lanes.
+export const regions = {
+  'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
+  'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
+  'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
+  'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
+  'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
+  'pnw-assemblies':'Pacific Northwest · assembly evidence',
+  'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
+  clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
+  'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
+  'central-mt':'Central Montana', garnet:'Garnet', 'wy-ranch':'Wyoming ranch',
+  wyoming:'Wyoming & Idaho backups', payette:'Payette', plateaus:'Utah plateaus',
+  'south-cascades':'South Cascades', carson:'Carson', utah:'Utah',
+  'central-cascades':'Central Cascades', 'wa-west':'Western Washington',
+  'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
+  colorado:'Colorado'
+};
+const japan = new Set(['capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
+  'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
+  'multiparcel','rankoshi','snowrecon-furano']);
+export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
+
+function candidate(site, existing) {
+  const {id,map,needs}=site;
+  const [lon,lat]=site.low || site.center || map.base.coordinates.flat(Infinity);
+  const lots=map.parcels;
+  const area=[site.town||site.municipality,lots[0].所在,lots.map(p=>p.地番).join(', ')].join(' ');
+  const tier=site.tier || (needs.includes('discretion')?'discretion':site.lane==='conditional'||id.startsWith('R93-')?'conditional':'unverified');
+  return {snowrecon_id:id,code:id,cf:'Japan',rg:'Hokkaido',lat,lon,a:area,name:area,
+    u:existing?.u || `https://www.google.com/maps?q=${lat},${lon}#${id}`,
+    m2:lots.reduce((n,p)=>n+p.area_m2,0),plotGeometry:map.base,
+    members:lots.map(p=>p.geometry),review:{...site,area,tier}};
+}
+
+export function register(base,catalog,{readJSON,westernListing,findListing}) {
+  const cache=new Map(), pending=new Map(), notices=new Map();
+  // These pages stored bare IDs locally before they had Swipe votes.
+  const legacy=new Map();
+  for(const tab of ['carson','plateaus','utah']){
+    try{
+      const ids=JSON.parse(localStorage.getItem('snowrecon_'+tab+'_keeps_v1'));
+      if(Array.isArray(ids)&&ids.length) legacy.set(tab,new Set(ids));
+    }catch{} // Storage can be unavailable.
+  }
+  const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
+  async function load(tab) {
+    if(tab==='pnw-assemblies'){
+      // Diagnostic snow comparisons have no plot IDs or evaluated assemblies.
+      const {rows}=await readJSON('snowrecon_us/pnw-assemblies/shadow_dossier.json');
+      notices.set(tab,rows.length+' diagnostic combinations. No new assemblies were evaluated.');
+      return [];
+    }
+    if(tab==='capacity-new-sites'){
+      // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
+      const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks'),ensure('fringe')]);
+      const sites=new Map([...plots('top-picks'),...plots('fringe')].map(r=>[r.snowrecon_id,r]));
+      return Object.entries(report.sites).map(([id,s])=>{
+        const row=sites.get(id);
+        return {...row,review:{...row.review,capacity:s.tiers}};
+      });
+    }
+    if(country(tab)==='Japan'){
+      const files={
+        decisions:['decisions','current_cards'],
+        'top-picks':['candidate_book','niseko_g02_22'],
+        fringe:['fringe_g02_22'], 'rankoshi-resume':['rankoshi_resume'],
+        'furano-roads':['furano_roads'], ashibetsu:['ashibetsu_g02_22']
+      };
+      const sources=await Promise.all(files[tab].map(f=>readJSON('snowrecon_'+f+'.json')));
+      return sources.flatMap(d=>d.sites||d.cards||d.groups).map(s=>candidate(s,findListing(s.id)));
+    }
+    const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
+    const {rows,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='nv-sweep'){
+      notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
+        dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
+    }
+    const order={pass:0,discretion:1};
+    const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
+    return rows.concat(rejected).map(v=>{
+      const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
+        members:v.parcel_shapes||v.parcels,review:v,
+        neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
+        legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
+        rejected:v.tier==='fail'||rejected.includes(v)};
+    }).sort((a,b)=>(order[a.review.tier]??2)-(order[b.review.tier]??2));
+  }
+  function ensure(tab){
+    if(!handles(tab)||cache.has(tab)) return;
+    if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>cache.set(tab,rows)).finally(()=>pending.delete(tab)));
+    return pending.get(tab);
+  }
+  function plots(tab){ return handles(tab)?(cache.get(tab)||[]):base(tab); }
+  function tabs(){
+    const list=catalog();
+    for(const [id,label] of Object.entries(regions)) list.push({id,label,rows:plots(id)});
+    return list;
+  }
+  return {ensure,handles,plots,tabs,legacy,notices};
+}
+
+export function summary(r){
+  const v=r.review;
+  const metres=x=>Number.isFinite(x)?Math.round(x)+' m':'unverified';
+  const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
+  const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  const miss=v.miss||v.calibration?.shortfall;
+  const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
+  if(miss || v.tier==='discretion'||v.shortfall_m!=null){
+    const measured={floor:v.vert_above_snowline_m,vertical:v.drop,intermediate:v.return_15_25_m};
+    const value=Number(miss?.measured_m??miss?.value??measured[gate]);
+    const cutoff=Number(miss?.cutoff_m??miss?.minimum??miss?.threshold??150);
+    const label=miss?.metric||miss?.cutoff||({floor:'Vertical above floor',vertical:'Relief',intermediate:'Return'})[gate];
+    if(Number.isFinite(value))
+      lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
+  }
+  if(r.cf==='Japan'){
+    const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
+      'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
+    lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
+      'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
+    if(v.graded) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
+    if(Array.isArray(v.capacity)) for(const c of v.capacity)
+      lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
+  } else {
+    lines.push(r.ac+' acres · '+v.lat.toFixed(5)+', '+v.lon.toFixed(5),
+      'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+' · above floor '+metres(v.vert_above_snowline_m??v.above_m),
+      'Return '+metres(v.return_15_25_m??v.return_m)+' · road '+metres(v.road_m)+' · winter access unverified',
+      'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
+    if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
+    if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
+    if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
+  }
+  return lines;
+}

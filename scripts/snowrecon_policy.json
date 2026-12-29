@@ -4,6 +4,7 @@
   "accept_bounded_voids": false,
   "accept_rinya_laser": false,
   "allow_near_miss_replay": false,
+  "mesh_src": "G02-12",
   "regions": {
   },
   "tbar_role": "gate"

@@ -133,6 +133,7 @@ class ItalyTest(unittest.TestCase):
         self.path.write_text(json.dumps(rows + [self.other]))
 
     def run_site(self, site, searches=(PROV,), code=None, **kw):
+        kw.setdefault("cursor", self.dir / "bounded.cursor")
         with patch.multiple(it, PATH=str(self.path), SEARCHES=list(searches), get=site.get), \
                 patch.object(it.subprocess, "run") as run:
             if code is None:
@@ -400,11 +401,11 @@ class ItalyTest(unittest.TestCase):
         searches = [PROV, "properties/x/one", "properties/x/two"]
         site = Site(towns, fail={"properties/x/one", "properties/x/two"})
         self.run_site(site, searches, code=2, max_searches=2, cursor=cursor)
-        self.assertEqual(cursor.read_text(), "2")
+        self.assertEqual(json.loads(cursor.read_text()), {"province": searches[2]})
         self.assertEqual([c.split("/")[-1] for c in site.calls if "id" not in c], ["belluno", "alpha", "one"])
         site.calls.clear()
         self.run_site(site, searches, code=2, max_searches=2, cursor=cursor)
-        self.assertEqual(cursor.read_text(), "1")         # wrapped: two, then belluno
+        self.assertEqual(json.loads(cursor.read_text()), {"province": searches[1]})  # wrapped: two, then belluno
         # An exhausted budget leaves the cursor and inventory untouched.
         cursor.write_text("0")
         with patch.object(it.time, "monotonic", side_effect=[0] + [10_000] * 10):
@@ -435,6 +436,7 @@ class ItalyTest(unittest.TestCase):
         before = self.path.read_bytes()
         for case in ("parse", "http", "short search", "deadline alone"):
             with self.subTest(case=case):
+                cursor.unlink(missing_ok=True)
                 advertised = 3 if case == "short search" else 2
                 site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), advertised)}, expire=f"{TOWN_A}/id/2")
                 if case == "parse": site.details[1] = soup("<html></html>")
@@ -443,7 +445,7 @@ class ItalyTest(unittest.TestCase):
                                            code=None if case == "deadline alone" else 2,
                                            max_searches=2, cursor=cursor, budget_minutes=1)
                 self.assertEqual(site.calls[-2:], [URL + "1", URL + "2"])
-                self.assertEqual(cursor.read_text(), "0")
+                self.assertEqual(json.loads(cursor.read_text()), {"province": PROV, "town": "alpha"})
                 self.assertEqual(self.path.read_bytes(), before)
                 publish.assert_not_called()
 
@@ -535,7 +537,7 @@ class ItalyTest(unittest.TestCase):
             it.main(max_searches=1, cursor=cursor)
         self.assertEqual([c.kwargs["timeout"] for c in request.call_args_list], [(4, 10)] * 3)
         self.assertIn(f"skipping {PROV}: offline", log.getvalue())
-        self.assertEqual(cursor.read_text(), "1")
+        self.assertEqual(json.loads(cursor.read_text()), {"province": "properties/x/next"})
         self.assertEqual(self.path.read_bytes(), before)
         publish.assert_not_called()
 
@@ -589,7 +591,7 @@ class ItalyTest(unittest.TestCase):
             it.main(max_searches=2, cursor=cursor, budget_minutes=0.25)
         request.assert_called_once_with(f"{it.BASE}/{PROV}", timeout=(4, 8), stream=True)
         self.assertEqual(now[0], 6)
-        self.assertEqual(cursor.read_text(), "0")
+        self.assertEqual(json.loads(cursor.read_text()), {"province": PROV})
 
     def test_blocking_request_obeys_earlier_of_attempt_and_crawl_deadline(self):
         with patch.object(it.SESSION, "get", side_effect=lambda *a, **kw: time.sleep(2)):
@@ -618,7 +620,7 @@ class ItalyTest(unittest.TestCase):
             _, publish = self.run_site(site, searches=[PROV, "properties/x/next"], max_searches=2,
                                        cursor=cursor, budget_minutes=0.005)
         lookup.assert_called_once()
-        self.assertEqual(cursor.read_text(), "0")
+        self.assertEqual(json.loads(cursor.read_text()), {"province": PROV})
         publish.assert_not_called()
 
     def test_bot_walls_stop_without_retry(self):
@@ -750,7 +752,7 @@ class ItalyTest(unittest.TestCase):
                     _, publish = self.run_site(site, searches=[PROV, "properties/x/next"], code=code,
                                                max_searches=1, cursor=cursor, budget_minutes=0.25)
                 response.raw.close.assert_called_once()
-                self.assertEqual(cursor.read_text(), "0")
+                self.assertEqual(json.loads(cursor.read_text()), {"province": PROV, "town": "alpha"})
                 self.assertEqual(self.path.read_bytes(), before)
                 publish.assert_not_called()
 
@@ -775,7 +777,7 @@ class ItalyTest(unittest.TestCase):
 
         with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV], get=site.get), \
                 patch.object(it.subprocess, "run", side_effect=enrich) as run:
-            it.main(budget_minutes=1)
+            it.main(budget_minutes=1, cursor=self.dir / "cursor")
         self.assertEqual(json.loads(store.legacy.read_bytes()), store.read_parts(store.manifest()))
         run.assert_called_once()
         self.assertEqual(store.load({"Japan"}), [other])
@@ -804,7 +806,7 @@ class ItalyTest(unittest.TestCase):
                                        max_searches=2, cursor=cursor)
         publish.assert_not_called()
         self.assertEqual(calls, [(f"{it.BASE}/{PROV}", 140), (f"{it.BASE}/{TOWN_A}", 140), (URL + "1", 140)])
-        self.assertEqual(cursor.read_text(), "0")
+        self.assertEqual(json.loads(cursor.read_text()), {"province": PROV, "town": "alpha"})
 
     def test_detail_types_and_currency(self):
         for kind in ["Agricultural land", "Apartment", "Hotel"]:

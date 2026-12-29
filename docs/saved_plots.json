@@ -191,7 +191,7 @@
         "view_score": 64,
         "pressure": 6,
         "pressure_why": [
-            "10% of the area's price per m²"
+            "9% of the area's price per m²"
         ]
     },
     {
@@ -314,7 +314,7 @@
         "for_sale": true,
         "note": "Built 6-bed/7-bath villa (1,320 m² indoor) on 1,566 m² (0.98 rai) at Cape Yamu, private beach + Yamu pier, elevated sea views over Phang Nga bay. Price is for the built villa — land $/m² is not comparable to raw-land comps.",
         "elev_m": 0,
-        "prom_m": 0,
+        "prom_m": null,
         "pressure": 0,
         "pressure_why": [],
         "view_deg": 325,
@@ -2272,7 +2272,7 @@
         "source": "FazWaz U984030, checked 2026-12-11",
         "pressure": 6,
         "pressure_why": [
-            "27% of the area's price per m²"
+            "26% of the area's price per m²"
         ],
         "prom_m": 3,
         "view_deg": 180,
@@ -2449,7 +2449,7 @@
         "prom_m": 0,
         "view_deg": 55,
         "view_near_km": 2.84,
-        "view_score": 22
+        "view_score": 43
     },
     {
         "code": "TH-WMACK5",
@@ -2504,6 +2504,6 @@
         "pano_deg": 0,
         "relief_m": 42,
         "view_v": 3,
-        "view_score": 63
+        "view_score": 84
     }
 ]

@@ -463,7 +463,10 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     if trim is not None:
         region = trim["region"]
         version = policy.get("regions", {}).get(region) if policy is not None else None
-        floor = b.floor(name, low, region=region, **({"version": version} if version else {})) if region else None
+        options = {"version": version} if version else {}
+        if policy and policy.get("mesh_src") == "G02-22":
+            options["source"] = trim["floor_src"] = policy["mesh_src"]
+        floor = b.floor(name, low, region=region, **options) if region else None
         trim["floor"] = floor
     else:
         floor = b.floor(name, low, **(dict(region="Kamikawa", version="v2") if name in PREVIEW else {}))

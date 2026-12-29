@@ -9585,5 +9585,1873 @@
    "snowline_m_v2": 2434,
    "vert_above_snowline_m_v2": 181
   }
+ },
+ "regions_g02_22": {
+  "Kamikawa": {
+   "stations": [
+    {
+     "id": "12301",
+     "elev_m": 134,
+     "snow_days": 87.4,
+     "years": "1991-2020",
+     "max_cm": 105,
+     "mesh_code": "66420332",
+     "mesh_max_cm": 99
+    },
+    {
+     "id": "12411",
+     "elev_m": 327,
+     "snow_days": 87.2,
+     "years": "1991-2020",
+     "max_cm": 95,
+     "mesh_code": "65426610",
+     "mesh_max_cm": 89
+    },
+    {
+     "id": "12442",
+     "elev_m": 120,
+     "snow_days": 69.9,
+     "years": "1991-2020",
+     "max_cm": 89,
+     "mesh_code": "65425209",
+     "mesh_max_cm": 84
+    },
+    {
+     "id": "12471",
+     "elev_m": 548,
+     "snow_days": 119.8,
+     "years": "1991-2020",
+     "max_cm": 131,
+     "mesh_code": "65425704",
+     "mesh_max_cm": 126
+    },
+    {
+     "id": "12501",
+     "elev_m": 211,
+     "snow_days": 21.6,
+     "years": "2006-2020",
+     "max_cm": 62,
+     "mesh_code": "65424305",
+     "mesh_max_cm": 60
+    },
+    {
+     "id": "12551",
+     "elev_m": 256,
+     "snow_days": 62.6,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "65423309",
+     "mesh_max_cm": 78
+    },
+    {
+     "id": "12626",
+     "elev_m": 173,
+     "snow_days": 55.0,
+     "years": "1991-2020",
+     "max_cm": 78,
+     "mesh_code": "65420302",
+     "mesh_max_cm": 73
+    },
+    {
+     "id": "12691",
+     "elev_m": 349,
+     "snow_days": 62.5,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "64426405",
+     "mesh_max_cm": 77
+    },
+    {
+     "id": "12746",
+     "elev_m": 331,
+     "snow_days": 77.0,
+     "years": "1991-2020",
+     "max_cm": 95,
+     "mesh_code": "64423371",
+     "mesh_max_cm": 90
+    },
+    {
+     "id": "13277",
+     "elev_m": 24,
+     "snow_days": 50.0,
+     "years": "1991-2020",
+     "max_cm": 90,
+     "mesh_code": "65417530",
+     "mesh_max_cm": 86
+    },
+    {
+     "id": "14071",
+     "elev_m": 4,
+     "snow_days": 81.6,
+     "years": "1991-2020",
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 122
+    },
+    {
+     "id": "14101",
+     "elev_m": 8,
+     "snow_days": 89.4,
+     "years": "1991-2020",
+     "max_cm": 131,
+     "mesh_code": "64416561",
+     "mesh_max_cm": 127
+    },
+    {
+     "id": "14121",
+     "elev_m": 6,
+     "snow_days": 79.4,
+     "years": "1991-2020",
+     "max_cm": 115,
+     "mesh_code": "64416239",
+     "mesh_max_cm": 113
+    },
+    {
+     "id": "14163",
+     "elev_m": 17,
+     "snow_days": 65.7,
+     "years": "1991-2020",
+     "max_cm": 97,
+     "mesh_code": "64414276",
+     "mesh_max_cm": 95
+    },
+    {
+     "id": "14206",
+     "elev_m": 27,
+     "snow_days": 45.8,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "64413415",
+     "mesh_max_cm": 81
+    },
+    {
+     "id": "14296",
+     "elev_m": 22,
+     "snow_days": 7.4,
+     "years": "2006-2020",
+     "max_cm": 52,
+     "mesh_code": "64411535",
+     "mesh_max_cm": 48
+    },
+    {
+     "id": "15076",
+     "elev_m": 160,
+     "snow_days": 137.6,
+     "years": "1991-2020",
+     "max_cm": 195,
+     "mesh_code": "66420112",
+     "mesh_max_cm": 192
+    },
+    {
+     "id": "15161",
+     "elev_m": 54,
+     "snow_days": 86.3,
+     "years": "1991-2020",
+     "max_cm": 111,
+     "mesh_code": "65424065",
+     "mesh_max_cm": 103
+    },
+    {
+     "id": "15241",
+     "elev_m": 51,
+     "snow_days": 93.0,
+     "years": "1991-2020",
+     "max_cm": 114,
+     "mesh_code": "65412785",
+     "mesh_max_cm": 110
+    },
+    {
+     "id": "15251",
+     "elev_m": 92,
+     "snow_days": 53.6,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "65422125",
+     "mesh_max_cm": 79
+    },
+    {
+     "id": "15321",
+     "elev_m": 16,
+     "snow_days": 84.2,
+     "years": "1991-2020",
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "15356",
+     "elev_m": 42,
+     "snow_days": 81.9,
+     "years": "1991-2020",
+     "max_cm": 120,
+     "mesh_code": "64416652",
+     "mesh_max_cm": 118
+    },
+    {
+     "id": "15442",
+     "elev_m": 292,
+     "snow_days": 97.5,
+     "years": "1991-2020",
+     "max_cm": 139,
+     "mesh_code": "64414746",
+     "mesh_max_cm": 130
+    },
+    {
+     "id": "17482",
+     "elev_m": 472,
+     "snow_days": 59.7,
+     "years": "1993-2020",
+     "max_cm": 89,
+     "mesh_code": "65436132",
+     "mesh_max_cm": 76
+    },
+    {
+     "id": "20186",
+     "elev_m": 537,
+     "snow_days": 82.6,
+     "years": "1991-2020",
+     "max_cm": 106,
+     "mesh_code": "65430145",
+     "mesh_max_cm": 98
+    },
+    {
+     "id": "20266",
+     "elev_m": 288,
+     "snow_days": 14.9,
+     "years": "1991-2020",
+     "max_cm": 55,
+     "mesh_code": "64436293",
+     "mesh_max_cm": 50
+    },
+    {
+     "id": "20356",
+     "elev_m": 177,
+     "snow_days": 29.7,
+     "years": "1991-2020",
+     "max_cm": 76,
+     "mesh_code": "64424697",
+     "mesh_max_cm": 67
+    },
+    {
+     "id": "20421",
+     "elev_m": 92,
+     "snow_days": 39.9,
+     "years": "1991-2020",
+     "max_cm": 80,
+     "mesh_code": "64432083",
+     "mesh_max_cm": 71
+    },
+    {
+     "id": "20432",
+     "elev_m": 38,
+     "snow_days": 26.2,
+     "years": "1991-2020",
+     "max_cm": 71,
+     "mesh_code": "64433106",
+     "mesh_max_cm": 63
+    },
+    {
+     "id": "20551",
+     "elev_m": 149,
+     "snow_days": 60.0,
+     "years": "2006-2020",
+     "max_cm": 94,
+     "mesh_code": "64430187",
+     "mesh_max_cm": 87
+    },
+    {
+     "id": "20601",
+     "elev_m": 248,
+     "snow_days": 62.2,
+     "years": "1991-2020",
+     "max_cm": 106,
+     "mesh_code": "63437077",
+     "mesh_max_cm": 92
+    },
+    {
+     "id": "20696",
+     "elev_m": 86,
+     "snow_days": 58.2,
+     "years": "1991-2020",
+     "max_cm": 99,
+     "mesh_code": "63436201",
+     "mesh_max_cm": 91
+    },
+    {
+     "id": "21031",
+     "elev_m": 33,
+     "snow_days": 28.8,
+     "years": "1991-2020",
+     "max_cm": 69,
+     "mesh_code": "64411676",
+     "mesh_max_cm": 66
+    },
+    {
+     "id": "21126",
+     "elev_m": 58,
+     "snow_days": 14.8,
+     "years": "1991-2020",
+     "max_cm": 57,
+     "mesh_code": "64421111",
+     "mesh_max_cm": 55
+    },
+    {
+     "id": "21187",
+     "elev_m": 6,
+     "snow_days": 0.2,
+     "years": "1991-2020",
+     "max_cm": 31,
+     "mesh_code": "63417443",
+     "mesh_max_cm": 28
+    },
+    {
+     "id": "22036",
+     "elev_m": 280,
+     "snow_days": 61.3,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "64422355",
+     "mesh_max_cm": 80
+    },
+    {
+     "id": "22106",
+     "elev_m": 243,
+     "snow_days": 8.4,
+     "years": "2004-2020",
+     "max_cm": 48,
+     "mesh_code": "63427351",
+     "mesh_max_cm": 45
+    },
+    {
+     "id": "22241",
+     "elev_m": 7,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 21,
+     "mesh_code": "63424218",
+     "mesh_max_cm": 21
+    }
+   ],
+   "n": 38,
+   "slope": 0.9716086408576955,
+   "intercept": -24.805387720325882,
+   "r2": 0.8763027226265443,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-22",
+   "mesh_cm_star": 142.0778370403875,
+   "mesh_se_cm": 4.0035155137648335,
+   "floor_v2": {
+    "n_major": 6,
+    "eligible": true,
+    "basis": "mesh_cm",
+    "method": "v2",
+    "threshold": 96.5,
+    "se": 12.110482845017945,
+    "band": [
+     84.75,
+     111.25
+    ]
+   }
+  },
+  "North44": {
+   "stations": [
+    {
+     "id": "11076",
+     "elev_m": 12,
+     "snow_days": 50.6,
+     "years": "1991-2020",
+     "max_cm": null,
+     "mesh_code": "68420103",
+     "mesh_max_cm": 75
+    },
+    {
+     "id": "11121",
+     "elev_m": 29,
+     "snow_days": 91.5,
+     "years": "1991-2020",
+     "max_cm": 111,
+     "mesh_code": "67416698",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "11176",
+     "elev_m": 15,
+     "snow_days": 66.8,
+     "years": "1991-2020",
+     "max_cm": 91,
+     "mesh_code": "67415622",
+     "mesh_max_cm": 88
+    },
+    {
+     "id": "11276",
+     "elev_m": 23,
+     "snow_days": 109.4,
+     "years": "1991-2020",
+     "max_cm": 145,
+     "mesh_code": "67423252",
+     "mesh_max_cm": 136
+    },
+    {
+     "id": "11291",
+     "elev_m": 7,
+     "snow_days": 83.9,
+     "years": "1991-2020",
+     "max_cm": 104,
+     "mesh_code": "67423426",
+     "mesh_max_cm": 98
+    },
+    {
+     "id": "11316",
+     "elev_m": 14,
+     "snow_days": 117.7,
+     "years": "1991-2020",
+     "max_cm": 156,
+     "mesh_code": "67422318",
+     "mesh_max_cm": 145
+    },
+    {
+     "id": "12041",
+     "elev_m": 44,
+     "snow_days": 133.4,
+     "years": "1991-2020",
+     "max_cm": null,
+     "mesh_code": "67420271",
+     "mesh_max_cm": 186
+    },
+    {
+     "id": "12141",
+     "elev_m": 75,
+     "snow_days": 118.1,
+     "years": "1991-2020",
+     "max_cm": 137,
+     "mesh_code": "66425277",
+     "mesh_max_cm": 133
+    },
+    {
+     "id": "12181",
+     "elev_m": 93,
+     "snow_days": 97.3,
+     "years": "1991-2020",
+     "max_cm": 109,
+     "mesh_code": "66424346",
+     "mesh_max_cm": 106
+    },
+    {
+     "id": "12231",
+     "elev_m": 142,
+     "snow_days": 103.4,
+     "years": "1991-2020",
+     "max_cm": null,
+     "mesh_code": "66423550",
+     "mesh_max_cm": 117
+    },
+    {
+     "id": "12301",
+     "elev_m": 134,
+     "snow_days": 87.4,
+     "years": "1991-2020",
+     "max_cm": 105,
+     "mesh_code": "66420332",
+     "mesh_max_cm": 99
+    },
+    {
+     "id": "12411",
+     "elev_m": 327,
+     "snow_days": 87.2,
+     "years": "1991-2020",
+     "max_cm": 95,
+     "mesh_code": "65426610",
+     "mesh_max_cm": 89
+    },
+    {
+     "id": "12442",
+     "elev_m": 120,
+     "snow_days": 69.9,
+     "years": "1991-2020",
+     "max_cm": 89,
+     "mesh_code": "65425209",
+     "mesh_max_cm": 84
+    },
+    {
+     "id": "12471",
+     "elev_m": 548,
+     "snow_days": 119.8,
+     "years": "1991-2020",
+     "max_cm": 131,
+     "mesh_code": "65425704",
+     "mesh_max_cm": 126
+    },
+    {
+     "id": "12501",
+     "elev_m": 211,
+     "snow_days": 21.6,
+     "years": "2006-2020",
+     "max_cm": 62,
+     "mesh_code": "65424305",
+     "mesh_max_cm": 60
+    },
+    {
+     "id": "12551",
+     "elev_m": 256,
+     "snow_days": 62.6,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "65423309",
+     "mesh_max_cm": 78
+    },
+    {
+     "id": "13121",
+     "elev_m": 22,
+     "snow_days": 50.2,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "66416621",
+     "mesh_max_cm": 75
+    },
+    {
+     "id": "13181",
+     "elev_m": 8,
+     "snow_days": 73.6,
+     "years": "1991-2020",
+     "max_cm": 99,
+     "mesh_code": "66414536",
+     "mesh_max_cm": 97
+    },
+    {
+     "id": "13206",
+     "elev_m": 12,
+     "snow_days": 95.2,
+     "years": "1991-2020",
+     "max_cm": 125,
+     "mesh_code": "66413517",
+     "mesh_max_cm": 119
+    },
+    {
+     "id": "13277",
+     "elev_m": 24,
+     "snow_days": 50.0,
+     "years": "1991-2020",
+     "max_cm": 90,
+     "mesh_code": "65417530",
+     "mesh_max_cm": 86
+    },
+    {
+     "id": "14071",
+     "elev_m": 4,
+     "snow_days": 81.6,
+     "years": "1991-2020",
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 122
+    },
+    {
+     "id": "15041",
+     "elev_m": 256,
+     "snow_days": 152.0,
+     "years": "1991-2020",
+     "max_cm": 235,
+     "mesh_code": "66423132",
+     "mesh_max_cm": 227
+    },
+    {
+     "id": "15076",
+     "elev_m": 160,
+     "snow_days": 137.6,
+     "years": "1991-2020",
+     "max_cm": 195,
+     "mesh_code": "66420112",
+     "mesh_max_cm": 192
+    },
+    {
+     "id": "15161",
+     "elev_m": 54,
+     "snow_days": 86.3,
+     "years": "1991-2020",
+     "max_cm": 111,
+     "mesh_code": "65424065",
+     "mesh_max_cm": 103
+    },
+    {
+     "id": "15241",
+     "elev_m": 51,
+     "snow_days": 93.0,
+     "years": "1991-2020",
+     "max_cm": 114,
+     "mesh_code": "65412785",
+     "mesh_max_cm": 110
+    },
+    {
+     "id": "15251",
+     "elev_m": 92,
+     "snow_days": 53.6,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "65422125",
+     "mesh_max_cm": 79
+    },
+    {
+     "id": "15321",
+     "elev_m": 16,
+     "snow_days": 84.2,
+     "years": "1991-2020",
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "17036",
+     "elev_m": 14,
+     "snow_days": 31.9,
+     "years": "1991-2020",
+     "max_cm": 73,
+     "mesh_code": "66426797",
+     "mesh_max_cm": 66
+    },
+    {
+     "id": "17091",
+     "elev_m": 122,
+     "snow_days": 78.4,
+     "years": "1991-2020",
+     "max_cm": 105,
+     "mesh_code": "66423794",
+     "mesh_max_cm": 95
+    },
+    {
+     "id": "17112",
+     "elev_m": 16,
+     "snow_days": 16.3,
+     "years": "1991-2020",
+     "max_cm": 63,
+     "mesh_code": "66434218",
+     "mesh_max_cm": 58
+    },
+    {
+     "id": "17116",
+     "elev_m": 18,
+     "snow_days": 46.4,
+     "years": "2008-2020",
+     "max_cm": null,
+     "mesh_code": "66433362",
+     "mesh_max_cm": 61
+    },
+    {
+     "id": "17196",
+     "elev_m": 164,
+     "snow_days": 70.5,
+     "years": "1991-2020",
+     "max_cm": 108,
+     "mesh_code": "66432014",
+     "mesh_max_cm": 92
+    },
+    {
+     "id": "17306",
+     "elev_m": 78,
+     "snow_days": 46.8,
+     "years": "1991-2020",
+     "max_cm": 90,
+     "mesh_code": "66430463",
+     "mesh_max_cm": 79
+    },
+    {
+     "id": "17316",
+     "elev_m": 52,
+     "snow_days": 60.6,
+     "years": "1991-2020",
+     "max_cm": 96,
+     "mesh_code": "66430620",
+     "mesh_max_cm": 87
+    },
+    {
+     "id": "17482",
+     "elev_m": 472,
+     "snow_days": 59.7,
+     "years": "1993-2020",
+     "max_cm": 89,
+     "mesh_code": "65436132",
+     "mesh_max_cm": 76
+    },
+    {
+     "id": "17596",
+     "elev_m": 322,
+     "snow_days": 39.0,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "65434396",
+     "mesh_max_cm": 65
+    }
+   ],
+   "n": 36,
+   "slope": 0.7952828521563905,
+   "intercept": -3.792199721857415,
+   "r2": 0.853241035971041,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-22",
+   "mesh_cm_star": 147.15628009206682,
+   "mesh_se_cm": 4.07275766342227,
+   "floor_v2": {
+    "n_major": 3,
+    "eligible": false,
+    "basis": "mesh_cm",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 147.15628009206682,
+    "se": 4.07275766342227,
+    "band": null
+   }
+  },
+  "Shiribeshi": {
+   "stations": [
+    {
+     "id": "14071",
+     "elev_m": 4,
+     "snow_days": 81.6,
+     "years": "1991-2020",
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 122
+    },
+    {
+     "id": "14101",
+     "elev_m": 8,
+     "snow_days": 89.4,
+     "years": "1991-2020",
+     "max_cm": 131,
+     "mesh_code": "64416561",
+     "mesh_max_cm": 127
+    },
+    {
+     "id": "14121",
+     "elev_m": 6,
+     "snow_days": 79.4,
+     "years": "1991-2020",
+     "max_cm": 115,
+     "mesh_code": "64416239",
+     "mesh_max_cm": 113
+    },
+    {
+     "id": "14163",
+     "elev_m": 17,
+     "snow_days": 65.7,
+     "years": "1991-2020",
+     "max_cm": 97,
+     "mesh_code": "64414276",
+     "mesh_max_cm": 95
+    },
+    {
+     "id": "14191",
+     "elev_m": 231,
+     "snow_days": 94.9,
+     "years": "1991-2020",
+     "max_cm": 127,
+     "mesh_code": "64413157",
+     "mesh_max_cm": 120
+    },
+    {
+     "id": "14206",
+     "elev_m": 27,
+     "snow_days": 45.8,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "64413415",
+     "mesh_max_cm": 81
+    },
+    {
+     "id": "14296",
+     "elev_m": 22,
+     "snow_days": 7.4,
+     "years": "2006-2020",
+     "max_cm": 52,
+     "mesh_code": "64411535",
+     "mesh_max_cm": 48
+    },
+    {
+     "id": "15321",
+     "elev_m": 16,
+     "snow_days": 84.2,
+     "years": "1991-2020",
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "15356",
+     "elev_m": 42,
+     "snow_days": 81.9,
+     "years": "1991-2020",
+     "max_cm": 120,
+     "mesh_code": "64416652",
+     "mesh_max_cm": 118
+    },
+    {
+     "id": "15442",
+     "elev_m": 292,
+     "snow_days": 97.5,
+     "years": "1991-2020",
+     "max_cm": 139,
+     "mesh_code": "64414746",
+     "mesh_max_cm": 130
+    },
+    {
+     "id": "16076",
+     "elev_m": 25,
+     "snow_days": 87.8,
+     "years": "1991-2020",
+     "max_cm": 129,
+     "mesh_code": "64406610",
+     "mesh_max_cm": 128
+    },
+    {
+     "id": "16091",
+     "elev_m": 25,
+     "snow_days": 83.3,
+     "years": "1991-2020",
+     "max_cm": 118,
+     "mesh_code": "64416011",
+     "mesh_max_cm": 117
+    },
+    {
+     "id": "16126",
+     "elev_m": 145,
+     "snow_days": 108.5,
+     "years": "1991-2020",
+     "max_cm": 166,
+     "mesh_code": "64405605",
+     "mesh_max_cm": 161
+    },
+    {
+     "id": "16156",
+     "elev_m": 11,
+     "snow_days": 71.9,
+     "years": "1991-2020",
+     "max_cm": 106,
+     "mesh_code": "64403478",
+     "mesh_max_cm": 104
+    },
+    {
+     "id": "16206",
+     "elev_m": 38,
+     "snow_days": 85.7,
+     "years": "1991-2020",
+     "max_cm": 129,
+     "mesh_code": "64401473",
+     "mesh_max_cm": 127
+    },
+    {
+     "id": "16217",
+     "elev_m": 176,
+     "snow_days": 117.7,
+     "years": "1991-2020",
+     "max_cm": 183,
+     "mesh_code": "64402680",
+     "mesh_max_cm": 181
+    },
+    {
+     "id": "16252",
+     "elev_m": 33,
+     "snow_days": 32.4,
+     "years": "1991-2020",
+     "max_cm": 73,
+     "mesh_code": "64401157",
+     "mesh_max_cm": 70
+    },
+    {
+     "id": "16286",
+     "elev_m": 263,
+     "snow_days": 112.3,
+     "years": "1991-2020",
+     "max_cm": 145,
+     "mesh_code": "64401755",
+     "mesh_max_cm": 142
+    },
+    {
+     "id": "16321",
+     "elev_m": 28,
+     "snow_days": 82.0,
+     "years": "1991-2020",
+     "max_cm": 135,
+     "mesh_code": "63407294",
+     "mesh_max_cm": 133
+    },
+    {
+     "id": "21031",
+     "elev_m": 33,
+     "snow_days": 28.8,
+     "years": "1991-2020",
+     "max_cm": 69,
+     "mesh_code": "64411676",
+     "mesh_max_cm": 66
+    },
+    {
+     "id": "21161",
+     "elev_m": 393,
+     "snow_days": 101.8,
+     "years": "1991-2020",
+     "max_cm": 127,
+     "mesh_code": "64410006",
+     "mesh_max_cm": 125
+    },
+    {
+     "id": "21187",
+     "elev_m": 6,
+     "snow_days": 0.2,
+     "years": "1991-2020",
+     "max_cm": 31,
+     "mesh_code": "63417443",
+     "mesh_max_cm": 28
+    },
+    {
+     "id": "21226",
+     "elev_m": 4,
+     "snow_days": 38.5,
+     "years": "1991-2020",
+     "max_cm": 77,
+     "mesh_code": "63407501",
+     "mesh_max_cm": 75
+    },
+    {
+     "id": "21261",
+     "elev_m": 6,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 28,
+     "mesh_code": "63416258",
+     "mesh_max_cm": 25
+    },
+    {
+     "id": "21312",
+     "elev_m": 192,
+     "snow_days": 43.8,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "63415059",
+     "mesh_max_cm": 77
+    },
+    {
+     "id": "21323",
+     "elev_m": 40,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 26,
+     "mesh_code": "63403778",
+     "mesh_max_cm": 22
+    },
+    {
+     "id": "23031",
+     "elev_m": 6,
+     "snow_days": 32.9,
+     "years": "1991-2020",
+     "max_cm": 75,
+     "mesh_code": "63406229",
+     "mesh_max_cm": 78
+    },
+    {
+     "id": "23086",
+     "elev_m": 8,
+     "snow_days": 40.4,
+     "years": "1991-2020",
+     "max_cm": 80,
+     "mesh_code": "63403201",
+     "mesh_max_cm": 79
+    },
+    {
+     "id": "23166",
+     "elev_m": 126,
+     "snow_days": 28.3,
+     "years": "2002-2020",
+     "max_cm": null,
+     "mesh_code": "63400487",
+     "mesh_max_cm": 64
+    },
+    {
+     "id": "23191",
+     "elev_m": 162,
+     "snow_days": 25.4,
+     "years": "1991-2020",
+     "max_cm": 69,
+     "mesh_code": "62407577",
+     "mesh_max_cm": 66
+    },
+    {
+     "id": "24051",
+     "elev_m": 20,
+     "snow_days": 60.7,
+     "years": "1991-2020",
+     "max_cm": 95,
+     "mesh_code": "63405010",
+     "mesh_max_cm": 94
+    },
+    {
+     "id": "24141",
+     "elev_m": 6,
+     "snow_days": 7.7,
+     "years": "1991-2020",
+     "max_cm": 49,
+     "mesh_code": "63391758",
+     "mesh_max_cm": 47
+    }
+   ],
+   "n": 32,
+   "slope": 0.8999873864783047,
+   "intercept": -26.461289101917245,
+   "r2": 0.9526554075246428,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-22",
+   "mesh_cm_star": 155.22434827787558,
+   "mesh_se_cm": 2.876285111310423,
+   "floor_v2": {
+    "n_major": 8,
+    "eligible": false,
+    "basis": "mesh_cm",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 155.22434827787558,
+    "se": 2.876285111310423,
+    "band": null
+   }
+  },
+  "Tohoku": {
+   "stations": [
+    {
+     "id": "31461",
+     "elev_m": 31,
+     "snow_days": 42.2,
+     "years": "1991-2020",
+     "max_cm": 88,
+     "mesh_code": "60407336",
+     "mesh_max_cm": 85
+    },
+    {
+     "id": "31646",
+     "elev_m": 137,
+     "snow_days": 51.4,
+     "years": "1991-2020",
+     "max_cm": 94,
+     "mesh_code": "60405479",
+     "mesh_max_cm": 93
+    },
+    {
+     "id": "31721",
+     "elev_m": 62,
+     "snow_days": 3.3,
+     "years": "1991-2020",
+     "max_cm": 52,
+     "mesh_code": "60414260",
+     "mesh_max_cm": 46
+    },
+    {
+     "id": "32111",
+     "elev_m": 5,
+     "snow_days": 3.2,
+     "years": "1991-2020",
+     "max_cm": 39,
+     "mesh_code": "60402032",
+     "mesh_max_cm": 33
+    },
+    {
+     "id": "32126",
+     "elev_m": 29,
+     "snow_days": 29.0,
+     "years": "1991-2020",
+     "max_cm": 75,
+     "mesh_code": "60402279",
+     "mesh_max_cm": 72
+    },
+    {
+     "id": "32146",
+     "elev_m": 123,
+     "snow_days": 24.8,
+     "years": "1991-2020",
+     "max_cm": 71,
+     "mesh_code": "60402652",
+     "mesh_max_cm": 69
+    },
+    {
+     "id": "32296",
+     "elev_m": 9,
+     "snow_days": 12.2,
+     "years": "1991-2020",
+     "max_cm": 55,
+     "mesh_code": "59407029",
+     "mesh_max_cm": 51
+    },
+    {
+     "id": "32311",
+     "elev_m": 119,
+     "snow_days": 69.9,
+     "years": "1991-2020",
+     "max_cm": 123,
+     "mesh_code": "59407392",
+     "mesh_max_cm": 121
+    },
+    {
+     "id": "32402",
+     "elev_m": 6,
+     "snow_days": 2.8,
+     "years": "1991-2020",
+     "max_cm": 37,
+     "mesh_code": "59404067",
+     "mesh_max_cm": 32
+    },
+    {
+     "id": "32466",
+     "elev_m": 60,
+     "snow_days": 54.9,
+     "years": "1991-2020",
+     "max_cm": 102,
+     "mesh_code": "59403424",
+     "mesh_max_cm": 101
+    },
+    {
+     "id": "32496",
+     "elev_m": 24,
+     "snow_days": 33.9,
+     "years": "1991-2020",
+     "max_cm": 81,
+     "mesh_code": "59402138",
+     "mesh_max_cm": 75
+    },
+    {
+     "id": "32571",
+     "elev_m": 9,
+     "snow_days": 1.9,
+     "years": "1991-2020",
+     "max_cm": 43,
+     "mesh_code": "59400034",
+     "mesh_max_cm": 32
+    },
+    {
+     "id": "32596",
+     "elev_m": 59,
+     "snow_days": 60.4,
+     "years": "1991-2020",
+     "max_cm": 119,
+     "mesh_code": "58407484",
+     "mesh_max_cm": 117
+    },
+    {
+     "id": "32626",
+     "elev_m": 48,
+     "snow_days": 58.5,
+     "years": "1991-2020",
+     "max_cm": 109,
+     "mesh_code": "58406180",
+     "mesh_max_cm": 104
+    },
+    {
+     "id": "32691",
+     "elev_m": 73,
+     "snow_days": 50.4,
+     "years": "1991-2020",
+     "max_cm": 100,
+     "mesh_code": "58406327",
+     "mesh_max_cm": 97
+    },
+    {
+     "id": "32771",
+     "elev_m": 334,
+     "snow_days": 82.2,
+     "years": "1991-2020",
+     "max_cm": 144,
+     "mesh_code": "58403452",
+     "mesh_max_cm": 145
+    },
+    {
+     "id": "33071",
+     "elev_m": 91,
+     "snow_days": 1.3,
+     "years": "1991-2020",
+     "max_cm": 41,
+     "mesh_code": "60413253",
+     "mesh_max_cm": 34
+    },
+    {
+     "id": "33176",
+     "elev_m": 431,
+     "snow_days": 53.6,
+     "years": "1991-2020",
+     "max_cm": 86,
+     "mesh_code": "60410178",
+     "mesh_max_cm": 82
+    },
+    {
+     "id": "33186",
+     "elev_m": 418,
+     "snow_days": 4.1,
+     "years": "1991-2020",
+     "max_cm": 53,
+     "mesh_code": "60410346",
+     "mesh_max_cm": 44
+    },
+    {
+     "id": "33226",
+     "elev_m": 272,
+     "snow_days": 1.2,
+     "years": "1991-2020",
+     "max_cm": 45,
+     "mesh_code": "59417045",
+     "mesh_max_cm": 39
+    },
+    {
+     "id": "33421",
+     "elev_m": 196,
+     "snow_days": 17.8,
+     "years": "1991-2020",
+     "max_cm": 65,
+     "mesh_code": "59404738",
+     "mesh_max_cm": 62
+    },
+    {
+     "id": "33431",
+     "elev_m": 155,
+     "snow_days": 1.2,
+     "years": "1991-2020",
+     "max_cm": 36,
+     "mesh_code": "59414133",
+     "mesh_max_cm": 32
+    },
+    {
+     "id": "33441",
+     "elev_m": 734,
+     "snow_days": 57.3,
+     "years": "1991-2020",
+     "max_cm": 91,
+     "mesh_code": "59413288",
+     "mesh_max_cm": 85
+    },
+    {
+     "id": "33631",
+     "elev_m": 250,
+     "snow_days": 104.1,
+     "years": "1991-2020",
+     "max_cm": 191,
+     "mesh_code": "58407672",
+     "mesh_max_cm": 183
+    },
+    {
+     "id": "34216",
+     "elev_m": 28,
+     "snow_days": 0.5,
+     "years": "1991-2020",
+     "max_cm": 26,
+     "mesh_code": "57407712",
+     "mesh_max_cm": 21
+    },
+    {
+     "id": "34311",
+     "elev_m": 256,
+     "snow_days": 0.4,
+     "years": "1991-2020",
+     "max_cm": 36,
+     "mesh_code": "57403560",
+     "mesh_max_cm": 30
+    },
+    {
+     "id": "34392",
+     "elev_m": 39,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 16,
+     "mesh_code": "57403711",
+     "mesh_max_cm": 10
+    },
+    {
+     "id": "34461",
+     "elev_m": 87,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 19,
+     "mesh_code": "57400418",
+     "mesh_max_cm": 14
+    },
+    {
+     "id": "35052",
+     "elev_m": 3,
+     "snow_days": 0.2,
+     "years": "1991-2020",
+     "max_cm": 32,
+     "mesh_code": "58392697",
+     "mesh_max_cm": 25
+    },
+    {
+     "id": "35116",
+     "elev_m": 171,
+     "snow_days": 75.8,
+     "years": "1991-2020",
+     "max_cm": 137,
+     "mesh_code": "58402256",
+     "mesh_max_cm": 135
+    },
+    {
+     "id": "35146",
+     "elev_m": 17,
+     "snow_days": 26.3,
+     "years": "1991-2020",
+     "max_cm": 73,
+     "mesh_code": "58391767",
+     "mesh_max_cm": 73
+    },
+    {
+     "id": "35162",
+     "elev_m": 105,
+     "snow_days": 67.2,
+     "years": "1991-2020",
+     "max_cm": 128,
+     "mesh_code": "58401204",
+     "mesh_max_cm": 126
+    },
+    {
+     "id": "35176",
+     "elev_m": 211,
+     "snow_days": 70.0,
+     "years": "1991-2020",
+     "max_cm": 136,
+     "mesh_code": "58401411",
+     "mesh_max_cm": 132
+    },
+    {
+     "id": "35201",
+     "elev_m": 38,
+     "snow_days": 24.0,
+     "years": "1991-2020",
+     "max_cm": 76,
+     "mesh_code": "58390607",
+     "mesh_max_cm": 73
+    },
+    {
+     "id": "35216",
+     "elev_m": 326,
+     "snow_days": 132.0,
+     "years": "1991-2020",
+     "max_cm": 321,
+     "mesh_code": "57407133",
+     "mesh_max_cm": 311
+    },
+    {
+     "id": "35231",
+     "elev_m": 106,
+     "snow_days": 73.2,
+     "years": "1991-2020",
+     "max_cm": 153,
+     "mesh_code": "57407332",
+     "mesh_max_cm": 149
+    },
+    {
+     "id": "35361",
+     "elev_m": 442,
+     "snow_days": 122.2,
+     "years": "1991-2020",
+     "max_cm": 262,
+     "mesh_code": "57394769",
+     "mesh_max_cm": 255
+    },
+    {
+     "id": "35376",
+     "elev_m": 133,
+     "snow_days": 28.0,
+     "years": "1991-2020",
+     "max_cm": 77,
+     "mesh_code": "57404145",
+     "mesh_max_cm": 76
+    },
+    {
+     "id": "35426",
+     "elev_m": 153,
+     "snow_days": 6.5,
+     "years": "1991-2020",
+     "max_cm": 51,
+     "mesh_code": "57403207",
+     "mesh_max_cm": 47
+    },
+    {
+     "id": "35456",
+     "elev_m": 210,
+     "snow_days": 51.8,
+     "years": "1991-2020",
+     "max_cm": 109,
+     "mesh_code": "57401021",
+     "mesh_max_cm": 105
+    },
+    {
+     "id": "35486",
+     "elev_m": 141,
+     "snow_days": 80.4,
+     "years": "1991-2020",
+     "max_cm": 172,
+     "mesh_code": "57390598",
+     "mesh_max_cm": 171
+    },
+    {
+     "id": "35552",
+     "elev_m": 247,
+     "snow_days": 44.0,
+     "years": "1991-2020",
+     "max_cm": 103,
+     "mesh_code": "56406191",
+     "mesh_max_cm": 98
+    },
+    {
+     "id": "36056",
+     "elev_m": 194,
+     "snow_days": 5.6,
+     "years": "1992-2020",
+     "max_cm": 54,
+     "mesh_code": "56406374",
+     "mesh_max_cm": 44
+    },
+    {
+     "id": "36127",
+     "elev_m": 67,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 26,
+     "mesh_code": "56405317",
+     "mesh_max_cm": 20
+    },
+    {
+     "id": "36251",
+     "elev_m": 164,
+     "snow_days": 42.3,
+     "years": "1991-2020",
+     "max_cm": 96,
+     "mesh_code": "56393502",
+     "mesh_max_cm": 91
+    },
+    {
+     "id": "36276",
+     "elev_m": 519,
+     "snow_days": 37.1,
+     "years": "1991-2020",
+     "max_cm": 90,
+     "mesh_code": "56402068",
+     "mesh_max_cm": 83
+    },
+    {
+     "id": "36361",
+     "elev_m": 212,
+     "snow_days": 10.0,
+     "years": "1991-2020",
+     "max_cm": 59,
+     "mesh_code": "56391782",
+     "mesh_max_cm": 49
+    },
+    {
+     "id": "36426",
+     "elev_m": 377,
+     "snow_days": 108.6,
+     "years": "1991-2020",
+     "max_cm": 231,
+     "mesh_code": "56390215",
+     "mesh_max_cm": 223
+    },
+    {
+     "id": "36562",
+     "elev_m": 646,
+     "snow_days": 45.1,
+     "years": "1991-2020",
+     "max_cm": 87,
+     "mesh_code": "55407035",
+     "mesh_max_cm": 84
+    },
+    {
+     "id": "36667",
+     "elev_m": 355,
+     "snow_days": 0.3,
+     "years": "1991-2020",
+     "max_cm": 25,
+     "mesh_code": "55405157",
+     "mesh_max_cm": 17
+    },
+    {
+     "id": "36716",
+     "elev_m": 975,
+     "snow_days": 111.0,
+     "years": "1991-2020",
+     "max_cm": 222,
+     "mesh_code": "55394310",
+     "mesh_max_cm": 214
+    },
+    {
+     "id": "42046",
+     "elev_m": 700,
+     "snow_days": 99.7,
+     "years": "1991-2020",
+     "max_cm": 207,
+     "mesh_code": "55392034",
+     "mesh_max_cm": 202
+    },
+    {
+     "id": "42091",
+     "elev_m": 524,
+     "snow_days": 69.6,
+     "years": "1991-2020",
+     "max_cm": 155,
+     "mesh_code": "55381727",
+     "mesh_max_cm": 149
+    },
+    {
+     "id": "42121",
+     "elev_m": 1224,
+     "snow_days": 55.9,
+     "years": "1991-2020",
+     "max_cm": 99,
+     "mesh_code": "54387447",
+     "mesh_max_cm": 94
+    },
+    {
+     "id": "42251",
+     "elev_m": 112,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 11,
+     "mesh_code": "54394084",
+     "mesh_max_cm": 7
+    },
+    {
+     "id": "43156",
+     "elev_m": 232,
+     "snow_days": 0.2,
+     "years": "1991-2020",
+     "max_cm": 18,
+     "mesh_code": "53397085",
+     "mesh_max_cm": 11
+    },
+    {
+     "id": "48031",
+     "elev_m": 576,
+     "snow_days": 90.4,
+     "years": "1991-2020",
+     "max_cm": 205,
+     "mesh_code": "55382395",
+     "mesh_max_cm": 199
+    },
+    {
+     "id": "48061",
+     "elev_m": 685,
+     "snow_days": 56.8,
+     "years": "1991-2020",
+     "max_cm": 114,
+     "mesh_code": "55381175",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "48066",
+     "elev_m": 311,
+     "snow_days": 66.9,
+     "years": "1991-2020",
+     "max_cm": 144,
+     "mesh_code": "55382350",
+     "mesh_max_cm": 139
+    },
+    {
+     "id": "48097",
+     "elev_m": 553,
+     "snow_days": 78.4,
+     "years": "1991-2020",
+     "max_cm": 160,
+     "mesh_code": "55371784",
+     "mesh_max_cm": 155
+    },
+    {
+     "id": "48141",
+     "elev_m": 701,
+     "snow_days": 47.2,
+     "years": "1991-2020",
+     "max_cm": 100,
+     "mesh_code": "55370638",
+     "mesh_max_cm": 97
+    },
+    {
+     "id": "48156",
+     "elev_m": 418,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 33,
+     "mesh_code": "54387195",
+     "mesh_max_cm": 26
+    },
+    {
+     "id": "48191",
+     "elev_m": 783,
+     "snow_days": 10.1,
+     "years": "1991-2020",
+     "max_cm": 59,
+     "mesh_code": "54376626",
+     "mesh_max_cm": 54
+    },
+    {
+     "id": "48216",
+     "elev_m": 1252,
+     "snow_days": 67.6,
+     "years": "1991-2020",
+     "max_cm": 104,
+     "mesh_code": "54386236",
+     "mesh_max_cm": 100
+    },
+    {
+     "id": "48331",
+     "elev_m": 999,
+     "snow_days": 1.2,
+     "years": "1991-2020",
+     "max_cm": 35,
+     "mesh_code": "54384413",
+     "mesh_max_cm": 28
+    },
+    {
+     "id": "48361",
+     "elev_m": 610,
+     "snow_days": 0.3,
+     "years": "1991-2020",
+     "max_cm": 26,
+     "mesh_code": "54372797",
+     "mesh_max_cm": 19
+    },
+    {
+     "id": "48491",
+     "elev_m": 760,
+     "snow_days": 0.3,
+     "years": "1991-2020",
+     "max_cm": 21,
+     "mesh_code": "54380058",
+     "mesh_max_cm": 15
+    },
+    {
+     "id": "48531",
+     "elev_m": 1138,
+     "snow_days": 33.4,
+     "years": "1991-2020",
+     "max_cm": 75,
+     "mesh_code": "53377428",
+     "mesh_max_cm": 72
+    },
+    {
+     "id": "48767",
+     "elev_m": 516,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 20,
+     "mesh_code": "53372625",
+     "mesh_max_cm": 13
+    },
+    {
+     "id": "49142",
+     "elev_m": 273,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 15,
+     "mesh_code": "53384404",
+     "mesh_max_cm": 9
+    },
+    {
+     "id": "52041",
+     "elev_m": 460,
+     "snow_days": 67.9,
+     "years": "1991-2020",
+     "max_cm": 139,
+     "mesh_code": "54373068",
+     "mesh_max_cm": 139
+    },
+    {
+     "id": "52051",
+     "elev_m": 452,
+     "snow_days": 40.6,
+     "years": "1991-2020",
+     "max_cm": 99,
+     "mesh_code": "54373284",
+     "mesh_max_cm": 93
+    },
+    {
+     "id": "52146",
+     "elev_m": 560,
+     "snow_days": 6.1,
+     "years": "1991-2020",
+     "max_cm": 55,
+     "mesh_code": "54371280",
+     "mesh_max_cm": 45
+    },
+    {
+     "id": "54191",
+     "elev_m": 33,
+     "snow_days": 33.6,
+     "years": "1991-2020",
+     "max_cm": 86,
+     "mesh_code": "57391415",
+     "mesh_max_cm": 83
+    },
+    {
+     "id": "54232",
+     "elev_m": 4,
+     "snow_days": 0.7,
+     "years": "1991-2020",
+     "max_cm": 32,
+     "mesh_code": "56396071",
+     "mesh_max_cm": 23
+    },
+    {
+     "id": "54296",
+     "elev_m": 3,
+     "snow_days": 3.9,
+     "years": "1991-2020",
+     "max_cm": 43,
+     "mesh_code": "56395056",
+     "mesh_max_cm": 34
+    },
+    {
+     "id": "54421",
+     "elev_m": 105,
+     "snow_days": 45.8,
+     "years": "1991-2020",
+     "max_cm": 109,
+     "mesh_code": "56394305",
+     "mesh_max_cm": 104
+    },
+    {
+     "id": "54501",
+     "elev_m": 22,
+     "snow_days": 27.4,
+     "years": "1991-2020",
+     "max_cm": 89,
+     "mesh_code": "56381645",
+     "mesh_max_cm": 77
+    },
+    {
+     "id": "54541",
+     "elev_m": 2,
+     "snow_days": 4.1,
+     "years": "1991-2020",
+     "max_cm": 51,
+     "mesh_code": "56380424",
+     "mesh_max_cm": 42
+    },
+    {
+     "id": "54566",
+     "elev_m": 222,
+     "snow_days": 109.4,
+     "years": "1991-2020",
+     "max_cm": null,
+     "mesh_code": "56390013",
+     "mesh_max_cm": 252
+    },
+    {
+     "id": "54616",
+     "elev_m": 98,
+     "snow_days": 75.1,
+     "years": "1991-2020",
+     "max_cm": 207,
+     "mesh_code": "55386777",
+     "mesh_max_cm": 190
+    },
+    {
+     "id": "54651",
+     "elev_m": 13,
+     "snow_days": 32.2,
+     "years": "1991-2020",
+     "max_cm": 96,
+     "mesh_code": "55385129",
+     "mesh_max_cm": 95
+    },
+    {
+     "id": "54661",
+     "elev_m": 127,
+     "snow_days": 67.9,
+     "years": "1991-2020",
+     "max_cm": 174,
+     "mesh_code": "55385326",
+     "mesh_max_cm": 167
+    },
+    {
+     "id": "54676",
+     "elev_m": 185,
+     "snow_days": 89.0,
+     "years": "1991-2020",
+     "max_cm": 217,
+     "mesh_code": "55385578",
+     "mesh_max_cm": 210
+    },
+    {
+     "id": "54721",
+     "elev_m": 59,
+     "snow_days": 28.8,
+     "years": "1991-2020",
+     "max_cm": 94,
+     "mesh_code": "55385001",
+     "mesh_max_cm": 91
+    },
+    {
+     "id": "54816",
+     "elev_m": 349,
+     "snow_days": 78.4,
+     "years": "1991-2020",
+     "max_cm": 204,
+     "mesh_code": "55383127",
+     "mesh_max_cm": 192
+    },
+    {
+     "id": "54836",
+     "elev_m": 453,
+     "snow_days": 110.4,
+     "years": "1991-2020",
+     "max_cm": 271,
+     "mesh_code": "55383594",
+     "mesh_max_cm": 264
+    },
+    {
+     "id": "54841",
+     "elev_m": 332,
+     "snow_days": 81.5,
+     "years": "1991-2020",
+     "max_cm": 208,
+     "mesh_code": "55383634",
+     "mesh_max_cm": 202
+    },
+    {
+     "id": "55022",
+     "elev_m": 42,
+     "snow_days": 2.1,
+     "years": "1991-2020",
+     "max_cm": 44,
+     "mesh_code": "55373425",
+     "mesh_max_cm": 35
+    },
+    {
+     "id": "55267",
+     "elev_m": 214,
+     "snow_days": 39.9,
+     "years": "1991-2020",
+     "max_cm": 117,
+     "mesh_code": "54375168",
+     "mesh_max_cm": 107
+    }
+   ],
+   "n": 90,
+   "slope": 0.5136030264287786,
+   "intercept": -8.157626471138506,
+   "r2": 0.9364095320777834,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-22",
+   "mesh_cm_star": 236.36210584218333,
+   "mesh_se_cm": 4.382308281857418,
+   "floor_v2": {
+    "n_major": 92,
+    "eligible": true,
+    "basis": "mesh_cm",
+    "method": "v2",
+    "threshold": 172.0,
+    "se": 10.709340522994108,
+    "band": [
+     126.5,
+     212.25
+    ]
+   }
+  }
  }
 }

@@ -778,14 +778,108 @@ def check_inholdings(rows):
     print("Checked Western cadastral outlines", len(seen))
 
 
+def check_swmt(folder):
+    index = json.loads((folder / "index.json").read_bytes())
+    if check_inholdings(index["rows"]):
+        return 1
+    zones = set(index["screened"])
+    if {path.stem for path in folder.glob("*.geojson")} != zones:
+        return fail("SW Montana zone inventory")
+    outlines = {}
+    for name in sorted(zones):
+        rows = json.loads((folder / (name + ".json")).read_bytes())["rows"]
+        geo = json.loads((folder / (name + ".geojson")).read_bytes())
+        if rows and check_inholdings(rows):
+            return 1
+        expected = []
+        for row in rows:
+            key = row["snowrecon_id"]
+            if row["zone"] != name or outlines.setdefault(key, row["geometry"]) != row["geometry"]:
+                return fail("SW Montana conflicting outline " + key)
+            expected.append(dict(type="Feature", properties=dict(id=key, tier=row["tier"]),
+                                 geometry=row["geometry"]))
+        if geo != dict(type="FeatureCollection", features=expected):
+            return fail("SW Montana GeoJSON mismatch " + name)
+    report = json.loads((folder / "report.json").read_bytes())
+    for key in report["suppressed_by_failure"]:
+        outlines.pop(key)
+    if outlines != {row["snowrecon_id"]: row["geometry"] for row in index["rows"]}:
+        return fail("SW Montana index outlines")
+    print("Checked SW Montana outlines", len(outlines), "across", len(zones), "windows")
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_inholdings(json.loads((ASSETS / "nevada/index.json").read_bytes())["rows"]):
+            return 1
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/carson/index.json").read_bytes())["rows"]):
+            return 1
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/utah/index.json").read_bytes())["rows"]):
+            return 1
+        northwest = ASSETS / "snowrecon_us/panhandle/index.json"
+        if northwest.exists():
+            from snowrecon_panhandle import check_neighbors
+            check_neighbors(json.loads(northwest.read_bytes())["rows"])
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
+            return 1
+        from shapely.ops import unary_union
+        truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        sierra = ASSETS / "snowrecon_us/sierra-west"
+        west_rows = json.loads((sierra / "plots.json").read_bytes())["rows"]
+        if [r["snowrecon_id"] for r in west_rows] != json.loads((sierra / "report.json").read_bytes())["new_ids"]:
+            return fail("Sierra West inventory mismatch")
+        if west_rows and check_inholdings(west_rows):
+            return 1
+        if check_inholdings(truckee):
+            return 1
+        for row in truckee:
+            parts = [shape(part) for part in row["parcels"]]
+            if (len(parts) != len(row["parcel"].split(" + "))
+                    or any(p.geom_type != "Polygon" or not p.is_valid or p.is_empty for p in parts)
+                    or unary_union(parts).symmetric_difference(shape(row["geometry"])).area >= 1e-12):
+                return fail("Truckee member outlines " + row["snowrecon_id"])
+        if (ASSETS / "snowrecon_us/wa-west").exists():
+            from check_wa_west import polygons as wa_west_polygons
+            wa_west_polygons(ASSETS / "snowrecon_us/wa-west", check_inholdings)
+        from snowrecon_south_checks import polygons as south_polygons
+        if (ASSETS / "snowrecon_us/south-cascades").exists():
+            south_polygons(ASSETS / "snowrecon_us/south-cascades", check_inholdings)
+        from snowrecon_bigbelt import check_geometry
+        check_geometry(json.loads((ASSETS / "snowrecon_us/bigbelt-seam/index.json").read_bytes())["rows"])
+        nv_rows = json.loads((ASSETS / "snowrecon_us/nv-sweep/index.json").read_bytes())["rows"]
+        if nv_rows and check_inholdings(nv_rows):
+            return 1
+        for row in nv_rows:
+            lines = shape(row["neighbors"])
+            if lines.geom_type != "MultiLineString" or not lines.is_valid:
+                return fail("Nevada sweep neighbors " + row["snowrecon_id"])
+        from snowrecon_clearwater import check_geometry as check_clearwater
+        check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
+        from snowrecon_mtid_gaps import check_geometry as check_mtid
+        check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
+        from snowrecon_id_sweep import check_geometry as check_id_sweep
+        check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/mtidwy-assemblies").exists():
+            from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
+            check_assemblies(ASSETS / "snowrecon_us/mtidwy-assemblies")
+        if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
+            from snowrecon_mtidwy_recovery import check_geometry as check_recovery
+            check_recovery(json.loads((ASSETS / "snowrecon_us/mtidwy-recovery/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/pnw-sweep").exists():
+            from check_pnw_sweep import check_geometry as check_pnw
+            check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
+            if (ASSETS / "snowrecon_us/pnw-recovery").exists():
+                check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-recovery/index.json").read_bytes())["rows"])
+        if check_swmt(ASSETS / "snowrecon_us/swmt"):
+            return 1
+        from snowrecon_wyoming_map import check as check_wyoming
+        check_wyoming(ASSETS / "snowrecon_us/wyoming")
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
         lots = inventory()
@@ -1080,13 +1174,44 @@ def check_bundle():
     return 0
 
 
+def check_resume():
+    from shapely import union_all
+    import snowrecon_g02_22_resume as resume
+    sites = json.loads(resume.REPORT.read_bytes())["sites"]
+    if resume.packet(sites).encode() != resume.PACKET.read_bytes():
+        raise ValueError("Run 93 parcel packet mismatch")
+    for site in sites:
+        base = shape(site["map"]["base"])
+        parts = [shape(p["geometry"]) for p in site["map"]["parcels"]]
+        if (not parts or any(not g.is_valid or g.area <= 0 for g in parts)
+                or not base.equals(union_all(parts)) or resume.c.digest(base) != site["fingerprint"]):
+            raise ValueError("Run 93 lot geometry mismatch")
+    print("Checked Run 93 outlines and packet", len(sites))
+
+
 def main():
+    check_resume()
+    from snowrecon_mountain_checks import check_polygons
+    check_polygons(ASSETS, check_inholdings)
     from snowrecon_capacity_frontier import check as check_capacity
     check_capacity()
     from snowrecon_decision_deck import generate
     generate(check=True)
     from snowrecon_opportunity import check_products
     check_products()
+    import snowrecon_floor_currency as currency
+    currency.build(check=True)
+    import snowrecon_g02_22_search as current
+    current.check_packets()
+    import snowrecon_current_cards as current_cards
+    report = current.inputs.cached_payload(current.inputs.CURRENT_SEARCH)
+    from snowrecon_hb_discretion import hokkaido
+    evidence = current.inputs.cached_payload(current.inputs.CURRENT_CARDS)
+    if evidence["discretion"] != hokkaido(report):
+        raise ValueError("stale Hokkaido discretion review")
+    current_cards.validate(report, evidence["cards"])
+    current.validate(report)
+    print("Checked G02-22 search, preview gates and hand-off holds")
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
     import snowrecon_preview_search as search

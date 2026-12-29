@@ -227,6 +227,7 @@ const swipe = new Function('localStorage', `
   const isSwipeSkip=()=>false, archives={}, swipes={}, unarchOverrides=new Set(), bookScope='', roomPicks={};
   const saveArchives=()=>{}, saveUnarch=()=>{}, snowHist=[], snowIdx=0;
   let snowTab='japan';
+  const snowHashes={'#snowrecon-west-us':'west-us'};
   ${section('  const SL_KEY =', '  function markPick(')}
   ${section('  const SNOW_TAB_KEY=', '  const CLEARABLE =')}
   ${section('  function saveSnowTab(', '  function isExtraSnowDeck(')}
@@ -288,11 +289,11 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
   return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
     section('  function westEdge(', '  const snowFlag=')+
     section('  const compareMetrics=', '  function rowNotes(')+
-    'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
+    'const snowDirect=true,reviewDecks={handles:()=>false};'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {snowBaseDeck,returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -303,7 +304,9 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
   const api=plannerFixture('',undefined,false,westRows);
   const cards=require('../docs/snowrecon_inholdings.json').rows;
   for(const v of cards) api.snowValues.set(v.snowrecon_id,v);
-  const rows=api.snowDeck('west-us');
+  const rows=api.snowBaseDeck('west-us');
+  assert.deepEqual(api.snowDeck('west-us').map(r=>r.snowrecon_id),
+    cards.filter(v=>v.calibration.tier!=='fail').map(v=>v.snowrecon_id));
   assert.deepEqual(rows.map(r=>r.snowrecon_id),cards.map(v=>v.snowrecon_id));
   for(const row of rows){
     const facts=api.snowFacts(row);
@@ -312,7 +315,15 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
     const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
     assert.ok(snow.includes(facts.station) && snow.includes(facts.parcel));
     assert.match(snow,/Pilot estimates/);
-    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    assert.ok(snow.includes('/100 · '+facts.calibration.tier+' · '));
+    assert.doesNotMatch(snow,/Near miss|12 riders/);
+    checkCalibratedCard(snow,facts);
+    if(facts.calibration.tier==='discretion'){
+      assert.equal(facts.passed,false);
+      assert.equal(api.verifiedPlot(row),false);
+      assert.doesNotMatch(api.snowVerdict(row),/\bpass\b|Blocked:/i);
+      assert.match(api.snowVerdict(row),/included by discretion/);
+    } else assert.ok(snow.includes('Floor '+facts.floor_verdict));
     assert.doesNotMatch(snow,/null m|undefined|V2/);
     assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
   }
@@ -518,10 +529,23 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
   const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
   assert.equal(api.topFeed([basic,premium,deal])[0],deal);
+  // A flag outranks a stale priority bit in the Top Picks order.
+  const stale={...deal,u:'stale',rank_score:99,bench:{flag:'verify area'}};
+  assert.equal(api.topFeed([stale,basic,deal])[0],deal);
   for(const key of ['discount_pct','value']){
     state.sortKey=key;
     assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
   }
+  state.sortKey='discount_pct';
+  const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
+  assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
+  // Flagged asks never supply a discount, from the fallback or a priority comp, and show the warning.
+  const fallback={...basic,u:'fallback',bench:{lvl:'region',n:40,usd_m2:300,disc:99.9,conf:'medium',flag:'verify price'}};
+  const flaggedComp={...deal,u:'flagged',bench:{flag:'verify area'}};
+  assert.deepEqual(api.sortRows([fallback,flaggedComp,benched,deal]).map(r=>r.u).slice(0,2),['benched','deal']);
+  assert.match(api.compNote(fallback),/Verify price/);
+  assert.match(api.compNote(flaggedComp,true),/Verify area/);
+  assert.doesNotMatch(api.compNote(flaggedComp),/below local median/);
   assert.equal(api.compNote(basic),'');
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);
@@ -541,15 +565,19 @@ test('family swipe filter and card show supported deals and tolerate legacy rows
   const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
     comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
   const old={...card,code:'2',comp:undefined};
+  const flagged={...card,code:'3',bench:{flag:'verify price'}};
   const filters={};
   const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
     const mine={},FOCUS=null;
     let country='Views at or below comps';
     ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
     return {queue,cardHtml};
-  `)([old,card],()=>filters,String,String);
+  `)([old,card,flagged],()=>filters,String,String);
+  // A flagged card with a stale priority bit is neither counted nor queued as a deal.
   assert.match(filters.innerHTML,/Views at or below comps · 1/);
   assert.deepEqual(queue(),[card]);
+  assert.match(cardHtml(flagged),/Verify price/);
+  assert.doesNotMatch(cardHtml(flagged),/local median/);
   assert.match(cardHtml(card),/25% below local median/);
   assert.match(cardHtml(card),/7 area asks/);
   assert.doesNotMatch(cardHtml(old),/local median/);
@@ -680,7 +708,11 @@ const directLink = new AsyncFunction('readJSON', 'location', `
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
         userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
   function render(){}
-  ${section('  let MANIFEST;', '  // A code or import link')}
+  ${section('  let MANIFEST;', '  const snowHashes =')}
+  // This fixture exercises the root route. Region modules resolve relative to
+  // docs/index.html in the browser, not to the test directory under Node.
+  const snowHashes={'#snowrecon':null};
+  ${section('  // A view is a subset', '  // A code or import link')}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
   ${section('  function mergeListings(', '  // ---- cross-references:')}
@@ -914,6 +946,25 @@ test('return calibration is evidence only and graded preview names remaining gat
   assert.match(panel(),/0 additional plots/);
 });
 
+function checkCalibratedCard(snow,v){
+  const c=v.calibration, days=c.gates.capacity.value;
+  assert.ok(snow.includes('4 riders above floor · capacity '+(days==null?'unverified':days.toFixed(2)+' days')));
+  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders|\d+\.\d{4,} m/);
+  if(c.floor_m==null){
+    assert.match(snow,/Floor unverified/);
+    assert.doesNotMatch(snow,/Floor ✗|Floor fail|margin/);
+  } else {
+    assert.ok(snow.includes(c.floor_m.toFixed(1)+' ±'));
+    assert.match(snow,/\d+\.\d{2} m vertical above floor · margin [+-]?\d+\.\d{2} m vs /);
+  }
+  if(c.tier==='discretion'){
+    assert.ok(snow.includes('Return 149.36 m — 0.64 m under 150 m, included by discretion'));
+    assert.ok(snow.includes('252.21 m relief'));
+    assert.ok(snow.includes('150.21 m vertical above floor · margin +0.21 m'));
+    assert.doesNotMatch(snow,/\bpass\b/i);
+  }
+}
+
 test('Bitterroot planner rows stay separate from Montana and reload by stable parcel IDs', async ()=>{
   const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/bitterroot/index.json')));
   const loader=new AsyncFunction('readJSON','DATA','slim',
@@ -926,15 +977,35 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   assert.equal(snowBaseDeck('montana').length,0);
   const row=deck[0];
   assert.equal(row.snowrecon_id,'BR-'+snapshot.rows[0].ids.join('-'));
-  assert.equal(snowValues.get(row.snowrecon_id).region_floor_m,snapshot.floor);
+
   const planner=plannerFixture('',undefined,false,deck);
-  planner.snowValues.set(row.snowrecon_id,snowValues.get(row.snowrecon_id));
+  const snowSection=planner.SNOW_SECTIONS.find(s=>s.key==='snow');
+  for(const plot of deck){
+    const v=snowValues.get(plot.snowrecon_id);
+    planner.snowValues.set(plot.snowrecon_id,v);
+    const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
+    assert.equal(v.floor_verdict,verdict);
+    if(v.calibration.tier==='discretion') assert.match(snowSection.summary(plot),/included by discretion/);
+    else if(v.calibration.shortfall) assert.match(snowSection.summary(plot),/under 150 m · unverified/);
+    else assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
+    checkCalibratedCard(snowSection.render(plot),v);
+  }
   const sections=planner.snowSections(row,deck);
-  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','station floor','T-bar corridor'])
+  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','4 riders above floor','T-bar corridor'])
     assert.ok(sections.includes(text),text);
   assert.equal(planner.verifiedPlot(row),false);
   const api=await fixture();
   api.files['bitterroot/index.json']=snapshot;
   const saved=await api.resolveSaved([[row.u,{cf:'USA'}]]);
   assert.equal(saved.get(row.u).snowrecon_id,row.snowrecon_id);
+});
+
+
+test('US shortfall text truncates measurements and distinguishes missing evidence',()=>{
+  const note=new Function(section('  const usCentimetres=', '  function usFloorStatus(')+'return usDiscretion')();
+  const render=(gate,value,tier)=>note({calibration:{tier,shortfall:{gate,value,threshold:150}}});
+  assert.equal(render('intermediate',149.996,'discretion'),'Return 149.99 m — 0.01 m under 150 m, included by discretion');
+  assert.equal(render('intermediate',147,'unverified'),'Return 147.00 m — 3.00 m under 150 m · unverified');
+  assert.equal(render('vertical',145,'unverified'),'Relief 145.00 m — 5.00 m under 150 m · unverified');
+  assert.equal(render('floor',146.95,'discretion'),'Vertical above floor 146.95 m — 3.05 m under 150 m, included by discretion');
 });

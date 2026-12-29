@@ -1,6 +1,25 @@
 /* Interactive Leaflet map for SnowRecon Plot Swipe cards.
    Relative fetches only, so GitHub Pages and rawcdn.githack both work. */
 (function (global) {
+  // The published Japanese reports share this script. Keep the reviewed reports
+  // available for evidence while routing their original bookmarks into Swipe.
+  const reports = {
+    candidate_book:'top-picks', g02_22_resume:'top-picks', niseko_g02_22:'top-picks',
+    fringe_g02_22:'fringe', capacity_new_sites:'capacity-new-sites',
+    rankoshi_resume:'rankoshi-resume', ashibetsu_g02_22:'ashibetsu', furano_roads:'furano-roads'
+  };
+  const report = global.location?.pathname?.match(/\/snowrecon_(\w+)\.html$/);
+  if (report && Object.hasOwn(reports, report[1])) {
+    const url = new URL(global.location.href);
+    if (!url.searchParams.has('evidence') && url.hash !== '#roads') {
+      const [id, layers] = url.hash.slice(1).split('?');
+      const plot = id || url.searchParams.get('plot') || (report[1] === 'niseko_g02_22' ? 'R96-994343341272' : '');
+      if (plot) url.searchParams.set('plot', decodeURIComponent(plot));
+      url.pathname = url.pathname.replace(/[^/]+$/, 'index.html');
+      url.hash = 'snowrecon-' + reports[report[1]] + (layers ? '?' + layers : '');
+      global.location.replace(url);
+    }
+  }
   const NOTES_KEY = 'snowrecon_map_notes_v1';
   const ROOMS_KEY = 'snowrecon_map_notes_by_room_v1';
   const PENDING_KEY = 'snowrecon_map_notes_pending_v1';
@@ -202,6 +221,67 @@
     all[id].pins = all[id].pins.map((p, i) => cleanPin(p, i + 1)).filter(Boolean);
     return all[id];
   }
+  // The Northwest shard is optional so an unavailable source cannot hide existing cards.
+  const northwest = new Map();
+  async function appendNorthwest(read, paths, listings, facts, westernListing) {
+    const data = await read(paths['#snowrecon-west-us']).catch(() => null);
+    if (!Array.isArray(data?.rows)) return;
+    northwest.clear();
+    const older = listings.filter(r => r.deck === 'west-us');
+    const added = data.rows.map(({geometry,...v}) => {
+      northwest.set(v.snowrecon_id, v);
+      facts.set(v.snowrecon_id, v);
+      return {...westernListing(v),westGeometry:geometry};
+    });
+    const tier = row => {
+      const v = facts.get(row.snowrecon_id);
+      return ({pass:0,discretion:1,near:2,unverified:3,fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 4);
+    };
+    [...added,...older].sort((a,b) => tier(a)-tier(b)).forEach((row,i) => {
+      row.deck_rank = i+1;
+      facts.get(row.snowrecon_id).deck_rank = i+1;
+    });
+    listings.push(...added);
+  }
+
+  function northwestBadge(v) {
+    const verdict = document.getElementById('snowVerdict');
+    if (!verdict || verdict.querySelector('[data-northwest]')) return;
+    const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const reason = {floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.dataset.northwest = v.tier;
+    badge.style.color = {pass:'#7ce38b',discretion:'#ffd183',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.textContent = 'NW · '+v.zone+' · '+label+(reason?' · '+reason:'');
+    if (v.discretion) {
+      const d = v.discretion;
+      const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
+      badge.style.whiteSpace = 'normal';
+      badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
+        d.threshold_m+' m'+(v.tier==='discretion'?', included by discretion':' · snowline and capacity unverified');
+    }
+    verdict.prepend(badge);
+    const blocker = verdict.querySelector('strong');
+    if (blocker) blocker.textContent = 'Title and access unverified';
+    const card = document.querySelector('#snow-section-snow .snow-metrics');
+    if (!card) return;
+    const edge = [v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const publicLine = document.querySelector('.snow-public-land');
+    if (publicLine) publicLine.textContent = (edge || (v.public_adjacent?'Other public land':'No public edge'))+
+      ' within 50 m · PAD-US fee land. Private candidate only. Title, access and permits unverified.';
+    const capacity = v.active_capacity_days==null?'capacity unverified':v.active_capacity_days.toFixed(2)+' days above floor';
+    const detail = document.createElement('div');
+    detail.textContent = '4 riders · 6 laps/day · '+capacity+' · 3–5 day target'+(edge?' · '+edge+' within 50 m':'');
+    if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail,card.children[1] || null);
+    for (const line of card.children) {
+      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
+      if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
+    }
+    const summary = document.querySelector('#snow-section-snow summary span');
+    if (summary) summary.textContent = capacity;
+  }
+
   function plotId(row) {
     return (row && (row.snowrecon_id || row.code)) || '';
   }
@@ -512,6 +592,9 @@
 
   function findPlot(id) {
     const row = map?._snowRow;
+    if (row?.plotGeometry && row.snowrecon_id === id) {
+      return {type:'Feature', properties:{id}, geometry:row.plotGeometry};
+    }
     if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
       return {type:'Feature', properties:{id}, geometry:row.westGeometry};
     }
@@ -564,7 +647,7 @@
     }
   }
 
-  function makeSlope() {
+  function makeSlope(tint) {
     const layer = L.gridLayer({
       maxNativeZoom: 15, maxZoom: 19, zIndex: 250,
       className: 'snow-steepness', attribution: 'Elevation © Mapzen / AWS Terrain Tiles'
@@ -582,6 +665,11 @@
           const rgb = ctx.getImageData(0, 0, 256, 256);
           shadeSlope(rgb.data, coords);
           ctx.putImageData(rgb, 0, 0);
+          if (tint) {
+            ctx.globalCompositeOperation = 'source-in';
+            ctx.fillStyle = tint;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
         } catch (err) {
           canvas.width = 256;
           done(err, canvas);
@@ -813,7 +901,18 @@
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
+    if (row.westNeighbors) {
+      neighborLayer.addLayer(L.geoJSON(row.westNeighbors, {
+        interactive:false, style:{color:STYLE.parcel.color,weight:1.35,opacity:0.9,fill:false}
+      }));
+    }
     const lat = row.lat, lon = row.lon;
+    const outlines = row.review?.map?.outlines ?? row.review?.neighbors;
+    if (outlines?.type || outlines?.[0]?.type) {
+      neighborLayer.addLayer(L.geoJSON(outlines, {
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
+      }));
+    }
     const pad = 0.18;
     const current = currentId;
     (plotsFc.features || []).forEach(ft => {
@@ -838,8 +937,18 @@
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
-    if (currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
-      fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
+    const nw = northwest.has(current);
+    if (row.neighborFile) {
+      fetch(row.neighborFile).then(response => {
+        if (!response.ok) throw new Error('Parcel outlines unavailable');
+        return response.json();
+      }).then(lines => {
+        if (group !== neighborLayer) return;
+        group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
+        bringFront(plotLayer);
+      }).catch(err => console.warn('SnowRecon', err));
+    } else if (!row.review && (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan)))) {
+      fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
           return response.json();
@@ -847,7 +956,7 @@
         .then(data => {
           if (group !== neighborLayer) return;
           // Older western bundles include short edges rounded to a single point.
-          for (const {geometry} of data.features) {
+          for (const {geometry} of (nw ? [] : data.features)) {
             if (geometry.type === 'MultiLineString') {
               geometry.coordinates = geometry.coordinates.filter(line =>
                 line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
@@ -855,7 +964,7 @@
           }
           group.addLayer(L.geoJSON(data, {
             interactive: false,
-            style: feature => feature.properties.forest
+            style: feature => !nw && feature.properties.forest
               ? { ...STYLE.forest, opacity: 0.85, weight: 1.6 }
               : { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
           }));
@@ -893,9 +1002,17 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
-      plotLayer = L.geoJSON(ft, {
-        style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+      const members = row.members || row.nevada?.parcel_shapes;
+      plotLayer = L.geoJSON(members || ft, {
+        style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: row.westNeighbors || ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      // Draw individual cadastral rings over the cyan footprint.
+      const wave = waveTwo.get(currentId);
+      if (wave) wave.parcels.forEach((geometry,i) => {
+        const lot = L.geoJSON(geometry, {style:{color:STYLE.parcel.color,weight:1.75,opacity:1,fill:false}});
+        lot.bindTooltip(wave.parcel.split(' + ')[i], {sticky:true});
+        plotLayer.addLayer(lot);
+      });
       if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) {
         const layer = plotLayer;
         beltOverlay(currentId).then(data => {
@@ -911,6 +1028,13 @@
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
       plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
+      // Keep internal boundaries visible inside a contiguous assembly.
+      const nw = northwest.get(currentId);
+      if (nw) nw.parcels.forEach((geometry,i) => {
+        const lot = L.geoJSON(geometry, {style:{color:STYLE.parcel.color,weight:1.75,opacity:1,fill:false}});
+        lot.bindTooltip(nw.parcel.split(' + ')[i], {sticky:true});
+        plotLayer.addLayer(lot);
+      });
     } else if (row.lat != null && row.lon != null) {
       plotLayer = L.featureGroup([
         L.marker([row.lat, row.lon]).bindTooltip(currentId || 'plot')
@@ -925,11 +1049,79 @@
     if (notes.value !== value) notes.value = value;
   }
 
+  const waveTwo = new Map();
+  async function westernDeck(read, shards) {
+    const sources = await Promise.allSettled(shards['#snowrecon-west-us'].map(path => read(path)));
+    const rows = sources.flatMap(s => Array.isArray(s.value?.rows) ? s.value.rows : []);
+    // Adjoining variants from one seed share the same clipped parcel lines.
+    for (const {value} of sources) {
+      if (value?.contexts) for (const row of value.rows) row.neighbors = value.contexts[row.seed];
+    }
+    const adjustments = sources.find(s=>s.value?.adjustments)?.value.adjustments || {};
+    for (const v of rows) {
+      const update = adjustments[v.snowrecon_id];
+      // A calibrated shortfall supersedes the older whole-metre adjustment.
+      if (update && !v.calibration?.shortfall) Object.assign(v,update,{zone:v.area,parcels:[v.geometry]});
+    }
+    const order = v => ({pass:0, discretion:1, near:2, unverified:3, fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 5);
+    // Stable sorting keeps the original order within each tier. Combined ranks change.
+    rows.sort((a,b) => order(a)-order(b));
+    rows.forEach((v,i) => {
+      v.deck_rank = i+1;
+      if (v.wave === 2 || v.wave === 'rich' || v.wave === 'truckee' || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
+    });
+    return {rows};
+  }
+
+  function waveBadge(v) {
+    const verdict = document.getElementById('snowVerdict');
+    if (!verdict || verdict.querySelector('[data-wave-tier]')) return;
+    const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const reason = {intermediate:'15–25° return',floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.dataset.waveTier = v.tier;
+    badge.style.color = {pass:'#7ce38b',discretion:'#ffd183',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.textContent = (v.wave===2?'Wave 2 · ':'Western · ')+v.zone+' · '+label+(reason?' · '+reason:'');
+    if (v.wave === 'truckee') {
+      badge.style.whiteSpace = 'normal';
+      if (v.mapped_lifts) badge.textContent += ' · Mapped lifts · control only';
+      badge.textContent += ' · '+v.drop+' m relief · '+v.vert_above_snowline_m+' m above floor · '+v.return_15_25_m+' m return';
+    }
+    if (v.discretion) {
+      const d = v.discretion;
+      const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
+      badge.style.whiteSpace = 'normal';
+      badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
+        d.threshold_m+' m'+(v.tier==='discretion'?', included by discretion':' · snowline and capacity unverified');
+    }
+    verdict.prepend(badge);
+    const blocker = verdict.querySelector('strong');
+    if (blocker) blocker.textContent = 'Title and access unverified';
+    const card = document.querySelector('#snow-section-snow .snow-metrics');
+    if (!card) return;
+    const edge = [v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const detail = document.createElement('div');
+    detail.textContent = '4 riders · 6 laps/day · '+(v.active_capacity_days==null?'above-floor capacity unverified':
+      v.active_capacity_days.toFixed(2)+' days above floor · '+v.ski_ac_above_floor.toFixed(1)+' skiable ac')+
+      (edge?' · '+edge+' within 50 m':'');
+    if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail, card.children[1] || null);
+    // The legacy card has a binary verdict and describes the separate gross scenario.
+    for (const line of card.children) {
+      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
+      if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
+    }
+    const summary = document.querySelector('#snow-section-snow summary span');
+    if (summary) summary.textContent = 'Above-floor vertical · '+(v.vert_above_snowline_m==null?'unverified':v.vert_above_snowline_m+' m');
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
+    if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
+    if (northwest.has(id)) northwestBadge(northwest.get(id));
     const notes = document.getElementById('snowNotes');
     const exp = document.getElementById('snowExport');
     if (notes) {
@@ -1098,14 +1290,14 @@
     const x=Number(code.slice(2,4))*80+Number(code[5])*10+Number(code[7]);
     return [[y/120,100+x/80],[(y+1)/120,100+(x+1)/80]];
   }
-  function bindOpportunity(target,id,{options,button}) {
+  function bindOpportunity(target,id,{options,button},delta=false) {
     const select=document.createElement('select');
     select.id='snowGridMode';
     select.setAttribute('aria-label','Opportunity grid floor policy');
     for (const key of ['active','v1','v2']) select.add(new Option(key,key));
     select.value=options.gridMode;
     select.onchange=()=>options.changeGrid(select.value);
-    button.after(select);
+    if(!delta) button.after(select);
     const layer=L.layerGroup();
     // Leaflet can redraw synchronously on moveend while a frame is pending.
     // That clears the frame ID before teardown can cancel the callback.
@@ -1124,6 +1316,21 @@
     function draw() {
       layer.clearLayers();
       const bounds=target.getBounds().pad(.1);
+      if(delta){
+        if(target.getZoom()<9) return;
+        for(const code in options.delta){
+          const box=meshBounds(code);
+          if(!bounds.intersects(box)) continue;
+          const [,,old,current]=options.delta[code];
+          if(old==null || current==null) continue;
+          const change=current-old;
+          const color=change>0?'#41c5ff':change<0?'#ff8952':'#cdd6da';
+          L.rectangle(box,{renderer,color,weight:1,opacity:.7,fillOpacity:Math.min(.75,.18+Math.abs(change)/60)})
+            .bindTooltip((change>0?'+':'')+change+' cm · '+code).addTo(layer);
+        }
+        button.dataset.visible=layer.getLayers().length;
+        return;
+      }
       for (const group of options.grid.cells) {
         const pass=group[select.value]==='pass';
         const open=pass && group.screen==='open';
@@ -1261,6 +1468,11 @@
           } catch { if(layer) target.removeLayer(layer); failed(); }
         };
       }},
+    {key:'snowDelta', label:'Snow Δ cm · G02-22 − G02-12 (z9+)', group:'terrain',
+      available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasDelta,
+      legend:[{swatch:{rgb:'65,197,255'},text:'Deeper'},{swatch:{rgb:'255,137,82'},text:'Shallower'},
+              {swatch:{rgb:'205,214,218'},text:'Same'}],
+      bind:(target,id,ctx)=>bindOpportunity(target,id,ctx,true)},
     {key:'opportunity', label:'Opportunity grid', group:'terrain',
       available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasGrid,
       legend:[{swatch:{rgb:'33,213,155'},text:'Open'},
@@ -1329,7 +1541,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasDelta:!!options.delta, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');
@@ -1339,7 +1551,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    else if (!row.westNeighbors && !row.nevada?.parcel_shapes && row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
@@ -1480,6 +1692,14 @@
     else prompt('Copy notes & pins JSON', text);
   }
 
+  // Leaflet tracks window resizes, but dialogs and cards can resize independently.
+  function observeMapSize(target) {
+    if (!global.ResizeObserver) return;
+    const observer = new ResizeObserver(() => target.invalidateSize({animate:false}));
+    observer.observe(target.getContainer());
+    target.once('unload', () => observer.disconnect());
+  }
+
   function unmountMap() {
     clearTimeout(terrainState.timer);
     clearTimeout(tbarState.timer);
@@ -1580,6 +1800,12 @@
       boxZoom: true,
       attributionControl: true
     });
+    // Leaflet focuses the whole map on mousedown. In a scrolling card this can
+    // move a pin out from under the pointer before mouseup, losing the click.
+    const focusMap = () => el.focus({preventScroll:true});
+    el.addEventListener('mousedown', focusMap, true);
+    map.once('unload', () => el.removeEventListener('mousedown', focusMap, true));
+    observeMapSize(map);
     map._snowRow = row;
     selection = readLayers();
     setBase(selection.base);
@@ -1721,6 +1947,7 @@
 
   function mountLiftPreview(dialog, row, decision=false, capacity) {
     const target = L.map(dialog.querySelector('.lift-map'), {touchZoom:true, scrollWheelZoom:true});
+    observeMapSize(target);
     const photo=satelliteLayer(true).addTo(target);
     const topo=decision ? topoLayer(true) : null;
     const base = L.geoJSON(row.map.base, {style:{color:STYLE.base.color,weight:3,fillOpacity:.03}}).addTo(target);
@@ -1734,17 +1961,33 @@
     const layers = {
       slope:makeSlope(),
       route:line(row.map.cat,{...STYLE.route,weight:4}),
-      return_track:line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
-      tbar:decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
+      return_track:row.map.natural ? L.geoJSON(row.map.natural,{style:{color:'#00f2d0',weight:1,fillOpacity:.4}})
+        : line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
+      tbar:decision && !row.map.tbar ? null : decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
         : line(decision?row.map.tbar:row.lift.line,{color:'#ff6580',weight:4,dashArray:'9 6'})
           .bindTooltip('Failed · '+(decision?row.reason:row.lift.reason)),
       rays
     };
     const bounds = base.getBounds().extend(layers.route.getBounds());
     target.fitBounds(bounds,{padding:[16,16]});
-    const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
+    const keys=[...LAYERS,{key:'rays',label:'View lines'}];
     if(decision){
       Object.assign(layers,{base,parcels,photo});
+      if(row.neighbors){
+        const request=new AbortController();
+        target.once('unload',()=>request.abort());
+        fetch('snowrecon_neighbors/'+encodeURIComponent(row.id)+'.geojson',{signal:request.signal})
+          .then(response=>{
+            if(!response.ok) throw new Error('Parcel outlines unavailable');
+            return response.json();
+          }).then(data=>{
+            if(request.signal.aborted) return;
+            L.geoJSON(data,{interactive:false,style:{className:'decision-neighbors',
+              color:'#ffffff',weight:.8,opacity:.85}}).addTo(parcels);
+          }).catch(()=>{
+            if(!request.signal.aborted) dialog.querySelector('.lift-keys').append(' Surrounding lots unavailable');
+          });
+      }
       if(capacity) for(const spec of envelopes) layers[spec.key]=envelopeLayer(target,capacity,spec);
       keys.push({key:'base',label:'Base'},{key:'parcels',label:'Lots'},{key:'photo',label:'GSI photo'});
     }
@@ -1754,7 +1997,7 @@
       const button=document.createElement('button');
       button.type='button';
       button.dataset.layer=key;
-      button.textContent=key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
+      button.textContent=key==='return_track'&&row.map.natural?'Natural return':key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
       button.style.setProperty('--ink',layer.options?.color || ({base:STYLE.base.color,parcels:'#fff',slope:'#c18aff'}[key]||'#80cfff'));
       const toggle=on=>{
         if(layer===photo) {
@@ -1765,7 +2008,7 @@
       };
       const spec=envelopes.find(e=>e.key===key);
       if(spec) button.style.setProperty('--ink',spec.color);
-      toggle(!spec);
+      toggle(!spec && key!=='rays');
       button.onclick=()=>{
         const on=!target.hasLayer(layer);
         toggle(on);
@@ -1777,8 +2020,9 @@
   }
 
   global.SnowReconMap = {
-    mountLiftPreview, mountDecision,
-    STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
+    westernDeck,
+    mountLiftPreview, mountDecision, observeMapSize, makeSlope, satelliteLayer, topoLayer,
+    appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,

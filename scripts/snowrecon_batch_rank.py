@@ -20,7 +20,7 @@ from snowrecon_resorts import GEOD, batch_views
 import snowrecon_snowline as snow
 
 # JMA observation area codes for Iburi, Shiribeshi and Kamikawa.
-AREAS = {"21": "伊達市 壮瞥町 洞爺湖町", "16": "仁木町 赤井川村 小樽市 留寿都村 喜茂別町 ニセコ町 蘭越町 倶知安町 共和町", "12": "美瑛町 富良野市 上富良野町 中富良野町"}
+AREAS = {"21": "伊達市 壮瞥町 洞爺湖町", "16": "仁木町 赤井川村 小樽市 留寿都村 喜茂別町 ニセコ町 蘭越町 倶知安町 共和町", "12": "美瑛町 富良野市 上富良野町 中富良野町 占冠村"}
 ASSUMPTIONS = dict(riders=12, laps_per_day=6, track_width_m=8, usable_share=.5)
 METRICS = ("connected_ac", "ski_m", "route_drop_m")
 

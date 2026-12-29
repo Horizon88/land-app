@@ -292,13 +292,19 @@ def status(g, layers):
     return land.measure(g, [zones[i] for i in matched], area=lambda p: core.to_metres(p, crs).area)["status"]
 
 
-def floor(name, point, *, region=None, version=None):
+def floor(name, point, *, region=None, version=None, source=climate.MESH_SRC):
     region = region or ("Kamikawa" if name == "南富良野町" else "North44" if name in NORTHERN else "Shiribeshi")
     policy = inputs.policy()
     version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
-    fit = read("data/snowrecon_snowline.json")["regions"][region]
+    fit = read("data/snowrecon_snowline.json")[climate.region_key(source)][region]
+    if fit["mesh_src"] != source:
+        raise ValueError("mixed floor source")
     code = climate.mesh_code(*point[::-1])
-    cm = climate.load_mesh({code}, climate.mesh()["sha256"]).get(code)
+    # Like the opportunity grid, include Wakkanai tile 6841. Previously the
+    # batch looked only in the fit inventory and could not resolve that tile.
+    # Fetch a missing pinned archive on demand, including the G02-12 supplement.
+    from snowrecon_opportunity import depths
+    cm = depths({code}, True, source=source).get(code)
     threshold, se = fit["mesh_cm_star"], fit["mesh_se_cm"]
     if version == "v2":
         op = fit["floor_v2"]
@@ -1286,15 +1292,16 @@ def handoff(plots):
     return batch_csv(plots, excluded())
 
 
-def write_neighbors(path, r, lot):
+def write_neighbors(path, r, lot, *, surrounding=None):
     from snowrecon_shard import encode
     is_honshu = r.get("region") == "Honshu"
     clip = lot.buffer(0.002)
     lines = [sh.geometry.shape(g).boundary for g in r["parcel_geometries"]]
-    for k in sorted(honshu.tiles(clip)) if not is_honshu else ():
-        for g in honshu.fude(k):
-            if clip.intersects(g) and not scan.substantial_overlap(g, lot):
-                lines.append(g.boundary.intersection(clip))
+    if surrounding is None:
+        surrounding = (g for k in sorted(honshu.tiles(clip)) for g in honshu.fude(k)) if not is_honshu else ()
+    for g in surrounding:
+        if clip.intersects(g) and not scan.substantial_overlap(g, lot):
+            lines.append(g.boundary.intersection(clip))
     linework = sh.MultiLineString(
         [g for g in sh.get_parts(sh.union_all(lines)) if g.geom_type == "LineString"]
     )
@@ -1374,8 +1381,10 @@ def publish(data, *, regional_roads=None):
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
         (overlay_dir / f"{pid}.json").write_bytes(raw)
         write_neighbors(neighbors / f"{pid}.geojson", r, lot)
+    current = ROOT / inputs.CURRENT_CARDS
+    decision_ids = {c["id"] for c in read(current)["cards"]} if current.exists() else set()
     for path in [*neighbors.glob("HB-*.geojson"), *overlay_dir.glob("HB-*.json")]:
-        if path.stem not in data["plots"]:
+        if path.stem not in data["plots"] and not (path.parent == neighbors and path.stem in decision_ids):
             path.unlink()
     bundle["features"] = features
     (ROOT / PLOTS).write_text(json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":")))

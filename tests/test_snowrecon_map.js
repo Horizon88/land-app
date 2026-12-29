@@ -161,7 +161,7 @@ test('per-pin edits preserve peer changes and respect deletions', () => {
 });
 
 function leaflet({sandbox}) {
-  const events = {}, el = {style:{}}, input = {focus() {}};
+  const events = {}, el = {style:{}, addEventListener(){}, removeEventListener(){}}, input = {focus() {}};
   const layers = new Set();
   let contents, popupOpen = false;
   const popup = {
@@ -186,7 +186,7 @@ function leaflet({sandbox}) {
     map: () => ({
       removeLayer: layer => layers.delete(layer),
       closePopup() { popupOpen = false; },
-      getContainer: () => el, on(evt, cb) { events[evt+'Map'] = cb; }, invalidateSize() {}
+      getContainer: () => el, once(){}, on(evt, cb) { events[evt+'Map'] = cb; }, invalidateSize() {}
     }),
     featureGroup:group, tileLayer:group, gridLayer:group, divIcon() {},
     marker: () => ({
@@ -493,6 +493,13 @@ if (hasBundle) test('each plot has only public boundary coordinates and forest s
   const plots = JSON.parse(fs.readFileSync(path.join(dir, '../snowrecon_plots.geojson')));
   const expected = fs.readdirSync(dir);
   const ids = new Set(plots.features.map(f => f.properties.id + '.geojson'));
+  const current = JSON.parse(fs.readFileSync(path.join(assets, 'snowrecon_current_cards.json')));
+  for (const card of current.cards) {
+    const file = card.id + '.geojson';
+    const bytes = fs.readFileSync(path.join(dir, file));
+    assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'), card.neighbors.sha256);
+    ids.add(file);
+  }
   for (const file of ids) assert.ok(expected.includes(file), file);
   // Marker-only units and Japanese lots retain their nearby linework.
   const source = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/snowrecon_outlines.geojson')));

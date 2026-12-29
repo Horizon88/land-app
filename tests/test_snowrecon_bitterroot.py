@@ -36,8 +36,14 @@ def test_bitterroot_release():
         assert np.allclose(
             br.inverse(*g.centroid.coords[0]), [row["lon"], row["lat"]], atol=2e-6, rtol=0
         )
-        assert row["drop"] >= 150 and row["return_m"] <= row["drop"]
-        assert row["gates"]["floor"] == (row["low"] >= data["floor"])
+        assert br.us.publishable(row) and row["return_m"] <= row["drop"]
+        c = row["calibration"]
+        assert row["gates"]["floor"] is (
+            None
+            if c["floor_m"] is None
+            else c["vert_above_floor_m"] >= br.us.CFG["minimum_vertical_m"]
+            and c["ski_ac_above_floor"] > 0
+        )
         assert row["gates"]["transport"] == (row["cat"] or row["tbar"])
         assert row["storm"] == data["sites"][row["site"]]["storm"]
 

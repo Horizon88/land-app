@@ -1,3 +1,4 @@
+/.plateaus/
 __pycache__/
 *.pyc
 .DS_Store
@@ -11,6 +12,9 @@ venv/
 /docs/listings.json
 /docs/.listings_mirror.json
 /docs/shards/.*
+# Interrupted Gate-away and GHB cursor writes can leave pending files here.
+/docs/shards/cursors/.cursor-*/
+/docs/shards/cursors/.th_npa_*.json
 /docs/.listings_migration.sha256
 
 # Local Nominatim responses, including negative lookups
@@ -24,3 +28,6 @@ venv/
 
 # Public GIS cache for the Western parcel pilot
 /.west/
+/.nv/
+/.carson/
+/.ut/

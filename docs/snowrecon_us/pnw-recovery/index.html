@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<script src="../../snowrecon_legacy.js" data-deck="pnw-recovery"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pacific Northwest · R0 recovery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#101b23;color:#f5f7fb;font:16px/1.55 system-ui;max-width:880px;padding:clamp(16px,5vw,52px)}
+a,small{color:#89dfce}small{font-weight:650;letter-spacing:.12em}h1,h2{line-height:1.15;margin:.6em 0}h1{font-size:clamp(2rem,6vw,3.1rem);letter-spacing:-.04em}h2{font-size:1.35rem;margin-top:1.7em}
+p{color:#c6d4df;max-width:72ch}section{border-left:3px solid #89dfce;background:#192d38;padding:1em 1.2em;margin:1.4em auto}strong{font-size:1.3rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.6em .25em;border-bottom:1px solid #385260;text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-weight:550;color:#b8c9d7}nav{display:flex;gap:1em;flex-wrap:wrap;margin:2em 0}
+@media(max-width:480px){table{font-size:.81rem}}
+</style>
+<small>SNOWRECON &nbsp; / &nbsp; OREGON + WASHINGTON</small>
+<h1>Pacific Northwest recovery</h1>
+<section id="result" aria-live="polite">Loading the R0 audit…</section>
+<h2>Source checks</h2>
+<p>Each ID was checked against its county and source geometry. Each batch was checked against its live record count. Douglas County uses a subset of the same grid.</p>
+<table><thead><tr><th>Source</th><th>Cells</th><th>IDs fixed</th><th>Records</th></tr></thead><tbody id="sources"></tbody></table>
+<p id="outcome"></p>
+<details><summary>Routed pieces and failed gates</summary><div id="pieces"></div></details>
+<h2>Eastern Oregon</h2>
+<p id="east"></p>
+<p>R1 and R2 are diagnostic only. A missing fit leaves snow coverage unknown. Existing rankings stay unchanged.</p>
+<nav><a href="../../index.html#snowrecon-pnw-sweep">Original sweep</a><a href="audit.json">Audit</a><a href="report.json">Gate counts</a><a href="../east-or/closeout.json">Eastern Oregon data</a></nav>
+<script>
+const el=id=>document.getElementById(id);
+Promise.all(['audit.json','report.json','../east-or/closeout.json','index.json'].map(async path=>{
+  const response=await fetch(path);
+  if(!response.ok)throw Error(path);
+  return response.json();
+})).then(([audit,report,east,index])=>{
+  const title=document.createElement('strong');
+  title.textContent=report.passes+' new R0 passes · '+report.tiers.discretion+' discretion';
+  const t=report.totals;
+  el('result').replaceChildren(title,document.createElement('br'),report.screened+' eligible taxlots · '+t.singles+' connected pieces · '+t.routed+' routed');
+  for(const [key,source] of Object.entries(audit.sources)){
+    const tr=el('sources').insertRow();
+    for(const text of [key==='219'?'OR + WA':'Douglas',source.cells.length,source.resolved,source.parity.reduce((n,v)=>n+v.received,0)])tr.insertCell().textContent=text;
+  }
+  el('outcome').textContent='No missing DEM pixels or short batches. Disconnected pieces were screened separately. '+t.road_reject+' missed road access, '+t.relief_reject+' missed relief and '+t.fail+' failed after routing.';
+  const gates={intermediate:'intermediate return',steep:'sustained steepness',floor:'vertical above the snow line'};
+  for(const r of index.rows){
+    const piece=document.createElement('p');
+    piece.textContent=r.county+' · '+r.parcel+' · piece '+r.component+' of '+r.components+' — '+r.tier+' ('+(gates[r.binding_gate]||r.binding_gate)+'). '+r.vert_above_snowline_m+' m above the snow line, '+r.return_15_25_m+' m return.';
+    el('pieces').append(piece);
+  }
+  el('east').textContent=east.conclusion;
+}).catch(()=>el('result').textContent='Audit unavailable. Reload to retry.');
+</script>
+</html>

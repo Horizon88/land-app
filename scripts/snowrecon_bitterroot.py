@@ -7,8 +7,10 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
-from datetime import date, timedelta
-from statistics import mean, median
+if __package__:
+    from . import snowrecon_us_gates as us
+else:
+    import snowrecon_us_gates as us
 import fiona
 import numpy as np
 from pyproj import Transformer
@@ -96,46 +98,19 @@ STATIONS = ("USS0014C05S", "USS0014C12S", "USS0014C13S", "USS0014D02S")
 
 
 def snow():
-    meta = fetch("ghcn", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt")
     sites = {}
-    for line in meta.read_text().splitlines():
-        key = line[:11]
-        if key not in STATIONS:
-            continue
-        dly = fetch(key + ".dly", "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/" + key + ".dly")
-        depth = {}
-        for row in dly.read_text().splitlines():
-            if row[17:21] != "SNWD":
-                continue
-            for i in range(31):
-                cell = row[21 + i * 8 : 29 + i * 8]
-                if cell[6] == " " and int(cell[:5]) >= 0:
-                    depth[date(int(row[11:15]), int(row[15:17]), i + 1)] = int(cell[:5]) / 10
-        gaps, means = [], []
-        for y in range(2017, 2027):
-            days = [date(y - 1, 12, 1) + timedelta(days=i) for i in range(121)]
-            values = [depth[d] for d in days if d in depth]
-            if len(values) < 110:
-                continue
-            means.append(median(values))
-            storms = [
-                i
-                for i in range(1, 121)
-                if days[i] in depth
-                and days[i - 1] in depth
-                and depth[days[i]] - depth[days[i - 1]] >= 10
-            ]
-            starts = [i for j, i in enumerate(storms) if not j or i > storms[j - 1] + 1]
-            gaps.extend(np.diff(starts).tolist())
+    for key in STATIONS:
+        data = us.weather(key)
+        lat, lon = us.inventory()[data["triplet"]][2]
+        series = data["snwd"]
         sites[key] = dict(
-            lat=float(line[12:20]),
-            lon=float(line[21:30]),
-            elev=float(line[31:37]),
-            winters=len(means),
-            depth=round(median(means), 1),
-            storm=round(mean(gaps), 1),
+            lat=lat,
+            lon=lon,
+            elev=data["elev_m"],
+            winters=series["winters"],
+            depth=series["median"],
+            storm=series["interval"],
         )
-    assert set(sites) == set(STATIONS)
     return sites
 
 
@@ -238,16 +213,14 @@ def terrain(g, raster):
     def pct(m):
         return round(float(m.sum() / mask.sum() * 100), 2)
 
-    days = ski.sum() * 100 * 0.5 / (12 * 6 * 8 * max(10, (high - low) / np.tan(np.radians(22))))
     metrics = dict(
         low=round(low, 1),
         high=round(high, 1),
-        drop=round(high - low, 1),
+        drop=high - low,
         intermediate=pct(mid),
         steep=pct(steep),
         sustained=pct(sustained),
         north=pct(ski & (dy >= abs(dx))),
-        capacity_days=round(float(days), 2),
     )
     return metrics, z, mask, mid, slope
 
@@ -265,7 +238,7 @@ def routes(z, mask, mid, slope):
         if np.array_equal(start, higher):
             break
         start = higher
-    ret = round(float(np.max(start - z)), 1) if mid.any() else 0
+    ret = float(np.max(start - z)) if mid.any() else 0
     # Direct in-parcel fall-line samples between lower and upper deciles.
     lo, hi = z[mask].min(), z[mask].max()
     lower = np.argwhere(mask & (z <= lo + 0.1 * (hi - lo)))
@@ -304,7 +277,6 @@ def routes(z, mask, mid, slope):
 
 def screen():
     sites = snow()
-    floor = min(s["elev"] for s in sites.values() if s["depth"] >= 50)
     lots, context, roads, lands = inventory()
     raster = dem()
     rows = []
@@ -316,7 +288,7 @@ def screen():
             counts["missing_dem"] += 1
             continue
         r = t[0]
-        if r["drop"] < 150:
+        if r["drop"] < us.screening_relief_m():
             continue
         x, y = g.centroid.coords[0]
         lon, lat = inverse(x, y)
@@ -336,15 +308,15 @@ def screen():
             wilderness=round(distance(lands[2], g), 1),
             **routes(*t[1:]),
         )
-        r["gates"] = dict(
-            floor=r["low"] >= floor,
-            road=r["road"] <= 1000,
-            steep=r["sustained"] == 0,
-            intermediate=r["return_m"] >= 150,
-            capacity=r["capacity_days"] >= 3,
-            transport=r["cat"] or r["tbar"],
+        r["calibration"] = us.measure(
+            (t[1], t[2], t[4], abs(raster[1].a * raster[1].e)), r["lat"], r["lon"]
         )
-        rows.append(r)
+        us.apply(r)
+        if us.publishable(r):
+            rows.append(r)
+    floors = [v["calibration"]["floor_m"] for v in rows if v["calibration"]["floor_m"] is not None]
+    # Legacy display can represent only a single crossing. Never use it for decisions.
+    floor = round(floors[0], 1) if len(set(floors)) == 1 else None
     print(len(lots), len(rows), sum(len(r["ids"]) == 1 for r in rows), flush=True)
     return rows, sites, floor, lots, context, counts
 
@@ -355,13 +327,13 @@ def small():
 
 def rank(r):
     return (
-        not all(r["gates"].values()),
+        us.tier_order(r),
         r["road"] > 100,
         not r["gates"]["steep"],
         not r["gates"]["intermediate"],
         not r["gates"]["transport"],
         r["usfs"] > 1,
-        -r["capacity_days"],
+        -(r["calibration"]["models"][us.CFG["active"]]["days_without_refill"] or 0),
         -r["return_m"],
         r["ids"],
     )
@@ -389,6 +361,7 @@ def publish(rows, sites, floor, lots, context, counts):
         )
         out.write_text(json.dumps(dict(plot=geo(g), lines=geo(edges)), separators=(",", ":")))
     summary = dict(rows=rows, sites=sites, floor=floor, counts=counts)
+    summary = us.stamped("docs/bitterroot/index.json", summary)
     (folder / "index.json").write_text(json.dumps(summary, separators=(",", ":")) + "\n")
     print(counts, "all gates passed", sum(all(r["gates"].values()) for r in rows))
 

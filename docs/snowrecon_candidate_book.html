@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hokkaido candidate book · SnowRecon</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c1922;
+        color: #eef6fb;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 900px;
+        margin: auto;
+        padding: 16px;
+      }
+      nav,
+      .line {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      nav {
+        border-bottom: 1px solid #34505d;
+        padding-bottom: 12px;
+      }
+      a,
+      small,
+      .yes {
+        color: #83ebcd;
+      }
+      a {
+        text-underline-offset: 3px;
+      }
+      small {
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      p {
+        margin: 8px 0;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.25;
+        letter-spacing: -0.6px;
+      }
+      h2 {
+        font-size: 18px;
+        margin-top: 22px;
+      }
+      p,
+      footer {
+        color: #b8cad6;
+        font-size: 14px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #173141;
+        border: 1px solid #406070;
+        border-radius: 8px;
+        padding: 9px;
+        cursor: pointer;
+      }
+      select {
+        width: 100%;
+        margin: 14px 0;
+      }
+      .no {
+        color: #ffc17d;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        margin: 12px 0;
+      }
+      .stats div {
+        background: #18303d;
+        padding: 9px;
+        border-radius: 7px;
+        color: #b8cad6;
+        font-size: 12px;
+      }
+      .stats b {
+        display: block;
+        color: white;
+        font-size: 18px;
+      }
+      #map {
+        height: clamp(300px, 41vh, 460px);
+        border-radius: 10px;
+        background: #243c49;
+      }
+      .leaflet-tooltip.lot {
+        background: #10202bc9;
+        color: white;
+        border: none;
+        box-shadow: none;
+        font-weight: bold;
+        padding: 1px 4px;
+      }
+      .leaflet-tooltip.lot:before {
+        display: none;
+      }
+      .leaflet-control-attribution {
+        font-size: 9px !important;
+      }
+      .buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 9px 0;
+      }
+      .buttons button {
+        font-size: 13px;
+        min-height: 38px;
+      }
+      .buttons [aria-pressed="true"] {
+        color: #95f6db;
+        border-color: #78dbbf;
+        background: #163e40;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 7px 2px;
+        border-bottom: 1px solid #314753;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+      summary {
+        padding: 12px 0;
+        cursor: pointer;
+        color: #9be9da;
+      }
+      footer {
+        margin: 24px 0;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      #index a {
+        display: block;
+        padding: 10px 0;
+        border-bottom: 1px solid #314753;
+        text-decoration: none;
+      }
+      @media (min-width: 750px) {
+        .columns {
+          display: grid;
+          grid-template-columns: 1.1fr 1fr;
+          gap: 24px;
+        }
+        #map {
+          height: 460px;
+        }
+        .columns h2:first-child {
+          margin-top: 0;
+        }
+      }
+      @media (min-width: 1000px) {
+        main {
+          max-width: 1600px;
+        }
+        .columns {
+          grid-template-columns: 2fr minmax(320px, 1fr);
+        }
+        #map {
+          height: max(520px, calc(100vh - 160px));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <small>SnowRecon　/　北海道</small
+        ><a href="../data/snowrecon_candidate_book.csv">CSV ↓</a
+        ><a href="snowrecon_edmund_decisions.md">Decisions ↗</a>
+      </nav>
+      <label
+        ><select id="pick" aria-label="Ranked candidates">
+          <option>Loading Hokkaido…</option>
+        </select></label
+      >
+      <section id="card"></section>
+      <details open>
+        <summary>All candidate groups</summary>
+        <div id="index"></div>
+      </details>
+      <section id="control"></section>
+      <footer>
+        <p>
+          Display only · No policy change. Ranked by fewest decisions, both
+          normals clear, summit DSM clear count, nearest of three base lifts,
+          cat distance per 100 m gain, road distance and steep length.
+          Alternatives share a rank and use the original assembly for
+          comparison.
+        </p>
+        <p>
+          GSI elevation and imagery · Ministry of Justice 2026 cadastral XML ·
+          MLIT · JMA · © OpenStreetMap contributors, ODbL. Surface profiles use
+          30 m samples, a 1.7 m observer above GSI ground and a 5 m clearance
+          requirement. Copernicus includes canopy and structures. Different grid
+          spacing, dates and vertical references can also affect the comparison.
+          Actual visibility needs a field check.
+        </p>
+        Contains modified Copernicus DEM data (2021), © DLR e.V. 2010–2014 and ©
+        Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by
+        the European Union and ESA, all rights reserved.
+      </footer>
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id),
+        num = (x, n = 2) => (x == null ? "—" : Number(x).toFixed(n)),
+        ll = (p) => [p[1], p[0]],
+        targetName = (k) =>
+          k === "yotei" ? "Yōtei" : k[0].toUpperCase() + k.slice(1),
+        list = (a) => a.map(targetName).join(", ") || "none",
+        esc = (x) =>
+          String(x)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;"),
+        label = (s) => s.origin || s.id,
+        needs = (s) =>
+          s.needs
+            .map(
+              (k) =>
+                ({
+                  "mesh_src=G02-22": "G02-22",
+                  return_graded: "graded return",
+                  Kamikawa: "Kamikawa v2",
+                  tbar_flag: "T-bar flag",
+                  "verify-doyu": "registry check",
+                })[k] || k,
+            )
+            .join(" + ");
+      let book, map;
+      async function show() {
+        const s =
+            book.groups.find((x) => x.id === location.hash.slice(1)) ||
+            book.groups[0],
+          v = s.view,
+          a = s.access,
+          r = a.rdcl,
+          t = a.osm,
+          m = s.map,
+          parts = m.parcels;
+        el("pick").value = s.id;
+        if (map) map.remove();
+        el("card").innerHTML = `
+ <div class="line"><small>Preview · ${s.rank} / ${book.groups.length}</small><b class="${s.lookup_now ? "yes" : "no"}">${s.lookup_now ? "Lookup now" : "Pending acceptance"}</b></div>
+ <h1>${s.town} ${esc(parts[0].所在)}</h1>
+ <p>${label(s)} · ${parts.length} lots · ${needs(s)}</p>
+ <div class="stats"><div>Snow ’12 → ’22<b style="font-size:16px;white-space:nowrap">${s.snow["G02-12"].cm} → ${s.snow["G02-22"].cm}</b>cm</div>
+ <div>Natural return<b>${num(s.median)} m</b>p25 ${num(s.p25)} m</div><div>Road · OSM<b>${num(s.road_m)} m</b>${t.highway}</div></div>
+ <div class="columns"><div>
+ <div id="map"></div><div class="buttons" id="toggles"></div>
+ <p>White lots · cyan cat route · amber road link. Pitch bands run from blue through green (15–25°) to red. Lift starts show fit in green and failed attempts in orange.</p>
+ <p>${s.layers.pending || ""} ${s.layers.reason || ""}</p>
+ <h2>Access and terrain</h2>
+ <p>Winter access <b class="no">${a.winter}</b> · OSM way ${t.way}. Winter service ${t.winter_service || "untagged"}, seasonal ${t.seasonal || "untagged"}, access ${t.access || "untagged"}.</p>
+ <p>${a.network_m == null ? "No connection measured in the sampled network" : num(a.network_m) + " m by mapped centerline to secondary or larger road"}. Local undirected network only. Legal entry and plowing are unconfirmed.</p>
+ <p>GSI experimental_rdcl · ${r ? [r.rdCtg, r.rnkWidth, r.state].join(" / ") + " · " + num(r.distance_m) + " m from OSM point" : "no match in sampled tiles"}.</p>
+ <p>Snow on G02-12 · ${s.snow["G02-12"].verdict}. G02-22 · ${s.snow["G02-22"].verdict}. Decisions remain open.</p>
+ <p>Relief ${num(s.relief)} m · sustained &gt;35° ${num(s.steep)} m. Cat ${num(s.cat_km, 3)} km · ${num(s.cat_ratio, 4)} km per 100 m. Straight lift ${s.reason || "fits"}.</p>
+ ${s.miss ? '<p class="no">Discretion · median ' + num(s.miss.shortfall ?? s.miss.shortfall_m) + " m short</p>" : ""}
+ ${s.graded ? "<p>Graded drop at 3 / 5 m · " + s.graded.map((x) => num(x)).join(" / ") + " m</p>" : ""}
+ </div><div>
+ <h2>Summit sight lines</h2>
+ <table><tr><th>Target</th><th>GSI bare</th><th>DSM surface</th></tr>
+ ${Object.entries(v.dsm)
+   .map(
+     ([k, d]) =>
+       `<tr><td>${targetName(k)}</td><td>${v.bare[k] == null ? "no data" : v.bare[k] ? "clear" : "blocked"}</td><td class="${d.clear ? "yes" : "no"}">${d.clear ? "clear" : "blocked at " + d.at_m + " m"}</td></tr>`,
+   )
+   .join("")}</table>
+ <p>Turn on View lines to see blocked views in red and clear views in green. Dots mark first clearance misses. Best points shows the GSI pick in white and DSM pick in pink, with dashed green lines for its clear views.</p>
+ <p>Best DSM point · <b class="${v.best.dsm.clear.length ? "yes" : "no"}">${v.best.dsm.clear.length ? list(v.best.dsm.clear) + " clear" : "no clear targets"}</b></p>
+ <details><summary>Best viewpoints · ${v.best.dsm.sampled} points</summary>
+ ${Object.entries(v.best)
+   .map(
+     ([k, b]) =>
+       `<p>${k.toUpperCase()} · ${list(b.clear)} · ${ll(b.observer)
+         .map((x) => num(x, 6))
+         .join(", ")}</p>`,
+   )
+   .join("")}
+ <p>Most targets clear, then highest ground among GLO-30 centres inside the site and the original summit.</p></details>
+ <h2>Storm capacity</h2><p>V2 · 12 riders × 6 laps · days to track out / refill</p>
+ ${s.capacity.map((c) => `<p>T${c.tier} · ${c.missing ? "Not measured · " + c.missing + (c.storm_days ? " · refill " + num(c.storm_days) + " d" : "") : num(c.capacity_days) + " / " + num(c.storm_days) + " d · " + (c.lasts_to_refill ? "lasts" : "short")}${c.view_targets ? " · GSI view " + list(c.view_targets) : ""}</p>`).join("")}
+ <p>Base lifts · ${Object.entries(s.km)
+   .map(([k, d]) => targetName(k) + " " + num(d) + " km")
+   .join(" · ")}</p>
+ <details><summary>MOJ 2026 · audit ${s.audit.status} · ${parts.length} lots</summary>
+ ${parts.map((p) => `<p>${esc(p.所在)} ${esc(p.地番)} · ${num(p.area_m2)} m²</p>`).join("")}
+ <code>${s.audit.sha256}</code></details>
+ ${s.alternatives.length ? `<details><summary>Choose one · ${1 + s.alternatives.length} configurations</summary>${[s, ...s.alternatives].map((c) => `<p>${c.id.slice(0, 12)} · ${num(c.median)} m · ${c.map.parcels.map((p) => esc(p.地番)).join(", ")}</p>`).join("")}</details>` : ""}
+ </div></div>`;
+        window.scrollTo(0, 0);
+        const target = (map = L.map("map", { zoomAnimation: false })),
+          api = SnowReconMap,
+          photo = api.satelliteLayer(true).addTo(map);
+        api.observeMapSize(target);
+        function button(name, action) {
+          const btn = document.createElement("button");
+          btn.textContent = name;
+          btn.onclick = action;
+          el("toggles").append(btn);
+          return btn;
+        }
+        function layer(name, obj, on = false) {
+          const btn = button(name, () => {
+            if (map.hasLayer(obj)) map.removeLayer(obj);
+            else obj.addTo(map);
+            btn.setAttribute("aria-pressed", map.hasLayer(obj));
+          });
+          btn.setAttribute("aria-pressed", on);
+          if (on) obj.addTo(map);
+        }
+        const lots = L.featureGroup();
+        for (const p of parts)
+          L.geoJSON(p.geometry, {
+            style: { color: "white", weight: 2, fillOpacity: 0.05 },
+          })
+            .bindTooltip(esc(p.地番), {
+              permanent: true,
+              direction: "center",
+              className: "lot",
+            })
+            .addTo(lots);
+        const access = L.polyline([ll(s.low), ll(a.point)], {
+          color: "#ffbd47",
+          weight: 5,
+          dashArray: "6 5",
+        });
+        const home = () =>
+          map.fitBounds(lots.getBounds().extend(ll(a.point)), {
+            padding: [16, 16],
+          });
+        home();
+        layer("Lots", lots, true);
+        layer("Road", access, true);
+        layer(
+          "Cat",
+          L.polyline(m.cat.map(ll), { color: "#58def9", weight: 3 }),
+          true,
+        );
+        const rays = L.featureGroup(),
+          origin = ll(v.gsi.observer);
+        for (const [k, d] of Object.entries(v.dsm)) {
+          const color = d.clear ? "#55f991" : "#ff645c";
+          L.polyline([origin, ll(book.targets[k])], { color, weight: 2 })
+            .bindTooltip(k)
+            .addTo(rays);
+          if (d.block)
+            L.circleMarker(ll(d.block), { color, fillOpacity: 1, radius: 4 })
+              .bindTooltip(k + " · " + d.at_m + " m")
+              .addTo(rays);
+        }
+        const best = L.featureGroup(
+          Object.entries(v.best).map(([k, b]) =>
+            L.circleMarker(ll(b.observer), {
+              radius: k === "bare" ? 10 : 6,
+              color: k === "bare" ? "white" : "#ef93ff",
+            }).bindTooltip(k + " · " + list(b.clear)),
+          ),
+        );
+        for (const k of v.best.dsm.clear) {
+          L.polyline([ll(v.best.dsm.observer), ll(book.targets[k])], {
+            color: "#55f991",
+            dashArray: "6 4",
+            weight: 3,
+          })
+            .bindTooltip("Best DSM · " + k)
+            .addTo(best);
+        }
+        const data = s.layers.file
+          ? await (await fetch(s.layers.file)).json()
+          : s.layers;
+        if (map !== target) return;
+        for (const [key, name] of Object.entries({
+          returnPitch: "Pitch",
+          liftFit: "Lift fit",
+          liftGap: "Lift gap",
+        })) {
+          if (!data.features) break;
+          const overlay = L.geoJSON(
+            data.features.filter((f) => f.properties.layer === key),
+            {
+              style: (f) => {
+                const p = f.properties;
+                return {
+                  color:
+                    p.band != null
+                      ? ["#79baff", "#a6e38c", "#28f270", "#ffc24a", "#ff5054"][
+                          p.band
+                        ]
+                      : p.route
+                        ? "#4df482"
+                        : p.kind === "pitch"
+                          ? "#ff5555"
+                          : key === "liftGap"
+                            ? "#ff8aea"
+                            : p.reason
+                              ? "#ff9347"
+                              : "#62ff8f",
+                  weight: p.route === "M0" ? 1 : p.kind === "bottom" ? 2 : 5,
+                  fillOpacity: 0.12,
+                };
+              },
+              onEachFeature: (f, l) => {
+                const p = f.properties;
+                l.bindTooltip(
+                  p.degrees != null
+                    ? num(p.degrees) + "°"
+                    : p.reason || p.route || "Fits",
+                );
+              },
+            },
+          );
+          layer(name, overlay, key === "returnPitch");
+        }
+        layer("View lines", rays);
+        layer("Best points", best);
+        layer("Slope", api.makeSlope());
+        layer("Topo", api.topoLayer(true));
+        button("Site", home);
+      }
+      fetch("snowrecon_candidate_book.json")
+        .then((r) => r.json())
+        .then((data) => {
+          book = data;
+          el("pick").innerHTML = data.groups
+            .map(
+              (s) =>
+                `<option value="${s.id}">${s.rank} / ${data.groups.length}　${s.town} · ${label(s)}</option>`,
+            )
+            .join("");
+          el("index").innerHTML = data.groups
+            .map(
+              (s) =>
+                `<a href="#${s.id}">${s.rank}　${s.town} · ${label(s)}<br><small>${needs(s)}</small></a>`,
+            )
+            .join("");
+          const c = book.decision_only;
+          el("control").innerHTML =
+            `<h2>Decision only · 赤井川 control 3</h2><p>${num(c.median)} m [${num(c.p25)} m] · ${c.base_cm} cm on G02-22. Protected ski-through remains off. Excluded from candidates and lookup.</p>`;
+          el("pick").onchange = (e) => (location.hash = e.target.value);
+          window.addEventListener("hashchange", show);
+          return show();
+        })
+        .catch((e) => {
+          el("card").textContent =
+            "Unable to load candidate evidence. " + e.message;
+        });
+    </script>
+  </body>
+</html>

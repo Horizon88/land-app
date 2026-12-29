@@ -188,6 +188,32 @@ def scenarios(cards, baseline, labels):
     return result
 
 
+def current_rows(cards):
+    """Additional audited current-normal rows only. Keep Run 86 scenarios intact."""
+    for card in cards:
+        require(card["audit"] in inputs.PASSING and card["G02-22"]["verdict"] == "pass",
+                "current handoff eligibility")
+        if card["lane"] == "verify-doyu":
+            continue
+        for lot in card["map"]["parcels"]:
+            row = {k:card[k] for k in ("id","municipality","road_m","land_use","permit","audit",
+                    "floor_v1","floor_v2","resort","resort_km","view_method","station","station_id",
+                    "station_km","observed_pairs","capacity_days","storm_days","lasts_to_refill")}
+            row.update(所在=lot["所在"], 地番=lot["地番"], parcel_area_m2=lot["area_m2"],
+                       projected_crs=card["crs"], assembly_area_ha=card["ha"], vertical_m=card["relief"],
+                       terrain_basis="dem1a", coverage_ratio=1, relief_1a=card["relief"],
+                       return_msr_median=card["median"], return_msr_p25=card["p25"],
+                       steep_1a=card["steep"], return_mode="natural" if card["natural"] else "graded",
+                       cat=True, tbar=not card["flag"], alternative_group=card["group"],
+                       needs="+".join(card["needs"]), view_targets=" ".join(card["view_targets"] or []),
+                       lane="conditional", check="conditional",
+                       map_link=f"https://raw.githack.com/Horizon88/land-app/{MAP_REVISION}/docs/index.html?plot={card['id']}#snowrecon-decisions")
+            row["floor(active)"] = card["active"]
+            row["switch needed"] = " + ".join(card["needs"])
+            row.update(zip(inputs.SNOW_COLUMNS, inputs.snow_fields(card["G02-22"])))
+            yield row
+
+
 def csv_packet(cards, preview):
     out = io.StringIO()
     writer = csv.DictWriter(
@@ -197,6 +223,7 @@ def csv_packet(cards, preview):
         lineterminator="\n",
     )
     writer.writeheader()
+    snow = inputs.snow_labels()
     for c in cards:
         require(c["audit"] in inputs.PASSING, "unaudited site")
         pid = c["id"]
@@ -254,7 +281,9 @@ def csv_packet(cards, preview):
                 shares_lots_with=" ".join(c["shares"]),
                 map_link=f"https://raw.githack.com/Horizon88/land-app/{MAP_REVISION}/docs/index.html?plot={pid}#snowrecon-decisions",
             )
+            row.update(zip(inputs.SNOW_COLUMNS, inputs.snow_fields(snow[pid])))
             writer.writerow(row)
+    writer.writerows(current_rows(inputs.cached_payload(inputs.CURRENT_CARDS)["cards"]))
     return out.getvalue()
 
 
