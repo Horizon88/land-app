@@ -948,8 +948,7 @@ def discretion_review(row, margin):
     if snow not in ("fail", "pass"):
         snow = "unverified"
     eligible = (
-        len(misses) == 1
-        and all(m["tier"] == "discretion" for m in misses.values())
+        all(m["tier"] == "discretion" for m in misses.values())
         and not other
         and snow != "fail"
         and not row["provisional"]
@@ -1102,8 +1101,12 @@ def snow_status(verdict):
     return verdict if verdict in ("pass", "fail") else "unverified"
 
 
-def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisional=False):
-    """Only a passing snow verdict can admit otherwise eligible terrain."""
+def vertical_tier(relief, median, p25, *, connected=..., other=True, snow="unverified", provisional=False):
+    """Count the largest deficit once. Grid-only diagnostics omit connected entirely.
+
+    Explicitly missing measurements fail closed. Compare deficits, not raw heights,
+    because the lower quartile has a different threshold.
+    """
     snow = snow_status(snow)
     from decimal import Decimal
     from math import isfinite
@@ -1111,12 +1114,15 @@ def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisi
     result = dict(tier="fail", shortfall_m=None, label=None, snow_status=snow)
     if not other or provisional or snow == "fail":
         return result
-    misses = []
-    for name, value, limit in (
+    measurements = [
         ("relief", relief, RETURN_MIN),
         ("return", median, RETURN_MIN),
         ("p25", p25, HONSHU_P25_MIN),
-    ):
+    ]
+    if connected is not ...:
+        measurements.append(("connected return", connected, RETURN_MIN))
+    misses = []
+    for name, value, limit in measurements:
         if value is None or not isfinite(value):
             return result
         gap = Decimal(limit) - Decimal(str(value))
@@ -1124,10 +1130,10 @@ def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisi
             misses.append((name, value, limit, gap))
     if not misses:
         result["tier"] = snow
-    elif len(misses) == 1:
-        name, value, limit, gap = misses[0]
-        result["shortfall_m"] = str(gap)
+    else:
+        name, value, limit, gap = max(misses, key=lambda m: m[3])
         if gap <= DISCRETION_MARGIN_M:
+            result["shortfall_m"] = str(gap)
             result["tier"] = "discretion" if snow == "pass" else "unverified"
             note = "included by discretion" if snow == "pass" else "snow unverified"
             # Preserve sub-centimetre misses when display rounding would hide the miss.
@@ -1148,6 +1154,7 @@ def exact_metrics(lots):
         median_m=stats["return_msr"]["median"],
         p25_m=stats["return_msr"]["p25"],
         max_steep_m=stats["steep_msr"]["max"],
+        connected_m=evidence["return_single_3m"],
     )
 
 
@@ -1156,7 +1163,7 @@ def retier(row, lots):
     # early exit, then use the actual grid and all sixteen returns for admission.
     snow = snow_status(row["snow_g02_22_v2"])
     other = (
-        all(row["gates"][g] for g in ("G0", "G1", "G2", "G3", "G5", "G8"))
+        all(row["gates"][g] is True for g in ("G0", "G1", "G2", "G3", "G5", "G8"))
         and not row["public_or_contract_30m"]
         and row["p2"] != "block"
     )
@@ -1172,13 +1179,24 @@ def retier(row, lots):
         if not (CACHE / name).exists():
             save(name, exact_metrics(lots))
         exact = load(name) or {}
+        # Legacy caches rounded the connected span. Refresh before a borderline
+        # measurement could cross either the discretion or the pass boundary.
+        if exact and "connected_m" not in exact and row["return_m"] in (
+            RETURN_MIN - DISCRETION_MARGIN_M, RETURN_MIN
+        ):
+            exact = exact_metrics(lots) or {}
+            save(name, exact)
+        if "connected_m" in exact:
+            row["return_m"] = exact.pop("connected_m")
+            row["gates"]["G6"] = row["return_m"] >= RETURN_MIN
         row["vertical"] = exact
     row.update(
         vertical_tier(
             exact.get("relief_m"),
             exact.get("median_m"),
             exact.get("p25_m"),
-            other=other and row["gates"]["G6"] is True and exact.get("max_steep_m", 100) < 100,
+            connected=row["return_m"],
+            other=other and row["gates"]["G6"] is not None and exact.get("max_steep_m", 100) < 100,
             snow=snow,
             provisional=row["provisional"],
         )
@@ -1297,7 +1315,7 @@ def corridors():
 
 
 def check_corridor_tier(row):
-    """The upstream G6 combines grid statistics. Restore the independent connected-return gate."""
+    """The upstream G6 combines grid statistics. Keep connected return visible within the same vertical decision."""
     snow = snow_status(row["snow_g02_22_v2"])
     row["snow_status"] = snow
     if row["tier"] == "fail":
@@ -1305,13 +1323,14 @@ def check_corridor_tier(row):
     connected = row.get("return_m")
     row["gates"]["G6"] = connected is not None and connected >= RETURN_MIN
     stats = row.get("robustness") or {}
-    other = all(row["gates"].get(g) is True for g in ("G0", "G1", "G2", "G3", "G5", "G6", "G8"))
+    other = all(row["gates"].get(g) is True for g in ("G0", "G1", "G2", "G3", "G5", "G8"))
     other = other and row.get("p2") != "block" and not row.get("public_or_contract_30m")
     row.update(
         vertical_tier(
             row["relief_m"],
             stats.get("median_m"),
             stats.get("p25_m"),
+            connected=connected,
             snow=snow,
             other=other,
             provisional=row["provisional"],

@@ -71,3 +71,39 @@ def test_holds_and_snow():
     row["return_m"] = 120
     d.adjudicate(row)
     assert row["terrain"]["tier"] == "fail"
+
+
+@pytest.mark.parametrize(
+    "changes,tier,gap",
+    [
+        ({}, "discretion", "5"),
+        ({"return_m": 144.99}, "fail", None),
+        ({"relief_m": 144}, "fail", None),
+        ({"median_m": 144.999}, "fail", None),
+        ({"p25_m": 134.999}, "fail", None),
+        ({"return_m": 149, "p25_m": 135.25}, "discretion", "4.75"),
+        ({"road_m": 1001}, "fail", None),
+        ({"land_stop": "farm"}, "fail", None),
+        ({"max_steep_m": 100}, "fail", None),
+        ({"dem": "DEM5A"}, "fail", None),
+        ({"return_m": None}, "fail", None),
+        ({"snow_g02_22_v2": None}, "unverified", "5"),
+        ({"snow_v2": "fail"}, "fail", None),
+        ({"snow_regional_g02_22": "marginal"}, "unverified", "5"),
+    ],
+)
+def test_limiting_vertical(changes, tier, gap):
+    row = dict(land_stop=None, low=[0, 0], dem="DEM1A", relief_m=148, return_m=145,
+               robustness=dict(median_m=147, p25_m=137, max_steep_m=10), road_m=20,
+               snow_v2="pass", snow_g02_22_v2="pass", snow_regional_g02_22="pass")
+    for key, value in changes.items():
+        target = row["robustness"] if key in row["robustness"] else row
+        target[key] = value
+    d.adjudicate(row)
+    assert row["terrain"]["tier"] == tier
+    assert row["terrain"]["shortfall_m"] == gap
+    assert row["gates"]["G4"] is False and row["gates"]["G6"] is False
+    assert row["tier"] == "municipal_asset_hold" and row["registry"]["status"] == "hold"
+    if tier == "discretion":
+        label = row["terrain"]["label"]
+        assert label.startswith("p25 135.25 m" if changes else "connected return 145.00 m")

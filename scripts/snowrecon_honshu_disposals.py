@@ -507,7 +507,7 @@ def adjudicate(r):
         G2=r["low"] is not None,
         G3=r["dem"] == "DEM1A",
         G4=relief is not None and relief >= ledger.RETURN_MIN,
-        G5=bool(stats) and stats["max_steep_m"] < 100,
+        G5=stats.get("max_steep_m") is not None and stats["max_steep_m"] < 100,
         G6=r["return_m"] is not None and r["return_m"] >= ledger.RETURN_MIN,
         G7={"fail": False, "pass": True}.get(status),
         G8=r["road_m"] is not None and r["road_m"] <= 1000,
@@ -516,8 +516,9 @@ def adjudicate(r):
         relief,
         median,
         p25,
+        connected=r["return_m"],
         snow=status,
-        other=all(gates[k] for k in ("G0", "G1", "G2", "G3", "G5", "G6", "G8")),
+        other=r["land_stop"] is None and all(gates[k] is True for k in ("G0", "G1", "G2", "G3", "G5", "G8")),
     )
     stop = r["land_stop"] or next(
         (
@@ -575,6 +576,9 @@ def publish():
     for s in read(SOURCES)["sources"]:
         raw(s)
     groups = read(D / "measured")
+    # Re-evaluate cached measurements under the current rule before publication.
+    for group in groups:
+        adjudicate(group)
     by_key = {k: r for r in groups for k in r["lot_keys"]}
     trees = [
         sh.STRtree([sh.LineString(x) for x in lines]) for lines in (read(D / "lifts"), read(LIFTS).values())
