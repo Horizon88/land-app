@@ -1920,6 +1920,37 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_view_clear():
+    """A survey-only release. No plot records, lot attributes or lookup rows."""
+    import hashlib
+    from snowrecon_inputs import VIEW_CLEAR, VIEW_CLEAR_PACKET, ROOT, cached_payload
+
+    data = cached_payload(VIEW_CLEAR)
+    require(data["sites"] == [] and all(r["trims"] == [] for r in data["rows"]), "Run 110 survey only")
+    for row in data["rows"]:
+        require(set(row) <= set("bounds median dem1a_sha256 keys fingerprint steep no_data masks view trims "
+                "clipped_share graded_3m relief_1a window_hash coverage_ratio gate missing p25 outline "
+                "graded_5m town".split()), "Run 110 evidence fields")
+        require(set(row.get("masks", {})) <= {"band", "steep", "above35"}, "Run 110 masks")
+        for g in [row["outline"], *row.get("masks", {}).values()]:
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon") and
+                    coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), "Run 110 outline")
+    product = ROOT / VIEW_CLEAR
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / VIEW_CLEAR_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run110").iterdir())
+    require(0 < len(shots) <= 6, "Run 110 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 110 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
+            "unreviewed Run 110 survey or screenshots")
+
+
 def check_backlog_105():
     import hashlib
     from snowrecon_inputs import BACKLOG_105, BACKLOG_105_PACKET, ROOT
@@ -2692,6 +2723,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_view_clear()
     check_backlog_105()
     check_capacity_new_sites()
     check_honshu_pairs()
