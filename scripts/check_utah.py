@@ -4,9 +4,11 @@ import math
 import re
 
 if __package__:
+    from . import snowrecon_us_gates as us
     from .check_snowrecon_privacy import coordinates, require
     from .snowrecon_inputs import payload
 else:
+    import snowrecon_us_gates as us
     from check_snowrecon_privacy import coordinates, require
     from snowrecon_inputs import payload
 
@@ -20,6 +22,36 @@ AREAS = {
     "Grand": ("La Sal North",),
     "San Juan": ("La Sal South",),
 }
+
+
+def classify(v):
+    """Use the shared decision, translating transport to the deck's cat label."""
+    vert = v["vert_above_snowline_m"]
+    result = us.evaluate(
+        dict(
+            drop=v["drop"],
+            vert_above_floor_m=vert,
+            ski_ac_above_floor=v["ski_ac_above_floor"] if vert is not None else None,
+            road_m=v["road_m"],
+            steep_sustained=v["steep_sustained"],
+            return_15_25_m=v["return_15_25_m"],
+            transport=v["cat"]["feasible"],
+            models={us.CFG["active"]: dict(days_without_refill=v["private_days"])},
+        )
+    )
+    gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
+    tier = result["tier"]
+    binding = result["binding_gate"]
+    return dict(
+        gates=gates,
+        tier=tier,
+        passed=tier == "pass",
+        binding_gate="cat" if binding == "transport" else binding,
+        floor_verdict={True: "pass", False: "fail", None: "unverified"}[gates["floor"]],
+        return_tier=(
+            "pass" if gates["intermediate"] else "discretion" if tier == "discretion" else "fail"
+        ),
+    )
 
 
 def check_utah(data):
@@ -78,12 +110,14 @@ def check_utah(data):
             )
         gates = v["gates"]
         require(
-            set(gates) == set("floor vertical road steep intermediate cat capacity".split())
+            set(gates) - {"vertical"} == set("floor road steep intermediate cat capacity".split())
             and (gates["capacity"] is None or type(gates["capacity"]) is bool)
             and gates["floor"] is {"pass": True, "fail": False}.get(v["floor_verdict"])
             and all(type(b) is bool for k, b in gates.items() if k not in ("floor", "capacity")),
             "Utah gates",
         )
+        expected = classify(v)
+        require(expected["tier"] != "fail" and all(v[k] == value for k, value in expected.items()), "Utah tier")
         require(len(v["parcel_shapes"]) == len(v["parcel"].split(" + ")), "Utah parcel count")
         for geom in [v["geometry"], *v["parcel_shapes"]]:
             require(

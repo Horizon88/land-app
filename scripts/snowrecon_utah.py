@@ -33,6 +33,7 @@ import snowrecon_inholdings as west
 import snowrecon_snowline as snow
 import snowrecon_us_gates as us
 from snowrecon_inputs import stamped
+from check_utah import classify
 
 SOURCE = "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Parcels_{}/FeatureServer/0"
 WINDOWS = {
@@ -188,12 +189,11 @@ def above_floor(ds, p, fit):
     if not mask.any() or not np.isfinite(z[mask]).all():
         raise ValueError("Incomplete DEM")
     low, high = float(z[mask].min()), float(z[mask].max())
-    minimum = CFG["minimum_vertical_m"]
-    if high - low < minimum - CFG["discretion_margin_m"]:
+    if high - low < us.screening_relief_m():
         return None
     floor = fit["floor_m"]
     vertical = None if floor is None else max(0, high - max(low, floor))
-    if floor is not None and vertical < minimum - CFG["discretion_margin_m"]:
+    if floor is not None and vertical < us.screening_relief_m():
         return None
     gy, gx = np.gradient(z, *ds.res[::-1])
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
@@ -236,54 +236,7 @@ def rank(v):
         - 20 * v["steep_sustained"]
     )
     v["score"] = round(max(0, score), 1)
-    result = us.evaluate(
-        dict(
-            vert_above_floor_m=vert,
-            ski_ac_above_floor=v["ski_ac_above_floor"] if vert is not None else None,
-            se_m=v["se_m"],
-            road_m=v["road_m"],
-            steep_sustained=v["steep_sustained"],
-            return_15_25_m=ret,
-            transport=cat["feasible"],
-            models={CFG["active"]: dict(days_without_refill=days)},
-        )
-    )
-    gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
-    gates["vertical"] = v["drop"] >= minimum
-    # "cat" is the Western transport gate. Gross relief and above-floor
-    # vertical stay separate. Only one measured cutoff may miss by up to 5 m.
-    failed = [k for k, ok in gates.items() if ok is False]
-    unknown = [k for k, ok in gates.items() if ok is None]
-    shortfalls = {
-        "vertical": minimum - v["drop"],
-        "intermediate": CFG["minimum_return_m"] - ret,
-    }
-    if vert is not None and v["ski_ac_above_floor"] > 0:
-        shortfalls["floor"] = minimum - vert
-    binding = next(iter(failed or unknown), None)
-    exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
-    if exception:
-        tier = "unverified" if unknown else "discretion"
-        if unknown:
-            binding = unknown[0]
-    elif (
-        failed == ["capacity"]
-        and not unknown
-        and days >= CFG["capacity_target_days"] * CFG["near_capacity_ratio"]
-    ):
-        tier = "near"
-    else:
-        tier = "fail" if failed else "unverified" if unknown else "pass"
-    v.update(
-        gates=gates,
-        tier=tier,
-        passed=tier == "pass",
-        binding_gate=binding,
-        floor_verdict={True: "pass", False: "fail", None: "unverified"}[gates["floor"]],
-        return_tier=(
-            "pass" if gates["intermediate"] else "discretion" if tier == "discretion" else "fail"
-        ),
-    )
+    v.update(classify(v))
 
 
 def screen(name, sites, anchor):
