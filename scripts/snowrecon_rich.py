@@ -114,24 +114,18 @@ def tribal():
 def rank(v):
     cal = v["calibration"]
     wave.vertical_rank(v)
-    v["vert_above_snowline_m"] = vert = cal["vert_above_floor_m"]
-    gates = v["gates"]
-    if (
-        gates["floor"] is False
-        and gates["vertical"]
-        and all(ok is True for key, ok in gates.items() if key != "floor")
-    ):
-        delta = Decimal(str(CFG["minimum_vertical_m"])) - Decimal(str(vert))
-        if v["ski_ac_above_floor"] and 0 < delta <= CFG["discretion_margin_m"]:
-            v.update(
-                tier="discretion",
-                binding_gate="floor",
-                discretion=dict(
-                    measured_m=vert, threshold_m=CFG["minimum_vertical_m"], shortfall_m=str(delta)
-                ),
-            )
-    if v["tier"] == "fail" and gates["vertical"] and cal["tier"] == "near":
-        v.update(tier="near", binding_gate=cal["binding_gate"])
+    # Keep the Western score and take all decisions from the shared evaluator.
+    v.update(tier=cal["tier"], binding_gate=cal["binding_gate"], discretion=None)
+    note = cal.get("shortfall")
+    if note:
+        v["binding_gate"] = {"vertical": "relief", "intermediate": "return", "floor": "floor"}[
+            note["gate"]
+        ]
+        v["discretion"] = dict(
+            measured_m=note["value"],
+            threshold_m=note["threshold"],
+            shortfall_m=str(Decimal(str(note["threshold"])) - Decimal(str(note["value"]))),
+        )
     v["passed"] = v["tier"] == "pass"
     v["calibration"] = wave.card_calibration(v)
 
@@ -216,7 +210,7 @@ def screen(name, tribal_land):
                     continue
                 stats["assemblies"] += int(len(members) > 1)
                 low, high = wave.relief(ds, p)
-                if high - low < CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]:
+                if high - low < us.screening_relief_m():
                     continue
                 road = float(p.distance(roads.geometries[roads.nearest(p)]))
                 if road > CFG["road_limit_m"]:
@@ -232,10 +226,7 @@ def screen(name, tribal_land):
                 above = us.above_floor(terrain, local)
                 vert = above["vert_above_floor_m"]
                 if vert is not None and (
-                    not above["ski_ac_above_floor"]
-                    or vert
-                    < CFG["minimum_vertical_m"]
-                    - max(CFG["discretion_margin_m"], CFG["near_floor_se"] * local["se_m"])
+                    not above["ski_ac_above_floor"] or vert < us.screening_relief_m()
                 ):
                     continue
                 models = us.capacity(above["ski_ac_above_floor"], vert)

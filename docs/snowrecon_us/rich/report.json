@@ -8,7 +8,7 @@
           "terrain": 264,
           "above_floor": 248,
           "assemblies": 159,
-          "routed": 92
+          "routed": 83
         },
         "Cache": {
           "records": 53,
@@ -43,7 +43,7 @@
           "terrain": 53,
           "above_floor": 44,
           "assemblies": 37,
-          "routed": 7
+          "routed": 6
         },
         "Cache": {
           "records": 174,
@@ -51,7 +51,7 @@
           "terrain": 75,
           "above_floor": 75,
           "assemblies": 101,
-          "routed": 8
+          "routed": 7
         },
         "Weber": {
           "records": 0,

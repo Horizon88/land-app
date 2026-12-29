@@ -17,8 +17,8 @@ Shared 60 km US calibration. The full measurements and bounds are in [fits.json]
 
 | Window | Records | Potentially private | Terrain filter | At floor or above | Pairs | Routed | Passes |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Monte Cristo | 959 | 523 | 277 | 261 | 162 | 95 | 9 |
-| Bear River Plateau | 1121 | 514 | 128 | 119 | 138 | 15 | 1 |
+| Monte Cristo | 959 | 523 | 277 | 261 | 162 | 86 | 9 |
+| Bear River Plateau | 1121 | 514 | 128 | 119 | 138 | 13 | 1 |
 | Garden City | 1305 | 588 | 37 | 12 | 18 | 0 | 0 |
 | Woodruff | 127 | 110 | 110 | Unknown | 18 | 26 | 0 |
 
