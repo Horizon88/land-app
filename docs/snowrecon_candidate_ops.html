@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hokkaido operating dossiers · SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#101921;--muted:#b3c6d3;--mint:#85edc8;--amber:#ffcf82;--rule:#344653;--panel:#192a35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5fafc;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1100px;padding:14px}
+header,.row,nav,.controls,.bands{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header{padding:4px 0 13px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px}
+header b,h2{letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+a{color:var(--mint);font-weight:650;text-underline-offset:3px}
+nav{margin:14px 0}
+button,select{border:1px solid #455e6d;border-radius:8px;background:var(--panel);color:inherit;padding:10px;font:inherit;cursor:pointer;min-height:43px}
+select{min-width:0;flex:1;font-weight:650;font-size:14px}nav button{width:43px}
+h1{font-size:24px;letter-spacing:-.03em;margin:4px 0;line-height:1.25}
+h2{font-size:12px;margin:0 0 9px}
+p,small{color:var(--muted);margin:5px 0 10px}
+#status,.warn{color:var(--amber)}#status{font-size:13px}
+#mode{color:var(--mint);font-size:13px;font-weight:650}
+.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+section{min-width:0}
+#map{height:460px;isolation:isolate;background:#203746;border-radius:10px}
+.controls{margin:12px 0 6px;gap:4px}
+.controls button{font-size:13px;flex:1;padding:8px 4px}
+button[aria-pressed=true]{color:#032d25;background:var(--mint);border-color:var(--mint);font-weight:700}
+#legend{display:flex;gap:5px 12px;align-items:center;flex-wrap:wrap;font-size:12px;min-height:28px;margin:4px 0}
+#legend span:before{content:'';display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:2px;background:var(--ink)}
+dl{display:grid;grid-template-columns:1fr minmax(0,1.1fr);gap:6px 10px;font-size:14px;margin:8px 0}
+dt{color:var(--muted)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+article,details,footer{border-top:1px solid var(--rule);margin-top:14px;padding-top:14px}
+article p,details,footer{font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.metrics div{background:var(--panel);border-radius:8px;padding:9px 7px;font-size:12px;color:var(--muted)}
+.metrics b{display:block;color:white;font-size:18px;letter-spacing:-.03em}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}
+.leaflet-tooltip{background:#132637;color:#fff;border:1px solid #7f98aa;box-shadow:none}
+.bands{overflow:hidden;height:7px;gap:0;border-radius:3px;margin:8px 0 12px}
+.bands span{height:100%}
+footer{color:var(--muted);margin-bottom:20px}
+@media(max-width:760px){.layout{display:block}#map{height:255px}.row{flex-wrap:wrap}h1{font-size:22px}}
+@media(min-width:761px){.geo{position:sticky;top:8px;align-self:start}}
+</style>
+<main>
+<header><b>SnowRecon / Operations</b><span id="index">Hokkaido</span></header>
+<nav><button id="prev" aria-label="Previous site">←</button><select id="pick" aria-label="Candidate"></select><button id="next" aria-label="Next site">→</button></nav>
+<div class="row"><span id="mode">Loading dossiers…</span><a id="swipe">Open in Plot Swipe ↗</a></div>
+<h1 id="place"></h1>
+<p id="status"></p>
+<div class="layout">
+<section class="geo">
+<div id="map" aria-label="Operating evidence map"></div>
+<div class="controls" id="layers"></div>
+<div id="legend"></div>
+<small id="caption"></small>
+</section>
+<section id="info"></section>
+</div>
+<footer>Operations evidence only · No change to eligibility. Keep, Pass and comment pins live in Plot Swipe. Terrain and access require field inspection.<p>MOJ 2026 · GSI elevation and imagery · MLIT G02 · © OpenStreetMap contributors</p><a href="snowrecon_candidate_ops.json">Source fingerprints and calculations</a></footer>
+</main>
+<script src="vendor/leaflet.js"></script><script src="snowrecon_map.js"></script>
+<script>
+const $=s=>document.getElementById(s);
+function add(parent,tag,text,cls){
+  const node=document.createElement(tag);if(text!=null)node.textContent=text;
+  if(cls)node.className=cls;parent.append(node);return node;
+}
+const palette=['#a9c1fa','#50dafa','#55f79d','#ffc35a','#ff617a'];
+const bands=['<8°','8–15°','15–25°','25–35°','>35°'];
+const reasons={fit:'#55f79d',pitch:'#ff718d',cross:'#efabff',clearance:'#ffd35c',no_pair:'#a4b5ce'};
+const layers={returnPitch:'Pitch',liftFit:'Lift fit',liftGap:'Lift gap',cat:'Cat route'};
+const names={'mesh_src=G02-22':'G02-22',return_graded:'graded return',tbar_flag:'T-bar as flag','verify-doyu':'registry check',discretion:'discretion'};
+const fmt=(x,n=2)=>x==null?'Unknown':x.toFixed(n);
+const map=L.map('map',{scrollWheelZoom:false});
+SnowReconMap.satelliteLayer(true).addTo(map);
+const parcels=L.featureGroup().addTo(map),overlay=L.featureGroup().addTo(map);
+let entries=[],pos=0,active='returnPitch',features=[];
+function paint(){
+ overlay.clearLayers();$('legend').replaceChildren();
+ for(const b of $('layers').children)b.setAttribute('aria-pressed',String(active===b.dataset.key));
+ function key(label,color){add($('legend'),'span',label).style.setProperty('--ink',color)}
+ if(active==='returnPitch')bands.forEach((b,i)=>key(b,palette[i]));
+ if(active==='cat'){key('≤25°','#50dafa');key('>25°','#ff617a');key('Nearest pickup','#fff')}
+ if(active==='liftFit')Object.entries(reasons).forEach(([name,c])=>key(name.replace('_',' '),c));
+ if(active==='liftGap'){key('Alignment','#00d6ff');key('Pitch','#ff718d');key('Clearance','#ffd35c')}
+ for(const f of features){
+  const p=f.properties;if(p.layer!==active)continue;
+  let color='#00d6ff',weight=4,dashArray,tip=p.kind;
+  if(p.route==='M0'){color=palette[2];weight=1.5;dashArray='4 4';tip='M0 patch · '+fmt(p.span_m)+' m'}
+  else if(p.route){color=palette[p.band];weight=p.route==='graded'?5:7;tip=p.route+' · '+fmt(p.degrees)+'°'}
+  else if(p.kind==='trace'){color=p.degrees>25?'#ff617a':'#50dafa';tip=fmt(p.degrees)+'°'}
+  else if(p.kind==='pickup'){color='#fff';weight=2;tip='Nearest pickup'}
+  else if(p.kind==='alternative'){color='#55f79d';dashArray='5 4'}
+  else if(p.kind==='pitch'){color=reasons.pitch;weight=7;tip=fmt(p.degrees)+'°'}
+  else if(active==='liftFit'){color=reasons[p.reason||'fit']||reasons.no_pair;weight=p.kind==='bottom'?2:5;tip=p.reason||'Fits'}
+  else if(p.kind!=='best'){color=reasons.clearance}
+  L.geoJSON(f,{style:{color,weight,dashArray,fillOpacity:.18},pointToLayer:(_,ll)=>L.circleMarker(ll,{color:'#fff',radius:6,fillOpacity:1})}).bindTooltip(tip).addTo(overlay);
+ }
+ map.fitBounds(parcels.getBounds().extend(overlay.getBounds()),{padding:[18,18],animate:false});
+ const s=entries[pos];
+ $('caption').textContent=(s.status==='reproduced'?'DEM1A':s.surface+' · '+(active==='cat'?s.cat.basis:s.basis))+' · '+({
+ returnPitch:s.natural?'Dashed M0 patch and natural descent. Tap a segment for its pitch.':'Dashed M0 patch, natural descent and recorded graded design. Tap a segment for its pitch.',
+ liftFit:'Stubs show the preferred direction per start. The long line is the recorded attempt.',
+ liftGap:'The original alignment is fixed. Added lots would still need a full assessment.',
+ cat:'Grades follow the recorded path. The pickup is the nearest point to the low station.'
+ })[active];
+}
+function article(title){const a=add($('info'),'article');add(a,'h2',title);return a}
+function facts(a,pairs){const d=add(a,'dl');for(const [k,v] of pairs){add(d,'dt',k);add(d,'dd',v)}}
+function table(a,cols,rows){const t=add(a,'table');for(const [i,row] of [cols,...rows].entries()){
+ const tr=add(t,'tr');row.forEach(v=>add(tr,i?'td':'th',v))}}
+function bar(a,values){const b=add(a,'div',null,'bands');values.forEach((v,i)=>{const el=add(b,'span');el.style.background=palette[i];el.style.width=v+'%'})}
+function render(s){
+ const l=s.lift,c=s.cat,p=s.lap,r=s.routes,m=l.line,a=s.access;
+ $('info').replaceChildren();
+ let box=article('Lap cycle · '+(s.natural?'natural':'graded design'));
+ const strip=add(box,'div',null,'metrics');
+ for(const [label,val] of [['Vertical',fmt(p.vertical)+' m'],['Repeat lap',fmt(p.repeat_km,3)+' km'],['km / 100 m',fmt(p.km_per_100m,3)]]){
+  const item=add(strip,'div');add(item,'b',val);item.append(label)}
+ if(s.miss)add(box,'p',p.vertical+' m · '+(s.miss.shortfall_m??s.miss.shortfall)+' m below 150 m. Discretion only.','warn');
+ facts(box,[['First climb',p.first_km+' km'],['First km / 100 m',s.cat_ratio],['Approach excluded',fmt(p.approach_km,3)+' km'],['Low to pickup',fmt(p.offset_m,1)+' m'],['T-bar alternative',l.recorded==='fits'?m.length_m+' m · +'+m.gain_m+' m':'No fit · '+l.recorded]]);
+ add(box,'p','Repeat distance starts at the nearest point on the cat path. The link from the low station is unverified and excluded.');
+ box=article('Return pitch · 10 m segments');
+ for(const [label,t] of [['Natural',r.natural],['Graded design',r.graded]]){
+  if(!t)continue;
+  add(box,'b',label+' · '+t.vertical+' m drop');
+  bar(box,t.percent);
+  add(box,'p',t.percent[2]+'% of drop at 15–25° · '+t.longest+' m longest continuous drop in band');
+ }
+ add(box,'p','M0 connected patch relief is '+fmt(r.m0_m)+' m. A continuous descent can be shorter.'+(s.status==='dem1a_pending'?' Native comparison pending.':' Original grid replay checked.'));
+ box=article('Surface lift · '+l.recorded);
+ facts(box,[['Recorded line',m.length_m+' m · +'+m.gain_m+' m'],['Peak / cross',m.max_deg+'° / '+m.cross_deg+'°'],['Pitch excess / reverse',fmt(l.pitch_excess)+'° / '+fmt(l.reversal)+'°'],['Cross excess',fmt(l.cross_excess)+'°'],['Profiles',l.pairs.length.toLocaleString('en')],['Display search',l.search]]);
+ if(l.gap)add(box,'p',l.gap.area_m2+' m² outside the base. '+(l.gap.lots.map(x=>x['所在']+' '+x['地番']).join(', ')||'No set of directly adjacent numbered lots cleared the full corridor.'));
+ else add(box,'p',l.recorded==='fits'?'No additional clearance lots needed.':'Terrain limits the recorded alignment. Adding land cannot correct the pitch.');
+ if(l.search!==l.recorded)add(box,'p','Coarse replay differs. The original lift result stands.','warn');
+ box=article('Cat route · '+c.basis);
+ add(box,'p',c.review?'Route review needed · display only. Recorded feasibility unchanged.':'Recorded route feasible · no traced segment exceeds 25°.',c.review?'warn':'');
+ facts(box,[['Traced length',fmt(c.km,3)+' km'],['Distance ≤25°',fmt(100*c.share_le25)+'%'],['Maximum',fmt(c.max_deg)+'°'],['Steepest 30 m',fmt(c.steepest_30.degrees)+'° at '+fmt(c.steepest_30.start_m,1)+' m'],['Recorded maximum',s.cat_max_deg+'°']]);
+ table(box,bands,[c.metres_by_band.map(v=>fmt(v,1)+' m')]);
+ if(c.review)add(box,'p',c.alternative?'Alternative · '+c.alternative.cat_route_km+' km':s.status==='dem1a_pending'?'Alternative requires DEM1A.':'No alternative confirmed.');
+ box=article('Road access');
+ facts(box,[['Road',a.osm?.highway||s.road_class||a.road_src||'Unspecified'],['GSI class',a.rdcl?.rdCtg||'Unknown'],['Width',a.rdcl?.rnkWidth||'Unknown'],['OSM access',a.osm?.access||'Unknown'],['Straight',fmt(a.straight_m)+' m'],['Network',a.network_m==null?'Unknown':a.network_m+' m'],['Winter service',a.osm?.winter_service||'Unknown'],['Seasonal',a.osm?.seasonal||'Unknown'],['Winter access',a.winter]]);
+ box=article('Storm capacity · Run 103');
+ table(box,['Tier','Days','Refill days','Clear views'],s.tiers.map(t=>['T'+t.tier,t.capacity_days??'—',t.storm_days??'—',t.view_targets?.join(', ')||'—']));
+ add(box,'p','Expansion tiers are informational. Views are from each tier’s top.');
+ box=article('Recorded snow · '+s.lane);
+ facts(box,Object.entries(s.snow).filter(([k])=>k.startsWith('G02')).map(([k,v])=>[k,v.cm+' cm · '+v.verdict]));
+ if(s.missing.length){const d=add(box,'details');add(d,'summary',s.missing.length+' missing DEM1A tile keys');add(d,'code',s.missing.join(' · '))}
+}
+async function show(i){
+ pos=(i+entries.length)%entries.length;const s=entries[pos];
+ $('pick').value=s.id;$('index').textContent=(pos+1)+' / '+entries.length;
+ $('mode').textContent=s.surface+(s.status==='dem1a_pending'?' · '+s.basis+' · native pending':' · reproduced');
+ $('status').textContent='Needs '+s.needs.map(k=>names[k]||k).join(' · ');
+ $('swipe').href='index.html?plot='+encodeURIComponent(s.id)+'#snowrecon-'+(s.id.startsWith('R99-')?'fringe':'top-picks');
+ history.replaceState(null,'','#'+s.id);
+ render(s);
+ parcels.clearLayers();overlay.clearLayers();features=[];
+ $('place').textContent=s.town;
+ const response=await fetch('snowrecon_candidate_ops/'+s.id+'.geojson');
+ const fc=await response.json();if(entries[pos]!==s)return;
+ features=fc.features;
+ const lots=features.filter(f=>f.properties.layer==='parcel');
+ $('place').textContent=s.town+' '+lots[0].properties['所在']+' · '+lots.map(f=>f.properties['地番']).join(', ');
+ for(const f of lots)L.geoJSON(f,{style:{color:'#fff',weight:2,fillOpacity:.05}}).bindTooltip(f.properties['地番'],{permanent:lots.length<=2,direction:'center'}).addTo(parcels);
+ paint();
+}
+async function start(){
+ const report=await (await fetch('snowrecon_candidate_ops.json')).json();entries=Object.values(report.sites);
+ for(const s of entries)add($('pick'),'option',s.town+' · '+(s.id.length===64?'Base 33':s.id)).value=s.id;
+ for(const [key,label] of Object.entries(layers)){
+  const b=add($('layers'),'button',label);b.dataset.key=key;b.onclick=()=>{active=key;if(features.length)paint()};
+ }
+ $('pick').onchange=()=>show($('pick').selectedIndex);
+ $('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);
+ await show(Math.max(0,entries.findIndex(s=>s.id===location.hash.slice(1))));
+}
+start().catch(e=>{$('mode').textContent='Dossier unavailable';console.error(e)});
+</script>
+</html>
