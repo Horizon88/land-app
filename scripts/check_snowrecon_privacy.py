@@ -1952,6 +1952,11 @@ def main():
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    if __package__:
+        from .check_utah import check_utah
+    else:
+        from check_utah import check_utah
+    check_utah(json.loads((DOCS/"snowrecon_us/utah/index.json").read_bytes()))
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     from snowrecon_panhandle import validate as check_panhandle
     check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
