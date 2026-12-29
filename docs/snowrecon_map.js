@@ -1022,7 +1022,7 @@
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
-      if (v.wave === 2 || v.wave === 'rich' || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
+      if (v.wave === 2 || v.wave === 'rich' || v.wave === 'truckee' || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
     });
     return {rows};
   }
@@ -1037,6 +1037,11 @@
     badge.dataset.waveTier = v.tier;
     badge.style.color = {pass:'#7ce38b',discretion:'#ffd183',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
     badge.textContent = (v.wave===2?'Wave 2 · ':'Western · ')+v.zone+' · '+label+(reason?' · '+reason:'');
+    if (v.wave === 'truckee') {
+      badge.style.whiteSpace = 'normal';
+      if (v.mapped_lifts) badge.textContent += ' · Mapped lifts · control only';
+      badge.textContent += ' · '+v.drop+' m relief · '+v.vert_above_snowline_m+' m above floor · '+v.return_15_25_m+' m return';
+    }
     if (v.discretion) {
       const d = v.discretion;
       const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];

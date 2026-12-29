@@ -5,6 +5,49 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+async function checkNiseko(browser, root) {
+  const report = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_niseko_g02_22.json')));
+  const page = await browser.newPage({viewport:{width:375,height:812},hasTouch:true});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.route('https://land.test/**', route => {
+      const file = path.resolve(root,'.'+new URL(route.request().url()).pathname);
+      return file.startsWith(root+path.sep) && fs.existsSync(file)
+        ? route.fulfill({path:file}) : route.fulfill({status:404});
+    });
+    await page.goto('https://land.test/snowrecon_niseko_g02_22.html');
+    await page.locator('table').waitFor();
+    assert.equal(await page.locator('tbody tr').count(),Object.keys(report.towns).length);
+    assert.equal(await page.locator('.result').count(),report.sites.length);
+    assert.equal(await page.locator('.counts b').last().textContent(),'0');
+    assert.ok(report.sites.length);
+    for (const site of report.sites) {
+      await page.locator('a[href="#'+site.id+'"]').click();
+      await page.locator('.lift-map .leaflet-tile-loaded').first().waitFor();
+      await page.locator('.lift-map path').first().waitFor();
+      assert.match(await page.locator('.warn').innerText(),/道有林 to confirm by title/);
+      assert.deepEqual(await page.locator('.chiban').allTextContents(),site.map.parcels.map(p=>p.地番));
+      for (const key of ['parcels','band','steep','kokuyu','hoan']) {
+        const button=page.locator('[data-layer="'+key+'"]');
+        const before=await button.getAttribute('aria-pressed');
+        await button.click();
+        assert.notEqual(await button.getAttribute('aria-pressed'),before);
+        if(key==='parcels') await page.locator('.chiban').first().waitFor({state:'detached'});
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),before);
+      }
+      await page.locator('.leaflet-control-zoom-in').click();
+      await page.getByText('Zoom to lots').click();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=375));
+      await page.getByText('All towns',{exact:false}).click();
+      await page.locator('.result').first().waitFor();
+    }
+    assert.deepEqual(errors,[]);
+    console.log('Verified 375px Niseko registry deck, lot labels, overlays and zoom');
+  } finally { await page.close(); }
+}
+
 async function checkStartup(browser, root) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'shards/manifest.json')));
   const {views, ...legacy} = manifest;
@@ -79,6 +122,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await checkNiseko(browser,root);
     await checkStartup(browser,root);
     await page.route('https://land.test/**', route => {
       const file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
