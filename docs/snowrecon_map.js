@@ -202,6 +202,67 @@
     all[id].pins = all[id].pins.map((p, i) => cleanPin(p, i + 1)).filter(Boolean);
     return all[id];
   }
+  // The Northwest shard is optional so an unavailable source cannot hide existing cards.
+  const northwest = new Map();
+  async function appendNorthwest(read, paths, listings, facts, westernListing) {
+    const data = await read(paths['#snowrecon-west-us']).catch(() => null);
+    if (!Array.isArray(data?.rows)) return;
+    northwest.clear();
+    const older = listings.filter(r => r.deck === 'west-us');
+    const added = data.rows.map(({geometry,...v}) => {
+      northwest.set(v.snowrecon_id, v);
+      facts.set(v.snowrecon_id, v);
+      return {...westernListing(v),westGeometry:geometry};
+    });
+    const tier = row => {
+      const v = facts.get(row.snowrecon_id);
+      return ({pass:0,discretion:1,near:2,unverified:3,fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 4);
+    };
+    [...added,...older].sort((a,b) => tier(a)-tier(b)).forEach((row,i) => {
+      row.deck_rank = i+1;
+      facts.get(row.snowrecon_id).deck_rank = i+1;
+    });
+    listings.push(...added);
+  }
+
+  function northwestBadge(v) {
+    const verdict = document.getElementById('snowVerdict');
+    if (!verdict || verdict.querySelector('[data-northwest]')) return;
+    const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const reason = {floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.dataset.northwest = v.tier;
+    badge.style.color = {pass:'#7ce38b',discretion:'#ffd183',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.textContent = 'NW · '+v.zone+' · '+label+(reason?' · '+reason:'');
+    if (v.discretion) {
+      const d = v.discretion;
+      const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
+      badge.style.whiteSpace = 'normal';
+      badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
+        d.threshold_m+' m'+(v.tier==='discretion'?', included by discretion':' · snowline and capacity unverified');
+    }
+    verdict.prepend(badge);
+    const blocker = verdict.querySelector('strong');
+    if (blocker) blocker.textContent = 'Title and access unverified';
+    const card = document.querySelector('#snow-section-snow .snow-metrics');
+    if (!card) return;
+    const edge = [v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const publicLine = document.querySelector('.snow-public-land');
+    if (publicLine) publicLine.textContent = (edge || (v.public_adjacent?'Other public land':'No public edge'))+
+      ' within 50 m · PAD-US fee land. Private candidate only. Title, access and permits unverified.';
+    const capacity = v.active_capacity_days==null?'capacity unverified':v.active_capacity_days.toFixed(2)+' days above floor';
+    const detail = document.createElement('div');
+    detail.textContent = '4 riders · 6 laps/day · '+capacity+' · 3–5 day target'+(edge?' · '+edge+' within 50 m':'');
+    if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail,card.children[1] || null);
+    for (const line of card.children) {
+      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
+      if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
+    }
+    const summary = document.querySelector('#snow-section-snow summary span');
+    if (summary) summary.textContent = capacity;
+  }
+
   function plotId(row) {
     return (row && (row.snowrecon_id || row.code)) || '';
   }
@@ -838,8 +899,9 @@
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
-    if (currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
-      fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
+    const nw = northwest.has(current);
+    if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
+      fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
           return response.json();
@@ -847,7 +909,7 @@
         .then(data => {
           if (group !== neighborLayer) return;
           // Older western bundles include short edges rounded to a single point.
-          for (const {geometry} of data.features) {
+          for (const {geometry} of (nw ? [] : data.features)) {
             if (geometry.type === 'MultiLineString') {
               geometry.coordinates = geometry.coordinates.filter(line =>
                 line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
@@ -855,7 +917,7 @@
           }
           group.addLayer(L.geoJSON(data, {
             interactive: false,
-            style: feature => feature.properties.forest
+            style: feature => !nw && feature.properties.forest
               ? { ...STYLE.forest, opacity: 0.85, weight: 1.6 }
               : { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
           }));
@@ -918,6 +980,13 @@
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
       plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
+      // Keep internal boundaries visible inside a contiguous assembly.
+      const nw = northwest.get(currentId);
+      if (nw) nw.parcels.forEach((geometry,i) => {
+        const lot = L.geoJSON(geometry, {style:{color:STYLE.parcel.color,weight:1.75,opacity:1,fill:false}});
+        lot.bindTooltip(nw.parcel.split(' + ')[i], {sticky:true});
+        plotLayer.addLayer(lot);
+      });
     } else if (row.lat != null && row.lon != null) {
       plotLayer = L.featureGroup([
         L.marker([row.lat, row.lon]).bindTooltip(currentId || 'plot')
@@ -939,14 +1008,15 @@
     const adjustments = sources.find(s=>s.value?.adjustments)?.value.adjustments || {};
     for (const v of rows) {
       const update = adjustments[v.snowrecon_id];
-      if (update) Object.assign(v,update,{zone:v.area,parcels:[v.geometry]});
+      // A calibrated shortfall supersedes the older whole-metre adjustment.
+      if (update && !v.calibration?.shortfall) Object.assign(v,update,{zone:v.area,parcels:[v.geometry]});
     }
     const order = v => ({pass:0, discretion:1, near:2, unverified:3, fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 5);
     // Stable sorting keeps the original order within each tier. Combined ranks change.
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
-      if (v.wave === 2 || adjustments[v.snowrecon_id]) waveTwo.set(v.snowrecon_id, v);
+      if (v.wave === 2 || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
     });
     return {rows};
   }
@@ -994,6 +1064,7 @@
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
+    if (northwest.has(id)) northwestBadge(northwest.get(id));
     const notes = document.getElementById('snowNotes');
     const exp = document.getElementById('snowExport');
     if (notes) {
@@ -1878,8 +1949,8 @@
 
   global.SnowReconMap = {
     westernDeck,
-    mountLiftPreview, mountDecision,
-    STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
+    mountLiftPreview, mountDecision, makeSlope, satelliteLayer, topoLayer,
+    appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,

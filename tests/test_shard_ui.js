@@ -315,7 +315,12 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
     assert.ok(snow.includes('/100 · '+facts.calibration.tier+' · '));
     assert.doesNotMatch(snow,/Near miss|12 riders/);
     checkCalibratedCard(snow,facts);
-    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    if(facts.calibration.tier==='discretion'){
+      assert.equal(facts.passed,false);
+      assert.equal(api.verifiedPlot(row),false);
+      assert.doesNotMatch(api.snowVerdict(row),/\bpass\b|Blocked:/i);
+      assert.match(api.snowVerdict(row),/included by discretion/);
+    } else assert.ok(snow.includes('Floor '+facts.floor_verdict));
     assert.doesNotMatch(snow,/null m|undefined|V2/);
     assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
   }
@@ -521,10 +526,23 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
   const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
   assert.equal(api.topFeed([basic,premium,deal])[0],deal);
+  // A flag outranks a stale priority bit in the Top Picks order.
+  const stale={...deal,u:'stale',rank_score:99,bench:{flag:'verify area'}};
+  assert.equal(api.topFeed([stale,basic,deal])[0],deal);
   for(const key of ['discount_pct','value']){
     state.sortKey=key;
     assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
   }
+  state.sortKey='discount_pct';
+  const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
+  assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
+  // Flagged asks never supply a discount, from the fallback or a priority comp, and show the warning.
+  const fallback={...basic,u:'fallback',bench:{lvl:'region',n:40,usd_m2:300,disc:99.9,conf:'medium',flag:'verify price'}};
+  const flaggedComp={...deal,u:'flagged',bench:{flag:'verify area'}};
+  assert.deepEqual(api.sortRows([fallback,flaggedComp,benched,deal]).map(r=>r.u).slice(0,2),['benched','deal']);
+  assert.match(api.compNote(fallback),/Verify price/);
+  assert.match(api.compNote(flaggedComp,true),/Verify area/);
+  assert.doesNotMatch(api.compNote(flaggedComp),/below local median/);
   assert.equal(api.compNote(basic),'');
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);
@@ -544,15 +562,19 @@ test('family swipe filter and card show supported deals and tolerate legacy rows
   const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
     comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
   const old={...card,code:'2',comp:undefined};
+  const flagged={...card,code:'3',bench:{flag:'verify price'}};
   const filters={};
   const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
     const mine={},FOCUS=null;
     let country='Views at or below comps';
     ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
     return {queue,cardHtml};
-  `)([old,card],()=>filters,String,String);
+  `)([old,card,flagged],()=>filters,String,String);
+  // A flagged card with a stale priority bit is neither counted nor queued as a deal.
   assert.match(filters.innerHTML,/Views at or below comps · 1/);
   assert.deepEqual(queue(),[card]);
+  assert.match(cardHtml(flagged),/Verify price/);
+  assert.doesNotMatch(cardHtml(flagged),/local median/);
   assert.match(cardHtml(card),/25% below local median/);
   assert.match(cardHtml(card),/7 area asks/);
   assert.doesNotMatch(cardHtml(old),/local median/);
@@ -920,13 +942,19 @@ test('return calibration is evidence only and graded preview names remaining gat
 function checkCalibratedCard(snow,v){
   const c=v.calibration, days=c.gates.capacity.value;
   assert.ok(snow.includes('4 riders above floor · capacity '+(days==null?'unverified':days.toFixed(2)+' days')));
-  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders/);
+  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders|\d+\.\d{4,} m/);
   if(c.floor_m==null){
     assert.match(snow,/Floor unverified/);
     assert.doesNotMatch(snow,/Floor ✗|Floor fail|margin/);
   } else {
     assert.ok(snow.includes(c.floor_m.toFixed(1)+' ±'));
-    assert.ok(snow.includes(c.gates.floor.margin.toFixed(1)+' m vs '));
+    assert.match(snow,/\d+\.\d{2} m vertical above floor · margin [+-]?\d+\.\d{2} m vs /);
+  }
+  if(c.tier==='discretion'){
+    assert.ok(snow.includes('Return 149.36 m — 0.64 m under 150 m, included by discretion'));
+    assert.ok(snow.includes('252.21 m relief'));
+    assert.ok(snow.includes('150.21 m vertical above floor · margin +0.21 m'));
+    assert.doesNotMatch(snow,/\bpass\b/i);
   }
 }
 
@@ -950,7 +978,9 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
     planner.snowValues.set(plot.snowrecon_id,v);
     const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
     assert.equal(v.floor_verdict,verdict);
-    assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
+    if(v.calibration.tier==='discretion') assert.match(snowSection.summary(plot),/included by discretion/);
+    else if(v.calibration.shortfall) assert.match(snowSection.summary(plot),/under 150 m · unverified/);
+    else assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
     checkCalibratedCard(snowSection.render(plot),v);
   }
   const sections=planner.snowSections(row,deck);
@@ -961,4 +991,14 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   api.files['bitterroot/index.json']=snapshot;
   const saved=await api.resolveSaved([[row.u,{cf:'USA'}]]);
   assert.equal(saved.get(row.u).snowrecon_id,row.snowrecon_id);
+});
+
+
+test('US shortfall text truncates measurements and distinguishes missing evidence',()=>{
+  const note=new Function(section('  const usCentimetres=', '  function usFloorStatus(')+'return usDiscretion')();
+  const render=(gate,value,tier)=>note({calibration:{tier,shortfall:{gate,value,threshold:150}}});
+  assert.equal(render('intermediate',149.996,'discretion'),'Return 149.99 m — 0.01 m under 150 m, included by discretion');
+  assert.equal(render('intermediate',147,'unverified'),'Return 147.00 m — 3.00 m under 150 m · unverified');
+  assert.equal(render('vertical',145,'unverified'),'Relief 145.00 m — 5.00 m under 150 m · unverified');
+  assert.equal(render('floor',146.95,'discretion'),'Vertical above floor 146.95 m — 3.05 m under 150 m, included by discretion');
 });

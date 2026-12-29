@@ -1,5 +1,6 @@
 """Fail closed on unexpected text, attributes or geometry in the public bundle."""
 from collections import Counter
+from decimal import Decimal
 import json
 import math
 import os
@@ -1555,15 +1556,15 @@ def check_us_metrics(row):
     numeric = {"floor_m", "se_m", "n", "r2", "vert_above_floor_m", "ski_ac_above_floor", "ski_share"}
     def number(x):
         return x is None or (type(x) in (float, int) and math.isfinite(x))
-    require(set(c) == numeric | {"basis", "tier", "models", "gross_models", "gates", "binding_gate"}
+    require(set(c) - {"shortfall"} == numeric | {"basis", "tier", "models", "gross_models", "gates", "binding_gate"}
             and all(number(c[k]) for k in numeric) and c["basis"] in {"D_star", "unverified"}
-            and c["tier"] in {"pass", "near", "fail", "unverified"}
+            and c["tier"] in {"pass", "discretion", "near", "fail", "unverified"}
             and row["passed"] is (c["tier"] == "pass"), "US site calibration")
     for models in (c["models"], c["gross_models"]):
         require(set(models) == {"commercial_cat", "private_tracked", "tbar"} and all(
             set(m) == {"ac_per_day", "days_without_refill"} and all(map(number, m.values()))
             for m in models.values()), "US operating models")
-    require(set(c["gates"]) == {"floor", "road", "steep", "intermediate", "transport", "capacity"}
+    require(set(c["gates"]) - {"vertical"} == {"floor", "road", "steep", "intermediate", "transport", "capacity"}
             and c["binding_gate"] in {*c["gates"], None}, "US gate names")
     for key, gate in c["gates"].items():
         require(set(gate) == {"value", "threshold", "margin", "pass"} | ({"ski_ac"} if key=="floor" else set())
@@ -1571,6 +1572,28 @@ def check_us_metrics(row):
                 and (gate["pass"] is None or type(gate["pass"]) is bool)
                 and gate["pass"] is row["gates"]["cat" if key=="transport" and "cat" in row["gates"] else key],
                 "US calibration gate")
+    if c["tier"] == "discretion" or "shortfall" in c:
+        cfg = json.loads(Path(__file__).with_name("snowrecon_us_gates.json").read_bytes())
+        failed = [k for k,g in c["gates"].items() if g["pass"] is False]
+        missing = [k for k,g in c["gates"].items() if g["pass"] is None]
+        require(len(failed) == 1 and failed[0] in {"floor", "intermediate", "vertical"}
+                and row["passed"] is False and c["tier"] == ("unverified" if missing else "discretion")
+                and c["binding_gate"] == (missing or failed)[0], "US shortfall verdict")
+        key = failed[0]
+        gate = c["gates"][key]
+        value = {"floor": c["vert_above_floor_m"], "vertical": row["drop"],
+                 "intermediate": row.get("return_15_25_m", row.get("return_m"))}[key]
+        threshold = cfg["minimum_return_m" if key == "intermediate" else "minimum_vertical_m"]
+        require(number(value) and value is not None, "US shortfall value")
+        margin = float(Decimal(str(value)) - Decimal(str(threshold)))
+        require(-cfg["discretion_margin_m"] <= margin < 0
+                and c.get("shortfall") == dict(gate=key, value=value, threshold=threshold, margin=margin)
+                and (gate["value"], gate["threshold"], gate["margin"]) == (value, threshold, margin)
+                and (key == "vertical" or row["drop"] >= cfg["minimum_vertical_m"]
+                     or (key == "floor" and value <= row["drop"]))
+                and (missing or (c["floor_m"] is not None and c["ski_ac_above_floor"] > 0
+                     and c["models"][cfg["active"]]["days_without_refill"] >= cfg["capacity_target_days"])),
+                "US shortfall evidence")
 
 
 def check_bitterroot(folder):
@@ -1592,7 +1615,7 @@ def check_bitterroot(folder):
                 all(type(row[k]) in (float,int) and math.isfinite(row[k]) for k in numeric) and
                 row["site"] in data["sites"] and type(row["cat"]) is type(row["tbar"]) is bool and
                 (row["round_trip"] is None or type(row["round_trip"]) in (int,float)), folder)
-        require(set(row["gates"]) == {"floor","road","steep","intermediate","capacity","transport"}
+        require(set(row["gates"]) == set(row["calibration"]["gates"])
                 and all(type(b) is bool or (k in ("floor","capacity") and b is None) for k,b in row["gates"].items()), folder)
         require(1 <= len(row["ids"]) <= 2 and all(re.fullmatch(r"13[0-9]{15}", p)
                                                    for p in row["ids"]), folder)
@@ -1757,20 +1780,61 @@ def check_preview_search():
     require(data["sites"] == [], "unreviewed preview parcels")
 
 
+def check_snake_schell(folder):
+    """A stopped screen can only publish aggregate counts and centroid fits."""
+    fits = json.loads((folder / "fits.json").read_bytes())
+    report = json.loads((folder / "report.json").read_bytes())
+    require(json.loads((folder / "plots.json").read_bytes()) == {"rows": []}, "White Pine shard")
+    require(set(report) == {"zones", "passes", "distinct_pass_sites"} and
+            report["passes"] == report["distinct_pass_sites"] == 0 and
+            set(report["zones"]) == set(fits) == {"Snake South", "Snake North", "Schell Creek"},
+            "White Pine report")
+    counts = set("terrain_cells screened outside tribal public private_proxy above_floor_minus_se "
+                 "above_floor assemblies passes distinct_pass_sites discretion near unverified".split())
+    for name, f in fits.items():
+        require(set(f) == set("bounds lat lon n r2 floor_m se_m basis".split()) and
+                f["basis"] in ("D_star", "unverified") and len(f["bounds"]) == 4 and
+                all(type(x) in (float, int) and math.isfinite(x) for x in
+                    [*f["bounds"], f["lat"], f["lon"], f["n"]]) and
+                all(f[k] is None or type(f[k]) in (float, int) and math.isfinite(f[k])
+                    for k in ("floor_m", "se_m", "r2")), "White Pine fit")
+        r = report["zones"][name]
+        require(set(r) == counts | {"max_private_m"} and
+                all(type(r[k]) is int and r[k] >= 0 for k in counts) and
+                (r["max_private_m"] is None or type(r["max_private_m"]) is float and
+                 math.isfinite(r["max_private_m"])), "White Pine totals")
+
+
 def main():
+    check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     if __package__:
         from .snowrecon_mountain_checks import check_privacy
     else:
         from snowrecon_mountain_checks import check_privacy
     check_privacy(DOCS, coordinates)
+    from snowrecon_wyoming_map import check as check_wyoming
+    check_wyoming(DOCS / "snowrecon_us/wyoming")
     check_preview_search()
     check_iwate()
     check_frontier()
     check_honshu_pairs()
     check_decisions()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
+    from snowrecon_panhandle import validate as check_panhandle
+    check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
+    if __package__:
+        from .check_plateaus import check_plateaus
+    else:
+        from check_plateaus import check_plateaus
+    check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swmt(DOCS/"snowrecon_us/swmt")
+    if __package__:
+        from .snowrecon_south_checks import privacy as south_privacy
+    else:
+        from snowrecon_south_checks import privacy as south_privacy
+    # The closed schema excludes SITUS_*, SUB_ADDRESS and DATA_LINK.
+    south_privacy(DOCS/"snowrecon_us/south-cascades", coordinates)
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     from snowrecon_bear_river import check as check_bear_river
     check_bear_river()
@@ -1795,6 +1859,7 @@ def main():
     check_restation(cached_payload(RESTATION), cached_payload(BATCH))
     check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     __import__("snowrecon_honshu_snowbelt").check(cached_payload("docs/snowrecon_honshu_snowbelt.json"))
+    __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:
