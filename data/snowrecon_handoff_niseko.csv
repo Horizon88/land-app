@@ -1,0 +1,5 @@
+id,town,所在,地番,area_m2,lane,tier,needs,G02-12_cm,G02-22_cm,audit,map
+R96-994343341272,蘭越町,名駒町,477-2,97067.11,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,272,164,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_niseko_g02_22.html#R96-994343341272
+R96-994343341272,蘭越町,名駒町,477-1,62503.87,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,272,164,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_niseko_g02_22.html#R96-994343341272
+R96-994343341272,蘭越町,名駒町,477-11,5161.78,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,272,164,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_niseko_g02_22.html#R96-994343341272
+R96-994343341272,蘭越町,名駒町,463-2,38937.47,verify-doyu,conditional,mesh_src=G02-22 return_graded verify-doyu,272,164,ok,https://raw.githack.com/Horizon88/land-app/main/docs/snowrecon_niseko_g02_22.html#R96-994343341272
