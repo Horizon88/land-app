@@ -816,6 +816,8 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/carson/index.json").read_bytes())["rows"]):
             return 1
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/utah/index.json").read_bytes())["rows"]):
+            return 1
         northwest = ASSETS / "snowrecon_us/panhandle/index.json"
         if northwest.exists():
             from snowrecon_panhandle import check_neighbors

@@ -86,6 +86,10 @@ MINYURIN_SOURCES = {
     ]
 }
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
+HONSHU_GATES = "scripts/snowrecon_honshu_gates.json"
+HONSHU_LEDGER = "docs/snowrecon_honshu_ledger.json"
+IWATE_P2 = "docs/snowrecon_iwate_p2.json"
+HONSHU_PACKET = "docs/snowrecon_honshu_registry_packet.csv"
 HONSHU_PAIRS = "docs/snowrecon_honshu_swarm_b.json"
 IWATE = "data/snowrecon_iwate_prefforest.json"
 IWATE_MAP = "docs/snowrecon_iwate.json"
@@ -143,6 +147,7 @@ PRODUCTS = {
     "docs/snowrecon_honshu_snowbelt.json": (("scripts/snowrecon_honshu_snowbelt.py", "scripts/snowrecon_honshu_snowbelt_sources.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_snowbelt_packet.csv"), "honshu_snowbelt.py publish"),
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
+    "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
@@ -159,11 +164,19 @@ PRODUCTS = {
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "plateaus.py"),
     IWATE_MAP: ((IWATE,), IWATE_BUILD),
+    # Like PREVIEW_CSV, hash the non-JSON companion in the product that publishes it.
+    HONSHU_LEDGER: ((HONSHU_RESORTS, HONSHU_PAIRS, HONSHU_PACKET, HONSHU_GATES, IWATE_P2, G02_22, MESH, "data/snowrecon_snowline.json",
+                     "scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_a_sources.json",
+                     "scripts/snowrecon_honshu_swarm_b_sources.json"), "honshu_ledger.py publish"),
+    IWATE_P2: ((IWATE_SOURCES, "scripts/snowrecon_iwate_p2_sources.json", PERMITS, "scripts/snowrecon_moj2026.json"), "honshu_ledger.py publish"),
     HONSHU_PAIRS: (("scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_b_sources.json",
                     MESH, "data/snowrecon_snowline.json"), "honshu_swarm_b.py"),
     "docs/snowrecon_us/carson/index.json": (("scripts/snowrecon_carson.py", "scripts/check_carson.py",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "carson.py"),
+    "docs/snowrecon_us/utah/index.json": (("scripts/snowrecon_utah.py", "scripts/check_utah.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "utah.py"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     MINYURIN: ((DOYU_TABLE, BATCH, POLICY, "scripts/snowrecon_forest_dem.json",
@@ -499,6 +512,7 @@ PROJECTIONS = {
         r for r in data["cards"] if r["deck"] == "honshu"]),
     (HONSHU_RESORTS, "data/snowrecon_snowline.json"): json_projection(
         lambda data: data["regions"]["Tohoku"]["floor_v2"]),
+    (HONSHU_LEDGER, "data/snowrecon_snowline.json"): lambda raw, root, paths: raw,
     (FLOOR_CURRENCY, "data/snowrecon_snowline.json"): lambda raw, root, paths: raw,
     (None, VIEW_MANIFEST): view_projection,
     (None, PLOTS): plot_projection,

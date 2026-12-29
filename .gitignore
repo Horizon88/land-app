@@ -28,3 +28,4 @@ venv/
 # Public GIS cache for the Western parcel pilot
 /.west/
 /.carson/
+/.ut/
