@@ -151,6 +151,15 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    "docs/snowrecon_us/nv-sweep/index.json": (("scripts/snowrecon_nv_sweep.py",
+        "scripts/snowrecon_clearwater.py", "scripts/snowrecon_clearwater_mt.py",
+        "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py",
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py", *US_GATE_INPUTS,
+        "docs/nevada/index.json", "docs/snowrecon_us/carson/index.json", PLOTS,
+        "docs/snowrecon_us/snake-schell/plots.json", "docs/snowrecon_us/truckee/plots.json",
+        *("docs/snowrecon_us/nv-sweep/" + f for f in ("fits.json", "plan.json", "report.json", "masks"))),
+        "nv_sweep.py scan"),
     "docs/snowrecon_us/pnw-sweep/index.json": (("scripts/snowrecon_pnw_sweep.py",
         "scripts/snowrecon_clearwater.py", "scripts/snowrecon_clearwater_mt.py",
         "scripts/snowrecon_swmt.py", "scripts/snowrecon_bigbelt.py", "scripts/snowrecon_swan.py",
@@ -722,6 +731,8 @@ def stamp(paths, root=ROOT, *, product=None):
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         pattern = "HON-*.json" if product == HONSHU_RESORTS else "*.json"
+        if key == "docs/snowrecon_us/nv-sweep/masks":
+            pattern = "*.bin"
         for file in sorted(path.glob(pattern)):
             result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
         return result.hexdigest()
