@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rusutsu south | SnowRecon</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b1923;
+        color: #f0f6fb;
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 860px;
+        margin: auto;
+        padding: 16px;
+      }
+      nav,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      nav,
+      footer {
+        padding: 10px 0;
+        border-bottom: 1px solid #35505c;
+      }
+      small,
+      a,
+      .accent {
+        color: #8aead0;
+      }
+      small {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      p {
+        margin: 7px 0 10px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.12;
+        letter-spacing: -0.8px;
+      }
+      h2 {
+        font-size: 20px;
+        margin-top: 22px;
+      }
+      p,
+      footer {
+        font-size: 14px;
+        color: #b8ced9;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .stats div {
+        background: #193140;
+        border-radius: 9px;
+        padding: 9px 10px;
+        font-size: 12px;
+        color: #c2d6df;
+      }
+      .stats b {
+        font-size: 23px;
+        display: block;
+        color: #fff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid #2d4553;
+        padding: 8px 1px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 500;
+        color: #91b5c6;
+      }
+      select,
+      button {
+        background: #17303d;
+        border: 1px solid #436371;
+        color: inherit;
+        border-radius: 7px;
+        cursor: pointer;
+        font: inherit;
+        padding: 8px;
+      }
+      select {
+        width: 100%;
+        margin: 4px 0 9px;
+        min-width: 0;
+        font-size: 14px;
+      }
+      #map,
+      .site {
+        height: 345px;
+        border-radius: 10px;
+        background: #1d3544;
+      }
+      .leaflet-control-attribution {
+        font-size: 9px !important;
+      }
+      .leaflet-tooltip.lot {
+        padding: 0 2px;
+        background: #0b1923cc;
+        border: 0;
+        color: white;
+        box-shadow: none;
+        font-size: 10px;
+      }
+      .amber {
+        color: #ffd081;
+      }
+      summary {
+        padding: 12px 0;
+        color: #9be5d6;
+        cursor: pointer;
+      }
+      details {
+        border-bottom: 1px solid #304653;
+      }
+      .entry {
+        padding: 12px 0;
+        border-bottom: 1px solid #35505c;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      @media (min-width: 750px) {
+        .cols {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+        .cols h2 {
+          margin-top: 15px;
+        }
+        #map {
+          height: 400px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <small>SnowRecon　/　北海道</small
+        ><a href="../data/snowrecon_handoff_fringe.csv">Lookup CSV ↓</a>
+      </nav>
+
+      <h1>South of Rusutsu</h1>
+      <p>Run 99 · Current snow normals · Preview only</p>
+      <div id="summary">Loading survey…</div>
+      <section id="sites"></section>
+      <h2>Search by municipality</h2>
+      <div id="towns" class="cols"></div>
+      <h2>Cell explorer</h2>
+      <p>
+        Choose a survey cell or a road screen. Cell relief describes the full
+        mesh. Parcel measurements appear separately.
+      </p>
+      <label for="pick"><small>Municipality · mesh · source</small></label>
+      <select id="pick"></select>
+      <div id="map"></div>
+      <p id="result"></p>
+      <h2>Whole-lot measurements</h2>
+      <div id="trials"></div>
+      <footer id="limits"></footer>
+      <p>
+        GSI elevation, road centre lines &amp; imagery · © OpenStreetMap
+        contributors · MLIT G02, N03 and A13 · MOJ 2026
+      </p>
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const el = (k) => document.getElementById(k),
+        fmt = (n) => (n == null ? "—" : n.toFixed(2)),
+        ll = (p) => [p[1], p[0]];
+      function newMap(container) {
+        const map = L.map(container, { zoomAnimation: false });
+        const topo = SnowReconMap.topoLayer(true),
+          photo = SnowReconMap.satelliteLayer(true);
+        (container.classList.contains("site") ? photo : topo).addTo(map);
+        L.control
+          .layers(
+            { Topo: topo, Photo: photo },
+            { Slope: SnowReconMap.makeSlope() },
+          )
+          .addTo(map);
+        return map;
+      }
+      function siteCard(s) {
+        const section = document.createElement("section");
+        section.id = s.id;
+        section.innerHTML = `<h2>${s.town} · ${s.id}</h2><p>${s.tier} · ${s.lane} · ${s.needs.map((k) => ({ "mesh_src=G02-22": "2022 snow", return_graded: "grading", tbar_flag: "lift exception", "verify-doyu": "registry check" })[k] || k).join(" + ")}</p>
+ <p>${fmt(s.ha)} ha · relief ${fmt(s.relief)} m · median ${fmt(s.median)} m [p25 ${fmt(s.p25)} m] · steep ${fmt(s.steep)} m</p>
+ <p>Road ${fmt(s.road_m)} m · ${s.access.rdCtg || s.road_src.toUpperCase()} · cat ${s.cat_km} km · T-bar ${s.flag ? "failed · " : ""}${s.reason}</p>
+ ${s.miss ? `<p class="amber">${s.miss.metric} · ${s.miss.measured_m} m · ${s.miss.shortfall_m} m below cutoff</p>` : ""}
+ <p>Graded return (3 / 5 m) ${s.graded.map(fmt).join(" / ")} m · cat ${fmt(s.cat_km_per_100m)} km per 100 m</p>
+ <p>Snow 2012 / 2022 · ${Object.values(s.snow)
+   .map((x) => fmt(x.cm) + " cm (" + x.verdict + ")")
+   .join(" / ")}</p>
+ <p>${Object.entries(s.km)
+   .map(([n, v]) => n + " " + fmt(v) + " km")
+   .join(" · ")}</p>
+ <p>View from the top · ${Object.entries(s.view_clear_m)
+   .map(
+     ([k, v]) =>
+       k +
+       " " +
+       (v == null
+         ? s.view_status[k] === "limit"
+           ? "tile limit"
+           : "unmeasured"
+         : s.view_targets.includes(k)
+           ? "visible"
+           : "blocked"),
+   )
+   .join(" · ")}. Trees unmodelled.</p>
+ <div class="site"></div>
+ <p>Mint shows the natural patch, gold the graded route and purple slopes above 35°. ${s.map.steep ? "Purple shows sustained steep terrain." : "No sustained steep segment on the 3 m grid."} Dashed pink shows the failed lift attempt.</p>
+ <details><summary>${s.map.parcels.length} lots · audit ${s.audit.status}</summary>
+ <p>A13 national forest ${s.kokuyu_pct}% · protection forest ${s.hoan_pct}%</p>
+ <p>Station ${s.low.slice().reverse().join(", ")}</p>
+ <p>${s.map.parcels.map((p) => p.所在 + " " + p.地番 + " · " + p.area_m2 + " m²").join("<br>")}</p>
+ <p>Unrounded relief ${s.relief} m · median ${s.median} m · p25 ${s.p25} m · graded ${s.graded.map((v) => v ?? "—").join(" / ")} m</p>
+ </details>`;
+        el("sites").append(section);
+        const map = newMap(section.querySelector(".site")),
+          m = s.map,
+          overlays = {};
+        map.fitBounds(
+          L.geoJSON(m.base).getBounds().extend(ll(s.access.point)),
+          { padding: [14, 14] },
+        );
+        const lots = L.featureGroup().addTo(map);
+        for (const p of m.parcels)
+          L.geoJSON(p.geometry, {
+            style: { color: "white", weight: 2, fillOpacity: 0.05 },
+          })
+            .bindTooltip(String(p.地番), {
+              permanent: true,
+              className: "lot",
+              direction: "center",
+            })
+            .addTo(lots);
+        const add = (key, obj) => (overlays[key] = obj.addTo(map));
+        add(
+          "Road",
+          L.geoJSON(s.access.segment, { style: { color: "#ffba44" } }),
+        );
+        add(
+          "Access",
+          L.polyline([ll(s.low), ll(s.access.point)], {
+            color: "white",
+            dashArray: "5 4",
+          }),
+        );
+        for (const [key, g, color] of [
+          ["Natural patch", m.band, "#56efa6"],
+          ["Above 35°", m.above35, "#af65ff"],
+          ["Graded", m.track, "#fbca44"],
+          ["Steep", m.steep, "#8020dc"],
+        ])
+          if (g)
+            add(
+              key,
+              L.geoJSON(g, {
+                style: {
+                  color,
+                  weight: key === "Graded" ? 4 : 1,
+                  fillOpacity: 0.48,
+                },
+              }),
+            );
+        add("Cat", L.polyline(m.cat.map(ll), { color: "#50dbff" }));
+        if (m.tbar)
+          add(
+            "T-bar",
+            L.polyline(m.tbar.map(ll), {
+              color: "#ff80d6",
+              dashArray: s.flag ? "6 4" : null,
+            }),
+          );
+        add(
+          "Station",
+          L.circleMarker(ll(s.low), {
+            color: "#ff5f45",
+            radius: 6,
+            fillOpacity: 1,
+          }).bindTooltip("Station"),
+        );
+        L.control.layers({}, { "Lots · 地番": lots, ...overlays }).addTo(map);
+        map.fitBounds(lots.getBounds().extend(ll(s.access.point)), {
+          padding: [14, 14],
+        });
+      }
+      async function draw() {
+        const d = await (await fetch("snowrecon_fringe_g02_22.json")).json();
+        const towns = Object.entries(d.towns),
+          roads = Object.values(d.roads),
+          f = d.funnel;
+        const stats = (items) =>
+          '<div class="stats">' +
+          items.map(([v, label]) => `<div><b>${v}</b>${label}</div>`).join("") +
+          "</div>";
+        el("summary").innerHTML =
+          stats([
+            [f.measured, "Measured"],
+            [f.finds, "Conditional"],
+            [f.discretion, "Discretion"],
+          ]) +
+          '<p class="amber">Pending acceptance. Current snow, grading and lift exceptions do not change live results.</p>';
+        el("summary").innerHTML += d.sites
+          .map((s) => `<a href="#${s.id}">${s.id}</a>`)
+          .join(" · ");
+        d.sites.forEach(siteCard);
+        const cells = [];
+        const reasons = (g) =>
+          Object.entries(g)
+            .map(([k, v]) => v + " " + k)
+            .join(" · ");
+        for (const [town, t] of towns) {
+          const u = t.funnel;
+          el("towns").innerHTML +=
+            `<div class="entry"><small>${t.registry ? "Registry required" : "Unlisted"}</small><h2>${town}</h2>
+<p>${reasons(d.census[town])}</p>
+${stats([
+  [t.cells.length, "Cells"],
+  [u.native_cells, "Surveyed"],
+  [u.native_full, "Full DEM"],
+])}
+<p>Stage one · ${reasons(u.stage1).replace("pending", "advanced")}<br>Stage two · ${reasons(u.stage2) || "none"}<br>${t.inventory.lots} whole lots · ${t.inventory.clearable} clearable<br>${reasons(u.all.gates) || "No assemblies"}</p></div>`;
+          for (const r of t.cells) cells.push({ ...r, town });
+          for (const r of t.trials)
+            el("trials").innerHTML +=
+              `<details><summary>${town} · ${r.stage} · ${r.gate} · ${r.outline.slice(0, 8)}</summary>
+<p>${r.cells.join(", ")} · DEM1A ${r.coverage_ratio == null ? "—" : r.coverage_ratio === 1 ? "100%" : r.coverage_ratio > 0.9999 ? "&lt;100%" : fmt(r.coverage_ratio * 100) + "%"}<br>Relief ${fmt(r.relief_1a)} m · median ${fmt(r.median)} m [p25 ${fmt(r.p25)} m] · steep ${fmt(r.steep)} m<br>Graded 3 / 5 m · ${fmt(r.graded_3m)} / ${fmt(r.graded_5m)} m<br>Road ${fmt(r.road_m)} m</p>
+${r.bounds_info ? "<p>Coverage bounds only · " + (r.bounds_info.reason || r.bounds_info.terrain) + "</p>" : ""}</details>`;
+        }
+        cells.push(...roads.map((r) => ({ ...r, town: "伊達市" })));
+        el("towns").innerHTML +=
+          `<div><p>伊達 · ${roads.filter((r) => r.admitted).length} of ${roads.length} road cells admitted within 2 km. Forest screens excluded.</p></div>`;
+        const select = el("pick"),
+          map = newMap(el("map")),
+          layer = L.featureGroup().addTo(map);
+        cells.forEach((r, i) =>
+          select.add(new Option(r.town + " · " + r.code + " · " + r.source, i)),
+        );
+        select.onchange = () => {
+          const r = cells[select.selectedIndex],
+            v = r.native;
+          layer.clearLayers();
+          if (map.getZoom() == null)
+            map.fitBounds(L.geoJSON(r.box).getBounds());
+          L.geoJSON(r.box, {
+            style: {
+              color: "#12324a",
+              fillColor: "#1ab9a4",
+              fillOpacity: 0.28,
+            },
+          }).addTo(layer);
+          if (r.link)
+            L.geoJSON(r.link, {
+              style: { color: "#bb4434", dashArray: "5 5" },
+            }).addTo(layer);
+          if (r.segment)
+            L.geoJSON(r.segment, { style: { color: "#f59900" } }).addTo(layer);
+          map.fitBounds(layer.getBounds(), { padding: [12, 12] });
+          el("result").textContent =
+            "Snow 2012 / 2022 · " +
+            fmt(r.cm12) +
+            " / " +
+            fmt(r.cm22) +
+            " cm · " +
+            (v
+              ? r.screen +
+                " · DEM1A " +
+                v.gate +
+                " · " +
+                (v.reason ||
+                  "relief " +
+                    fmt(v.relief_m) +
+                    " m · " +
+                    fmt(v.ratio * 100) +
+                    "% coverage")
+              : r.road +
+                " · OSM " +
+                fmt(r.osm_m) +
+                " m · GSI " +
+                fmt(r.gsi_m) +
+                " m · " +
+                r.absent +
+                "/" +
+                r.tiles +
+                " empty tiles");
+        };
+        select.onchange();
+        el("limits").textContent =
+          `Group budget · ${d.slots}/100 MSRs and ${d.tiles}/1,000 DEM1A tiles. 芦別 deferred. Covering ${d.deferred.minimum} of ${d.deferred.cells} cells requires at least ${d.deferred.exclusive_lower_bound} tiles before shared tiles.`;
+        if (location.hash) el(location.hash.slice(1))?.scrollIntoView();
+      }
+      draw().catch((e) => {
+        el("summary").textContent = "Survey unavailable";
+        console.error(e);
+      });
+    </script>
+  </body>
+</html>
