@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hokkaido · LiDAR follow-up | SnowRecon</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0a1b24;--panel:#132c38;--line:#34505b;--sub:#b1c9d2;--ok:#8be5d2;--wait:#f3c57b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f1f6f9;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:930px;margin:auto;padding:16px}
+nav,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);padding-bottom:14px}
+nav,b,a{color:var(--ok)}nav,label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:650}
+h1{font-size:clamp(29px,5vw,44px);letter-spacing:-.04em;line-height:1.15;margin:26px 0 10px}
+h2{font-size:19px;margin:0}p,small,footer,dt{color:var(--sub)}p{margin:8px 0 14px}
+#totals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
+#totals div{border:1px solid var(--line);background:var(--panel);padding:12px;border-radius:8px;color:var(--sub);font-size:12px}
+#totals b{display:block;font-size:24px}
+button,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:10px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:var(--bg);background:var(--ok)}
+:focus-visible{outline:3px solid var(--wait)}
+.controls{margin:12px 0;justify-content:flex-start}.controls button{font-size:13px}
+#pick{width:100%;font-size:14px}
+section,details,footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#map{height:345px;background:#203943;border-radius:9px;isolation:isolate}
+.survey-rays .leaflet-tooltip.lot{display:none}
+.leaflet-tooltip.lot{font-size:10px;padding:0 2px;color:#10232c;border:0;box-shadow:none;pointer-events:none}
+#legend{font-size:12px;margin-top:7px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0;font-size:14px}
+dd{margin:0;text-align:right;overflow-wrap:anywhere}
+strong{color:var(--wait)}summary{cursor:pointer;font-weight:650}
+code{display:block;font-size:12px;margin:8px 0;overflow-wrap:anywhere}
+#keys{max-height:164px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:6px 2px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+footer{font-size:12px}
+@media(max-width:690px){.layout{grid-template-columns:1fr;gap:4px}#map{height:245px}#totals div{padding:8px}#totals b{font-size:17px;white-space:nowrap}.controls{gap:3px}.controls button{padding:11px 5px;font-size:12px}main{padding:14px}}
+</style>
+<main>
+<nav><a href="index.html#snowrecon">Plot Swipe</a><span>Hokkaido · 108</span></nav>
+<h1>LiDAR follow-up</h1>
+<p id="lead" role="status">Loading Run 105 backlog…</p>
+<div id="totals"></div>
+<div id="finds"></div>
+<p>A · No previous summit view confirmed. B · Coarse relief 130 to &lt;150 m. Both groups face the same terrain gates.</p>
+<div class="controls" id="filters"></div>
+<label for="pick">Fetch order</label>
+<select id="pick"></select>
+<section class="layout">
+<div>
+<div id="map" aria-label="Survey tile coverage"></div>
+<p id="legend"><b>Mint</b> cached · <strong>Amber</strong> missing · White component outline where measured. Tile rectangles are survey coverage, not parcel boundaries.</p>
+<button id="rays" hidden>Show sight lines</button>
+<p id="rayKey" hidden>Green meets the 5 m margin. Red falls short. Dashed lines lack data. Tap a target for its clearance.</p>
+</div>
+<div id="info" aria-live="polite"></div>
+</section>
+<details id="missing"><summary></summary><code id="keys"></code></details>
+<details open><summary>Town counts · measured / total</summary>
+<table><thead><tr><th>Municipality</th><th>A</th><th>B</th><th>Pending</th></tr></thead><tbody></tbody></table>
+</details>
+<details><summary>How to read this survey</summary>
+<p>Run 100 prioritizes components by new tile cost, weighted by snow margin, lift proximity and coarse relief rank. The footprint shows survey coverage. Snow margin uses the best G02-22 search cell and does not establish a station pass. A return stop can include failure of the relief test. No decision changes here.</p>
+<p>View samples use a 10 m grid on the base lots, with native DEM1A heights and coarse profile fallback. Each ray needs 5 m clearance. The share counts confirmed views among valid samples. Unknown rays cannot confirm a view. The best point maximizes clear targets, then favors Yōtei, then elevation. Trees are unmodelled.</p>
+</details>
+<footer>MOJ 2026 · GSI DEM1A, DEM5A and DEM10B · MLIT G02-22 · © OpenStreetMap contributors<br><a href="snowrecon_backlog_105.json">Full evidence and exact tile keys</a></footer>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function el(parent,tag,value){
+  const node=document.createElement(tag);
+  if(value!=null)node.textContent=value;
+  parent.append(node);return node;
+}
+const titles={'view-blocked':'A','relief-band':'B'};
+function render([data,prior]){
+  const original=new Map(prior.rows.map(r=>[r.fingerprint,r]));
+  const rows=data.rows.map(r=>{
+    const {keys,lots,ha,relief,margin_cm,lot_delta}=original.get(r.fingerprint);
+    return {...r,keys,lots,ha,relief,margin_cm,lot_delta};
+  });
+  const full=rows.filter(r=>r.measurement&&r.gate!=='dem1a_pending');
+  const pending=rows.filter(r=>!full.includes(r));
+  const views=rows.filter(r=>r.view?.clear.length);
+  $('lead').textContent=rows.length+' components from Run 105 · '+data.sites.length+' audited '+(data.sites.length===1?'find. ':'finds. ')+
+    rows.filter(r=>r.lot_hold).length+' pending lot checks in the queue.';
+  for(const [count,label] of [[full.length,'Measured'],[pending.length,'Pending'],[Object.keys(data.manifest).length+' / '+data.cap,'Tile budget']]){
+    const box=el($('totals'),'div');el(box,'b',count);box.append(label);
+  }
+  for(const s of data.sites){
+    const a=el($('finds'),'a',s.town+' · '+s.tier+' · Review in Plot Swipe →');
+    a.href=s.map_link;
+  }
+  const map=L.map('map',{scrollWheelZoom:false,zoomAnimation:false});
+  SnowReconMap.topoLayer(true).addTo(map);
+  const grid=L.layerGroup().addTo(map),rays=L.layerGroup();
+  const chooser=$('pick');
+  function show(row){
+    grid.clearLayers();rays.clearLayers();map.removeLayer(rays);
+    $('map').classList.remove('survey-rays');
+    $('rayKey').hidden=true;
+    const missing=new Set([...row.missing,...row.no_data]);let extent=L.latLngBounds([]);
+    for(const key of row.keys){
+      const [z,x,y]=key.split('/').map(Number);
+      const bounds=L.latLngBounds(map.unproject([x*256,y*256],z),map.unproject([(x+1)*256,(y+1)*256],z));
+      extent.extend(bounds);
+      L.rectangle(bounds,{weight:1,color:missing.has(key)?'#ffb452':'#59e3c7',fillOpacity:.18}).bindTooltip(key).addTo(grid);
+    }
+    const lots=[];
+    const site=data.sites.find(s=>s.parent===row.fingerprint);
+    if(site){
+      extent=L.geoJSON(site.map.base).getBounds();
+      for(const p of site.map.parcels){
+        const shape=L.geoJSON(p.geometry,{style:{color:'white',weight:1.5,fillOpacity:.06}}).addTo(grid);
+        lots.push([shape,p['地番']]);
+      }
+      L.geoJSON(site.map.track,{style:{color:'#ffbc42',weight:3}}).addTo(grid);
+    }
+    $('legend').textContent=site?'Audited trim · White lots with 地番 · Amber graded track · Mint tiles':'Mint cached · Amber missing · White survey outline where measured. Tiles show coverage only.';
+    if(!site&&row.outline)L.geoJSON(row.outline,{style:{color:'white',weight:2,fill:false}}).addTo(grid);
+    const fit=()=>map.fitBounds(extent,{padding:[9,9],animate:false});
+    fit();
+    const positions=[];
+    for(const [shape,number] of lots){
+      const point=map.latLngToLayerPoint(shape.getLayers()[0].getCenter());
+      let dy=0;
+      while(positions.some(([x,y])=>Math.abs(x-point.x)<40&&Math.abs(y-point.y-dy)<17))dy+=18;
+      positions.push([point.x,point.y+dy]);
+      shape.bindTooltip(document.createTextNode(number),{permanent:true,direction:'center',offset:[0,dy],className:'lot'});
+    }
+    const box=$('info');box.replaceChildren();
+    el(box,'h2',row.town+' · '+(site?.id||row.fingerprint.slice(0,12)));
+    if(site){
+      el(box,'strong','Conditional · '+site.needs.map(k=>({'mesh_src=G02-22':'G02-22','return_graded':'graded return','tbar_flag':'T-bar exception'}[k]||k)).join(' · '));
+      el(box,'p','G02-12 '+site.snow['G02-12'].cm+' cm ('+site.snow['G02-12'].verdict+') · G02-22 '+site.snow['G02-22'].cm+' cm ('+site.snow['G02-22'].verdict+'). Cat route '+site.cat_km+' km. T-bar fails on '+site.reason+'.');
+    } else el(box,'strong',row.gate==='dem1a_pending'?'DEM1A pending':'Stopped at '+row.gate);
+    const facts=el(box,'dl');
+    function field(label,value){el(facts,'dt',label);el(facts,'dd',value)}
+    field('Cached tiles',(row.keys.length-missing.size)+' / '+row.keys.length);
+    if(site)field('Audited lots',site.map.parcels.length+' · '+site.ha.toFixed(2)+' ha');
+    field('Survey lots',row.lots.length+' · '+row.ha.toFixed(2)+' ha');
+    field('Coarse relief',row.relief+' m');
+    field('Snow margin','+'+row.margin_cm.toFixed(2)+' cm');
+    if(row.lot_delta)el(box,'p','Lot hashes differing from Run 104 · '+row.lot_delta.rebuilt.length+'. Original survey footprint retained for the queue only.');
+    const m=site?row.measurement.trims.at(-1):row.measurement;
+    if(m)for(const [key,label] of Object.entries({relief_1a:'LiDAR relief',median:'Return median',p25:'Return p25',steep:'Sustained steep',graded_3m:'Graded 3 m',graded_5m:'Graded 5 m'}))
+      field(label,m[key]==null?'Unavailable':m[key]+' m');
+    const trial=row.measurement?.trims?.at(-1);
+    if(trial?.road_m!=null)field('Trim road distance',trial.road_m+' m');
+    if(m?.coverage_ratio!=null)field('LiDAR coverage',m.coverage_ratio);
+    const v=site?.view||row.view;
+    $('rays').hidden=!v?.point;$('rays').textContent='Show sight lines';
+    if(v?.point){
+      const [lon,lat]=v.point;
+      field('View samples',v.visible+' / '+v.samples+' clear');
+      field('Clear share',(100*v.share).toFixed(2)+'%');
+      field('Unresolved',v.unknown);
+      field('Best point',v.clear.join(', ')||'None confirmed');
+      L.circleMarker([lat,lon],{radius:6,color:'#fff',fillColor:'#223344',fillOpacity:1}).addTo(grid);
+      const span=L.latLngBounds([[lat,lon]]);
+      for(const [target,margin] of Object.entries(v.margins)){
+        const [x,y]=prior.targets[target].point;
+        span.extend([y,x]);
+        const color=margin==null?'#e5ab48':v.clear.includes(target)?'#1d995f':'#dc604e';
+        const tip=target+' · '+(margin==null?'unknown':margin+' m');
+        L.polyline([[lat,lon],[y,x]],{weight:3,dashArray:margin==null?'4 7':null,color}).bindTooltip(tip).addTo(rays);
+        L.circleMarker([y,x],{radius:5,color:'#fff',weight:1,fillColor:color,fillOpacity:1}).bindPopup(tip).addTo(rays);
+      }
+      $('rays').onclick=()=>{
+        $('rayKey').hidden=map.hasLayer(rays);
+        $('map').classList.toggle('survey-rays',!map.hasLayer(rays));
+        if(map.hasLayer(rays)){map.removeLayer(rays);fit();$('rays').textContent='Show sight lines'}
+        else{rays.addTo(map);map.fitBounds(span,{padding:[12,12],animate:false});$('rays').textContent='Back to component'}
+      };
+    }
+    const keys=[...new Set([...missing,...(row.extra_missing||[])])];
+    $('missing').hidden=!keys.length;
+    $('missing').querySelector('summary').textContent=keys.length+' missing tile keys';
+    $('keys').textContent=keys.join(' · ');
+    history.replaceState(null,'','#'+row.fingerprint);
+  }
+  chooser.onchange=()=>show(rows[Number(chooser.value)-1]);
+  for(const [label,list] of [['Finds',rows.filter(r=>data.sites.some(s=>s.parent===r.fingerprint))],['Measured',full],['Pending',pending],['Views',views],['All',rows]]){
+    if(!list.length)continue;
+    const btn=el($('filters'),'button',label+' '+list.length);
+    btn.onclick=()=>{
+      for(const other of $('filters').children)other.setAttribute('aria-pressed',String(other===btn));
+      chooser.replaceChildren();
+      for(const r of list)el(chooser,'option',titles[r.group]+' · '+r.order+' · '+r.town+' · '+r.fingerprint.slice(0,10)).value=r.order;
+      chooser.onchange();
+    };
+  }
+  const linked=rows.find(r=>r.fingerprint===location.hash.slice(1));
+  if(linked){$('filters').lastChild.click();chooser.value=linked.order;chooser.onchange()}
+  else $('filters').firstChild.click();
+  for(const name of [...new Set(rows.map(r=>r.town))].sort()){
+    const tr=el(document.querySelector('tbody'),'tr');el(tr,'td',name);
+    let pending=0;
+    for(const group of Object.keys(titles)){
+      const g=rows.filter(r=>r.town===name&&r.group===group);
+      const n=g.filter(r=>full.includes(r)).length;el(tr,'td',n+' / '+g.length);pending+=g.length-n;
+    }
+    el(tr,'td',pending);
+  }
+}
+Promise.all(['snowrecon_backlog_105.json','snowrecon_cache_complete.json'].map(url=>fetch(url).then(r=>r.json()))).then(render).catch(e=>{$('lead').textContent='Survey unavailable';console.error(e)});
+</script>
+</html>
