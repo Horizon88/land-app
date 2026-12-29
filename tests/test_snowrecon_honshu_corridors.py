@@ -181,3 +181,13 @@ def test_row_allowlist():
     r["parcels"][0]["owner"] = None
     with pytest.raises(ValueError):
         corridors.check_row(r, {r["code"]})
+
+
+def test_beam_keeps_alternate_parents_and_limits_width():
+    adj = {0: set(range(1, 11)), 11: set()}
+    adj.update({i: {0, 11} for i in range(1, 11)})
+    found = corridors.beam_paths([0], adj, [True] * 12, [1] * 12, lambda path: path[-1] == 11)
+    assert found == [(0, i, 11) for i in range(1, 9)]
+    assert corridors.beam_paths([0], adj, [True] * 12, [1] * 12, lambda path: path == (0, 2, 11)) == [
+        (0, 2, 11)
+    ]

@@ -1858,6 +1858,7 @@ def main():
     check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     __import__("snowrecon_honshu_snowbelt").check(cached_payload("docs/snowrecon_honshu_snowbelt.json"))
     __import__("snowrecon_honshu_corridors").check(cached_payload("docs/snowrecon_honshu_corridors_a.json"))
+    __import__("snowrecon_honshu_mojgaps").check(cached_payload("docs/snowrecon_honshu_mojgaps.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:
