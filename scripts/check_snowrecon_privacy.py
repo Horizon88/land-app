@@ -1820,6 +1820,48 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_sapporo_fewlot_ops():
+    import hashlib
+    from snowrecon_inputs import SAPPORO_FEWLOT_OPS, SAPPORO_HASHES, ROOT
+
+    report = ROOT / SAPPORO_FEWLOT_OPS
+    folder = report.with_suffix("")
+    paths = [report, report.with_suffix(".html"), *sorted(folder.iterdir())]
+    require({f.name for f in paths[2:]} == {key + ".geojson" for key in SAPPORO_HASHES},
+            "Run 116 layer inventory")
+    for layer in paths[2:]:
+        geo = json.loads(layer.read_bytes())
+        require(set(geo) == {"type", "features"} and geo["type"] == "FeatureCollection", "Sapporo layers")
+        for feature in geo["features"]:
+            g, props = feature["geometry"], feature["properties"]
+            require(set(feature) == {"type", "geometry", "properties"} and feature["type"] == "Feature"
+                    and set(g) == {"type", "coordinates"} and g["type"] in ("Point", "LineString", "Polygon")
+                    and coordinates(g["coordinates"], ("Point", "LineString", "Polygon").index(g["type"])),
+                    "Run 116 geometry")
+            require(set(props) <= set("layer reason degrees route band drop length span_m variant target kind hash".split())
+                    and props["layer"] in ("base", "added", "returnPitch", "cat", "road", "liftFit", "ray",
+                                           "station", "capacity"), "Run 116 layer properties")
+    for lead in json.loads(report.read_bytes())["rows"]:
+        for site in [lead, lead["variant"]] if lead["variant"] else [lead]:
+            require(site["lane"] == "pending_moj" and "moj2026_audit" in site["metrics"]["needs"]
+                    and all(re.fullmatch("[a-f0-9]{64}", value) for value in site["lots"])
+                    and set(site["access"]["osm"]) == {"way", "highway", "access", "winter_service", "seasonal"},
+                    "Run 116 geometry-only survey")
+    shots = sorted((DOCS / "evidence/run116").iterdir())
+    require(0 < len(shots) <= 7, "Run 116 evidence count")
+    digest = hashlib.sha256()
+    for file in paths + shots:
+        raw = file.read_bytes()
+        if file in shots:
+            require(file.suffix == ".png" and len(raw) <= 300000, "Run 116 screenshot")
+        else:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
+        digest.update(file.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "0ec2e6d25191864fafb06f477949ed1cae8315c6c367393eff95c8f09b7e0c5f",
+            "unreviewed operating evidence")
+
+
 def check_candidate_ops():
     import hashlib
     from snowrecon_inputs import CANDIDATE_OPS, CANDIDATE_OPS_IDS, ROOT
@@ -2892,6 +2934,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_sapporo_fewlot_ops()
     check_candidate_ops()
     check_view_first()
     check_rankoshi_finish()
