@@ -105,6 +105,8 @@ CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
+RESUME = "docs/snowrecon_g02_22_resume.json"
+RESUME_PACKET = "data/snowrecon_handoff_resume.csv"
 CURRENT_SEARCH = "docs/snowrecon_g02_22_search.json"
 PREVIEW_SEARCH = "docs/snowrecon_preview_search.json"
 G02_22 = "scripts/snowrecon_g02_22.json"
@@ -131,6 +133,8 @@ PRODUCTS = {
                                          "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "inholdings.py"),
     "docs/bitterroot/index.json": (("scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS),
                                     "bitterroot.py ~/.cache/snowrecon/bitterroot"),
+    "data/snowrecon_ladder_controls.json": ((*US_GATE_INPUTS, "scripts/snowrecon_ladder_controls.py",
+        "data/snowrecon_us_calibration.json"), "ladder_controls.py ~/.cache/snowrecon/us-controls"),
     "data/snowrecon_us_calibration.json": ((*US_GATE_INPUTS, "docs/bitterroot/index.json",
                                            "docs/snowrecon_inholdings.json", "docs/snowrecon_terrain.json"),
                                           "us_gates.py ~/.cache/snowrecon/us-controls"),
@@ -144,12 +148,17 @@ PRODUCTS = {
     CURRENT_CARDS: ((CURRENT_SEARCH, DECISIONS, BATCH, HANDOFF_AUDIT, "scripts/snowrecon_us_gates.json",
                      "scripts/snowrecon_batch_ids.json", FLOOR_CURRENCY, DECISION_PROOF,
                      "scripts/snowrecon_moj2026.json", CAPACITY_SOURCES), "current_cards.py"),
+    RESUME: ((CURRENT_SEARCH, CURRENT_CARDS, BATCH, DECISIONS, TBAR_DECISION, DECISION_PROOF,
+              FLOOR_CURRENCY, POLICY, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
+              "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
+              "scripts/snowrecon_g02_22_resume.py", RESUME_PACKET), "g02_22_resume.py"),
     CURRENT_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, TBAR_DECISION,
                       DOYU_TABLE, SEEDS, "scripts/snowrecon_moj2026.json", FLOOR_CURRENCY,
                       G02_22, AUDIT, DECISION_PROOF), "g02_22_search.py"),
     "docs/snowrecon_honshu_snowbelt.json": (("scripts/snowrecon_honshu_snowbelt.py", "scripts/snowrecon_honshu_snowbelt_sources.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_snowbelt_packet.csv"), "honshu_snowbelt.py publish"),
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
+    "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
@@ -176,6 +185,12 @@ PRODUCTS = {
     IWATE_P2: ((IWATE_SOURCES, "scripts/snowrecon_iwate_p2_sources.json", PERMITS, "scripts/snowrecon_moj2026.json"), "honshu_ledger.py publish"),
     HONSHU_PAIRS: (("scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_b_sources.json",
                     MESH, "data/snowrecon_snowline.json"), "honshu_swarm_b.py"),
+    "docs/snowrecon_us/carson/index.json": (("scripts/snowrecon_carson.py", "scripts/check_carson.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "carson.py"),
+    "docs/snowrecon_us/utah/index.json": (("scripts/snowrecon_utah.py", "scripts/check_utah.py",
+        "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
+        "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "utah.py"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     MINYURIN: ((DOYU_TABLE, BATCH, POLICY, "scripts/snowrecon_forest_dem.json",
@@ -319,6 +334,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    RESUME: FLOOR | GATES | {"mesh_src"},
     CURRENT_SEARCH: FLOOR | GATES | {"mesh_src"},
     PREVIEW_SEARCH: FLOOR | GATES,
     FLOOR_CURRENCY: {"mesh_src"},
@@ -357,6 +373,7 @@ BATCH_READS = {
     ROUTE_LAYERS: {"plots": {"dem", "dem1a_sha256", "return_single_3m", "lift"}},
     CURRENT_CARDS: {"plots": READY | {"vertical_m"},
                     "near_misses": {"reserved_id", "municipality", "failed", "lidar_return_5m", "lidar_return_10m"}},
+    RESUME: {"plots": LOTS},
     CURRENT_SEARCH: {"plots": LOTS},
     PREVIEW_SEARCH: {"plots": LOTS},
     FLOOR_CURRENCY: {"plots": {"municipality", "run", "floor", "floor_v1", "floor_v2"}},
@@ -526,6 +543,7 @@ PROJECTIONS = {
 }
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
+PROJECTIONS[RESUME, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
 PROJECTIONS[PIPELINE, POLICY_REPORT] = PROJECTIONS[RESTATION, POLICY_REPORT]
 for consumer in BATCH_READS:

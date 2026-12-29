@@ -1043,6 +1043,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   if(location.hash.split('?')[0]==='#snowrecon-plateaus') return location.replace('snowrecon_us/plateaus/index.html'+location.search+location.hash);
   function openSouthCascades(){ if(location.hash.split('?')[0]==='#snowrecon-south-cascades') location.replace('snowrecon_us/south-cascades/index.html'+location.search+location.hash); } addEventListener('hashchange',openSouthCascades); openSouthCascades();
   if (window.ThaiRecon?.direct) return;
+  if (location.hash.split('?')[0] === '#snowrecon-carson') return location.replace('snowrecon_us/carson/index.html'+location.search+location.hash);
+  if(location.hash.split('?')[0]==='#snowrecon-utah') return location.replace('snowrecon_us/utah/index.html'+location.search+location.hash);
   if (location.hash.split('?')[0]==='#snowrecon-central-cascades') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
@@ -1211,12 +1213,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-hokkaido-screen': 'hokkaido-screen',
     '#snowrecon-elsewhere': 'elsewhere',
     '#snowrecon-garnet': location.hash.split('?')[0]==='#snowrecon-garnet' ? location.replace('snowrecon_us/garnet/index.html'+location.search+location.hash) : 'garnet',
+    '#snowrecon-swan-bigbelt': location.hash.split('?')[0]==='#snowrecon-swan-bigbelt' ? location.replace('snowrecon_us/swmt/index.html?deck=swan-bigbelt'+location.search.replace('?','&')) : 'swan-bigbelt',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
     '#snowrecon-bitterroot': 'bitterroot',
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
+    '#snowrecon-rich': await import('./snowrecon_us/rich/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'rich'; }).catch(()=>null),
     '#snowrecon-east-or': location.hash.split('?')[0]==='#snowrecon-east-or' ? location.replace('snowrecon_us/east-or/index.html'+location.search+location.hash) : 'east-or',
     '#snowrecon-clear': 'clearable',
     '#snowrecon-north44': 'north44',

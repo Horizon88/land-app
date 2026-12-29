@@ -346,13 +346,16 @@ class PublicationTests(unittest.TestCase):
         (root / "docs/snowrecon_us").mkdir()
         (root/"docs/snowrecon_us/plateaus").symlink_to(DOCS/"snowrecon_us/plateaus")
         (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
+        (root/"docs/snowrecon_us/carson").symlink_to(DOCS/"snowrecon_us/carson")
+        (root/"docs/snowrecon_us/utah").symlink_to(DOCS/"snowrecon_us/utah")
         (root / "docs/snowrecon_us/wyoming").symlink_to(DOCS / "snowrecon_us/wyoming")
         shutil.copy(ROOT / "scripts/check_snowrecon_privacy.py", root / "scripts")
         shutil.copy(DOCS / "snowrecon_opportunity.json", root / "docs")
         for name in ("snowrecon_restation.json", "snowrecon_policy_report.json",
                      "snowrecon_return_scale.json", "snowrecon_tbar_decision.json", "snowrecon_iwate.json",
                      "snowrecon_decisions.json", "snowrecon_floor_currency.json", "snowrecon_capacity_frontier.json",
-                     "snowrecon_capacity_areas.json", "snowrecon_g02_22_search.json", "snowrecon_current_cards.json", "snowrecon_preview_search.json"):
+                     "snowrecon_capacity_areas.json", "snowrecon_g02_22_search.json", "snowrecon_g02_22_resume.json",
+                     "snowrecon_current_cards.json", "snowrecon_preview_search.json"):
             shutil.copy(DOCS / name, root / "docs")
         shutil.copy(ROOT / "scripts/snowrecon_policy.json", root / "scripts")
         (root / "docs/snowrecon_lifts").symlink_to(ASSETS / "snowrecon_lifts")

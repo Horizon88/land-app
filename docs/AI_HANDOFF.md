@@ -16,6 +16,19 @@ Nine municipal land registers yielded 4,430 selected ski or forest entries. The 
 
 Run `python3 scripts/snowrecon_honshu_disposals.py` with `harvest`, `match`, `measure`, then `publish` from the repo root. Harvest checks the manually screened manifest offline unless given `--online` for missing pins. Keep DISPOSAL_CACHE outside Git. Reuse KOKUYU_CACHE with snowbelt inputs in p1 and SNOWRECON_DEM_CACHE. Extraction uses PyMuPDF, openpyxl and xlrd, online harvest uses Protego, and lift context uses osmium. Row references are spreadsheet rows, PDF text lines or Hida page × 1000 plus title y. Review every changed field before refreshing the three privacy hashes. No source text or contacts belong in Git.
 
+## Honshu v6 · 西川町 月岡 and the deep-snow search
+
+[Measurements and first stops](snowrecon_honshu_gassan.json) · [Registry packet](snowrecon_honshu_gassan_packet.csv) · [Source hashes](../scripts/snowrecon_honshu_gassan_sources.json)
+
+**No pass or discretion.** The registry packet has only its header. P1, P2 and the snow floor remain pending acceptance. The registry stays on hold. Private forest planning coverage does not establish title. Coordinates are longitude then latitude. Parcel areas use UTM 54N and the 2025 forest overlay uses EPSG 6678. The depth interval describes numerical convergence on indicative maps, with no implication of survey precision.
+
+- 西川町 大字月岡 675-1 alone misses relief and return. In the pair, protected 622-1 carries the low and overlaps mapped national forest by 83.80670527484541 m². The 3 m DEM1A grid has no four-neighbour route back to 675-1 within 25° that avoids national forest. The runout remains a policy diagnostic. Allowing it alone would not solve the overlap.
+- Of 87 other numbered lots intersecting the 300 m search, 13 reached measurement. Six place the low on an added unprotected lot but disconnect the base from 675-1. Replacing 675-1 entirely gives six alternatives, each still using 622-1. Removing just the overlap retains the return but leaves zero clearance. Removing a 10.01 m buffer to enforce at least 10 m drops all six median returns below 102 m. Park 月岡 pending a boundary determination or a change in the treatment of protected ski-through terrain. No subtraction changes a legal lot.
+- Replayed 56 西川町 attempts from three earlier seeds, covering 54 distinct assemblies. All had land-use coverage. Relief stopped 46 and median return stopped 10.
+- Across 西川町, 大蔵村, 鶴岡市 and 由利本荘市, 1,044 road-screened town and mesh combinations at G02-22 ≥236.4 cm yielded 20 corridors. Twelve lacked a numbered lot at the low, two lacked a connected cover, three hit national forest, one farmland and one a protected base. The remaining 大字入間 cover used provisional DEM5A and missed median return by 5.17903072828398 m. The beam keeps 12 paths per depth up to ten lots including 0.1 ha connectors. It does not exhaust every possible assembly.
+
+Run `python scripts/snowrecon_honshu_gassan.py` with the pinned private cache under `GASSAN_CACHE` (default `.scan/gassan`). Add `--scan` to regenerate the stages. The manifest lists cache paths for the MOJ outlines, MLIT layers, OSM roads and ski ways, GSI tiles, forest indices and saved measurements. Use the frozen #188 ledger at `62b899719dc9f0128b960e6821d5a1996fba2b33` as `ledger.json` and its r1 measured cache as `r1.json`. This separate report leaves that ledger unchanged. See the report for Forestry Agency attribution and all unrounded results.
+
 ## SnowRecon Run 90 · Pause lookup on eight sites and review the current-normal search
 
 [Hand-off note](snowrecon_handoff_note.md) · [Decision maps](index.html#snowrecon-decisions) · [Trial records](snowrecon_g02_22_search.json)
