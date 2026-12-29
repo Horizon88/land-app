@@ -26,6 +26,7 @@ jobs:
       - run: python scripts/check_snowrecon_rankoshi_resume.py
       - run: python scripts/check_snowrecon_niseko_g02_22.py
       - run: python scripts/check_snowrecon_g02_22_resume.py
+      - run: python scripts/check_snowrecon_ashibetsu_g02_22.py
       - run: python scripts/check_snowrecon_furano_roads.py --offline
       - run: python scripts/check_snowrecon_privacy.py
       - run: python scripts/check_snowrecon_polygons.py
@@ -69,4 +70,5 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_honshu_pairs.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_honshu_swarm_a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_ashibetsu_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_roads.cjs

@@ -1694,6 +1694,38 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_ashibetsu():
+    import csv
+    import hashlib
+    from snowrecon_inputs import ASHIBETSU, ASHIBETSU_PACKET, cached_payload
+    data = cached_payload(ASHIBETSU)
+    def fields(row, names):
+        require(set(row) == set(names.split()), "Run 100 fields")
+    fields(data, "status census order baseline measured planned slots tiles towns sites road_tiles native missing_z17 peak_bytes cache_bytes")
+    require(data["status"] == "archive_pending" and not data["sites"], "Run 100 survey only")
+    common = "town code source cm12 cm22 margin_cm furano_km relief_5a dem"
+    for row in data["order"]:
+        fields(row, common + " index priority_rank weight new_keys cumulative selected keys gate")
+    for town in data["towns"].values():
+        fields(town, "cells codes expected_xml funnel parcel_tiles region registry stage2 trials")
+        require(not town["trials"], "Run 100 pending trials")
+        for cell in town["cells"]:
+            fields(cell, common + " box native screen stage1" + (" elev_src" if "elev_src" in cell else ""))
+            fields(cell["box"], "type coordinates")
+            require(cell["box"]["type"] == "Polygon", "Run 100 mesh shape")
+            fields(cell["native"], "gate ratio relief_m sha256 voids")
+            fields(cell["native"]["voids"], "count largest_m2 area_m2")
+    packet = DOCS.parent / ASHIBETSU_PACKET
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with packet.open(encoding="utf-8", newline="") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 100 empty packet")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "ce2ee46f70050877b7d96fed582f7e518b5cf6027b44100b7e4b28c042a4e85b", "Run 100 report")
+    require(hashlib.sha256(packet.read_bytes()).hexdigest() ==
+            "5d1a208d1a8a1113a1c4ba248c8e7c780043c3202c343a2c138d5d08aa7d4c17", "Run 100 packet")
+
+
 def check_resume():
     import hashlib
     from snowrecon_inputs import RESUME, RESUME_PACKET, cached_payload
@@ -2424,6 +2456,7 @@ def main():
     check_resume()
     check_rankoshi_finish()
     check_rankoshi_resume()
+    check_ashibetsu()
     check_furano_roads()
     check_niseko()
     if __package__:
@@ -2453,6 +2486,8 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from check_or_gaps import check as check_or_gaps
+    check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
