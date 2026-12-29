@@ -3,6 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="../../">
+<script>
+{
+  const params=new URLSearchParams(location.search);
+  if(params.get('deck')==='mtid-gaps'){
+    const url=new URL('index.html',document.baseURI);
+    params.delete('deck');
+    const [id,layers]=location.hash.slice(1).split('?');
+    if(id.startsWith('GAP-ID-'))params.set('plot',id);
+    url.search=params;
+    url.hash='snowrecon-mtid-gaps'+(layers?'?'+layers:'');
+    location.replace(url);
+  }
+}
+</script>
 <title>Southwest Montana · SnowRecon</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>

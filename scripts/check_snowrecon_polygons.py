@@ -861,6 +861,8 @@ def check_bundle():
                 return fail("Nevada sweep neighbors " + row["snowrecon_id"])
         from snowrecon_clearwater import check_geometry as check_clearwater
         check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
+        from snowrecon_mtid_gaps import check_geometry as check_mtid
+        check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
         if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
