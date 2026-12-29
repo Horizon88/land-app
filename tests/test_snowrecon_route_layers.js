@@ -49,6 +49,7 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
     await page.addInitScript(()=>localStorage.setItem('snowrecon_view_v1','slides'));
     const open=async id=>{
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+      await page.locator('#snowEvidence').click();
       await page.locator('.rl-tools').waitFor();
     };
     for(const width of [375,1280]){
@@ -83,6 +84,7 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
     }
     await page.locator('.rl-tools [data-layer="liftFit"]').click();
     await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#snowEvidence').click();
     await page.locator('[data-evidence="liftFit"] .rl-scale').waitFor();
     await page.locator('.lift-map .leaflet-control-zoom-in').click();
     assert.equal(await page.locator('.rl-tools [data-layer="liftFit"]').getAttribute('aria-pressed'),'true');
@@ -92,6 +94,7 @@ test('Decision map toggles, persistence, zoom and 375px / desktop layout',{skip:
     await page.locator('#snowLiftFit').click();
     assert.equal(await page.locator('#snowLiftFit').getAttribute('aria-pressed'),'false');
     await page.goto('https://land.test/index.html?plot=HB-033#snowrecon-decisions?layers=liftGap',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowEvidence').click();
     await page.locator('[data-evidence="liftGap"] .rl-scale').waitFor();
     assert.match(await page.locator('[data-evidence="liftGap"]').innerText(),/HB-033/);
     assert.deepEqual(errors,[]);

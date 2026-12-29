@@ -1,6 +1,20 @@
 /* Interactive Leaflet map for SnowRecon Plot Swipe cards.
    Relative fetches only, so GitHub Pages and rawcdn.githack both work. */
 (function (global) {
+  // The published Japanese reports share this script. Keep the reviewed reports
+  // available for evidence while routing their original bookmarks into Swipe.
+  const report = global.location?.pathname?.match(/\/snowrecon_(candidate_book|g02_22_resume|niseko_g02_22)\.html$/);
+  if (report) {
+    const url = new URL(global.location.href);
+    if (!url.searchParams.has('evidence')) {
+      const [id, layers] = url.hash.slice(1).split('?');
+      const plot = id || url.searchParams.get('plot') || (report[1] === 'niseko_g02_22' ? 'R96-994343341272' : '');
+      if (plot) url.searchParams.set('plot', decodeURIComponent(plot));
+      url.pathname = url.pathname.replace(/[^/]+$/, 'index.html');
+      url.hash = 'snowrecon-top-picks' + (layers ? '?' + layers : '');
+      global.location.replace(url);
+    }
+  }
   const NOTES_KEY = 'snowrecon_map_notes_v1';
   const ROOMS_KEY = 'snowrecon_map_notes_by_room_v1';
   const PENDING_KEY = 'snowrecon_map_notes_pending_v1';
@@ -573,6 +587,9 @@
 
   function findPlot(id) {
     const row = map?._snowRow;
+    if (row?.plotGeometry && row.snowrecon_id === id) {
+      return {type:'Feature', properties:{id}, geometry:row.plotGeometry};
+    }
     if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
       return {type:'Feature', properties:{id}, geometry:row.westGeometry};
     }
@@ -880,6 +897,11 @@
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
     const lat = row.lat, lon = row.lon;
+    if (row.review?.neighbors?.type || row.review?.neighbors?.[0]?.type) {
+      neighborLayer.addLayer(L.geoJSON(row.review.neighbors, {
+        interactive:false, style:{color:STYLE.parcel.color, weight:1.35, fill:false, className:'review-neighbors'}
+      }));
+    }
     const pad = 0.18;
     const current = currentId;
     (plotsFc.features || []).forEach(ft => {
@@ -905,7 +927,16 @@
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
     const nw = northwest.has(current);
-    if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
+    if (row.neighborFile) {
+      fetch(row.neighborFile).then(response => {
+        if (!response.ok) throw new Error('Parcel outlines unavailable');
+        return response.json();
+      }).then(lines => {
+        if (group !== neighborLayer) return;
+        group.addLayer(L.geoJSON(lines, {interactive:false, style:{color:STYLE.parcel.color,weight:1.35}}));
+        bringFront(plotLayer);
+      }).catch(err => console.warn('SnowRecon', err));
+    } else if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
       fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -960,9 +991,9 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
-      const members = row.nevada?.parcel_shapes;
+      const members = row.members || row.nevada?.parcel_shapes;
       plotLayer = L.geoJSON(members || ft, {
-        style: members ? {...STYLE.parcel, weight:1.35, className:'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+        style: members ? {...STYLE.parcel, weight:1.35, className:row.review?'review-member':'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);

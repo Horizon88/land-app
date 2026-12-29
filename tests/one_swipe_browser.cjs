@@ -1,0 +1,121 @@
+// Run from the repo root with Playwright installed. No live services or tile requests.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve('docs'), origin='https://land.test/';
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
+const empty=['elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
+const rejected=['bigbelt-seam','wy-ranch','colorado'];
+async function check(browser,viewport){
+  const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
+  const errors=[], requests=[];
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
+  });
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(10000);
+  await page.route('**/*',r=>{
+    const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
+    if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
+    requests.push(u.pathname);
+    return file.startsWith(root+path.sep)&&fs.existsSync(file)?r.fulfill({path:file}):r.fulfill({status:404});
+  });
+  const card=page.locator('#triageBg.snow.show');
+  const progress=card.locator('.snow-progress');
+  async function open(url){
+    await page.goto(origin+url,{waitUntil:'domcontentloaded'});
+    await card.locator('#snowRegionTab').waitFor();
+    assert.deepEqual(errors,[],url);
+  }
+  async function controls(){
+    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add comment pin'],['snowBack','Back']]){
+      const button=card.locator('#'+id);
+      assert.ok(await button.isVisible(),page.url()+' missing '+label);
+      assert.equal(await button.innerText(),label);
+      if(id!=='snowBack') assert.ok(await button.isEnabled());
+    }
+    await card.locator('#snowMap.leaflet-container').waitFor();
+    assert.ok(await card.locator('#triageCard').evaluate(el=>el.scrollWidth<=el.clientWidth),page.url());
+  }
+  try {
+    await open('index.html#snowrecon');
+    assert.ok(!requests.some(p=>p.includes('pnw-sweep')||p.includes('candidate_book')));
+    const extra=await page.evaluate(async()=>Object.keys((await import('./snowrecon_decks.js')).regions));
+    const all=new Set([...hashes,...extra.map(id=>'#snowrecon-'+id)]);
+    for(const hash of all){
+      await open('index.html?case='+all.size+hash.slice(1)+hash);
+      const tab=await card.locator('#snowRegionTab').inputValue();
+      assert.equal(tab,({'#snowrecon':'japan','#snowrecon-us':'montana','#snowrecon-or-id':'orid','#snowrecon-clear':'clearable','#snowrecon-furano':'snowrecon-furano'})[hash]||hash.slice(11),hash);
+      if(tab==='landsale'){await card.locator('#salePanel').waitFor();continue;}
+      if(empty.includes(tab)){
+        assert.ok(await card.locator('#snowEmpty').count()||/0 of 0/.test(await progress.innerText()));
+        continue;
+      }
+      if(rejected.includes(tab)){
+        await card.locator('#snowEmpty').waitFor();
+        await card.locator('#snowRejected').check();
+      }
+      await controls();
+      if(tab==='top-picks'){
+        assert.match(await progress.innerText(),/1 of 15 · R93-1a6410910877/);
+        assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
+      }
+      console.log(viewport.width,hash,await progress.innerText());
+    }
+    const jp='R93-1a6410910877',pnw='PNW-53041-034866001000';
+    for(const [url,id] of [
+      ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],
+      ['snowrecon_niseko_g02_22.html','R96-994343341272'],
+      ['snowrecon_us/swmt/index.html?deck=pnw-sweep#'+pnw+'?layers=slope',pnw],
+      ['index.html?plot='+jp+'#snowrecon-top-picks',jp],
+      ['index.html?plot='+pnw+'#snowrecon-pnw-sweep',pnw]
+    ]){
+      await open(url);
+      await controls();
+      assert.ok((await progress.innerText()).includes(id),url);
+      await card.locator('#snowMap .leaflet-overlay-pane path').first().waitFor({state:'attached'});
+    }
+    assert.match(await card.locator('.snow-metrics').last().innerText(),/floor 1091 m/);
+    await card.locator('#snowCopy').click();
+    assert.equal(await card.locator('#snowCopy').innerText(),'Copied ✓');
+    assert.equal(await page.evaluate(()=>window.copied),origin+'index.html?plot='+pnw+'#snowrecon-pnw-sweep');
+    await card.locator('#snowPinBtn').click();
+    await card.locator('#snowMap').click();
+    await card.locator('.snow-pin-input').fill('Access here');
+    await card.locator('.snow-pin-save').click();
+    await card.locator('#snowNotes').fill('Check winter road');
+    await card.locator('#triKeep').click();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await card.locator('.snow-pin').waitFor();
+    assert.match(await progress.innerText(),/Kept/);
+    assert.equal(await card.locator('#snowNotes').inputValue(),'Check winter road');
+    await card.locator('.snow-pin').click();
+    assert.equal(await card.locator('.snow-pin-text').innerText(),'Access here');
+    await open('index.html?other=1#snowrecon-top-picks');
+    await card.locator('#snowKeeps').click();
+    await card.locator('[data-jump]').filter({hasText:pnw}).click();
+    assert.ok((await progress.innerText()).includes(pnw));
+    const utah=require('../docs/snowrecon_us/utah/index.json').rows.find(r=>r.tier==='discretion');
+    await page.evaluate(id=>localStorage.setItem('snowrecon_utah_keeps_v1',JSON.stringify([id])),utah.snowrecon_id);
+    await open('snowrecon_us/utah/index.html?plot='+utah.snowrecon_id+'#snowrecon-utah');
+    assert.match(await progress.innerText(),/Kept/);
+    assert.match(await card.locator('.snow-metrics').last().innerText(),/149\.83 m · 0\.17 m short/);
+    await card.locator('#triSkip').click();
+    await card.locator('#snowBack').click();
+    assert.match(await progress.innerText(),/Kept/);
+    const id=require('../docs/snowrecon_us/pnw-sweep/index.json').rows.find(r=>r.tier==='fail').snowrecon_id;
+    await open('index.html?plot='+id+'#snowrecon-pnw-sweep');
+    assert.ok(await card.locator('#snowRejected').isChecked());
+    assert.ok((await progress.innerText()).includes(id));
+    await card.locator('#snowRejected').uncheck();
+    assert.ok((await progress.innerText()).includes(pnw));
+    assert.deepEqual(errors,[]);
+    console.log(viewport.width,all.size,'routes, legacy links, deep links, Keep, note and pin OK');
+  } finally {await page.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);}
+  finally{await browser.close();}
+})().catch(e=>{console.error(e); process.exitCode=1;});
