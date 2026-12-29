@@ -1878,7 +1878,7 @@
       import('./parcel_context/layer.js').then(({attach}) => {
         if (target === map) return attach(target, region, id, fallback);
       }).catch(() => {
-        if (target === map) {
+        if (target === map && typeof L.control === 'function' && typeof L.DomUtil?.create === 'function') {
           const note = L.control({position:'bottomleft'});
           note.onAdd = () => {
             const el = L.DomUtil.create('div','leaflet-control-attribution');
