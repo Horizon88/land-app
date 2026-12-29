@@ -1590,6 +1590,30 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_rankoshi_finish():
+    import hashlib
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    pins = {
+        "docs/snowrecon_rankoshi_finish.json": "68dfa40f8c026686c0baaaf649010fb18fe447d8bac63ca2d28ca9ee37e873ad",
+        "docs/snowrecon_rankoshi_finish.html": "8663a034474d6ff0f6d02635ecbe15b3e514f5dd9df63e8484e18e928badd131",
+        "data/snowrecon_handoff_rankoshi_finish.csv": "6a7fec115b39ab3015f0f25ee8c58f22dab0e49389eb771ca0a7d060f0f99d04",
+        "docs/evidence/run101/gates.png": "8c310d9febc3d7e9a6f0f8f2f37050402347b2dab717f7859ee8e03092acbb36",
+        "docs/evidence/run101/overview.png": "36d78e19ba9b651d05e063f4c2187d93704d45c96376cf6934aa70071b49a5f3",
+        "docs/evidence/run101/surveys.png": "0fa32a21f422ed35a39a5cf83ef6578efb68f5ac0a16a83a32343fad813ef980",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run101"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 101 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 101 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def check_rankoshi_resume():
     import hashlib
     from check_snowrecon_niseko_g02_22 import privacy
@@ -2453,14 +2477,33 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_sierra_west(folder):
+    import hashlib
+    expected = {
+        "fits.json": "3c41f4ca6d50cccc53d014a998c05c495cb7192c199845a1fe3e7852127ce0db",
+        "mask.json": "2ca6909f3e72ecc0411312741a17d6c8f126a7328a63ef1ec76ecce446ea2aea",
+        "plan.json": "e904472d82daad279d8d40c9e4eb36cd40a67ed74f1dd899dc30fa686bbd51a5",
+        "plots.json": "19303ae2d6b2290f129e276ade481f930e5ed20908a8c63fa441a91c7e224257",
+        "report.json": "e0cdb531f9da3da894e2dba43b65b525c1b9b2d82a48451058eb503dfd4f2747",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks","README.md","deck.js"}, "Sierra inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Sierra data")
+    parts = json.loads((folder/"mask.json").read_bytes())["parts"]
+    require({p.name for p in (folder/"masks").iterdir()} == {r["key"]+".bin" for r in parts}, "Sierra masks")
+    for part in parts:
+        path = folder/"masks"/(part["key"]+".bin")
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == part["sha256"], "Sierra mask")
+
+
 def check_nv_sweep(folder):
     import hashlib
     # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
     expected = {
         "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
-        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
+        "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
-        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
+        "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
     }
     require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
     for name, digest in expected.items():
@@ -2473,6 +2516,7 @@ def check_nv_sweep(folder):
 
 
 def main():
+    check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
     truckee_privacy(DOCS / "snowrecon_us/truckee")
@@ -2495,6 +2539,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_rankoshi_finish()
     check_rankoshi_resume()
     check_ashibetsu()
     check_furano_roads()
@@ -2526,13 +2571,19 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from snowrecon_mtid_gaps import privacy as check_mtid_gaps
+    check_mtid_gaps(DOCS/"snowrecon_us/mtid-gaps")
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_mtidwy_recovery import validate as check_recovery
+    check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     from check_pnw_recovery import check as check_recovery
     check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
+    from check_pnw_assemblies import check as check_assemblies
+    check_assemblies(DOCS/"snowrecon_us/pnw-assemblies")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy

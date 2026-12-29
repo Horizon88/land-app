@@ -22,6 +22,11 @@ details{border-bottom:1px solid var(--rule);padding:10px 0}summary,button{cursor
 button[aria-pressed=true]{border-color:var(--ink);color:white}button:before{content:"";display:inline-block;width:11px;height:3px;vertical-align:middle;background:var(--ink);margin-right:4px}
 dl{margin:12px 0}dl div{border-bottom:1px solid var(--rule);padding:8px 0;display:grid;grid-template-columns:34% 1fr;gap:8px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
 footer{padding:22px 0;font-size:13px}#content{overflow-wrap:anywhere}li{margin-bottom:5px}
+@media (min-width:1000px){
+  /* Match the lift preview on site cards while keeping the summary compact. */
+  body:has(.lift-map) :is(main,nav){max-width:min(1636px,calc(94vw + 36px))}
+  .lift-map{height:max(400px,calc(96dvh - 270px))}
+}
 </style>
 </head>
 <body>

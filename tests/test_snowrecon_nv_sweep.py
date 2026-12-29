@@ -120,7 +120,7 @@ def test_missing_cache_is_not_a_failed_export(monkeypatch, tmp_path):
     rows = nv.load("fits.json")["rows"]
     monkeypatch.setattr(nv, "OUT", tmp_path)
     monkeypatch.setattr(nv, "control", lambda: {})
-    monkeypatch.setattr(nv, "screen", lambda stats, cached_only: ([], {}))
+    monkeypatch.setattr(nv, "screen", lambda stats, cached_only, terrain: ([], {}))
     monkeypatch.setattr(nv, "stamped", lambda product, payload: payload)
     nv.publish(rows, [299], {}, 5 * nv.GIB, True)
     report = nv.load("report.json")
@@ -130,3 +130,98 @@ def test_missing_cache_is_not_a_failed_export(monkeypatch, tmp_path):
     report = nv.load("report.json")
     assert report["not_scanned"] == [] and report["dem_gap"] == [299]
     assert report["windows"]["299"]["binding_gate"] == "dem_gap"
+
+
+def test_gap_provenance():
+    report = nv.load("report.json")
+    assert report["free_before"] >= 5 * nv.GIB
+    assert set(report["dem_errors"]) == {str(i) for i in report["dem_gap"]}
+    for i in nv.GAP_CELLS:
+        info = report["windows"][str(i)]
+        if i in report["dem_gap"]:
+            assert all(report["dem_errors"][str(i)])
+            continue
+        assert len(bytes.fromhex(info["dem_sha256"])) == 32
+        if info["dem_source"] == "USGS_13":
+            assert set(info["dem_tiles"]) == set(info["tiles"])
+            for tile, record in info["dem_tiles"].items():
+                assert len(bytes.fromhex(record["sha256"])) == 32
+                assert record["source"] in ("cache", f"{nv.TNM}/{tile}/USGS_13_{tile}.tif")
+
+
+def test_native_seam_and_tile_cleanup(tmp_path, monkeypatch):
+    monkeypatch.setattr(nv, "WORK", tmp_path)
+    monkeypatch.setattr(nv.mt, "CACHE", tmp_path)
+    monkeypatch.setattr(nv, "PEAK_BYTES", 0)
+    cached = tmp_path / "dem"
+    cached.mkdir()
+    first = cached / "USGS_13_n41w116.tif"
+    second = tmp_path / "other.tif"
+    step = 1 / 10800
+    for path, x, value in [(first, -115 - 2*step, 1), (second, -115, 2)]:
+        with nv.rasterio.open(
+            path, "w", driver="GTiff", width=2, height=2, count=1, dtype="float32",
+            transform=nv.rasterio.transform.from_origin(x, 41, step, step), crs=4269
+        ) as ds:
+            ds.write(nv.np.full((2, 2), value, dtype="float32"), 1)
+
+    def fetch(url, **kwargs):
+        assert url.endswith("/n41w115/USGS_13_n41w115.tif")
+        response = nv.requests.Response()
+        response.status_code = 200
+        response._content = second.read_bytes()
+        response._content_consumed = True
+        return response
+
+    monkeypatch.setattr(nv.requests, "get", fetch)
+    bounds = (-115 - 2*step, 41 - 2*step, -115 + 2*step, 41)
+    window = (bounds, ["n41w115", "n41w116"])
+    results = list(nv.staged_windows({1: window, 2: window}))
+    assert len(results) == 2
+    for _, z, files, errors in results:
+        assert not errors and z.tolist() == [[1, 1, 2, 2]] * 2
+        assert files["n41w116"]["source"] == "cache"
+        assert files["n41w115"]["sha256"] == nv.us.file_digest(second)
+    assert first.exists() and not (tmp_path / "USGS_13_n41w115.tif").exists()
+
+
+def test_interrupted_tile_cleans_scratch_and_reports_each_cell(tmp_path, monkeypatch):
+    monkeypatch.setattr(nv, "WORK", tmp_path)
+    monkeypatch.setattr(nv.mt, "CACHE", tmp_path)
+    monkeypatch.setattr(nv, "PEAK_BYTES", 0)
+    calls = []
+
+    def fetch(url, **kwargs):
+        calls.append(url)
+        response = nv.requests.Response()
+        response.status_code = 200
+        response._content = b"partial"
+        response._content_consumed = True
+        response.headers["Content-Length"] = "100"
+        return response
+
+    monkeypatch.setattr(nv.requests, "get", fetch)
+    window = ((-116, 40, -115, 41), ["n41w116"])
+    results = list(nv.staged_windows({1: window, 2: window}))
+    assert len(calls) == 1 and not list(tmp_path.iterdir())
+    assert [i for i, *_ in results] == [1, 2]
+    for _, z, files, errors in results:
+        assert z is None and not files
+        assert errors == [f"n41w116: Incomplete tile {calls[0]}"]
+
+
+def test_parcel_terrain_uses_staged_source_before_image_server(monkeypatch):
+    def staged(windows):
+        (x, y, X, Y), keys = windows[0]
+        assert keys == ["n42w117"]
+        z = nv.np.ones((round((Y-y)*10800), round((X-x)*10800)), dtype="float32")
+        yield 0, z, {"n42w117": {"source": "cache"}}, []
+
+    monkeypatch.setattr(nv, "staged_windows", staged)
+    monkeypatch.setattr(nv.requests, "get", lambda *a, **kw: pytest.fail("Unexpected export"))
+    provenance = {}
+    with nv.local_terrain(nv.sh.box(-116.31, 41.35, -116.30, 41.36), False, provenance) as ds:
+        assert ds.res == (10, 10)
+        assert nv.np.nanmin(ds.read(1)) == 1
+    assert provenance["source"] == "USGS_13"
+    assert not provenance["fallback_errors"]

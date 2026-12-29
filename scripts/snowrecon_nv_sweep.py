@@ -3,6 +3,8 @@
 from collections import defaultdict
 from contextlib import contextmanager
 import errno
+import hashlib
+import math
 import json
 import shutil
 import sys
@@ -56,6 +58,126 @@ def fits():
     cells = [r["cell"] for r in rows if r["intersects"] and r["floor_m"] is not None]
     mt.save(OUT / "plan.json", dict(cells=cells, estimated_dem_bytes_per_cell=4320 * 3456 * 4))
     print(len(rows), cells)
+
+
+TNM = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current"
+GAP_CELLS = (205, 222, 236, 237, 238, 315, 316, 329, 332, 345, 348, 349, 362, 363, 364, 365)
+
+
+@contextmanager
+def staged_tile(key):
+    """Leave shared inputs intact. Only a single downloaded tile lives in scratch."""
+    name = f"USGS_13_{key}.tif"
+    cached = mt.CACHE / "dem" / name
+    if cached.is_file():
+        yield cached, "cache"
+        return
+    url = f"{TNM}/{key}/{name}"
+    path = WORK / name
+    if path.exists():
+        raise FileExistsError(path)
+    try:
+        with requests.get(url, stream=True, timeout=120) as res:
+            res.raise_for_status()
+            available = 2 * GIB - budget()
+            with path.open("xb") as out:
+                for block in res.iter_content(1024 * 1024):
+                    if out.tell() + len(block) >= available:
+                        raise SystemExit("Scratch limit")
+                    out.write(block)
+            budget()
+            if "Content-Length" in res.headers and path.stat().st_size != int(res.headers["Content-Length"]):
+                raise ValueError(f"Incomplete tile {url}")
+        yield path, url
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def staged_windows(windows):
+    """Read native 1/3 arcsecond pixels once per tile, cropping off USGS collars."""
+    pending = {i: set(keys) for i, (_, keys) in windows.items()}
+    arrays, provenance, errors = {}, defaultdict(dict), defaultdict(list)
+    for key in sorted(set().union(*pending.values())):
+        ids = [i for i in pending if key in pending[i]]
+        north, west = map(int, key[1:].split("w"))
+        west = -west
+        print("3DEP", key, ids, flush=True)
+        try:
+            with staged_tile(key) as (path, source), rasterio.open(path) as src:
+                if src.crs.to_epsg() not in (4269, 4326) or not np.allclose(src.res, [1/10800]*2):
+                    raise ValueError(f"Unexpected 3DEP grid {key}: {src.crs}, {src.res}")
+                digest = us.file_digest(path)
+                for i in ids:
+                    (x, y, X, Y), _ = windows[i]
+                    shape = (round((Y-y)*10800), round((X-x)*10800))
+                    if i not in arrays:
+                        arrays[i] = np.full(shape, np.nan, np.float32)
+                    l, b, r, t = max(x, west), max(y, north-1), min(X, west+1), min(Y, north)
+                    col, row = round((l-x)*10800), round((Y-t)*10800)
+                    w, h = round((r-l)*10800), round((t-b)*10800)
+                    win = src.window(l, b, r, t).round_lengths()
+                    arrays[i][row:row+h, col:col+w] = src.read(1, window=win, masked=True).filled(np.nan)
+                    provenance[i][key] = dict(source=source, sha256=digest)
+        except (requests.RequestException, rasterio.errors.RasterioIOError, ValueError) as exc:
+            for i in ids:
+                errors[i].append(f"{key}: {exc}")
+        for i in ids:
+            pending[i].remove(key)
+            if not pending[i]:
+                z = arrays.pop(i, None)
+                if z is not None and not np.isfinite(z).all():
+                    errors[i].append("Incomplete 3DEP coverage")
+                yield i, z, provenance[i], errors[i]
+
+
+def fill_gaps():
+    """Reuse #218's four reviewed masks and parcel batches without requesting them again."""
+    free = preflight()
+    budget()
+    rows = load("fits.json")["rows"]
+    cells = load("plan.json")["cells"]
+    report = load("report.json")
+    completed, failures = {}, {}
+    for i in report["scanned"]:
+        if i in GAP_CELLS:
+            continue
+        old = report["windows"][str(i)]
+        info = {k: old[k] for k in ("dem_source", "high", "query_cells", "shape", "affine", "sha256")}
+        verify_mask(OUT / "masks" / f"{i}.bin", rows[i], info)
+        # Reuse the original batches. A clean checkout can query the same packed mask.
+        data = acquire(rows[i], info)
+        if len(data["features"]) != old["hits"] or len(data["counts"]) != old["batches"]:
+            raise ValueError(f"Changed baseline cell {i}")
+        completed[i] = dict(**info, batches=len(data["counts"]), hits=len(data["features"]), peak=budget())
+    if set(cells) - completed.keys() != set(GAP_CELLS):
+        raise ValueError("Unexpected #218 coverage")
+    land = state()
+    public, _, tribes = exclusions()
+    windows = {i: (sweep.bounds(rows[i]), sweep.sources(rows[i])) for i in GAP_CELLS}
+    for i, z, files, errors in staged_windows(windows):
+        r = rows[i]
+        source = "USGS_13"
+        if errors:
+            try:
+                z, grid, source = dem(r)
+            except (requests.RequestException, rasterio.errors.RasterioIOError, ValueError) as exc:
+                failures[i] = errors + [f"ImageServer: {exc}"]
+                print(i, failures[i], flush=True)
+                continue
+        else:
+            grid = rasterio.transform.from_bounds(*windows[i][0], 4320, 3456)
+        info = dict(
+            dem_source=source,
+            dem_tiles=files,
+            dem_sha256=hashlib.sha256(z.tobytes()).hexdigest(),
+            **mask(r, z, grid, land, public, tribes),
+        )
+        if errors:
+            info["fallback_errors"] = errors
+        verify_mask(OUT / "masks" / f"{i}.bin", r, info)
+        data = acquire(r, info)
+        completed[i] = dict(**info, batches=len(data["counts"]), hits=len(data["features"]), peak=budget())
+    publish(rows, cells, completed, free, False, failures)
 
 
 def dem(r):
@@ -308,7 +430,7 @@ def existing():
     return prior, ruby
 
 
-def screen(cells, cached_only):
+def screen(cells, cached_only, terrain=None):
     import re
 
     prior, ruby = existing()
@@ -361,7 +483,8 @@ def screen(cells, cached_only):
         codes = [a["GEOID"] for a, g in belt.tiger("tl_2025_us_county.zip", area) if a["STATEFP"] == "32"]
         roads = c.roads(area, codes)
         # Obtain only the private parcel footprint plus a sightline buffer.
-        with local_terrain(area, cached_only) as ds:
+        provenance = {} if terrain is None else terrain.setdefault(str(i), {})
+        with local_terrain(area, cached_only, provenance) as ds:
             rows = c.route(
                 ds, lots, names, list(lots.items()), roads, public, forest, f"nv-{i}", cells[i], "NV"
             )
@@ -374,18 +497,30 @@ def screen(cells, cached_only):
 
 
 @contextmanager
-def local_terrain(area, cached_only):
+def local_terrain(area, cached_only, provenance=None):
     from rasterio.warp import reproject
 
     bounds = area.buffer(0.022).bounds
     x, y, X, Y = bounds
-    files = [mt.CACHE / "dem" / f"USGS_13_{k}.tif" for k in mt.tiles(bounds)]
-    if all(p.exists() for p in files):
-        a, grid = sweep.merge(files, bounds=bounds)
-        z = a[0]
+    # Snap outwards to native 3DEP pixels. Never pass the buffered mt.tiles()
+    # list here because it can include tiles entirely outside the window.
+    native = (
+        math.floor(x * 10800) / 10800, math.floor(y * 10800) / 10800,
+        math.ceil(X * 10800) / 10800, math.ceil(Y * 10800) / 10800,
+    )
+    keys = [
+        f"n{j+1}w{-i}"
+        for i in range(math.floor(x), math.ceil(X))
+        for j in range(math.floor(y), math.ceil(Y))
+    ]
+    if cached_only and not all((mt.CACHE / "dem" / f"USGS_13_{k}.tif").exists() for k in keys):
+        raise ValueError("Missing cached terrain for complete parcel")
+    (_, z, files, errors), = staged_windows({0: (native, keys)})
+    if not errors:
+        grid = rasterio.transform.from_bounds(*native, z.shape[1], z.shape[0])
     else:
         if cached_only:
-            raise ValueError("Missing cached terrain for complete parcel")
+            raise ValueError(errors)
         w, h = int((X - x) * 10800) + 1, int((Y - y) * 10800) + 1
         if max(w, h) > 8000:
             raise ValueError("Split terrain region before export")
@@ -402,6 +537,13 @@ def local_terrain(area, cached_only):
         res.raise_for_status()
         with rasterio.MemoryFile(res.content) as mem, mem.open() as ds:
             z, grid = ds.read(1, masked=True).filled(np.nan), ds.transform
+    if provenance is not None:
+        provenance.update(
+            source="3DEP ImageServer" if errors else "USGS_13",
+            sha256=hashlib.sha256(z.tobytes()).hexdigest(),
+            tiles=files,
+            fallback_errors=errors,
+        )
     arr, dst = reproject(
         z,
         src_transform=grid,
@@ -445,9 +587,10 @@ def binding(counts, info):
     return "ambiguous"
 
 
-def publish(rows, cells, completed, free, cached_only):
+def publish(rows, cells, completed, free, cached_only, failures=None):
     stats = {i: c.counts() for i in completed}
-    cards, cross = screen(stats, cached_only)
+    terrain = {}
+    cards, cross = screen(stats, cached_only, terrain)
     cards.sort(key=lambda r: (swan.TIERS.index(r["tier"]), -r["score"]))
     windows = {}
     totals = c.counts()
@@ -479,6 +622,8 @@ def publish(rows, cells, completed, free, cached_only):
     )
     report = dict(
         **summary,
+        dem_errors=failures or {},
+        route_terrain=terrain,
         windows=windows,
         totals=totals,
         tiers={k: totals[k] for k in swan.TIERS},
@@ -505,12 +650,14 @@ def publish(rows, cells, completed, free, cached_only):
 
 
 def main(args):
-    if args == ["fits"]:
+    if args == ["fill-gaps"]:
+        fill_gaps()
+    elif args == ["fits"]:
         fits()
     elif args in (["scan"], ["scan", "--cached-only"]):
         scan("--cached-only" in args)
     else:
-        raise SystemExit("Usage: snowrecon_nv_sweep.py fits | scan [--cached-only]")
+        raise SystemExit("Usage: snowrecon_nv_sweep.py fits | scan [--cached-only] | fill-gaps")
 
 
 if __name__ == "__main__":
