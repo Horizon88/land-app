@@ -2,12 +2,10 @@
 
 import hashlib
 import json
-import os
 import shutil
 from collections import Counter, defaultdict
 from datetime import date
 from functools import lru_cache
-from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
@@ -23,7 +21,7 @@ from snowrecon_terrain import segment_return
 SLUG = "orwa-assemblies-3"
 OUT = a.ROOT / SLUG
 WORK = p.WORK.parent / SLUG
-SECOND = Path(os.environ.get("SNOWRECON_ORWA2_DATA", a.ROOT / "orwa-assemblies-2"))
+SECOND = a.ROOT / "orwa-assemblies-2"
 SHEET = a.ROOT / "east-or/evidence_sheet.json"
 PRODUCT = f"docs/snowrecon_us/{SLUG}/index.json"
 CAP = 8

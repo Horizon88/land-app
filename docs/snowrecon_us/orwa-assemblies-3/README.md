@@ -24,6 +24,6 @@ The Eastern Oregon contact seed in Baker County produced no extension. Three Was
 
 ## Reproduction
 
-Run `python scripts/snowrecon_orwa_assemblies3.py` from the root with the original PNW cache and empty wave-three scratch. It requires the wave-two module and data at #250 commit `3e1039bc63c60c364849ca198778e01c5ffe06ab`. Before that source lands on main, extract the script and data from the pinned commit outside the checkout, add the extracted scripts directory to PYTHONPATH and set SNOWRECON_ORWA2_DATA to its orwa-assemblies-2 directory. The [plan](plan.json) pins the source file hashes. Offline validation uses only committed outputs.
+Run `python scripts/snowrecon_orwa_assemblies3.py` from the root with the original PNW cache and empty wave-three scratch. It requires the wave-two module and data at #250 commit `3e1039bc63c60c364849ca198778e01c5ffe06ab`. The [plan](plan.json) pins the source file hashes. Offline validation uses only committed outputs.
 
 Lane A's public contact helper and configuration are pinned by the parity test. The builder checks 5 GiB free and a 2 GiB scratch ceiling. It reads cached 3DEP first and uses HTTP ranges on staged USGS tiles for gaps. Remove the dedicated scratch after validation.

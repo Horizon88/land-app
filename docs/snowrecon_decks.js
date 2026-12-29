@@ -103,7 +103,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 
 export function summary(r){
   const v=r.review;
-  const assembly=/^(PNA|OW2)-/.test(r.snowrecon_id);
+  const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const metres=x=>Number.isFinite(x)?Math.round(x)+' m':'unverified';
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
@@ -139,10 +139,6 @@ export function summary(r){
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
     if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
-  }
-  if(r.snowrecon_id?.startsWith('OW3-')){
-    lines.push('Measured vertical above floor '+v.vert_above_snowline_m+' m · return '+v.return_15_25_m+' m');
-    if(miss) lines.push(-miss.margin+' m short of '+miss.threshold+' m');
   }
   return lines;
 }
