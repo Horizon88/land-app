@@ -70,7 +70,7 @@ WY = State(
     "56",
     grid(41, -111, 13, 17),
     ranch.wy.WY,
-    "parcelnb,accountno,jurisdicti,landgrossa,taxyear",
+    "parcelnb,jurisdicti,landgrossa,taxyear",
     COMMON + ("wy-ranch/index",),
     ranch.CACHE / "PADUS4_0_State_WY_GDB.zip",
     ranch.PAD_URL,

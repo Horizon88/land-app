@@ -1,0 +1,267 @@
+{
+  "source_sha256": {
+    "CA.zip": "c8290b1b01f92872808a4075a13709dcad935542920b823c35668603afc38123",
+    "NV.zip": "4b3d3c3226cf4a895011ff4f8a08efba60f0c105bf699940a7d56015d7ea177a",
+    "lifts.geojson": "10822b963fcdff89e568ed3fa8e865097617bbb6b82eb99801301206f2e59366",
+    "tl_2025_06057_roads.zip": "60b7168696b14194db70a32ec6ae23c48939a9cf815536d4eb3fcaa63f25529f",
+    "tl_2025_06061_roads.zip": "d556b6110a90c38be1eccb086768778feeef8e60eb1af7764647a662f608160a",
+    "tl_2025_06091_roads.zip": "f41f27bd002fcdb151946aba5968d9540dd991d5f48c725aea73794d7d1a8572",
+    "tl_2025_32007_roads.zip": "8446094f707ee8eb4ff3b9573d2660672ddde5ac19ced91a54d8c90884ef058b",
+    "tl_2025_32031_roads.zip": "4b1d70f846e23b7691296e5a4f2288cd55d880458acdf6428ae19da03e23b17d",
+    "tl_2025_32510_roads.zip": "595fba7f8e7ce0613ae1d9f2124232983dd8b6c4aa37cf43c690aa5ffeed861f",
+    "tl_2025_us_aiannh.zip": "214b97c1ecbc3f57a69d5c0c746e6e920dec79bb43be40cfdad529e9bb09aee4"
+  },
+  "distinct_pass_sites": 4,
+  "passes": 4,
+  "new_pass_sites": 3,
+  "tiers": {
+    "pass": 4,
+    "near": 3
+  },
+  "winter_access": "unknown",
+  "ambiguous_or_changed": 0,
+  "verified_members": 10,
+  "zones": {
+    "French Meadows": {
+      "counts": {
+        "Placer": {
+          "records": 289,
+          "private_proxy": 37,
+          "pairs": 8,
+          "routed": 0,
+          "public": 196,
+          "road_relief": 11
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Granite Chief": {
+      "counts": {
+        "Placer": {
+          "records": 419,
+          "private_proxy": 83,
+          "pairs": 34,
+          "routed": 2,
+          "public": 252,
+          "road_relief": 54,
+          "supported_or_unknown": 13,
+          "short_return": 2
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "North Tahoe": {
+      "counts": {
+        "Placer": {
+          "records": 497,
+          "private_proxy": 158,
+          "pairs": 69,
+          "routed": 15,
+          "public": 236,
+          "road_relief": 70,
+          "supported_or_unknown": 29,
+          "candidate_near": 7,
+          "candidate_pass": 2,
+          "short_return": 6
+        }
+      },
+      "tiers": {
+        "pass": 2,
+        "near": 3
+      },
+      "distinct_pass_sites": 2
+    },
+    "Emigrant Gap": {
+      "counts": {
+        "Nevada": {
+          "records": 311,
+          "private_proxy": 105,
+          "pairs": 123,
+          "routed": 2,
+          "public": 174,
+          "road_relief": 37,
+          "supported_or_unknown": 2,
+          "short_return": 2
+        },
+        "Placer": {
+          "records": 68,
+          "private_proxy": 23,
+          "pairs": 9,
+          "routed": 0,
+          "public": 18,
+          "road_relief": 2
+        },
+        "Sierra": {
+          "records": 31,
+          "private_proxy": 0,
+          "pairs": 0,
+          "routed": 0,
+          "public": 23
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Donner Summit": {
+      "counts": {
+        "Nevada": {
+          "records": 351,
+          "private_proxy": 102,
+          "pairs": 48,
+          "routed": 1,
+          "public": 198,
+          "road_relief": 39,
+          "supported_or_unknown": 3,
+          "candidate_pass": 1
+        },
+        "Placer": {
+          "records": 71,
+          "private_proxy": 15,
+          "pairs": 4,
+          "routed": 0,
+          "public": 25,
+          "road_relief": 1
+        },
+        "Sierra": {
+          "records": 45,
+          "private_proxy": 0,
+          "pairs": 0,
+          "routed": 0,
+          "public": 36
+        }
+      },
+      "tiers": {
+        "pass": 1
+      },
+      "distinct_pass_sites": 1
+    },
+    "Truckee": {
+      "counts": {
+        "Nevada": {
+          "records": 674,
+          "private_proxy": 351,
+          "pairs": 285,
+          "routed": 0,
+          "public": 242,
+          "road_relief": 73,
+          "supported_or_unknown": 3
+        },
+        "Placer": {
+          "records": 67,
+          "private_proxy": 29,
+          "pairs": 24,
+          "routed": 0,
+          "public": 8,
+          "road_relief": 7,
+          "supported_or_unknown": 5
+        },
+        "Sierra": {
+          "records": 67,
+          "private_proxy": 0,
+          "pairs": 0,
+          "routed": 0,
+          "public": 53
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Sierra Buttes edge": {
+      "counts": {
+        "Nevada": {
+          "records": 29,
+          "private_proxy": 7,
+          "pairs": 4,
+          "routed": 0,
+          "public": 16,
+          "road_relief": 8
+        },
+        "Sierra": {
+          "records": 237,
+          "private_proxy": 41,
+          "pairs": 17,
+          "routed": 1,
+          "public": 142,
+          "road_relief": 11,
+          "supported_or_unknown": 3,
+          "candidate_pass": 1
+        }
+      },
+      "tiers": {
+        "pass": 1
+      },
+      "distinct_pass_sites": 1
+    },
+    "Independence Lake": {
+      "counts": {
+        "Sierra": {
+          "records": 327,
+          "private_proxy": 66,
+          "pairs": 46,
+          "routed": 0,
+          "public": 213,
+          "road_relief": 7
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Sagehen": {
+      "counts": {
+        "Sierra": {
+          "records": 261,
+          "private_proxy": 32,
+          "pairs": 18,
+          "routed": 0,
+          "public": 195,
+          "road_relief": 10
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Elko 116.0": {
+      "counts": {
+        "Elko": {
+          "records": 53,
+          "private_proxy": 0,
+          "pairs": 0,
+          "routed": 0,
+          "public": 4,
+          "tribal": 4
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Elko 115.2": {
+      "counts": {
+        "Elko": {
+          "records": 10,
+          "private_proxy": 1,
+          "pairs": 0,
+          "routed": 0,
+          "public": 3
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    },
+    "Elko 114.8": {
+      "counts": {
+        "Elko": {
+          "records": 17,
+          "private_proxy": 1,
+          "pairs": 0,
+          "routed": 0,
+          "public": 2,
+          "road_relief": 1
+        }
+      },
+      "tiers": {},
+      "distinct_pass_sites": 0
+    }
+  }
+}

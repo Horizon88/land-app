@@ -49,6 +49,7 @@ def summarize(rows):
         decisions.append(dict(snowrecon_id=row["snowrecon_id"], tier=tier, binding_gate=binding, **(evidence or {})))
     return dict(
         tiers=dict(Counter(v["tier"] for v in decisions)),
+        published_failures=dict(Counter(v["binding_gate"] for v in rows if v["tier"] == "fail")),
         resort_controls=sum(bool(v.get("resort_control")) for v in rows),
         binding=dict(Counter(v["binding_gate"] for v in decisions if v["binding_gate"])),
         decisions=decisions,
@@ -104,6 +105,9 @@ def report():
             row["stop"] = "All published cards failed measured gates."
     return dict(
         sources=SOURCES,
+        conclusion="No additional passing site in the screened Ruby, Jarbidge, Independence, Toiyabe or Santa Rosa windows. Missing snow evidence remains unverified.",
+        follow_up="docs/snowrecon_us/truckee/evidence.json",
+        north_elko="docs/snowrecon_us/truckee/report.json",
         windows=windows,
         diagnostics={"East Humboldt": ladder(40.95, -115.17), "Santa Rosa": ladder(41.68, -117.60)},
     )

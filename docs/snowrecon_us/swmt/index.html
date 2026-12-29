@@ -55,12 +55,13 @@ const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const seam=params.get('deck')==='bigbelt-seam';
 const sweep=params.get('deck')==='wy-sweep';
-const swan=sweep || seam || params.get('deck')==='swan-bigbelt';
-const shard=sweep?'wy-sweep':seam?'bigbelt-seam':'swan-bigbelt';
+const clearwater=params.get('deck')==='clearwater';
+const swan=sweep || clearwater || seam || params.get('deck')==='swan-bigbelt';
+const shard=sweep?'wy-sweep':clearwater?'clearwater':seam?'bigbelt-seam':'swan-bigbelt';
 const folder='snowrecon_us/'+(swan?shard:'swmt')+'/';
 if(swan){
-  document.querySelector('small').textContent='SNOWRECON  /  MONTANA';
-  document.title=document.querySelector('h1').textContent=seam?'Big Belt seam & Bangtail':'Swan, Big Belts & nearby ranges';
+  document.querySelector('small').textContent=clearwater?'SNOWRECON  /  IDAHO & MONTANA':'SNOWRECON  /  MONTANA';
+  document.title=document.querySelector('h1').textContent=clearwater?'Clearwater timber & Montana uplands':seam?'Big Belt seam & Bangtail':'Swan, Big Belts & nearby ranges';
   el('fitBasis').textContent='The screen checks stations within 60 km of the window center, then refits at each candidate centroid in qualifying windows.';
   el('scope').textContent='Includes one rejected example per routed window. Discretion means a single terrain shortfall within the configured margin. An unknown snow line remains unverified.';
   for(const a of document.querySelectorAll('details a'))a.href=a.href.replace('/swmt/','/'+shard+'/');
@@ -115,7 +116,7 @@ function display(i){
   line('15–25° return',metres(r.return_15_25_m));
   line('Sustained over 35°',r.steep_sustained?'Yes':'No');
   line('Road distance',metres(r.road_m));
-  if(sweep)line('Winter access',r.winter_status);
+  if(sweep || clearwater)line('Winter access',r.winter_status);
   line('Cat route',r.cat.feasible?r.cat.km+' km':'No');
   line('Private capacity',c.gates.capacity.value==null?'—':(swan?c.gates.capacity.value:c.gates.capacity.value.toFixed(2))+' days');
   if(swan){

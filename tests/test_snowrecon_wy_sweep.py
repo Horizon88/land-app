@@ -39,7 +39,7 @@ def test_grid():
 @pytest.mark.parametrize(
     "config,fields",
     [
-        (sweep.WY, "parcelnb,accountno,jurisdicti,landgrossa,taxyear"),
+        (sweep.WY, "parcelnb,jurisdicti,landgrossa,taxyear"),
         (sweep.ID, "PARCEL_ID,County,FIPS,ASR_ACRES,PUBLIC_STD,ASR_CATS"),
         (sweep.MT, "PARCELID,COUNTYCD,GISAcres,PropType,ForestAcres,GrazingAcres"),
     ],

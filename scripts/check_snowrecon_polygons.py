@@ -828,6 +828,16 @@ def check_bundle():
             return 1
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
             return 1
+        from shapely.ops import unary_union
+        truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        if check_inholdings(truckee):
+            return 1
+        for row in truckee:
+            parts = [shape(part) for part in row["parcels"]]
+            if (len(parts) != len(row["parcel"].split(" + "))
+                    or any(p.geom_type != "Polygon" or not p.is_valid or p.is_empty for p in parts)
+                    or unary_union(parts).symmetric_difference(shape(row["geometry"])).area >= 1e-12):
+                return fail("Truckee member outlines " + row["snowrecon_id"])
         if (ASSETS / "snowrecon_us/wa-west").exists():
             from check_wa_west import polygons as wa_west_polygons
             wa_west_polygons(ASSETS / "snowrecon_us/wa-west", check_inholdings)
@@ -838,6 +848,8 @@ def check_bundle():
         check_wy_sweep(json.loads((ASSETS / "snowrecon_us/wy-sweep/index.json").read_bytes())["rows"])
         from snowrecon_bigbelt import check_geometry
         check_geometry(json.loads((ASSETS / "snowrecon_us/bigbelt-seam/index.json").read_bytes())["rows"])
+        from snowrecon_clearwater import check_geometry as check_clearwater
+        check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_wyoming_map import check as check_wyoming
