@@ -1,23 +1,8 @@
 // Candidate groups stay outside the live plot inventory and verified filters.
 window.CandidateBook = (() => {
-  let book,
-    rows = [];
-  async function load(read) {
-    book = await read("snowrecon_candidate_book_v2.json");
-    rows = book.groups.map((s) => ({
-      candidate: s,
-      deck: "candidates",
-      snowrecon_id: s.id,
-      code: s.id,
-      cf: "Japan",
-      rg: s.town,
-      a: s.id.slice(0, 16),
-      lat: s.low[1],
-      lon: s.low[0],
-      m2: s.map.parcels.reduce((n, p) => n + p.area_m2, 0),
-      u:
-        "index.html?plot=" + encodeURIComponent(s.id) + "#snowrecon-candidates",
-    }));
+  let book;
+  function setBook(data) {
+    book = data;
   }
   const labels = {
     "mesh_src=G02-22": "G02-22",
@@ -47,7 +32,7 @@ window.CandidateBook = (() => {
     notice = "Candidate link not found. Select a group below.";
     return "";
   }
-  function picker(s, esc) {
+  function picker(s, esc, rows) {
     return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${c.rank} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
   }
   function heading(s, esc) {
@@ -227,10 +212,7 @@ window.CandidateBook = (() => {
     }
   }
   return {
-    load,
-    get rows() {
-      return rows;
-    },
+    setBook,
     resolve,
     picker,
     heading,

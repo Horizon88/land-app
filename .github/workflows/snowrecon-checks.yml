@@ -20,6 +20,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python3 scripts/check_snowrecon_core_usage.py
       - run: python scripts/check_snowrecon_candidate_book.py
+      - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
       - run: python scripts/check_snowrecon_capacity_new_sites.py
       - name: Run SnowRecon tests including test_snowrecon_niseko_g02_22.py
@@ -68,6 +69,7 @@ jobs:
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
@@ -77,4 +79,5 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_honshu_swarm_a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_ashibetsu_g02_22.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_view_first.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_roads.cjs

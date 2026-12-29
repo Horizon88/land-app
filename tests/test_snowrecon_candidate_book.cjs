@@ -80,6 +80,16 @@ const { chromium, webkit } = require("playwright");
         .tap();
       await page.locator(".book-ray").first().waitFor({ state: "attached" });
     }
+    assert.equal(await page.inputValue("#snowRegionTab"), "top-picks");
+    assert.equal(
+      await page.locator('#snowRegionTab option[value="candidates"]').count(),
+      0,
+    );
+    assert.equal(
+      await page.locator('a[href*="candidate_book.html"]').count(),
+      0,
+    );
+    await page.locator("#snowNotes").fill("shared note");
     await page.locator("#snowPinBtn").tap();
     await page.locator("#snowMap").tap({ position: { x: 88, y: 96 } });
     await page.locator("#snowMap .leaflet-popup").waitFor();
@@ -107,6 +117,16 @@ const { chromium, webkit } = require("playwright");
     assert.match(await page.innerText(".snow-progress"), /Kept/);
     await page.selectOption("#candidatePick", passed);
     assert.match(await page.innerText(".snow-progress"), /Passed/);
+    await page.goto(
+      "https://land.test/index.html?plot=" + kept + "#snowrecon-fringe",
+    );
+    await page.locator("#candidatePick").waitFor();
+    assert.equal(await page.inputValue("#candidatePick"), kept);
+    assert.equal(await page.locator("#candidatePick option").count(), 3);
+    assert.match(await page.innerText(".snow-progress"), /Kept/);
+    assert.equal(await page.inputValue("#snowNotes"), "shared note");
+    assert.match(await page.innerText("#snowNoteBadge"), /1 pin/);
+    assert.equal(await page.innerText("#snowKeepsCount"), "1");
     const parent = data.groups.find((s) => s.alternatives.length);
     await page.goto(
       "https://land.test/snowrecon_candidate_book.html#" +
