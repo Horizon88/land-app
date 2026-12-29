@@ -1365,7 +1365,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
       westRows.push({...westernListing(v),westGeometry:geometry});
