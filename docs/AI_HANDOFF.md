@@ -8,6 +8,16 @@
 
 ---
 
+## Honshu boundary review · 29 December 2026
+
+[Open HON-EDGE-01 in Plot Swipe](index.html?plot=HON-EDGE-01#snowrecon-honshu) · [Measurements and ledger audit](snowrecon_honshu_edge.json)
+
+西川町 大字月岡 622-2 + 622-1 is an unranked **national forest boundary-review exception** (`boundary_review`). It fails `national_10m_through` because the mapped overlap is about 84 m² and up to 2.11 m deep. After exclusion all vertical cutoffs pass (relief 281.25 m, connected return 165.62 m, median 151.21 m, lower quartile 145.49 m). It has no vertical shortfall and stays outside discretion ranks. Confirm the mapped boundary, exclude the overlap and check title and prefectural forest status before relying on the two lots. Most of the area is on the protected ski-through lot. No clearing there. GSI aerial imagery shows extensive canopy and cannot establish a usable natural return. The five alternative bases share that terrain and appear on the same card. The original Gassan report and ledger keep their existing verdicts.
+
+The audit checked 522 ledger rows and 826 alternatives. Of 149 with mapped national forest overlap, three exceeded the 5 m depth screen. All 146 remaining entries also failed another gate, so there were no additional geometries eligible for subtraction. First stops were low outside base (85), return (54), DEM unavailable (5) and relief (2). Two records lack 2025 forest evidence and stay unresolved.
+
+Rebuild with `python scripts/snowrecon_honshu_edge.py`. The [source file](../scripts/snowrecon_honshu_edge_sources.json) contains the sole 622-2 geometry extracted by 所在 and 地番 from the pinned MOJ 06322 lot cache. The ledger supplies 622-1. Aerial hashes use paths relative to [GSI seamlessphoto](https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/). The map shows cadastral outlines. The exclusion and setback tests use the Gassan report’s DEM1A measurements.
+
 ## Honshu v6 municipal disposal search
 
 No confirmed offer or registry request. Across 39 target municipalities the 2015–2026 search reached 34 sites. Four robots files were inaccessible and one host failed TLS. The source manifest pins discovery samples, 18 prospectus PDFs (one too sparse for text screening), the Nagano 飯綱高原 market sounding and the inventory sources. KSI's static page supplied no listings and its filtered searches and API were off limits. Company and historical coverage remains incomplete. A sounding or an asset entry cannot establish availability.

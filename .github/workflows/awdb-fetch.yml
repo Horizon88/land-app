@@ -1,0 +1,23 @@
+name: AWDB daily snow depth
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/snowrecon_awdb_fetch.py "$RUNNER_TEMP/awdb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awdb-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/awdb/
+          if-no-files-found: error
+          retention-days: 14

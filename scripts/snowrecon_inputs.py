@@ -492,6 +492,7 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    "docs/snowrecon_honshu_edge.json": (("scripts/snowrecon_honshu_edge.py", "scripts/snowrecon_honshu_edge_sources.json", "docs/snowrecon_honshu_gassan.json", HONSHU_LEDGER), "honshu_edge.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
                       "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
@@ -660,6 +661,17 @@ PRODUCTS["docs/snowrecon_us/pnw-assemblies/shadow_dossier.json"] = ((
         "wa-west", "south-cascades", "warners-east-cascades", "east-or", "east-or-evidence")),
     "docs/snowrecon_us/pnw-assemblies/seeds.json", "docs/snowrecon_us/pnw-assemblies/plan.json"),
     "pnw_assemblies.py")
+
+
+PRODUCTS["data/snowrecon_us_base_usfs_shadow_2.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "scripts/snowrecon_base_usfs_shadow.py",
+    "scripts/snowrecon_bitterroot_evidence.py", "scripts/snowrecon_public_contact.py",
+    "scripts/snowrecon_public_contact.json", "scripts/snowrecon_terrain.py", *US_GATE_INPUTS,
+    "data/snowrecon_us_base_usfs_shadow.json", "data/snowrecon_us_base_usfs_shadow.plan.json",
+    "data/snowrecon_us_base_usfs_shadow_2.plan.json"), "base_usfs_shadow2.py build")
+PRODUCTS["docs/snowrecon_us/base-usfs/index.json"] = ((
+    "scripts/snowrecon_base_usfs_shadow2.py", "data/snowrecon_us_base_usfs_shadow_2.json"),
+    "base_usfs_shadow2.py build")
 
 
 PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((

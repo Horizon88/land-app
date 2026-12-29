@@ -715,7 +715,7 @@ const directLink = new AsyncFunction('readJSON', 'location', `
   ${section('  // A view is a subset', '  // A code or import link')}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
-  ${section('  function mergeListings(', '  // ---- cross-references:')}
+  ${section('  let honshuEdge;', '  // ---- cross-references:')}
   ${section('  async function hydrate()', '    DATA.forEach(applyXref);')}
   }
   ${section('  async function ensureFull(', '  // ---- controls wiring')}
