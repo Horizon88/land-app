@@ -143,6 +143,8 @@ CAPACITY_INPUTS = (GRID, TARGETS, COMPONENTS, PIPELINE, LANDUSE, PERMITS, DOYU_T
 US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.json",
                   "scripts/snowrecon_core.py", "scripts/snowrecon_snowline.py",
                   "data/snowrecon_snowline.json", "docs/snowrecon_v2.json")
+CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
+CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 VIEW_FIRST = "docs/snowrecon_view_first.json"
 VIEW_FIRST_PACKET = "data/snowrecon_handoff_view_first.csv"
 PRODUCTS = {
@@ -169,6 +171,16 @@ PRODUCTS = {
                     "lidar", "terrain", "g02_22_search", "g02_22_resume", "hb_discretion",
                     "restation", "handoff_audit", "parcels_src"))),
                  "view_first.py --towns 赤井川村,小樽市,仁木町,余市町,京極町,倶知安町,喜茂別町,蘭越町,ニセコ町,真狩村,伊達市,豊浦町,留寿都村"),
+    CACHE_COMPLETE: ((RANKOSHI_RESUME, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES, POLICY, GRID, FLOOR_CURRENCY,
+                      BATCH, CURRENT_CARDS, DECISIONS, WHOLELOT, RESUME, NISEKO_SEARCH, FURANO_ROADS, FRINGE,
+                      DECISION_PROOF, DOYU_TABLE, LANDUSE, PERMITS, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL,
+                      G02_22, MESH, POLICY_REPORT, TBAR_DECISION, "scripts/snowrecon_us_gates.json",
+                      "data/snowrecon_floor_check.json", "data/snowrecon_snowline.json", CACHE_COMPLETE_PACKET,
+                      "docs/snowrecon_candidate_book.json", "scripts/snowrecon_moj2026.json",
+                      *(f"scripts/snowrecon_{s}.py" for s in ("cache_complete", "fringe_g02_22", "niseko_g02_22", "components",
+                        "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
+                        "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
+                        "parcels_src", "coverage_bounds"))), "cache_complete.py --groups view-blocked,relief-band"),
     FRINGE: ((GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, COVERAGE_BOUNDS, DECISION_PROOF,
               LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS, POLICY_REPORT, TBAR_DECISION,
               BATCH, POLICY, CURRENT_CARDS, MESH, G02_22, FRINGE_PACKET, FRINGE_RDCL,
@@ -594,6 +606,7 @@ POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="
 POLICY_READS = {
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
+    CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     FRINGE: FLOOR | GATES | {"mesh_src"},
     COVERAGE_BOUNDS: FLOOR | GATES | {"mesh_src"},
     FURANO_ROADS: FLOOR | GATES | {"mesh_src"},
@@ -637,6 +650,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 BATCH_READS = {
     LIFT_GROWTH: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_FIRST: {"plots": LOTS | {"parcel_geometries"}},
+    CACHE_COMPLETE: {"plots": LOTS | {"parcel_geometries"}},
     FRINGE: {"plots": LOTS | {"parcel_geometries"}},
     COVERAGE_BOUNDS: {"plots": LOTS},
     ASHIBETSU: {"plots": LOTS | {"parcel_geometries"}},

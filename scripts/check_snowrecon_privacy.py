@@ -1844,6 +1844,26 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_cache_complete():
+    import hashlib
+    from snowrecon_inputs import CACHE_COMPLETE, CACHE_COMPLETE_PACKET, ROOT
+
+    product = ROOT / CACHE_COMPLETE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / CACHE_COMPLETE_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run105").iterdir())
+    require(0 < len(shots) <= 5, "Run 105 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 105 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "b4fa285ddaacfcfe2b847e44b24dfd0d0dc41d7749be520ec6cab3bc141f364b",
+            "unreviewed Run 105 survey or screenshots")
+
+
 def check_capacity_new_sites():
     import hashlib
     from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
@@ -2577,6 +2597,7 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_cache_complete()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()

@@ -23,6 +23,7 @@ jobs:
       - run: python scripts/check_snowrecon_fringe_g02_22.py
       - run: python scripts/check_snowrecon_lift_growth.py
       - run: python scripts/check_snowrecon_capacity_new_sites.py
+      - run: python scripts/check_snowrecon_cache_complete.py
       - name: Run SnowRecon tests including test_snowrecon_niseko_g02_22.py
         run: python -m pytest tests/test_snowrecon_*.py tests/test_shards.py
       - run: python scripts/check_snowrecon_rankoshi_finish.py
