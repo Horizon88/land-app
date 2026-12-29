@@ -1689,6 +1689,117 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
+
+def check_id_sweep(folder):
+    from snowrecon_id_sweep import validate, PRODUCT, STATE, LOCAL, ID_PATTERN, DECKS
+    from snowrecon_swan import TIERS
+
+    validate(folder)
+    files = {"fits.json", "sources.json", "index.json", "report.json", "masks", "README.md"}
+    require({p.name for p in folder.iterdir()} == files, folder)
+    counties = set(
+        """Ada Adams Bannock Bear_Lake Benewah Bingham Blaine Boise Bonner Bonneville Boundary Butte
+        Camas Canyon Caribou Cassia Clark Clearwater Custer Elmore Franklin Fremont Gem Gooding Idaho Jefferson
+        Jerome Kootenai Latah Lemhi Lewis Lincoln Madison Minidoka Nez_Perce Oneida Owyhee Payette Power
+        Shoshone Teton Twin_Falls Valley Washington""".split()
+    )
+    counties = {s.replace("_", " ") for s in counties}
+    src = json.loads((folder / "sources.json").read_bytes())
+    require(set(src) == counties, folder)
+    for name, entry in src.items():
+        require(
+            set(entry) == {"layer", "outFields", "returnCountOnly", "status"}
+            and entry["layer"] in ("state", "county")
+            and entry["outFields"] == (STATE if entry["layer"] == "state" else LOCAL[name])[1]
+            and entry["status"]
+            in ("available", "restricted", "no public layer located", "unreachable", "empty")
+            and (entry["returnCountOnly"] is None or type(entry["returnCountOnly"]) is int),
+            name,
+        )
+    keys = (
+        set(
+            """rows cell lat lon inside n r2 floor_m se_m unverified_cells sites passes distinct_pass_sites
+        screened records tribal public private in_mask singles assemblies invalid road_reject relief_reject routed
+        duplicates prior new_ids ambiguous class_unknown coverage mask sha256 shape affine high query_cells reason
+        totals windows tiers also_in deck zone area parcel snowrecon_id m2 road_m public_adjacent usfs_adjacent
+        station pilot_storm_days view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m
+        lift calibration cat tracked gates passed floor_verdict floor_stations vert_above_snowline_m pilot_capacity_days
+        score tier binding_gate geometry neighbors coordinates type feasible km round_trip_m_per_km basis winter_status
+        vert_above_floor_m ski_ac_above_floor ski_share models gross_models commercial_cat private_tracked tbar
+        ac_per_day days_without_refill floor road steep transport capacity vertical value threshold margin ski_ac
+        shortfall gate""".split()
+        )
+        | set(TIERS)
+        | counties
+    )
+    keys.update("bind_" + k for k in "floor road steep intermediate capacity vertical transport".split())
+    labels = (
+        set(TIERS)
+        | set(DECKS)
+        | set(
+            "D_star west-us Polygon MultiLineString floor road steep intermediate transport capacity vertical unknown".split()
+        )
+    )
+    labels.update(
+        (
+            "no high ground",
+            "excluded ground",
+            "coverage gap",
+            "no intersections",
+            "prior or ambiguous",
+            "no private candidates",
+            "pre-route rejects",
+            "qualified",
+        )
+    )
+
+    def visit(v):
+        if isinstance(v, dict):
+            require(set(v) <= keys, "Idaho field")
+            for x in v.values():
+                visit(x)
+        elif isinstance(v, list):
+            for x in v:
+                visit(x)
+        elif isinstance(v, str):
+            require(
+                v in labels or re.fullmatch(ID_PATTERN, v) or re.fullmatch("USS[0-9A-Z]{8}|[0-9a-f]{64}", v),
+                "Idaho text",
+            )
+        else:
+            require(v is None or math.isfinite(v), "Idaho number")
+
+    for file in files - {"masks"}:
+        text = (folder / file).read_text()
+        require(
+            not re.search(
+                r"owner|mail_|site_|lgl_descr|home_exmpt|website|displaynam|attentionl|mailing|situs|deed|lastsell|address",
+                text,
+                re.I,
+            ),
+            file,
+        )
+    report = json.loads((folder / "report.json").read_bytes())
+    keys.update(str(i) for i in range(391))
+    for pid, decks in report.pop("also_in").items():
+        require(re.fullmatch(ID_PATTERN, pid) and set(decks) <= set(DECKS), "Idaho overlap")
+    visit(report)
+    visit(json.loads((folder / "fits.json").read_bytes()))
+    data = payload(PRODUCT, json.loads((folder / "index.json").read_bytes()))
+    for row in data["rows"]:
+        check_us_metrics(row)
+        pid = row.pop("parcel")
+        require(
+            all(re.fullmatch(ID_PATTERN, k) for k in pid.split("+"))
+            and row.pop("snowrecon_id") == "IDS-" + pid.replace("+", "-")
+            and row["area"].endswith(", ID")
+            and set(row.pop("area")[:-4].split(", ")) <= counties
+            and row.pop("zone") in {"cell-" + k for k in report["windows"]},
+            "Idaho parcel",
+        )
+    visit(data)
+
+
 def check_swan(folder, *, seam=False, clearwater=False):
     from snowrecon_swan import TIERS, pass_sites
     if clearwater:
@@ -2172,6 +2283,7 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
