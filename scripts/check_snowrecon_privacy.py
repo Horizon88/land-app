@@ -2172,6 +2172,8 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from check_or_gaps import check as check_or_gaps
+    check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy

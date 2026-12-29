@@ -1,0 +1,1 @@
+{"Douglas":{"state":"OR","cells":[60,61,79,80,98,99],"url":"https://services6.arcgis.com/nxEeSkbuddqUS9zv/arcgis/rest/services/DouglasCountyORData/FeatureServer/7","status":"queried","fields":["TAXID","MTLACREAGE","PROPCLASS"],"probe_count":71321}}
