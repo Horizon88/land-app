@@ -2577,7 +2577,25 @@ def check_nv_sweep(folder):
         require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
 
 
+def check_nvca_assemblies(folder):
+    import hashlib
+    # Pin the reviewed inventory, route measurements and adjacency evidence.
+    expected = {
+        "index.json": "9c88b00d37a8f8c6ed12a5a8c538aac58d890eebf2771d383a94c9c051ef4321",
+        "report.json": "cef66053aa60561222040fb1aa5bfa7e52db7e81ad0677a6959a845108f775b4",
+        "seeds.json": "5a222f124c264e1eb37ed22409df242d83d214dcce77fd0051fd2293bdd1d608",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"deck.js", "README.md"},
+            "Nevada assemblies inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest,
+                "Nevada assembly evidence")
+    for row in json.loads((folder / "index.json").read_bytes())["rows"]:
+        check_us_metrics(row)
+
+
 def main():
+    check_nvca_assemblies(DOCS / "snowrecon_us/nvca-assemblies")
     check_sierra_west(DOCS / "snowrecon_us/sierra-west")
     check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy

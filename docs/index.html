@@ -1225,6 +1225,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
     '#snowrecon-bitterroot': 'bitterroot',
+    '#snowrecon-nvca-assemblies': await import('./snowrecon_us/nvca-assemblies/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,usDiscretion]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,usDiscretion,()=>({readJSON,westernListing,westRows,snowValues,tab:()=>snowTab})); return 'nvca-assemblies'; }),
     '#snowrecon-nevada': await import('./nevada/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine,()=>({readJSON,westernListing,westRows,snowValues})); return 'nevada'; }).catch(error=>{ console.error('Nevada deck unavailable',error); return 'nevada'; }),
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
