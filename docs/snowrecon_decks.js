@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'backlog-106':'Lift growth · Run 109',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
@@ -20,7 +21,7 @@ export const regions = {
   'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
   colorado:'Colorado'
 };
-const japan = new Set(['backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
+const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
@@ -59,6 +60,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       await ensure('top-picks');
       return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
     }
+    if(tab==='backlog-106'){
+      const {cards}=await import('./snowrecon_backlog_106.js');
+      return cards(readJSON,candidate);
+    }
     if(tab==='capacity-new-sites'){
       // Reuse the source plots and vote URLs. Expanded tiers are evidence only.
       const [report]=await Promise.all([readJSON('snowrecon_capacity_new_sites.json'),ensure('top-picks')]);
@@ -80,6 +85,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    const access=tab==='pnw-assemblies'
+      ? await readJSON('snowrecon_us/pnw-assemblies/winter_access.json').catch(()=>null) : null;
     if(tab==='nv-sweep'){
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
         dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
@@ -94,6 +101,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       }
       return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
         members:v.parcel_shapes||v.parcels,review:v,
+        winterAccess:access?.paths?.find(p=>p.representative===listing.snowrecon_id),
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
         legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
         rejected:v.tier==='fail'||rejected.includes(v)};
@@ -136,6 +144,7 @@ export function summary(r){
       lines.push(`${label} ${value.toFixed(2)} m · ${(cutoff-value).toFixed(2)} m short of ${cutoff} m`);
   }
   if(r.cf==='Japan'){
+    if(v.liftGrowth) lines.push(...v.liftGrowth);
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',

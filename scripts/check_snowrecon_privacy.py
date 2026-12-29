@@ -1499,6 +1499,38 @@ def check_candidate_book():
         require(hashlib.sha256(raw).hexdigest() == expected, key)
 
 
+def check_backlog_106():
+    """Only native diagnostics, whole-lot references, routes and approved gate fields."""
+    import hashlib
+    from snowrecon_inputs import BACKLOG_106, BACKLOG_106_PACKET, cached_payload
+    d = cached_payload(BACKLOG_106)
+    require(set(d) == set("rows preflight manifest limit margin_cm sites peak_bytes cache_bytes summary".split()),
+            "Run 109 report")
+    for row in d["rows"]:
+        require(set(row) <= {"seed", "fingerprint", "review", "audit", "cat", "lift"}, "Run 109 trial")
+        require(set(row.get("lift", {})) <= {"metrics", "line", "reason"}, "Run 109 lift")
+        require(set(row["review"]) <= set("town outline gate lots coverage_ratio relief_1a graded_3m graded_5m "
+                "dem1a_sha256 median p25 steep road_m floor_src floor cat tbar low base_cell needs missing miss".split()),
+                "Run 109 measurements")
+    for site in d["sites"]:
+        require(set(site) <= set("access audit cat_km cat_km_per_100m cat_max_deg cell dem fingerprint flag "
+                "graded ha hoan_pct id km kokuyu_pct lane low map median miss natural needs p25 permit reason "
+                "relief road_m road_src seed share_le25 snow snow_robust station steep tier town".split()), "Run 109 site")
+        m = site["map"]
+        require(set(m) == set("above35 band base cat natural parcels steep tbar track".split()), "Run 109 overlays")
+        for lot in m["parcels"]:
+            g = lot["geometry"]
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"} and set(g) == {"type", "coordinates"}
+                    and g["type"] == "Polygon" and coordinates(g["coordinates"], 2), "Run 109 parcel")
+    for key in ("peak_bytes", "cache_bytes"):
+        require(type(d[key]) is int and 0 <= d[key] <= 1536 * 1024**2, "Run 109 byte counter")
+        del d[key]
+    require(hashlib.sha256(json.dumps(d, sort_keys=True, allow_nan=False).encode()).hexdigest() ==
+            "78a9fc578625b357c8efe3d3e2d47228c55bba545949cc1651863bface81a8f1", "Run 109 reviewed survey")
+    require(hashlib.sha256((DOCS.parent / BACKLOG_106_PACKET).read_bytes()).hexdigest() ==
+            "c8f65658cd36b63fbee09990885bd8c05f16d6c20e12ec642e561e15a9a64e7c", "Run 109 reviewed lookup rows")
+
+
 def check_lift_growth():
     """Only reviewed public parcel geometry, GSI imagery bytes and gate measurements."""
     import hashlib
@@ -1915,6 +1947,37 @@ def check_cache_complete():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "b4fa285ddaacfcfe2b847e44b24dfd0d0dc41d7749be520ec6cab3bc141f364b",
             "unreviewed Run 105 survey or screenshots")
+
+
+def check_view_clear():
+    """A survey-only release. No plot records, lot attributes or lookup rows."""
+    import hashlib
+    from snowrecon_inputs import VIEW_CLEAR, VIEW_CLEAR_PACKET, ROOT, cached_payload
+
+    data = cached_payload(VIEW_CLEAR)
+    require(data["sites"] == [] and all(r["trims"] == [] for r in data["rows"]), "Run 110 survey only")
+    for row in data["rows"]:
+        require(set(row) <= set("bounds median dem1a_sha256 keys fingerprint steep no_data masks view trims "
+                "clipped_share graded_3m relief_1a window_hash coverage_ratio gate missing p25 outline "
+                "graded_5m town".split()), "Run 110 evidence fields")
+        require(set(row.get("masks", {})) <= {"band", "steep", "above35"}, "Run 110 masks")
+        for g in [row["outline"], *row.get("masks", {}).values()]:
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon") and
+                    coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), "Run 110 outline")
+    product = ROOT / VIEW_CLEAR
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / VIEW_CLEAR_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run110").iterdir())
+    require(0 < len(shots) <= 6, "Run 110 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 110 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
+            "unreviewed Run 110 survey or screenshots")
 
 
 def check_backlog_105():
@@ -2689,6 +2752,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_view_clear()
     check_backlog_105()
     check_capacity_new_sites()
     check_honshu_pairs()
@@ -2735,6 +2799,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from snowrecon_winter_access import check as check_winter_access
+    check_winter_access(DOCS/"snowrecon_us")
     from snowrecon_mt_assemblies3 import validate as check_mt_wave3
     check_mt_wave3(DOCS/"snowrecon_us/mt-assemblies-3", check_us_metrics)
     from snowrecon_mt_assemblies2 import validate as check_mt_wave2
@@ -2745,6 +2811,10 @@ def main():
     check_assemblies(DOCS/"snowrecon_us/mtidwy-assemblies", check_us_metrics)
     from snowrecon_idwy_assemblies2 import validate as check_idwy2
     check_idwy2(metrics=check_us_metrics)
+    from snowrecon_idwy_assemblies3 import validate as check_idwy3
+    check_idwy3(metrics=check_us_metrics)
+    from snowrecon_idwy_newsites import validate as check_newsites
+    check_newsites(metrics=check_us_metrics)
     from snowrecon_mtidwy_recovery import validate as check_recovery
     check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
@@ -2778,6 +2848,7 @@ def main():
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_fringe()
     check_candidate_book()
+    check_backlog_106()
     check_lift_growth()
     check_return_scale()
     check_minyurin()
