@@ -1964,8 +1964,20 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     print("Checked Honshu ledger and", len(labels), "lookup labels.")
 
 
+def check_disposals(root=DOCS.parent):
+    """Pin every reviewed field, free-text value, URL and CSV byte, including input stamps."""
+    import hashlib
+    for name, digest in (
+        ("docs/snowrecon_honshu_disposals.json", "823e6b23d80d9721ec518483e6f0d41baaa999197909dfbd7704befb2e57a821"),
+        ("docs/snowrecon_honshu_disposals_packet.csv", "6d2b06394ee0d96837001307e7888605bfbd317f873a72e7b86abe59f9c858e8"),
+        ("scripts/snowrecon_honshu_disposals_sources.json", "c48d0e4bc6eda14403dd5ae24de55fd7aedcacdb49b5adbe1a9f7a55ebe60eac"),
+    ):
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
+
+
 def main():
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
+    check_disposals()
     if __package__:
         from .snowrecon_mountain_checks import check_privacy
     else:

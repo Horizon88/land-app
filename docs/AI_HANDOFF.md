@@ -8,6 +8,14 @@
 
 ---
 
+## Honshu v6 municipal disposal search
+
+No confirmed offer or registry request. Across 39 target municipalities the 2015–2026 search reached 34 sites. Four robots files were inaccessible and one host failed TLS. The source manifest pins discovery samples, 18 prospectus PDFs (one too sparse for text screening), the Nagano 飯綱高原 market sounding and the inventory sources. KSI's static page supplied no listings and its filtered searches and API were off limits. Company and historical coverage remains incomplete. A sounding or an asset entry cannot establish availability.
+
+Nine municipal land registers yielded 4,430 selected ski or forest entries. The edition is R6 except for 湯沢町 H28. The source-specific filters are in `snowrecon_honshu_disposals.py`. The 20201 and 06201 archives were unavailable. Require unique full labels and hold mapped area discrepancies over the greater of 1 m² and 5%. The 355 public matches form 160 shared-edge groups of like use and land status. No adjoining private protected runout was documented. Of 152 measured groups none qualifies. 高山市 朝日町万石 has 37,168 m² across seven former-ski lots and only provisional DEM5A. All five snow checks fail and the connected return is under 41 m. The CSV lists only former-ski inventory matches. Do not order titles.
+
+Run `python3 scripts/snowrecon_honshu_disposals.py` with `harvest`, `match`, `measure`, then `publish` from the repo root. Harvest checks the manually screened manifest offline unless given `--online` for missing pins. Keep DISPOSAL_CACHE outside Git. Reuse KOKUYU_CACHE with snowbelt inputs in p1 and SNOWRECON_DEM_CACHE. Extraction uses PyMuPDF, openpyxl and xlrd, online harvest uses Protego, and lift context uses osmium. Row references are spreadsheet rows, PDF text lines or Hida page × 1000 plus title y. Review every changed field before refreshing the three privacy hashes. No source text or contacts belong in Git.
+
 ## SnowRecon Run 90 · Pause lookup on eight sites and review the current-normal search
 
 [Hand-off note](snowrecon_handoff_note.md) · [Decision maps](index.html#snowrecon-decisions) · [Trial records](snowrecon_g02_22_search.json)
