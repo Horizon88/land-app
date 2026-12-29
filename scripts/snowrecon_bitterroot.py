@@ -216,7 +216,7 @@ def terrain(g, raster):
     metrics = dict(
         low=round(low, 1),
         high=round(high, 1),
-        drop=round(high - low, 1),
+        drop=high - low,
         intermediate=pct(mid),
         steep=pct(steep),
         sustained=pct(sustained),
@@ -238,7 +238,7 @@ def routes(z, mask, mid, slope):
         if np.array_equal(start, higher):
             break
         start = higher
-    ret = round(float(np.max(start - z)), 1) if mid.any() else 0
+    ret = float(np.max(start - z)) if mid.any() else 0
     # Direct in-parcel fall-line samples between lower and upper deciles.
     lo, hi = z[mask].min(), z[mask].max()
     lower = np.argwhere(mask & (z <= lo + 0.1 * (hi - lo)))
@@ -288,7 +288,7 @@ def screen():
             counts["missing_dem"] += 1
             continue
         r = t[0]
-        if r["drop"] < us.CFG["minimum_vertical_m"]:
+        if r["drop"] < us.screening_relief_m():
             continue
         x, y = g.centroid.coords[0]
         lon, lat = inverse(x, y)
@@ -312,7 +312,8 @@ def screen():
             (t[1], t[2], t[4], abs(raster[1].a * raster[1].e)), r["lat"], r["lon"]
         )
         us.apply(r)
-        rows.append(r)
+        if us.publishable(r):
+            rows.append(r)
     floors = [v["calibration"]["floor_m"] for v in rows if v["calibration"]["floor_m"] is not None]
     # Legacy display can represent only a single crossing. Never use it for decisions.
     floor = round(floors[0], 1) if len(set(floors)) == 1 else None
