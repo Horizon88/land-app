@@ -870,6 +870,9 @@ def check_bundle():
         if (ASSETS / "snowrecon_us/mtidwy-assemblies").exists():
             from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
             check_assemblies(ASSETS / "snowrecon_us/mtidwy-assemblies")
+        if (ASSETS / "snowrecon_us/idwy-assemblies-2").exists():
+            from snowrecon_mtidwy_assemblies import check_geometry as check_assemblies
+            check_assemblies(ASSETS / "snowrecon_us/idwy-assemblies-2")
         if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
             from snowrecon_mtidwy_recovery import check_geometry as check_recovery
             check_recovery(json.loads((ASSETS / "snowrecon_us/mtidwy-recovery/index.json").read_bytes())["rows"])
