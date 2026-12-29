@@ -1561,6 +1561,31 @@ def decision_refs(cards, current):
     return refs
 
 
+def check_rankoshi_resume():
+    import hashlib
+    from check_snowrecon_niseko_g02_22 import privacy
+
+    pins = {
+        "docs/snowrecon_rankoshi_resume.json": "6632131a23b3071f78f60335c47285ccb1fc6b87f4b9eacf6166447dd2804366",
+        "docs/snowrecon_rankoshi_resume.html": "ea0900fdaa13db60ac0b0931fb49acbba536e30437c6c9d0edf0e495f51d7119",
+        "data/snowrecon_gsi_rdcl_manifest_r98.json": "f426c90c4ad36932e3841401a9213001ff58baa5193287fc66f989c0efa87c75",
+        "data/snowrecon_handoff_rankoshi.csv": "6a7fec115b39ab3015f0f25ee8c58f22dab0e49389eb771ca0a7d060f0f99d04",
+        "docs/evidence/run98/gates.png": "95e9f3cc20ef98f027f4f8f7d795fd2bb9a886d135ae188ed9ba3a89607a0e2f",
+        "docs/evidence/run98/overview.png": "61877f5495a2832d5ee1260443fac099144e34b35efb85768502dfe3525615ec",
+        "docs/evidence/run98/roads.png": "26f6daec6cd95cd765706863e50a40531a60e71246f14af8bb6b41129c2bd3f2",
+    }
+    root = DOCS.parent
+    folder = DOCS / "evidence/run98"
+    require(set(folder.iterdir()) == {root / k for k in pins if k.startswith("docs/evidence/")},
+            "Run 98 screenshot inventory")
+    for name, expected in pins.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
+                "Run 98 reviewed " + name)
+        if path.suffix != ".png":
+            privacy(path.read_text())
+
+
 def furano_fields(data):
     """Run 97 contains no finds. Any site or lookup row needs a new review."""
     def fields(row, allowed):
@@ -1722,6 +1747,21 @@ def check_decisions():
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     require(digest.hexdigest() == "aaa197159fe5e23823617167a82218465d2ed9088803862ba399cba41c61d8e6",
             "decision deck, packet or evidence")
+
+
+def check_capacity_new_sites():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
+
+    # Lock both the reviewed public text and the lot-fingerprint-only ledger.
+    digest = hashlib.sha256()
+    product = ROOT / CAPACITY_NEW_SITES
+    for path in (product, product.with_suffix(".html")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    require(digest.hexdigest() == "65445aa42b0fdc6b4be9a02a74426ea266710cb71cb06ea3159c206ed9c32861",
+            "unreviewed capacity report")
 
 
 def check_frontier():
@@ -2384,7 +2424,27 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_nv_sweep(folder):
+    import hashlib
+    # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
+    expected = {
+        "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
+        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
+        "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
+        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+    report = json.loads((folder/"report.json").read_bytes())
+    masks = {k+".bin":w["sha256"] for k,w in report["windows"].items() if w["dem_source"]}
+    require({p.name for p in (folder/"masks").iterdir()} == set(masks), "Nevada mask inventory")
+    for name, digest in masks.items():
+        require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
+
+
 def main():
+    check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
     truckee_privacy(DOCS / "snowrecon_us/truckee")
     from snowrecon_payette import check as check_payette
@@ -2402,9 +2462,11 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_rankoshi_resume()
     check_ashibetsu()
     check_furano_roads()
     check_niseko()
