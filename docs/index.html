@@ -343,6 +343,17 @@
   #triageBg.snow .snow-stage{display:flex;flex-direction:column;gap:8px}
   #triageBg.snow .snow-stage.full{position:fixed;inset:0;z-index:4000;background:#0c1218;padding:10px;gap:8px}
   #triageBg.snow .snow-mapwrap{position:relative;height:min(36vh,320px);border-radius:8px;overflow:hidden;background:#0c1218;touch-action:none}
+  @media (min-width:1000px){
+    #triageBg.snow .triage-card{width:96vw}
+    #triageBg.snow .snow-mapwrap,#decisionPanel .lift-map{height:68vh}
+    /* Let the deck header scroll away so the entire map fits above Keep and Pass. */
+    #triageBg.snow .triage-card:has(.snow-stage){overflow:auto}
+    #triageBg.snow .snow-body:has(.snow-stage){flex:none;overflow:visible}
+    #triageBg.snow .snow-actions:has(.snow-go){position:sticky;bottom:0;z-index:1100;display:flex;gap:12px}
+    #triageBg.snow .snow-side,#triageBg.snow .snow-go{flex:1;margin:0}
+    .lift-preview{width:min(1600px,94vw)}
+    .lift-preview .lift-map{height:max(400px,calc(96dvh - 270px))}
+  }
   #triageBg.snow .snow-stage.full .snow-mapwrap{flex:1;height:auto;border-radius:8px}
   #triageBg.snow #snowMap{width:100%;height:100%;background:#0c1218;touch-action:none}
   #triageBg.snow .snow-notes{margin-top:10px}
@@ -1226,6 +1237,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-nv-sweep': location.hash.split('?')[0]==='#snowrecon-nv-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=nv-sweep'+location.search.replace('?','&')) : 'nv-sweep',
     '#snowrecon-id-sweep': location.hash.split('?')[0]==='#snowrecon-id-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=id-sweep'+location.search.replace('?','&')) : 'id-sweep',
     '#snowrecon-pnw-sweep': location.hash.split('?')[0]==='#snowrecon-pnw-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=pnw-sweep'+location.search.replace('?','&')) : 'pnw-sweep',
+    '#snowrecon-mtidwy-recovery': location.hash.split('?')[0]==='#snowrecon-mtidwy-recovery' ? location.replace('snowrecon_us/swmt/index.html?deck=mtidwy-recovery'+location.search.replace('?','&')) : 'mtidwy-recovery',
     '#snowrecon-pnw-recovery': location.hash.split('?')[0]==='#snowrecon-pnw-recovery' ? location.replace('snowrecon_us/pnw-recovery/index.html'+location.search) : 'pnw-recovery',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
@@ -1234,7 +1246,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-nevada': await import('./nevada/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine,()=>({readJSON,westernListing,westRows,snowValues})); return 'nevada'; }).catch(error=>{ console.error('Nevada deck unavailable',error); return 'nevada'; }),
     '#snowrecon-ruby': 'ruby',
     '#snowrecon-west-us': 'west-us',
+    '#snowrecon-mtid-gaps': 'west-us',
     '#snowrecon-rich': await import('./snowrecon_us/rich/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'rich'; }).catch(()=>null),
+    '#snowrecon-sierra-west': await import('./snowrecon_us/sierra-west/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowPlanner]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,()=>({readJSON,westernListing,westRows,snowValues,tab:()=>snowTab})); return 'sierra-west'; }),
     '#snowrecon-truckee': await import('./snowrecon_us/truckee/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog]=m.register(loadInholdings,snowBaseDeck,snowCatalog,()=>({readJSON,westernListing,westRows,snowValues})); return 'truckee'; }).catch(()=>null),
     '#snowrecon-east-or': location.hash.split('?')[0]==='#snowrecon-east-or' ? location.replace('snowrecon_us/east-or/index.html'+location.search+location.hash) : 'east-or',
     '#snowrecon-clear': 'clearable',
@@ -1387,10 +1401,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
-      westRows.push({...westernListing(v),westGeometry:geometry});
+      westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors});
     }
   }
   await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
@@ -2924,7 +2938,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${site.tiers.map((r,i)=>`<p><b>${capTiers[i]}</b> · ${r.lots.length} lots · ${r.ha.toFixed(2)} ha · ${(100*r.ski_ha/r.ha).toFixed(1)}% ski-only${r.overflow?' · cap reached':''}<br>
         ${r.rider_laps==null?'No capacity estimate':r.required_ha?.toFixed(1)+' ha needed · '+r.rider_laps.toFixed(2)+' rider-laps'+([1,2].includes(i)?' · '+capExample(example[i-1]):'')}<br>
         Base lifts · Niseko ${r.km.niseko.toFixed(1)} · Rusutsu ${r.km.rusutsu.toFixed(1)} · Furano ${r.km.furano.toFixed(1)} km</p>`).join('')}
-        <small>Map rays show the plot view. Top views use the high point of each tier. Higher tiers include the plot. T2 allows skiing only on protection forest. T3 is informational and excluded from plot counts. Outlines are simplified.</small>
+        <small>${card?'Turn on View lines to see sightlines from the plot. ':''}Top views use the high point of each tier. Higher tiers include the plot. T2 allows skiing only on protection forest. T3 is informational and excluded from plot counts. Outlines are simplified.</small>
       </details></section>`;
   }
   function capacityDecision(){
@@ -3876,7 +3890,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div>15–25° return ${usMetres(v.return_15_25_m)} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
         <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms</div>
         <div>${usCapacity(v)}</div>
-        <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>
+        <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+(v.lap_per_km??v.cat.round_trip_m_per_km)+' m/km round trip':'no grid route'}</div>
         <div>Open downhill sightlines ${v.view_rays}/16 · bare terrain only</div>
         <small>6 laps/day · 8 m tracks · 50% usable area. Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
     }
@@ -6958,7 +6972,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hunt=['montana','orid','ruby','bitterroot','west-us'].includes(snowTab)?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
-    snowJumpToPlot(snowWantedPlot());
+    const gapsStart=location.hash.split('?')[0]==='#snowrecon-mtid-gaps'
+      ? westRows.find(r=>r.snowrecon_id.startsWith('GAP-ID-'))?.snowrecon_id : '';
+    snowJumpToPlot(snowWantedPlot() || gapsStart);
     triageBg.classList.add('show','snow');
     render();
   }

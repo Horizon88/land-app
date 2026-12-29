@@ -830,6 +830,12 @@ def check_bundle():
             return 1
         from shapely.ops import unary_union
         truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        sierra = ASSETS / "snowrecon_us/sierra-west"
+        west_rows = json.loads((sierra / "plots.json").read_bytes())["rows"]
+        if [r["snowrecon_id"] for r in west_rows] != json.loads((sierra / "report.json").read_bytes())["new_ids"]:
+            return fail("Sierra West inventory mismatch")
+        if west_rows and check_inholdings(west_rows):
+            return 1
         if check_inholdings(truckee):
             return 1
         for row in truckee:
@@ -857,8 +863,13 @@ def check_bundle():
                 return fail("Nevada sweep neighbors " + row["snowrecon_id"])
         from snowrecon_clearwater import check_geometry as check_clearwater
         check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
+        from snowrecon_mtid_gaps import check_geometry as check_mtid
+        check_mtid(json.loads((ASSETS / "snowrecon_us/mtid-gaps/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
+            from snowrecon_mtidwy_recovery import check_geometry as check_recovery
+            check_recovery(json.loads((ASSETS / "snowrecon_us/mtidwy-recovery/index.json").read_bytes())["rows"])
         if (ASSETS / "snowrecon_us/pnw-sweep").exists():
             from check_pnw_sweep import check_geometry as check_pnw
             check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
