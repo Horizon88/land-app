@@ -292,6 +292,11 @@ PRODUCTS = {
                        CAPACITY_SOURCES, "data/snowrecon_snowline.json", POLICY, BATCH,
                        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
                        "scripts/snowrecon_coverage_bounds.py", COVERAGE_PACKET), "coverage_bounds.py"),
+    "data/snowrecon_us_winter_access_3.json": ((
+        "scripts/snowrecon_winter_access_3.py", "scripts/snowrecon_winter_access.py",
+        "scripts/snowrecon_site_profiles.py", "data/snowrecon_us_r2_decision_table.json",
+        "data/snowrecon_us_wy_terrain_first.json", "docs/snowrecon_us/alaska/anchorage.json",
+    ), "winter_access_3.py"),
     **{f"docs/snowrecon_us/{deck}/winter_access.json": ((
         "scripts/snowrecon_winter_access.py", "scripts/snowrecon_site_profiles.py",
         f"docs/snowrecon_us/{deck}/index.json",
