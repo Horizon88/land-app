@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  alaska:'Alaska',
   'backlog-106':'Lift growth · Run 109',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
@@ -89,7 +90,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
-    const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=await readJSON('snowrecon_us/'+file+'.json');
+    let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='alaska'){
+      const parts=await Promise.all(data.shards.map(id=>readJSON('snowrecon_us/alaska/'+id+'.json')));
+      data={rows:parts.flatMap(part=>part.rows),rejected:parts.flatMap(part=>part.rejected||[])};
+      notices.set(tab,parts.map(part=>part.notice).filter(Boolean).join(' · '));
+    }
+    const {rows,contexts,extensions,rejected=[],scanned,not_scanned,dem_gap}=data;
     const access=tab==='pnw-assemblies'
       ? await readJSON('snowrecon_us/pnw-assemblies/winter_access.json').catch(()=>null) : null;
     if(tab==='nv-sweep'){
@@ -129,10 +136,18 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
-  const metres=x=>Number.isFinite(x)?(exact?x:Math.round(x))+' m':'unverified';
+  const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.ak_region){
+    const lots=v.parcels.length;
+    lines[0]+=' · '+lots+(lots===1?' lot':' lots');
+    if(v.snowrecon_id.startsWith('AK-MSU-')) lines.push('2022 borough parcel snapshot · current boundaries unverified');
+    if(v.steep_sustained) lines.push('Sustained slope over 35° · '+metres(v.steep_max_run_m));
+    lines.push(v.ak_region+' · R0 '+(v.ak_validation==='validated'?'validated':'unverified'));
+    if(v.ownership==='native_corporation') lines.push('Includes Native corporation land · eligibility unresolved');
+  }
   if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;

@@ -2820,6 +2820,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from check_ak_matsu import check as check_matsu
+    check_matsu(DOCS/"snowrecon_us/alaska")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
     from snowrecon_mt_assemblies3 import validate as check_mt_wave3

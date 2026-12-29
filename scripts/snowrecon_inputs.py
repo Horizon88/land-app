@@ -179,6 +179,12 @@ PRODUCTS = {
                       CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",
                       "scripts/snowrecon_handoff_audit.py", "scripts/snowrecon_resorts.py"),
                      "candidate_book.py"),
+    "docs/snowrecon_us/alaska/matsu.json": ((
+        *(f"scripts/snowrecon_{name}.py" for name in ("ak_matsu","ak_matsu_land","ak_matsu_routes",
+          "clearwater_mt","mtidwy_assemblies","mt_assemblies3","swan","terrain","inholdings","routes")),
+        *US_GATE_INPUTS, "docs/snowrecon_us/alaska/matsu_cells.json",
+        *(f"docs/snowrecon_us/alaska/matsu/{name}.json" for name in ("sources","ak0","report"))),
+        "ak_matsu.py screen"),
     BACKLOG_106: ((BACKLOG_106_PACKET, LIFT_GROWTH, CACHE_COMPLETE, FRINGE, FRINGE_RDCL,
                    NISEKO_SEARCH, FURANO_ROADS, FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES,
                    GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, LANDUSE, PERMITS, DOYU_TABLE, RDCL,
