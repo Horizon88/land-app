@@ -1,6 +1,6 @@
 # USFS base study
 
-Open [Plot Swipe](../../index.html#snowrecon-base-usfs) for the four #259 Montana site groups. The Madison group is a control because it overlaps an earlier private pass. The other three are existing shadow sites. A site represents the union of overlapping assemblies for sensitivity analysis. It does not establish common ownership, availability or access. The cards have separate decision IDs and list the original IDs in `also_in`.
+Open [Plot Swipe](../../index.html#snowrecon-base-usfs) for the two groups under ten lots, ordered by lot count. Madison has four lots and Granite has nine. The 12- and 21-lot Gallatin groups are evidence only in [the full data](index.json). The Madison group is a control because it overlaps an earlier private pass. The other three are existing shadow sites. A site represents the union of overlapping assemblies for sensitivity analysis. It does not establish common ownership, availability or access. The cards have separate decision IDs and list the original IDs in `also_in`.
 
 The new scan of #259’s 28 pending rows produced zero additional sites. Eight Wyoming rows lacked edge-connected eligible pixels. All remaining rows missed the intermediate return. Both Montana rows and the Washington row also exceeded the steep-run limit.
 
