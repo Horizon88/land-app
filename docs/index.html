@@ -7175,11 +7175,16 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   // A standalone, lazy deck keeps conditional rows out of DATA and every verified filter.
   async function drawDecisions(panel, footer){
-    let report,current;
-    try { current=await readJSON('snowrecon_current_cards.json').catch(()=>null); report=await readJSON('snowrecon_decisions.json'); }
+    let report,current,lotReport;
+    try { lotReport=await readJSON('snowrecon_lot_min.json'); current=await readJSON('snowrecon_current_cards.json').catch(()=>null); report=await readJSON('snowrecon_decisions.json'); }
     catch { panel.textContent='Decision evidence unavailable. Reopen this tab to retry.'; return; }
     if(!panel.isConnected || snowTab!=='decisions') return;
     const {cards,scenarios}=report, baseline=scenarios[0].total;
+    const smaller=new Map(lotReport.rows.filter(r=>r.site).map(r=>[r.id,r.site.lot_count]));
+    const lotCount=c=>smaller.get(c.id)??c.map.parcels.length;
+    const lotText=c=>(smaller.has(c.id)?reviews.lotLabel(lotCount(c),lotReport.policy)+' in Plot Swipe · Original evidence · ':'')+
+      reviews.lotLabel(c.map.parcels.length,lotReport.policy);
+    cards.sort((a,b)=>lotCount(a)-lotCount(b));
     const allCards=cards.concat(current?.cards||[]);
     const names={niseko:'Niseko United',rusutsu:'Rusutsu',furano:'Furano',kiroro:'Kiroro',yotei:'Yōtei'};
     const switches={'mesh_src=G02-22':'G02-22',Kamikawa:'Kamikawa v2',return_graded:'Grading',graded:'Grading',tbar_flag:'T-bar flag',Kamikawa_v2:'Kamikawa v2'};
@@ -7213,7 +7218,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const summary=()=>`<div class="eyebrow">Decision review · ${snowSummary()}</div>
       <h2>Current normals · G02-22</h2>
       <p>New search · conditional only. The live snow model remains G02-12.</p>
-      ${current?current.cards.map((c,i)=>`<button class="dc-site" data-current-site="${i}"><strong>${c.id} →</strong><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
+      ${current?current.cards.map((c,i)=>`<button class="dc-site" data-current-site="${i}"><strong>${c.id} →</strong><small>${escHtml(lotText(c))}</small><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
         <small>${needs(c)} · ${c.natural?'Natural return':'Graded return'} · ${c.lane==='verify-doyu'?'Registry check':'Audit '+c.audit}</small>${badges(c)}${distances(c)}</button>`).join(''):'Current search unavailable'}
       ${discretionPanel(current?.discretion)}
       <a href="snowrecon_g02_22_search.json">Search coverage and stops</a>
@@ -7224,13 +7229,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <small>Cumulative scenarios · no change to live gates</small>
       <details><summary>All combinations and alternative groups</summary>${scenarios.map(s=>`<p>${s.enabled.map(k=>switches[k]).join(' + ')||'Live'} · ${s.total}<small>${s.groups.join(' · ')||'No added groups'}</small></p>`).join('')}
       <p>${report.pairs.some(p=>p.lots||p.m2)?'Shared groups are alternatives. Choose one.':'No shared lots or overlapping area among the candidates and baseline plots.'}</p></details>
-      ${cards.map((c,i)=>`<button class="dc-site" data-site="${i}"><strong>${c.id} →</strong><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
+      ${cards.map((c,i)=>`<button class="dc-site" data-site="${i}"><strong>${c.id} →</strong><small>${escHtml(lotText(c))}</small><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
         <small>${needs(c)} · ${names[c.resort]} ${n(c.resort_km,2)} km</small>${snowNotice(c.id)}${badges(c)}${distances(c)}</button>`).join('')}
       <small>Resort distance is to the nearest boundary. Lift distances are from the plot centroid to recorded OSM base nodes. View tests use GSI elevation.</small>`;
     function card(c,i){
       const field=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(value)}</dd></div>`;
       const lots=c.map.parcels;
-      return `<div class="eyebrow">Conditional · ${i+1} / ${allCards.length} · ${c.id} · Audit ${c.audit}</div>
+      return `<div class="eyebrow">Conditional · ${i+1} / ${allCards.length} · ${c.id} · Audit ${c.audit} · ${escHtml(lotText(c))}</div>
         <h2>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</h2>
         <b>${needs(c)}</b> · ${names[c.resort]} boundary ${n(c.resort_km,2)} km
         ${c.floor_src?`<div class="snow-notice ${v2Only(c)?'v2-only':'passes'}">G02-22 · ${v2Only(c)?'v2 only · ':''}${c.cm} cm vs ${(c[c.floor_src].threshold+c[c.floor_src].se).toFixed(1)} cm required · ${c.natural?'Natural return':'Grading required'} · Conditional only</div>`:snowNotice(c.id)}${badges(c)}${distances(c)}
@@ -7513,14 +7518,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
-        ${r.candidate?CandidateBook.heading(r.candidate,escHtml):''}
+        ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${slides?slidesPane:mapPane}
         ${winterAccessLine(r.winterAccess)}
         ${r.site?assemblyProfile(snowFacts(r)):''}
-        ${r.candidate?CandidateBook.evidence(r.candidate,escHtml):details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
+        ${r.candidate && !r.review.reduced_from?CandidateBook.evidence(r.candidate,escHtml):details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
+        ${r.candidate && r.review.reduced_from?`<details><summary>Original assembly evidence · ${r.review.reduced_from} lots</summary><p>These measurements apply only to the original assembly. View and capacity have not been measured for the subset.</p>${CandidateBook.evidence(r.candidate,escHtml)}</details>`:''}
         ${snowTab==='pnw-assemblies'?'<a href="snowrecon_us/pnw-assemblies/index.html?evidence=1">Snow evidence</a>':''}
-        ${evidence?`<a href="snowrecon_${evidence}.html?evidence=1#${encodeURIComponent(pid)}" target="_blank" rel="noopener">Site evidence ↗</a>`:''}
+        ${evidence?`<a href="snowrecon_${evidence}.html?evidence=1#${encodeURIComponent(pid)}" target="_blank" rel="noopener">${r.review?.reduced_from?"Original assembly evidence":"Site evidence"} ↗</a>`:''}
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
           <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>

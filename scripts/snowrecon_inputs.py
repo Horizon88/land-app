@@ -171,14 +171,23 @@ BOOK95 = "docs/snowrecon_candidate_book.json"
 CANDIDATE_BOOK = "docs/snowrecon_candidate_book_v2.json"
 CANDIDATE_PACKET = "data/snowrecon_candidate_book.csv"
 CANDIDATE_SHEET = "docs/snowrecon_edmund_decisions.md"
+LOT_MIN = "docs/snowrecon_lot_min.json"
+LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
     BOOK95: (BOOK_SOURCES, "candidate_book.py"),
     CANDIDATE_BOOK: ((*BOOK_SOURCES, BOOK95, NISEKO_SEARCH, FRINGE, CANDIDATE_PACKET,
-                      CANDIDATE_SHEET, "scripts/snowrecon_candidate_book.py",
+                      CANDIDATE_SHEET, LOT_MIN, LOT_POLICY, "scripts/snowrecon_candidate_book.py",
                       "scripts/snowrecon_handoff_audit.py", "scripts/snowrecon_resorts.py"),
                      "candidate_book.py"),
+    LOT_MIN: ((BOOK95, LOT_POLICY, VIEW_CLEAR, DECISION_PROOF, RESUME, NISEKO_SEARCH, FRINGE, BACKLOG_105, BACKLOG_106,
+               GRID, G02_22, POLICY, LANDUSE, PERMITS, DOYU_TABLE, RDCL, FURANO_ROADS_RDCL,
+               FRINGE_RDCL, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+               "data/snowrecon_handoff_lot_min.csv", "data/snowrecon_snowline.json",
+               *(f"scripts/snowrecon_{k}.py" for k in ("lot_min", "lift_growth", "fringe_g02_22",
+                  "backlog_105", "batch", "bst", "trim", "components", "lidar", "tbar",
+                  "g02_22_resume", "handoff_audit", "hb_discretion"))), "lot_min.py"),
     BACKLOG_106: ((BACKLOG_106_PACKET, LIFT_GROWTH, CACHE_COMPLETE, FRINGE, FRINGE_RDCL,
                    NISEKO_SEARCH, FURANO_ROADS, FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, CAPACITY_NEW_SITES,
                    GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, LANDUSE, PERMITS, DOYU_TABLE, RDCL,
@@ -786,6 +795,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    LOT_MIN: FLOOR | GATES | {"mesh_src"},
     BACKLOG_106: FLOOR | GATES | {"mesh_src"},
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
@@ -1046,6 +1056,7 @@ PROJECTIONS = {
 PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
 PROJECTIONS[VIEW_CLEAR, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[LOT_MIN, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[BACKLOG_106, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[SKITHROUGH_PREVIEW, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[LIFT_GROWTH, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
