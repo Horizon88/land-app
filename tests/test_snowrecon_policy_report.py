@@ -53,20 +53,25 @@ def test_checklist_parity():
         for(const k of policyFlags) previewSwitch(k,keys.includes(k));
         return Object.fromEntries(Object.entries(cards).map(([id,r])=>{
           const v=snowFacts(r);
-          return [id,verifiedChecks.filter(([,,fn])=>fn(v)!==true).map(([key])=>key)];
+          const blockers=facts=>verifiedChecks.filter(([,,fn])=>fn(facts)!==true).map(([key])=>key);
+          return [id,{policy:blockers({...v,snowHold:false}),live:blockers(v)}];
         }));
       };`)(cards,snowValues,()=>null,()=>{},JSON.parse(fs.readFileSync('docs/snowrecon_floor_currency.json','utf8')));
     console.log(JSON.stringify([[],['return_graded'],['Kamikawa'],['return_graded','Kamikawa'],
       ['return_graded','Kamikawa','Tohoku']].map(run)));
     """
     results = json.loads(subprocess.check_output(["node", "-e", js], input=json.dumps(CARDS).encode(), cwd=ROOT))
-    # Run 90 applies a current-snow hold on top of the historical policy scenarios.
-    sites = json.loads((ROOT / report.inputs.FLOOR_CURRENCY).read_bytes())["sites"]
-    held = {r["id"] for r in sites if r["G02-22"]["verdict"] == "fail"}
+    # The policy report predates the current-normal overlay. Check both the
+    # unchanged scenario and the live checklist with the overlay applied.
+    currency = json.loads((ROOT / "docs/snowrecon_floor_currency.json").read_bytes())
+    current = {r["id"]: r["G02-22"]["verdict"] for r in currency["sites"]}
     for keys, actual in zip([[], ["return_graded"], ["Kamikawa"], report.PAIR, report.ALL], results):
         trial = report.scenario(POLICY, keys)
+        assert set(actual) == set(CARDS)
         for pid, card in CARDS.items():
             expected = report.blockers(card, trial)
-            if pid in held and "floor" not in expected:
-                expected.insert(int("jp_base" in expected), "floor")
-            assert actual[pid] == expected, pid
+            assert actual[pid]["policy"] == expected
+            if current.get(pid) == "fail" or (pid not in current and card["batch"].get("planner", {}).get("gate") == "verified"):
+                if "floor" not in expected:
+                    expected.insert(int("jp_base" in expected), "floor")
+            assert actual[pid]["live"] == expected

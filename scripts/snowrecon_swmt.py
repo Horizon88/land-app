@@ -112,8 +112,8 @@ def prefetch_tiles(bbox_list):
     return inputs
 
 
-def grid(name):
-    x, y, X, Y = b = bounds(*WINDOWS[name])
+def grid(name, center=None):
+    x, y, X, Y = b = bounds(*(center or WINDOWS[name]))
     path = CACHE / f"swmt-{name}-{x}-{y}.tif"
     sources = [CACHE / "dem" / f"USGS_13_{k}.tif" for k in tiles(b)]
     if not path.exists() or any(src.stat().st_mtime_ns > path.stat().st_mtime_ns for src in sources):
