@@ -1049,6 +1049,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   if (location.hash.split('?')[0] === '#snowrecon-carson') return location.replace('snowrecon_us/carson/index.html'+location.search+location.hash);
   if(location.hash.split('?')[0]==='#snowrecon-utah') return location.replace('snowrecon_us/utah/index.html'+location.search+location.hash);
   if (location.hash.split('?')[0]==='#snowrecon-central-cascades') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
+  if (location.hash.split('?')[0]==='#snowrecon-or-gaps') return location.replace('snowrecon_us/or-gaps/index.html'+location.search);
   if (location.hash.split('?')[0]==='#snowrecon-wa-west') return location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
@@ -1223,8 +1224,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-swan-bigbelt': location.hash.split('?')[0]==='#snowrecon-swan-bigbelt' ? location.replace('snowrecon_us/swmt/index.html?deck=swan-bigbelt'+location.search.replace('?','&')) : 'swan-bigbelt',
     '#snowrecon-bigbelt-seam': location.hash.split('?')[0]==='#snowrecon-bigbelt-seam' ? location.replace('snowrecon_us/swmt/index.html?deck=bigbelt-seam'+location.search.replace('?','&')) : 'bigbelt-seam',
     '#snowrecon-clearwater': location.hash.split('?')[0]==='#snowrecon-clearwater' ? location.replace('snowrecon_us/swmt/index.html?deck=clearwater'+location.search.replace('?','&')) : 'clearwater',
+    '#snowrecon-nv-sweep': location.hash.split('?')[0]==='#snowrecon-nv-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=nv-sweep'+location.search.replace('?','&')) : 'nv-sweep',
     '#snowrecon-id-sweep': location.hash.split('?')[0]==='#snowrecon-id-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=id-sweep'+location.search.replace('?','&')) : 'id-sweep',
     '#snowrecon-pnw-sweep': location.hash.split('?')[0]==='#snowrecon-pnw-sweep' ? location.replace('snowrecon_us/swmt/index.html?deck=pnw-sweep'+location.search.replace('?','&')) : 'pnw-sweep',
+    '#snowrecon-pnw-recovery': location.hash.split('?')[0]==='#snowrecon-pnw-recovery' ? location.replace('snowrecon_us/pnw-recovery/index.html'+location.search) : 'pnw-recovery',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
