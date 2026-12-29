@@ -315,7 +315,12 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
     assert.ok(snow.includes('/100 · '+facts.calibration.tier+' · '));
     assert.doesNotMatch(snow,/Near miss|12 riders/);
     checkCalibratedCard(snow,facts);
-    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    if(facts.calibration.tier==='discretion'){
+      assert.equal(facts.passed,false);
+      assert.equal(api.verifiedPlot(row),false);
+      assert.doesNotMatch(api.snowVerdict(row),/\bpass\b|Blocked:/i);
+      assert.match(api.snowVerdict(row),/included by discretion/);
+    } else assert.ok(snow.includes('Floor '+facts.floor_verdict));
     assert.doesNotMatch(snow,/null m|undefined|V2/);
     assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
   }
@@ -937,13 +942,19 @@ test('return calibration is evidence only and graded preview names remaining gat
 function checkCalibratedCard(snow,v){
   const c=v.calibration, days=c.gates.capacity.value;
   assert.ok(snow.includes('4 riders above floor · capacity '+(days==null?'unverified':days.toFixed(2)+' days')));
-  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders/);
+  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders|\d+\.\d{4,} m/);
   if(c.floor_m==null){
     assert.match(snow,/Floor unverified/);
     assert.doesNotMatch(snow,/Floor ✗|Floor fail|margin/);
   } else {
     assert.ok(snow.includes(c.floor_m.toFixed(1)+' ±'));
-    assert.ok(snow.includes(c.gates.floor.margin.toFixed(1)+' m vs '));
+    assert.match(snow,/\d+\.\d{2} m vertical above floor · margin [+-]?\d+\.\d{2} m vs /);
+  }
+  if(c.tier==='discretion'){
+    assert.ok(snow.includes('Return 149.36 m — 0.64 m under 150 m, included by discretion'));
+    assert.ok(snow.includes('252.21 m relief'));
+    assert.ok(snow.includes('150.21 m vertical above floor · margin +0.21 m'));
+    assert.doesNotMatch(snow,/\bpass\b/i);
   }
 }
 
@@ -967,7 +978,9 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
     planner.snowValues.set(plot.snowrecon_id,v);
     const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
     assert.equal(v.floor_verdict,verdict);
-    assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
+    if(v.calibration.tier==='discretion') assert.match(snowSection.summary(plot),/included by discretion/);
+    else if(v.calibration.shortfall) assert.match(snowSection.summary(plot),/under 150 m · unverified/);
+    else assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
     checkCalibratedCard(snowSection.render(plot),v);
   }
   const sections=planner.snowSections(row,deck);
@@ -978,4 +991,14 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   api.files['bitterroot/index.json']=snapshot;
   const saved=await api.resolveSaved([[row.u,{cf:'USA'}]]);
   assert.equal(saved.get(row.u).snowrecon_id,row.snowrecon_id);
+});
+
+
+test('US shortfall text truncates measurements and distinguishes missing evidence',()=>{
+  const note=new Function(section('  const usCentimetres=', '  function usFloorStatus(')+'return usDiscretion')();
+  const render=(gate,value,tier)=>note({calibration:{tier,shortfall:{gate,value,threshold:150}}});
+  assert.equal(render('intermediate',149.996,'discretion'),'Return 149.99 m — 0.01 m under 150 m, included by discretion');
+  assert.equal(render('intermediate',147,'unverified'),'Return 147.00 m — 3.00 m under 150 m · unverified');
+  assert.equal(render('vertical',145,'unverified'),'Relief 145.00 m — 5.00 m under 150 m · unverified');
+  assert.equal(render('floor',146.95,'discretion'),'Vertical above floor 146.95 m — 3.05 m under 150 m, included by discretion');
 });
