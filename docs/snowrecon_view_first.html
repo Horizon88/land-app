@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido sight lines · SnowRecon</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 960px;
+        padding: 18px 14px 60px;
+        background: #f5f6f0;
+        color: #152c30;
+        font: 14px/1.45 system-ui;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      header {
+        font: bold 11px monospace;
+        letter-spacing: 1.5px;
+      }
+      a {
+        color: #12665a;
+      }
+      h1,
+      h2,
+      p {
+        margin: 8px 0;
+      }
+      h1 {
+        font-size: clamp(26px, 5vw, 40px);
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      small,
+      summary {
+        font-size: 12px;
+      }
+      nav {
+        margin: 15px 0 8px;
+      }
+      button,
+      select {
+        color: inherit;
+        background: white;
+        border-radius: 9px;
+        border: 1px solid #bccdc9;
+        min-height: 42px;
+        font: 600 14px system-ui;
+        padding: 6px 11px;
+        cursor: pointer;
+      }
+      select {
+        min-width: 0;
+        flex: 1;
+      }
+      button:disabled {
+        opacity: 0.35;
+      }
+      button[aria-pressed="true"] {
+        background: #144a47;
+        color: white;
+      }
+      #map {
+        height: clamp(245px, 35vh, 460px);
+        border-radius: 12px;
+        background-color: #162f3a;
+        background-image:
+          linear-gradient(#28414a 1px, transparent 1px),
+          linear-gradient(90deg, #28414a 1px, transparent 1px);
+        background-size: 32px 32px;
+      }
+      .leaflet-tooltip {
+        font: 600 11px system-ui;
+        background: #12282cdd;
+        color: white;
+        border: 0;
+        box-shadow: none;
+        padding: 3px;
+      }
+      .leaflet-tooltip:before {
+        display: none;
+      }
+      .leaflet-control-scale-line {
+        font-size: 10px;
+      }
+      #legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 6px;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .clear {
+        color: #006e4a;
+      }
+      .blocked {
+        color: #ae332e;
+      }
+      .unknown {
+        color: #556771;
+      }
+      .grid {
+        display: grid;
+        gap: 10px 22px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 750px) {
+        .grid {
+          grid-template-columns: 1.4fr 1fr;
+        }
+        #map {
+          height: 435px;
+        }
+      }
+      .panel,
+      details {
+        padding: 12px;
+        border: 1px solid #d7dfdc;
+        background: white;
+        border-radius: 12px;
+      }
+      details {
+        margin-top: 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 5px 0;
+        border-bottom: 1px solid #e6eae6;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      code,
+      pre {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-size: 12px;
+      }
+      #status {
+        font-size: 12px;
+        background: #ffedc8;
+        color: #70410c;
+        border-radius: 6px;
+        padding: 4px 7px;
+        font-weight: 700;
+      }
+      #metrics {
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>SNOWRECON / 104 <a href="index.html">Plot Swipe ↗</a></header>
+    <h1>Hokkaido sight lines</h1>
+    <strong>Survey queue only · not candidates</strong>
+    <p id="summary">Loading the view screen…</p>
+    <nav>
+      <button id="prev" aria-label="Previous window">←</button
+      ><select id="pick" aria-label="Ranked survey windows"></select
+      ><button id="next" aria-label="Next window">→</button>
+    </nav>
+    <div class="grid">
+      <section>
+        <div id="map" aria-label="Component and sight lines"></div>
+        <div id="legend">
+          <span class="clear">━ Clear ≥5 m</span
+          ><span class="blocked">━ Blocked</span
+          ><span class="unknown">┄ Unknown</span>
+        </div>
+        <nav>
+          <button id="local">Outline</button><button id="rays">All rays</button
+          ><button id="focus">Clear rays</button>
+        </nav>
+        <small
+          >White outline · summit dot · blue snow cells and nearby survey dots.
+          GSI bare earth, trees unmodelled. Select a target to frame its
+          ray.</small
+        >
+      </section>
+      <section>
+        <div class="panel">
+          <div class="row">
+            <strong id="name"></strong><span id="status"></span>
+          </div>
+          <strong class="clear" id="targets"></strong>
+          <p id="metrics"></p>
+          <p id="result"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Target</th>
+                <th>Min. clearance</th>
+              </tr>
+            </thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <p id="source"></p>
+        </div>
+        <details>
+          <summary id="need"></summary>
+          <pre id="keys"></pre>
+        </details>
+      </section>
+    </div>
+    <details open>
+      <summary>Town census · before and after removing shared lots</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Town</th>
+            <th>≥3 ha</th>
+            <th>≥150 m</th>
+            <th>Unique</th>
+            <th>Clear</th>
+          </tr>
+        </thead>
+        <tbody id="towns"></tbody>
+      </table>
+    </details>
+    <p>
+      Rank uses clear target count, then Yōtei visibility, best intersecting
+      G02-22 v1 snow margin, nearest base lift, relief and road evidence within
+      1 km. Snow and construction decisions remain open.
+    </p>
+    <small
+      >MLIT G02 &amp; A13 · MOJ 2026 · GSI DEM5A / DEM10B · © OpenStreetMap
+      contributors.
+      <a href="snowrecon_view_first.json">Survey evidence</a></small
+    >
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const labels = {
+        niseko: "Niseko United",
+        yotei: "Yōtei rim",
+        furano: "Furano",
+        rusutsu: "Rusutsu",
+        kiroro: "Kiroro",
+      };
+      const latlng = ([lon, lat]) => [lat, lon];
+      const fmt = (x) => (x == null ? "—" : x.toFixed(2));
+      async function loadQueue() {
+        const d = await (await fetch("snowrecon_view_first.json")).json();
+        const rows = d.rows
+          .filter((r) => r.rank)
+          .sort((a, b) => a.rank - b.rank);
+        $("summary").textContent =
+          rows.length +
+          " of " +
+          d.rows.length +
+          " windows have a clear ray. " +
+          rows.filter((r) => r.measurement).length +
+          " measured on DEM1A · " +
+          d.sites.length +
+          " finds.";
+        for (const [n, t] of Object.entries(d.towns)) {
+          const tr = $("towns").insertRow();
+          for (const x of [
+            n,
+            t.area || 0,
+            t.relief || 0,
+            (t.relief || 0) - (t.shared || 0),
+            t.clear,
+          ])
+            tr.insertCell().textContent = x;
+        }
+        if (!rows.length) return;
+        const map = L.map("map", {
+            zoomSnap: 0.25,
+            maxZoom: 19,
+            zoomAnimation: false,
+          }),
+          group = L.layerGroup().addTo(map);
+        L.control.scale({ imperial: false }).addTo(map);
+        const pick = $("pick");
+        for (const r of rows)
+          pick.add(
+            new Option(
+              "#" + r.rank + " · " + r.town + " · " + r.clear.length + " clear",
+              r.rank,
+            ),
+          );
+        function show(index) {
+          const r = rows[index],
+            t = d.towns[r.town],
+            origin = latlng(r.observer);
+          pick.selectedIndex = index;
+          $("prev").disabled = !index;
+          $("next").disabled = index === rows.length - 1;
+          history.replaceState(null, "", "#" + r.rank);
+          group.clearLayers();
+          for (const other of rows) {
+            if (r === other) continue;
+            L.circleMarker(latlng(other.observer), {
+              radius: 3,
+              color: "#84adc6",
+              weight: 1,
+              fillOpacity: 0.7,
+            })
+              .bindTooltip("#" + other.rank + " · " + other.town)
+              .on("click", () => show(other.rank - 1))
+              .addTo(group);
+          }
+          for (const code of r.codes)
+            L.rectangle(SnowReconMap.meshBounds(code), {
+              color: "#7cb9d9",
+              weight: 1,
+              fillOpacity: code === r.snow_cell ? 0.24 : 0.05,
+            }).addTo(group);
+          const outline = L.geoJSON(r.outline, {
+            color: "white",
+            weight: 2,
+            fillOpacity: 0.25,
+          }).addTo(group);
+          const all = [origin],
+            clear = [origin];
+          $("lines").replaceChildren();
+          function frame(points, mode) {
+            map.fitBounds(points, {
+              paddingTopLeft: [48, 38],
+              paddingBottomRight: [68, 38],
+              animate: false,
+            });
+            for (const id of ["local", "rays", "focus"])
+              $(id).setAttribute("aria-pressed", id === mode);
+          }
+          for (const [key, label] of Object.entries(labels)) {
+            const m = r.margins[key],
+              end = latlng(d.targets[key].point),
+              ok = r.clear.includes(key),
+              unknown = m === null;
+            all.push(end);
+            if (ok) clear.push(end);
+            const color = unknown ? "#afbec2" : ok ? "#49efad" : "#ff7069";
+            L.polyline([origin, end], {
+              color,
+              weight: ok ? 4 : 2,
+              dashArray: unknown ? "5 7" : null,
+            }).addTo(group);
+            L.circleMarker(end, { radius: 4, color, fillOpacity: 1 })
+              .addTo(group)
+              .bindTooltip(label, {
+                permanent: true,
+                direction: {
+                  niseko: "top",
+                  yotei: "right",
+                  rusutsu: "bottom",
+                  kiroro: "top",
+                  furano: "top",
+                }[key],
+              });
+            const tr = $("lines").insertRow(),
+              btn = document.createElement("button");
+            btn.textContent = label;
+            btn.onclick = () => frame([origin, end]);
+            tr.insertCell().append(btn);
+            const td = tr.insertCell();
+            td.className = unknown ? "unknown" : ok ? "clear" : "blocked";
+            td.textContent = unknown
+              ? "Unknown"
+              : fmt(m) + " m · " + (ok ? "clear" : "blocked");
+          }
+          L.circleMarker(origin, {
+            radius: 6,
+            color: "white",
+            fillColor: "#0d1e29",
+            fillOpacity: 1,
+          })
+            .addTo(group)
+            .bindTooltip(r.town + " · " + fmt(r.observer[2]) + " m");
+          $("local").onclick = () => frame(outline.getBounds(), "local");
+          $("rays").onclick = () => frame(all, "rays");
+          $("focus").onclick = () => frame(clear, "focus");
+          $("local").click();
+          $("name").textContent = r.town + (t.registry ? " · verify-doyu" : "");
+          $("status").textContent =
+            r.gate === "road" ? "Road hold" : r.gate.replaceAll("_", " ");
+          $("targets").textContent =
+            r.clear.map((k) => labels[k]).join(" · ") +
+            " from " +
+            fmt(r.observer[2]) +
+            " m";
+          const nearest = Object.keys(r.km).sort(
+            (a, b) => r.km[a] - r.km[b],
+          )[0];
+          $("metrics").textContent =
+            (r.ha === null
+              ? "Cell only"
+              : fmt(r.ha) + " ha · " + r.lots.length + " lots") +
+            " · " +
+            fmt(r.relief) +
+            " m relief (" +
+            r.dem +
+            ") · +" +
+            fmt(r.margin_cm) +
+            " cm snow · " +
+            labels[nearest] +
+            " " +
+            fmt(r.km[nearest]) +
+            " km · " +
+            (r.road
+              ? r.road.toUpperCase() + " ≤1 km from outline"
+              : "No pinned road within 1 km");
+          const m = r.measurement;
+          const trim = m?.trims.at(-1);
+          $("result").textContent = m
+            ? "DEM1A relief " +
+              fmt(m.relief_1a) +
+              " m · natural median " +
+              fmt(m.median) +
+              " m · p25 " +
+              fmt(m.p25) +
+              " m · steep " +
+              fmt(m.steep) +
+              " m · graded 3/5 m grids " +
+              fmt(m.graded_3m) +
+              " / " +
+              fmt(m.graded_5m) +
+              " m. " +
+              (trim
+                ? trim.lots +
+                  "-lot trim · " +
+                  fmt(trim.road_m) +
+                  " m from base to recorded road (limit 1,000 m). "
+                : "") +
+              "Stopped at " +
+              r.gate +
+              "."
+            : "DEM1A pending · " +
+              r.missing.length +
+              " of " +
+              r.keys.length +
+              " tiles missing";
+          $("source").textContent = "Ray surface · " + r.view_dem.join(" / ");
+          $("need").textContent =
+            "Inputs · " + t.archive + " · " + r.keys.length + " tiles";
+          $("keys").textContent = [
+            r.fingerprint,
+            "Snow cell " + r.snow_cell,
+            ...r.keys.map(
+              (k) => k + (r.missing.includes(k) ? " needed" : " verified"),
+            ),
+            ...(r.extra_missing || []).map((k) => k + " needed for access"),
+          ].join("\n");
+        }
+        $("prev").onclick = () => show(pick.selectedIndex - 1);
+        $("next").onclick = () => show(pick.selectedIndex + 1);
+        pick.onchange = () => show(pick.selectedIndex);
+        show(
+          Math.max(
+            0,
+            rows.findIndex((r) => String(r.rank) === location.hash.slice(1)),
+          ),
+        );
+      }
+      loadQueue().catch((e) => {
+        $("summary").textContent = "Survey could not load.";
+        throw e;
+      });
+    </script>
+  </body>
+</html>

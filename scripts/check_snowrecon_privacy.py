@@ -1645,6 +1645,47 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_view_first():
+    import csv
+    import hashlib
+    from snowrecon_inputs import VIEW_FIRST, VIEW_FIRST_PACKET, cached_payload
+    data = cached_payload(VIEW_FIRST)
+
+    def fields(row, names, optional=""):
+        required = set(names.split())
+        require(required <= set(row) <= required | set(optional.split()), "Run 104 fields")
+
+    fields(data, "towns rows targets lifts native inventory snapshots coarse anchors roads peak_bytes cache_bytes sites")
+    require(not data["sites"], "Run 104 queue only")
+    for town in data["towns"].values():
+        fields(town, "archive sha256 registry verified cells region clear measured",
+               "lots clearable components area relief missing shared")
+    for target in data["targets"].values():
+        fields(target, "point dem")
+    for lift in data["lifts"].values():
+        fields(lift, "node point way")
+    for row in data["rows"]:
+        fields(row, "fingerprint lots ha relief dem codes town observer view_dem margins clear "
+               "snow_cell margin_cm km road outline bounds gate", "rank keys missing measurement extra_missing")
+        geom = row["outline"]
+        fields(geom, "type coordinates")
+        depth = {"Polygon": 2, "MultiPolygon": 3}.get(geom["type"])
+        require(depth and coordinates(geom["coordinates"], depth), "Run 104 component")
+        if "measurement" in row:
+            m = row["measurement"]
+            metrics = "coverage_ratio relief_1a dem1a_sha256 graded_3m graded_5m median p25 steep"
+            fields(m, "gate trims", metrics)
+            for trial in m["trims"]:
+                fields(trial, "town stage outline gate lots", metrics + " low base_cell road_m")
+    packet = DOCS.parent / VIEW_FIRST_PACKET
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with packet.open(encoding="utf-8", newline="") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 104 empty packet")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "06ba78ad1eefd3b6f015965f2f007216bbcbf3a51032fea14044540fb88b53b6", "Run 104 evidence")
+
+
 def check_ashibetsu():
     import csv
     import hashlib
@@ -2441,6 +2482,7 @@ def main():
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_view_first()
     check_ashibetsu()
     check_furano_roads()
     check_niseko()
