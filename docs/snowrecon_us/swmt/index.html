@@ -53,14 +53,16 @@ Return and transport are separate full-parcel terrain checks. Road distance uses
 <script>
 const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const swan=params.get('deck')==='swan-bigbelt';
-const folder='snowrecon_us/'+(swan?'swan-bigbelt':'swmt')+'/';
+const seam=params.get('deck')==='bigbelt-seam';
+const swan=seam || params.get('deck')==='swan-bigbelt';
+const shard=seam?'bigbelt-seam':'swan-bigbelt';
+const folder='snowrecon_us/'+(swan?shard:'swmt')+'/';
 if(swan){
   document.querySelector('small').textContent='SNOWRECON  /  MONTANA';
-  document.title=document.querySelector('h1').textContent='Swan, Big Belts & nearby ranges';
+  document.title=document.querySelector('h1').textContent=seam?'Big Belt seam & Bangtail':'Swan, Big Belts & nearby ranges';
   el('fitBasis').textContent='The screen checks stations within 60 km of the window center, then refits at each candidate centroid in qualifying windows.';
   el('scope').textContent='Includes one rejected example per routed window. Discretion means a single terrain shortfall within the configured margin. An unknown snow line remains unverified.';
-  for(const a of document.querySelectorAll('details a'))a.href=a.href.replace('/swmt/','/swan-bigbelt/');
+  for(const a of document.querySelectorAll('details a'))a.href=a.href.replace('/swmt/','/'+shard+'/');
 }
 SnowReconMap.STYLE.plot.color=SnowReconMap.STYLE.parcel.color;
 L.Map.addInitHook(function(){
@@ -93,7 +95,7 @@ function display(i){
   const metres=m=>m==null?'—':(swan?m:Math.round(m))+' m';
   if(swan && c.shortfall){
     const g=c.shortfall;
-    const metric=g.gate==='intermediate'?'Return':'Relief';
+    const metric={intermediate:'Return',vertical:'Relief',floor:'Vertical above snow line'}[g.gate];
     line(metric+' '+metres(g.value),-g.margin+' m under '+g.threshold+' m · '+r.tier);
   }
   line('Snow line · '+c.n+' stations',metres(c.floor_m));
@@ -110,10 +112,11 @@ function display(i){
     const flags=['wilderness','scenic','roadless'].filter(k=>r[k]);
     if(flags.length)line('Within 50 m',flags.join(', '));
   }
+  if(seam && r.also_in.length)line('Adjoins Swan / Big Belt',r.also_in.join(', '));
   el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',r.lat+', '+r.lon].join(' · ');
   SnowReconMap.unmount();
   el('back').disabled=i===0;el('next').disabled=i===rows.length-1;
-  el('link').href=location.pathname+(swan?'?deck=swan-bigbelt':'')+'#'+r.snowrecon_id+'?layers=slope';
+  el('link').href=location.pathname+(swan?'?deck='+shard:'')+'#'+r.snowrecon_id+'?layers=slope';
   history.replaceState(null,'',el('link').href);
   SnowReconMap.mount({...r,cf:'USA',deck:'west-us',westGeometry:r.geometry});
 }
@@ -122,6 +125,11 @@ Promise.all([fetch(folder+'index.json').then(r=>r.json()),SnowReconMap.load()]).
   if(swan){
     el('summary').hidden=false;
     el('summary').textContent=data.passes+' pass rows · '+data.distinct_pass_sites+' distinct pass sites · '+data.screened+' parcels screened';
+  }
+  if(seam && !data.passes){
+    el('summary').textContent+=' · No new passes.';
+    if(data.routed && data.floor_rejects===data.routed)
+      el('summary').textContent+=' All '+data.routed+' routed candidates failed the snow-line gate. Showing one rejected example per routed window.';
   }
   if(!rows.length){el('badge').textContent='No qualifying plots';return}
   for(const tier of swan?['pass','discretion','near','unverified','fail']:['pass','near','unverified']){
