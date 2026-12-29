@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · View survey | SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1b24;
+      --panel: #132c38;
+      --line: #34505b;
+      --sub: #b1c9d2;
+      --ok: #8be5d2;
+      --wait: #f3c57b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #f1f6f9;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 930px;
+      margin: auto;
+      padding: 16px;
+    }
+    nav,
+    .row,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    nav,
+    b,
+    a {
+      color: var(--ok);
+    }
+    nav,
+    label {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 650;
+    }
+    h1 {
+      font-size: clamp(29px, 5vw, 44px);
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin: 26px 0 10px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p,
+    small,
+    footer,
+    dt {
+      color: var(--sub);
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+    #totals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 18px 0;
+    }
+    #totals div {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    #totals b {
+      display: block;
+      font-size: 24px;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      padding: 10px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--ok);
+    }
+    :focus-visible {
+      outline: 3px solid var(--wait);
+    }
+    .controls {
+      margin: 12px 0;
+      justify-content: flex-start;
+    }
+    .controls button {
+      font-size: 13px;
+    }
+    #pick {
+      width: 100%;
+      font-size: 14px;
+    }
+    section,
+    details,
+    footer {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    #map {
+      height: 345px;
+      background: #203943;
+      border-radius: 9px;
+      isolation: isolate;
+    }
+    .survey-rays .leaflet-tooltip.lot {
+      display: none;
+    }
+    .leaflet-tooltip.lot {
+      font-size: 10px;
+      padding: 0 2px;
+      color: #10232c;
+      border: 0;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    #legend {
+      font-size: 12px;
+      margin-top: 7px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    strong {
+      color: var(--wait);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    code {
+      display: block;
+      font-size: 12px;
+      margin: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    #keys {
+      max-height: 164px;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    td,
+    th {
+      padding: 6px 2px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    footer {
+      font-size: 12px;
+    }
+    @media (max-width: 690px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      #map {
+        height: 245px;
+      }
+      #totals div {
+        padding: 8px;
+      }
+      #totals b {
+        font-size: 17px;
+        white-space: nowrap;
+      }
+      .controls {
+        gap: 3px;
+      }
+      .controls button {
+        padding: 11px 5px;
+        font-size: 12px;
+      }
+      main {
+        padding: 14px;
+      }
+    }
+    .layout > * {
+      min-width: 0;
+    }
+    #keys {
+      overflow-wrap: anywhere;
+    }
+    #info {
+      min-width: 0;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="index.html#snowrecon-top-picks">Plot Swipe ↗</a
+      ><span>Hokkaido · 110</span>
+    </nav>
+    <h1>Views from the slopes</h1>
+    <p id="lead">Loading the DEM1A survey…</p>
+    <div id="totals"></div>
+    <select id="pick" aria-label="Survey component"></select>
+    <div class="layout">
+      <div>
+        <div class="controls">
+          <button id="fit">Outline</button
+          ><button id="rays" aria-pressed="false">Sight lines</button>
+          <button id="terrain" aria-pressed="false">Terrain</button>
+        </div>
+        <div id="map"></div>
+        <p id="legend"></p>
+      </div>
+      <div id="info" aria-live="polite"></div>
+    </div>
+    <details id="gaps">
+      <summary>Missing terrain</summary>
+      <div id="keys"></div>
+    </details>
+    <section>
+      <h2>芦別 · coverage probe</h2>
+      <p id="probe"></p>
+      <details>
+        <summary>GSI responses</summary>
+        <code id="responses"></code>
+      </details>
+    </section>
+    <footer>
+      Survey only. The 10 m observer grid uses native DEM1A pixels. Sight lines
+      sample every 30 m with 5 m clearance and fall back to coarser GSI heights
+      along the ray. Trees are unmodelled. No missing elevation is filled for
+      the terrain gates. Coverage bounds are diagnostic only. GSI elevation and
+      imagery · MOJ 2026 lot outlines.
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const el = (parent, tag, text) => {
+      const n = document.createElement(tag);
+      n.textContent = text;
+      parent.append(n);
+      return n;
+    };
+    const meters = (x) => (x == null ? "—" : x.toFixed(2) + " m");
+    const ll = (p) => [p[1], p[0]];
+    const names = {
+      yotei: "Yōtei",
+      niseko: "Niseko",
+      rusutsu: "Rusutsu",
+      kiroro: "Kiroro",
+      furano: "Furano",
+    };
+    const map = L.map("map", { fadeAnimation:false,zoomAnimation:false,zoomSnap:0.25 });
+    SnowReconMap.satelliteLayer(true).addTo(map);
+    const boundary = L.featureGroup().addTo(map),
+      rays = L.featureGroup(),
+      masks = L.featureGroup();
+    async function main() {
+      const [data, prior] = await Promise.all(
+        ["view_clear_dem1a", "view_first"].map(async (f) =>
+          (await fetch("snowrecon_" + f + ".json")).json(),
+        ),
+      );
+      const list = data.rows,
+        source = new Map(prior.rows.map((r) => [r.fingerprint, r]));
+      $("lead").textContent =
+        "Run 104 found clear views on coarse terrain. These " +
+        list.length +
+        " surveys needed a closer check. None reached parcel trimming.";
+      for (const [n, label] of [
+        [list.filter((r) => r.gate === "coverage").length, "Coverage stops"],
+        [list.filter((r) => r.gate === "return").length, "Return stops"],
+        [list.filter((r) => r.view?.clear?.length).length, "Clear views"],
+      ]) {
+        const card = el($("totals"), "div", "");
+        el(card, "b", n);
+        card.append(label);
+      }
+      const a = data.preflight;
+      $("probe").textContent =
+        a.ashibetsu === "no_dem1a_coverage"
+          ? "All five sampled windows returned 404 while all three controls returned 200. DEM1A remains unavailable for the Run 100 survey."
+          : a.ashibetsu.replaceAll("_", " ");
+      for (const [k, status] of Object.entries(a.codes))
+        el(
+          $("responses"),
+          "div",
+          (a.controls.includes(k)
+            ? "Control"
+            : Object.keys(a.windows).find((c) => a.windows[c] === k)) +
+            " · " +
+            k +
+            " · " +
+            status,
+        );
+      for (const r of list)
+        $("pick").add(
+          new Option(
+            r.town +
+              " · " +
+              source.get(r.fingerprint).ha.toFixed(1) +
+              " ha · " +
+              r.gate,
+            r.fingerprint,
+          ),
+        );
+      function fit() {
+        map.fitBounds(boundary.getBounds(), {
+          padding: [15, 15],
+          animate: false,
+        });
+      }
+      $("fit").onclick = fit;
+      function show() {
+        const row = list[$("pick").selectedIndex],
+          src = source.get(row.fingerprint),
+          v = row.view;
+        history.replaceState(null, "", "#" + row.fingerprint);
+        for (const group of [boundary, rays, masks]) group.clearLayers();
+        for (const id of ["rays", "terrain"])
+          $(id).setAttribute("aria-pressed", "false");
+        rays.remove();
+        masks.remove();
+        L.geoJSON(row.outline, {
+          style: { color: "#fff", weight: 2, fillOpacity: 0.09 },
+        }).addTo(boundary);
+        for (const [k, color] of [
+          ["band", "#40dfba"],
+          ["above35", "#ad73ff"],
+        ])
+          if (row.masks?.[k])
+            L.geoJSON(row.masks[k], {
+              style: { weight: 1, color, fillOpacity: 0.6 },
+            }).addTo(masks);
+        $("terrain").disabled = !masks.getLayers().length;
+        if (v?.point) {
+          const at = ll(v.point);
+          for (const [key, margin] of Object.entries(v.margins)) {
+            if (margin == null) continue;
+            const clear = v.clear.includes(key),
+              end = ll(prior.targets[key].point);
+            L.polyline([at, end], {
+              color: clear ? "#8be5d2" : "#fc997a",
+              dashArray: clear ? null : "6 5",
+              weight: 3,
+            }).addTo(rays);
+            L.circleMarker(end, { radius: 3,color:clear?"#8be5d2":"#fc997a" })
+              .bindTooltip(names[key], { permanent:clear, direction:key==="niseko"?"left":"right" })
+              .addTo(rays);
+          }
+          L.circleMarker(at, {
+            radius: 5,
+            color: "#10232c",
+            fillColor: "#ffc56f",
+            fillOpacity: 1,
+          }).addTo(boundary);
+        }
+        $("rays").disabled = !rays.getLayers().length;
+        function toggle(id, group) {
+          const active = !map.hasLayer(group);
+          if (active) group.addTo(map);
+          else group.remove();
+          $(id).setAttribute("aria-pressed", String(active));
+          if (group === rays) {
+            if (active)
+              map.fitBounds(rays.getBounds(), {
+                padding: [70, 24],
+                animate: false,
+              });
+            else fit();
+          }
+        }
+        $("terrain").onclick = () => toggle("terrain", masks);
+        $("rays").onclick = () => toggle("rays", rays);
+        fit();
+        $("legend").textContent =
+          "White survey boundary · amber viewpoint · solid mint clear · dashed blocked" +
+          (row.masks ? " · mint return band · purple above 35°" : "");
+        const info = $("info");
+        info.replaceChildren();
+        el(info, "h2", row.town + " · " + row.fingerprint.slice(0, 12));
+        el(
+          info,
+          "strong",
+          row.gate === "coverage"
+            ? "Incomplete elevation coverage"
+            : row.gate === "return"
+              ? "Return below cutoff"
+              : row.gate,
+        );
+        const dl = el(info, "dl", "");
+        function field(k, value) {
+          el(dl, "dt", k);
+          el(dl, "dd", value);
+        }
+        field(
+          "Native coverage",
+          row.coverage_ratio == null
+            ? "—"
+            : (100 * row.coverage_ratio).toFixed(5) + "%",
+        );
+        field("Relief", meters(row.relief_1a));
+        if (row.median != null) {
+          field("Median / p25", meters(row.median) + " / " + meters(row.p25));
+          field(
+            "Graded 3 / 5 m",
+            meters(row.graded_3m) + " / " + meters(row.graded_5m),
+          );
+          field("Sustained steep", meters(row.steep));
+        }
+        field("Coarse view", src.clear.map((k) => names[k]).join(", "));
+        field(
+          "Best view",
+          v?.clear?.map((k) => names[k]).join(", ") || "None confirmed",
+        );
+        if (v?.samples) {
+          field(
+            "Visible observers",
+            v.visible.toLocaleString() + " / " + v.samples.toLocaleString(),
+          );
+          for (const k of Object.keys(v.margins))
+            field(names[k] + " clearance", meters(v.margins[k]));
+        }
+        field("Original lots", src.lots.length);
+        if (src.ha > 200)
+          field("Clipped by halo", (100 * row.clipped_share).toFixed(7) + "%");
+        const patches = row.bounds?.patches || [];
+        $("gaps").hidden = !row.bounds;
+        $("keys").replaceChildren();
+        if (row.bounds) {
+          field("Void patches", patches.length);
+          field(
+            "Bounds only",
+            row.bounds.reason || row.bounds.terrain || row.bounds.verdict,
+          );
+          for (const [i, p] of patches.entries())
+            el(
+              $("keys"),
+              "div",
+              i +
+                1 +
+                " · " +
+                p.area_m2.toFixed(2) +
+                " m²" +
+                (p.edge ? " · edge" : ""),
+            );
+        }
+      }
+      $("pick").onchange = show;
+      $("pick").value = (
+        list.find((r) => r.fingerprint === location.hash.slice(1)) ??
+        list.find((r) => r.view?.clear?.length) ??
+        list[0]
+      ).fingerprint;
+      show();
+    }
+    main().catch((error) => {
+      $("lead").textContent = "Survey unavailable";
+      throw error;
+    });
+  </script>
+</html>
