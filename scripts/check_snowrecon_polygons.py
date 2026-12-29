@@ -863,6 +863,9 @@ def check_bundle():
         check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
         from snowrecon_id_sweep import check_geometry as check_id_sweep
         check_id_sweep(json.loads((ASSETS / "snowrecon_us/id-sweep/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/mtidwy-recovery").exists():
+            from snowrecon_mtidwy_recovery import check_geometry as check_recovery
+            check_recovery(json.loads((ASSETS / "snowrecon_us/mtidwy-recovery/index.json").read_bytes())["rows"])
         if (ASSETS / "snowrecon_us/pnw-sweep").exists():
             from check_pnw_sweep import check_geometry as check_pnw
             check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
