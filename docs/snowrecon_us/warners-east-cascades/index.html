@@ -40,13 +40,38 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 <script src="snowrecon_map.js"></script>
 <script>
 (async()=>{
-  const {rows,screened}=await (await fetch('snowrecon_us/warners-east-cascades/index.json')).json();
+  const central=location.hash.split('?')[0]==='#snowrecon-central-cascades';
+  const slug=central?'central-cascades':'warners-east-cascades';
+  const root='snowrecon_us/'+slug+'/';
+  const {rows,screened,passes,distinct_pass_sites}=await (await fetch(root+'index.json')).json();
   const el=id=>document.getElementById(id);
+  if(central){
+    document.querySelector('h1').textContent='Oregon Central Cascades';
+    document.title='Oregon Central Cascades · Plot Swipe';
+    const labels=['Window','Lots','Private¹','High²','Pairs','Shown'];
+    const head=document.querySelector('thead tr');
+    head.replaceChildren(...labels.map(label=>Object.assign(document.createElement('th'),{textContent:label})));
+    const notes=document.querySelectorAll('details p');
+    notes[0].textContent='¹ Private candidates exclude TIGER tribal land and more than 1% overlap with non-private PAD-US fee land, including state forest. Verify title and winter access independently.';
+    notes[1].textContent='² High means at least 150 m of relief above the window snow line minus one standard error. Only those lots can form pairs, capped at 200 ha. Each final screen uses the local snow fit.';
+    notes[3].textContent='A 15–25° return needs 150 m. Discretion requires a single relief or return miss of at most 5 m with every other gate passed. It never counts as a pass.';
+  }
   for(const [county,windows] of Object.entries(screened)){
     for(const [name,c] of Object.entries(windows)){
       const tr=el('counts').insertRow();
-      for(const value of [county+' · '+name,c.singles,c.pairs,c.relief,c.published]) tr.insertCell().textContent=value;
+      const cells=central?[county,c.screened,c.private,c.above_floor,c.pairs,c.published]:[county+' · '+name,c.singles,c.pairs,c.relief,c.published];
+      for(const value of cells) tr.insertCell().textContent=value;
     }
+  }
+  if(!rows.length){
+    document.querySelectorAll('main > header,footer,#snowMap,#edges,#snowNotes').forEach(node=>node.remove());
+    const stats=Object.values(screened).flatMap(Object.values);
+    const total=k=>stats.reduce((n,c)=>n+c[k],0).toLocaleString('en-US');
+    el('card').textContent=central
+      ? passes+' passes · '+distinct_pass_sites+' distinct pass sites. Of '+total('screened')+' lots screened, '+total('private')+' remained after land exclusions. '+total('above_floor')+' cleared the elevation screen. Sustained steepness ruled out '+total('steep_rejects')+'.'
+      : 'No qualifying parcels in this scan.';
+    document.querySelector('details').open=true;
+    return;
   }
   const byParcel=new Map();
   for(const row of rows){
@@ -72,7 +97,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
     activeMap=this;
     const v=deck[index];
     el('edges').textContent='Loading surrounding parcels…';
-    fetch('snowrecon_us/warners-east-cascades/neighbors/'+encodeURIComponent(v.snowrecon_id)+'.json')
+    fetch(root+'neighbors/'+encodeURIComponent(v.snowrecon_id)+'.json')
       .then(r=>{if(!r.ok) throw Error(); return r.json()})
       .then(lines=>{
         if(activeMap!==this) return;
@@ -100,7 +125,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       ${v.tier==='discretion'?'<p>'+label+' '+measured+' m · '+v.shortfall_m+' m under 150 m, included by discretion</p>':''}
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       ${shared.length?'<small>Alternative sharing '+shared.join(' + ')+' with another card</small>':''}
-      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>Return '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
+      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>'+(central?label:'Return')+' '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
       ${misses.length?'<p>Below threshold · '+misses.join(', ')+'</p>':''}
       <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
       <p>Whole-parcel 15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
@@ -111,7 +136,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
       <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
       <small>SNOTEL ${v.station} · ${v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
-    history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-warners-east-cascades?layers=slope');
+    history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-'+slug+'?layers=slope');
     SnowReconMap.mount({...v,cf:'USA',deck:'west-us',westGeometry:v.geometry});
   }
   function filter(){
