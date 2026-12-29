@@ -1823,6 +1823,11 @@ def main():
     from snowrecon_panhandle import validate as check_panhandle
     check_panhandle(json.loads((DOCS / "snowrecon_us/panhandle/index.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
+    if __package__:
+        from .check_plateaus import check_plateaus
+    else:
+        from check_plateaus import check_plateaus
+    check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
