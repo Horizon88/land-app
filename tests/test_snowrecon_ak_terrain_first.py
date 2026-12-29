@@ -1,6 +1,7 @@
 """AK-5t diagnostic guardrails, offline."""
 
 import sys
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -155,5 +156,5 @@ def test_anchorage_leads_and_shortfalls():
         miss = v["calibration"]["shortfall"]
         assert v["tier"] == "unverified" and not v["passed"]
         assert miss["value"] == v["return_15_25_m"]
-        assert miss["margin"] == miss["value"] - 150
+        assert Decimal(str(miss["margin"])) == Decimal(str(miss["value"])) - 150
         assert round(-miss["margin"], 2) == 0.74
