@@ -9,3 +9,7 @@ The report uses the pinned PR versions in its sources table. Window centres use 
 * No eligible White Pine parcel reached the lower screening bound. No further Nevada searches are proposed under the current gates.
 
 Run `python scripts/snowrecon_nevada_closeout.py` with the pinned commits available locally. The shared discretion rule recomputes the binding gate for each published card. The decisions list includes exact measurements for qualifying shortfalls. Empty windows have no published rows.
+
+## Sierra follow-up
+
+[Truckee and north Elko](../snowrecon_us/truckee/README.md) adds a separate [adjoining parcel and USFS diagnostic](../snowrecon_us/truckee/evidence.json). The original Nevada deck lists the return as the first failed gate for 63 of 83 failed cards. The report preserves those counts in `published_failures`. Its separate `binding` totals use the shared discretion rule, which checks a measured return miss before other failures. No additional independent site passed in the screened Nevada ranges.
