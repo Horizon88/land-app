@@ -55,6 +55,18 @@ python3 scripts/snowrecon_decision_deck.py
 python3 scripts/check_snowrecon_polygons.py
 ```
 
+## Honshu ledger r2 and northern corridors
+
+[Ledger r2](snowrecon_honshu_ledger.json) keeps 522 disjoint selections and 826 alternatives. Each alternative points to its conflicting selections in `overlap`. The 408 omitted pairs now have fingerprinted first stops in `uncapped`. Of these, 336 stopped before terrain and 72 entered the ledger. The original 2,537 DEM1A tile reservations and 576 additional reservations are reported separately. P1, P2, snow-floor policy and registry decisions remain pending acceptance.
+
+Connected return must reach 150 m independently, including on imports where the source G6 describes grid statistics. The three discretion cutoffs are relief 150 m, 16-grid median return 150 m and lower quartile 140 m. One shortfall up to 5 m on the original value can earn discretion. The top-level tier governs selection. The older nested review describes single-grid misses only. Unverified snow stays unverified and cannot receive a paid rank. HON-003 stays out because its relief is 147 m and connected return is 78 m. 古屋敷 misses both return tests. 平川 1-6 fails G02-22 snow at 151 cm.
+
+The [northern funnel](snowrecon_honshu_corridors_b.json) covers eight towns in the published order. Of 1,709 eligible mesh cells, the engine found 72 corridors with at least 145 m of vertical. Eighteen had connected lot cover. All stopped before final terrain testing. 岩泉 had no qualifying cells. The two packets contain headers only.
+
+For replay, start from the #169 external packet and growth caches described below. Use the engine and snowbelt modules at the commit in `scripts/snowrecon_honshu_corridors_b_sources.json` on `PYTHONPATH`. Stage that commit’s snowbelt and corridor A JSON as `snowbelt.json` and `a.json` under `SNOWRECON_LEDGER_CACHE`. Stage the pinned archives, numbered lot extracts named by code with a `.lots` suffix, and mosaic tiles in `SNOWBELT_CACHE`. Use a separate `CORRIDOR_CACHE` for engine intermediates. Keep the pinned terrain tiles in `SNOWRECON_DEM_CACHE`. Run the ledger CLI stages `uncap`, `corridors`, `r2`, then `publish` from the repository root. The last step rechecks the four cached input hashes and writes only the ledger, northern corridors and their packets.
+
+The corridors stage checks the imported module files. When the engine changes, use an isolated checkout at the pinned commit to reproduce r2. To upgrade, review the new engine and snowbelt code together, update engine_commit and both module SHA-256 values, regenerate the upstream inputs and northern caches in fresh directories, compare measurements and selected keys, then update cache pins and the reviewed privacy digest. Publish twice and compare bytes before accepting the new pins.
+
 ## Honshu northern extension and Iwate P2
 
 [P2 town evidence](snowrecon_iwate_p2.json) is **pending acceptance**. The 森林資源管理図 join uses 林班 and 小班 within each municipality. Multiple rows contribute adverse flags together. Public or sharing-contract land within 30 m prevents clearance. School or ambiguous classifications stay on hold. Town gates are 99% polygon joins, 98% of municipal A13 layer 09 covered, and 19 of the 20 smallest normalized geometry hashes agreeing on protection with layer 10. Only 岩泉町 meets all three. Lot clearance also requires 95% polygon coverage and more than 30 m from layers 08 and 10. Incomplete towns keep their adverse flags and use the 08/09/10 P1 fallback. All registry statuses remain on hold.
@@ -71,7 +83,7 @@ Use B's extracted MOJ and road cache (`SNOWRECON_MOJ_CACHE`), the pinned Honshu 
 
 ```sh
 export SNOWRECON_DEM_CACHE="$SNOWRECON_LEDGER_CACHE/dem"
-for step in ingest measure grow packet publish; do
+for step in ingest measure grow packet; do
   python3 scripts/snowrecon_honshu_ledger.py "$step" --towns || exit 1
 done
 ```
@@ -2367,3 +2379,20 @@ decision requires all constituent lots to be outside 道有林 and all other
 checks to remain valid. Move a resolved site out of the pending lane
 and update the validation rules and evidence together. Retain the ID.
 Never commit names, registry extracts or personal details.
+
+## Honshu v5 B · forest boundaries and winter farm use
+
+**No new leads. Keep registry work on hold.** A13 08 remains binding. Both diagnostic lanes are pending acceptance. No change to the five-metre rule, P1, P2 or the snow floor. The G02-22 decision still blocks 平川市 小国和古婦沢 1-6. The registry CSV remains header-only.
+
+- The evidence file covers 1,284 first-stop occurrences on 1,227 different lot sets. Repeated growth trials and corridor occurrences retain their own verdict. The 684 original pair stops, 225 uncapped stops, 317 growth trials and 20 original covers are joined by 38 additional covers from A's v5 snapshot. All have a first stop. The ledger retains all 1,348 earlier rows and alternatives. Its two historical 04324 rows are outside the eight prefectures and have null evidence.
+- Of 654 national stops, 622 failed the 10 m separation test and 20 more failed the sliver test. Twelve met the mapped exception conditions. Five then hit farmland, four had no base and three lacked complete DEM coverage. None qualify. No policy override was applied.
+- Of 630 farmland stops, 346 reached terrain testing. Forty lacked complete DEM coverage, 208 had the low point outside the permitted base and 82 failed snow. The rest stopped on steepness, P2, provisional DEM, relief or return. A12 06 is a planning zone. This diagnostic allows only winter passage across the lot, with no building, lift footing, clearing, conversion or base use. Confirm use rights and local requirements before any purchase or lease. Any base proposal remains excluded pending 農振除外 and 農地転用 review.
+- A's pinned 5d243c7d output covers 515 corridors and 40 resorts. The 408 gaps split into 9 a, 334 b, 62 c and 3 d. None of the three no-sheet low points in 15210 and 15226 fell in mapped national forest. That result establishes neither title nor a base. A's one measured-stage row stopped at missing DEM.
+
+**Reading the data.** Join each diagnostic's ordered lot_keys to lots in snowrecon_kokuyu2025.json. The flags use that same order. The tested_lane identifies the attempted exception. Only surviving keys can appear in the ledger's diagnostics lists. Both lists are empty. Farm and national exceptions cannot be combined. Both remain separate from live pass and discretion ranks. Reconsider packet policy only after acceptance, in order of pass, discretion, national exception and farm ski-over.
+
+For each of 29 stop towns, select the 50 smallest SHA-256 fingerprints of numbered single lots. In Japan plane coordinates compare dissolved A13 08 boundaries with 2025 and A45-19. The lot_iou field uses summed lot intersections and unions and is null for an empty union. The iou field uses summed intersections and unions in 100 m radius windows centred on the A13 boundary nearest each sampled representative point. Offsets are directed distances from those anchors to each reference boundary. Large offsets may reflect coverage differences. They are not survey tolerances. 松本市 met the high-agreement guard (IoU ≥ 0.95 and p90 ≤ 10 m), so no exception is allowed there. Elsewhere require zero mapped 2025 overlap with 10 m clearance, no mapped contract flag, positive A13 overlap covering at most 2% of each affected lot with penetration strictly below town p90, and zero A45 overlap. Depth is an upper bound from inward buffering to 0.01 m precision. Decisions use unrounded values.
+
+**Licence and limits.** 出典 [林野庁 国有林GISデータ 2025年度版](https://www.geospatial.jp/ckan/dataset/5eaf3f41-1a61-44b9-8155-fa46eb375a58), [PDL 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0). SnowRecon processed these data independently. The Forestry Agency does not endorse these results. The terms and important information allow attributed adaptations. Publish only aggregate results and per-lot flags or distances from this source. No national polygons, compartment IDs or registry personal data. The specification encodes 官行造林地 in positions 11–14 of the 23-digit 小班 ID. No positive code was observed within 10 m. The supplied code table does not establish separate 部分林 status. All mapped national areas block, including mapped contract land. Unmapped contracts remain unresolved. These maps establish neither surveyed boundaries, access nor private title.
+
+**Replay.** Use the #179 external ledger, MOJ and DEM caches with SNOWRECON_LEDGER_CACHE, SNOWRECON_MOJ_CACHE and SNOWRECON_DEM_CACHE. Set KOKUYU_CACHE to a separate private directory with the pinned archives, a p1 link to the snowbelt cache and A's pinned JSON as mojgaps.json. Source hashes, including the specification, code workbook, terms, important information, PDL, eight GIS ZIPs, eight A45 ZIPs, derived lot inputs, road extracts and terrain tiles, are in scripts/snowrecon_kokuyu2025_sources.json. Empty tile files record HTTP 404. Run python3 scripts/snowrecon_kokuyu2025.py with inventory, measure, terrain, verify, assemble and publish in sequence. Use fresh intermediate caches if inputs change. For cache-only publication use publish with the pinned public.json and mojgaps.json snapshots and the #179 publication cache. The live ledger and original packet are regression checked separately from the new evidence.
