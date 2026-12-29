@@ -1,0 +1,875 @@
+{
+  "diagnostic": true,
+  "controls": [
+    {
+      "diagnostic": true,
+      "station_id": "USC00240075",
+      "state": "MT",
+      "name": "ALBERTON",
+      "lat": 47.0036,
+      "lon": -114.4781,
+      "elev_m": 932.7,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00240075.dly",
+      "station_record": "USC00240075  47.0036 -114.4781  932.7 MT ALBERTON",
+      "snow_days": 1.7,
+      "seasons": [
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 3,
+          "max_mm": 533
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 305
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 14,
+          "max_mm": 610
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 229
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 305
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 483
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 305
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 432
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00241938",
+      "state": "MT",
+      "name": "COLUMBUS",
+      "lat": 45.6444,
+      "lon": -109.2675,
+      "elev_m": 1097.9,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00241938.dly",
+      "station_record": "USC00241938  45.6444 -109.2675 1097.9 MT COLUMBUS",
+      "snow_days": 3.4,
+      "seasons": [
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 330
+        },
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 2,
+          "max_mm": 533
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 16,
+          "max_mm": 635
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 1,
+          "max_mm": 508
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 356
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 330
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 229
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 15,
+          "max_mm": 635
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00106152",
+      "state": "ID",
+      "name": "MOSCOW U OF I",
+      "lat": 46.7281,
+      "lon": -116.9558,
+      "elev_m": 802.8,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00106152.dly",
+      "station_record": "USC00106152  46.7281 -116.9558  802.8 ID MOSCOW U OF I",
+      "snow_days": 0.1,
+      "seasons": [
+        {
+          "end": 2015,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 432
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 279
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 356
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 1,
+          "max_mm": 533
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 356
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 178
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00109950",
+      "state": "ID",
+      "name": "YELLOWPINE",
+      "lat": 44.9628,
+      "lon": -115.4961,
+      "elev_m": 1539.2,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00109950.dly",
+      "station_record": "USC00109950  44.9628 -115.4961 1539.2 ID YELLOWPINE",
+      "snow_days": 25.7,
+      "seasons": [
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 483
+        },
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 35,
+          "max_mm": 635
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 36,
+          "max_mm": 813
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 52,
+          "max_mm": 1016
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 38,
+          "max_mm": 787
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 51,
+          "max_mm": 635
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 34,
+          "max_mm": 686
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 457
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 11,
+          "max_mm": 584
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 330
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00482415",
+      "state": "WY",
+      "name": "DEAVER",
+      "lat": 44.8925,
+      "lon": -108.5931,
+      "elev_m": 1252.7,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00482415.dly",
+      "station_record": "USC00482415  44.8925 -108.5931 1252.7 WY DEAVER",
+      "snow_days": 0,
+      "seasons": [
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 330
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 178
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 51
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 381
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 51
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00480540",
+      "state": "WY",
+      "name": "BASIN",
+      "lat": 44.3797,
+      "lon": -108.035,
+      "elev_m": 1170.4,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00480540.dly",
+      "station_record": "USC00480540  44.3797 -108.0350 1170.4 WY BASIN",
+      "snow_days": 0,
+      "seasons": [
+        {
+          "end": 2015,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 229
+        },
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 178
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 152
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00356750",
+      "state": "OR",
+      "name": "PORTLAND WFO",
+      "lat": 45.5608,
+      "lon": -122.5383,
+      "elev_m": 6.4,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00356750.dly",
+      "station_record": "USC00356750  45.5608 -122.5383    6.4 OR PORTLAND WFO",
+      "snow_days": 0,
+      "seasons": [
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 178
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 0
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 25
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 51
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 51
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 0
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00351897",
+      "state": "OR",
+      "name": "COTTAGE GROVE 2E",
+      "lat": 43.7917,
+      "lon": -123.0275,
+      "elev_m": 181.4,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00351897.dly",
+      "station_record": "USC00351897  43.7917 -123.0275  181.4 OR COTTAGE GROVE 2E",
+      "snow_days": 0,
+      "seasons": [
+        {
+          "end": 2015,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 0
+        },
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 0
+        },
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 457
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 0
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 0
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 25
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 0
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00452007",
+      "state": "WA",
+      "name": "DAVENPORT",
+      "lat": 47.6636,
+      "lon": -118.1614,
+      "elev_m": 739.1,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00452007.dly",
+      "station_record": "USC00452007  47.6636 -118.1614  739.1 WA DAVENPORT",
+      "snow_days": 0.1,
+      "seasons": [
+        {
+          "end": 2016,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 381
+        },
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 457
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 152
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 229
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 381
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 1,
+          "max_mm": 508
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 152
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 127
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00262570",
+      "state": "NV",
+      "name": "ELKO NWS OFFICE",
+      "lat": 40.8603,
+      "lon": -115.7428,
+      "elev_m": 1595.6,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00262570.dly",
+      "station_record": "USC00262570  40.8603 -115.7428 1595.6 NV ELKO NWS OFFICE",
+      "snow_days": 0,
+      "seasons": [
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 305
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 102
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 127
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 51
+        }
+      ]
+    },
+    {
+      "diagnostic": true,
+      "station_id": "USC00266791",
+      "state": "NV",
+      "name": "RENO WFO",
+      "lat": 39.5683,
+      "lon": -119.7956,
+      "elev_m": 1520.0,
+      "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+      "source": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USC00266791.dly",
+      "station_record": "USC00266791  39.5683 -119.7956 1520.0 NV RENO WFO",
+      "snow_days": 0.1,
+      "seasons": [
+        {
+          "end": 2017,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2018,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2019,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 203
+        },
+        {
+          "end": 2020,
+          "observed": 366,
+          "snow_days": 0,
+          "max_mm": 76
+        },
+        {
+          "end": 2021,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 406
+        },
+        {
+          "end": 2022,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 254
+        },
+        {
+          "end": 2023,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 178
+        },
+        {
+          "end": 2024,
+          "observed": 366,
+          "snow_days": 1,
+          "max_mm": 508
+        },
+        {
+          "end": 2025,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 25
+        },
+        {
+          "end": 2026,
+          "observed": 365,
+          "snow_days": 0,
+          "max_mm": 178
+        }
+      ]
+    }
+  ],
+  "metadata": "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt",
+  "D_star": 113.23866642248615,
+  "method": "Selected town stations, not a random sample. Mean annual days with quality-accepted SNWD >= 500 mm over the ten latest complete July\u2013June seasons through 2026, earliest end year 2014. The same stations may contribute to R2, so its results are not independent.",
+  "osm": {
+    "source": "\u00a9 OpenStreetMap contributors, ODbL via Overpass",
+    "checks": [
+      {
+        "region": "MT",
+        "query": "[out:json][timeout:60];area[\"ISO3166-2\"=\"US-MT\"][admin_level=4]->.s;(way[\"disused:landuse\"=\"winter_sports\"](area.s);way[\"abandoned:landuse\"=\"winter_sports\"](area.s););out geom;",
+        "as_of": "2026-12-29T11:09:29Z",
+        "ways": []
+      },
+      {
+        "region": "ID",
+        "query": "[out:json][timeout:60];area[\"ISO3166-2\"=\"US-ID\"][admin_level=4]->.s;(way[\"disused:landuse\"=\"winter_sports\"](area.s);way[\"abandoned:landuse\"=\"winter_sports\"](area.s););out geom;",
+        "as_of": "2026-12-29T11:10:30Z",
+        "ways": []
+      },
+      {
+        "region": "WY",
+        "query": "[out:json][timeout:60];area[\"ISO3166-2\"=\"US-WY\"][admin_level=4]->.s;(way[\"disused:landuse\"=\"winter_sports\"](area.s);way[\"abandoned:landuse\"=\"winter_sports\"](area.s););out geom;",
+        "as_of": "2026-12-29T11:10:30Z",
+        "ways": []
+      },
+      {
+        "region": "NV",
+        "query": "[out:json][timeout:60];area[\"ISO3166-2\"=\"US-NV\"][admin_level=4]->.s;(way[\"disused:landuse\"=\"winter_sports\"](area.s);way[\"abandoned:landuse\"=\"winter_sports\"](area.s););out geom;",
+        "as_of": "2026-12-22T12:39:03Z",
+        "ways": []
+      },
+      {
+        "region": "OR WA",
+        "query": "[out:json][timeout:25];way[\"abandoned:landuse\"=\"winter_sports\"](41.9,-125,49.1,-116.4);out geom;",
+        "as_of": "2026-12-29T11:14:30Z",
+        "ways": []
+      },
+      {
+        "region": "OR WA",
+        "query": "[out:json][timeout:25];way[\"disused:landuse\"=\"winter_sports\"](41.9,-125,49.1,-116.4);out geom;",
+        "as_of": "2026-12-29T11:14:30Z",
+        "ways": []
+      }
+    ],
+    "note": "No matching ways in the queried areas. Missing lifecycle tags cannot establish absence of closed ski areas."
+  }
+}
