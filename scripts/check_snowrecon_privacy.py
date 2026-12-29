@@ -2027,6 +2027,11 @@ def main():
     check_honshu_pairs()
     check_decisions()
     if __package__:
+        from .check_carson import check_carson
+    else:
+        from check_carson import check_carson
+    check_carson(json.loads((DOCS/"snowrecon_us/carson/index.json").read_bytes()))
+    if __package__:
         from .check_utah import check_utah
     else:
         from check_utah import check_utah
