@@ -1470,6 +1470,33 @@ def fringe_fields(data):
             geometry(lot["geometry"], "Polygon")
 
 
+def check_lift_growth():
+    """Only reviewed public parcel geometry, GSI imagery bytes and gate measurements."""
+    import hashlib
+    from snowrecon_inputs import LIFT_GROWTH, LIFT_GROWTH_PACKET, cached_payload
+
+    data = cached_payload(LIFT_GROWTH)
+    require(set(data) == set("seeds verified coarse roads sites peak_bytes cache_bytes".split())
+            and not data["sites"], "Run 106 survey")
+    for s in data["seeds"]:
+        require(set(s) == set(("archive attempt gap id lots low needs reason sha256 town view cat "
+                               "control base area_m2 registry neighbors variants best").split()), "seed fields")
+        for v in s["variants"]:
+            require(set(v) == set("added fingerprint growth keys lift missing review".split()), "trial fields")
+            require(set(v["review"]) <= set(("base_cell coverage_ratio dem1a_sha256 floor floor_src gate "
+                    "graded_3m graded_5m lots low median outline p25 relief_1a road_m steep town").split()), "gate fields")
+        for parcel in s["base"] + [p for v in s["variants"] for p in v["added"]]:
+            geom = parcel["geometry"]
+            require(set(parcel) == {"fingerprint", "所在", "地番", "geometry", "area_m2"} and
+                    set(geom) == {"type", "coordinates"} and geom["type"] == "Polygon", "Run 106 lot")
+    require((DOCS.parent / LIFT_GROWTH_PACKET).read_bytes() ==
+            "id,town,所在,地番,area_m2,map_link,needs,lane,G02-12_cm,G02-22_cm,median_m,p25_m,road_m,road_src\n".encode(), "Run 106 empty packet")
+    require(hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest() ==
+            "c16220050167c457c60bc758824cbc0827eb3017fa0d6b97beadc99e672a7a26", "Run 106 reviewed measurements")
+    require(hashlib.sha256((DOCS.parent / "scripts/snowrecon_lift_growth_sources.json").read_bytes()).hexdigest() ==
+            "7c3817e1a172c33735fe7f842cf8ff9e95147467ce5bb3368f67cb2c95a6af88", "Run 106 public projection")
+
+
 def check_fringe():
     import hashlib
     from snowrecon_inputs import FRINGE, FRINGE_PACKET, cached_payload
@@ -1815,6 +1842,26 @@ def check_decisions():
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     require(digest.hexdigest() == "aaa197159fe5e23823617167a82218465d2ed9088803862ba399cba41c61d8e6",
             "decision deck, packet or evidence")
+
+
+def check_cache_complete():
+    import hashlib
+    from snowrecon_inputs import CACHE_COMPLETE, CACHE_COMPLETE_PACKET, ROOT
+
+    product = ROOT / CACHE_COMPLETE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / CACHE_COMPLETE_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run105").iterdir())
+    require(0 < len(shots) <= 5, "Run 105 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 105 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "b4fa285ddaacfcfe2b847e44b24dfd0d0dc41d7749be520ec6cab3bc141f364b",
+            "unreviewed Run 105 survey or screenshots")
 
 
 def check_capacity_new_sites():
@@ -2550,6 +2597,7 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_cache_complete()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
@@ -2600,6 +2648,8 @@ def main():
     check_site_profiles(DOCS/"snowrecon_us/mtidwy-assemblies")
     from snowrecon_mtidwy_assemblies import validate as check_assemblies
     check_assemblies(DOCS/"snowrecon_us/mtidwy-assemblies", check_us_metrics)
+    from snowrecon_idwy_assemblies2 import validate as check_idwy2
+    check_idwy2(metrics=check_us_metrics)
     from snowrecon_mtidwy_recovery import validate as check_recovery
     check_recovery(DOCS/"snowrecon_us/mtidwy-recovery", check_us_metrics)
     from check_pnw_sweep import check as check_pnw
@@ -2630,6 +2680,7 @@ def main():
     encoded = json.dumps(comparison, sort_keys=True, allow_nan=False).encode()
     require(hashlib.sha256(encoded).hexdigest() == "640e281d49043dd7fc63b8c7d33dc9716d2ffd9523d3a24e7ab6da23e57f7a44", "reviewed mesh comparison")
     check_fringe()
+    check_lift_growth()
     check_return_scale()
     check_minyurin()
     check_forest_review()
