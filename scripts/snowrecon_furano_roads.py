@@ -18,9 +18,9 @@ GROUPS = {
 }
 CAPS = {"furano-core": (120, 1500), "minami": (80, 1000)}
 ROOT = inputs.ROOT
-MANIFEST = "data/snowrecon_gsi_rdcl_manifest_r97.json"
-REPORT = "docs/snowrecon_furano_roads.json"
-PACKET = "data/snowrecon_handoff_furano.csv"
+MANIFEST = inputs.FURANO_ROADS_RDCL
+REPORT = inputs.FURANO_ROADS
+PACKET = inputs.FURANO_ROADS_PACKET
 SOURCE = "G02-22"
 
 
@@ -535,44 +535,6 @@ def packet(sites):
     return out.getvalue()
 
 
-DEPS = (
-    inputs.GRID,
-    inputs.CURRENT_SEARCH,
-    inputs.RESUME,
-    inputs.FLOOR_CURRENCY,
-    inputs.COVERAGE_BOUNDS,
-    inputs.DECISION_PROOF,
-    inputs.LANDUSE,
-    inputs.PERMITS,
-    inputs.DOYU_TABLE,
-    inputs.RDCL,
-    inputs.WHOLELOT,
-    inputs.DECISIONS,
-    inputs.POLICY_REPORT,
-    inputs.TBAR_DECISION,
-    "data/snowrecon_floor_check.json",
-    "scripts/snowrecon_moj2026.json",
-    "scripts/snowrecon_us_gates.json",
-    "data/snowrecon_snowline.json",
-    *(
-        f"scripts/snowrecon_{k}.py"
-        for k in (
-            "furano_roads",
-            "opportunity",
-            "g02_22_search",
-            "g02_22_resume",
-            "bst",
-            "components",
-            "restation",
-            "lidar",
-            "handoff_audit",
-            "scan",
-            "hb_discretion",
-        )
-    ),
-)
-
-
 def encode(obj):
     return (
         json.dumps(
@@ -587,9 +549,8 @@ def encode(obj):
 
 
 def stamps(pins, csv_text):
-    result = inputs.stamp(DEPS)
-    for k in (inputs.POLICY, inputs.BATCH):
-        result[k] = hashlib.sha256((ROOT / k).read_bytes()).hexdigest()
+    deps = [p for p in inputs.dependencies(REPORT) if p not in (MANIFEST, PACKET)]
+    result = inputs.stamp(deps, product=REPORT)
     result[MANIFEST] = hashlib.sha256(encode(pins).encode()).hexdigest()
     result[PACKET] = hashlib.sha256(csv_text.encode()).hexdigest()
     return result
@@ -642,7 +603,7 @@ def build():
         s.update(id="R97-" + s["fingerprint"][:12], rank=i)
     csv_text = packet(sites)
     report = dict(
-        source_stamps=stamps(pins, csv_text),
+        _inputs=stamps(pins, csv_text),
         prior=PRIOR,
         cells=roads,
         groups=groups,

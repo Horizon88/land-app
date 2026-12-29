@@ -133,3 +133,18 @@ def test_public_fields():
         with pytest.raises(ValueError):
             public({"results": [{key: None}]})
     assert (run.ROOT / run.PACKET).read_text() == run.packet(data["sites"])
+
+
+def test_reviewed_fields():
+    from check_snowrecon_privacy import check_furano_roads, furano_fields
+
+    check_furano_roads()
+    data = run.inputs.cached_payload(run.REPORT)
+    box = next(iter(data["cells"].values()))["box"]
+    box["properties"] = {}
+    with pytest.raises(ValueError, match="geometry"):
+        furano_fields(data)
+    del box["properties"]
+    box["type"] = "LineString"
+    with pytest.raises(ValueError, match="geometry"):
+        furano_fields(data)

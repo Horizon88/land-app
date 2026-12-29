@@ -108,6 +108,9 @@ WHOLELOT = "docs/snowrecon_discretion.json"
 CURRENT_CARDS = "docs/snowrecon_current_cards.json"
 COVERAGE_BOUNDS = "docs/snowrecon_coverage_bounds.json"
 COVERAGE_PACKET = "data/snowrecon_handoff_coverage.csv"
+FURANO_ROADS = "docs/snowrecon_furano_roads.json"
+FURANO_ROADS_PACKET = "data/snowrecon_handoff_furano.csv"
+FURANO_ROADS_RDCL = "data/snowrecon_gsi_rdcl_manifest_r97.json"
 RESUME = "docs/snowrecon_g02_22_resume.json"
 RESUME_PACKET = "data/snowrecon_handoff_resume.csv"
 CURRENT_SEARCH = "docs/snowrecon_g02_22_search.json"
@@ -165,6 +168,15 @@ PRODUCTS = {
     CURRENT_CARDS: ((CURRENT_SEARCH, DECISIONS, BATCH, HANDOFF_AUDIT, "scripts/snowrecon_us_gates.json",
                      "scripts/snowrecon_batch_ids.json", FLOOR_CURRENCY, DECISION_PROOF,
                      "scripts/snowrecon_moj2026.json", CAPACITY_SOURCES), "current_cards.py"),
+    FURANO_ROADS: ((GRID, CURRENT_SEARCH, RESUME, FLOOR_CURRENCY, COVERAGE_BOUNDS, DECISION_PROOF,
+              LANDUSE, PERMITS, DOYU_TABLE, RDCL, WHOLELOT, DECISIONS, POLICY_REPORT, TBAR_DECISION,
+              BATCH, POLICY, CURRENT_CARDS, MESH, G02_22, FURANO_ROADS_PACKET, FURANO_ROADS_RDCL,
+              "data/snowrecon_floor_check.json",
+              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+              "data/snowrecon_snowline.json",
+              *(f"scripts/snowrecon_{k}.py" for k in ("furano_roads", "opportunity", "g02_22_search",
+                "g02_22_resume", "bst", "components", "restation", "lidar", "handoff_audit",
+                "scan", "hb_discretion", "coverage_bounds"))), "furano_roads.py --groups furano-core,minami"),
     RESUME: ((CURRENT_SEARCH, CURRENT_CARDS, BATCH, DECISIONS, TBAR_DECISION, DECISION_PROOF,
               FLOOR_CURRENCY, POLICY, G02_22, LANDUSE, PERMITS, "scripts/snowrecon_moj2026.json",
               "scripts/snowrecon_us_gates.json", "scripts/snowrecon_hb_discretion.py",
@@ -358,6 +370,7 @@ GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", 
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
     COVERAGE_BOUNDS: FLOOR | GATES | {"mesh_src"},
+    FURANO_ROADS: FLOOR | GATES | {"mesh_src"},
     RESUME: FLOOR | GATES | {"mesh_src"},
     CURRENT_SEARCH: FLOOR | GATES | {"mesh_src"},
     PREVIEW_SEARCH: FLOOR | GATES,
@@ -402,6 +415,7 @@ BATCH_READS = {
                                    "lidar_return_5m lidar_return_10m lidar_grids reserved_id return_mode".split())},
     CURRENT_CARDS: {"plots": READY | {"vertical_m"},
                     "near_misses": {"reserved_id", "municipality", "failed", "lidar_return_5m", "lidar_return_10m"}},
+    FURANO_ROADS: {"plots": LOTS | {"parcel_geometries"}},
     RESUME: {"plots": LOTS},
     CURRENT_SEARCH: {"plots": LOTS},
     PREVIEW_SEARCH: {"plots": LOTS},
@@ -585,6 +599,7 @@ PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
 PROJECTIONS[COVERAGE_BOUNDS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[
     CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[WHOLELOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[FURANO_ROADS, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[RESUME, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
 PROJECTIONS[PIPELINE, POLICY_REPORT] = PROJECTIONS[RESTATION, POLICY_REPORT]
