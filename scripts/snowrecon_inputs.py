@@ -180,6 +180,7 @@ PRODUCTS = {
         "scripts/snowrecon_r2_dossiers_id.py", "scripts/snowrecon_r2_dossier.py",
         "scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.json",
         "docs/snowrecon_us/mtid-gaps/shadow.json", "data/snowrecon_us_snodas_truth.json",
+        "docs/snowrecon_us/panhandle/index.json",
         *(f"data/snowrecon_us_r2_dossiers/ID-{n}.json" for n in range(1, 14))),
         "r2_dossiers_id.py"),
     **{f"docs/snowrecon_us/alaska/{borough}.json": ((

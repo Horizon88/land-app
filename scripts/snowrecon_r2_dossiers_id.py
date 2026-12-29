@@ -228,6 +228,18 @@ def winter_data():
         write(WORK / ("winter-" + f.name), a)
 
 
+def flag_overlaps(rows):
+    live = read(ROOT / "docs/snowrecon_us/panhandle/index.json")["rows"]
+    for row in rows:
+        row.pop("superseded_by_r0", None)
+        for plot in live:
+            if plot["tier"] == "pass" and set(row["parcels"]).intersection(
+                p.strip() for p in plot["parcel"].split("+")
+            ):
+                row["superseded_by_r0"] = plot["snowrecon_id"]
+                break
+
+
 def publish():
     import snowrecon_r2_dossier as shared
 
@@ -340,16 +352,17 @@ def publish():
     from snowrecon_inputs import stamped
 
     path = "docs/snowrecon_us/r2-shadow/id.json"
+    flag_overlaps(rows)
     write(ROOT / path, stamped(path, {"shadow_only": True, "rows": rows}))
     write(
         OUT / "id-summary.json",
         shared.shadow_numbers(
             {
                 "diagnostic": True,
-                "decision_table": "https://github.com/Horizon88/land-app/blob/9abfc4457a8ca3fd58a484f400911b553ca396c5/data/snowrecon_us_r2_decision_table.md",
+                "decision_table": "https://github.com/Horizon88/land-app/blob/cfd0ee453390278a5ef958d6839b2661ab844f3d/data/snowrecon_us_r2_decision_table.md",
                 "states": {
                     "ID": {
-                        k: sum(r["would_pass_if_R2"] == k for r in rows)
+                        k: sum(r["would_pass_if_R2"] == k for r in rows if not r.get("superseded_by_r0"))
                         for k in ("yes", "discretion", "no")
                     }
                 },

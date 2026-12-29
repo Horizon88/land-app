@@ -8,9 +8,9 @@ The [#284 handoff](https://github.com/Horizon88/land-app/blob/9d92351adb6b47be8d
 
 ## What R2 would change
 
-The [#226 screen](../mtid-gaps/shadow.json) has 20 hypothetical Idaho passes in 13 groups linked by shared parcels. Each group contributes its shortest parcel list, breaking ties by longest measured return and then parcel IDs. The cards show ten singles, two pairs and one triple. A group can contain more parcels than its selected layout.
+The [#226 screen](../mtid-gaps/shadow.json) has 20 hypothetical Idaho passes in 13 groups linked by shared parcels. Each group contributes its shortest parcel list, breaking ties by longest measured return and then parcel IDs. The 12 visible cards show ten singles, one pair and one triple. A group can contain more parcels than its selected layout.
 
-All 13 leads meet the three-day private tracked model under R2. Only Boise County parcel RP06N04E190650 reaches five days, with 6.98 days modeled. Its R0 fit has just five stations. The Bonner County pair RP57N03W011502A and RP57N03W020301A already cleared the [earlier R0 comparison](../../../data/snowrecon_us_snodas_truth.json). The other twelve leads lack qualified R0 floors. No live decision changes.
+All 13 leads meet the three-day private tracked model under R2. Only Boise County parcel RP06N04E190650 reaches five days, with 6.98 days modeled. Its R0 fit has just five stations. ID-12 shares both Bonner parcels RP57N03W011502A and RP57N03W020301A with the live R0 pass [NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A](../../index.html?plot=NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A#snowrecon-west-us). Its dossier remains in the archive and is excluded from the visible cards and R2 additions. The other twelve leads lack qualified R0 floors. No live decision changes.
 
 The 15–25° return follows the original whole-parcel fall line in 30 m horizontal steps. R2 governs vertical and skiable acreage above the floor and the resulting capacity. It does not guarantee continuous snow along a route. The Idaho reporting service counts nearby records only. Published plowing distance and winter access remain unknown for every lead.
 

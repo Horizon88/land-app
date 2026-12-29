@@ -56,7 +56,14 @@ def test_idaho_leads():
         assert card["shadow_only"] and card["snowrecon_id"].startswith("R2-ID-")
     assert sum(r["r0_comparison"] == "pass" for r in cards) == 1
     assert sum(r["days_without_refill"] >= 5 for r in cards) == 1
-    assert read(OUT / "id-summary.json")["states"]["ID"]["yes"] == 13
+    assert read(OUT / "id-summary.json")["states"]["ID"]["yes"] == 12
+    assert shared.summarize(OUT)["ID"]["yes"] == 12
+    (overlap,) = [r for r in cards if r.get("superseded_by_r0")]
+    assert overlap == cards[11]
+    (live,) = [p for p in read(OUT.parent / "panhandle/index.json")["rows"]
+               if p["snowrecon_id"] == overlap["superseded_by_r0"]]
+    assert live["tier"] == "pass"
+    assert set(overlap["parcels"]) < set(live["parcel"].split(" + "))
     assert not re.search(
         r'"(?:tier|passed|owner[^"]*|mailing[^"]*|address|accountno|situs|registry)"\s*:',
         json.dumps(cards),

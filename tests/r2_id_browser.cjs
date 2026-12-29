@@ -32,7 +32,7 @@ const { chromium } = require("playwright"),
       assert.ok((await progress.innerText()).includes(id));
       assert.ok((await page.innerText('#snowVerdict')).includes('R2 shadow — not adopted — not a pass'));
       await page.selectOption('#r2State','ID');
-      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 13'));
+      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 12'));
       assert.ok((await page.textContent('#r2Evidence')).includes(first.parcels[0]));
       assert.ok(await page.locator("#snowExport").isVisible());
       assert.ok((await progress.innerText()).includes(id));
