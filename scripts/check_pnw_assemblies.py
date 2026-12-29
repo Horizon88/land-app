@@ -13,7 +13,7 @@ def require(ok, label):
 
 def check(folder):
     require(
-        {p.name for p in folder.iterdir()}
+        {p.name for p in folder.iterdir()} - {"winter_access.json"}
         == {
             "README.md",
             "index.json",

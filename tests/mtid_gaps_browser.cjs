@@ -51,7 +51,10 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
       await profile.waitFor();
       assert.ok((await profile.innerText()).includes('Site 1'));
       await profile.locator('.assembly-evidence summary').click();
-      assert.match(await profile.innerText(),/winter access unknown/);
+      const winter=page.locator('.winter-access');
+      assert.match(await winter.innerText(),/Winter access · unknown/);
+      await winter.locator('summary').click();
+      assert.match(await winter.innerText(),/ITD reporting/);
       await page.locator('#snowMap .assembly-return').first().waitFor({state:'attached'});
       await profile.locator('.assembly-variants summary').click();
       const links=profile.locator('.assembly-variants a');
@@ -61,6 +64,9 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
       await page.reload({waitUntil:'domcontentloaded'});
       await selected(sites[0].members[1]);
       assert.match(await profile.innerText(),/Variant/);
+      const access=require('../docs/snowrecon_us/mtidwy-assemblies/winter_access.json').paths;
+      await open(access.find(v=>v.access_winter_status==='partly_plowed').representative,deck);
+      assert.match(await winter.innerText(),/unverified to winter service/);
       await open(sites.find(s=>s.profile==='partial').representative,deck);
       assert.match(await profile.textContent(),/Partial profile/);
     }

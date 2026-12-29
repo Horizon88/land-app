@@ -37,6 +37,9 @@ const { rows } = JSON.parse(
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
         assert.equal(await page.inputValue('#snowRegionTab'), deck);
         const text=await page.innerText('#triageCard');
+        const lead=cards.find(x=>x.area===row.area);
+        if(deck==='pnw-assemblies' && row===lead) assert.match(await page.innerText('.winter-access'),/unverified to winter service/);
+        else assert.equal(await page.locator('.winter-access').count(),0);
         assert.ok(text.includes(String(row.vert_above_snowline_m)) && text.includes(String(row.return_15_25_m)));
         if(row.tier==="discretion")assert.ok(text.includes(String(-row.calibration.shortfall.margin)));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

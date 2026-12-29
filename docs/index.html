@@ -1397,10 +1397,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return westRequest;
   }
   async function loadInholdings(){
-    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json','snowrecon_us/mtidwy-assemblies/index.json','snowrecon_us/mtidwy-assemblies/sites.json','snowrecon_us/idwy-assemblies-2/index.json','snowrecon_us/idwy-assemblies-3/index.json','snowrecon_us/idwy-newsites/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
+    const {rows}=await (globalThis.SnowReconMap?.westernDeck?.(readJSON,{'#snowrecon-west-us':['snowrecon_inholdings.json','snowrecon_us/wave2/plots.json','snowrecon_us/snake-schell/plots.json','snowrecon_us/bear-river/plots.json','snowrecon_us/mtid-gaps/index.json','snowrecon_us/mtidwy-assemblies/index.json','snowrecon_us/mtidwy-assemblies/sites.json','snowrecon_us/mtidwy-assemblies/winter_access.json','snowrecon_us/idwy-assemblies-2/index.json','snowrecon_us/idwy-assemblies-3/index.json','snowrecon_us/idwy-newsites/index.json']}) ?? readJSON('snowrecon_inholdings.json'));
     for(const {geometry,...v} of rows){
       snowValues.set(v.snowrecon_id,v);
-      westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors,site:v.site});
+      westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors,site:v.site,winterAccess:v.winterAccess});
     }
   }
   await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
@@ -3877,6 +3877,32 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       (v.wySweep?gate.value:usMetres(gate.value))+' m vertical above floor · margin '+(gate.margin>0?'+':'')+
       usMetres(gate.margin)+' m vs '+gate.threshold+' m target';
   }
+  function winterAccessLine(v){
+    if(!v) return '';
+    const km=m=>Number.isFinite(m)?(m/1000).toFixed(2)+' km':'unknown';
+    const reached=Number.isFinite(v.nearest_published_plowed_m);
+    const label=reached?(v.access_winter_status==='plowed'?'on a published winter route':
+      'partial · '+km(v.nearest_published_plowed_m)+' unverified to winter service'):'unknown';
+    const alerts=[];
+    if(v.boundary_gap_m>0.01) alerts.push(Math.round(v.boundary_gap_m)+' m off-road gap');
+    if(v.segments.some(s=>s.class==='S1740')) alerts.push('private road');
+    if(v.segments.some(s=>s.class==='S1500')) alerts.push('4WD trail');
+    if(v.destination==='disconnected') alerts.push('no mapped connection to highway');
+    const route=v.segments.map(s=>escHtml(s.class)+' '+Math.round(s.length_m)+' m'+(s.source?' ('+escHtml(s.source)+')':'')).join(' → ');
+    const evidence=v.sources.filter(s=>s.role!=='network').map(s=>{
+      const url=new URL(s.url);
+      url.search=new URLSearchParams(typeof s.query==='string'?{data:s.query}:s.query);
+      return '<a href="'+escHtml(url.href)+'" target="_blank" rel="noopener">'+escHtml(s.name)+'</a> '+(s.hits??'unavailable');
+    }).join(' · ');
+    const end=v.destination==='winter route'?'first treatment segment':v.destination==='highway'?'highway only':'end of connected approach';
+    return '<div class="snow-metrics winter-access" style="overflow-wrap:anywhere"><strong>Winter access · '+label+'</strong>'+
+      (alerts.length?'<div>'+alerts.join(' · ')+'</div>':'')+
+      '<details><summary>TIGER approach · '+km(v.length_m)+' to '+end+'</summary>'+
+      '<div>'+km(v.local_m)+' on local roads · '+route+'</div>'+
+      (v.sanding_path?'<div>Separate King County sanding approach · '+km(v.sanding_path.length_m)+'</div>':'')+
+      '<div>Published service goals do not confirm current plowing, permission or passability. Road length excludes off-road gaps.</div>'+
+      '<div>Source hits · '+evidence+'</div></details></div>';
+  }
   function assemblyProfile(v){
     const s=v.site;
     if(!s) return '';
@@ -3893,7 +3919,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const n=x=>Number.isFinite(x)?x.toFixed(1):'unknown';
     const transport=x=>x.feasible?x.km+' km · '+x.round_trip_m_per_km+' m/km round trip':'no grid route';
     const capacity=Object.entries(s.capacity).map(([k,c])=>k.replace('_',' ')+' '+n(c.days_without_refill)+' days ('+(c.five?'≥5':c.three?'≥3':'<3')+')').join(' · ');
-    return heading+'<div>Display score '+n(s.composite)+'/100 · winter access unknown</div>'+
+    return heading+'<div>Display score '+n(s.composite)+'/100</div>'+
       '<details class="assembly-evidence"><summary>Routes, refill and public land</summary>'+
       '<div>Cat '+transport(s.cat)+' · tracked '+transport(s.tracked)+'</div>'+
       '<div>'+n(s.vertical_per_lap_m)+' m/lap · '+s.laps_per_day+' laps/day</div>'+
@@ -7459,6 +7485,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${slides?slidesPane:mapPane}
+        ${winterAccessLine(r.winterAccess)}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
         ${snowTab==='pnw-assemblies'?'<a href="snowrecon_us/pnw-assemblies/index.html?evidence=1">Snow evidence</a>':''}
