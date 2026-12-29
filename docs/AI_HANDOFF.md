@@ -100,6 +100,33 @@ python3 scripts/snowrecon_honshu_corridors.py --prefs 06,15,16,20,21 --out docs/
 
 For other regions set distinct `SNOWBELT_CACHE` and `CORRIDOR_CACHE` directories. Supply `--base-sources` with a flat snowbelt-format inventory of local archive filenames and hashes, separate `--sources` for mosaic pins, `--prefs` and a separate `--out`. The ledger supplies P2.
 
+## Honshu parcel gaps · Plan A v5 (pending acceptance)
+
+The [gap register](snowrecon_honshu_mojgaps.json) contains 408 unique lows from 515 corridors. **No new lead** entered the [packet](snowrecon_honshu_mojgaps_packet.csv). Every land registry decision stays on hold. P1, P2 and the snow floors remain pending acceptance.
+
+| Class | Lows | Evidence |
+| --- | ---: | --- |
+| a | 9 | A public 道/水 strip contains the low and a numbered corridor pixel lies within 50 m. Under 10% triggered the shift backup. No low moved. |
+| b | 334 | The e-Stat district matches a 大字 with 任意座標 sheets. A name match only identifies a search area. |
+| c | 62 | No numbered corridor pixel within 50 m. A public sheet envelope covers 35 lows. The other 27 have a public 大字 match only, all in 山ノ内町. The field `public_envelope` distinguishes them. |
+| d | 3 | No matching sheet found. These are two 十日町市 lows (中村, 江道) and one 南魚沼市 low (荒山外). Plan B can join `gaps` on `code` and `low` for the national forest check. The absence of a match cannot establish title. |
+
+The blind placement test selected 200 public XML sheets per prefecture by ascending SHA-256, including two extra calibration towns from the pinned P2 archives. It removed absolute locations, then fitted centred road and water strip midpoints to OSM roads and GSI optimal vector lines near the district representative point. Similarity registration used nearest neighbours, with affine fallback. Only 278 of 1,600 sheets produced fits. The median and p90 in `holdout` describe fitted sheets only. All eight prefectures missed both 5 m and 15 m limits. No arbitrary sheet was placed. The `requests` dictionary groups numeric 地番 by municipality code and 所在 for 地積測量図 / 公図 lookup. It is a district inventory, not evidence that a specific lot covers the low.
+
+An eight-path beam preserved all 25 earlier covers. It found 71 covers on 38 corridors (70 unique lot fingerprints). First stops were 45 national forest, 12 farmland, 12 protected base, one municipality and one incomplete DEM. The six-lot 赤土 cover in 魚沼市 had DEM1A coverage of 0.9994969808585819 and no complete DEM5A backup. The search can still miss paths. Each resort uses the lowest mapped lift endpoint and requires the corresponding line within 10 m of the assembly. Two sites lacked lift lines, 28 lacked a numbered station lot and seven had no connected lift cover. HON-011 stopped on protected base, HON-020 on the municipal boundary and HON-003 on farmland. Existing site-level T-bar results are context only. HON-003 also misses both 150 m cutoffs with 147 m relief and 72 m return.
+
+### Reproduction
+
+Use the previous corridor and snowbelt caches in `CORRIDOR_CACHE` and `SNOWBELT_CACHE`. Set `NORTH_CACHE` to the #179 replay directory containing `source` and `committed-work`, and `P2_CACHE` to the pinned #169 archives. In a private `GAP_CACHE` stage #179's northern corridor JSON, its sources and the Iwate P2 sources as `b.json`, `bpins.json` and `p2.json` from the exact commit in the [inventory](../scripts/snowrecon_honshu_mojgaps_sources.json). Retain the original e-Stat ZIP bytes because repackaging can change hashes. The georef step uses Python mapbox-vector-tile. Use `--acquire` on preparation steps only for missing e-Stat and GSI sources.
+
+```sh
+for stage in diagnose shift georef resorts publish publish; do
+  python3 scripts/snowrecon_honshu_mojgaps.py "$stage" || exit 1
+done
+```
+
+The corridor engine also accepts `--seeds` with an array of code, original low and new_low coordinates and a distinct `--out`. It checks the lowest numbered pixel and the 50 m horizontal and 5 m vertical bounds. The original corridor product retains its measurements. The gap publication reapplies current eligibility checks to cached measurements and omits unverified rows from the packet.
+
 ## SnowRecon Run 87 · Storm capacity and the operating model
 
 Open [Decisions](index.html#snowrecon-decisions) or [Japan batch](index.html#snowrecon-hokkaido-batch). Each of the 13 sites has a storm strip. Expand it for land, views, base-lift distances and operating limits. Map layers start off. T1 adds clearable land (white), T2 also allows private protection forest for skiing only (green), and T3 hatches additional permission terrain. **T3 is informational only.** No new plot, approval, rank, switch or lookup row. The forest screen cannot establish ownership or permission.
