@@ -2062,6 +2062,8 @@ def check_disposals(root=DOCS.parent):
 
 
 def main():
+    from check_truckee import privacy as truckee_privacy
+    truckee_privacy(DOCS / "snowrecon_us/truckee")
     check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     check_disposals()
     if __package__:

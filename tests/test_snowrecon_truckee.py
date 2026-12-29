@@ -8,6 +8,8 @@ import pytest
 from shapely.geometry import box
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+    import check_truckee
+    from snowrecon_inputs import cached_payload, dependencies
     import snowrecon_truckee as t
     import snowrecon_sierra_evidence as evidence
     from check_snowrecon_polygons import check_inholdings
@@ -134,3 +136,33 @@ def test_no_california_floor_from_inland_inventory():
     ), patch.object(t.carson, "floor_for", return_value=dict(floor_m=None, se_m=None)) as sierra:
         assert t.fit_at(39.4, -120.3)["floor_m"] is None
         sierra.assert_called_once_with((39.4, -120.3), [], {})
+
+
+def test_truckee_stamp_and_shared_privacy():
+    assert cached_payload(t.PRODUCT) == {"rows": read("plots")["rows"]}
+    for name in ("fits", "evidence", "report"):
+        assert f"docs/snowrecon_us/truckee/{name}.json" in dependencies(t.PRODUCT)
+    with patch.object(sys, "path", [str(t.OUT.parents[2] / "scripts"), *sys.path]):
+        check_truckee.privacy(t.OUT)
+
+
+@pytest.mark.parametrize("name", ["fits", "report", "evidence", "plots"])
+def test_truckee_rejects_unexpected_nested_fields(tmp_path, name):
+    for file in t.OUT.iterdir():
+        if file.name != name + ".json":
+            (tmp_path / file.name).symlink_to(file)
+    data = read(name)
+    if name == "fits":
+        target = data["Elko 116.0"]
+    elif name == "report":
+        target = data["zones"]["Elko 116.0"]["counts"]["Elko"]
+    elif name == "plots":
+        target = data["rows"][0]["parcels"][0]
+    else:
+        target = data["NV-ELKO-7070007-7080091"]["also_in"][0]["gates"]["capacity"]
+    target["extra"] = 1
+    (tmp_path / (name + ".json")).write_text(json.dumps(data))
+    with patch.object(sys, "path", [str(t.OUT.parents[2] / "scripts"), *sys.path]), pytest.raises(
+        ValueError
+    ):
+        check_truckee.privacy(tmp_path)

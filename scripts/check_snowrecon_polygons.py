@@ -828,6 +828,11 @@ def check_bundle():
             return 1
         if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
             return 1
+        from snowrecon_truckee import validate as validate_truckee
+        truckee = json.loads((ASSETS / "snowrecon_us/truckee/plots.json").read_bytes())["rows"]
+        if check_inholdings(truckee):
+            return 1
+        validate_truckee(truckee)  # Check member polygons and their union too.
         if (ASSETS / "snowrecon_us/wa-west").exists():
             from check_wa_west import polygons as wa_west_polygons
             wa_west_polygons(ASSETS / "snowrecon_us/wa-west", check_inholdings)

@@ -16,12 +16,14 @@ import requests
 import shapely as sh
 from shapely.geometry import shape, box
 
+from snowrecon_inputs import stamped
 import snowrecon_carson as carson
 import snowrecon_snowline as snow
 import snowrecon_us_gates as us
 import snowrecon_inholdings as west
 import snowrecon_bitterroot as br
 
+PRODUCT = "docs/snowrecon_us/truckee/plots.json"
 OUT = Path(__file__).resolve().parents[1] / "docs/snowrecon_us/truckee"
 CACHE = Path.home() / ".cache/snowrecon/us/truckee"
 CFG = us.CFG
@@ -521,6 +523,8 @@ def publish():
             distinct_pass_sites=distinct_pass_sites(selected),
         )
     for key, data in (("report", report), ("plots", dict(rows=rows))):
+        if key == "plots":
+            data = stamped(PRODUCT, data)
         (OUT / (key + ".json")).write_text(
             json.dumps(data, indent=2 if key == "report" else None, allow_nan=False) + "\n"
         )
@@ -530,10 +534,16 @@ def publish():
 if __name__ == "__main__":
     if sys.argv[1:] == ["fits"]:
         publish_fits()
-    elif sys.argv[1:] == ["screen"]:
+    elif sys.argv[1:] in (["screen"], ["rebuild"]):
+        if sys.argv[1:] == ["rebuild"]:
+            import snowrecon_sierra_evidence as evidence
+
+            publish_fits()
+            evidence.acquire()
+            evidence.publish()
         acquire()
         for name in WINDOWS:
             screen(name)
         publish()
     else:
-        raise SystemExit("Run fits or screen")
+        raise SystemExit("Run fits, screen or rebuild")
