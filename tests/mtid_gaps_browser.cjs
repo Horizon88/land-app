@@ -9,8 +9,9 @@ const root = path.resolve(__dirname, '../docs');
 async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
   const rows = require('../docs/snowrecon_us/'+deck+'/index.json').rows;
   const gaps = deck === 'mtid-gaps';
-  const sites = gaps ? [] : require('../docs/snowrecon_us/mtidwy-assemblies/sites.json').sites;
-  const sample = gaps ? rows : [rows.find(r=>r.snowrecon_id===sites[0].representative), rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
+  const sites = deck === 'mtidwy-assemblies' ? require('../docs/snowrecon_us/mtidwy-assemblies/sites.json').sites : null;
+  const first = sites ? rows.find(r=>r.snowrecon_id===sites[0].representative) : rows[0];
+  const sample = gaps ? rows : [first, rows.find(r=>r.tier==='discretion'), rows.find(r=>r.tier==='near'), rows.at(-1)];
   const ids = sample.map(r => r.snowrecon_id);
   const page = await browser.newPage({viewport:{width,height:844}});
   const errors = [];
@@ -45,7 +46,7 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
     if (gaps) assert.equal(ids.length, 5);
     await page.goto('https://land.test/index.html#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
     await selected(ids[0]);
-    if (!gaps) {
+    if (sites) {
       const profile=page.locator('.assembly-profile').first();
       await profile.waitFor();
       assert.ok((await profile.innerText()).includes('Site 1'));
