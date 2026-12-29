@@ -7456,6 +7456,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
+        ${snowTab==='pnw-assemblies'?'<a href="snowrecon_us/pnw-assemblies/index.html?evidence=1">Snow evidence</a>':''}
         ${evidence?`<a href="snowrecon_${evidence}.html?evidence=1#${encodeURIComponent(pid)}" target="_blank" rel="noopener">Site evidence ↗</a>`:''}
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>

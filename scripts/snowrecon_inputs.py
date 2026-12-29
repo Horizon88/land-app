@@ -472,6 +472,13 @@ PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((
     "docs/snowrecon_us/east-or/closeout.json"), "pnw_recovery.py")
 
 
+PRODUCTS["docs/snowrecon_us/pnw-assemblies/index.json"] = ((
+    *PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"][0],
+    "scripts/snowrecon_pnw_assemblies.py", "scripts/snowrecon_pnw_expand.py",
+    *(f"docs/snowrecon_us/pnw-assemblies/{name}.json" for name in ("seeds", "plan", "assemblies", "report"))),
+    "pnw_expand.py")
+
+
 def dependencies(product, root=ROOT):
     paths = PRODUCTS[product][0]
     if product in (FOREST, BATCH) and (root / DOYU_POLYGONS).is_file():

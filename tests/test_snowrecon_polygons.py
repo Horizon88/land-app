@@ -348,6 +348,9 @@ class PublicationTests(unittest.TestCase):
         (root/"docs/snowrecon_us/plateaus").symlink_to(DOCS/"snowrecon_us/plateaus")
         (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
         (root / "docs/nevada").symlink_to(DOCS / "nevada")
+        shutil.copy(ROOT / "scripts/check_pnw_sweep.py", root / "scripts")
+        for deck in ("pnw-sweep", "pnw-recovery", "pnw-assemblies"):
+            (root / "docs/snowrecon_us" / deck).symlink_to(DOCS / "snowrecon_us" / deck)
         # Clearwater rejects prior Montana parcels and overlapping Idaho windows.
         (root / "tests").mkdir()
         shutil.copy(ROOT / "tests/garnet_windows.json", root / "tests")
