@@ -11,7 +11,7 @@ from snowrecon_inputs import payload
 
 # Freeze the reviewed source ledger, not the generated totals or card data.
 PINS = {
-    "plan": "61c7df765ca1301612f914d9869d846ec24ad3ec6a8d14a0ae477725621951b1",
+    "plan": "5b824bf06289ee6f0c7f451e070e81fb2f126e7923fc24c3080e48ac30c197ff",
     "assemblies": "eebd3cc580ccc6dc1006c94266cfcbee977340ac03b6b78eb4aad756d4b26ef4",
     "sheet": "fc4be3805133840d55e3e3b5ea6b6fd56e657c5b75a0a1dad01557c3bcc00365",
     "seeds": "49892554aebaffb2eaf7feb2642dbcb7e177b87382c2a4ae742174fd91e7dfec",
