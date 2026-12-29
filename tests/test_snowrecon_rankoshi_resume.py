@@ -114,3 +114,16 @@ def test_privacy():
         check.privacy(f.read_text())
     with pytest.raises(ValueError):
         check.privacy("owner")
+
+
+def test_registered_inputs_include_dedup_and_both_companions():
+    inputs = run.inputs
+    product = inputs.RANKOSHI_RESUME
+    assert "parcel_geometries" in inputs.BATCH_READS[product]["plots"]
+    assert inputs.POLICY_READS[product] == inputs.POLICY_READS[inputs.RESUME]
+    assert inputs.cached_payload(product)["groups"] == report()["groups"]
+    assert report()["_inputs"] == {
+        **run.stamp(),
+        inputs.RANKOSHI_PACKET: report()["packet_sha256"],
+        inputs.RANKOSHI_MANIFEST: report()["manifest_sha256"],
+    }

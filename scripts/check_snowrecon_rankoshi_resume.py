@@ -196,13 +196,13 @@ def check_sites(sites, passed):
 
 
 def main():
-    report = json.loads(run.REPORT.read_bytes())
+    report = inputs.cached_payload(inputs.RANKOSHI_RESUME)
     require(
-        set(report) == {"provenance", "pins", "packet_sha256", "manifest_sha256", "groups", "sites"},
+        set(report) == {"pins", "packet_sha256", "manifest_sha256", "groups", "sites"},
         "schema",
     )
     require(
-        report["pins"] == json.loads(json.dumps(run.PINS)) and report["provenance"] == run.stamp(), "inputs"
+        report["pins"] == json.loads(json.dumps(run.PINS)), "inputs"
     )
     for label, path in [("packet", run.PACKET), ("manifest", run.MANIFEST)]:
         require(hashlib.sha256(path.read_bytes()).hexdigest() == report[label + "_sha256"], label)

@@ -50,24 +50,9 @@ def pinned(commit):
 
 
 def stamp():
-    deps = (
-        *resume.SOURCES,
-        inputs.NISEKO_SEARCH,
-        "scripts/snowrecon_niseko_g02_22.py",
-        inputs.RESUME,
-        inputs.CURRENT_CARDS,
-        inputs.WHOLELOT,
-        inputs.COVERAGE_BOUNDS,
-        inputs.AUDIT,
-        inputs.GRID,
-        BOOK,
-        "data/snowrecon_snowline.json",
-        "scripts/snowrecon_rankoshi_resume.py",
-        "scripts/snowrecon_g02_22_resume.py",
-        "scripts/snowrecon_restation.py",
-        "scripts/snowrecon_coverage_bounds.py",
-    )
-    return inputs.stamp(tuple(dict.fromkeys(deps)), product=inputs.RESUME)
+    paths = inputs.dependencies(inputs.RANKOSHI_RESUME)
+    outputs = {inputs.RANKOSHI_PACKET, inputs.RANKOSHI_MANIFEST}
+    return inputs.stamp((p for p in paths if p not in outputs), product=inputs.RANKOSHI_RESUME)
 
 
 def source_rows():
@@ -494,7 +479,8 @@ def publish(groups, sites, manifest, before):
     tiles = json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n"
     csv = packet(sites)
     report = dict(
-        provenance=before,
+        _inputs={**before, inputs.RANKOSHI_PACKET: hashlib.sha256(csv.encode()).hexdigest(),
+                 inputs.RANKOSHI_MANIFEST: hashlib.sha256(tiles.encode()).hexdigest()},
         pins=PINS,
         manifest_sha256=hashlib.sha256(tiles.encode()).hexdigest(),
         packet_sha256=hashlib.sha256(csv.encode()).hexdigest(),
