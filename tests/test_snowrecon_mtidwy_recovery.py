@@ -89,7 +89,8 @@ def test_existing_decisions_unchanged():
         "snowrecon_us/clearwater": "162b0ccaa412f710a50fd6e8438d8e8711806503d79acd46095712a4551bec7a",
         "snowrecon_us/id-sweep": "4b65a0c2211dad360987eb7a7435874b0548adb373a262931f6ae2b867a32345",
         "snowrecon_us/mtid-gaps": "9be9b47535c26dccddaba4b99c1187d9dceff1a72887345d3adff12de0cb8a48",
-        "snowrecon_us/wy-sweep": "4ac702098877d70982f0ad6ae5430562e44020012f5d4467b6fa34581dfe8c7b",
+        # Nine Wyoming cards after removing the duplicate Teton pair already in id-sweep.
+        "snowrecon_us/wy-sweep": "dec8269bf3e84fe24d7c66cab013d16bbd55cae9b8fe5035c9a63b320ca3a7a3",
     }
     published = {x["parcel"] for x in r.read(r.OUT / "index.json")["rows"]}
     for deck, digest in checks.items():

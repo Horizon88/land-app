@@ -161,7 +161,7 @@ test('per-pin edits preserve peer changes and respect deletions', () => {
 });
 
 function leaflet({sandbox}) {
-  const events = {}, el = {style:{}}, input = {focus() {}};
+  const events = {}, el = {style:{}, addEventListener(){}, removeEventListener(){}}, input = {focus() {}};
   const layers = new Set();
   let contents, popupOpen = false;
   const popup = {
@@ -186,7 +186,7 @@ function leaflet({sandbox}) {
     map: () => ({
       removeLayer: layer => layers.delete(layer),
       closePopup() { popupOpen = false; },
-      getContainer: () => el, on(evt, cb) { events[evt+'Map'] = cb; }, invalidateSize() {}
+      getContainer: () => el, once(){}, on(evt, cb) { events[evt+'Map'] = cb; }, invalidateSize() {}
     }),
     featureGroup:group, tileLayer:group, gridLayer:group, divIcon() {},
     marker: () => ({
