@@ -1647,9 +1647,14 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
-def check_swan(folder, *, seam=False):
+def check_swan(folder, *, seam=False, clearwater=False):
     from snowrecon_swan import TIERS, pass_sites
-    if seam:
+    if clearwater:
+        from snowrecon_clearwater import WINDOWS, PRODUCT, check_masks
+        WINDOWS = set(WINDOWS) | {"montana"}
+        COUNTIES = {"Madison", "Park", "Gallatin"}
+        check_masks(folder)
+    elif seam:
         from snowrecon_bigbelt import WINDOWS, COUNTIES as codes
         COUNTIES = codes.values()
     else:
@@ -1669,6 +1674,11 @@ def check_swan(folder, *, seam=False):
         keys.update({"ring", "above_floor", "also_in", "floor_rejects"})
     keys.update("bind_" + k for k in "floor intermediate capacity transport vertical road steep".split())
 
+    if clearwater:
+        labels.update({"unknown", "Clearwater, ID", "Latah, ID"})
+        keys.update("above_floor winter_status prior new_ids ambiguous".split())
+        keys.update(k.replace("bind_", "binding_") for k in list(keys) if k.startswith("bind_"))
+
     def visit(item):
         if isinstance(item, dict):
             require(set(item) <= keys, "Swan field " + str(set(item) - keys))
@@ -1678,22 +1688,30 @@ def check_swan(folder, *, seam=False):
             for child in item:
                 visit(child)
         elif isinstance(item, str):
-            require(item in labels or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
+            require(item in labels or (clearwater and re.fullmatch(
+                        r"(?:CW-(?:ID|MT)-)?(?:[A-Z]{2}[A-Z0-9]{12}|[0-9]{17})(?:[-+](?:[A-Z]{2}[A-Z0-9]{12}|[0-9]{17})){0,2}", item))
+                    or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
                     or (item.endswith(", MT") and set(item[:-4].split(", ")) <= set(COUNTIES)), "Swan text")
         else:
             require(item is None or math.isfinite(item), "Swan number")
 
     files = {"fits.json", "report.json", "index.json", "README.md"}
-    require({p.name for p in folder.iterdir()} == files, folder)
-    for path in folder.iterdir():
+    extra = {"masks", "mt-mask.json", "mt-fits.json", "sources.json"} if clearwater else set()
+    require({p.name for p in folder.iterdir()} == files | extra, folder)
+    for path in (folder / name for name in files):
         text = path.read_text()
         require(not re.search(r"owner|mail_|situs_|site_add|propertycardlink|coparcel_url|geocode|svc[.]mt[.]gov/msl/cadastral", text, re.I), path)
         if path.suffix == ".json":
-            visit(json.loads(text))
+            data = json.loads(text)
+            visit(payload(PRODUCT, data) if clearwater and path.name == "index.json" else data)
     data = json.loads((folder/"index.json").read_bytes())
     for r in data["rows"]:
         check_us_metrics(r)
-        if seam:
+        if clearwater:
+            state = "MT" if r["zone"] == "montana" else "ID"
+            require(r["snowrecon_id"] == "CW-" + state + "-" + r["parcel"].replace("+", "-")
+                    and r["area"].endswith(", " + state) and r["winter_status"] == "unknown", "Clearwater row")
+        if seam or clearwater:
             from snowrecon_bigbelt import us
             measured = dict(r["calibration"], road_m=r["road_m"], steep_sustained=r["steep_sustained"],
                             return_15_25_m=r["return_15_25_m"], transport=r["cat"]["feasible"])
@@ -1707,7 +1725,9 @@ def check_swan(folder, *, seam=False):
                 == r["calibration"]["binding_gate"]
                 and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
         require(r["tier"] == r["calibration"]["tier"] and r["passed"] is (r["tier"] == "pass")
-                and r["zone"] in WINDOWS and re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
+                and r["zone"] in WINDOWS and re.fullmatch(
+                    r"[A-Z]{2}[A-Z0-9]{12}(?:[+][A-Z]{2}[A-Z0-9]{12}){0,2}" if clearwater and state == "ID"
+                    else r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
     require(data["distinct_pass_sites"] == len(pass_sites(data["rows"])), folder)
     print("Checked Montana window fits, parcels and outlines", len(data["rows"]))
 
@@ -2099,6 +2119,7 @@ def main():
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
+    check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
