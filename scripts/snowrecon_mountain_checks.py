@@ -121,6 +121,12 @@ def taxlot(county, value):
 
 def check_row(row, slug, coordinates):
     numbers = NUMBERS | ({"covered_return_m"} if slug in (CASCADES, CENTRAL) else set())
+    if slug == CENTRAL and row.get("shortfall_m") is not None:
+        from decimal import Decimal
+
+        value = row["shortfall_m"]
+        require(isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value))
+        row = {**row, "shortfall_m": float(Decimal(value))}
     require(set(row) == numbers | FLAGS | OTHER)
     require(
         all(

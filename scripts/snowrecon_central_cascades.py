@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import requests
+import snowrecon_discretion
 import snowrecon_us_gates as us
 import snowrecon_warners as w
 from snowrecon_warners import UTM, box, br, fiona, np, rasterio, sh, shape, west
@@ -303,27 +304,19 @@ def decide(row):
     )
     gates = result["gates"]
     gates["vertical"] = us.gate(row["drop"], CFG["minimum_vertical_m"])
-    tier, binding = result["tier"], result["binding_gate"]
-    if not gates["vertical"]["pass"]:
-        tier, binding = "fail", "vertical"
-    shortfall = None
-    misses = [k for k, m in gates.items() if m["pass"] is not True]
-    if len(misses) == 1 and misses[0] in {"vertical", "floor", "intermediate"}:
-        key = misses[0]
-        margin = gates[key]["margin"]
-        if (
-            margin is not None
-            and -CFG["discretion_margin_m"] <= margin < 0
-            and (row["ski_ac_above_floor"] or 0) > 0
-        ):
-            tier, binding, shortfall = "discretion", key, -margin
     gates["cat"] = gates.pop("transport")
+    flags = {k: g["pass"] for k, g in gates.items()}
+    tier, binding, evidence = snowrecon_discretion.decide(
+        dict(row, gates=flags, active_capacity_days=row["capacity_days"]), CFG
+    )
+    # Translate shared measurement labels to the existing Cascades gate names.
+    binding = {"return": "intermediate", "relief": "vertical"}.get(binding, binding)
     row.update(
         tier=tier,
         passed=tier == "pass",
-        binding_gate="cat" if binding == "transport" else binding,
-        shortfall_m=shortfall,
-        gates={k: g["pass"] for k, g in gates.items()},
+        binding_gate=binding,
+        shortfall_m=evidence["shortfall_m"] if evidence else None,
+        gates=flags,
         floor_verdict={None: "unverified", True: "pass", False: "fail"}[
             gates["floor"]["pass"]
         ],
@@ -439,7 +432,7 @@ def publish():
                 "above_floor": stats["above_floor"],
                 "pairs": stats["pairs"],
                 "steep_rejects": sum(
-                    v["binding_gate"] == "steep" and v["tier"] == "fail"
+                    v["gates"]["steep"] is False and v["tier"] == "fail"
                     for v in data["rows"]
                 ),
                 "tiers": counts,

@@ -56,7 +56,7 @@ These are screening evidence only. Neither appears as a candidate. Values below 
 |10S04E00 03900|44.704336, −122.326397|401.93|1298.13|145.29|185.03|0|5.53|144 m|
 |12S04E00 01100|44.539073, −122.295360|602.60|1285.54|233.28|87.75|653.90|1.95|237 m|
 
-Both fail sustained steepness. The first also misses above-floor vertical by 4.71 m. A second failed gate prevents discretion. The second also misses the return and capacity gates.
+Both fail sustained steepness. The first also misses above-floor vertical by 4.71 m. A snow-floor miss cannot qualify for discretion. Only relief or return can qualify, and all other gates must pass. The second also misses the return and capacity gates.
 
 ## Reproduction
 

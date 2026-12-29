@@ -3,6 +3,7 @@
 import ast
 import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,7 +74,7 @@ def test_distinct_sites_transitive():
         ({}, "pass"),
         ({"return_15_25_m": 145}, "discretion"),
         ({"return_15_25_m": 144.9999}, "fail"),
-        ({"vert_above_snowline_m": 147}, "discretion"),
+        ({"vert_above_snowline_m": 147}, "fail"),
         ({"drop": 149.999}, "discretion"),
         ({"return_15_25_m": 147, "capacity_days": None}, "fail"),
         (
@@ -83,7 +84,7 @@ def test_distinct_sites_transitive():
                 "ski_ac_above_floor": None,
                 "capacity_days": None,
             },
-            "fail",
+            "unverified",
         ),
         ({"vert_above_snowline_m": 145.2867459309398, "steep_sustained": True}, "fail"),
         ({"return_15_25_m": 147, "drop": 149}, "fail"),
@@ -105,8 +106,10 @@ def test_discretion(changes, tier):
     }
     cc.decide(row)
     assert row["tier"] == tier and row["passed"] == (tier == "pass")
-    if tier == "discretion":
-        assert row["shortfall_m"] == 150 - next(iter(changes.values()))
+    if tier in {"discretion", "unverified"}:
+        assert row["shortfall_m"] == str(
+            Decimal(150) - Decimal(str(next(iter(changes.values()))))
+        )
     else:
         assert row["shortfall_m"] is None
 
@@ -157,3 +160,28 @@ def test_field_allowlist():
         "Deschutes": "TAXLOT",
         "Jefferson": "MapTaxlot",
     }
+
+
+@pytest.mark.parametrize(
+    ("field", "key"), [("drop", "vertical"), ("return_15_25_m", "intermediate")]
+)
+@pytest.mark.parametrize(
+    ("value", "short"), [(145, "5"), (149.987654321, "0.012345679"), (144.99, None)]
+)
+def test_unknown_snow_margin(field, key, value, short):
+    row = {
+        "drop": 200,
+        "return_15_25_m": 150,
+        "road_m": 0,
+        "steep_sustained": False,
+        "cat": {"feasible": True},
+        "vert_above_snowline_m": None,
+        "ski_ac_above_floor": None,
+        "capacity_days": None,
+        "se_m": None,
+        field: value,
+    }
+    cc.decide(row)
+    assert row["shortfall_m"] == short and not row["passed"]
+    assert row["tier"] == ("unverified" if short else "fail")
+    assert row["binding_gate"] == key

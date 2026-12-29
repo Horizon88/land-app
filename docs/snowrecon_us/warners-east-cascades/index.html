@@ -54,7 +54,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
     const notes=document.querySelectorAll('details p');
     notes[0].textContent='¹ Private candidates exclude TIGER tribal land and more than 1% overlap with non-private PAD-US fee land, including state forest. Verify title and winter access independently.';
     notes[1].textContent='² High means at least 150 m of relief above the window snow line minus one standard error. Only those lots can form pairs, capped at 200 ha. Each final screen uses the local snow fit.';
-    notes[3].textContent='A 15–25° return needs 150 m. Discretion requires a single eligible miss of at most 5 m with every other gate verified. It never counts as a pass.';
+    notes[3].textContent='A 15–25° return needs 150 m. Discretion requires a single relief or return miss of at most 5 m with every other gate passed. It never counts as a pass.';
   }
   for(const [county,windows] of Object.entries(screened)){
     for(const [name,c] of Object.entries(windows)){
@@ -125,7 +125,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       ${v.tier==='discretion'?'<p>'+label+' '+measured+' m · '+v.shortfall_m+' m under 150 m, included by discretion</p>':''}
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       ${shared.length?'<small>Alternative sharing '+shared.join(' + ')+' with another card</small>':''}
-      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>Return '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
+      ${v.tier==='unverified'&&v.shortfall_m!=null?'<p>'+(central?label:'Return')+' '+v.shortfall_m+' m under 150 m · snow verification required</p>':''}
       ${misses.length?'<p>Below threshold · '+misses.join(', ')+'</p>':''}
       <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
       <p>Whole-parcel 15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
