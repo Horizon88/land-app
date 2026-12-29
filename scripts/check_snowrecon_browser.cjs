@@ -1167,12 +1167,15 @@ async function check() {
         assert.match(await review.locator('.snow-notice.v2-only').innerText(),/v2 only/);
         assert.ok((await review.locator('.normal-chip.v2-only').innerText()).includes(row.cm+' cm'));
       }
-      const neighbors=review.locator('path.decision-neighbors[stroke="#ffffff"][stroke-width="0.8"]');
+      const neighbors=review.locator('.leaflet-parcelContext-pane canvas');
       await neighbors.waitFor();
-      assert.ok((await neighbors.getAttribute('d')).split('M').length>2);
+      await review.page().waitForFunction(() => {
+        const c=document.querySelector('.lift-map .leaflet-parcelContext-pane canvas');
+        return c && c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v);
+      });
       const lotsToggle=review.locator('[data-layer="parcels"]');
       await lotsToggle.click();
-      assert.equal(await neighbors.count(),0);
+      await neighbors.waitFor({state:"hidden"});
       await lotsToggle.click();
       await neighbors.waitFor();
       assert.equal(await review.locator('.cap-line:not(.cap-label)').count(),4);

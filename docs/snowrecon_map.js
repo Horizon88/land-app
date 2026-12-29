@@ -1873,10 +1873,10 @@
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
-    if (row.cf === 'USA') {
-      const target = map, id = currentId;
+    if (row.cf === 'USA' || japan) {
+      const target = map, id = currentId, region = japan ? 'jp' : 'us';
       import('./parcel_context/layer.js').then(({attach}) => {
-        if (target === map) return attach(target, 'us', id, fallback);
+        if (target === map) return attach(target, region, id, fallback);
       }).catch(() => {
         if (target === map) {
           const note = L.control({position:'bottomleft'});
@@ -2041,6 +2041,14 @@
     const keys=[...LAYERS,{key:'rays',label:'View lines'}];
     if(decision){
       Object.assign(layers,{base,parcels,photo});
+      const fallback = L.featureGroup().addTo(parcels);
+      let disposed = false;
+      target.once('unload', () => { disposed = true; });
+      import('./parcel_context/layer.js').then(({attach}) => {
+        if (!disposed) return attach(target, 'jp', row.id, fallback, parcels);
+      }).catch(() => {
+        if (!disposed) dialog.querySelector('.lift-keys').append(' Wider parcel map unavailable.');
+      });
       if(row.neighbors){
         const request=new AbortController();
         target.once('unload',()=>request.abort());
@@ -2051,7 +2059,7 @@
           }).then(data=>{
             if(request.signal.aborted) return;
             L.geoJSON(data,{interactive:false,style:{className:'decision-neighbors',
-              color:'#ffffff',weight:.8,opacity:.85}}).addTo(parcels);
+              color:'#ffffff',weight:.8,opacity:.85}}).addTo(fallback);
           }).catch(()=>{
             if(!request.signal.aborted) dialog.querySelector('.lift-keys').append(' Surrounding lots unavailable');
           });

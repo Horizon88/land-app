@@ -9,11 +9,17 @@ async function read(path, signal) {
 async function decode(region, key, signal) {
   if (cache.has(key)) return cache.get(key);
   const response = await read(region + '/' + key + '.bin', signal);
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  const words = new Int32Array(await new Response(stream).arrayBuffer());
+  // A static host may have already decoded the gzip content.
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const packed = bytes[0] === 31 && bytes[1] === 139;
+  const words = new Int32Array(packed
+    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    : bytes.buffer);
+  if (!(words[0] > 0 && words[0] < words.length)) throw new Error('Invalid parcel file');
   const rings = [];
   let offset = words[0] + 1;
   for (let i = 1; i <= words[0]; i++) {
+    if (words[i] < 4 || offset + words[i] * 2 > words.length) throw new Error('Invalid ring');
     let x = 0, y = 0;
     const ring = [];
     for (let j = 0; j < words[i]; j++) {
@@ -29,7 +35,7 @@ async function decode(region, key, signal) {
   return rings;
 }
 
-export async function attach(map, region, id, fallback) {
+export async function attach(map, region, id, fallback, host = map) {
   const controller = new AbortController();
   const {signal} = controller;
   map.once('unload', () => controller.abort());
@@ -42,13 +48,18 @@ export async function attach(map, region, id, fallback) {
   control.onAdd = () => note;
   const message = text => {
     note.textContent = text || '';
-    if (text) control.addTo(map);
-    else control.remove();
+    if (text && !note.isConnected) control.addTo(map);
+    else if (!text) control.remove();
   };
   const pane = map.createPane('parcelContext');
   pane.style.zIndex = 390;
   pane.style.pointerEvents = 'none';
   const renderer = L.canvas({pane:'parcelContext', padding:0.15});
+  if (host !== map) {
+    const sync = () => { pane.hidden = !map.hasLayer(host); };
+    host.on('add remove', sync);
+    sync();
+  }
   const active = new Map();
   let revision = 0;
   async function refresh() {
@@ -58,22 +69,22 @@ export async function attach(map, region, id, fallback) {
     const keys = visible ? tiles.filter(([,x,y,X,Y]) =>
       bounds.intersects([[y/1e6,x/1e6],[Y/1e6,X/1e6]])).map(t => t[0]) : [];
     for (const [key, layer] of active) {
-      if (!keys.includes(key)) { layer.remove(); active.delete(key); }
+      if (!keys.includes(key)) { host.removeLayer(layer); active.delete(key); }
     }
     try {
       await Promise.all(keys.filter(k => !active.has(k)).map(async key => {
         const rings = await decode(region, key, signal);
         if (signal.aborted || token !== revision) return;
         const layer = L.polyline(rings, {renderer, interactive:false, smoothFactor:0,
-          color:'#fff', weight:1.1, opacity:0.8}).addTo(map);
+          color:'#fff', weight:1.1, opacity:0.8}).addTo(host);
         active.set(key, layer);
       }));
       if (signal.aborted || token !== revision) return;
-      fallback.remove();
+      host.removeLayer(fallback);
       message(notes[id] || (!visible ? 'Zoom in for parcel lines.' : ''));
     } catch {
       if (signal.aborted || token !== revision) return;
-      fallback.addTo(map);
+      fallback.addTo(host);
       message('Some parcel lines could not load.');
     }
   }
