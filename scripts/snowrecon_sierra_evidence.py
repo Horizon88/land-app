@@ -3,7 +3,6 @@
 from collections import Counter
 import json
 import re
-import subprocess
 
 import numpy as np
 import rasterio
@@ -15,11 +14,9 @@ import snowrecon_truckee as t
 import snowrecon_bitterroot_evidence as evidence
 from snowrecon_truckee import CACHE, OUT, west, us, carson
 
-NV_REV = "bf70296fc3494fa0d18ba1028727176d0f079d49"
-
 
 def bases():
-    ruby = json.loads(subprocess.check_output(["git", "show", NV_REV + ":docs/nevada/index.json"]))
+    ruby = json.loads((OUT.parents[1] / "nevada/index.json").read_bytes())
     car = json.loads((OUT.parent / "carson/index.json").read_bytes())
     return [v for d in (ruby, car) for v in d["rows"] if v["passed"]]
 

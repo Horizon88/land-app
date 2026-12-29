@@ -98,3 +98,39 @@ def test_nevada_gate_orders():
         v for v in windows["Santa Rosa"]["decisions"] if v["snowrecon_id"] == "NV-HUMBOLDT-4014113"
     )
     assert santa["tier"] == "unverified" and santa["binding_gate"] == "return"
+
+
+def test_discretion_requires_every_gate_known():
+    for folder in (t.OUT.parents[1] / "nevada", t.OUT.parent / "carson", t.OUT):
+        name = "plots.json" if folder == t.OUT else "index.json"
+        for v in json.loads((folder / name).read_bytes())["rows"]:
+            if v["tier"] == "discretion":
+                assert None not in v["gates"].values()
+                assert list(v["gates"].values()).count(False) == 1
+                assert not v["passed"]
+            if v["snowrecon_id"] == "NV-HUMBOLDT-4014113":
+                assert v["tier"] == "unverified"
+                assert v["gates"]["capacity"] is v["gates"]["floor"] is None
+
+
+def test_active_capacity_from_original_pairs():
+    saved = read("evidence")
+    for row in evidence.bases():
+        record = saved[row["snowrecon_id"]]
+        assert row["private_days"] == record["private_days"]
+        assert (
+            row["private_days"]
+            == t.us.capacity(row["ski_ac_above_floor"], row["vert_above_snowline_m"])[t.CFG["active"]][
+                "days_without_refill"
+            ]
+        )
+        assert evidence.decision(row)["tier"] == record["tier"] == "pass"
+        assert evidence.decision(dict(row, private_days=None))["tier"] == "unverified"
+
+
+def test_no_california_floor_from_inland_inventory():
+    with patch.object(t.us, "floor", side_effect=AssertionError), patch.object(
+        t, "stations", return_value=([], {})
+    ), patch.object(t.carson, "floor_for", return_value=dict(floor_m=None, se_m=None)) as sierra:
+        assert t.fit_at(39.4, -120.3)["floor_m"] is None
+        sierra.assert_called_once_with((39.4, -120.3), [], {})

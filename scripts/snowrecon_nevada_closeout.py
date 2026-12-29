@@ -49,7 +49,7 @@ def summarize(rows):
         decisions.append(dict(snowrecon_id=row["snowrecon_id"], tier=tier, binding_gate=binding, **(evidence or {})))
     return dict(
         tiers=dict(Counter(v["tier"] for v in decisions)),
-        published_failures=dict(Counter(v["binding_gate"] for v in rows if v["tier"]=="fail")),
+        published_failures=dict(Counter(v["binding_gate"] for v in rows if v["tier"] == "fail")),
         resort_controls=sum(bool(v.get("resort_control")) for v in rows),
         binding=dict(Counter(v["binding_gate"] for v in decisions if v["binding_gate"])),
         decisions=decisions,
