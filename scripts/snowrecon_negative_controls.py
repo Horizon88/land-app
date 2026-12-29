@@ -1,7 +1,7 @@
 """Diagnostic comparison towns. GHCN IDs selected before reading SNODAS."""
 
-from datetime import date
 import json
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -58,27 +58,27 @@ def station(line, cache):
         values = [v for d, v in days.items() if d.year + (d.month >= 7) == y]
         assert len(values) == (date(y, 7, 1) - date(y - 1, 7, 1)).days
         seasons.append(
-            dict(
-                end=y,
-                observed=len(values),
-                snow_days=sum(v >= 50 for v in values),
-                max_mm=round(max(values) * 10),
-            )
+            {
+                "end": y,
+                "observed": len(values),
+                "snow_days": sum(v >= 50 for v in values),
+                "max_mm": round(max(values) * 10),
+            }
         )
-    return dict(
-        diagnostic=True,
-        station_id=key,
-        state=line[38:40],
-        name=line[41:71].strip(),
-        lat=float(line[12:20]),
-        lon=float(line[21:30]),
-        elev_m=elev,
-        reason="Town COOP station averaging below one quarter of D* in ten complete seasons.",
-        source=SERIES.format(key),
-        station_record=line[:71].rstrip(),
-        snow_days=metric["snow_days"],
-        seasons=seasons,
-    )
+    return {
+        "diagnostic": True,
+        "station_id": key,
+        "state": line[38:40],
+        "name": line[41:71].strip(),
+        "lat": float(line[12:20]),
+        "lon": float(line[21:30]),
+        "elev_m": elev,
+        "reason": "Town COOP station averaging below one quarter of D* in ten complete seasons.",
+        "source": SERIES.format(key),
+        "station_record": line[:71].rstrip(),
+        "snow_days": metric["snow_days"],
+        "seasons": seasons,
+    }
 
 
 def build(cache):
@@ -94,25 +94,25 @@ def build(cache):
         if response["elements"]:
             raise ValueError("New OSM results require polygon and closure verification")
         checks.append(
-            dict(
-                region=region,
-                query=q,
-                as_of=response["osm3s"]["timestamp_osm_base"],
-                ways=[],
-            )
+            {
+                "region": region,
+                "query": q,
+                "as_of": response["osm3s"]["timestamp_osm_base"],
+                "ways": [],
+            }
         )
-    return dict(
-        diagnostic=True,
-        controls=controls,
-        metadata=META,
-        D_star=us.D_STAR,
-        method="Selected town stations, not a random sample. Mean annual days with quality-accepted SNWD >= 500 mm over the ten latest complete July–June seasons through 2026, earliest end year 2014. The same stations may contribute to R2, so its results are not independent.",
-        osm=dict(
-            source="© OpenStreetMap contributors, ODbL via Overpass",
-            checks=checks,
-            note="No matching ways in the queried areas. Missing lifecycle tags cannot establish absence of closed ski areas.",
-        ),
-    )
+    return {
+        "diagnostic": True,
+        "controls": controls,
+        "metadata": META,
+        "D_star": us.D_STAR,
+        "method": "Selected town stations, not a random sample. Mean annual days with quality-accepted SNWD >= 500 mm over the ten latest complete July–June seasons through 2026, earliest end year 2014. The same stations may contribute to R2, so its results are not independent.",
+        "osm": {
+            "source": "© OpenStreetMap contributors, ODbL via Overpass",
+            "checks": checks,
+            "note": "No matching ways in the queried areas. Missing lifecycle tags cannot establish absence of closed ski areas.",
+        },
+    }
 
 
 if __name__ == "__main__":
