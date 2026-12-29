@@ -1030,6 +1030,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="decision_buttons.js"></script>
 <script src="snowrecon_map.js"></script>
 <script src="snowrecon_route_layers.js"></script>
+<div id="snowrecon-discretion" role="dialog" aria-modal="true" aria-label="Discretion review" hidden></div>
+<script src="snowrecon_discretion.js"></script>
 <script src="thairecon_map.js"></script>
 <!-- Firebase (optional cross-device sync for the deal book). Loads from gstatic;
      if blocked, the app runs fine local-only (sync silently stays off). -->
@@ -1214,6 +1216,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-elsewhere': 'elsewhere',
     '#snowrecon-garnet': location.hash.split('?')[0]==='#snowrecon-garnet' ? location.replace('snowrecon_us/garnet/index.html'+location.search+location.hash) : 'garnet',
     '#snowrecon-swan-bigbelt': location.hash.split('?')[0]==='#snowrecon-swan-bigbelt' ? location.replace('snowrecon_us/swmt/index.html?deck=swan-bigbelt'+location.search.replace('?','&')) : 'swan-bigbelt',
+    '#snowrecon-bigbelt-seam': location.hash.split('?')[0]==='#snowrecon-bigbelt-seam' ? location.replace('snowrecon_us/swmt/index.html?deck=bigbelt-seam'+location.search.replace('?','&')) : 'bigbelt-seam',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',

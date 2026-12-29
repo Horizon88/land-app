@@ -292,6 +292,7 @@ def test_repository_checks_reject_unexpected_fields(tmp_path):
 
     folder = tmp_path / "snowrecon_us" / eo.OUT.name
     shutil.copytree(eo.OUT, folder)
+    shutil.copytree(eo.OUT.parent / "east-or-evidence", folder.parent / "east-or-evidence")
     data = bundle()
     row = data["rows"][0]
     row["gates"]["unexpected"] = "unexpected"

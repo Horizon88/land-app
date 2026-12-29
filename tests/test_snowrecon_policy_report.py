@@ -25,7 +25,8 @@ def test_two_independent_gates():
     assert result["plots"]["HB-029"]["gates"] == ["floor", "return"]
 
 
-def test_preview_audited_and_read_only():
+def test_preview_audited_and_read_only(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     protected = [report.POLICY, report.REAL, ROOT / "docs/snowrecon_v2.json", ROOT / report.inputs.BATCH]
     before = [path.read_bytes() for path in protected]
     report.generate(check=True)
