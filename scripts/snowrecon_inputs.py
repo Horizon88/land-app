@@ -358,6 +358,17 @@ PRODUCTS = {
 }
 
 
+PRODUCTS["docs/snowrecon_us/pnw-assemblies/shadow_dossier.json"] = ((
+    "scripts/snowrecon_pnw_assemblies.py", "scripts/snowrecon_pnw_sweep.py",
+    "scripts/snowrecon_or_gaps.py", "scripts/snowrecon_or_gaps_crest.json",
+    "scripts/snowrecon_east_or_evidence.py", "scripts/snowrecon_swan.py", *US_GATE_INPUTS,
+    "docs/snowrecon_us/or-gaps/shadow.json", "docs/snowrecon_us/pnw-sweep/mask.json",
+    *(f"docs/snowrecon_us/{slug}/index.json" for slug in ("pnw-sweep", "pnw-recovery",
+        "wa-west", "south-cascades", "warners-east-cascades", "east-or", "east-or-evidence")),
+    "docs/snowrecon_us/pnw-assemblies/seeds.json", "docs/snowrecon_us/pnw-assemblies/plan.json"),
+    "pnw_assemblies.py")
+
+
 PRODUCTS["docs/snowrecon_us/pnw-recovery/index.json"] = ((
     *PRODUCTS["docs/snowrecon_us/pnw-sweep/index.json"][0],
     "docs/snowrecon_us/pnw-sweep/index.json", "scripts/snowrecon_pnw_recovery.py",
