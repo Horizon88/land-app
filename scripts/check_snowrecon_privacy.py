@@ -2435,6 +2435,8 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from check_or_gaps import check as check_or_gaps
+    check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
