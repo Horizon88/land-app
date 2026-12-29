@@ -212,15 +212,18 @@ def flag_thai_price_outliers(rows, urls):
         districts[region, district].append((r, r["usd"] * 1600 / size))
 
     for plots in districts.values():
-        if len(plots) <= MIN_LOCAL_PEERS:
-            continue
-        values = sorted(unit for _, unit in plots)
+        values = sorted(unit for r, unit in plots if r.get("pin_flag") != "at sea")
         for r, unit in plots:
             # Bank and AMC lots can be much larger than the district's town
             # plots. Keep their asks as peers and let size-band comps judge them.
             if r.get("npa_code") or is_npa(r, include_auctions=False):
                 continue
-            median, _ = peer_stats(values, unit)
+            # Five other land asks. An at-sea subject is judged but never a peer.
+            sea = r.get("pin_flag") == "at sea"
+            if len(values) - (not sea) < MIN_LOCAL_PEERS:
+                continue
+            pool = sorted(values + [unit]) if sea else values
+            median, _ = peer_stats(pool, unit)
             if unit < MIN_THAI_LAND_RATIO * median:
                 r["price_suspect"] = True
                 r.pop("distressed", None)  # cleaner's cheap-for-area badge
@@ -504,34 +507,43 @@ def benchmark(rows, urls):
         unit = math.log(usd / size)
         sig = (round(usd, -2), round(size))
         keys = bench_keys(r, basis, size)
-        for _, banded, whole in keys:
+        # An at-sea pin (often a placeholder) is judged but never a peer.
+        sea = r.get("pin_flag") == "at sea"
+        for _, banded, whole in keys if not sea else ():
             samples[banded][sig].append(unit)
             samples[whole][sig].append(unit)
             sizes[whole][sig] = math.log(sig[1] or 1)
-        subjects.append((r, basis, size, unit, sig, keys))
+        subjects.append((r, basis, size, unit, sig, keys, sea))
 
     pools, areas = {}, {}
-    def pool(key):
+    def pool(key, extra=None):
         # More than the minimum, so a subject's peers can still reach it.
+        if extra:
+            groups = dict(samples[key])
+            groups[extra[0]] = groups.get(extra[0], []) + [extra[1]]
+            return Pool(groups) if len(groups) > BENCH_MIN["district"] else None
         if key not in pools:
             pools[key] = Pool(samples[key]) if len(samples[key]) > BENCH_MIN["district"] else None
         return pools[key]
-    def area_values(key):
+    def area_values(key, extra=None):
         if key not in areas:
             areas[key] = sorted(sizes[key].values())
+        if extra is not None and extra not in sizes[key]:
+            return sorted(areas[key] + [math.log(extra[1] or 1)])
         return areas[key]
 
-    for r, basis, size, unit, sig, keys in subjects:
+    for r, basis, size, unit, sig, keys, sea in subjects:
         flag = None
+        extra = (sig, unit) if sea else None
         # Size check against the finest all-size locality with enough peers,
         # before (and without needing) a same-band benchmark.
         for level, _, whole in keys:
-            p = pool(whole)
+            p = pool(whole, extra)
             stats = p and p.without(sig)
             if level == "country" or not stats or stats[1] < BENCH_MIN[level]:
                 continue
-            values = area_values(whole)
-            own = bisect_left(values, sizes[whole][sig])
+            values = area_values(whole, sig if sea else None)
+            own = bisect_left(values, math.log(sig[1] or 1))
             typical = peer_quantile(values, own, .5)
             if (basis.startswith("land") and math.log(size) - typical >= math.log(BENCH_AREA_SCALE)
                     and unit - stats[0] < math.log(BENCH_AREA_RATIO)):
@@ -539,7 +551,7 @@ def benchmark(rows, urls):
             break
         found = None
         for level, banded, _ in keys:
-            p = pool(banded)
+            p = pool(banded, extra)
             stats = p and p.without(sig)
             if stats and stats[1] >= BENCH_MIN[level]:
                 found = level, *stats
@@ -755,7 +767,13 @@ def score(r, groups, duplicate=False, cohort=None):
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.
-    r["rank_tier"] = ("weak" if blocked or (result < 25 and r.get("pin_flag") != "at sea") else
+    # A thin local market only withholds price points. It never forces weak on
+    # its own: an otherwise clean row is judged as if priced at parity (half
+    # the percentile credit); any ⚠ penalty keeps the usual floor. Deal
+    # promotion stays blocked via comp_thin_n.
+    soft = r.get("pin_flag") == "at sea" or (
+        "comp_thin_n" in r and not warnings and result + w["percentile"] / 2 >= 25)
+    r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
         "Limited comparable listings" if not any(k in groups for k in keys) else "No standout signals"]
@@ -788,7 +806,10 @@ def rank_listings(rows):
                 key = (region, kind, not_buildable(r))
                 view = None if r.get("pin_flag") else number(r.get("view_score"), None)
                 peer = th_local_comps.Peer(size, unit, r["lat"], r["lon"], view)
-                local.add(key, peer)
+                # An at-sea pin (often a portal placeholder such as 10.0, 98.0)
+                # is still judged against its region but never sets anyone's price.
+                if r.get("pin_flag") != "at sea":
+                    local.add(key, peer)
                 subjects[id(r)] = (key, peer)
         elif unit > 0:
             for key in keys:

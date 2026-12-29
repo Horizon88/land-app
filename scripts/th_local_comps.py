@@ -148,8 +148,10 @@ class LocalMarket:
     def select(self, key, subject):
         group = self.groups[key]
         factor = 3 if key[1] == "land" else 2
-        lo = bisect_left(self.sizes[key], subject.size / factor)
-        hi = bisect_right(self.sizes[key], subject.size * factor)
+        # A subject that supplies no peer (an at-sea pin) may have an empty region.
+        sizes = self.sizes.get(key, [])
+        lo = bisect_left(sizes, subject.size / factor)
+        hi = bisect_right(sizes, subject.size * factor)
         regional, mixed, matched = [], [[] for _ in RADII], [[] for _ in RADII]
         signature = subject[:4]
         for p in group[lo:hi]:
