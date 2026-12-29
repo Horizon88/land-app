@@ -1008,14 +1008,15 @@
     const adjustments = sources.find(s=>s.value?.adjustments)?.value.adjustments || {};
     for (const v of rows) {
       const update = adjustments[v.snowrecon_id];
-      if (update) Object.assign(v,update,{zone:v.area,parcels:[v.geometry]});
+      // A calibrated shortfall supersedes the older whole-metre adjustment.
+      if (update && !v.calibration?.shortfall) Object.assign(v,update,{zone:v.area,parcels:[v.geometry]});
     }
     const order = v => ({pass:0, discretion:1, near:2, unverified:3, fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 5);
     // Stable sorting keeps the original order within each tier. Combined ranks change.
     rows.sort((a,b) => order(a)-order(b));
     rows.forEach((v,i) => {
       v.deck_rank = i+1;
-      if (v.wave === 2 || adjustments[v.snowrecon_id]) waveTwo.set(v.snowrecon_id, v);
+      if (v.wave === 2 || (adjustments[v.snowrecon_id] && !v.calibration?.shortfall)) waveTwo.set(v.snowrecon_id, v);
     });
     return {rows};
   }
@@ -1948,7 +1949,7 @@
 
   global.SnowReconMap = {
     westernDeck,
-    mountLiftPreview, mountDecision,
+    mountLiftPreview, mountDecision, makeSlope, satelliteLayer, topoLayer,
     appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
