@@ -124,6 +124,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='wyoming'){
+      const snow=await readJSON('snowrecon_us/wyoming/snow-evidence.json');
+      data={...data,rows:[...snow.rows,...data.rows]};
+    }
     if(tab==='alaska'){
       const parts=await Promise.all(data.shards.map(id=>readJSON('snowrecon_us/alaska/'+id+'.json')));
       for(const part of parts) if(part.lines){
@@ -178,6 +182,15 @@ export function summary(r){
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.wy_snow){
+    const s=v.wy_snow, n=s.nearest, f=s.nearest_fit;
+    lines[1]='Terrain-ready · snow unverified';
+    lines.push('Snow evidence: no qualifying fit (R0 n='+s.n0+', R2 n='+s.n2+')',
+      'Nearest SNTL/COOP with complete winters within 25 km and ±300 m: '+
+        (n?n.id+' · '+n.snow_days.toFixed(1)+' vs 113 days ('+n.complete_seasons+' of 10 winters)':'none'));
+    if(f) lines.push('Nearest with ten complete seasons · '+f.id+' · '+f.fit_snow_days.toFixed(1)+' vs 113 days');
+    lines.push('Highest floor allowing 150 m vertical · '+s.floor_needed_m.toFixed(2)+' m');
+  }
   if(v.ak_region){
     if(v.terrain_ready && v.ak_validation!=='validated') lines.push('terrain passes, snow floor not validated (AK-0)');
     if(v.site_id && v.site_id!==r.snowrecon_id) lines.push('Alternative layout for '+v.site_id);

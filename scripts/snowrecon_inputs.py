@@ -107,6 +107,9 @@ CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
+SAPPORO_FEWLOT_OPS = "docs/snowrecon_sapporo_fewlot_ops.json"
+SAPPORO_HASHES = ("31195addf730", "80293abce640", "62a28bfeee5a", "109ee69e4b89",
+                  "0ddefa6f8e4b", "3817b83ace2b", "05040787d087")
 CANDIDATE_OPS_IDS = (
     "R93-1a6410910877",
     "R96-994343341272",
@@ -178,6 +181,12 @@ LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    "data/snowrecon_us_wy_snow_evidence.json": ((
+        "scripts/snowrecon_wy_snow_evidence.py", "scripts/snowrecon_r2_lever.py",
+        "scripts/snowrecon_us_gates.json", "scripts/snowrecon_snowline.py",
+        "data/snowrecon_us_wy_terrain_first.json", "data/snowrecon_snowline.json"), "wy_snow_evidence.py"),
+    "docs/snowrecon_us/wyoming/snow-evidence.json": ((
+        "scripts/snowrecon_wy_snow_evidence.py", "data/snowrecon_us_wy_snow_evidence.json"), "wy_snow_evidence.py"),
     **{f"docs/snowrecon_us/alaska/{borough}.json": ((
         *(f"scripts/snowrecon_{s}.py" for s in ("ak_terrain_first", "ak5_land", "ak5_routes", "ak_lidar",
             "ak_matsu", "ak_matsu_land", "ak_matsu_routes", "ak_snowfit", "clearwater_mt", "mtidwy_assemblies",
@@ -460,6 +469,17 @@ PRODUCTS = {
     HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
                       "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
                       MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),
+    SAPPORO_FEWLOT_OPS: ((RING115, "scripts/snowrecon_fewlot_niseko_ring.py",
+                        VIEW_FIRST, POLICY, LANDUSE, PERMITS, CAPACITY_SOURCES, CANDIDATE_BOOK,
+                        RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, FRINGE, RANKOSHI_MANIFEST,
+                        "data/snowrecon_snowline.json", G02_22, DOYU_TABLE,
+                        *(f"docs/snowrecon_sapporo_fewlot_ops/{key}.geojson" for key in SAPPORO_HASHES),
+                        *(f"scripts/snowrecon_{name}.py" for name in (
+                            "sapporo_fewlot_ops", "candidate_ops", "candidate_book", "route_layers",
+                            "capacity_new_sites", "batch_rank", "view_first", "view_clear_dem1a",
+                            "backlog_105", "lift_growth", "components", "bst", "batch", "core", "scan",
+                            "tbar", "lidar", "routes", "resorts", "g02_22_resume", "fringe_g02_22"))),
+                        "sapporo_fewlot_ops.py --max-total-lots 5 --max-new-tiles 1500"),
     CANDIDATE_OPS: ((CAPACITY_NEW_SITES, VIEW_FIRST, RESUME, WHOLELOT, NISEKO_SEARCH, FRINGE,
                      "scripts/snowrecon_moj2026.json", *(f"docs/snowrecon_candidate_ops/{name}.geojson" for name in CANDIDATE_OPS_IDS),
                      *(f"scripts/snowrecon_{name}.py" for name in (
@@ -849,6 +869,7 @@ POLICY_READS = {
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
+    SAPPORO_FEWLOT_OPS: FLOOR | GATES | {"mesh_src"},
     VIEW_CLEAR: FLOOR | GATES | {"mesh_src"},
     BACKLOG_105: FLOOR | GATES | {"mesh_src"},
     FRINGE: FLOOR | GATES | {"mesh_src"},
