@@ -23,6 +23,8 @@ const { chromium } = require("playwright"),
         return route.fulfill({ path: f });
       });
       await page.route(/^https?:\/\/(?!land\.test\/)/, route => route.abort());
+      // Exercise the dossier's own clipped outlines even with #276 installed.
+      await page.route("**/parcel_context/us/index.json", route => route.abort());
       const url = "https://land.test/index.html?plot="+data.rows[0].snowrecon_id+"#snowrecon-r2-shadow";
       await page.goto(url, {waitUntil: "domcontentloaded"});
       await page.waitForSelector("#snowPinBtn");
