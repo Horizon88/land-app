@@ -1632,6 +1632,55 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
+def check_swan(folder):
+    from snowrecon_swan import WINDOWS, COUNTIES, TIERS, pass_sites, verdict
+
+    labels = set(WINDOWS) | set(TIERS) | set("D_star Polygon MultiLineString west-us floor road steep intermediate transport capacity vertical".split())
+    keys = set("""n r2 floor_m se_m basis bounds center fits windows totals tiers sites screened passes distinct_pass_sites
+        rows records tribal_features tribal public private in_mask singles assemblies invalid road_reject relief_reject routed
+        deck zone area parcel snowrecon_id lat lon m2 road_m public_adjacent usfs_adjacent station pilot_storm_days
+        view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift calibration cat tracked
+        gates passed floor_verdict floor_stations vert_above_snowline_m pilot_capacity_days score tier binding_gate
+        wilderness scenic roadless geometry neighbors coordinates type feasible km round_trip_m_per_km
+        vert_above_floor_m ski_ac_above_floor ski_share models gross_models commercial_cat private_tracked tbar
+        ac_per_day days_without_refill floor road steep transport capacity vertical value threshold margin ski_ac
+        shortfall gate""".split()) | set(WINDOWS) | set(TIERS)
+    keys.update("bind_" + k for k in "floor intermediate capacity transport vertical road steep".split())
+
+    def visit(item):
+        if isinstance(item, dict):
+            require(set(item) <= keys, "Swan field " + str(set(item) - keys))
+            for value in item.values():
+                visit(value)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+        elif isinstance(item, str):
+            require(item in labels or re.fullmatch(r"MT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}", item)
+                    or (item.endswith(", MT") and set(item[:-4].split(", ")) <= set(COUNTIES)), "Swan text")
+        else:
+            require(item is None or math.isfinite(item), "Swan number")
+
+    files = {"fits.json", "report.json", "index.json", "README.md"}
+    require({p.name for p in folder.iterdir()} == files, folder)
+    for path in folder.iterdir():
+        text = path.read_text()
+        require(not re.search(r"owner|mail_|situs_|site_add|propertycardlink|coparcel_url|geocode|svc[.]mt[.]gov/msl/cadastral", text, re.I), path)
+        if path.suffix == ".json":
+            visit(json.loads(text))
+    data = json.loads((folder/"index.json").read_bytes())
+    for r in data["rows"]:
+        check_us_metrics(r)
+        decision = verdict(r)
+        require(decision["tier"] == r["tier"] and decision["binding_gate"] == r["binding_gate"]
+                == r["calibration"]["binding_gate"]
+                and decision.get("shortfall") == r["calibration"].get("shortfall"), "Swan gate decision")
+        require(r["tier"] == r["calibration"]["tier"] and r["passed"] is (r["tier"] == "pass")
+                and r["zone"] in WINDOWS and re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", r["parcel"]), folder)
+    require(data["distinct_pass_sites"] == len(pass_sites(data["rows"])), folder)
+    print("Checked Montana window fits, parcels and outlines", len(data["rows"]))
+
+
 def check_swmt(folder):
     zones = set("""flint-creek-north flint-creek-west anaconda-west pintler-south big-hole-north
         wise-river tobacco-root-south deer-lodge-west flint-creek-southwest pioneer-elkhorn
@@ -1966,6 +2015,7 @@ def main():
     else:
         from check_plateaus import check_plateaus
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
+    check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy

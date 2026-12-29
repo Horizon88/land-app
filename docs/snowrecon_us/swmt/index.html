@@ -15,7 +15,7 @@ section{display:grid;grid-template-columns:1.3fr 1fr;border-radius:15px;overflow
 select,button{font:inherit;background:white;border:1px solid #b8c8c6;color:inherit;padding:9px 14px;border-radius:9px}
 button{cursor:pointer}button:disabled{opacity:.5}#next{background:#105b50;color:white}
 b{border-radius:5px;background:#e6ebef;padding:3px 9px;font-size:13px;text-transform:uppercase}
-.pass{background:#cef1db;color:#105b38}.near{background:#ffebba;color:#724100}.unverified{background:#ebe6fc;color:#50338d}
+.fail{background:#ffe4e2;color:#882b2b}.discretion{background:#d3e6ff;color:#14448a}.pass{background:#cef1db;color:#105b38}.near{background:#ffebba;color:#724100}.unverified{background:#ebe6fc;color:#50338d}
 #parcel{font:14px/1.45 monospace;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin:12px 0}
 .line{padding:7px 0;border-bottom:1px solid #e6ebe9;font-variant-numeric:tabular-nums}
 #context,footer{font-size:14px;margin-top:15px}#context{color:#41585d}details{margin-top:10px}
@@ -24,6 +24,7 @@ b{border-radius:5px;background:#e6ebef;padding:3px 9px;font-size:13px;text-trans
 <main>
 <header><div><small>SNOWRECON &nbsp; / &nbsp; MINING DISTRICTS</small><h1>Southwest Montana</h1></div>
 <select id="tier" aria-label="Filter by tier" disabled><option value="">All plots</option></select></header>
+<p id="summary" hidden></p>
 <section>
 <div id="snowMap" aria-label="Parcel boundary"></div>
 <article aria-live="polite">
@@ -41,9 +42,9 @@ White outlines mark the selected land. Purple shows slopes from 23° and pink fr
 Private candidates only. Title, availability, winter road access and permits are unverified. Assemblies may share parcels.
 <details><summary>How to read this screen</summary>
 Pass requires every gate. Near indicates only a configured margin miss. Unverified means evidence is missing. A dash means no estimate.
-Snow depth histories within 60 km of each search window determine the fitted snow line. Capacity assumes four guests on terrain above that line.
+<span id="fitBasis">Snow depth histories within 60 km of each search window determine the fitted snow line.</span> Capacity assumes four guests on terrain above that line.
 Return and transport are separate full-parcel terrain checks. Road distance uses Census TIGER roads. Proximity to public land grants no access.
-The scan covers selected windows in six counties. A mining district does not establish that a parcel is a patented claim.
+<span id="scope">The scan covers selected windows in six counties. A mining district does not establish that a parcel is a patented claim.</span>
 <a href="snowrecon_us/swmt/report.json">Run report</a> · <a href="snowrecon_us/swmt/index.json">Plot data</a> · <a href="index.html#snowrecon-west-us">Western parcels</a>
 </details></footer>
 </main>
@@ -51,9 +52,23 @@ The scan covers selected windows in six counties. A mining district does not est
 <script src="snowrecon_map.js"></script>
 <script>
 const el=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const swan=params.get('deck')==='swan-bigbelt';
+const folder='snowrecon_us/'+(swan?'swan-bigbelt':'swmt')+'/';
+if(swan){
+  document.querySelector('small').textContent='SNOWRECON  /  MONTANA';
+  document.title=document.querySelector('h1').textContent='Swan, Big Belts & nearby ranges';
+  el('fitBasis').textContent='The screen checks stations within 60 km of the window center, then refits at each candidate centroid in qualifying windows.';
+  el('scope').textContent='Includes one rejected example per routed window. Discretion means a single terrain shortfall within the configured margin. An unknown snow line remains unverified.';
+  for(const a of document.querySelectorAll('details a'))a.href=a.href.replace('/swmt/','/swan-bigbelt/');
+}
 SnowReconMap.STYLE.plot.color=SnowReconMap.STYLE.parcel.color;
 L.Map.addInitHook(function(){
   if(this.getContainer().id!=='snowMap')return;
+  this.whenReady(()=>{
+    const edges=this._snowRow?.neighbors;
+    if(edges)L.geoJSON(edges,{interactive:false,style:{color:'#fff',weight:1.35,opacity:.9,fill:false,className:'mt-neighbors'}}).addTo(this);
+  });
   this.on('layeradd',({layer})=>{
     if(layer.feature?.properties?.id===this._snowRow?.snowrecon_id && layer instanceof L.Polygon){
       layer.setStyle({fill:false});
@@ -75,7 +90,12 @@ function display(i){
   el('parcel').textContent=r.parcel.replaceAll('+',' + ');
   el('parcel').scrollTop=0;
   el('metrics').replaceChildren();
-  const metres=m=>m==null?'—':Math.round(m)+' m';
+  const metres=m=>m==null?'—':(swan?m:Math.round(m))+' m';
+  if(swan && c.shortfall){
+    const g=c.shortfall;
+    const metric=g.gate==='intermediate'?'Return':'Relief';
+    line(metric+' '+metres(g.value),-g.margin+' m under '+g.threshold+' m · '+r.tier);
+  }
   line('Snow line · '+c.n+' stations',metres(c.floor_m));
   line('Vertical above snow line',metres(c.vert_above_floor_m));
   line('Total vertical',metres(r.drop));
@@ -83,18 +103,28 @@ function display(i){
   line('Sustained over 35°',r.steep_sustained?'Yes':'No');
   line('Road distance',metres(r.road_m));
   line('Cat route',r.cat.feasible?r.cat.km+' km':'No');
-  line('Private capacity',c.gates.capacity.value==null?'—':c.gates.capacity.value.toFixed(2)+' days');
+  line('Private capacity',c.gates.capacity.value==null?'—':(swan?c.gates.capacity.value:c.gates.capacity.value.toFixed(2))+' days');
+  if(swan){
+    line('Storm interval',r.pilot_storm_days+' days');
+    line('Surface lift / tracked', [r.lift,r.tracked.feasible].map(v=>v?'Yes':'No').join(' / '));
+    const flags=['wilderness','scenic','roadless'].filter(k=>r[k]);
+    if(flags.length)line('Within 50 m',flags.join(', '));
+  }
   el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',r.lat+', '+r.lon].join(' · ');
   SnowReconMap.unmount();
   el('back').disabled=i===0;el('next').disabled=i===rows.length-1;
-  el('link').href=location.pathname+'#'+r.snowrecon_id+'?layers=slope';
+  el('link').href=location.pathname+(swan?'?deck=swan-bigbelt':'')+'#'+r.snowrecon_id+'?layers=slope';
   history.replaceState(null,'',el('link').href);
   SnowReconMap.mount({...r,cf:'USA',deck:'west-us',westGeometry:r.geometry});
 }
-Promise.all([fetch('snowrecon_us/swmt/index.json').then(r=>r.json()),SnowReconMap.load()]).then(([data])=>{
+Promise.all([fetch(folder+'index.json').then(r=>r.json()),SnowReconMap.load()]).then(([data])=>{
   rows=data.rows;
+  if(swan){
+    el('summary').hidden=false;
+    el('summary').textContent=data.passes+' pass rows · '+data.distinct_pass_sites+' distinct pass sites · '+data.screened+' parcels screened';
+  }
   if(!rows.length){el('badge').textContent='No qualifying plots';return}
-  for(const tier of ['pass','near','unverified']){
+  for(const tier of swan?['pass','discretion','near','unverified','fail']:['pass','near','unverified']){
     const n=rows.filter(r=>r.tier===tier).length;
     const opt=new Option(tier+' · '+n,tier);opt.disabled=!n;el('tier').add(opt);
   }
@@ -106,7 +136,7 @@ Promise.all([fetch('snowrecon_us/swmt/index.json').then(r=>r.json()),SnowReconMa
     if(e.key==='ArrowRight')el('next').click();
     if(e.key==='ArrowLeft')el('back').click();
   });
-  display(Math.max(0,rows.findIndex(r=>r.snowrecon_id===location.hash.slice(1).split('?')[0])));
+  display(Math.max(0,rows.findIndex(r=>r.snowrecon_id===(location.hash.slice(1).split('?')[0]||params.get('plot')))));
 }).catch(e=>{el('badge').textContent='Unable to load plots';console.error(e)});
 </script>
 </html>
