@@ -1,0 +1,2210 @@
+{
+  "_inputs": {
+    "scripts/snowrecon_us_gates.py": "eb25d9ee44be5be8623000654a5f8dd9c302b079cf47ddeaf2256f7a6acbc0e8",
+    "scripts/snowrecon_us_gates.json": "25300ca0c5c20c29736e0ac39ab8443188637bf732e1377fe9da82296bb5e8f1",
+    "scripts/snowrecon_core.py": "15619f8ad57b7d48f100e1ab94889cad78c32acff80f8372ca6d7a408bcb1a06",
+    "scripts/snowrecon_snowline.py": "897ed4b9dbb825663bd24faf61d884ce751f89ed0bdf277d5d1131d4e51a5103",
+    "data/snowrecon_snowline.json": "ae16f85f7d589835a108ab0c0af396c31912b3c4e14cbdbd610ee9fbd3929554",
+    "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
+    "scripts/snowrecon_ladder_controls.py": "f0042c63e0b22c1f72b27264431d3ae2c1be278bcd22bc9884aaf43fc0a2cae9",
+    "scripts/snowrecon_ladder_validation.py": "69c1e3722dba45c0b5951185897851c78390f97cc1c357f6de61c5b98f4de2e3",
+    "scripts/snowrecon_inholdings.py": "a6f477eda6bba0a4c7b71f32a8697cbc488f7fffe0d3c1a00eb1fd8f970fd8db",
+    "data/snowrecon_us_calibration.json": "f5d93e65965e4f8dc29a3b594fc784d136ab44ae3b5fc50d9505cec0bf473981",
+    "docs/bitterroot/index.json": "c5c99a427945643792ad751bec4b9e8cc954c0f0f89db04f5bf50dbac3213ab9"
+  },
+  "diagnostic": true,
+  "geometry_source": "\u00a9 OpenStreetMap contributors, ODbL. Operating ski area winter_sports ways.",
+  "summary": {
+    "R0": {
+      "passes": 12,
+      "false_negatives": 0,
+      "unverified": 5,
+      "no_dem": 0,
+      "fits_losing_qualification": 3
+    },
+    "R1": {
+      "passes": 11,
+      "false_negatives": 0,
+      "unverified": 6,
+      "no_dem": 0,
+      "fits_losing_qualification": 1
+    },
+    "R2": {
+      "passes": 15,
+      "false_negatives": 0,
+      "unverified": 2,
+      "no_dem": 0,
+      "fits_losing_qualification": 1
+    }
+  },
+  "interpretation": "Operating areas test false negatives only. No negative controls or independent snowfall truth. Keep R0 as the only gating fit.",
+  "r1_scope": "Expanded sites use the nearest configured crest vertex, which can be outside the local range. Treat these as sensitivity probes only.",
+  "original_controls": {
+    "R0": {
+      "passes": 5,
+      "false_negatives": 0,
+      "unverified": 1,
+      "no_dem": 0,
+      "fits_losing_qualification": 1
+    },
+    "R1": {
+      "passes": 4,
+      "false_negatives": 0,
+      "unverified": 2,
+      "no_dem": 0,
+      "fits_losing_qualification": 0
+    },
+    "R2": {
+      "passes": 5,
+      "false_negatives": 0,
+      "unverified": 1,
+      "no_dem": 0,
+      "fits_losing_qualification": 0
+    }
+  },
+  "bitterroot": {
+    "ward": {
+      "lat": 46.25,
+      "lon": -114.23,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 6,
+          "r2": 0.20977347082644804,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "433:MT:SNTL": null,
+              "588:ID:SNTL": null,
+              "735:ID:SNTL": null,
+              "760:MT:SNTL": null,
+              "835:MT:SNTL": null,
+              "836:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          }
+        },
+        "R1": {
+          "floor_m": 2023.2788758906981,
+          "se_m": 61.5689548917709,
+          "n": 10,
+          "r2": 0.7748958448771859,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "313:MT:SNTL": 2007.641447379676,
+              "349:MT:SNTL": 2003.1485904713297,
+              "381:MT:SNTL": 2002.3094246897485,
+              "410:MT:SNTL": 1987.4464062459567,
+              "433:MT:SNTL": 2041.9708941459612,
+              "604:MT:SNTL": 2048.398109144251,
+              "760:MT:SNTL": 2035.0165166030288,
+              "850:MT:SNTL": 2043.5834229041836,
+              "901:MT:SNTL": 2055.2181703922242,
+              "930:MT:SNTL": 2014.090186988925
+            },
+            "qualified": 10,
+            "spread_m": 67.77176414626751
+          }
+        },
+        "R2": {
+          "floor_m": 1622.167106597731,
+          "se_m": 97.96540641078867,
+          "n": 7,
+          "r2": 0.7308179455132839,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "433:MT:SNTL": 1578.1019062116109,
+              "588:ID:SNTL": 1673.8548058598014,
+              "735:ID:SNTL": 1650.442587483279,
+              "760:MT:SNTL": 1594.882634315254,
+              "835:MT:SNTL": 1623.862734784904,
+              "836:MT:SNTL": 1650.2321135602042,
+              "USC00247894": null
+            },
+            "qualified": 6,
+            "spread_m": 95.75289964819058
+          }
+        }
+      }
+    },
+    "cards": {
+      "13136604101030000": {
+        "lat": 46.223839,
+        "lon": -114.225369,
+        "low": 1343.2,
+        "high": 1544.4,
+        "rungs": {
+          "R0": {
+            "floor_m": null,
+            "se_m": null,
+            "n": 7,
+            "r2": 0.2427386378958854,
+            "basis": "unverified",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": null,
+                "588:ID:SNTL": null,
+                "662:MT:SNTL": null,
+                "735:ID:SNTL": null,
+                "760:MT:SNTL": null,
+                "835:MT:SNTL": null,
+                "836:MT:SNTL": null
+              },
+              "qualified": 0,
+              "spread_m": null
+            },
+            "vertical_bound_m": null,
+            "bound_result": "unverified"
+          },
+          "R1": {
+            "floor_m": 2048.398109144251,
+            "se_m": 60.309060994337926,
+            "n": 9,
+            "r2": 0.7378098874530493,
+            "basis": "D_star",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "313:MT:SNTL": 2036.0403741481084,
+                "349:MT:SNTL": 2029.781988527613,
+                "381:MT:SNTL": 2027.9643395987669,
+                "410:MT:SNTL": 2002.6325830316111,
+                "433:MT:SNTL": 2087.363587004651,
+                "760:MT:SNTL": 2059.3983211143886,
+                "850:MT:SNTL": 2062.0730682191215,
+                "901:MT:SNTL": 2075.97889377409,
+                "930:MT:SNTL": 2040.149642119485
+              },
+              "qualified": 9,
+              "spread_m": 84.73100397303983
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          },
+          "R2": {
+            "floor_m": 1623.2442247342133,
+            "se_m": 84.02221379753908,
+            "n": 8,
+            "r2": 0.7308336538323603,
+            "basis": "D_star",
+            "coop_checked": 4,
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": 1585.8048739835174,
+                "588:ID:SNTL": 1668.2668968181617,
+                "662:MT:SNTL": 1622.167106597731,
+                "735:ID:SNTL": 1647.1080393950685,
+                "760:MT:SNTL": 1602.249578410845,
+                "835:MT:SNTL": 1624.8560764559122,
+                "836:MT:SNTL": 1646.631454923128,
+                "USC00247894": null
+              },
+              "qualified": 7,
+              "spread_m": 82.46202283464436
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          }
+        }
+      },
+      "13146721101410000": {
+        "lat": 46.259625,
+        "lon": -114.235561,
+        "low": 1323.1,
+        "high": 1509.2,
+        "rungs": {
+          "R0": {
+            "floor_m": null,
+            "se_m": null,
+            "n": 6,
+            "r2": 0.20977347082644804,
+            "basis": "unverified",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": null,
+                "588:ID:SNTL": null,
+                "735:ID:SNTL": null,
+                "760:MT:SNTL": null,
+                "835:MT:SNTL": null,
+                "836:MT:SNTL": null
+              },
+              "qualified": 0,
+              "spread_m": null
+            },
+            "vertical_bound_m": null,
+            "bound_result": "unverified"
+          },
+          "R1": {
+            "floor_m": 2015.3505332865234,
+            "se_m": 56.4548330495037,
+            "n": 11,
+            "r2": 0.7710518943295526,
+            "basis": "D_star",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "313:MT:SNTL": 2000.5870076659814,
+                "349:MT:SNTL": 1996.4493868586433,
+                "381:MT:SNTL": 1995.6092939999014,
+                "410:MT:SNTL": 1982.2583063172642,
+                "433:MT:SNTL": 2030.7863279865423,
+                "604:MT:SNTL": 2034.4136087971533,
+                "657:MT:SNTL": 2023.2788758906981,
+                "760:MT:SNTL": 2025.5144511130209,
+                "850:MT:SNTL": 2033.7004278065847,
+                "901:MT:SNTL": 2044.1660397271403,
+                "930:MT:SNTL": 2006.3950861219116
+              },
+              "qualified": 11,
+              "spread_m": 61.90773340987607
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          },
+          "R2": {
+            "floor_m": 1622.167106597731,
+            "se_m": 97.96540641078867,
+            "n": 7,
+            "r2": 0.7308179455132839,
+            "basis": "D_star",
+            "coop_checked": 5,
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": 1578.1019062116109,
+                "588:ID:SNTL": 1673.8548058598014,
+                "735:ID:SNTL": 1650.442587483279,
+                "760:MT:SNTL": 1594.882634315254,
+                "835:MT:SNTL": 1623.862734784904,
+                "836:MT:SNTL": 1650.2321135602042,
+                "USC00247894": null
+              },
+              "qualified": 6,
+              "spread_m": 95.75289964819058
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          }
+        }
+      },
+      "13146709101190000": {
+        "lat": 46.2891,
+        "lon": -114.23421,
+        "low": 1433.0,
+        "high": 1705.0,
+        "rungs": {
+          "R0": {
+            "floor_m": null,
+            "se_m": null,
+            "n": 6,
+            "r2": 0.20977347082644804,
+            "basis": "unverified",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": null,
+                "588:ID:SNTL": null,
+                "735:ID:SNTL": null,
+                "760:MT:SNTL": null,
+                "835:MT:SNTL": null,
+                "836:MT:SNTL": null
+              },
+              "qualified": 0,
+              "spread_m": null
+            },
+            "vertical_bound_m": null,
+            "bound_result": "unverified"
+          },
+          "R1": {
+            "floor_m": 1989.3755674284866,
+            "se_m": 59.94009109728856,
+            "n": 12,
+            "r2": 0.718594475744015,
+            "basis": "D_star",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "313:MT:SNTL": 1976.2887578251307,
+                "349:MT:SNTL": 1970.5477177835867,
+                "381:MT:SNTL": 1967.8520251203468,
+                "410:MT:SNTL": 1951.6461001821278,
+                "433:MT:SNTL": 2000.5308775372882,
+                "604:MT:SNTL": 1999.676423579693,
+                "657:MT:SNTL": 1994.0045707786564,
+                "760:MT:SNTL": 1997.210311440601,
+                "783:MT:SNTL": 2015.3505332865234,
+                "850:MT:SNTL": 2004.8808131626317,
+                "901:MT:SNTL": 2014.3804950405838,
+                "930:MT:SNTL": 1979.6139183903076
+              },
+              "qualified": 12,
+              "spread_m": 63.70443310439555
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          },
+          "R2": {
+            "floor_m": 1622.167106597731,
+            "se_m": 97.96540641078867,
+            "n": 7,
+            "r2": 0.7308179455132839,
+            "basis": "D_star",
+            "coop_checked": 5,
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": 1578.1019062116109,
+                "588:ID:SNTL": 1673.8548058598014,
+                "735:ID:SNTL": 1650.442587483279,
+                "760:MT:SNTL": 1594.882634315254,
+                "835:MT:SNTL": 1623.862734784904,
+                "836:MT:SNTL": 1650.2321135602042,
+                "USC00247894": null
+              },
+              "qualified": 6,
+              "spread_m": 95.75289964819058
+            },
+            "vertical_bound_m": 82.83289340226906,
+            "bound_result": "fail"
+          }
+        }
+      },
+      "13146733101270000": {
+        "lat": 46.238358,
+        "lon": -114.233991,
+        "low": 1322.1,
+        "high": 1656.7,
+        "rungs": {
+          "R0": {
+            "floor_m": null,
+            "se_m": null,
+            "n": 7,
+            "r2": 0.2427386378958854,
+            "basis": "unverified",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": null,
+                "588:ID:SNTL": null,
+                "662:MT:SNTL": null,
+                "735:ID:SNTL": null,
+                "760:MT:SNTL": null,
+                "835:MT:SNTL": null,
+                "836:MT:SNTL": null
+              },
+              "qualified": 0,
+              "spread_m": null
+            },
+            "vertical_bound_m": null,
+            "bound_result": "unverified"
+          },
+          "R1": {
+            "floor_m": 2023.2788758906981,
+            "se_m": 61.5689548917709,
+            "n": 10,
+            "r2": 0.7748958448771859,
+            "basis": "D_star",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "313:MT:SNTL": 2007.641447379676,
+                "349:MT:SNTL": 2003.1485904713297,
+                "381:MT:SNTL": 2002.3094246897485,
+                "410:MT:SNTL": 1987.4464062459567,
+                "433:MT:SNTL": 2041.9708941459612,
+                "604:MT:SNTL": 2048.398109144251,
+                "760:MT:SNTL": 2035.0165166030288,
+                "850:MT:SNTL": 2043.5834229041836,
+                "901:MT:SNTL": 2055.2181703922242,
+                "930:MT:SNTL": 2014.090186988925
+              },
+              "qualified": 10,
+              "spread_m": 67.77176414626751
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          },
+          "R2": {
+            "floor_m": 1623.2442247342133,
+            "se_m": 84.02221379753908,
+            "n": 8,
+            "r2": 0.7308336538323603,
+            "basis": "D_star",
+            "coop_checked": 5,
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": 1585.8048739835174,
+                "588:ID:SNTL": 1668.2668968181617,
+                "662:MT:SNTL": 1622.167106597731,
+                "735:ID:SNTL": 1647.1080393950685,
+                "760:MT:SNTL": 1602.249578410845,
+                "835:MT:SNTL": 1624.8560764559122,
+                "836:MT:SNTL": 1646.631454923128,
+                "USC00247894": null
+              },
+              "qualified": 7,
+              "spread_m": 82.46202283464436
+            },
+            "vertical_bound_m": 33.45577526578677,
+            "bound_result": "fail"
+          }
+        }
+      },
+      "13146709101240000": {
+        "lat": 46.293037,
+        "lon": -114.234642,
+        "low": 1375.4,
+        "high": 1690.1,
+        "rungs": {
+          "R0": {
+            "floor_m": null,
+            "se_m": null,
+            "n": 6,
+            "r2": 0.20977347082644804,
+            "basis": "unverified",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": null,
+                "588:ID:SNTL": null,
+                "735:ID:SNTL": null,
+                "760:MT:SNTL": null,
+                "835:MT:SNTL": null,
+                "836:MT:SNTL": null
+              },
+              "qualified": 0,
+              "spread_m": null
+            },
+            "vertical_bound_m": null,
+            "bound_result": "unverified"
+          },
+          "R1": {
+            "floor_m": 1989.3755674284866,
+            "se_m": 59.94009109728856,
+            "n": 12,
+            "r2": 0.718594475744015,
+            "basis": "D_star",
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "313:MT:SNTL": 1976.2887578251307,
+                "349:MT:SNTL": 1970.5477177835867,
+                "381:MT:SNTL": 1967.8520251203468,
+                "410:MT:SNTL": 1951.6461001821278,
+                "433:MT:SNTL": 2000.5308775372882,
+                "604:MT:SNTL": 1999.676423579693,
+                "657:MT:SNTL": 1994.0045707786564,
+                "760:MT:SNTL": 1997.210311440601,
+                "783:MT:SNTL": 2015.3505332865234,
+                "850:MT:SNTL": 2004.8808131626317,
+                "901:MT:SNTL": 2014.3804950405838,
+                "930:MT:SNTL": 1979.6139183903076
+              },
+              "qualified": 12,
+              "spread_m": 63.70443310439555
+            },
+            "vertical_bound_m": 0.0,
+            "bound_result": "fail"
+          },
+          "R2": {
+            "floor_m": 1622.167106597731,
+            "se_m": 97.96540641078867,
+            "n": 7,
+            "r2": 0.7308179455132839,
+            "basis": "D_star",
+            "coop_checked": 5,
+            "leave_one_out": {
+              "by_omitted_station_m": {
+                "433:MT:SNTL": 1578.1019062116109,
+                "588:ID:SNTL": 1673.8548058598014,
+                "735:ID:SNTL": 1650.442587483279,
+                "760:MT:SNTL": 1594.882634315254,
+                "835:MT:SNTL": 1623.862734784904,
+                "836:MT:SNTL": 1650.2321135602042,
+                "USC00247894": null
+              },
+              "qualified": 6,
+              "spread_m": 95.75289964819058
+            },
+            "vertical_bound_m": 67.93289340226897,
+            "bound_result": "fail"
+          }
+        }
+      }
+    },
+    "comparison": {
+      "Lost Trail": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "floor_tier": "unverified",
+          "spread_m": null
+        },
+        "R1": {
+          "floor_m": 2112.2133519260487,
+          "se_m": 61.346174653399665,
+          "floor_tier": "pass",
+          "spread_m": 92.11849710467959
+        },
+        "R2": {
+          "floor_m": null,
+          "se_m": null,
+          "floor_tier": "unverified",
+          "spread_m": null
+        }
+      },
+      "Montana Snowbowl": {
+        "R0": {
+          "floor_m": 1715.2600637495977,
+          "se_m": 95.05508314592444,
+          "floor_tier": "pass",
+          "spread_m": null
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "floor_tier": "unverified",
+          "spread_m": null
+        },
+        "R2": {
+          "floor_m": 1698.7952444346934,
+          "se_m": 55.34805665331658,
+          "floor_tier": "pass",
+          "spread_m": 103.91603243285226
+        }
+      }
+    },
+    "verdict": {
+      "R0": "0 of 5 below the vertical cutoff, 5 unverified.",
+      "R1": "5 of 5 below the vertical cutoff, 0 unverified. Fitted floors span 1989.4\u20132048.4 m.",
+      "R2": "5 of 5 below the vertical cutoff, 0 unverified. Fitted floors span 1622.2\u20131623.2 m."
+    }
+  },
+  "controls": {
+    "Discovery Basin": {
+      "osm_way": 1263735248,
+      "polygon_sha256": "d0f1f71dd72cebeda9b0c8dc48c9df8c1490c9bc556154b93d476f3041295956",
+      "lat": 46.26528503899679,
+      "lon": -113.25104171158014,
+      "state": "MT",
+      "crest": "flint-creek",
+      "crest_selection": "original",
+      "crest_vertex_km": 9.67893139027314,
+      "dem_source": "USGS_13 n47w114",
+      "base_m": 1733.071533203125,
+      "top_m": 2485.908203125,
+      "rungs": {
+        "R0": {
+          "floor_m": 2075.97889377409,
+          "se_m": 58.23346431030708,
+          "n": 8,
+          "r2": 0.7804062872581197,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "313:MT:SNTL": 2059.4470009265683,
+              "349:MT:SNTL": 2057.3131295976614,
+              "381:MT:SNTL": 2057.8893719675757,
+              "410:MT:SNTL": 2034.1526201097627,
+              "433:MT:SNTL": 2115.2271527428074,
+              "760:MT:SNTL": 2095.666765216501,
+              "850:MT:SNTL": 2105.9778027951384,
+              "930:MT:SNTL": 2070.534082112568
+            },
+            "qualified": 8,
+            "spread_m": 81.07453263304478
+          },
+          "vert_above_floor_m": 409.92930935091,
+          "ski_ac_above_floor": 852.810092519481,
+          "ski_share": 0.5567619016890638,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1988.9438474871517,
+          "se_m": 104.22258848082905,
+          "n": 9,
+          "r2": 0.5956999532301033,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "313:MT:SNTL": 1995.1831249873956,
+              "315:MT:SNTL": 1949.2764285130827,
+              "414:MT:SNTL": 2039.6277159319181,
+              "487:MT:SNTL": 1873.345663418393,
+              "656:MT:SNTL": 1999.2443563246984,
+              "657:MT:SNTL": 2008.5022606731284,
+              "722:MT:SNTL": 1988.631258425788,
+              "850:MT:SNTL": 1999.5148112566371,
+              "903:MT:SNTL": 2010.2320911732718
+            },
+            "qualified": 9,
+            "spread_m": 166.28205251352506
+          },
+          "vert_above_floor_m": 496.96435563784826,
+          "ski_ac_above_floor": 1002.1852956163824,
+          "ski_share": 0.5840834137419532,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 2075.385382078242,
+          "se_m": 50.72242922442179,
+          "n": 9,
+          "r2": 0.8527099016548588,
+          "basis": "D_star",
+          "coop_checked": 4,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "313:MT:SNTL": 2054.9900597265128,
+              "349:MT:SNTL": 2057.177551816708,
+              "381:MT:SNTL": 2061.9099290108247,
+              "410:MT:SNTL": 2056.630703097412,
+              "433:MT:SNTL": 2099.3874697612846,
+              "760:MT:SNTL": 2094.8791068005094,
+              "850:MT:SNTL": 2108.2548211118774,
+              "930:MT:SNTL": 2070.0651767373092,
+              "USC00242275": 2075.97889377409
+            },
+            "qualified": 9,
+            "spread_m": 53.264761385364636
+          },
+          "vert_above_floor_m": 410.52282104675805,
+          "ski_ac_above_floor": 853.7243824309095,
+          "ski_share": 0.5569814119202309,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Lost Trail": {
+      "osm_way": 1290903952,
+      "polygon_sha256": "ea6f05d2691567c0855ba6a1f25842ebcd9e89c5893be27b365797746084daf7",
+      "lat": 45.6970321390027,
+      "lon": -113.95750066894173,
+      "state": "MT",
+      "crest": "bitterroot",
+      "crest_selection": "original",
+      "crest_vertex_km": 0.8056738411246144,
+      "dem_source": "USGS_13 n46w114",
+      "base_m": 1934.721923828125,
+      "top_m": 2495.82763671875,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 4,
+          "r2": 0.5138579179032426,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "381:MT:SNTL": null,
+              "433:MT:SNTL": null,
+              "662:MT:SNTL": null,
+              "727:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R1": {
+          "floor_m": 2112.2133519260487,
+          "se_m": 61.346174653399665,
+          "n": 12,
+          "r2": 0.7212824862604156,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "313:MT:SNTL": 2110.835213946705,
+              "349:MT:SNTL": 2102.0277895843387,
+              "355:MT:SNTL": 2106.009375161674,
+              "381:MT:SNTL": 2096.2754677995204,
+              "410:MT:SNTL": 2060.85220642693,
+              "433:MT:SNTL": 2152.9707035316096,
+              "436:MT:SNTL": 2118.012341666726,
+              "576:MT:SNTL": 2093.6295263282923,
+              "656:MT:SNTL": 2108.8794191653014,
+              "760:MT:SNTL": 2133.0264880854565,
+              "850:MT:SNTL": 2135.58291391486,
+              "930:MT:SNTL": 2113.163186405845
+            },
+            "qualified": 12,
+            "spread_m": 92.11849710467959
+          },
+          "vert_above_floor_m": 383.61428479270126,
+          "ski_ac_above_floor": 558.1369251198863,
+          "ski_share": 0.5149442582586691,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.7842529729439289,
+          "basis": "unverified",
+          "coop_checked": 4,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "381:MT:SNTL": null,
+              "433:MT:SNTL": null,
+              "662:MT:SNTL": null,
+              "727:MT:SNTL": null,
+              "USC00108080": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        }
+      }
+    },
+    "Montana Snowbowl": {
+      "osm_way": 1335348646,
+      "polygon_sha256": "2153deb523f850c7f8f2a235dd401b493fb567eb770b8fd432b360171595dc5a",
+      "lat": 47.02146629212132,
+      "lon": -114.00395127590994,
+      "state": "MT",
+      "crest": "rattlesnake",
+      "crest_selection": "original",
+      "crest_vertex_km": 4.600102206838704,
+      "dem_source": "USGS_13 n48w114, n48w115",
+      "base_m": 1460.5145263671875,
+      "top_m": 2301.235107421875,
+      "rungs": {
+        "R0": {
+          "floor_m": 1715.2600637495977,
+          "se_m": 95.05508314592444,
+          "n": 6,
+          "r2": 0.7186826978576879,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "562:MT:SNTL": null,
+              "604:MT:SNTL": null,
+              "657:MT:SNTL": null,
+              "667:MT:SNTL": null,
+              "783:MT:SNTL": null,
+              "901:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": 585.9750436722773,
+          "ski_ac_above_floor": 1380.6024767951994,
+          "ski_share": 0.8154802738166479,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 4,
+          "r2": 0.7414297651127343,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "346:MT:SNTL": null,
+              "530:MT:SNTL": null,
+              "646:MT:SNTL": null,
+              "783:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 1698.7952444346934,
+          "se_m": 55.34805665331658,
+          "n": 13,
+          "r2": 0.8882559339662686,
+          "basis": "D_star",
+          "coop_checked": 8,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "562:MT:SNTL": 1710.3332028199939,
+              "604:MT:SNTL": 1677.652555600009,
+              "657:MT:SNTL": 1660.6974142203835,
+              "667:MT:SNTL": 1764.6134466532358,
+              "783:MT:SNTL": 1696.4344554186264,
+              "901:MT:SNTL": 1698.742407884511,
+              "USC00240075": 1700.5567534066968,
+              "USC00245043": 1701.4697125860448,
+              "USC00245740": 1699.4680218245248,
+              "USC00246685": 1692.9521436404457,
+              "USC00247286": 1700.7863006902937,
+              "USC00247448": 1693.5514151262762,
+              "USC00247894": 1698.0670822372213
+            },
+            "qualified": 13,
+            "spread_m": 103.91603243285226
+          },
+          "vert_above_floor_m": 602.4398629871816,
+          "ski_ac_above_floor": 1411.5647810930352,
+          "ski_share": 0.8166988347987705,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Tamarack": {
+      "osm_way": 1232164006,
+      "polygon_sha256": "5fab97bc2d4658bb005e7524659a26e908897bc0485331b8c1e199829607e562",
+      "lat": 44.68293467901579,
+      "lon": -116.14072731228461,
+      "state": "ID",
+      "crest": "west-mountains",
+      "crest_selection": "original",
+      "crest_vertex_km": 2.337266557670567,
+      "dem_source": "USGS_13 n45w117",
+      "base_m": 1477.2498779296875,
+      "top_m": 2337.6181640625,
+      "rungs": {
+        "R0": {
+          "floor_m": 1697.68332024493,
+          "se_m": 29.4779255266559,
+          "n": 10,
+          "r2": 0.8796385958795261,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1670.9252421225551,
+              "319:ID:SNTL": 1720.8768318714137,
+              "338:ID:SNTL": 1696.713092395007,
+              "370:ID:SNTL": 1701.3913804666954,
+              "423:ID:SNTL": 1699.4103486888905,
+              "439:ID:SNTL": 1696.8678749232583,
+              "740:ID:SNTL": 1694.6456788952396,
+              "782:ID:SNTL": 1692.7416511159806,
+              "855:ID:SNTL": 1710.3486783680294,
+              "979:ID:SNTL": 1679.6022566862362
+            },
+            "qualified": 10,
+            "spread_m": 49.95158974885862
+          },
+          "vert_above_floor_m": 639.93484381757,
+          "ski_ac_above_floor": 1002.3335588452627,
+          "ski_share": 0.6852436861221387,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1684.009151499797,
+          "se_m": 56.837669557362766,
+          "n": 10,
+          "r2": 0.7802745707971359,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1539.5655466504268,
+              "312:ID:SNTL": 1685.383047774155,
+              "319:ID:SNTL": 1726.806264573852,
+              "338:ID:SNTL": 1687.656437688721,
+              "370:ID:SNTL": 1694.8136465787632,
+              "423:ID:SNTL": 1679.633624696809,
+              "439:ID:SNTL": 1685.69171840854,
+              "550:ID:SNTL": 1685.697037774213,
+              "637:ID:SNTL": 1691.1746502541996,
+              "740:ID:SNTL": 1685.2484368039604
+            },
+            "qualified": 10,
+            "spread_m": 187.24071792342534
+          },
+          "vert_above_floor_m": 653.6090125627029,
+          "ski_ac_above_floor": 1034.654942741168,
+          "ski_share": 0.6908379943572737,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 1726.3733833406977,
+          "se_m": 29.348345992651005,
+          "n": 13,
+          "r2": 0.8282936076571379,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1722.6741393326242,
+              "319:ID:SNTL": 1740.875387317107,
+              "338:ID:SNTL": 1724.4045569850693,
+              "370:ID:SNTL": 1730.0887509564188,
+              "423:ID:SNTL": 1730.18200953464,
+              "439:ID:SNTL": 1722.9689543294965,
+              "740:ID:SNTL": 1722.3063286978402,
+              "782:ID:SNTL": 1722.3313509242416,
+              "855:ID:SNTL": 1735.8352631367268,
+              "979:ID:SNTL": 1725.0219517281369,
+              "USC00101514": 1710.9144975319805,
+              "USC00105708": 1737.5582118284353,
+              "USC00109950": 1711.5166807256874
+            },
+            "qualified": 13,
+            "spread_m": 29.960889785126483
+          },
+          "vert_above_floor_m": 611.2447807218023,
+          "ski_ac_above_floor": 936.059895535769,
+          "ski_share": 0.67344,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Brundage": {
+      "osm_way": 1472725361,
+      "polygon_sha256": "17e39a3a57d261f1a530c0bb6087bc8b32ba5aa048cc8e6ce77ca62090474c69",
+      "lat": 45.001084374728826,
+      "lon": -116.143442047686,
+      "state": "ID",
+      "crest": "west-mountains",
+      "crest_selection": "original",
+      "crest_vertex_km": 13.286616098997428,
+      "dem_source": "USGS_13 n45w117, n46w117",
+      "base_m": 1788.92822265625,
+      "top_m": 2337.004638671875,
+      "rungs": {
+        "R0": {
+          "floor_m": 1677.3167632226684,
+          "se_m": 49.78309949641942,
+          "n": 7,
+          "r2": 0.7984139098439116,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1485.4239738582305,
+              "319:ID:SNTL": 1718.284423960278,
+              "338:ID:SNTL": 1676.7520823841671,
+              "370:ID:SNTL": 1681.846994644352,
+              "740:ID:SNTL": 1674.7450539508413,
+              "782:ID:SNTL": 1670.2888768863825,
+              "855:ID:SNTL": 1697.1037744300322
+            },
+            "qualified": 7,
+            "spread_m": 232.86045010204748
+          },
+          "vert_above_floor_m": 548.076416015625,
+          "ski_ac_above_floor": 769.2637630454324,
+          "ski_share": 0.6940053949216399,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1689.3084668617737,
+          "se_m": 40.9111650835403,
+          "n": 7,
+          "r2": 0.8829865750365743,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1601.911293329894,
+              "319:ID:SNTL": 1730.091239998297,
+              "338:ID:SNTL": 1687.9851759614126,
+              "370:ID:SNTL": 1694.499952321593,
+              "423:ID:SNTL": 1689.8657295679793,
+              "439:ID:SNTL": 1688.6276140913758,
+              "740:ID:SNTL": 1685.132162998025
+            },
+            "qualified": 7,
+            "spread_m": 128.17994666840286
+          },
+          "vert_above_floor_m": 548.076416015625,
+          "ski_ac_above_floor": 769.2637630454324,
+          "ski_share": 0.6940053949216399,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 1726.1113837036694,
+          "se_m": 37.5737656853365,
+          "n": 10,
+          "r2": 0.7808018477221771,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1016:ID:SNTL": 1722.048492079712,
+              "319:ID:SNTL": 1744.7959839904738,
+              "338:ID:SNTL": 1721.9810302539413,
+              "370:ID:SNTL": 1730.582523490787,
+              "740:ID:SNTL": 1719.1672462289152,
+              "782:ID:SNTL": 1719.929980771512,
+              "855:ID:SNTL": 1738.3835484879062,
+              "USC00101514": 1705.9449050216072,
+              "USC00105708": 1740.8693071311868,
+              "USC00109950": 1706.9945755328315
+            },
+            "qualified": 10,
+            "spread_m": 38.85107896886666
+          },
+          "vert_above_floor_m": 548.076416015625,
+          "ski_ac_above_floor": 769.2637630454324,
+          "ski_share": 0.6940053949216399,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Grand Targhee": {
+      "osm_way": 952802401,
+      "polygon_sha256": "24dd962e58a8abf9047398d872cb5e6a99a8a25d596104c09d42902d508a5de5",
+      "lat": 43.782532367460625,
+      "lon": -110.9452615849955,
+      "state": "WY",
+      "crest": "tetons",
+      "crest_selection": "original",
+      "crest_vertex_km": 12.587894922256638,
+      "dem_source": "USGS_13 n44w111",
+      "base_m": 2273.070556640625,
+      "top_m": 3021.573486328125,
+      "rungs": {
+        "R0": {
+          "floor_m": 1850.4435154755413,
+          "se_m": 76.65248083299106,
+          "n": 7,
+          "r2": 0.9060767601034104,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1082:WY:SNTL": 1868.920074256812,
+              "314:WY:SNTL": 1844.4431617466814,
+              "499:WY:SNTL": 1897.554235941103,
+              "577:WY:SNTL": 1855.690538838834,
+              "689:WY:SNTL": 1854.726840955024,
+              "695:ID:SNTL": 1791.6013810571208,
+              "764:WY:SNTL": 1834.0887113788176
+            },
+            "qualified": 7,
+            "spread_m": 105.95285488398213
+          },
+          "vert_above_floor_m": 748.5029296875,
+          "ski_ac_above_floor": 1547.9422411247638,
+          "ski_share": 0.7654512573621056,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 2,
+          "r2": 1.0000000000000002,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1082:WY:SNTL": null,
+              "499:WY:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 2022.0173018963346,
+          "se_m": 41.66467810305157,
+          "n": 11,
+          "r2": 0.890803595360027,
+          "basis": "D_star",
+          "coop_checked": 9,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1082:WY:SNTL": 2016.9262576009005,
+              "314:WY:SNTL": 2030.0736468468579,
+              "499:WY:SNTL": 2039.920540449985,
+              "577:WY:SNTL": 2027.7464890112078,
+              "689:WY:SNTL": 2017.6159716989516,
+              "695:ID:SNTL": 2027.7575539734057,
+              "764:WY:SNTL": 2029.8305194078537,
+              "USC00100470": 2041.8523642196762,
+              "USC00108937": 1985.1100185366508,
+              "USC00480140": 1996.9461527365863,
+              "USC00486440": 2019.1966470188743
+            },
+            "qualified": 11,
+            "spread_m": 56.742345683025405
+          },
+          "vert_above_floor_m": 748.5029296875,
+          "ski_ac_above_floor": 1547.9422411247638,
+          "ski_share": 0.7654512573621056,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Bridger Bowl": {
+      "osm_way": 1228627171,
+      "polygon_sha256": "283c925ab7bfb42fb06fa5fe4580baeac8255054d8f62cf26b7bf449e1c03ce2",
+      "lat": 45.81584530397937,
+      "lon": -110.91359322356433,
+      "state": "MT",
+      "crest": "flint-creek",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 183.33978775057255,
+      "dem_source": "USGS_13 n46w111",
+      "base_m": 1798.1895751953125,
+      "top_m": 2682.507568359375,
+      "rungs": {
+        "R0": {
+          "floor_m": 2131.275427925931,
+          "se_m": 114.5424657680247,
+          "n": 6,
+          "r2": 0.47094137935025115,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "365:MT:SNTL": null,
+              "578:MT:SNTL": null,
+              "700:MT:SNTL": null,
+              "725:MT:SNTL": null,
+              "754:MT:SNTL": null,
+              "929:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": 551.2321404334439,
+          "ski_ac_above_floor": 558.8288201879944,
+          "ski_share": 0.5690739808756919,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 2175.6646794454377,
+          "se_m": 48.14225751691766,
+          "n": 17,
+          "r2": 0.7468567377241235,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1105:MT:SNTL": 2143.9841843779122,
+              "360:MT:SNTL": 2183.8732145938475,
+              "363:MT:SNTL": 2171.6463699975675,
+              "365:MT:SNTL": 2198.093343335837,
+              "385:MT:SNTL": 2174.9706440634186,
+              "578:MT:SNTL": 2183.7241858684783,
+              "590:MT:SNTL": 2172.8811169457595,
+              "603:MT:SNTL": 2183.4179305554744,
+              "635:MT:SNTL": 2174.552699600221,
+              "690:MT:SNTL": 2183.476797075906,
+              "696:MT:SNTL": 2174.2378371458103,
+              "700:MT:SNTL": 2150.930291151874,
+              "725:MT:SNTL": 2162.631344168165,
+              "754:MT:SNTL": 2187.893637688097,
+              "893:MT:SNTL": 2164.964691784871,
+              "916:MT:SNTL": 2176.922728060223,
+              "929:MT:SNTL": 2188.9125784274393
+            },
+            "qualified": 17,
+            "spread_m": 54.10915895792459
+          },
+          "vert_above_floor_m": 506.84288891393726,
+          "ski_ac_above_floor": 470.3650936227492,
+          "ski_share": 0.5877358199277488,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 2129.5197962649772,
+          "se_m": 73.71147516087682,
+          "n": 9,
+          "r2": 0.8128144395176575,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "365:MT:SNTL": 2177.192515643723,
+              "578:MT:SNTL": 2135.494932312472,
+              "700:MT:SNTL": 2098.5500930386584,
+              "725:MT:SNTL": 2058.4071634177844,
+              "754:MT:SNTL": 2186.545699479019,
+              "929:MT:SNTL": 2139.784266872823,
+              "USC00241044": 2130.040297673035,
+              "USC00241047": 2131.5462202139784,
+              "USC00245080": 2126.7848730909027
+            },
+            "qualified": 9,
+            "spread_m": 128.1385360612344
+          },
+          "vert_above_floor_m": 552.9877720943978,
+          "ski_ac_above_floor": 562.3377166048282,
+          "ski_share": 0.5682572976752316,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Big Sky Resort": {
+      "osm_way": 1254863688,
+      "polygon_sha256": "a4de825585e3b011fd9f0543c45828a89c48cdb1c7517c961593414522f207b5",
+      "lat": 45.28175218042036,
+      "lon": -111.41593570443642,
+      "state": "MT",
+      "crest": "tetons",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 140.6911417384018,
+      "dem_source": "USGS_13 n46w112",
+      "base_m": 2063.00048828125,
+      "top_m": 3401.681640625,
+      "rungs": {
+        "R0": {
+          "floor_m": 2212.47996235042,
+          "se_m": 87.77819036924949,
+          "n": 10,
+          "r2": 0.6191549243959855,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "328:MT:SNTL": 2229.1930313302882,
+              "385:MT:SNTL": 2216.9908939508077,
+              "403:MT:SNTL": 2212.2591135660996,
+              "578:MT:SNTL": 2267.2165645586774,
+              "590:MT:SNTL": 2219.8857852637166,
+              "603:MT:SNTL": 2233.2018888964685,
+              "753:MT:SNTL": 1975.4930913149867,
+              "754:MT:SNTL": 2237.6924502230477,
+              "813:MT:SNTL": 2200.692145732171,
+              "916:MT:SNTL": 2214.7865831784284
+            },
+            "qualified": 10,
+            "spread_m": 291.7234732436907
+          },
+          "vert_above_floor_m": 1189.20167827458,
+          "ski_ac_above_floor": 3687.0841074097207,
+          "ski_share": 0.5105000615839389,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 2124.3907673341914,
+          "se_m": 81.13509758811328,
+          "n": 18,
+          "r2": 0.488800982173811,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "328:MT:SNTL": 2128.6457765358737,
+              "347:MT:SNTL": 2129.5452904375575,
+              "365:MT:SNTL": 2151.694362436464,
+              "385:MT:SNTL": 2126.4510400708677,
+              "403:MT:SNTL": 2125.3222357263735,
+              "448:MT:SNTL": 2112.3737230633033,
+              "568:MT:SNTL": 2084.2174229151783,
+              "578:MT:SNTL": 2129.58228815579,
+              "590:MT:SNTL": 2130.870568434998,
+              "603:MT:SNTL": 2130.445841429091,
+              "609:MT:SNTL": 2134.823369962197,
+              "753:MT:SNTL": 2047.1539906127202,
+              "754:MT:SNTL": 2131.916984596679,
+              "813:MT:SNTL": 2118.906508363109,
+              "858:MT:SNTL": 2158.9282720977226,
+              "916:MT:SNTL": 2124.640100074465,
+              "924:MT:SNTL": 2122.4573641141237,
+              "929:MT:SNTL": 2136.5502511520135
+            },
+            "qualified": 18,
+            "spread_m": 111.77428148500235
+          },
+          "vert_above_floor_m": 1277.2908732908086,
+          "ski_ac_above_floor": 3838.213758715039,
+          "ski_share": 0.5135506865438724,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 2162.9711524889394,
+          "se_m": 47.82109919048737,
+          "n": 14,
+          "r2": 0.8741943942957789,
+          "basis": "D_star",
+          "coop_checked": 8,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "328:MT:SNTL": 2170.8979416517336,
+              "385:MT:SNTL": 2160.72663140969,
+              "403:MT:SNTL": 2159.903612327548,
+              "578:MT:SNTL": 2168.9281853993025,
+              "590:MT:SNTL": 2153.1757625531,
+              "603:MT:SNTL": 2174.2898194261506,
+              "753:MT:SNTL": 2127.2204293459363,
+              "754:MT:SNTL": 2183.4876867570324,
+              "813:MT:SNTL": 2153.618804707187,
+              "916:MT:SNTL": 2165.781889258214,
+              "USC00241044": 2162.7147922111203,
+              "USC00241047": 2165.341148481355,
+              "USC00242793": 2158.988102642094,
+              "USC00244038": 2176.183340420805
+            },
+            "qualified": 14,
+            "spread_m": 56.267257411096125
+          },
+          "vert_above_floor_m": 1238.7104881360606,
+          "ski_ac_above_floor": 3793.932474356123,
+          "ski_share": 0.5120052022543102,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Whitefish Mountain Resort": {
+      "osm_way": 1388573249,
+      "polygon_sha256": "b322bec2d4db6d6861f82686de8f2d7a7f5f95fa1592fc8554d69696908fcbf1",
+      "lat": 48.493873377525446,
+      "lon": -114.34495362699724,
+      "state": "MT",
+      "crest": "rattlesnake",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 150.16040112287405,
+      "dem_source": "USGS_13 n49w115",
+      "base_m": 1238.615234375,
+      "top_m": 2081.313720703125,
+      "rungs": {
+        "R0": {
+          "floor_m": 1450.9741322549871,
+          "se_m": 96.82380411588298,
+          "n": 8,
+          "r2": 0.5870389559097183,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1144:MT:SNTL": 1418.369823836155,
+              "469:MT:SNTL": 1494.9844858015579,
+              "482:MT:SNTL": 1450.5635899458828,
+              "500:MT:SNTL": 1507.2956540883151,
+              "510:MT:SNTL": 1425.292138222736,
+              "613:MT:SNTL": 1408.6832891376885,
+              "664:MT:SNTL": 1457.2446781266353,
+              "787:MT:SNTL": 1457.856105077807
+            },
+            "qualified": 8,
+            "spread_m": 98.61236495062667
+          },
+          "vert_above_floor_m": 630.3395884481379,
+          "ski_ac_above_floor": 1598.1046335625983,
+          "ski_share": 0.6510136699482596,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1456.120312334024,
+          "se_m": 95.72052070307289,
+          "n": 9,
+          "r2": 0.5945030124975612,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1144:MT:SNTL": 1422.0294540637979,
+              "311:MT:SNTL": 1450.1217609995713,
+              "346:MT:SNTL": 1414.875781975865,
+              "469:MT:SNTL": 1497.750961213136,
+              "500:MT:SNTL": 1509.664130139315,
+              "510:MT:SNTL": 1431.6740941492853,
+              "646:MT:SNTL": 1454.5271879137977,
+              "664:MT:SNTL": 1467.3036955146638,
+              "787:MT:SNTL": 1468.0602494473962
+            },
+            "qualified": 9,
+            "spread_m": 94.78834816344988
+          },
+          "vert_above_floor_m": 625.193408369101,
+          "ski_ac_above_floor": 1588.022733998738,
+          "ski_share": 0.6515964188305433,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 1457.942475183411,
+          "se_m": 48.86950319976456,
+          "n": 12,
+          "r2": 0.8585361635812794,
+          "basis": "D_star",
+          "coop_checked": 6,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1144:MT:SNTL": 1420.2537884598446,
+              "469:MT:SNTL": 1470.0606029132016,
+              "482:MT:SNTL": 1472.2186636476897,
+              "500:MT:SNTL": 1472.885978342844,
+              "510:MT:SNTL": 1446.0907299032156,
+              "613:MT:SNTL": 1441.7947295431022,
+              "664:MT:SNTL": 1474.6432482693008,
+              "787:MT:SNTL": 1475.572513417054,
+              "USC00242104": 1456.673686313354,
+              "USC00244328": 1452.876891731873,
+              "USC00244558": 1456.0896237710053,
+              "USC00248809": 1464.5876065379398
+            },
+            "qualified": 12,
+            "spread_m": 55.3187249572095
+          },
+          "vert_above_floor_m": 623.371245519714,
+          "ski_ac_above_floor": 1584.1184689715567,
+          "ski_share": 0.6516727150742582,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Schweitzer Mountain Resort": {
+      "osm_way": 1388583977,
+      "polygon_sha256": "15982d0eefdb7749a305c03d5afcfd79765782efb0ad18ff0b16120c25a2b3cd",
+      "lat": 48.378819735878956,
+      "lon": -116.61502292683831,
+      "state": "ID",
+      "crest": "bitterroot",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 168.3882338451459,
+      "dem_source": "USGS_13 n49w117",
+      "base_m": 1207.7314453125,
+      "top_m": 1949.3250732421875,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.9840258974750399,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1053:ID:SNTL": null,
+              "323:ID:SNTL": null,
+              "376:WA:SNTL": null,
+              "645:ID:SNTL": null,
+              "988:ID:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.9437121002029891,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1053:ID:SNTL": null,
+              "1081:ID:SNTL": null,
+              "323:ID:SNTL": null,
+              "645:ID:SNTL": null,
+              "988:ID:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 1240.7033052868014,
+          "se_m": 48.01998095623718,
+          "n": 9,
+          "r2": 0.9258514209162507,
+          "basis": "D_star",
+          "coop_checked": 8,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1053:ID:SNTL": 1200.1981637461597,
+              "323:ID:SNTL": 1257.0475152543695,
+              "376:WA:SNTL": 1244.6274259891854,
+              "645:ID:SNTL": 1235.806413519514,
+              "988:ID:SNTL": 1254.9535342431939,
+              "USC00101363": 1245.3684112925685,
+              "USC00108137": 1240.687178307805,
+              "USC00244084": 1245.5239644710318,
+              "USC00455844": 1249.1415419277457
+            },
+            "qualified": 9,
+            "spread_m": 56.84935150820979
+          },
+          "vert_above_floor_m": 708.6217679553861,
+          "ski_ac_above_floor": 2339.445488502241,
+          "ski_share": 0.7315874475500158,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Lookout Pass": {
+      "osm_way": 1225427361,
+      "polygon_sha256": "35fbdfdeae3fba5b1133ba2d71bdc7c209d8c5b27b24cfcead8aaa1390a0ab0e",
+      "lat": 47.450344024532306,
+      "lon": -115.71600748864854,
+      "state": "MT",
+      "crest": "bitterroot",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 47.82791435373577,
+      "dem_source": "USGS_13 n48w116",
+      "base_m": 1312.6903076171875,
+      "top_m": 1885.130126953125,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.9037426925436824,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "535:ID:SNTL": null,
+              "594:ID:SNTL": null,
+              "600:ID:SNTL": null,
+              "623:ID:SNTL": null,
+              "803:ID:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 2,
+          "r2": 1.0,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "530:MT:SNTL": null,
+              "932:MT:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 1384.1169250695193,
+          "se_m": 31.4816613829214,
+          "n": 8,
+          "r2": 0.9648392953628686,
+          "basis": "D_star",
+          "coop_checked": 6,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "535:ID:SNTL": 1392.6960839907326,
+              "594:ID:SNTL": 1388.7807906631322,
+              "600:ID:SNTL": 1395.7326933934335,
+              "623:ID:SNTL": 1393.8463206269769,
+              "803:ID:SNTL": 1361.86593423345,
+              "USC00104831": 1394.4301999182192,
+              "USC00106230": 1368.7891779194206,
+              "USC00109498": 1378.3540606166914
+            },
+            "qualified": 8,
+            "spread_m": 33.86675915998353
+          },
+          "vert_above_floor_m": 501.0132018836057,
+          "ski_ac_above_floor": 784.2136386241959,
+          "ski_share": 0.6371923061478537,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Bogus Basin Mountain Recreation Area": {
+      "osm_way": 1470441271,
+      "polygon_sha256": "9a10dad6c9cfb60c62cdaad2379a91bc96a9dbe436fc1891e11773a9e11a8576",
+      "lat": 43.76902584628025,
+      "lon": -116.09321566852131,
+      "state": "ID",
+      "crest": "west-mountains",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 57.23984449816497,
+      "dem_source": "3DEP ImageServer",
+      "base_m": 1744.54833984375,
+      "top_m": 2310.1357421875,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 3,
+          "r2": 0.9459029012676023,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "637:ID:SNTL": null,
+              "830:ID:SNTL": null,
+              "978:ID:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R1": {
+          "floor_m": 1654.0050404887522,
+          "se_m": 104.17596822425094,
+          "n": 12,
+          "r2": 0.7002258054426518,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "306:ID:SNTL": 1654.7205909724717,
+              "312:ID:SNTL": 1654.669275899722,
+              "338:ID:SNTL": 1683.6718602631006,
+              "382:ID:SNTL": 1573.0376228200903,
+              "423:ID:SNTL": 1625.9700307959038,
+              "439:ID:SNTL": 1682.1673690030066,
+              "496:ID:SNTL": 1581.4095537989094,
+              "550:ID:SNTL": 1657.4515928883948,
+              "637:ID:SNTL": 1683.5992622958518,
+              "830:ID:SNTL": 1653.40578776427,
+              "845:ID:SNTL": 1719.4864364353455,
+              "978:ID:SNTL": 1661.5311488227626
+            },
+            "qualified": 12,
+            "spread_m": 146.44881361525518
+          },
+          "vert_above_floor_m": 565.58740234375,
+          "ski_ac_above_floor": 2240.9987045257226,
+          "ski_share": 0.8428125348500056,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.944506405237443,
+          "basis": "unverified",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "637:ID:SNTL": null,
+              "830:ID:SNTL": null,
+              "978:ID:SNTL": null,
+              "USC00101017": null,
+              "USC00101636": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        }
+      }
+    },
+    "Sun Valley - Bald Mountain": {
+      "osm_way": 1244099443,
+      "polygon_sha256": "3d8414ebc1d9749a241e2731c7825d4bd2ecb45da03d93183fe39b4fca804170",
+      "lat": 43.65960949943163,
+      "lon": -114.39197936459328,
+      "state": "ID",
+      "crest": "west-mountains",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 158.84685021558647,
+      "dem_source": "3DEP ImageServer",
+      "base_m": 1751.3851318359375,
+      "top_m": 2789.51220703125,
+      "rungs": {
+        "R0": {
+          "floor_m": 2159.216834018344,
+          "se_m": 77.33394249326867,
+          "n": 12,
+          "r2": 0.7039740630153941,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "320:ID:SNTL": 2156.210929892033,
+              "450:ID:SNTL": 2167.2769842500934,
+              "489:ID:SNTL": 2184.7129921383234,
+              "490:ID:SNTL": 2159.6099551947573,
+              "537:ID:SNTL": 2148.8164028280576,
+              "601:ID:SNTL": 2167.924485821722,
+              "769:ID:SNTL": 2162.9868897175675,
+              "792:ID:SNTL": 2100.5362993035433,
+              "805:ID:SNTL": 2143.5599724804497,
+              "845:ID:SNTL": 2164.528902062709,
+              "895:ID:SNTL": 2193.548849154604,
+              "926:ID:SNTL": 2163.553575832883
+            },
+            "qualified": 12,
+            "spread_m": 93.01254985106061
+          },
+          "vert_above_floor_m": 630.2953730129061,
+          "ski_ac_above_floor": 2062.1191188816415,
+          "ski_share": 0.8982981517562083,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1976.3671711196798,
+          "se_m": 109.52279218853117,
+          "n": 20,
+          "r2": 0.49434579565171144,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "306:ID:SNTL": 1998.178887578769,
+              "312:ID:SNTL": 2012.141281573924,
+              "320:ID:SNTL": 1970.5185978322827,
+              "382:ID:SNTL": 1972.8001752424145,
+              "450:ID:SNTL": 1977.2843310891121,
+              "489:ID:SNTL": 1983.9643603692268,
+              "490:ID:SNTL": 1976.7895707011949,
+              "496:ID:SNTL": 1979.5590207877876,
+              "524:ID:SNTL": 1964.7331710303054,
+              "537:ID:SNTL": 1960.4956683803143,
+              "550:ID:SNTL": 2016.5879575318208,
+              "601:ID:SNTL": 1976.580328340775,
+              "627:ID:SNTL": 1976.225510562537,
+              "769:ID:SNTL": 1924.4297533875608,
+              "792:ID:SNTL": 1930.8300469645753,
+              "805:ID:SNTL": 1960.256514388274,
+              "830:ID:SNTL": 1998.609731499688,
+              "845:ID:SNTL": 1969.9990053836573,
+              "895:ID:SNTL": 1974.5675212362862,
+              "926:ID:SNTL": 1988.591629430097
+            },
+            "qualified": 20,
+            "spread_m": 92.15820414426003
+          },
+          "vert_above_floor_m": 813.1450359115702,
+          "ski_ac_above_floor": 2857.0077099852188,
+          "ski_share": 0.8913103809802803,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 2204.7891396101127,
+          "se_m": 49.267887434602066,
+          "n": 14,
+          "r2": 0.8578746084578021,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "320:ID:SNTL": 2203.311885478368,
+              "450:ID:SNTL": 2213.3956486038674,
+              "489:ID:SNTL": 2222.1360659284414,
+              "490:ID:SNTL": 2203.612783745144,
+              "537:ID:SNTL": 2201.2517379938777,
+              "601:ID:SNTL": 2212.172126703956,
+              "769:ID:SNTL": 2215.614700845284,
+              "792:ID:SNTL": 2175.7437936264128,
+              "805:ID:SNTL": 2196.546480860944,
+              "845:ID:SNTL": 2219.266097656635,
+              "895:ID:SNTL": 2223.4617121522692,
+              "926:ID:SNTL": 2189.4593140167412,
+              "USC00103108": 2202.8978727577014,
+              "USC00107040": 2182.3144319630137
+            },
+            "qualified": 14,
+            "spread_m": 47.717918525856476
+          },
+          "vert_above_floor_m": 584.7230674211373,
+          "ski_ac_above_floor": 1846.6926473185667,
+          "ski_share": 0.8987192592147195,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Jackson Hole Mountain Resort": {
+      "osm_way": 1074335726,
+      "polygon_sha256": "e0659913ccf26fbdb299917624619dcb1127e3be02c9c68891c59c33659d2e53",
+      "lat": 43.59596221869292,
+      "lon": -110.84705722122818,
+      "state": "WY",
+      "crest": "tetons",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 12.656516912920498,
+      "dem_source": "USGS_13 n44w111",
+      "base_m": 1934.9781494140625,
+      "top_m": 3183.03125,
+      "rungs": {
+        "R0": {
+          "floor_m": 1853.1085936595446,
+          "se_m": 79.31436812931896,
+          "n": 6,
+          "r2": 0.9163533759956245,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1082:WY:SNTL": null,
+              "314:WY:SNTL": null,
+              "497:WY:SNTL": null,
+              "499:WY:SNTL": null,
+              "689:WY:SNTL": null,
+              "695:ID:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": 1248.0531005859375,
+          "ski_ac_above_floor": 1677.1289345557977,
+          "ski_share": 0.7630327491034188,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 20,
+          "r2": 0.1882679706976302,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "314:WY:SNTL": null,
+              "353:WY:SNTL": null,
+              "379:WY:SNTL": null,
+              "460:WY:SNTL": null,
+              "497:WY:SNTL": null,
+              "506:WY:SNTL": null,
+              "555:WY:SNTL": null,
+              "577:WY:SNTL": null,
+              "585:WY:SNTL": null,
+              "597:WY:SNTL": null,
+              "661:WY:SNTL": null,
+              "689:WY:SNTL": null,
+              "764:WY:SNTL": null,
+              "816:WY:SNTL": null,
+              "822:WY:SNTL": null,
+              "831:WY:SNTL": null,
+              "837:WY:SNTL": null,
+              "868:WY:SNTL": null,
+              "878:WY:SNTL": null,
+              "944:WY:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 2104.607201787821,
+          "se_m": 98.44372347533925,
+          "n": 11,
+          "r2": 0.5293982925474942,
+          "basis": "D_star",
+          "coop_checked": 8,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1082:WY:SNTL": null,
+              "314:WY:SNTL": 2125.848699588451,
+              "497:WY:SNTL": 2127.243970777078,
+              "499:WY:SNTL": 2139.663890518306,
+              "689:WY:SNTL": 2113.9651511919546,
+              "695:ID:SNTL": 2121.5113229478193,
+              "USC00108937": null,
+              "USC00480140": 2081.6997610375565,
+              "USC00480865": 2093.9849987053262,
+              "USC00482375": 2057.152062658671,
+              "USC00486440": 2111.380916452715
+            },
+            "qualified": 9,
+            "spread_m": 82.51182785963465
+          },
+          "vert_above_floor_m": 1078.424048212179,
+          "ski_ac_above_floor": 1560.9646947280835,
+          "ski_share": 0.8157809775941112,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Mt. Bachelor": {
+      "osm_way": 1306486693,
+      "polygon_sha256": "07ce9f2afda0b51f14896d8fb4c651da03b192ce67139c41fe82dd0e215dcb6b",
+      "lat": 43.98752198631127,
+      "lon": -121.68570994595554,
+      "state": "OR",
+      "crest": "blue",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 174.0649052680673,
+      "dem_source": "USGS_13 n44w122, n45w122",
+      "base_m": 1713.09375,
+      "top_m": 2764.33056640625,
+      "rungs": {
+        "R0": {
+          "floor_m": 1404.6494611201585,
+          "se_m": 64.41006557228579,
+          "n": 13,
+          "r2": 0.6139999321372023,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1166:OR:SNTL": 1434.6533425754474,
+              "1167:OR:SNTL": 1393.8838904203728,
+              "388:OR:SNTL": 1415.600173466094,
+              "526:OR:SNTL": 1405.2979439587102,
+              "545:OR:SNTL": 1422.3379148574122,
+              "552:OR:SNTL": 1404.1547248103884,
+              "619:OR:SNTL": 1426.5671219016913,
+              "660:OR:SNTL": 1386.312248918212,
+              "710:OR:SNTL": 1393.9968826671134,
+              "719:OR:SNTL": 1410.8829588620276,
+              "729:OR:SNTL": 1412.7191758876459,
+              "733:OR:SNTL": 1405.4629534672395,
+              "815:OR:SNTL": 1352.1307331884202
+            },
+            "qualified": 13,
+            "spread_m": 82.52260938702716
+          },
+          "vert_above_floor_m": 1051.23681640625,
+          "ski_ac_above_floor": 3516.5072625829366,
+          "ski_share": 0.5319865571601066,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1454.0663463336277,
+          "se_m": 73.24013618880119,
+          "n": 20,
+          "r2": 0.4726868541485979,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1166:OR:SNTL": 1481.0926703235627,
+              "1167:OR:SNTL": 1447.8492770979885,
+              "388:OR:SNTL": 1468.6677618263425,
+              "395:OR:SNTL": 1424.5247862437907,
+              "434:OR:SNTL": 1450.5613124192034,
+              "442:OR:SNTL": 1416.9035043112385,
+              "526:OR:SNTL": 1458.2413281718746,
+              "529:OR:SNTL": 1445.292753434861,
+              "545:OR:SNTL": 1478.1525173935818,
+              "552:OR:SNTL": 1453.2327622586197,
+              "584:OR:SNTL": 1469.6720684644959,
+              "614:OR:SNTL": 1455.4175324344994,
+              "619:OR:SNTL": 1475.1119987477402,
+              "660:OR:SNTL": 1443.1325451131154,
+              "710:OR:SNTL": null,
+              "719:OR:SNTL": 1463.7252718091654,
+              "729:OR:SNTL": 1461.1465394360905,
+              "733:OR:SNTL": 1454.476508166849,
+              "801:OR:SNTL": 1483.7886817045535,
+              "815:OR:SNTL": 1413.8388419845235
+            },
+            "qualified": 19,
+            "spread_m": 69.94983972003001
+          },
+          "vert_above_floor_m": 1051.23681640625,
+          "ski_ac_above_floor": 3516.5072625829366,
+          "ski_share": 0.5319865571601066,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 1424.763146725107,
+          "se_m": 66.24877019562726,
+          "n": 15,
+          "r2": 0.6598611435797542,
+          "basis": "D_star",
+          "coop_checked": 8,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1166:OR:SNTL": 1455.8208623988876,
+              "1167:OR:SNTL": 1419.855458568361,
+              "388:OR:SNTL": 1437.834874154168,
+              "526:OR:SNTL": 1427.139243672666,
+              "545:OR:SNTL": 1445.3473248798628,
+              "552:OR:SNTL": 1425.7028011996026,
+              "619:OR:SNTL": 1448.0534918204216,
+              "660:OR:SNTL": 1408.0918509998646,
+              "710:OR:SNTL": 1422.162482602352,
+              "719:OR:SNTL": 1432.8432844165065,
+              "729:OR:SNTL": 1433.3912505401015,
+              "733:OR:SNTL": 1426.7302624049985,
+              "815:OR:SNTL": 1366.8182620703546,
+              "USC00350652": 1426.0018355475727,
+              "USC00350694": 1402.4371607106152
+            },
+            "qualified": 15,
+            "spread_m": 89.00260032853294
+          },
+          "vert_above_floor_m": 1051.23681640625,
+          "ski_ac_above_floor": 3516.5072625829366,
+          "ski_share": 0.5319865571601066,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Anthony Lakes Mountain Resort": {
+      "osm_way": 826310580,
+      "polygon_sha256": "385d27fecbe9386f3f396dc53a13702cbbc79a2a5e095a0f2970b2314d0a10e8",
+      "lat": 44.96035646033996,
+      "lon": -118.23997747580485,
+      "state": "OR",
+      "crest": "elkhorns",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 16.662207922066276,
+      "dem_source": "3DEP ImageServer",
+      "base_m": 2169.886474609375,
+      "top_m": 2416.6279296875,
+      "rungs": {
+        "R0": {
+          "floor_m": 1724.2277588507543,
+          "se_m": 34.505259522326924,
+          "n": 11,
+          "r2": 0.7081007988101345,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "331:OR:SNTL": 1726.1777172681655,
+              "361:OR:SNTL": 1703.7214639410565,
+              "362:OR:SNTL": 1718.546152801763,
+              "422:OR:SNTL": 1723.9943080201865,
+              "464:OR:SNTL": 1716.0534594040482,
+              "494:OR:SNTL": 1718.5105762005358,
+              "605:OR:SNTL": 1723.7571864226645,
+              "647:OR:SNTL": 1758.2673416518137,
+              "812:OR:SNTL": 1723.7554143768225,
+              "821:OR:SNTL": 1730.630400189429,
+              "873:OR:SNTL": 1728.1645880964743
+            },
+            "qualified": 11,
+            "spread_m": 54.54587771075717
+          },
+          "vert_above_floor_m": 246.741455078125,
+          "ski_ac_above_floor": 126.32027100601492,
+          "ski_share": 0.5000489093221168,
+          "floor_tier": "pass"
+        },
+        "R1": {
+          "floor_m": 1833.1687506857274,
+          "se_m": 64.67959385489884,
+          "n": 15,
+          "r2": 0.6128562547958541,
+          "basis": "D_star",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "304:OR:SNTL": 1849.7184761582225,
+              "331:OR:SNTL": 1837.8214204746391,
+              "357:OR:SNTL": 1840.202127013624,
+              "361:OR:SNTL": 1833.3665596528876,
+              "362:OR:SNTL": 1829.4165787618886,
+              "422:OR:SNTL": 1835.054153846865,
+              "464:OR:SNTL": 1833.1427597628092,
+              "470:OR:SNTL": 1790.6525053077278,
+              "494:OR:SNTL": 1833.2755740587847,
+              "563:OR:SNTL": 1835.182811531157,
+              "605:OR:SNTL": 1832.8787435830798,
+              "608:OR:SNTL": 1817.1697058220846,
+              "789:OR:SNTL": 1817.3146178715444,
+              "821:OR:SNTL": 1843.872813636855,
+              "873:OR:SNTL": 1857.6373665780116
+            },
+            "qualified": 15,
+            "spread_m": 66.98486127028377
+          },
+          "vert_above_floor_m": 246.741455078125,
+          "ski_ac_above_floor": 126.32027100601492,
+          "ski_share": 0.5000489093221168,
+          "floor_tier": "pass"
+        },
+        "R2": {
+          "floor_m": 1805.2971064689266,
+          "se_m": 80.91566185534957,
+          "n": 13,
+          "r2": 0.7187556773127349,
+          "basis": "D_star",
+          "coop_checked": 3,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "331:OR:SNTL": 1804.043890374882,
+              "361:OR:SNTL": 1797.8224783375679,
+              "362:OR:SNTL": 1799.2934192245175,
+              "422:OR:SNTL": 1771.0445605640311,
+              "464:OR:SNTL": 1794.5080105918448,
+              "494:OR:SNTL": 1794.1675477034482,
+              "605:OR:SNTL": 1791.9671776393652,
+              "647:OR:SNTL": 1874.5007132168394,
+              "812:OR:SNTL": 1821.9487761463154,
+              "821:OR:SNTL": 1818.2791063581358,
+              "873:OR:SNTL": 1823.1659862027466,
+              "USC00354622": 1788.9802112862762,
+              "USC00358746": 1790.3269013869956
+            },
+            "qualified": 13,
+            "spread_m": 103.45615265280821
+          },
+          "vert_above_floor_m": 246.741455078125,
+          "ski_ac_above_floor": 126.32027100601492,
+          "ski_share": 0.5000489093221168,
+          "floor_tier": "pass"
+        }
+      }
+    },
+    "Ski Bluewood": {
+      "osm_way": 1458661286,
+      "polygon_sha256": "fe4a210505237509968b608faab54d60278cfb64874081715ba77e15aab25871",
+      "lat": 46.07619076667557,
+      "lon": -117.85556474399397,
+      "state": "WA",
+      "crest": "elkhorns",
+      "crest_selection": "nearest configured vertex",
+      "crest_vertex_km": 103.93075136079923,
+      "dem_source": "3DEP ImageServer",
+      "base_m": 1389.7845458984375,
+      "top_m": 1734.4376220703125,
+      "rungs": {
+        "R0": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 5,
+          "r2": 0.6122076903424987,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1079:OR:SNTL": null,
+              "523:OR:SNTL": null,
+              "824:WA:SNTL": null,
+              "984:WA:SNTL": null,
+              "985:WA:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R1": {
+          "floor_m": null,
+          "se_m": null,
+          "n": 3,
+          "r2": 0.8373144514204436,
+          "basis": "unverified",
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "824:WA:SNTL": null,
+              "984:WA:SNTL": null,
+              "985:WA:SNTL": null
+            },
+            "qualified": 0,
+            "spread_m": null
+          },
+          "vert_above_floor_m": null,
+          "ski_ac_above_floor": null,
+          "ski_share": null,
+          "floor_tier": "unverified"
+        },
+        "R2": {
+          "floor_m": 1519.6775736345658,
+          "se_m": 177.47536332483833,
+          "n": 9,
+          "r2": 0.7482156856282901,
+          "basis": "D_star",
+          "coop_checked": 5,
+          "leave_one_out": {
+            "by_omitted_station_m": {
+              "1079:OR:SNTL": 1686.518211562643,
+              "523:OR:SNTL": 1588.920214372905,
+              "824:WA:SNTL": 1556.1666808781051,
+              "984:WA:SNTL": 1424.1952009524691,
+              "985:WA:SNTL": 1399.6565997669052,
+              "USC00355593": 1520.9099946401004,
+              "USC00452030": 1515.4626211456573,
+              "USC00455387": 1520.1681614938177,
+              "USC00459200": 1518.9780576363983
+            },
+            "qualified": 9,
+            "spread_m": 286.8616117957379
+          },
+          "vert_above_floor_m": 214.76004843574674,
+          "ski_ac_above_floor": 432.8297861778868,
+          "ski_share": 0.8605679473322198,
+          "floor_tier": "pass"
+        }
+      }
+    }
+  }
+}

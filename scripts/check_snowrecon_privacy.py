@@ -1645,6 +1645,38 @@ def check_niseko():
             privacy(path.read_text())
 
 
+def check_ashibetsu():
+    import csv
+    import hashlib
+    from snowrecon_inputs import ASHIBETSU, ASHIBETSU_PACKET, cached_payload
+    data = cached_payload(ASHIBETSU)
+    def fields(row, names):
+        require(set(row) == set(names.split()), "Run 100 fields")
+    fields(data, "status census order baseline measured planned slots tiles towns sites road_tiles native missing_z17 peak_bytes cache_bytes")
+    require(data["status"] == "archive_pending" and not data["sites"], "Run 100 survey only")
+    common = "town code source cm12 cm22 margin_cm furano_km relief_5a dem"
+    for row in data["order"]:
+        fields(row, common + " index priority_rank weight new_keys cumulative selected keys gate")
+    for town in data["towns"].values():
+        fields(town, "cells codes expected_xml funnel parcel_tiles region registry stage2 trials")
+        require(not town["trials"], "Run 100 pending trials")
+        for cell in town["cells"]:
+            fields(cell, common + " box native screen stage1" + (" elev_src" if "elev_src" in cell else ""))
+            fields(cell["box"], "type coordinates")
+            require(cell["box"]["type"] == "Polygon", "Run 100 mesh shape")
+            fields(cell["native"], "gate ratio relief_m sha256 voids")
+            fields(cell["native"]["voids"], "count largest_m2 area_m2")
+    packet = DOCS.parent / ASHIBETSU_PACKET
+    header = "id town 所在 地番 area_m2 map_link needs lane G02-12_cm G02-22_cm median_m p25_m road_m road_src"
+    with packet.open(encoding="utf-8", newline="") as f:
+        require(list(csv.reader(f)) == [header.split()], "Run 100 empty packet")
+    evidence = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(evidence).hexdigest() ==
+            "ce2ee46f70050877b7d96fed582f7e518b5cf6027b44100b7e4b28c042a4e85b", "Run 100 report")
+    require(hashlib.sha256(packet.read_bytes()).hexdigest() ==
+            "5d1a208d1a8a1113a1c4ba248c8e7c780043c3202c343a2c138d5d08aa7d4c17", "Run 100 packet")
+
+
 def check_resume():
     import hashlib
     from snowrecon_inputs import RESUME, RESUME_PACKET, cached_payload
@@ -1690,6 +1722,21 @@ def check_decisions():
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     require(digest.hexdigest() == "aaa197159fe5e23823617167a82218465d2ed9088803862ba399cba41c61d8e6",
             "decision deck, packet or evidence")
+
+
+def check_capacity_new_sites():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_NEW_SITES, ROOT
+
+    # Lock both the reviewed public text and the lot-fingerprint-only ledger.
+    digest = hashlib.sha256()
+    product = ROOT / CAPACITY_NEW_SITES
+    for path in (product, product.with_suffix(".html")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    require(digest.hexdigest() == "65445aa42b0fdc6b4be9a02a74426ea266710cb71cb06ea3159c206ed9c32861",
+            "unreviewed capacity report")
 
 
 def check_frontier():
@@ -2352,7 +2399,27 @@ def check_disposals(root=DOCS.parent):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, "unreviewed disposal data")
 
 
+def check_nv_sweep(folder):
+    import hashlib
+    # Pin the reviewed JSON, including the digest and dimensions of every packed mask.
+    expected = {
+        "fits.json": "b8e700a3f8ddbb3e062193306cd35fd379757e808c0a09a6ab46b894542afdba",
+        "index.json": "a966230e53ce3881800bfd556265449a594e8c3612a5fa5ef801e1e4adfafdbb",
+        "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
+        "report.json": "45d5ae41a5c070240710dcdd2113db6038066edb12984add7e0b4a28316550aa",
+    }
+    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    for name, digest in expected.items():
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
+    report = json.loads((folder/"report.json").read_bytes())
+    masks = {k+".bin":w["sha256"] for k,w in report["windows"].items() if w["dem_source"]}
+    require({p.name for p in (folder/"masks").iterdir()} == set(masks), "Nevada mask inventory")
+    for name, digest in masks.items():
+        require(hashlib.sha256((folder/"masks"/name).read_bytes()).hexdigest() == digest, "Nevada mask")
+
+
 def main():
+    check_nv_sweep(DOCS / "snowrecon_us/nv-sweep")
     from check_truckee import privacy as truckee_privacy
     truckee_privacy(DOCS / "snowrecon_us/truckee")
     from snowrecon_payette import check as check_payette
@@ -2370,9 +2437,11 @@ def main():
     check_preview_search()
     check_iwate()
     check_frontier()
+    check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
     check_resume()
+    check_ashibetsu()
     check_furano_roads()
     check_niseko()
     if __package__:
@@ -2402,9 +2471,13 @@ def main():
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
+    from check_or_gaps import check as check_or_gaps
+    check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
     from check_pnw_sweep import check as check_pnw
     check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
+    from check_pnw_recovery import check as check_recovery
+    check_recovery(DOCS/"snowrecon_us/pnw-recovery", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
