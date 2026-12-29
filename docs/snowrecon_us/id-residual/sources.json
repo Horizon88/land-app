@@ -1,0 +1,581 @@
+{
+  "checked_utc": "2026-12-29T12:19:34.093848+00:00",
+  "discovery": [
+    "https://gis.idaho.gov/",
+    "https://gis-idaho.hub.arcgis.com/",
+    "https://insideidaho.org/",
+    "https://insideidaho.org/search.html",
+    "https://insideidaho.org/assets/lib/search/bundle.js",
+    "https://insideidaho.org/assets/data/organizations.json",
+    "https://www.arcgis.com/sharing/rest/search?q=Bonneville+County+Idaho+parcels&f=json",
+    "https://hub.arcgis.com/api/v3/datasets?filter%5Bq%5D=Bonneville+County+Idaho+Parcels",
+    "https://hub.arcgis.com/api/search/collections",
+    "https://hub.arcgis.com/api/search/",
+    "https://hub.arcgis.com/api/search/definition/",
+    "https://hub.arcgis.com/api/search/definition/?f=json",
+    "https://hub.arcgis.com/api/search/v1/collections"
+  ],
+  "inside_idaho": [
+    {
+      "url": "https://insideidaho.org/assets/data/organizations.json",
+      "http": 200
+    },
+    {
+      "url": "https://uidaho.maps.arcgis.com/sharing/rest/portals/self?culture=en&f=pjson",
+      "http": 200
+    },
+    {
+      "url": "https://idaho.maps.arcgis.com/sharing/rest/portals/self?culture=en&f=pjson",
+      "http": 200
+    },
+    {
+      "url": "https://jeffgis.maps.arcgis.com/sharing/rest/portals/self?culture=en&f=pjson",
+      "http": 200
+    },
+    {
+      "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3A7iO9jzKTrQqVrA3p+AND+%28parcel+OR+parcels+OR+cadastre%29+AND+access%3Apublic&num=100&f=json",
+      "http": 200,
+      "items": 8
+    }
+  ],
+  "counties": {
+    "Bonneville": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Bonneville%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Bonneville+County%22+OR+%22Bonneville+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 39
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Bonneville+County%22+OR+%22Bonneville+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Bonneville+County%22+OR+%22Bonneville+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Bonneville+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 6
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/66847b0677404db89654d424d46ed6d4/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Cadastre_2022_WFL1/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services.arcgis.com/2zRtyrQ6q4mGrLJK/arcgis/rest/services/Bonneville_Co_Parcels/FeatureServer?f=json",
+          "http": 200,
+          "error": 499
+        },
+        {
+          "url": "https://bonneville.esriemcs.com/arcgis/rest/services/ParcelViewer/MapServer/0?f=json",
+          "http": 503
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Viewer/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Viewer/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Viewer/FeatureServer/0/query",
+          "method": "POST",
+          "cell": 66,
+          "operations": [
+            "count",
+            "object IDs",
+            "geometry and listed fields"
+          ]
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_April_2025/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_April_2025/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_April_2025/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_April_2025/FeatureServer/0/query",
+          "method": "POST",
+          "cell": 66,
+          "operations": [
+            "count",
+            "object IDs",
+            "geometry and listed fields"
+          ]
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_2025Apr/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_2025Apr/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_2025Apr/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_2025Apr/FeatureServer/0/query",
+          "method": "POST",
+          "cell": 66,
+          "operations": [
+            "count",
+            "object IDs",
+            "geometry and listed fields"
+          ]
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Original/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Original/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Original/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        },
+        {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Original/FeatureServer/0/query",
+          "method": "POST",
+          "cell": 66,
+          "operations": [
+            "count",
+            "object IDs",
+            "geometry and listed fields"
+          ]
+        }
+      ],
+      "excluded_catalog_ids": [],
+      "layers": {
+        "Bonneville": {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Viewer/FeatureServer/0",
+          "allowlist": [
+            "pin"
+          ],
+          "records": 65535
+        },
+        "April": {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_April_2025/FeatureServer/0",
+          "allowlist": [
+            "parcelnumb",
+            "parcelnu_1",
+            "parcelnu_2"
+          ],
+          "records": 63803
+        },
+        "Apr": {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Bonneville_Parcels_2025Apr/FeatureServer/0",
+          "allowlist": [
+            "parcelnumb",
+            "parcelnu_1",
+            "parcelnu_2"
+          ],
+          "records": 63803
+        },
+        "Original": {
+          "url": "https://services2.arcgis.com/Xd5SMhLZ1h9t0F3b/arcgis/rest/services/Parcel_Original/FeatureServer/0",
+          "allowlist": [
+            "pin"
+          ],
+          "records": 3841
+        }
+      },
+      "status": "found",
+      "reason": "Public county viewer and two April 2025 exports. Original layer also checked."
+    },
+    "Caribou": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Caribou%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Caribou+County%22+OR+%22Caribou+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 7
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Caribou+County%22+OR+%22Caribou+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Caribou+County%22+OR+%22Caribou+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Caribou+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 3
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/7ba7bb32ed854cb5bd428792cfdc0d6e/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/7fc708c7eced46a1be5e2e22a87fc693/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/c29a7acdbad34942ae24bef22832f619/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services1.arcgis.com/qnw9CxcuDG55fwTB/arcgis/rest/services/Caribou_Parcels_Webmap/FeatureServer/5?f=json",
+          "http": 200,
+          "error": 400
+        }
+      ],
+      "excluded_catalog_ids": [
+        "241bbbffa5c6486789bb9f66b03732bb"
+      ],
+      "layers": {},
+      "status": "gap",
+      "reason": "Prior direct layer unavailable. Public maps reference proxies, excluded."
+    },
+    "Cassia": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Cassia%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Cassia+County%22+OR+%22Cassia+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 2
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Cassia+County%22+OR+%22Cassia+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Cassia+County%22+OR+%22Cassia+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Cassia+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 4
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/f4c9e0335ddb43e2bbbfff9f37ba29f4/data?f=json",
+          "http": 200
+        }
+      ],
+      "excluded_catalog_ids": [
+        "487363dddc414e069ac1717917c70c79"
+      ],
+      "layers": {},
+      "status": "gap",
+      "reason": "Public parcel map references a restricted proxy, excluded."
+    },
+    "Gem": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Gem%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Gem+County%22+OR+%22Gem+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 2
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Gem+County%22+OR+%22Gem+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Gem+County%22+OR+%22Gem+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Gem+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 3
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/57119bf25c7f48b58165060c0cee9d9f/data?f=json",
+          "http": 200
+        }
+      ],
+      "excluded_catalog_ids": [
+        "201d76dde9b940e4b1441af81aa9ff93"
+      ],
+      "layers": {},
+      "status": "gap",
+      "reason": "Public map points to a restricted proxy. No independent anonymous layer identified."
+    },
+    "Jefferson": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Jefferson%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Jefferson+County%22+OR+%22Jefferson+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 38
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Jefferson+County%22+OR+%22Jefferson+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Jefferson+County%22+OR+%22Jefferson+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Jefferson+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 10
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/d829bc2e15b84fa583f7eed183d638fe/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://grant.co.jefferson.id.us/arcgis/rest/services/Cadastre/MapServer/12?f=json",
+          "failure": "ConnectionError"
+        },
+        {
+          "url": "https://gisportal.co.jefferson.id.us/archost/rest/services/Assessor/Parcel_Fabric/MapServer/43?f=json",
+          "failure": "SSLError"
+        },
+        {
+          "url": "https://gisportal.co.jefferson.id.us/archost/rest/services/Assessor/Property_Information/MapServer/0?f=json",
+          "failure": "SSLError"
+        },
+        {
+          "url": "https://services.arcgis.com/7iO9jzKTrQqVrA3p/arcgis/rest/services/Parcels/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services.arcgis.com/7iO9jzKTrQqVrA3p/arcgis/rest/services/Parcels/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services.arcgis.com/7iO9jzKTrQqVrA3p/arcgis/rest/services/Parcels/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        }
+      ],
+      "excluded_catalog_ids": [],
+      "layers": {
+        "Jefferson": {
+          "url": "https://services.arcgis.com/7iO9jzKTrQqVrA3p/arcgis/rest/services/Parcels/FeatureServer/0",
+          "allowlist": [
+            "PIN",
+            "ACRES"
+          ],
+          "records": 17982
+        }
+      },
+      "status": "found",
+      "reason": "County ArcGIS Parcels-Temp layer found via INSIDE Idaho organization. Legacy connection and TLS failed. Zero county mask pixels in cell 117."
+    },
+    "Twin Falls": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Twin+Falls%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Twin+Falls+County%22+OR+%22Twin+Falls+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 4
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Twin+Falls+County%22+OR+%22Twin+Falls+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Twin+Falls+County%22+OR+%22Twin+Falls+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Twin+Falls+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 6
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/a255c3414b254d5bb13c4db96e6ff1ec/data?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services5.arcgis.com/cze34IB5acT1pbwI/arcgis/rest/services/Twin_Falls_County_Parcels_2021/FeatureServer?f=json",
+          "http": 200,
+          "error": 499
+        },
+        {
+          "url": "https://services3.arcgis.com/2lFfYsoBD697ZuE3/arcgis/rest/services/TFCO_Parcels_08_2025/FeatureServer?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services3.arcgis.com/2lFfYsoBD697ZuE3/arcgis/rest/services/TFCO_Parcels_08_2025/FeatureServer/0?f=json",
+          "http": 200
+        },
+        {
+          "url": "https://services3.arcgis.com/2lFfYsoBD697ZuE3/arcgis/rest/services/TFCO_Parcels_08_2025/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json&returnGeometry=false",
+          "http": 200
+        }
+      ],
+      "excluded_catalog_ids": [],
+      "layers": {
+        "Twin Falls": {
+          "url": "https://services3.arcgis.com/2lFfYsoBD697ZuE3/arcgis/rest/services/TFCO_Parcels_08_2025/FeatureServer/0",
+          "allowlist": [
+            "PARCEL_ID",
+            "Acres"
+          ],
+          "records": 46094
+        }
+      },
+      "status": "found",
+      "reason": "August 2025 public layer. No mask pixels in assigned cells."
+    },
+    "Custer": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Custer%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Custer+County%22+OR+%22Custer+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 6
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Custer+County%22+OR+%22Custer+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Custer+County%22+OR+%22Custer+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Custer+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 3
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/content/items/ac0501dae0ab4db7826dbc134ed3d398?f=json",
+          "http": 200,
+          "error": 403
+        }
+      ],
+      "excluded_catalog_ids": [],
+      "layers": {},
+      "status": "restricted",
+      "reason": "Retained #221 restriction. Public catalog item denied access. No parcel service queried."
+    },
+    "Lemhi": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Lemhi%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Lemhi+County%22+OR+%22Lemhi+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 2
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Lemhi+County%22+OR+%22Lemhi+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Lemhi+County%22+OR+%22Lemhi+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Lemhi+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 2
+        }
+      ],
+      "excluded_catalog_ids": [
+        "3d729df364bc43d3bb2d4da0e9180c6d"
+      ],
+      "layers": {},
+      "status": "restricted",
+      "reason": "Retained #221 restriction. Restricted item in catalog. No parcel service queried."
+    },
+    "Adams": {
+      "state_count": 0,
+      "tried": [
+        {
+          "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query?where=County%3D%27Adams%27&returnCountOnly=true&returnGeometry=false&f=json",
+          "http": 200
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=%28%22Adams+County%22+OR+%22Adams+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 13
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3ACNPdEkvnGl65jCX8+AND+%28%22Adams+County%22+OR+%22Adams+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://www.arcgis.com/sharing/rest/search?q=orgid%3AWLhB60Nqwp4NnHz3+AND+%28%22Adams+County%22+OR+%22Adams+Idaho%22%29+AND+%28parcel+OR+parcels+OR+cadastre+OR+cadastral%29+AND+access%3Apublic&bbox=-117.3%2C41.9%2C-111%2C49&num=100&f=json",
+          "http": 200,
+          "items": 0
+        },
+        {
+          "url": "https://hub.arcgis.com/api/search/v1/collections/dataset/items?q=Adams+County+Idaho+parcels&limit=100",
+          "http": 200,
+          "items": 7
+        }
+      ],
+      "excluded_catalog_ids": [
+        "2241f4dffa6b455fb8e0e7b4fabbf9fd"
+      ],
+      "layers": {},
+      "status": "restricted",
+      "reason": "Retained #221 restriction. Restricted item in catalog. No parcel service queried."
+    }
+  }
+}
