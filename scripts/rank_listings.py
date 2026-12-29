@@ -212,15 +212,16 @@ def flag_thai_price_outliers(rows, urls):
         districts[region, district].append((r, r["usd"] * 1600 / size))
 
     for plots in districts.values():
-        if len(plots) <= MIN_LOCAL_PEERS:
+        values = sorted(unit for r, unit in plots if r.get("pin_flag") != "at sea")
+        if len(values) <= MIN_LOCAL_PEERS:
             continue
-        values = sorted(unit for _, unit in plots)
         for r, unit in plots:
             # Bank and AMC lots can be much larger than the district's town
             # plots. Keep their asks as peers and let size-band comps judge them.
             if r.get("npa_code") or is_npa(r, include_auctions=False):
                 continue
-            median, _ = peer_stats(values, unit)
+            pool = sorted(values + [unit]) if r.get("pin_flag") == "at sea" else values
+            median, _ = peer_stats(pool, unit)
             if unit < MIN_THAI_LAND_RATIO * median:
                 r["price_suspect"] = True
                 r.pop("distressed", None)  # cleaner's cheap-for-area badge
@@ -755,7 +756,11 @@ def score(r, groups, duplicate=False, cohort=None):
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.
-    r["rank_tier"] = ("weak" if blocked or (result < 25 and r.get("pin_flag") != "at sea") else
+    # A thin local market only withholds price points. It never forces weak on
+    # its own: judge the row as if priced at parity (half the percentile
+    # credit). Deal promotion stays blocked via comp_thin_n.
+    soft = r.get("pin_flag") == "at sea" or ("comp_thin_n" in r and result + w["percentile"] / 2 >= 25)
+    r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
         "Limited comparable listings" if not any(k in groups for k in keys) else "No standout signals"]
@@ -788,7 +793,10 @@ def rank_listings(rows):
                 key = (region, kind, not_buildable(r))
                 view = None if r.get("pin_flag") else number(r.get("view_score"), None)
                 peer = th_local_comps.Peer(size, unit, r["lat"], r["lon"], view)
-                local.add(key, peer)
+                # An at-sea pin (often a portal placeholder such as 10.0, 98.0)
+                # is still judged against its region but never sets anyone's price.
+                if r.get("pin_flag") != "at sea":
+                    local.add(key, peer)
                 subjects[id(r)] = (key, peer)
         elif unit > 0:
             for key in keys:

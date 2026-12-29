@@ -380,13 +380,15 @@ class RadiusPricing(unittest.TestCase):
         rank.rank_listings([phi] + town)
         self.assertNotIn("pin_flag", phi)
 
-    def test_sea_warning_keeps_comp_and_peer_membership_without_ranking_credit(self):
+    def test_sea_warning_keeps_comp_without_ranking_credit_or_peer_membership(self):
         r = plot(0, 70, lon=98, view_score=98, view_verified=True, coast_km=.01)
-        others = peers(5, lon=98)
+        others = peers(6)
         rank.rank_listings([r] + others)
         self.assertEqual(r["pin_flag"], "at sea")
         self.assertTrue(rank.market_ask(r))
-        self.assertTrue(all(x["comp"]["n"] == 5 for x in [r] + others))
+        self.assertEqual(r["comp"]["n"], 6)
+        # The at-sea ask never enters anyone else's comp set.
+        self.assertTrue(all(x["comp"]["n"] == 5 for x in others))
         self.assertEqual(r["comp"]["fair_usd"], 160000)
         self.assertTrue({"priority", "discount_pct", "value"}.isdisjoint(r["comp"]))
         self.assertFalse(r["comp"]["view_matched"])
@@ -394,9 +396,39 @@ class RadiusPricing(unittest.TestCase):
         self.assertFalse(rank.confirmed_open_view(r))
         self.assertEqual(r["rank_tier"], "standard")
         self.assertNotIn("⚠ missing or invalid pin", r["rank_reasons"])
-        self.assertEqual(r["rank_score"], others[0]["rank_score"])
+        # Too few points for standard on its own; the soft pin keeps it there.
+        self.assertLess(r["rank_score"], 25)
         self.assertEqual(swipe_deck.score(r), 8)
         self.assertTrue(swipe_deck.special(r))
+
+    def test_thin_comps_alone_never_force_weak_or_open_promotion(self):
+        plain = dict(v="none", view_score=0)
+        r = plot(0, 50, **plain)
+        rank.rank_listings([r] + peers(4, **plain))
+        self.assertEqual(r["comp_thin_n"], 4)
+        self.assertLess(r["rank_score"], 25)
+        self.assertEqual(r["rank_tier"], "standard")
+        self.assertFalse(rank.acquisition(dict(r, comp=dict(r.get("comp") or {}, priority=True))))
+        # Other penalties still make a thin-market row weak.
+        for fields in (dict(imgs=[]), dict(warn="x")):
+            with self.subTest(**fields):
+                bad = plot(0, 50, **plain, **fields)
+                rank.rank_listings([bad] + peers(4, **plain))
+                self.assertIn("comp_thin_n", bad)
+                self.assertEqual(bad["rank_tier"], "weak")
+
+    def test_placeholder_sea_pins_never_join_other_comp_sets(self):
+        placeholders = [plot(i, 5, lat=10.0, lon=98.0) for i in range(10, 13)]
+        others = peers(6)
+        rank.rank_listings(others + placeholders)
+        self.assertTrue(all(p["pin_flag"] == "at sea" for p in placeholders))
+        self.assertTrue(all(x["comp"]["n"] == 5 and x["comp"]["fair_usd"] == 160000 for x in others))
+        # Nor do they count toward, or drag down, the district price guard.
+        cheap = plot(0, 3)
+        rank.rank_listings([cheap] + peers(4) + [plot(9, 3, lat=10.0, lon=98.0)])
+        self.assertNotIn("price_suspect", cheap)
+        rank.rank_listings([cheap] + peers(5) + placeholders)
+        self.assertTrue(cheap["price_suspect"])
 
     def test_reclassification_clears_stale_annotations(self):
         for fields in (dict(tp="apartment"), dict(cf="Canada")):
