@@ -2174,6 +2174,8 @@ def main():
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
+    from check_pnw_sweep import check as check_pnw
+    check_pnw(DOCS/"snowrecon_us/pnw-sweep", check_us_metrics)
     check_swmt(DOCS/"snowrecon_us/swmt")
     if __package__:
         from .snowrecon_south_checks import privacy as south_privacy
