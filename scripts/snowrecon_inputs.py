@@ -615,6 +615,15 @@ PRODUCTS["docs/snowrecon_us/idwy-newsites/index.json"] = ((
     *(f"docs/snowrecon_us/idwy-newsites/{f}.json" for f in ("sources", "seeds", "plan", "report", "assemblies"))),
     "idwy_newsites.py build")
 
+PRODUCTS["docs/snowrecon_us/id-residual/report.json"] = ((
+    "scripts/snowrecon_id_residual.py", "scripts/snowrecon_id_sweep.py",
+    "scripts/snowrecon_mtidwy_recovery.py", "scripts/snowrecon_clearwater_mt.py",
+    "docs/snowrecon_us/id-residual/sources.json", "docs/snowrecon_us/mtid-gaps/shadow.json",
+    *(f"docs/snowrecon_us/id-sweep/{f}.json" for f in ("fits", "report", "index")),
+    *(f"docs/snowrecon_us/{d}/assemblies.json" for d in (
+        "mtidwy-assemblies", "idwy-assemblies-2", "idwy-assemblies-3", "idwy-newsites"))),
+    "id_residual.py build")
+
 PRODUCTS["docs/snowrecon_us/pnw-assemblies/shadow_dossier.json"] = ((
     "scripts/snowrecon_pnw_assemblies.py", "scripts/snowrecon_pnw_sweep.py",
     "scripts/snowrecon_or_gaps.py", "scripts/snowrecon_or_gaps_crest.json",
