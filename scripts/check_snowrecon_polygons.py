@@ -873,6 +873,8 @@ def check_bundle():
             check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
             if (ASSETS / "snowrecon_us/pnw-recovery").exists():
                 check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-recovery/index.json").read_bytes())["rows"])
+            if (ASSETS / "snowrecon_us/pnw-assemblies/index.json").exists():
+                check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-assemblies/index.json").read_bytes())["rows"])
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_wyoming_map import check as check_wyoming

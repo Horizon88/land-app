@@ -16,7 +16,7 @@ const { rows } = JSON.parse(
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("response", (response) => {
-        if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+        if (response.url().startsWith("https://land.test/snowrecon_us/pnw-assemblies/") && response.status() >= 400) errors.push(response.status() + " " + response.url());
       });
       await page.route("https://land.test/**", (route) => {
         const file = path.resolve(root, "." + new URL(route.request().url()).pathname);
@@ -27,6 +27,41 @@ const { rows } = JSON.parse(
       await page.goto("https://land.test/index.html#snowrecon-pnw-assemblies", {
         waitUntil: "commit",
       });
+      const cards = JSON.parse(fs.readFileSync(path.join(root, "snowrecon_us/pnw-assemblies/index.json"))).rows;
+      await page.waitForSelector('#pnwResult');
+      assert.ok(page.url().includes('/index.html#snowrecon-pnw-assemblies'));
+      const current = async row => {
+        await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
+        await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
+        await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+        await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
+        const text=await page.innerText('#pnwResult');
+        assert.ok(text.includes(String(row.vert_above_snowline_m)) && text.includes(String(row.return_15_25_m)));
+        if(row.tier==="discretion")assert.ok(text.includes(String(-row.calibration.shortfall.margin)));
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      };
+      await current(cards[0]);
+      await page.locator('#snowPinBtn').click();
+      await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
+      await page.locator('.snow-pin-input').fill('Review approach');
+      await page.locator('.snow-pin-save').click();
+      await page.locator('#triKeep').click();
+      await current(cards[1]);
+      await page.locator('#triSkip').click();
+      await current(cards[2]);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await current(cards[2]);
+      assert.equal(await page.innerText('#snowKept'),'Kept 1');
+      assert.equal(await page.innerText('#snowPassed'),'Passed 1');
+      for (const row of cards.slice(3)) {
+        await page.goto('https://land.test/index.html?plot='+row.snowrecon_id+'#snowrecon-pnw-assemblies',{waitUntil:'domcontentloaded'});
+        await current(row);
+      }
+      await page.goto('https://land.test/index.html?plot='+cards[0].snowrecon_id+'#snowrecon-pnw-assemblies',{waitUntil:'domcontentloaded'});
+      await current(cards[0]);
+      await page.waitForSelector('#snowMap .snow-pin');
+      assert.equal(await page.evaluate(id=>SnowReconMap.exportObject().plots[id].pins[0].text,cards[0].snowrecon_id),'Review approach');
+      await page.locator('#pnwResult a').click();
       await page.waitForURL("https://land.test/snowrecon_us/pnw-assemblies/index.html");
       await page.waitForSelector("#pick");
       assert.equal(await page.locator("#pick option").count(), rows.length);

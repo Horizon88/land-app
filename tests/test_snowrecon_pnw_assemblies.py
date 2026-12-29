@@ -11,6 +11,7 @@ with patch.object(
 ):
     import check_pnw_assemblies as checker
     import snowrecon_pnw_assemblies as a
+    import snowrecon_pnw_expand as run
 
 
 def test_packet():
@@ -98,3 +99,70 @@ def test_rankings_preserved():
     for slug, digest in fingerprints.items():
         data = [(r["snowrecon_id"], r["tier"], r["passed"]) for r in a.deck(slug)]
         assert hashlib.sha256(json.dumps(data).encode()).hexdigest() == digest
+
+
+def test_exact_boundary_and_breadth():
+    import shapely as sh
+
+    keys = [("53", str(i), 1) for i in range(7)]
+    lots = {k: sh.box(i * 20, 0, i * 20 + 20, 20) for i, k in enumerate(keys)}
+    adj = run.graph(lots)
+    assert adj[keys[0]][keys[1]] == 20
+    assert not run.graph({0: lots[keys[0]], 1: sh.box(20, 0, 40, 19.999)})[0]
+    groups = list(run.grow(keys[1], adj, dict(zip(keys, range(7)))))
+    assert [g[-1] for g in groups[:2]] == [keys[2], keys[0]]
+    assert [len(g) for g in groups] == sorted(map(len, groups))
+    assert max(map(len, groups)) == 5
+
+
+@pytest.mark.parametrize("blocked", ["public", "tribal"])
+def test_no_bridge(blocked):
+    import shapely as sh
+
+    region = sh.box(-5, -5, 65, 25)
+    obstacle = sh.STRtree([sh.box(25, 5, 35, 15)])
+    empty = sh.STRtree([])
+    records = {
+        ("53033", str(i)): {0: (None, sh.box(i * 20, 0, i * 20 + 20, 20))}
+        for i in range(3)
+    }
+    with patch.multiple(
+        run.p,
+        counties=lambda: {"53033": ("King", region)},
+        land=lambda: region,
+        tribal=lambda: obstacle if blocked == "tribal" else empty,
+        public=lambda state: (obstacle if blocked == "public" else empty, None),
+    ):
+        lots, counts = run.private_parts(records)
+    assert counts == {"private": 2, blocked: 1}
+    assert not list(run.grow(next(iter(lots)), run.graph(lots), {}))
+
+
+def test_expansion_results():
+    rows = a.read(a.OUT / "index.json")["rows"]
+    report = a.read(a.OUT / "report.json")
+    assert (report["passes"], report["distinct_pass_sites"]) == (4, 2)
+    assert not set(report["also_in"]).intersection(r["snowrecon_id"] for r in rows)
+    (gap,) = [r for r in rows if r["tier"] == "discretion"]
+    assert gap["passed"] is False
+    gates = gap["calibration"]["gates"]
+    assert all(v["pass"] is (k != "intermediate") for k, v in gates.items())
+    assert -a.us.CFG["discretion_margin_m"] <= gap["return_15_25_m"] - 150 < 0
+
+
+@pytest.mark.parametrize(
+    "source,fields",
+    [("WA", "OBJECTID,COUNTY_NM,ORIG_PARCEL_ID,LANDUSE_CD"), ("Baker", "MapTaxlot")],
+)
+def test_outline_fields(tmp_path, source, fields):
+    row = a.read(a.OUT / "index.json")["rows"][0]
+    with (
+        patch.object(run, "WORK", tmp_path),
+        patch.object(run, "guard"),
+        patch.object(
+            run.p, "request", side_effect=[{"count": 1}, {"features": []}]
+        ) as request,
+        pytest.raises(ValueError, match="outline count"),
+    ):
+        run.neighbors(row, source)
+    assert request.call_args.kwargs["outFields"] == fields
