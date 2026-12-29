@@ -5,6 +5,7 @@ export const regions = {
   'furano-roads':'Furano roads · Run 97', ashibetsu:'Ashibetsu · Run 100',
   'nv-sweep':'Nevada high ground', 'pnw-recovery':'Pacific Northwest · recovery',
   'or-gaps':'Douglas County, OR', 'mtidwy-recovery':'MT / ID / WY · recovery',
+  'mt-assemblies-3':'Montana · return extensions',
   'mt-assemblies-2':'Montana assemblies · wave 2',
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
@@ -75,7 +76,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
       const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
-      if(tab==='mt-assemblies-2'){
+      if(tab==='mt-assemblies-2'||tab==='mt-assemblies-3'){
         listing.westNeighbors=contexts[v.seed];
         listing.priorSite=extensions[v.snowrecon_id]?.[0];
       }
@@ -107,7 +108,7 @@ export function summary(r){
   const assembly=r.snowrecon_id?.startsWith("PNA-");
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
-  if(r.priorSite) lines.push("Extension of an existing #240 pass site · "+r.priorSite);
+  if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
   if(miss || v.tier==='discretion'||v.shortfall_m!=null){
@@ -136,7 +137,10 @@ export function summary(r){
       'Relief '+metres(v.drop)+' · floor '+metres(v.floor_m)+(assembly?'':' · above floor '+metres(v.vert_above_snowline_m??v.above_m)),
       (assembly?'Road ':'Return '+metres(v.return_15_25_m??v.return_m)+' · road ')+metres(v.road_m)+' · winter access unverified',
       'Private capacity '+days(v.private_days??v.calibration?.models?.private_tracked?.days_without_refill??v.capacity_days)+' · storm interval '+days(v.pilot_storm_days));
-    if(r.westNeighbors && v.usfs_shared_m!=null)
+    if(v.growth==='return'){
+      lines.push('Return extended '+v.extension.map(s=>s.direction+' via '+s.added).join(' · '),
+        'USFS boundary within 10 m · '+v.usfs_shared_m+' m'+(v.inholding?' · inholding':''));
+    } else if(r.westNeighbors && v.usfs_shared_m!=null)
       lines.push('USFS frontage '+v.usfs_shared_m+' m · '+(v.usfs_adjacent?'USFS within 50 m':'No USFS within 50 m')+(v.inholding?' · inholding':''));
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
