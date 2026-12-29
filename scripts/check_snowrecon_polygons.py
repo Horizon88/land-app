@@ -848,6 +848,9 @@ def check_bundle():
         check_geometry(json.loads((ASSETS / "snowrecon_us/bigbelt-seam/index.json").read_bytes())["rows"])
         from snowrecon_clearwater import check_geometry as check_clearwater
         check_clearwater(json.loads((ASSETS / "snowrecon_us/clearwater/index.json").read_bytes())["rows"])
+        if (ASSETS / "snowrecon_us/pnw-sweep").exists():
+            from check_pnw_sweep import check_geometry as check_pnw
+            check_pnw(json.loads((ASSETS / "snowrecon_us/pnw-sweep/index.json").read_bytes())["rows"])
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_wyoming_map import check as check_wyoming
