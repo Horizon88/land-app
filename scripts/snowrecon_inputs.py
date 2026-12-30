@@ -219,6 +219,7 @@ STORY_US = (
     "docs/snowrecon_us/fs-edge/wy.json",
     "docs/snowrecon_us/fs-edge/mt.json",
     "docs/snowrecon_us/fs-edge/id.json",
+    "docs/snowrecon_us/fs-edge/wa-north.json",
 )
 STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
