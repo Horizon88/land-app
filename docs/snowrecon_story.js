@@ -257,6 +257,7 @@ export function storyBlock(data, esc) {
           esc(s.url) +
           '" target="_blank" rel="noopener noreferrer">' +
           esc(s.title) +
+          (s.snapshot ? " · search snapshot only" : "") +
           " · " +
           esc(s.retrieved) +
           "</a>"

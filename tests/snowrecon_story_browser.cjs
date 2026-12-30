@@ -76,6 +76,7 @@ async function main() {
         assert.ok(await block.evaluate((el) => el.scrollWidth <= el.clientWidth));
         if (id === "HON-010") assert.match(await block.innerText(), /transfer.*sale/);
         if (["HON-013", "HON-018"].includes(id)) {
+          assert.match(await block.locator('a[href*="news.google.com"]').first().innerText(), /snapshot only/);
           assert.match(await block.innerText(), /Current operation is unverified/);
           assert.ok(await block.locator('a[href*="wikipedia.org"]').count());
         }
