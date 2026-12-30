@@ -1,0 +1,335 @@
+{
+  "summary": "Northern Elko \u00b7 R0 floor from #288 manual NRCS validation. Two additional cells add no plots. Cell 331 has no terrain 150 m above the floor. Cell 346 has 7 parcel records and no eligible private lots.",
+  "rule": "R0",
+  "floor_source": "R0 floor from #288 manual NRCS validation",
+  "cells": [
+    {
+      "cell": 331,
+      "bounds": [
+        -115.8,
+        41.24,
+        -115.4,
+        41.56
+      ],
+      "floor_m": 2391.247412779915,
+      "se_m": 84.69397867769936,
+      "threshold_m": 2541.247412779915,
+      "dem_max_m": 2499.447021484375,
+      "high_pixels": 0,
+      "high_area_m2": 0,
+      "counts": {
+        "records": 0,
+        "screened": 0,
+        "private": 0,
+        "public": 0,
+        "tribal": 0,
+        "in_mask": 0,
+        "singles": 0,
+        "assemblies": 0,
+        "road_reject": 0,
+        "relief_reject": 0,
+        "invalid": 0,
+        "routed": 0,
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "new_sites": 0,
+      "max_vertical_above_floor_m": null,
+      "batches": [],
+      "parcels": [],
+      "also_in": {},
+      "status": "no_high_ground",
+      "binding_gates": {
+        "high_ground": 1
+      },
+      "terrain_ceiling_above_floor_m": 108.19960870445993
+    },
+    {
+      "cell": 346,
+      "bounds": [
+        -116.2,
+        41.56,
+        -115.8,
+        41.88
+      ],
+      "floor_m": 2345.084868043401,
+      "se_m": 75.52798337656128,
+      "threshold_m": 2495.084868043401,
+      "dem_max_m": 2859.061279296875,
+      "high_pixels": 337512,
+      "high_area_m2": 26750890.27714035,
+      "counts": {
+        "records": 7,
+        "screened": 7,
+        "private": 0,
+        "public": 7,
+        "tribal": 0,
+        "in_mask": 0,
+        "singles": 0,
+        "assemblies": 0,
+        "road_reject": 0,
+        "relief_reject": 0,
+        "invalid": 0,
+        "routed": 0,
+        "pass": 0,
+        "discretion": 0,
+        "near": 0,
+        "unverified": 0,
+        "fail": 0
+      },
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "new_sites": 0,
+      "max_vertical_above_floor_m": null,
+      "batches": [
+        7
+      ],
+      "parcels": [
+        {
+          "apn": "5170902",
+          "geometry_type": "Polygon",
+          "repaired": false,
+          "area_m2": 63628718.89330218,
+          "public_overlap_m2": 60671114.16609177,
+          "exclusion": "public"
+        },
+        {
+          "apn": "5370902",
+          "geometry_type": "Polygon",
+          "repaired": false,
+          "area_m2": 95408643.74176325,
+          "public_overlap_m2": 95356762.95417093,
+          "exclusion": "public"
+        },
+        {
+          "apn": "5380001",
+          "geometry_type": "MultiPolygon",
+          "repaired": false,
+          "area_m2": 28489333.192397814,
+          "public_overlap_m2": 64577.3954076695,
+          "exclusion": "public"
+        },
+        {
+          "apn": "5380902",
+          "geometry_type": "MultiPolygon",
+          "repaired": true,
+          "area_m2": 69696184.89895894,
+          "public_overlap_m2": 69617139.5188575,
+          "exclusion": "public"
+        },
+        {
+          "apn": "5590902",
+          "geometry_type": "MultiPolygon",
+          "repaired": false,
+          "area_m2": 29408824.480450355,
+          "public_overlap_m2": 29352664.32534091,
+          "exclusion": "public"
+        },
+        {
+          "apn": "5630902",
+          "geometry_type": "Polygon",
+          "repaired": false,
+          "area_m2": 90814621.9730539,
+          "public_overlap_m2": 90126624.12762944,
+          "exclusion": "public"
+        },
+        {
+          "apn": "563A902",
+          "geometry_type": "Polygon",
+          "repaired": false,
+          "area_m2": 15105974.261471827,
+          "public_overlap_m2": 15100881.030541819,
+          "exclusion": "public"
+        }
+      ],
+      "also_in": {},
+      "mask": {
+        "high": 337512,
+        "query_cells": 35303,
+        "shape": [
+          3456,
+          4320
+        ],
+        "affine": [
+          9.25925925925939e-05,
+          0.0,
+          -116.2,
+          0.0,
+          -9.259259259259267e-05,
+          41.88
+        ],
+        "sha256": "3f53f02bccb7efe7b5d585bdf8686dacfd7c3dce462850cbb7ba0a0e5140c52a"
+      },
+      "status": "no_private_lots",
+      "binding_gates": {
+        "public": 7
+      },
+      "terrain_ceiling_above_floor_m": 513.976411253474
+    }
+  ],
+  "method": "Area uses WGS84 pixel footprints. Parcel conflicts use whole projected lots after geometry repair. Any positive public overlap excludes a lot. Null route vertical means no route was evaluated.",
+  "meter": {
+    "limit": 524288000,
+    "checkpoints": [
+      {
+        "step": "preflight",
+        "free": 12872040448,
+        "downloads": 0,
+        "scratch": 0
+      },
+      {
+        "step": "331 n42w116",
+        "free": 12879851520,
+        "downloads": 59637760,
+        "scratch": 0
+      },
+      {
+        "step": "346 n42w117",
+        "free": 12935094272,
+        "downloads": 94765056,
+        "scratch": 0
+      },
+      {
+        "step": "346 n42w116",
+        "free": 12652855296,
+        "downloads": 132923392,
+        "scratch": 0
+      },
+      {
+        "step": "346 n42w117",
+        "free": 12598947840,
+        "downloads": 168050688,
+        "scratch": 0
+      },
+      {
+        "step": "346 n42w116",
+        "free": 12870467584,
+        "downloads": 206209024,
+        "scratch": 0
+      },
+      {
+        "step": "mask",
+        "free": 12822052864,
+        "downloads": 206209024,
+        "scratch": 8258
+      },
+      {
+        "step": "parcel request",
+        "free": 12871720960,
+        "downloads": 206209024,
+        "scratch": 1048576
+      },
+      {
+        "step": "parcel request",
+        "free": 12869373952,
+        "downloads": 206209035,
+        "scratch": 1048576
+      },
+      {
+        "step": "parcel request",
+        "free": 12871700480,
+        "downloads": 206209137,
+        "scratch": 1048576
+      },
+      {
+        "step": "parcel scratch",
+        "free": 12871729152,
+        "downloads": 206246680,
+        "scratch": 1088640
+      },
+      {
+        "step": "full replay",
+        "free": 12873568256,
+        "downloads": 206246680,
+        "scratch": 1088640
+      },
+      {
+        "step": "331 n42w116",
+        "free": 12983721984,
+        "downloads": 265884440,
+        "scratch": 1088640
+      },
+      {
+        "step": "331 complete",
+        "free": 12983721984,
+        "downloads": 265884440,
+        "scratch": 1088640
+      },
+      {
+        "step": "346 n42w117",
+        "free": 12986032128,
+        "downloads": 301011736,
+        "scratch": 1088640
+      },
+      {
+        "step": "346 n42w116",
+        "free": 12985393152,
+        "downloads": 339170072,
+        "scratch": 1088640
+      },
+      {
+        "step": "mask",
+        "free": 13122920448,
+        "downloads": 339170072,
+        "scratch": 4129
+      },
+      {
+        "step": "parcel request",
+        "free": 13070090240,
+        "downloads": 339170072,
+        "scratch": 1088640
+      },
+      {
+        "step": "parcel request",
+        "free": 13042479104,
+        "downloads": 339170083,
+        "scratch": 1088640
+      },
+      {
+        "step": "parcel request",
+        "free": 13042601984,
+        "downloads": 339170185,
+        "scratch": 1088640
+      },
+      {
+        "step": "parcel batches",
+        "free": 13042548736,
+        "downloads": 339207728,
+        "scratch": 1088640
+      },
+      {
+        "step": "346 complete",
+        "free": 13041496064,
+        "downloads": 339207728,
+        "scratch": 1088640
+      },
+      {
+        "step": "publish",
+        "free": 15979601920,
+        "downloads": 339207728,
+        "scratch": 1088640
+      }
+    ],
+    "tiles": {
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n42w116/USGS_13_n42w116.tif": {
+        "size": 415122592,
+        "bytes": 233750528,
+        "requests": 116,
+        "cog": true
+      },
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n42w117/USGS_13_n42w117.tif": {
+        "size": 396830867,
+        "bytes": 105381888,
+        "requests": 60,
+        "cog": true
+      }
+    },
+    "peak_bytes": 340296368,
+    "note": "Cumulative range bytes include preliminary measurement and mask reads. Scratch is reserved conservatively for temporary files."
+  }
+}

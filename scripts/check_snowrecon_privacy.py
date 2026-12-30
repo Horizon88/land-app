@@ -2924,8 +2924,14 @@ def check_nv_sweep(folder):
         "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
         "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
+        "r0-newcells.json": "3a318622c0ce9c494d244fc0cf3d073cf9fe80610848d1a726db1a6f75998b04",
+        "r0-newcells/plan.json": "8510cecc5b731aa432b6ed19b844711d7f9a73ef8a40ca2a9cf56fe0efe5e221",
+        "r0-newcells/report.json": "253e5edeeebe49a0ba0275b9d7e95970e0df3e95cc523c047c9a58cf1f06d2d7",
+        "r0-newcells/sources.json": "ad40c660871c919fffc102e81e358cee16deb3dd246318d3412e21f00da31e93",
     }
-    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    public_files = {str(p.relative_to(folder)) for p in folder.rglob("*")
+                    if p.is_file() and p.parent != folder/"masks"}
+    require(public_files == set(expected), "Nevada sweep inventory")
     for name, digest in expected.items():
         require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
     report = json.loads((folder/"report.json").read_bytes())
