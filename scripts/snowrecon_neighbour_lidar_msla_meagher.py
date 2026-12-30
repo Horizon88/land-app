@@ -138,26 +138,26 @@ def batches():
     return [read(W / (uid + ".batch")) for uid in IDS]
 
 
-def reserve():
-    claims = read(mt.CLAIMS)
-    reserved = {lot: c["id"] for key, c in claims.items() for lot in key.split("+")}
-    for batch in batches():
+def exact_claims(groups, measured=False):
+    """Keep overlapping layouts in a keyed ledger, per the #371 disjoint registry rule."""
+    roots = {lot: c["id"] for key, c in read(mt.CLAIMS).items() for lot in key.split("+")}
+    ledger = {}
+    for batch in groups:
         uid = batch[0]["snowrecon_id"]
         for r in batch:
-            for k in r["lots"]:
-                pid = k.split(":")[1]
-                if pid in reserved:
-                    if reserved[pid] != uid:
-                        raise ValueError("Other claim " + pid)
-                else:
-                    claims[pid] = dict(
-                        lane="NEIGHBOUR-LIDAR-MISSOULA-MEAGHER",
-                        id=uid,
-                        source=str(OUT.relative_to(e.ROOT)),
-                        status="reserved",
-                    )
-                    reserved[pid] = uid
-    mt.CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
+            lots = sorted(k.split(":")[1] for k in r["lots"])
+            key = "+".join(lots)
+            if key in ledger or any(roots.setdefault(pid, uid) != uid for pid in lots):
+                raise ValueError("Duplicate or unrelated claim " + key)
+            status = "reserved"
+            if measured:
+                status = "pending_retry" if r["proposed_tier"] == "pending_retry" else "measured"
+            ledger[key] = dict(id=r["snowrecon_id"], parent=uid, status=status)
+    return ledger
+
+
+def reserve():
+    save(W / "layout_claims.json", exact_claims(batches()))
 
 
 def measure():
@@ -558,21 +558,10 @@ def publish():
 
 def write_outputs(packet, sites):
     save(DECK, packet)
-    claims = read(mt.CLAIMS)
-    for k, c in claims.items():
-        if c["lane"] == "NEIGHBOUR-LIDAR-MISSOULA-MEAGHER":
-            c["status"] = (
-                "measured"
-                if all(
-                    v["proposed_tier"] != "pending_retry"
-                    for v in sites[c["id"]]["layouts"]
-                )
-                else "pending_retry"
-            )
-    mt.CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
     save(
         OUT,
         dict(
+            layout_claims=exact_claims([sites[uid]["layouts"] for uid in IDS], measured=True),
             date="2026-12-30",
             basis=(
                 "same_owner"

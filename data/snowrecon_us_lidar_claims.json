@@ -844,29 +844,5 @@
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "ASM-MT-B3D74969D2C9F600",
     "status": "fails_on_lidar"
-  },
-  "47169804101010000": {
-    "lane": "NEIGHBOUR-LIDAR-MISSOULA-MEAGHER",
-    "id": "FSE-41-MT-8D1F445629539F15",
-    "source": "data/snowrecon_us_neighbour_lidar_msla_meagher.json",
-    "status": "measured"
-  },
-  "47169809101010000": {
-    "lane": "NEIGHBOUR-LIDAR-MISSOULA-MEAGHER",
-    "id": "FSE-41-MT-8D1F445629539F15",
-    "source": "data/snowrecon_us_neighbour_lidar_msla_meagher.json",
-    "status": "measured"
-  },
-  "47169815101010000": {
-    "lane": "NEIGHBOUR-LIDAR-MISSOULA-MEAGHER",
-    "id": "FSE-41-MT-8D1F445629539F15",
-    "source": "data/snowrecon_us_neighbour_lidar_msla_meagher.json",
-    "status": "measured"
-  },
-  "47179933101010000": {
-    "lane": "NEIGHBOUR-LIDAR-MISSOULA-MEAGHER",
-    "id": "FSE-41-MT-8D1F445629539F15",
-    "source": "data/snowrecon_us_neighbour_lidar_msla_meagher.json",
-    "status": "measured"
   }
 }

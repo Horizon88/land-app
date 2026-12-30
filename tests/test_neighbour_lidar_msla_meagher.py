@@ -27,6 +27,7 @@ def test_inventory_and_claims():
         for lot in k.split("+"):
             assert lot not in claims
             claims[lot] = c["id"]
+    expected_claims = {}
     for uid, s in report["sites"].items():
         seed = set(originals[uid]["lots"])
         lots = s["inventory"]["rows"]
@@ -50,9 +51,15 @@ def test_inventory_and_claims():
             for add in combinations(extra, size)
         ]
         assert [v["lots"] for v in s["layouts"]] == expected
-        assert all(claims[k.split(":")[1]] == uid for k in seed.union(extra))
+        for row in s["layouts"]:
+            key = "+".join(sorted(k.split(":")[1] for k in row["lots"]))
+            assert key not in expected_claims
+            expected_claims[key] = dict(id=row["snowrecon_id"], parent=uid, status="measured")
+        assert all(k.split(":")[1] not in claims for k in extra if uid == n.IDS[1])
         assert s["source"]["layouts"] == [v["snowrecon_id"] for v in s["layouts"]]
         assert all(t["cog"] for t in s["source"]["tiles"])
+    assert report["layout_claims"] == expected_claims
+    assert len(expected_claims) == 13
 
 
 def test_layouts_and_access():
