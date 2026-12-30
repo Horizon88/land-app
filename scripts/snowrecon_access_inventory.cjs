@@ -109,12 +109,9 @@ async function inventory(testCards = false, story = false) {
           );
           if (tab === "central-mt") {
             assert.match(text, /17\.7 km/);
-            await panel.locator("#airSort").click();
-            await page.waitForURL(/sort=airline/);
-            await page.reload();
-            await page.locator(".snow-access summary").first().click();
-            assert.match(await page.innerText("#airSort"), /Restore/);
-            await page.click("#airSort");
+            // Score order is fixed across decks. Access is informational.
+            assert.equal(await panel.locator("#airSort").count(), 0);
+            assert.match(await page.locator(".land-score summary").innerText(), /This option/);
           }
         }
       }
