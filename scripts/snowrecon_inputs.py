@@ -182,6 +182,7 @@ SAPPORO_VERIFIED_LEDGER = "data/snowrecon_sapporo_verified_ledger.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
 HB035_TOMAMU = "docs/snowrecon_hb035_tomamu.json"
 HB035_BLOCKS = "data/snowrecon_hb035_tomamu_blocks.csv"
+LEGACY_REJUDGE = "docs/snowrecon_legacy_rejudge.json"
 YUBARI_RING_CARDS = "docs/snowrecon_yubari_ring_cards.json"
 YUBARI_RING = "docs/snowrecon_yubari_ring.json"
 VERIFIED_FRINGE = "docs/snowrecon_verified_fringe.json"
@@ -433,6 +434,20 @@ PRODUCTS = {
                  "view_clear_dem1a", "view_first", "hb_discretion", "batch", "bst", "lidar", "terrain",
                  "scan", "components", "route_layers", "restation", "tbar", "core"))),
                 "hb035_tomamu.py --max-new-tiles 2500"),
+    LEGACY_REJUDGE: ((BATCH, COMPONENTS, PIPELINE, CURRENT_SEARCH, RESUME, RANKOSHI_RESUME, RANKOSHI_FINISH,
+                      DECISIONS, CURRENT_CARDS, FRINGE, FURANO_ROADS, WHOLELOT, CAPACITY_NEW_SITES,
+                      BACKLOG_105, BACKLOG_106, VIEW_CLEAR,
+                      SEEDS, GRID, TRIM, NISEKO_SEARCH, SWEETGRASS_NISEKO, VERIFIED_FRINGE, FURANO_VERIFIED_CARDS,
+                      SAPPORO_VERIFIED, HB035_TOMAMU, YUBARI_RING_CARDS, DISCRETION_SWEEP, CANDIDATE_BOOK,
+                      FLOOR_CURRENCY, VIEW_FIRST, FEWLOT_FURANO, DOYU_TABLE, LANDUSE, PERMITS, POLICY,
+                      "docs/snowrecon_access.json", "scripts/snowrecon_moj2026.json", "scripts/snowrecon_site_rules_v3.json",
+                      "scripts/snowrecon_us_gates.json", "data/snowrecon_snowline.json", "data/snowrecon_legacy_rejudge.csv",
+                      "data/snowrecon_legacy_rejudge_review.csv", "data/snowrecon_legacy_rejudge_ledger.csv",
+                      *(f"scripts/snowrecon_{x}.py" for x in ("legacy_rejudge","verified_fringe","yubari_ring","sweetgrass_niseko",
+                        "skithrough_preview","components","batch","bst","core","lidar","tbar","hb_discretion","handoff_audit",
+                        "fewlot_furano","fewlot_niseko_ring","g02_22_search","pipeline","niseko_midlot","niseko_g02_22",
+                        "view_first","view_clear_dem1a","terrain","access","forest","landuse","scan"))),
+                      "legacy_rejudge.py --sources 136,138,143,174,223,228 --max-new-tiles 4000"),
     YUBARI_RING_CARDS: ((YUBARI_RING, "scripts/snowrecon_yubari_ring.py"),
                 "yubari_ring.py --towns 夕張市,赤平市,美唄市,岩見沢市 --max-new-tiles 6000"),
     YUBARI_RING: ((VERIFIED_FRINGE, SWEETGRASS_NISEKO, "docs/snowrecon_access.json", "scripts/snowrecon_access_sources.json",
@@ -1168,6 +1183,7 @@ POLICY_READS = {
     SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
     FURANO_VERIFIED: FLOOR | GATES | {"mesh_src"},
+    LEGACY_REJUDGE: FLOOR | GATES | {"mesh_src"},
     YUBARI_RING: FLOOR | GATES | {"mesh_src"},
     VERIFIED_FRINGE: FLOOR | GATES | {"mesh_src"},
     HB035_TOMAMU: FLOOR | GATES | {"mesh_src"},
@@ -1415,6 +1431,7 @@ def book95_bytes(raw, root, paths):
 
 
 PROJECTIONS = {
+    (LEGACY_REJUDGE, BATCH): json_projection(lambda data: data["belt_resume"]),
     (None, BOOK95): book95_bytes,
     (None, "data/snowrecon_handoff_batch.csv"): gate_csv,
     (None, PREVIEW_CSV): gate_csv,

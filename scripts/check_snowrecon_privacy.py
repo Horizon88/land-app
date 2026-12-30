@@ -2184,6 +2184,27 @@ def check_hb035_tomamu():
     require(digest.hexdigest() == "22742afa496d1f8bd521fcbc2f58b8ac50fd37be9437c51a82d6faa223f7069d", "Run 126 reviewed evidence")
 
 
+def check_legacy_rejudge():
+    """Pin the audited public fields, three CSVs, evidence page and screenshots together."""
+    import hashlib
+    from snowrecon_inputs import LEGACY_REJUDGE, ROOT
+
+    product = ROOT / LEGACY_REJUDGE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"),
+                 ROOT / "data/snowrecon_legacy_rejudge.csv",
+                 ROOT / "data/snowrecon_legacy_rejudge_review.csv", ROOT / "data/snowrecon_legacy_rejudge_ledger.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run128").iterdir())
+    require(0 < len(shots) <= 5, "Run 128 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 128 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "c622ab6128dcafe9771a0c160206be9d9f834b01529513e9c5492623eaff8b5c", "Run 128 reviewed evidence")
+
+
 def check_yubari_ring():
     """Pin the audited public fields, three CSVs, evidence page and screenshots together."""
     import hashlib
@@ -3318,6 +3339,7 @@ def main():
     check_sweetgrass_niseko()
     check_niseko_midlot()
     check_hb035_tomamu()
+    check_legacy_rejudge()
     check_yubari_ring()
     check_verified_fringe()
     check_discretion_sweep()

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido · Legacy terrain review</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f3ed;
+        color: #192f34;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        margin: auto;
+        max-width: 860px;
+        padding: 16px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 6px 0 12px;
+      }
+      h1 {
+        font-size: 25px;
+        letter-spacing: -0.6px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      small,
+      label {
+        font-weight: bold;
+        letter-spacing: 1px;
+        color: #32695f;
+      }
+      section,
+      details {
+        background: white;
+        border-radius: 12px;
+        padding: 14px;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        padding: 10px;
+        background: white;
+        border: 1px solid #94aca7;
+        border-radius: 8px;
+      }
+      #map {
+        height: clamp(270px, 39vh, 480px);
+        background: #233f47;
+        border-radius: 10px;
+      }
+      a {
+        color: #09685e;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      #chip {
+        background: #f9e4cf;
+        color: #7a3a14;
+        display: inline-block;
+        border-radius: 5px;
+        padding: 3px 8px;
+      }
+      article {
+        padding: 9px 0;
+        border-bottom: 1px solid #dae3e1;
+      }
+      strong {
+        color: #234e46;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .metrics div {
+        background: #f5f7f7;
+        padding: 8px;
+        border-radius: 6px;
+      }
+      .metrics b {
+        display: block;
+        font-size: 18px;
+      }
+      .leaflet-tooltip {
+        font-weight: bold;
+        padding: 1px 4px;
+      }
+      #legend {
+        font-size: 13px;
+      }
+      #error {
+        color: #a23412;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>HOKKAIDO / TERRAIN AUDIT 128</small>
+      <h1>Legacy belt review</h1>
+      <p id="count">Loading measurement ledger…</p>
+      <p id="error"></p>
+      <label for="picker">ASSEMBLY EVIDENCE</label
+      ><select id="picker"></select>
+      <section>
+        <span id="chip"></span>
+        <h2 id="title"></h2>
+        <div id="map"></div>
+        <p id="legend">
+          Teal assembly · gold upper · blue addition · grey adjoining · red
+          block · pink overlap · purple steep · white return · cyan cat
+        </p>
+        <div id="facts"></div>
+      </section>
+      <section>
+        <h2>Getting there</h2>
+        <p>Straight line. The inventory may omit local services.</p>
+        <div id="access"></div>
+      </section>
+      <details open>
+        <summary>Lots and neighbours</summary>
+        <div id="lots"></div>
+      </details>
+      <details>
+        <summary>Closest five per belt town</summary>
+        <p>
+          Sorted by the vertical gap, then road excess and lot count. Failed
+          snow, land or coverage checks still apply. Missing measurements sort
+          last.
+        </p>
+        <div id="closest"></div>
+      </details>
+      <details>
+        <summary>Outside the priority areas</summary>
+        <p>
+          Current snow cells only. Connected sets start at 3 ha with up to three
+          lots. Missing DEM1A is unresolved. Ordered by airline airport
+          distance, town distance and snow margin.
+        </p>
+        <div id="north"></div>
+      </details>
+      <details>
+        <summary>Sources and exclusions</summary>
+        <p>
+          Counts include surveys and limits. Run 80 published aggregate totals,
+          so individual live results are unknown. Assemblies over five lots stay
+          in the ledger. Narrow overlaps require review. Registry grouping
+          deferred.
+        </p>
+        <div id="sources"></div>
+      </details>
+      <a href="snowrecon_legacy_rejudge.json">Full ledger and tile evidence</a>
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const el = (id) => document.getElementById(id),
+        fmt = (x) => (x == null ? "—" : x.toFixed(2)),
+        esc = (x) =>
+          String(x)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;"),
+        words = (x) => esc(x).replaceAll("_", " "),
+        pairs = (o) => Object.entries(o || {}),
+        summary = (o) =>
+          pairs(o)
+            .map(([k, v]) => words(k) + " " + v)
+            .join(" · ") || "0 records";
+      async function main() {
+        const d = await (await fetch("snowrecon_legacy_rejudge.json")).json(),
+          cards = d.cards,
+          north = Object.keys(d.northern);
+        el("count").textContent =
+          d.rows.length +
+          " legacy records · " +
+          d.extensions.length +
+          " extensions · " +
+          d.sites.length +
+          " new lookup sites. Screening evidence only.";
+        const map = L.map("map", { scrollWheelZoom: false });
+        SnowReconMap.topoLayer(true).addTo(map);
+        const layers = L.featureGroup().addTo(map);
+        const keys = Object.keys(cards)
+          .filter((k) => !north.includes(cards[k].town))
+          .sort(
+            (a, b) =>
+              Number(north.includes(cards[a].town)) -
+                Number(north.includes(cards[b].town)) ||
+              cards[a].lots.length - cards[b].lots.length ||
+              a.localeCompare(b),
+          )
+          .concat(d.outside_order);
+        for (const k of keys) {
+          const r = cards[k];
+          el("picker").add(
+            new Option(
+              r.lots.length +
+                " · " +
+                r.town +
+                " · " +
+                words(r.status) +
+                " · " +
+                k.slice(0, 12),
+              k,
+            ),
+          );
+        }
+        function draw() {
+          const key =
+              keys.find((k) => k.startsWith(location.hash.slice(1))) || keys[0],
+            r = cards[key],
+            m = r.metrics || {};
+          el("picker").value = key;
+          el("chip").textContent = words(r.live) + " → " + words(r.status);
+          el("title").textContent =
+            r.lots.length +
+            " lot" +
+            (r.lots.length === 1 ? "" : "s") +
+            " · " +
+            r.town +
+            " · " +
+            fmt(r.area / 10000) +
+            " ha";
+          layers.clearLayers();
+          const near = [
+            ...new Set(r.lots.flatMap((k) => Object.keys(d.adjacent[k] || {}))),
+          ].filter((k) => !r.lots.includes(k));
+          const focus = L.latLngBounds([]);
+          function plot(g, color, weight = 2, fillOpacity = 0.2) {
+            return L.geoJSON(g, {
+              style: { color, weight, fillOpacity, opacity: 1 },
+            }).addTo(layers);
+          }
+          el("lots").innerHTML =
+            [...r.lots, ...near]
+              .map((k) => {
+                const v = d.lots[k],
+                  outside = near.includes(k),
+                  upper = r.upper?.includes(k),
+                  added = r.added === k,
+                  role = outside
+                    ? "Adjoining"
+                    : added
+                      ? r.roles.join(" / ")
+                      : upper
+                        ? "Upper"
+                        : "Assembly";
+                const lot = plot(
+                  v.geometry,
+                  outside
+                    ? v.blocks.length
+                      ? "#d94f3b"
+                      : "#95a6b6"
+                    : added
+                      ? "#519bff"
+                      : upper
+                        ? "#eeb038"
+                        : "#08beaa",
+                  outside ? 1 : 3,
+                  outside ? 0.12 : 0.4,
+                );
+                if (!outside) focus.extend(lot.getBounds());
+                lot.bindTooltip(esc(v.ref.地番), {
+                  permanent: !outside,
+                  direction: "center",
+                });
+                for (const g of Object.values(v.clips || {}))
+                  plot(g, "#fb3499", 4);
+                return (
+                  "<article><strong>" +
+                  esc(v.ref.所在) +
+                  " " +
+                  esc(v.ref.地番) +
+                  " · " +
+                  role +
+                  "</strong><br>" +
+                  fmt(v.area) +
+                  " m² · " +
+                  words(v.blocks.join(", ") || v.land) +
+                  " · road contact " +
+                  (v.road ? "yes" : "no") +
+                  (v.profile ? " · relief " + fmt(v.relief) + " m" : "") +
+                  pairs(v.overlaps)
+                    .map(
+                      ([kind, [area, pct, width]]) =>
+                        "<br>" +
+                        esc(kind) +
+                        (v.review.includes(kind) ? " · sliver review" : "") +
+                        " · " +
+                        fmt(area) +
+                        " m² · " +
+                        fmt(pct) +
+                        "% · " +
+                        fmt(width) +
+                        " m wide",
+                    )
+                    .join("") +
+                  "</article>"
+                );
+              })
+              .join("") +
+            (r.seed
+              ? ""
+              : "<p>Full adjacency is recorded for promising seeds.</p>");
+          if (m.steep_mask) plot(m.steep_mask, "#8020dc");
+          for (const [name, g] of pairs(m.paths))
+            plot(g, name === "cat" ? "#2bdaf5" : "white", 3);
+          map.fitBounds(focus, { padding: [18, 18], animate: false });
+          el("facts").innerHTML =
+            '<div class="metrics">' +
+            pairs({
+              Relief: m.relief_1a,
+              "Station road": m.road_m,
+              Median: m.median,
+              "Lower quartile": m.p25,
+              "Graded 3 m": m.graded_3m,
+              "Graded 5 m": m.graded_5m,
+              "Steep run": m.steep,
+              "Vertical gap": r.deficit_m,
+            })
+              .map(([k, v]) => "<div>" + k + "<b>" + fmt(v) + " m</b></div>")
+              .join("") +
+            "</div>" +
+            (r.missing
+              ? "Missing " +
+                r.missing.length +
+                " native tiles. Coarse relief " +
+                fmt(r.coarse) +
+                " m. Snow margin " +
+                fmt(r.margin) +
+                "."
+              : "Coverage " +
+                fmt(m.coverage_ratio * 100) +
+                "% · " +
+                words(m.steep_result?.verdict || "path not tested") +
+                "<br>" +
+                summary(m.snow)) +
+            "<br>Needs · " +
+            (m.needs?.join(", ") || "none recorded") +
+            (m.mode === "graded" ? "<br>Terrain requires graded return." : "") +
+            (r.existing ? "<br>Existing footprint." : "") +
+            (r.review?.length ? "<br>Sliver review required." : "") +
+            pairs(m.shortfalls)
+              .map(([k, v]) => "<br>" + words(k) + " gap " + fmt(v) + " m")
+              .join("");
+          el("access").innerHTML = pairs(r.travel)
+            .map(
+              ([k, [label, km]]) =>
+                "<article><strong>" +
+                {
+                  public: "Public airport",
+                  major: "Major airport",
+                  airline: "Airline airport",
+                  city50k: "City 50k+",
+                  city100k: "City 100k+",
+                  town: "Town",
+                  airstrip: "Airstrip",
+                }[k] +
+                " · " +
+                fmt(km) +
+                " km</strong><br>" +
+                esc(label) +
+                "</article>",
+            )
+            .join("");
+        }
+        el("picker").onchange = () => (location.hash = el("picker").value);
+        window.onhashchange = draw;
+        for (const [town, ids] of pairs(d.closest)) {
+          el(north.includes(town) ? "north" : "closest").innerHTML +=
+            "<article><strong>" +
+            esc(town) +
+            "</strong> · " +
+            (north.includes(town)
+              ? d.northern_cells[town] + " snow cells · "
+              : "") +
+            summary(d.census[town]) +
+            ids
+              .map((k) => {
+                const r = cards[k];
+                return (
+                  '<br><a href="#' +
+                  k +
+                  '">' +
+                  k.slice(0, 12) +
+                  " · " +
+                  r.lots.length +
+                  " lots · " +
+                  words(r.status) +
+                  "</a> · gap " +
+                  fmt(r.deficit_m) +
+                  " m · road " +
+                  fmt(r.metrics?.road_m ?? r.road_m) +
+                  " m"
+                );
+              })
+              .join("") +
+            "</article>";
+        }
+        el("sources").innerHTML = pairs(d.sources)
+          .map(
+            ([pr, s]) =>
+              "<article><strong>#" +
+              pr +
+              " · " +
+              s.records +
+              "</strong><br>" +
+              summary(s.towns) +
+              "</article>",
+          )
+          .join("");
+        el("sources").innerHTML += d.rows
+          .filter((r) => r.status === "clipped_below_95pct")
+          .map(
+            (r) =>
+              "<article>" +
+              esc(r.town) +
+              " #" +
+              r.pr +
+              " · " +
+              esc(r.path) +
+              " · clipped outline · " +
+              fmt(r.agreement_pct) +
+              "% match · " +
+              fmt(r.agreement_gap_pp) +
+              " points below 95%</article>",
+          )
+          .join("");
+        draw();
+      }
+      main().catch((e) => {
+        el("error").textContent = e.message;
+        throw e;
+      });
+    </script>
+  </body>
+</html>
