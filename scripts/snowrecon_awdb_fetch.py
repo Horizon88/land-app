@@ -95,10 +95,27 @@ def request(key, out):
     return dict(sha256=sha256(raw).hexdigest(), bytes=len(raw))
 
 
-def main(out):
+def listed(path):
+    rows = json.loads(path.read_bytes())
+    roles = {row["id"]: row["role"] for row in rows}
+    if (
+        not roles
+        or [row["id"] for row in rows] != sorted(roles)
+        or any(
+            not re.fullmatch(r"[0-9]+:(?:CO|ID|MT|NV|OR|UT|WA|WY|AK):SNTL", k)
+            or role not in {"gap", "control", "ak_gap", "ak_control"}
+            or (":AK:" in k) != role.startswith("ak_")
+            for k, role in roles.items()
+        )
+    ):
+        raise ValueError("Invalid station list")
+    return roles
+
+
+def main(out, path=None):
     out.mkdir(parents=True, exist_ok=False)
     run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}/attempts/{os.environ['GITHUB_RUN_ATTEMPT']}"
-    roles = targets()
+    roles = listed(path) if path else targets()
     with ThreadPoolExecutor(3) as pool:
         entries = dict(zip(roles, pool.map(lambda k: request(k, out), roles)))
     result = dict(
@@ -117,4 +134,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)

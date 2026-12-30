@@ -50,7 +50,7 @@ async function check(browser,viewport,honshuOnly=false){
       assert.match(await progress.innerText(),/1 of 37 .*HON-EDGE-01/);
       for(const [id,row] of rows){
         assert.ok((await progress.innerText()).includes(id),id);
-        const fail=card.locator('.snow-body > .honshu-fail:first-child');
+        const fail=card.locator('.snow-body > .snow-story:first-child > .honshu-fail:first-child');
         assert.equal(await fail.count(),Number(row.class===3),id);
         if(id==='HON-010') assert.equal(await fail.innerText(),'Fails: 42% national forest, 55% protection forest; inside operating Shinshu-Matsumoto Nomugitoge Ski Resort (野麦峠スキー場)');
         assert.match(await card.locator('.honshu-unscored').innerText(),/^Unscored · .+/);
