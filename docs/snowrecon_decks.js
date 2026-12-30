@@ -156,10 +156,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,idCounties,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,idCounties,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
-        readJSON('snowrecon_us/fs-edge/mt/access.json'),
+        readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
         readJSON('snowrecon_us/fs-edge/id-counties/access.json'),
         ...['id','wy','ut','or','nv','mt','co','id-counties'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
@@ -175,9 +175,19 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       for(const [id,record] of Object.entries(idCounties.plots)){
         plots[id]=record.map((value,i)=>i%2 ? value : value+offset);
       }
-      registerAccess(tab,{plots,points:[...access.points,...west.points,...montana.points,...idCounties.points]});
+      const points=[...access.points,...west.points,...montana.points,...idCounties.points];
+      const rows=states.flatMap(s=>s.rows);
+      // #355 predates the Utah shard. Prefer its native card when present.
+      const ut=deep.monte_cristo;
+      if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
+        rows.push(ut);
+        plots[ut.snowrecon_id]=deep.travel.plots[ut.snowrecon_id].map((x,i)=>i%2?x:x+points.length);
+        points.push(...deep.travel.points);
+      }
+      registerAccess(tab,{plots,points});
       notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
-      return states.flatMap(s=>s.rows).map(v=>({
+      return rows.map(row=>deep.lines[row.snowrecon_id]?
+        {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
       }));
@@ -187,13 +197,17 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const [skiAreas,...shards]=await Promise.all([
         readJSON('snowrecon_us/owner-windows/ski-areas.json'),
         readJSON('snowrecon_us/'+tab+'/layouts.json'),
+        ...(tab==='owner-blocks'?[readJSON('snowrecon_us/lidar-id-south-nv.json').catch(()=>({rows:[]}))]:[]),
         ...states.map(state=>readJSON('snowrecon_us/owner-blocks/west/'+state+'/layouts.json'))
       ]);
       const rows=shards.flatMap(s=>s.rows);
       if(tab==='owner-blocks'){
+        const north=await readJSON('snowrecon_us/owner-blocks/west/id/lidar-north.json');
+        rows.push(...north.rows);
+        for(const v of rows) v.northLidar=north.lines[v.snowrecon_id];
         const audit=await readJSON('snowrecon_us/lidar-blocks-wywaut.json').catch(()=>({rows:[],lines:{}}));
         rows.push(...audit.rows);
-        for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id];
+        for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id] ?? v.blockLidar;
       }
       return rows.map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
@@ -319,11 +333,13 @@ export function summary(r){
     const lines=[v.area+' · '+v.parcel,
       v.tier+' · '+(v.known_site_variant?'known site variant':'new site')+' · '+v.lidar_class,
       v.same_owner?'Same-owner block · title unverified':v.block_basis==='same_owner'?'Single parcel · same-owner search':v.block_basis+' · common ownership unknown'];
+    if(v.audit_line) lines.push(v.audit_line);
     if(v.blockLidar) lines.push(v.blockLidar);
-    if(!v.gates.steep.pass) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
+    if(v.northLidar) lines.push(v.northLidar);
+    if(v.northLidar?v.lidar_class==='confirmed_with_steep_review':!v.gates.steep.pass && v.cat_clear && v.return_clear) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
-      'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
+    lines.push((v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+      (v.cat_line.length && v.descent.length?'Teal descent · dashed gold cat route · ':'')+'Longest steep run '+v.steep_max_run_m+' m',
       'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
       v.lat.toFixed(6)+', '+v.lon.toFixed(6)+' · '+(v.m2/10000).toFixed(2)+' ha',
