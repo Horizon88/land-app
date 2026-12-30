@@ -185,7 +185,7 @@
         from base to road. Deferred blocks still need testing.
       </p>
       <p>
-        New proposals must beat at least one previous maximum, gain a target or
+        New proposals must beat a previous maximum by at least 0.01 m or 0.01 days, gain a target or
         simplify equal terrain without extra policy needs. Deltas compare with
         the original footprint. Small differences may reflect grid placement.
         The six-lot original is reference only. No policy or lookup changes.
@@ -357,16 +357,6 @@
           ["Drop · m", fmt(r.mode === "graded" ? r.graded_5m : r.path_drop_m)],
           ["V2 · days", fmt(r.capacity?.days)],
         ]);
-      if (
-        r.gain?.length &&
-        r.gain.every(
-          (g) =>
-            ["vertical_m", "length_m", "drop_m"].includes(g) &&
-            r.delta[g] < 0.01,
-        )
-      )
-        $("head").innerHTML +=
-          '<small class="gold">Sub-centimetre difference · grid sensitivity</small>';
       if (!r.paths)
         $("head").innerHTML +=
           "<small>Earlier alternative · route layers unavailable</small>";

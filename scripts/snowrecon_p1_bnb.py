@@ -388,15 +388,22 @@ def frontier(s):
     return maxima
 
 
+def clears_maximum(value, baseline):
+    """Compare in published metres or days without rounding sub-threshold gains up."""
+    from decimal import Decimal
+
+    return (
+        value is not None
+        and baseline is not None
+        and Decimal(str(value)) - Decimal(str(baseline)) >= Decimal("0.01")
+    )
+
+
 def gains(r, row, s, best):
     if row["stops"] or not r.switches(row["needs"]) <= r.switches(s["needs"]):
         return []
     vals = objective(row)
-    gain = [
-        key
-        for key, val in vals.items()
-        if val is not None and best[key] is not None and val > best[key]
-    ]
+    gain = [key for key, val in vals.items() if clears_maximum(val, best[key])]
     if set(row["view"]["clear"]) - set(best["views"]):
         gain.append("views")
     if all(row["delta"][k] == 0 for k in ("vertical_m", "length_m", "drop_m")) and (
@@ -606,6 +613,11 @@ def collect(r, d, plans, log, p, rows):
                     else "proposed" if row["gain"] else "no new maximum"
                 )
             )
+            if row["reason"] == "no new maximum" and any(
+                value is not None and best[k] is not None and value > best[k]
+                for k, value in objective(row).items()
+            ):
+                row["reason"] = "below 0.01 m or 0.01 day minimum"
             tested[code] = row
             if row["gain"]:
                 kept.append(code)

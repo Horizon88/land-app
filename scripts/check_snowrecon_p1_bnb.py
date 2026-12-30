@@ -167,12 +167,7 @@ def validate(d):
                     "delta",
                 )
             require(
-                any(
-                    s["baseline"][k] is not None
-                    and v is not None
-                    and v > s["baseline"][k]
-                    for k, v in values.items()
-                )
+                any(run.clears_maximum(v, s["baseline"][k]) for k, v in values.items())
                 or set(r["view"]["clear"]) - set(s["baseline"]["views"])
                 or "simpler" in r["gain"],
                 "objective",
@@ -210,6 +205,7 @@ def validate(d):
             "sample drift",
         )
     require(total["received"] == 118394 and total["tested"] <= 25000, "inventory")
+    require(total["kept"] == 31, "proposal count")
     return total
 
 

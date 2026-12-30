@@ -53,6 +53,44 @@ def test_sample():
         )
 
 
+@pytest.mark.parametrize("metric", ["path_length_m", "path_drop_m", "days"])
+def test_gain_tolerance(metric):
+    from types import SimpleNamespace
+
+    runner = SimpleNamespace(switches=set)
+    site = dict(needs=[], lot_count=3)
+    row = dict(
+        stops=[],
+        needs=[],
+        mode="natural",
+        lots=[1, 2, 3],
+        view=dict(clear=[]),
+        relief_1a=200,
+        path_length_m=150,
+        path_drop_m=150,
+        capacity=dict(days=4.69),
+        delta=dict(vertical_m=1, length_m=0, drop_m=0),
+    )
+    best = dict(run.objective(row), views=[])
+    target = row["capacity"] if metric == "days" else row
+    start = target[metric]
+    target[metric] = start + 0.009999
+    assert not run.gains(runner, row, site, best)
+    target[metric] = 4.70 if metric == "days" else 150.01
+    assert run.gains(runner, row, site, best) == [metric.removeprefix("path_")]
+
+
+def test_biei_real_gains():
+    site = json.loads(run.REPORT.read_bytes())["sites"]["148237f25f0eafac"]
+    assert set(site["kept"]) == {
+        "4c51c133cf15a396",
+        "907c54cd0744ad32",
+        "a88cad55ba1851d5",
+    }
+    assert next(iter(site["display"])) == site["kept"][0]
+    assert not site["tested"]["a24f6ad77ef0d41e"]["gain"]
+
+
 def test_grid_bound():
     pixels = [[0, 30, 15], [150, 90, 72], [101, 120, 125]]
     import itertools

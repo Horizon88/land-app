@@ -2060,7 +2060,7 @@ def check_p1_bnb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "9a9cba939598eb543f070d51ca7da17d8724c1a18a79317c3015e2029814310f", "Run 134 evidence")
+    require(digest.hexdigest() == "5b8dad1f24a96979608ec0ec7bdb5a8f5b498677556d8e72c14554c4103ff8cd", "Run 134 evidence")
 
 
 def check_registry_worklist():
