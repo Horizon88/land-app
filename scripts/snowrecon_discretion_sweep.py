@@ -29,8 +29,8 @@ PINS = {
     "view_clear_dem1a": "9a42b84b276ffc4eb54676c18f028a5f0021d7b82d913c44dc8bb71a7f1c8e84",
     "skithrough_preview": "54d5734454ae81236d32c67e697c0fcbe0775980adaa8ebb4ad744933c110c87",
     "fewlot": "fdbd2bc230e8af7005456b4e02ffb4cf049e1585a34368da1883ecdd454015bd",
-    "fewlot_niseko_ring": "77b7d9a5e47490d46bd216aac0b46bcc5bf4899eed50b5bbf88d422f07830d68",
-    "sapporo_fewlot_ops": "63099bb6c515723834059e3b04b50853eb439e2945013ba8fc24067d9ee5c61b",
+    "fewlot_niseko_ring": "d0181d0c820c784189e32fbbcfef7f04da993742ae9c167743e5a34cf0ec454f",
+    "sapporo_fewlot_ops": "55c6c4982d5f2c0ffa1c8a1b290c4a089b056488f4d84cab69ed7ff89ef937d4",
 }
 REFS = {
     "fewlot": "842185dcd84e4ffd0cde048795d2e6d54ef82c62",

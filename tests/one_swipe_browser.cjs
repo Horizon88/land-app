@@ -32,7 +32,7 @@ async function check(browser,viewport){
     assert.deepEqual(errors,[],url);
   }
   async function controls(){
-    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add comment pin'],['snowBack','Back']]){
+    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add pin'],['snowBack','Back']]){
       const button=card.locator('#'+id);
       assert.ok(await button.isVisible(),page.url()+' missing '+label);
       assert.equal(await button.innerText(),label);
@@ -57,6 +57,7 @@ async function check(browser,viewport){
       }
       if(rejected.includes(tab)){
         if(tab!=='nvca-assemblies') await card.locator('#snowEmpty').waitFor();
+        if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
         await card.locator('#snowRejected').check();
       }
       await controls();
@@ -132,6 +133,7 @@ async function check(browser,viewport){
     await open('index.html?plot='+id+'#snowrecon-pnw-sweep');
     assert.ok(await card.locator('#snowRejected').isChecked());
     assert.ok((await progress.innerText()).includes(id));
+    if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
     await card.locator('#snowRejected').uncheck();
     assert.ok((await progress.innerText()).includes(pnw));
     assert.deepEqual(errors,[]);

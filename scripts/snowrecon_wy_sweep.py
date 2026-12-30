@@ -863,7 +863,9 @@ def check_privacy(folder, check_us_metrics):
 
     for s in (WY, ID):
         base = folder if s == WY else folder / "idaho"
-        extra = {"README.md", "index.json", "idaho", "deck.js"} if s == WY else set()
+        extra = {"README.md", "index.json", "idaho", "deck.js", "rescreen.json", "rescreen"} if s == WY else set()
+        if s == WY:
+            require({p.name for p in (base / "rescreen").iterdir()} == {"report.json"})
         require({p.name for p in base.iterdir()} == extra | {"masks", "fits.json", "report.json"})
         fits = read(base / "fits.json")
         require(set(fits) == {"rows"} and [(r["lat"], r["lon"]) for r in fits["rows"]] == s.grid)
