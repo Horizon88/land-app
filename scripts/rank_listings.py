@@ -158,11 +158,22 @@ def thai_tenure(r):
     lease = r"(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
     either = r"\s*(?:or|and|&|/)\s*"
     offer = re.sub(rf"\b(?:{sale}{either}{lease}|{lease}{either}{sale}|lease\s+to\s+own)\b", "", text)
+    # Thai sale-or-rent offers ("ขาย/ให้เช่า", "ขาย หรือเช่า ระยะยาว").
+    th_or = r"\s*(?:หรือ|และ|/|&)?\s*"
+    offer = re.sub(rf"ขาย{th_or}(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?|(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?{th_or}ขาย",
+                   "", offer)
     if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(r"\blease(?:\s*hold|d)?\b|\b30\s*(?:years?|yrs?|y)\s*term\b"
-                         r"|สิทธิการเช่า|เช่าระยะยาว|เช่า\s*30", offer)):
+            or re.search(r"\bleas(?:e|ed|es|ing|e\s*hold)\b|\bless(?:ee|or)s?\b"
+                         r"|\b\d{2}\s*(?:years?|yrs?|y)\s*(?:term|contract|tenure)\b|\b\d{2}\s*\+\s*\d{2}(?:\s*\+\s*\d{2})?\s*(?:years?\b|yrs?\b|y\b|ปี)"
+                         # สิทธิ(์)การเช่า lease rights, สัญญาเช่า lease contract, เซ้ง lease
+                         # transfer, ลีสโฮลด์ leasehold, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
+                         r"|สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*เช่า|สัญญา\s*เช่า|เซ้ง|ลีส\s*โฮลด์"
+                         r"|เช่า\s*(?:ระยะ\s*ยาว|ระยะ\s*เวลา|\d+\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า", offer)):
         return "leasehold"
-    if title_quality in ("ns3", "ns3g", "other") or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text):
+    # Any other rent or lease wording (rental income, for rent) leaves the
+    # offered interest unclear. It never counts as freehold.
+    if (title_quality in ("ns3", "ns3g", "other") or "เช่า" in offer
+            or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text)):
         return "unknown"
     if (title_quality == "chanote" or r.get("freehold") is True or re.search(r"\b(?:free\s*hold|chanote?)\b|โฉนด", offer)):
         return "freehold"
@@ -206,6 +217,9 @@ def comparison(r):
     if not market_ask(r) or suspect_area(tp, size, usd):
         return 0, []
     rg, district = market_area(r)
+    if cf == "Thailand" and rg in THAI_ISLANDS:
+        # The whole island is the local market, whatever locality a portal adds.
+        district = ""
     if size <= 0:
         beds = number(r.get("beds"))
         if tp not in ("villa", "house", "apartment") or beds <= 0:
@@ -240,6 +254,9 @@ def comparison(r):
         keys += [local, (cf, tp, rg, None)]
     keys += [(cf, tp, None, band), (cf, tp, None, None)]
     return unit, keys
+
+
+VERIFY_REGIONAL = "⚠ verify price: far below regional asks"
 
 
 def local_key(key):
@@ -686,6 +703,11 @@ def bench_deal(r):
     # still checks suspect areas/prices, but never awards another deal bonus.
     if th_local_comps.applies(r):
         return False
+    # Nor may it promote a Thai condo whose selected comp is regional or
+    # indicative: that comp already declined to award a price signal.
+    comp = r.get("comp") or {}
+    if r.get("cf") == "Thailand" and (comp.get("scope") == "region" or comp.get("confidence") == "low"):
+        return False
     b = r.get("bench") or {}
     disc = number(b.get("disc"))
     return bool(not b.get("flag") and disc >= DEAL_DISCOUNT
@@ -775,6 +797,7 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         # A same-district apartment pool beats a region-wide view match.
         keys.sort(key=district_key, reverse=True)
     floor_percentile = .5 if "comp_thin_n" in r else 0
+    unverified = False
     for key in keys:
         values = cohort.values if cohort else groups.get(key)
         if not values:
@@ -791,6 +814,11 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
             points -= w["outlier"]
             blocked = True
             break
+        if ratio < .2:
+            # Distant regional asks are too loose to penalize a cheap Thai
+            # plot or home, but it must be verified before any promotion.
+            warnings.append(VERIFY_REGIONAL)
+            unverified = True
         if regional:
             # Regional estimates never supply a local price signal.
             if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
@@ -874,12 +902,13 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and (
+    eligible = not blocked and not unverified and (
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.
+    # Far below regional asks holds back promotion only, never the floor.
     soft = r.get("pin_flag") == "at sea" or (
-        not warnings and round(points + w["percentile"] * floor_percentile) >= 25)
+        warnings in ([], [VERIFY_REGIONAL]) and round(points + w["percentile"] * floor_percentile) >= 25)
     r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [

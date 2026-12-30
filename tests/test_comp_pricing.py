@@ -97,6 +97,36 @@ class ThaiTenure(unittest.TestCase):
         self.assertFalse(rank.acquisition(r))
         self.assertFalse(any("cheaper" in x for x in r["rank_reasons"]))
 
+    def test_thai_and_term_lease_wording_is_never_freehold(self):
+        for name in ("ขายสิทธิ์การเช่า 20 ปี", "สัญญาเช่า 20 ปี", "สิทธิ์ในการเช่า 30 ปี",
+                     "เซ้งคอนโด", "เช่า 30 ปี ต่อได้", "ระยะเวลาเช่า 30 ปี", "เช่าระยะยาว",
+                     "20-year lease", "30 year lease term", "Lease term: 30 years",
+                     "leasehold 30+30", "30+30+30 years", "30 yr contract", "Leasing rights",
+                     "Registered lessee", "ขายที่ดินลีสโฮลด์ 400 ตร.ม."):
+            with self.subTest(name=name):
+                self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด", "t": "Chanote"}),
+                                 "leasehold")
+        # Unrecognized rent wording leaves the offered interest unclear.
+        for name in ("ให้เช่า", "รายได้ค่าเช่าดี", "มีผู้เช่าแล้ว"):
+            with self.subTest(name=name):
+                self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "unknown")
+        for name in ("ขายหรือให้เช่า", "ให้เช่าหรือขาย"):
+            with self.subTest(name=name):
+                self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "freehold")
+                self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
+
+    def test_thai_lease_condo_is_never_a_freehold_top_pick(self):
+        for name in ("ขายสิทธิ์การเช่า 20 ปี", "สัญญาเช่า 20 ปี"):
+            with self.subTest(name=name):
+                fields = dict(tp="apartment", t="", m2=45, rg="Koh Samui", a="")
+                rows = [plot(i, 1000, name="Freehold condo", **fields) for i in range(1, 11)]
+                r = plot(0, 700, name=name, title="โฉนด", **fields)
+                rank.rank_listings([r] + rows)
+                self.assertEqual(r["tenure_class"], "leasehold")
+                self.assertNotIn("comp", r)
+                self.assertNotEqual(r["rank_tier"], "top")
+                self.assertFalse(rank.acquisition(r))
+
     def test_age_and_experience_are_not_lease_terms(self):
         for name in ("30 years old house", "30 yrs in business", "30y"):
             self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
@@ -280,6 +310,40 @@ class RegionalThaiCondos(unittest.TestCase):
                                  ("area", 10, 30))
                 self.assertIn("💰 cheaper than 100% of similar homes per m² in " + island,
                               r["rank_reasons"])
+
+    def test_island_pool_ignores_the_locality_field(self):
+        for island in ("Koh Samui", "Koh Phangan", "Koh Chang"):
+            with self.subTest(island=island):
+                fields = dict(rg=island, name="Freehold condo")
+                ask = []
+                for a in ("Bo Phut", ""):
+                    r = condo(0, 700, **dict(fields, a=a))
+                    rows = ([condo(i, 1000, **dict(fields, a="Bo Phut")) for i in range(1, 6)]
+                            + [condo(i, 500, **dict(fields, a="")) for i in range(6, 16)])
+                    rank.rank_listings([r] + rows)
+                    ask.append((r["comp"]["scope"], r["comp"]["n"], r["comp"].get("discount_pct"),
+                                r["rank_tier"]))
+                self.assertEqual(ask[0], ask[1])
+                self.assertEqual(ask[0][:3], ("area", 15, -40))
+
+    def test_regional_condo_gets_no_benchmark_deal(self):
+        # Ten Phuket-wide peers set a regional comp. Twelve larger Kathu
+        # condos give the separate district benchmark a deep discount.
+        r = condo(0, a="Kathu", v="sea_view", view_score=75, name="Freehold condo")
+        rows = [r] + [condo(i, a=f"District {i}") for i in range(1, 11)]
+        rows += [condo(i, 3000 + 10 * i, a="Kathu", m2=90, name="Freehold condo") for i in range(20, 32)]
+        rank.rank_listings(rows)
+        self.assertEqual(r["comp"]["scope"], "region")
+        self.assertEqual((r["bench"]["lvl"], r["bench"]["n"], r["bench"]["conf"]), ("district", 12, "high"))
+        self.assertGreaterEqual(r["bench"]["disc"], rank.DEAL_DISCOUNT)
+        self.assertFalse(rank.bench_deal(r))
+        self.assertFalse(any(x.startswith("💎") for x in r["rank_reasons"]))
+        self.assertEqual((r["rank_score"], r["rank_tier"]), (39, "standard"))
+        # An indicative local comp declines the price signal in the same way.
+        local = dict(r, comp=dict(r["comp"], scope="area", discount_pct=40))
+        local["comp"].pop("confidence")
+        self.assertTrue(rank.bench_deal(local))
+        self.assertFalse(rank.bench_deal(dict(local, comp=dict(local["comp"], confidence="low"))))
 
     def test_suspiciously_cheap_regional_and_island_asks_are_blocked(self):
         for fields in (dict(), dict(rg="Koh Samui", a="")):
@@ -624,6 +688,24 @@ class RadiusPricing(unittest.TestCase):
         self.assertNotIn("comp_thin_n", r)
         self.assertEqual(r["comp"]["confidence"], "low")  # >50% off needs ten peers
 
+    def test_far_below_regional_asks_needs_verification_before_promotion(self):
+        for fields in (dict(), dict(tp="house", living_m2=100, m2=100)):
+            with self.subTest(**fields):
+                r = plot(0, 10, view_verified=True, **fields)
+                # Five distant peers: no local radius, only a regional cohort.
+                distant = [plot(i, 101 + i % 5, lat=7.86 + i / 10000, a="Other", **fields)
+                           for i in range(10, 15)]
+                rank.rank_listings([r] + distant)
+                self.assertIn("⚠ verify price: far below regional asks", r["rank_reasons"])
+                self.assertNotIn("comp", r)
+                # Held back from promotion, but not demoted below the parity floor.
+                self.assertEqual(r["rank_tier"], "standard")
+                self.assertFalse(rank.acquisition(r))
+                # At 20% of the regional median the exemption no longer applies.
+                r = plot(0, 21, view_verified=True, **fields)
+                rank.rank_listings([r] + distant)
+                self.assertFalse(any("far below regional" in x for x in r["rank_reasons"]))
+
     def test_agricultural_land_and_missing_views(self):
         r = plot(0, 90, name="Rubber plantation", view_score=None)
         farms = peers(5, ag_land=True, view_score=0)
@@ -729,9 +811,11 @@ class RadiusPricing(unittest.TestCase):
         far = [plot(i, 90 + i, lat=8.12 + i / 1000) for i in range(1, 8)]
         sea = plot(9, 100, lat=10.0, lon=98.0)
         rank.rank_listings([r] + far + [sea])
-        # Seven land asks are below the district minimum of eight.
+        # Seven land asks are below the district minimum of eight. Far below
+        # the regional cohort, the verified view still waits for verification.
         self.assertNotIn("bench", r)
-        self.assertEqual(r["rank_tier"], "top")
+        self.assertEqual(r["rank_tier"], "standard")
+        self.assertEqual(r["rank_reasons"][0], "⚠ verify price: far below regional asks")
         rank.rank_listings([r] + far + [plot(8, 100, lat=8.13)])
         self.assertEqual(r["bench"]["flag"], "verify price")
         # A sea pin is itself still benchmarked against eight land asks.
