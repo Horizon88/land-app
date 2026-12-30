@@ -21,8 +21,8 @@ export function register(base, catalog, metrics, verdict, filters, context) {
       const detail = routes.get(v.snowrecon_id);
       const studyRoutes = detail?.return_line && detail.cat ?
         {ski:detail.return_line.polyline,road:detail.cat.polyline} : undefined;
-      snowValues.set(v.snowrecon_id,{...v,routeDetail:detail});
       listings.push({...westernListing(v),westGeometry:geometry,westNeighbors:neighbors,studyRoutes,r2State:v.state});
+      snowValues.set(v.snowrecon_id,{...v,routeDetail:detail});
     });
   }
   function plots(tab) {
@@ -72,7 +72,7 @@ export function register(base, catalog, metrics, verdict, filters, context) {
       ${miss ? `<div>R2 discretion · ${escHtml(miss.gate)} · ${miss.value} m · ${Math.abs(miss.margin)} m under ${miss.threshold} m</div>` : ''}
       <div>Private tracked · ${format(v.days_without_refill)} days · road ${format(v.road_m)} m</div>
       ${v.bitterroot?'<div>Regional lidar confirmed 0 of 14 other sites. This parcel group was outside that study.</div>':''}
-      <div>${v.routeDetail?"Original 10 m R2 result · would pass? ":"Would pass if R2 adopted? "}${escHtml(v.would_pass_if_R2)}</div>
+      ${r.tier==='Not a lead'?'':`<div>${v.routeDetail?"Original 10 m R2 result · would pass? ":"Would pass if R2 adopted? "}${escHtml(v.would_pass_if_R2)}</div>`}
       <div class="r2-lidar">${escHtml(lidarLine(v.lidar_v2))}</div>
       ${routeLine(v.routeDetail)}${evidence}</div></details>`;
   }
