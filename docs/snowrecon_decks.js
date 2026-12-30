@@ -160,7 +160,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
         readJSON('snowrecon_us/fs-edge/mt/access.json'),
-        ...['id','wy','ut','or','nv','mt'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        ...['id','wy','ut','or','nv','mt','co'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
@@ -171,6 +171,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+access.points.length+west.points.length);
       }
       registerAccess(tab,{plots,points:[...access.points,...west.points,...montana.points]});
+      notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
       return states.flatMap(s=>s.rows).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
