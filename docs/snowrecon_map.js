@@ -1310,11 +1310,44 @@
     });
   }
 
+  let comparisonRecords;
+  function showComparisonRecords(id) {
+    if (!/^(UT-|FSE-|OBW-UT-)/.test(id)) return;
+    const target=document.querySelector?.('#triageCard [data-lead-title], #triageCard [data-sale-title]');
+    if (!target) return;
+    comparisonRecords ??= fetch('snowrecon_us/handoff-dd/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    comparisonRecords.then(rows=>{
+      const card=target.closest('#triageCard');
+      if (!card || !target.isConnected || id!==currentId || !Object.hasOwn(rows,id) || card.querySelector('[data-handoff-dd]')) return;
+      const record=rows[id], panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.handoffDd=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      if(record.original)add('div',record.original);
+      if(record.lines.length){
+        add('strong','Alternative lots · records review');
+        for(const line of record.lines)add('div',line);
+        add('a','Lot evidence and approach').href='snowrecon_us/handoff-dd/'+encodeURIComponent(id)+'.json';
+      }else{
+        add('a','County sources').href='snowrecon_us/handoff-dd/owners.json';
+      }
+      (card.querySelector('[data-top-lead]')||target).before(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
     showTopLead(id);
     showEasementLabel(id);
+    showComparisonRecords(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
