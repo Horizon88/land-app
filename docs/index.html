@@ -2129,6 +2129,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function sizeBand(r){ const tp=r.tp||'land'; if(tp==='house') return 'h'; if(tp==='apartment') return (r.m2||0)<40?'p1':(r.m2||0)<70?'p2':'p3'; const ac=r.ac||0; return ac<0.25?'a':ac<1?'b':ac<5?'c':ac<25?'d':'e'; }
   function cohortKeys(r){ const tp=r.tp||'land', b=sizeBand(r);
     // apartments: compare within the same ward / district first (Minato ≠ Adachi)
+    // Classified Thai rows use the ranker's tenure-matched pricing exclusively.
+    if(r.cf==='Thailand' && r.tenure_class) return [];
     if(tp==='apartment') return [`${r.cf}|${r.rg}|${r.a}|${tp}|${b}`, `${r.cf}|${r.rg}|${r.a}|${tp}`, `${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}`];
     return [`${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}|${b}`, `${r.cf}|${r.rg}|${tp}`, `${r.cf}|${tp}`]; }
   function computeGems(rows){
@@ -2208,6 +2210,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return r.cf==='Thailand' && ['land','house','villa'].includes(r.tp||'land');
   }
   function supportedPrice(r){
+    // Classified Thai rows must never fall back to a broad benchmark or a client-side pool.
+    if(r.cf==='Thailand' && r.tenure_class && (!r.comp || ['leasehold','company_share'].includes(r.tenure_class)
+      || (r.tenure_class==='unknown' && !(r.comp.n>=10)))) return false;
     if(r.pin_flag || r.bench?.flag || r.comp_thin_n!=null || r.comp?.confidence==='low') return false;
     return !requiresRadius(r) || (!r.loc_approx && r.comp?.confidence==='local' && r.comp.radius_km>0 && r.comp.n>=5);
   }
@@ -4259,7 +4264,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.pin_flag) return '<div class="note-warn">⚠ Verify map pin · view excluded from ranking</div>';
     if(c?.confidence==='low' || r.comp_thin_n!=null){
       const basis=c ? ' · '+fmtUsd(c.fair_usd)+' estimate from '+Number(c.n)+' asks · '+compBasis(c) : '';
-      const sample=r.comp_thin_n!=null ? Number(r.comp_thin_n)+' comparable asks within 10 km' : 'verify price and area';
+      const sample=c?.verify ? 'verify price and area' : r.comp_thin_n!=null ? Number(r.comp_thin_n)+' comparable asks within 10 km'
+        : ['leasehold','company_share'].includes(r.tenure_class) ? 'verify tenure terms'
+        : c?.scope==='region' ? 'regional estimate only' : 'too few comparable asks for a discount';
       return '<div class="note-warn">Low confidence · '+sample+basis+'</div>';
     }
     if(!supportedPrice(r) || !Number.isFinite(c?.discount_pct)) return '';
