@@ -160,3 +160,24 @@ def test_discretion_extensions_are_named_and_accounted_for():
         assert any(lot in line and x["reason"] in line for line in cards[seed])
         assert (x["status"] == "pending_retry") == (x["id"] in plan["retry"])
         assert "short of 150 m" in x["reason"]
+
+
+def test_claims_match_only_exact_layouts():
+    claims = audit.read(audit.CLAIMS)
+    assert audit.exact_claims(claims, audit.audit_layouts(sites)) == claims
+    lane = {v["id"]: (key, v["status"]) for key, v in claims.items() if v["lane"] == audit.LANE}
+    direct = [s for s in sites if "lidar" in s]
+    assert len(lane) == len(direct) == 38
+    for s in direct:
+        layout = next(m for m in s["members"] if m["id"] == s["id"])
+        assert lane[s["id"]] == ("+".join(sorted(layout["lots"])), s["lidar"]["status"])
+    assert lane["HG-WY-30142030001000"][0] == "30142030001000"
+    assert len(lane["ASM-MT-B3D74969D2C9F600"][0].split("+")) == 3
+    assert len([a for a in neighbors if "lidar" in a]) == 16
+
+
+def test_free_combination_claims_all_lots_or_none():
+    pair = ("pair", ["b", "a"], "reserved")
+    assert set(audit.exact_claims({}, [pair])) == {"a+b"}
+    occupied = {"a": {"lane": "earlier"}}
+    assert audit.exact_claims(occupied, [pair]) == occupied

@@ -225,15 +225,39 @@ def inputs():
     return {r["id"]: r["raw"] for r in candidates()}
 
 
-def claim(sites):
-    existing = read(CLAIMS)
-    for s in sites:
-        k = "+".join(s["lots"])
-        if k in existing and existing[k]["lane"] == LANE:
+def exact_claims(existing, layouts):
+    """Reserve complete footprints only. Overlapping comparisons stay in the ledger."""
+    claims = {k: v for k, v in existing.items() if v["lane"] != LANE}
+    used = {lot for key in claims for lot in key.split("+")}
+    for uid, lots, status in layouts:
+        footprint = set(lots)
+        if not footprint or footprint & used:
             continue
-        assert not any(set(l.split("+")).intersection(s["lots"]) for l in existing)
-        existing[k] = dict(lane=LANE, source=str(OUT.relative_to(ROOT)), id=s["id"], status="reserved")
-    CLAIMS.write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n")
+        claims["+".join(sorted(footprint))] = dict(
+            lane=LANE, source=str(OUT.relative_to(ROOT)), id=uid, status=status
+        )
+        used.update(footprint)
+    return claims
+
+
+def audit_layouts(sites):
+    # Direct checks take precedence over all adjoining comparisons.
+    for s in sites:
+        if "lidar" in s:
+            yield s["id"], s["members"][0]["lots"], s["lidar"]["status"]
+    for s in sites:
+        for a in s.get("neighbors", {}).get("adjacent", []):
+            if "lidar" in a:
+                yield (
+                    s["id"] + "+" + a["lot"],
+                    [*s["members"][0]["lots"], a["lot"]],
+                    a["lidar"]["status"],
+                )
+
+
+def write_claims(layouts):
+    claims = exact_claims(read(CLAIMS), layouts)
+    CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
 
 
 def collect(work):
@@ -243,7 +267,7 @@ def collect(work):
     edge.save(work / "inventory", sites)
     todo = [s for s in sites if not s["exclude"] and not s["evidence"]]
     rows = inputs()
-    claim(todo)
+    write_claims((s["id"], s["members"][0]["lots"], "reserved") for s in todo)
     acquire(work, todo, rows)
 
 
@@ -584,12 +608,12 @@ def extensions(work):
                 vert_above_snowline_m=a["vertical_m"],
                 active_capacity_days=a["days"],
             )
-            if pid not in claimed:
-                claims[pid] = dict(
-                    lane=LANE, id=label, source=str(OUT.relative_to(ROOT)), status="reserved"
-                )
-                claimed[pid] = claims[pid]
-    CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
+    reservations = [(c["id"], key.split("+"), c["status"]) for key, c in claims.items() if c["lane"] == LANE]
+    seeds = {s["id"]: s["members"][0]["lots"] for s in read(work / "inventory")}
+    reservations.extend(
+        (s["id"], [*seeds[s["seed"]], s["added"]], "reserved") for s in sites
+    )
+    write_claims(reservations)
     edge.save(work / "extensions", sites)
     acquire(work, sites, data)
     measure(work, sites, data)
@@ -972,11 +996,6 @@ def publish(work):
     sites = read(work / "inventory")
     sources = access()
     cards = {}
-    claims = read(CLAIMS)
-    for c in claims.values():
-        if c["lane"] == LANE:
-            c["status"] = outcome(work, c["id"])["status"]
-    CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
     stats = defaultdict(Counter)
     for s in sites:
         k = s["id"]
@@ -1045,6 +1064,7 @@ def publish(work):
         state[status] += 1
         if card(s):
             cards[k] = card(s)
+    write_claims(audit_layouts(sites))
     alaska = next(v for t, v in read(work / "cards") if t == "alaska")
     excluded = {v[0]: sources.get(v[0], "missing_from_access_table") for v in alaska}
     meter = read(work / "meter")

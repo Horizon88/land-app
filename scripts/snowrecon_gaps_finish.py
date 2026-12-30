@@ -38,9 +38,10 @@ def layouts(work, report):
     rows = gaps.inputs()
     output = {}
     claims = read(gaps.CLAIMS)
-    reserved = {v["id"] for v in claims.values() if v["lane"] == gaps.LANE}
+    # Overlapping comparisons have no independent claim. Check the full registry
+    # against exact layouts before retrying either the seed or its additions.
+    assert claims == gaps.exact_claims(claims, gaps.audit_layouts(report["sites"]))
     for key, s, item in targets(report):
-        assert key in reserved
         r = rows[s["id"]]
         if "lot" in item:
             gaps.ring(work, s, r)
@@ -177,9 +178,7 @@ def travel(cards, cache):
 
 def publish(work, variant):
     report = read(gaps.OUT)
-    claims = read(gaps.CLAIMS)
     plan = read(gaps.PLAN)
-    by_id = {v["id"]: v for v in claims.values() if v["lane"] == gaps.LANE}
     unreachable = []
     for key, s, item in targets(report):
         attempts = read(work / (key + ".attempts"))
@@ -202,7 +201,6 @@ def publish(work, variant):
             l["source"]["reason"] = "USGS S3 and RockyWeb, three attempts each: " + errors
             l.update(status=status, proposed_tier=gaps.proposed(status))
         l["attempts"] = attempts
-        by_id[key]["status"] = status
         if item is s:
             s["final"]["L"] = status
             counts = report["states"][s["state"]]
@@ -222,7 +220,7 @@ def publish(work, variant):
         retry=[], unreachable=sorted(unreachable), discretion=gaps.discretion_plan(report["sites"])
     )
     edge.save(gaps.OUT, report)
-    gaps.CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
+    gaps.write_claims(gaps.audit_layouts(report["sites"]))
     edge.save(gaps.PLAN, plan)
     edge.save(
         gaps.US / "evidence-gaps.json", {s["id"]: gaps.card(s) for s in report["sites"] if gaps.card(s)}

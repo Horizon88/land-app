@@ -22,7 +22,11 @@ def test_same_window_per_host_and_claim():
     assert len(targets) == 10 and not plan["retry"]
     for k, s, item in targets:
         lidar = item["lidar"]
-        assert claims[k] == lidar["status"] == "unreachable"
+        assert lidar["status"] == "unreachable"
+        if item is s:
+            assert claims[k] == lidar["status"]
+        else:
+            assert k not in claims and s["id"] in claims
         assert lidar["proposed_tier"] == "pending_lidar"
         assert "metrics" not in lidar
         if item is s:
