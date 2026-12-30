@@ -55,3 +55,32 @@ def test_report():
     d["parcels"][k] = next(g for i, g in d["parcels"].items() if i != k)
     with pytest.raises(ValueError, match="parcel geometry"):
         check(d)
+
+
+def test_bounded_growth_and_closest_misses():
+    from check_snowrecon_furano_midlot import check_growth
+
+    d = run.inputs.cached_payload(run.inputs.FURANO_MIDLOT)
+    s = d["summary"]
+    assert s["truncated"] == s["at_cap"] == 123
+    assert s["counts"] == dict(
+        generated=242821,
+        intermediate=247,
+        added_area=3275,
+        seam=73588,
+        total_area=70,
+        capped=162505,
+        selected=3136,
+    )
+    seed = next(r for r in d["seeds"] if r.get("growth", {}).get("seam"))
+    a = seed["growth"]
+    with pytest.raises(ValueError, match="growth accounting"):
+        check_growth(dict(seed, growth=dict(a, capped=a["capped"] + 1)))
+    with pytest.raises(ValueError, match="overlap count"):
+        check_growth(dict(seed, growth=dict(a, seam_rejections=[])))
+    misses = s["graded_misses"]
+    assert [r["fingerprint"][:8] for r in misses] == ["86f1dedc", "428f0ef3"]
+    assert [g["shortfall_m"] for g in misses[0]["grids"]] == ["2.8177900580534", "3.05138470144226"]
+    for miss in misses:
+        row = next(v for v in d["variants"] if v["fingerprint"] == miss["fingerprint"])
+        assert row["lot_count"] == 6 and run.classify(row) == (None, None)

@@ -32,6 +32,13 @@ const { chromium } = require("playwright");
     const options = await frame.locator("option").allTextContents();
     assert.equal(options.length, data.seeds.filter((r) => r.best).length);
     assert.ok((await frame.locator("#needs").innerText()).includes("0 leads"));
+    assert.ok((await frame.locator("#bounded").innerText()).includes(data.summary.counts.capped.toLocaleString("en-US")));
+    assert.equal(await frame.locator("#audit p").count(), data.seeds.filter((s) => s.growth).length);
+    const misses = await frame.locator("#misses").innerText();
+    for (const r of data.summary.graded_misses) {
+      assert.ok(misses.includes(r.fingerprint.slice(0, 8)));
+      for (const g of r.grids) assert.ok(misses.includes(g.measured_m) && misses.includes(g.shortfall_m));
+    }
     const towns = new Set(options.map((s) => s.split(" · ")[0]));
     for (const town of towns) {
       const index = options.findIndex((s) => s.startsWith(town));

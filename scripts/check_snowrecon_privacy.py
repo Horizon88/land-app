@@ -2083,7 +2083,7 @@ def check_furano_midlot():
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 119 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "45c0b8f1e94a03827cdde8aa37a9b411bb2c226f2380c4f073d5016e70d5ca5a",
+    require(digest.hexdigest() == "abb15993ba84f7c42040df9f3d62f54c0aa077a30cbef9bc2d36b09089b068f9",
             "unreviewed Run 119 survey or screenshots")
 
 

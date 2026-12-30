@@ -2,6 +2,7 @@
 
 import argparse, csv, io, json, math, os, shutil, threading, urllib.request
 from collections import Counter
+from decimal import Decimal
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from functools import lru_cache
@@ -16,6 +17,7 @@ import snowrecon_route_layers as rl
 from snowrecon_fewlot_furano import b, bst, c, inputs, fringe, require, view, native
 from snowrecon_furano_followup import core, lidar, rule
 
+CAP = 25
 MB = 2**20
 ROOT = inputs.ROOT
 TEMP = Path("/tmp/sr119")
@@ -185,17 +187,43 @@ def options(seed, edges, lots):
         along = f.prior.growth.extension(geom, local, np.array(axis.coords)[:, :2].copy()) if axis else 0
         return point.distance(geom), along, geom.area
 
+    # Index exact pair areas once per core, even when many options share a sliver.
+    @lru_cache(None)
+    def seam(a, b_key):
+        pair = [lots[a], lots[b_key]]
+        if b.seam_overlap(pair, crs):
+            area = core.to_metres(pair[0].intersection(pair[1]), crs).area
+            audit["overlaps"].append(dict(pair=[a, b_key], area_m2=area))
+            return len(audit["overlaps"]) - 1
+
+    audit = seed["growth"] = dict(
+        generated=0,
+        intermediate=0,
+        added_area=0,
+        seam=0,
+        total_area=0,
+        capped=0,
+        selected=0,
+        core_m2=local.area,
+        overlaps=[],
+        seam_lots=[],
+        seam_rejections=[],
+    )
+    lot_index = {}
     groups = [base]
     pool = []
     for _ in range(3):
         groups = m.grow(groups, edges)
         valid = []
         for group in groups:
+            audit["generated"] += 1
             extra = sorted(set(group) - set(base))
             if sum(score(k)[2] for k in extra) > 2.01 * local.area:
+                audit["added_area"] += 1
                 continue
             valid.append(group)
             if len(group) < 4:
+                audit["intermediate"] += 1
                 continue
             dist = min(score(k)[0] for k in extra)
             along = max(score(k)[1] for k in extra)
@@ -204,11 +232,25 @@ def options(seed, edges, lots):
     out = []
     for _, group in sorted(pool):
         members = [lots[k] for k in group]
-        if b.seam_overlap(members, crs):
+        overlaps = [
+            index
+            for i, a in enumerate(group)
+            for other in group[:i]
+            if (index := seam(a, other)) is not None
+        ]
+        if overlaps:
+            audit["seam"] += 1
+            extra = [lot_index.setdefault(k, len(lot_index)) for k in group if k not in base]
+            audit["seam_rejections"].append([extra, overlaps])
             continue
         geom = sh.union_all(members)
         area = core.to_metres(geom, crs).area
         if area > 3 * local.area:
+            audit["total_area"] += 1
+            continue
+        # Count only otherwise admissible growth sets against the cap.
+        if len(out) == CAP:
+            audit["capped"] += 1
             continue
         out.append(
             dict(
@@ -220,8 +262,8 @@ def options(seed, edges, lots):
                 version=seed["version"],
             )
         )
-        if len(out) == 25:
-            break
+    audit["seam_lots"] = list(lot_index)
+    audit["selected"] = len(out)
     return out
 
 
@@ -244,7 +286,9 @@ def prepare(d, follow, external, report, budget, pool, tasks):
             if town not in graphs:
                 graphs[town] = m.graph(towns[town], lots, idx[-1])
             r["variants"] = []
-            for opt in options(r, graphs[town], lots):
+            with patch.object(core, "transformer", lru_cache(128)(core.transformer)):
+                selected = options(r, graphs[town], lots)
+            for opt in selected:
                 key = opt["fingerprint"]
                 r["variants"].append(key)
                 if key not in variants:
@@ -600,7 +644,39 @@ def extend(primary):
     primary["backup"] = d
 
 
+def summary(report):
+    audits = [s["growth"] for s in report["seeds"] if s["gate"] == "eligible"]
+    counts = {
+        k: sum(a[k] for a in audits)
+        for k in ("generated", "intermediate", "added_area", "seam", "total_area", "capped", "selected")
+    }
+    misses = []
+    for row in report["variants"]:
+        if row["gate"] != "return":
+            continue
+        metrics = rule.terrain(dict(row, return_mode="graded"))
+        result = rule.review(metrics, floor=None, other_gates=None)
+        if (
+            result
+            and len(result["misses"]) == 2
+            and all(
+                m["metric"].startswith("Graded return") and Decimal(m["shortfall_m"]) <= rule.MARGIN
+                for m in result["misses"]
+            )
+        ):
+            misses.append(dict(fingerprint=row["fingerprint"], grids=result["misses"]))
+    misses.sort(key=lambda r: (max(Decimal(g["shortfall_m"]) for g in r["grids"]), r["fingerprint"]))
+    return dict(
+        cap=CAP,
+        at_cap=sum(a["selected"] == CAP for a in audits),
+        truncated=sum(a["capped"] > 0 for a in audits),
+        counts=counts,
+        graded_misses=misses,
+    )
+
+
 def publish(report):
+    report["summary"] = summary(report)
     report = json.loads(json.dumps(report, allow_nan=False, default=lambda v: v.item()))
     (ROOT / inputs.FURANO_MIDLOT_PACKET).write_text(packet(report))
     (ROOT / inputs.FURANO_MIDLOT).write_text(fringe.encode(inputs.stamped(inputs.FURANO_MIDLOT, report)))

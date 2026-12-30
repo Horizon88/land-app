@@ -95,6 +95,7 @@
       <h1>Furano · 4–6 lots</h1>
       <p id="needs"></p>
       <p id="counts"></p>
+      <p id="bounded"></p>
       <label
         >Compare a core with its best measured expansion
         <select
@@ -124,6 +125,15 @@
         </thead>
         <tbody id="comparison"></tbody>
       </table>
+      <p id="growth"></p>
+      <h2>Closest graded misses</h2>
+      <p>Both grids fell short. Discretion allows one miss. Both six-lot trials also exceed the five-lot site limit.</p>
+      <div id="misses"></div>
+      <details>
+        <summary>Growth counts for every eligible core</summary>
+        <p>Counts include intermediate sets below four lots. Filters run in order. The cap applies after the area and overlap checks. Counts can include the same footprint under different cores.</p>
+        <div id="audit"></div>
+      </details>
       <p id="note"></p>
       <p id="backup"></p>
     </section>
@@ -160,6 +170,30 @@
             ["failed return", "failed snow", "incomplete DEM"][i],
         )
         .join(" · ");
+      const summary = d.summary;
+      $("bounded").textContent =
+        `Bounded search · ${summary.truncated} of ${eligible.length} cores had more than ${summary.cap} options. ` +
+        `${summary.counts.capped.toLocaleString("en-US")} eligible growth options were left untested under those cores.`;
+      function accounting(a) {
+        return `${a.generated} generated · ${a.added_area} exceeded added area · ${a.intermediate} intermediate · ` +
+          `${a.seam} overlapped · ${a.total_area} exceeded total area · ${a.capped} cut by cap · ${a.selected} selected`;
+      }
+      for (const seed of eligible) {
+        const p = document.createElement("p");
+        p.textContent = seed.town + " " + seed.fingerprint.slice(0, 8) + " · " + accounting(seed.growth);
+        $("audit").append(p);
+      }
+      for (const miss of summary.graded_misses) {
+        const r = rows.get(miss.fingerprint);
+        const title = document.createElement("strong");
+        title.textContent = `${r.town} ${r.fingerprint.slice(0, 8)} · ${r.lot_count} lots · ${r.ha.toFixed(2)} ha`;
+        $("misses").append(title);
+        for (const g of miss.grids) {
+          const p = document.createElement("p");
+          p.textContent = `${g.metric} · ${g.measured_m} m · ${g.shortfall_m} m under ${g.cutoff_m} m`;
+          $("misses").append(p);
+        }
+      }
       $("note").textContent =
         seeds.filter((s) => best(rows.get(s.best)) > best(s)).length +
         " of " +
@@ -201,6 +235,7 @@
           r.ha.toFixed(2) +
           " ha · " +
           ({ return: "Return failed", floor: "Snow failed" }[r.gate] || r.gate);
+        $("growth").textContent = accounting(s.growth);
         group.clearLayers();
         for (const k of r.lots) {
           const core = s.lots.includes(k);

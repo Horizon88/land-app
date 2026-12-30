@@ -30,6 +30,38 @@ def check_sources(d, source):
     )
 
 
+def check_growth(seed):
+    a = seed["growth"]
+    stages = ("intermediate", "added_area", "seam", "total_area", "capped", "selected")
+    require(
+        all(type(a[k]) is int and a[k] >= 0 for k in stages)
+        and a["generated"] == sum(a[k] for k in stages),
+        "growth accounting",
+    )
+    require(
+        a["selected"] == len(seed["variants"]) <= run.CAP
+        and (not a["capped"] or a["selected"] == run.CAP),
+        "trial limit",
+    )
+    require(a["seam"] == len(a["seam_rejections"]), "overlap count")
+    require(
+        all(p["area_m2"] >= 0.005 and len(set(p["pair"])) == 2 for p in a["overlaps"]), "overlap area"
+    )
+    seen = set()
+    for extra, indices in a["seam_rejections"]:
+        require(all(0 <= i < len(a["seam_lots"]) for i in extra), "overlap lot index")
+        group = frozenset(seed["lots"] + [a["seam_lots"][i] for i in extra])
+        require(4 <= len(group) <= 6 and group not in seen, "overlap group")
+        seen.add(group)
+        require(
+            indices
+            and all(
+                0 <= i < len(a["overlaps"]) and set(a["overlaps"][i]["pair"]) <= group for i in indices
+            ),
+            "overlap evidence",
+        )
+
+
 def check_seeds(d, source, rows):
     original = sorted((r for r in source["rows"] if run.eligible(r)), key=run.priority)
     require(len(d["seeds"]) == len(original), "seed census")
@@ -52,7 +84,8 @@ def check_seeds(d, source, rows):
             "seed gates",
         )
         ids = seed["variants"]
-        require(len(set(ids)) == len(ids) <= 25, "trial limit")
+        check_growth(seed)
+        require(len(set(ids)) == len(ids), "duplicate selection")
         for key in ids:
             r = rows[key]
             references.setdefault(key, seed["fingerprint"])
@@ -113,6 +146,7 @@ def check(d):
     source = inputs.cached_payload(inputs.FEWLOT_FURANO)
     check_sources(d, source)
     check_rows(d, source)
+    require(d["summary"] == run.summary(d), "growth summary")
     if not d["sites"]:
         backup = d["backup"]
         info = backup["inventory"]
