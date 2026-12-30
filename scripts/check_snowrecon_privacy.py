@@ -2049,6 +2049,26 @@ def check_sweetgrass_niseko():
             "unreviewed Run 121 survey or screenshots")
 
 
+def check_verified_fringe():
+    """Pin the audited public fields, two CSVs, evidence page and screenshots together."""
+    import hashlib
+    from snowrecon_inputs import VERIFIED_FRINGE, VERIFIED_FRINGE_LEDGER, VERIFIED_FRINGE_PACKET, ROOT
+
+    product = ROOT / VERIFIED_FRINGE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 ROOT / VERIFIED_FRINGE_LEDGER, ROOT / VERIFIED_FRINGE_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run122").iterdir())
+    require(0 < len(shots) <= 6, "Run 122 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 122 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "43ce60be0ef20e9a1a0e9afde79bb2b66c82c70f3c3c546a278bf41e30046648", "Run 122 reviewed evidence")
+
+
 def check_niseko_midlot():
     """Pin the reviewed geometry-only report, empty packet headers and mobile evidence."""
     import hashlib
@@ -3098,6 +3118,8 @@ def check_wy_rescreen():
 def main():
     from check_owner_blocks import check as check_owner_blocks
     check_owner_blocks()
+    from check_owner_windows import check as check_owner_windows
+    check_owner_windows()
     from check_snowrecon_access import check as check_access
     check_access()
     from check_r2_id import check as check_r2_id
@@ -3129,6 +3151,7 @@ def main():
     check_cache_complete()
     check_sweetgrass_niseko()
     check_niseko_midlot()
+    check_verified_fringe()
     check_discretion_sweep()
     check_furano_verified()
     check_furano_midlot()
