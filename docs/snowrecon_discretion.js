@@ -100,7 +100,7 @@
     map=L.map(plot,{scrollWheelZoom:false});
     const photo=api.satelliteLayer(true).addTo(map);
     const parcels=L.featureGroup().addTo(map);
-    const slope=api.makeSlope(api.STYLE.steep.color).addTo(map);
+    const slope=api.makeSlope().addTo(map);
     const lotShape=(id,inner)=>L.geoJSON(report.map_lots[id],{
       interactive:false,
       style:{...api.STYLE.base,className:inner?'dr-lot':'dr-neighbor',weight:inner?1.7:1,opacity:inner?1:.65,fill:false}

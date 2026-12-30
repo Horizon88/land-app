@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Registry worklist · Hokkaido</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f4ed;
+      color: #173433;
+      font: 15px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    main {
+      max-width: 780px;
+      margin: auto;
+      padding: 20px 14px 70px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    a {
+      color: #00665d;
+    }
+    header,
+    article,
+    details {
+      background: white;
+      padding: 14px;
+      border: 1px solid #d9e0d7;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    small,
+    summary {
+      color: #47635b;
+      font-weight: 600;
+    }
+    summary {
+      cursor: pointer;
+    }
+    header {
+      border-left: 5px solid #d29832;
+    }
+    select,
+    button {
+      max-width: 100%;
+      border: 1px solid #a4bab0;
+      background: white;
+      color: inherit;
+      font: inherit;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    select {
+      width: 100%;
+      margin: 5px 0 10px;
+    }
+    button {
+      cursor: pointer;
+    }
+    span {
+      display: inline-block;
+      background: #dcefe7;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 3px 6px;
+      margin: 2px;
+    }
+    strong {
+      color: #854c15;
+    }
+    #map {
+      height: 260px;
+      background: #203b42;
+      border-radius: 10px;
+      margin: 8px 0;
+    }
+    #map span {
+      background: none;
+      padding: 0;
+      margin: 0;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+  <main>
+    <small>SNOWRECON / HOKKAIDO &nbsp; · &nbsp; FIELD DESK</small>
+    <h1>Registry worklist</h1>
+    <p id="count">Loading lots…</p>
+    <header id="otaru"></header>
+    <header id="tomamu"></header>
+    <details>
+      <summary>Questions &amp; priority guide</summary>
+      <p>
+        P1 · standard lookup, subject to listed decisions. P2 · forest,
+        boundary, lease or prefectural checks. P3 · awaiting parcel audit. A lot
+        appears once in the CSV. Related cards share its key. Combine land only
+        after registry confirmation.
+      </p>
+      <p>
+        Q-OWN-TYPE · Individual, company or public body?<br />Q-CHIMOKU ·
+        Registered 地目?<br />Q-HOAN · In the 保安林台帳?<br />Q-DOYU · 道有林
+        or 道有地?<br />Q-SKI-LEASE · Ski operator rights?<br />Q-KOKUYU-LEASE ·
+        Ski use on adjoining 国有林?<br />Q-SAME-OWNER · Common title with the
+        listed neighbours?<br />Q-ENCUMBRANCE · Mortgages, 地上権 or other 乙区
+        rights?<br />Q-SALE · Open to sale? Unknown until asked.
+      </p>
+      <p>
+        Record replies privately. A missing measurement is shown as —. Forest
+        screening does not establish legal status.
+      </p>
+    </details>
+    <label for="pick">Site or ring enquiry</label
+    ><select id="pick"></select>
+    <nav>
+      <button id="prev">← Previous</button><small id="pos"></small
+      ><button id="next">Next →</button>
+    </nav>
+    <section id="summary"></section>
+    <div id="map"></div>
+    <section id="cards"></section>
+    <section id="access"></section>
+    <a href="snowrecon_registry_worklist.json"
+      >Source ledger &amp; exact figures</a
+    >
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      esc = (v) =>
+        String(v ?? "—")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      fmt = (n) =>
+        n == null
+          ? "—"
+          : n.toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+      chip = (q) => "<span>" + esc(q) + "</span>";
+    fetch("snowrecon_registry_worklist.json")
+      .then((r) => r.json())
+      .then(({ lots, sites, priorities }) => {
+        const rows = Object.values(lots),
+          pick = el("pick"),
+          ids = [
+            ...new Set(
+              rows
+                .flatMap((l) => [l.best])
+                .concat(rows.flatMap((l) => l.sites)),
+            ),
+          ],
+          strip = rows.filter((l) => l.class11_m2),
+          ring = rows.filter((l) => l.ring != null);
+        el("count").textContent =
+          rows.length +
+          " lots · " +
+          Object.entries(priorities)
+            .map(([p, n]) => p + " " + n)
+            .join(" · ") +
+          (rows[0].source_unmerged
+            ? " · Forest source pinned before merge"
+            : "");
+        el("otaru").innerHTML =
+          '<b><a href="#HB-026">HB-026 · 小樽市</a>　Q-HOAN</b><br>' +
+          strip
+            .map((l) => esc(l.number) + " · " + fmt(l.class11_m2) + " m²")
+            .join(" / ") +
+          "<br>Class 11 strip " +
+          fmt(strip[0].strip_width_m) +
+          " m wide. Likely misregistration. A13 lies " +
+          fmt(strip[0].a13_distance_m) +
+          " m away. Confirm both lots.";
+        el("tomamu").innerHTML =
+          '<b><a href="#HB-035">HB-035 · 占冠村</a>　Q-SKI-LEASE</b><br>1827 and ' +
+          (ring.length - 1) +
+          " surrounding lots. Check ski rights and common title. " +
+          ring.filter((l) => l.national_interface).length +
+          " national forest interface enquiries.";
+        for (const id of ids) {
+          const s = sites[id],
+            l = lots[s.lots[0]];
+          pick.add(
+            new Option(
+              s.town +
+                " · " +
+                (s.kind === "ring enquiry"
+                  ? "Ring " + l.ring + " / " + l.number
+                  : id.slice(0, 16)) +
+                " · " +
+                s.lot_count,
+              id,
+            ),
+          );
+        }
+        const map = L.map("map", { scrollWheelZoom: false }),
+          layer = L.featureGroup().addTo(map);
+        L.control
+          .layers({}, { "Aerial imagery": SnowReconMap.satelliteLayer(true) })
+          .addTo(map);
+        const link = (id) =>
+          '<a href="#' +
+          encodeURIComponent(id) +
+          '">' +
+          esc(id.slice(0, 16)) +
+          "</a>";
+        function show() {
+          const id = decodeURIComponent(location.hash.slice(1)) || ids[0],
+            s = sites[id];
+          if (!ids.includes(id)) {
+            el("count").textContent = "Unknown site. Choose a listed entry.";
+            return;
+          }
+          pick.value = id;
+          const i = ids.indexOf(id);
+          el("pos").textContent = i + 1 + " / " + ids.length;
+          el("prev").disabled = i === 0;
+          el("next").disabled = i === ids.length - 1;
+          el("summary").innerHTML =
+            "<h2>" +
+            esc(s.town) +
+            " · " +
+            esc(
+              s.kind === "ring enquiry"
+                ? "HB-035 ring enquiry"
+                : id.slice(0, 16),
+            ) +
+            "</h2>" +
+            [...new Set([s.status, s.lane, s.forest, s.region])]
+              .filter(Boolean)
+              .map(chip)
+              .join("") +
+            "<p>Pending · " +
+            esc(s.needs.join(" + ") || "registry lookup") +
+            "</p>" +
+            (s.story ? '<a href="' + esc(s.story) + '">Site Story ↗</a>' : "");
+          layer.clearLayers();
+          el("cards").innerHTML = s.lots
+            .map((k) => {
+              const l = lots[k];
+              L.geoJSON(l.geometry, {
+                style: {
+                  ...SnowReconMap.STYLE.base,
+                  weight: 2,
+                  fillColor: "#40bfa5",
+                  fillOpacity: 0.38,
+                },
+              })
+                .bindTooltip(esc(l.number), {
+                  permanent: s.lot_count <= 5,
+                  direction: "center",
+                })
+                .addTo(layer);
+              return (
+                "<article><small>" +
+                esc(l.priority) +
+                " · " +
+                esc(l.audit) +
+                " · " +
+                fmt(l.area_m2) +
+                " m²</small><h3>" +
+                esc(l.place) +
+                " " +
+                esc(l.number) +
+                "</h3><p>" +
+                esc(s.roles[k]?.join(" / ") || "Role not recorded") +
+                " · " +
+                esc(l.forest) +
+                " (" +
+                esc(l.forest_scope) +
+                ")</p>" +
+                l.questions.map(chip).join("") +
+                (l.adjacent.length
+                  ? "<p>Check together · " +
+                    l.adjacent.map((a) => esc(lots[a].number)).join(", ") +
+                    "</p>"
+                  : "") +
+                (l.class11_m2
+                  ? "<strong>" +
+                    fmt(l.class11_m2) +
+                    " m² · " +
+                    esc(l.alignment) +
+                    "</strong>"
+                  : "") +
+                "<p>A13 08 / 10 · " +
+                fmt(l.kokuyu_m2) +
+                " / " +
+                fmt(l.hoan_m2) +
+                " m²</p>" +
+                (l.ring != null
+                  ? "<p>Ring " +
+                    l.ring +
+                    " · " +
+                    esc(l.class_status) +
+                    " · ski overlap " +
+                    fmt(l.ski_m2) +
+                    " m² / " +
+                    fmt(l.ski_pct) +
+                    "% / " +
+                    fmt(l.ski_width_m) +
+                    " m</p>"
+                  : "") +
+                Object.entries(l.overlaps || {})
+                  .map(
+                    ([layer, [area, pct, width]]) =>
+                      esc(layer) +
+                      " · " +
+                      fmt(area) +
+                      " m² / " +
+                      fmt(pct) +
+                      "% / " +
+                      fmt(width) +
+                      " m<br>",
+                  )
+                  .join("") +
+                "<details><summary>Fingerprint &amp; linked sites (" +
+                l.sites.length +
+                ")</summary>" +
+                k +
+                "<br>" +
+                l.sites.map(link).join(" · ") +
+                "</details></article>"
+              );
+            })
+            .join("");
+          map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+          const distance = (obj) =>
+            Object.entries(obj)
+              .map(
+                ([k, v]) =>
+                  esc(k) + " " + (typeof v === "number" ? fmt(v) : esc(v)),
+              )
+              .join(" · ");
+          const miss = s.miss || s.vertical;
+          el("access").innerHTML =
+            "<article><h3>Getting there · km</h3>" +
+            esc(s.travel_origin || "") +
+            " " +
+            distance(s.travel) +
+            "<p>Base lifts · " +
+            distance(s.km) +
+            "</p><p>View · " +
+            esc(s.views.join(", ") || "none recorded") +
+            "</p>" +
+            (miss
+              ? "<p>" +
+                esc(miss.metric) +
+                " · " +
+                esc(miss.measured_m) +
+                " m · " +
+                esc(miss.shortfall_m) +
+                " m short</p>"
+              : "") +
+            (s.bankei
+              ? "<p>Bankei · " +
+                fmt(s.bankei.area_m) +
+                " m to ski area / " +
+                fmt(s.bankei.line_m) +
+                " m to piste or lift</p>"
+              : "") +
+            "<p>Steep · " +
+            esc(s.steep_test?.verdict ?? s.steep ?? s.steep_m) +
+            "</p>" +
+            [...s.differences, ...(s.seams || [])]
+              .map(
+                (v) =>
+                  esc(v.side || "Seam") +
+                  " · " +
+                  fmt(v.m2 ?? v.area_m2) +
+                  " m² / " +
+                  fmt(v.width_m) +
+                  " m<br>",
+              )
+              .join("") +
+            "</article>";
+        }
+        pick.onchange = () => (location.hash = pick.value);
+        for (const [btn, step] of [
+          ["next", 1],
+          ["prev", -1],
+        ])
+          el(btn).onclick = () =>
+            (location.hash = ids[pick.selectedIndex + step]);
+        window.addEventListener("hashchange", show);
+        show();
+      })
+      .catch((e) => {
+        el("count").textContent = "Worklist unavailable";
+        throw e;
+      });
+  </script>
+</html>

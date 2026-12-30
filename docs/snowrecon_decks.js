@@ -156,12 +156,14 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,deep,south,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,north,idCounties,south,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
         readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
+        readJSON('snowrecon_us/fs-edge/wa-north-access.json'),
+        readJSON('snowrecon_us/fs-edge/id-counties/access.json'),
         readJSON('snowrecon_us/fs-edge/wa-south/access.json'),
-        ...['id','wy','ut','or','nv','mt','co','wa-south'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties','wa-south'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
@@ -172,6 +174,14 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+access.points.length+west.points.length);
       }
       const points=[...access.points,...west.points,...montana.points];
+      for(const [id,record] of Object.entries(north.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
+      }
+      points.push(...north.points);
+      for(const [id,record] of Object.entries(idCounties.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
+      }
+      points.push(...idCounties.points);
       for(const [id,record] of Object.entries(south.plots)){
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
@@ -286,7 +296,13 @@ export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
   if(v.snowrecon_id?.startsWith('FSE-')){
+    const neighbours={
+      'FSE-MonteCristo-UT-17B604A7DF525E36':'Neighbour review · 7 contiguous candidates, 29 layouts including the original. All retain steep review and the same 173.411376953125 m lidar return on the comparison grid. SR-39 closes seasonally.',
+      'FSE-28-MT-BC5A753D7453A623':'Neighbour review · All 4 adjoining lots are public. No eligible expansion or USGS 1 m coverage.',
+      'FSE-32-MT-4143A39BE946148E':'Neighbour review · 2 same-owner neighbours, 4 layouts including the original. No USGS 1 m coverage to verify improvement.'
+    }[v.snowrecon_id];
     const lines=[v.area+' · '+v.parcel,
+      ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
       (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,

@@ -38,7 +38,14 @@
     tbar:{color:'#ffffff', lineCap:'butt'}, lifts:{color:'#ffffff', dashArray:'6 5'},
     returnTrack:{color:'#ff8a00', dashArray:'9 4'},
     route:{color:'#facc15', dashArray:'7 5'},
-    violet:{rgb:[158,51,255], min:23}, pink:{rgb:[255,36,187], min:35}
+    // Degrees and unpremultiplied sRGB + alpha bytes. Display only.
+    slope:[
+      {degrees:18, rgba:[255,220,0,0]},
+      {degrees:23, rgba:[255,220,0,112]},
+      {degrees:29, rgba:[255,128,0,144]},
+      {degrees:35, rgba:[244,32,32,168]},
+      {degrees:45, rgba:[150,32,220,195]}
+    ]
   };
 
   let plotsFc = null, parcelsFc = null, loadPromise = null;
@@ -637,21 +644,52 @@
         const dy = (heights[y === 255 ? i : i + 256] - heights[y ? i - 256 : i]) / (y && y < 255 ? 2 : 1);
         const degrees = Math.atan(Math.sqrt(dx * dx + dy * dy) / metres) * 180 / Math.PI;
         const k = i * 4;
-        const {rgb} = degrees >= STYLE.pink.min ? STYLE.pink : STYLE.violet;
-        pixels[k] = rgb[0];
-        pixels[k + 1] = rgb[1];
-        pixels[k + 2] = rgb[2];
-        const delta = degrees - STYLE.violet.min;
-        pixels[k + 3] = delta < 0 ? 0 : Math.min(195, 95 + 5 * delta);
+        slopeColor(degrees, pixels, k);
       }
     }
   }
 
-  function makeSlope(tint) {
+  // Write directly into ImageData to avoid allocating an array per pixel.
+  function slopeColor(degrees, pixels, k) {
+    const stops = STYLE.slope;
+    let j = 1;
+    while (j < stops.length - 1 && degrees > stops[j].degrees) j++;
+    const a = stops[j - 1], b = stops[j];
+    const t = Math.max(0, Math.min(1, (degrees - a.degrees) / (b.degrees - a.degrees)));
+    for (let c = 0; c < 4; c++) pixels[k + c] = a.rgba[c] + (b.rgba[c] - a.rgba[c]) * t;
+  }
+
+  function slopeLegend() {
+    const stops = STYLE.slope;
+    const start = stops[0].degrees, end = stops[stops.length - 1].degrees;
+    const position = d => (d - start) * 100 / (end - start) + '%';
+    const colors = stops.map(({degrees,rgba:[r,g,b,a]}) =>
+      'rgba('+[r,g,b,a/255]+') '+position(degrees));
+    const labels = stops.map(({degrees:d}) =>
+      '<span style="position:absolute;left:'+position(d)+';transform:translateX(-50%)">'+
+      d+'°'+(d === end ? '+' : '')+'</span>');
+    return '<span class="snow-slope-key" style="display:block;padding:5px 18px;background:#101e2a;color:white;border-radius:5px;font:12px/16px system-ui;width:180px;box-sizing:content-box">'+
+      '<span style="display:block;height:9px;background:linear-gradient(to right,'+colors.join(',')+')"></span>'+
+      '<span style="display:block;position:relative;height:16px">'+labels.join('')+'</span></span>';
+  }
+
+  function makeSlope({inlineLegend = false} = {}) {
     const layer = L.gridLayer({
       maxNativeZoom: 15, maxZoom: 19, zIndex: 250,
       className: 'snow-steepness', attribution: 'Elevation © Mapzen / AWS Terrain Tiles'
     });
+    // Standalone reports and review maps have no layer panel of their own.
+    if (!inlineLegend) {
+      const key = L.control({position:'bottomleft'});
+      key.onAdd = () => {
+        const el = L.DomUtil.create('div');
+        el.style.pointerEvents = 'none';
+        el.innerHTML = slopeLegend();
+        return el;
+      };
+      layer.on('add', () => key.addTo(layer._map));
+      layer.on('remove', () => key.remove());
+    }
     layer.createTile = function (coords, done) {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 256;
@@ -665,11 +703,6 @@
           const rgb = ctx.getImageData(0, 0, 256, 256);
           shadeSlope(rgb.data, coords);
           ctx.putImageData(rgb, 0, 0);
-          if (tint) {
-            ctx.globalCompositeOperation = 'source-in';
-            ctx.fillStyle = tint;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
         } catch (err) {
           canvas.width = 256;
           done(err, canvas);
@@ -1458,8 +1491,7 @@
       }})),
     base('sat', 'Satellite'), base('topo', 'Topo'),
     {key:'slope', label:'Steepness', group:'terrain', available:always,
-      legend:[{swatch:STYLE.violet, text:STYLE.violet.min+'–'+STYLE.pink.min+'°'},
-              {swatch:STYLE.pink, text:'≥'+STYLE.pink.min+'°'}],
+      legend:[{swatch:STYLE.slope}],
       bind:target => on => on ? slopeLayer.addTo(target) : target.removeLayer(slopeLayer)},
     {key:'gaps', label:'LiDAR gaps', group:'terrain', available:r=>r.deck==='hokkaido-batch',
       legend:[{swatch:{rgb:'255,171,32'},text:'Missing 1 m cells · pending assemblies'}],
@@ -1580,6 +1612,7 @@
 
   // Only static registry labels and style constants enter this markup.
   function symbol({swatch, text}) {
+    if (swatch === STYLE.slope) return slopeLegend();
     const mark = swatch.rgb
       ? '<rect x="4" width="12" height="12" rx="2" fill="rgb('+swatch.rgb+')"/>'
       : '<path d="M0 6H22'+(swatch === STYLE.tbar ? 'M2 1V11M20 1V11' : '')+
@@ -1855,7 +1888,7 @@
     selection = readLayers();
     global.SnowControls?.theme(el.closest('.map-deck'), selection);
     setBase(selection.base);
-    slopeLayer = makeSlope();
+    slopeLayer = makeSlope({inlineLegend:true});
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
     const fallback = L.featureGroup().addTo(map);
     if (bitterroot) {
@@ -2131,7 +2164,7 @@
 
   global.SnowReconMap = {
     westernDeck,
-    mountLiftPreview, mountDecision, observeMapSize, makeSlope, satelliteLayer, topoLayer,
+    mountLiftPreview, mountDecision, observeMapSize, makeSlope, slopeLegend, slopeColor, satelliteLayer, topoLayer,
     appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
