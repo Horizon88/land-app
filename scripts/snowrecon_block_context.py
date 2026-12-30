@@ -362,7 +362,7 @@ def publish():
                 if parent == MT
                 else "No resort or club evidence in the published screen."
             )
-            + " Published tier unchanged."
+            + (" Published tier unchanged." if parent == MT else " Published as discretion.")
         )
     save(ROOT / "docs/snowrecon_us/block-meagher.json", {k: " ".join(v) for k, v in cards.items()})
 

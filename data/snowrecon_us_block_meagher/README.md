@@ -1,6 +1,6 @@
 # Meagher and Shoshone • 30 December 2026
 
-These are alternatives and sensitivity checks on existing cards. Published tiers and shared gates stay unchanged. See [all 14 follow-ups](pending.md) and [the complete retry plan](plan.json).
+These are alternatives and sensitivity checks on existing cards. The Shoshone trio is published as discretion after review. Other tiers and shared gates stay unchanged. See [all 14 follow-ups](pending.md) and [the complete retry plan](plan.json).
 
 ## Meagher
 

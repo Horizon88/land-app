@@ -41,7 +41,9 @@ def test_shoshone():
                 ]
                 assert 0 < 150 - Decimal(str(v["return_m"])) <= 5
     assert [v["return_m"] for v in report["windows"]["shifted_grid"]] == [
-        150.8636474609375, 149.9532470703125, 148.87646484375
+        150.8636474609375,
+        149.9532470703125,
+        148.87646484375,
     ]
     assert report["proposed_tier"] == "discretion"
     assert "149.9532470703125 m — 0.0467529296875 m under 150 m" in text
@@ -101,8 +103,8 @@ def test_public_fields():
     def scan(x):
         if isinstance(x, dict):
             for k, v in x.items():
-                if k=="contact":
-                    assert v in {"edge","corner","overlap"}
+                if k == "contact":
+                    assert v in {"edge", "corner", "overlap"}
                 assert not re.search(
                     r"^(owner|ownername|owner_full|holder|grantee|claimant|address|mailing|name|phone|email)$",
                     k,
@@ -113,7 +115,11 @@ def test_public_fields():
             for v in x:
                 scan(v)
 
-    for p in [*OUT.glob("*.json"), *DD.glob("BLOCK-*.json"), *ROOT.glob("docs/snowrecon_us/block-*.json")]:
+    for p in [
+        *OUT.glob("*.json"),
+        *DD.glob("BLOCK-*.json"),
+        *ROOT.glob("docs/snowrecon_us/block-*.json"),
+    ]:
         scan(read(p))
         assert not re.search(r"[\w.+-]+@[\w.-]+\.\w+", p.read_text())
 
@@ -137,3 +143,24 @@ def test_exact_discretion_boundary():
     assert evaluate(dict(inputs, return_15_25_m=144.999999))["tier"] == "fail"
     assert evaluate(dict(inputs, transport=False))["tier"] == "fail"
     assert evaluate(dict(inputs, vert_above_floor_m=None))["tier"] == "unverified"
+
+
+def test_published_shoshone_center():
+    row = next(
+        x
+        for x in read(ROOT / "docs/snowrecon_us/owner-blocks/west/id/layouts.json")["rows"]
+        if x["snowrecon_id"] == ID
+    )
+    measured = metric(TRIO)
+    assert row["tier"] == "discretion" and row["passed"] is False
+    assert row["return_m"] == measured["return_m"] == 149.9532470703125
+    assert row["shortfall"]["margin"] == -0.0467529296875
+    assert row["descent"] == measured["return_line"]["polyline"]
+    assert row["cat_line"] == measured["cat"]["polyline"]
+    assert (
+        row["lidar_class"]
+        == read(ROOT / "data/snowrecon_us_lidar_claims.json")[TRIO]["status"]
+        == "weakened"
+    )
+    story = read(ROOT / "docs/snowrecon_story.json")["plots"][ID]["metric"]
+    assert story["tier"] == row["tier"] and story["back"] == row["return_m"]
