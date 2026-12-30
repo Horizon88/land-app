@@ -836,6 +836,7 @@ async function check() {
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR measured/);
       await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
+      await page.locator('#snowFilters > summary').click();
       assert.match(await page.locator('.snow-handoff').innerText(),/5 G02-12 baseline · 5 unverified \(snow hold\) · 0 clear on G02-22/);
       assert.match(await page.locator('.snow-notice.hold').innerText(),/71 cm .*158.1 cm .*Lookup not recommended/);
       assert.match(await page.locator('#snowVerdict strong').innerText(),/unverified \(snow hold\)/);
@@ -843,7 +844,6 @@ async function check() {
       assert.doesNotMatch(await page.locator('#policyPanel > summary').innerText(),/5 verified/);
       if(process.env.SNOWRECON_R90_SCREENSHOT)
         await page.screenshot({path:path.join(process.env.SNOWRECON_R90_SCREENSHOT,'batch.png')});
-      await page.locator('#snowFilters > summary').click();
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
       const normals=policyPanel.locator('#normalsPreview');
@@ -947,6 +947,7 @@ async function check() {
         assert.match(await page.locator('#snowFilters > summary').innerText(),/0 of 0/);
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
+      await page.locator('#snowFilters > summary').click();
       const hold=page.locator('details.snow-flag').filter({hasText:'蘭越町'});
       await hold.locator('summary').click();
       assert.match(await hold.innerText(),/base unverified[\s\S]*478-2[\s\S]*91.97 m[\s\S]*197.69 m/);
@@ -954,7 +955,6 @@ async function check() {
       console.log('Verified Rankoshi registry hold, ski-through designation and MSR');
       assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
       assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s*$/);
-      await page.locator('#snowFilters > summary').click();
       await page.locator('#snowVerified').click();
       await page.waitForSelector('#snowFilters > summary:has-text("0 of ")');
       await page.locator('#snowReset').click();
@@ -1229,6 +1229,8 @@ async function check() {
     await page.locator('#capDecision summary').click();
     assert.equal(await page.locator('#capDecision tbody tr').count(),13);
     console.log('Verified 375px decision and verified strips, quick controls and eight additional layers, permission hatch, zoom, pan, 20 search areas and 13 rider examples');
+    // Decision previews now persist their layer choices across maps. Test the default here.
+    await page.evaluate(()=>localStorage.removeItem('snowrecon_layers_v1'));
     const wholelotReview=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_discretion.json')));
     const panel92=page.locator('#snowrecon-discretion');
     await page.setViewportSize({width:375,height:812});
@@ -1252,6 +1254,7 @@ async function check() {
       await panel92.waitFor({state:'hidden'});
       assert.ok(!new URL(page.url()).searchParams.has('discretion'));
     }
+    await page.locator('#dr-open').waitFor({state:'attached'});
     if (await page.locator('#snowFilters:not([open])').count()) await page.locator('#snowFilters > summary').click();
     await page.locator('#dr-open').click();
     await panel92.locator('.dr-card').waitFor();
