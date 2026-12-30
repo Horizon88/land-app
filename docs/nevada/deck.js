@@ -73,7 +73,7 @@ export function register(load, base, catalog, metrics, land, context) {
     const days = v.private_days == null ? 'unverified' : v.private_days.toFixed(2)+' days';
     const edge = [v.usfs_adjacent && 'USFS', v.blm_adjacent && 'BLM'].filter(Boolean).join(' + ');
     const badge = text => `<strong class="snow-flag">${text}</strong>`;
-    const header = `<div class="snow-metrics">${badge(v.passed ? 'TERRAIN PASS' : v.tier.toUpperCase())}
+    const header = `<div class="snow-metrics">${badge(row.land_status==='owner not checked' ? 'Owner not checked' : v.passed ? 'TERRAIN PASS' : v.tier.toUpperCase())}
       ${v.binding_gate ? ' · Binding gate '+v.binding_gate : ''}
       <div>${lots} ${lots === 1 ? 'lot' : 'lots'} · ${v.parcel}</div>
       ${shortfallNote(v)}

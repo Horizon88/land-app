@@ -1,3 +1,5 @@
+import {landNotice, resort, unchecked} from './snowrecon_us/land-status.js';
+
 // Display only. Never derive eligibility, a score or parcel identity from proximity.
 const sun = {
   N: "less direct winter sun",
@@ -231,9 +233,10 @@ export function storyBlock(data, esc) {
     if (use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "") {
+  function render(id, tab, reasons = "", status) {
+    const notice = landNotice(status);
     const r = data.variants[id]?.[tab] || data.plots[id];
-    if (!r) return reasons;
+    if (!r) return notice || reasons;
     const m = r.metric,
       a = r.aspect,
       n = r.nomugi,
@@ -257,7 +260,11 @@ export function storyBlock(data, esc) {
         (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
-    const lines = sentences(r, conflict(id)).map(
+    const story = sentences(r, conflict(id));
+    if (status === resort) story.splice(2);
+    if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
+      story[story.length-1] = "Check ownership before treating this site as a lead.";
+    const lines = story.map(
       (line, i, all) =>
         '<span class="story-line' +
         (i === all.length - 1 ? " story-risk" : "") +
@@ -276,8 +283,8 @@ export function storyBlock(data, esc) {
           r.sweet.return_m +
           " m on the gentler return. The exchange history comes from the reported project decision and closing. Check the county record for the easement.",
       );
-    if (m.blocker) more.push(m.blocker);
-    if (m.tier) more.push("Review category: " + m.tier);
+    if (!notice && m.blocker) more.push(m.blocker);
+    if (!notice && m.tier) more.push("Review category: " + m.tier);
     if (a)
       more.push(a.octant + " facing · " + a.degrees + "° mean · " + a.share + "% of qualifying slopes.");
     if (n)
@@ -402,7 +409,7 @@ export function storyBlock(data, esc) {
       '<section class="snow-story" data-story="' +
       esc(id) +
       '">' +
-      reasons +
+      notice + reasons +
       lines.join(" ") +
       "<details><summary>Sources (" +
       (cite.size + Number(!!r.sweet)) +

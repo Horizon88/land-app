@@ -5,6 +5,7 @@ function facts(row, values, terrain) {
   const number = (...xs) => xs.find(Number.isFinite) ?? null;
   const count = (xs) => (Array.isArray(xs) && xs.length) || null;
   return {
+    land_status: row.land_status,
     tier: v.tier || row.tier || (row.rejected ? "rejected" : null),
     lots: number(
       v.lot_count,
