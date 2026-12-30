@@ -1,0 +1,217 @@
+{
+  "sources": {
+    "city": {
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/130068.pdf",
+      "status": 200,
+      "sha256": "222f2d0dbbd4c9494263d113d2d79dbf516df1cc21659c8ae7ac1becbc1e01d3",
+      "retrieved": "2026-12-30",
+      "title": "Matsumoto • facility report pp. 1, 3"
+    },
+    "strategy": {
+      "url": "https://www.city.matsumoto.nagano.jp/uploaded/attachment/13392.pdf",
+      "status": 200,
+      "sha256": "00400e442082f6301a7d339f8991093f69ff37dcba70a2f3f75165e5e1647a68",
+      "retrieved": "2026-12-30",
+      "title": "Municipal strategy pp. 4–8"
+    },
+    "wiki": {
+      "url": "https://ja.wikipedia.org/w/index.php?oldid=100336562",
+      "status": 200,
+      "sha256": "0300ed28c0b11df9b9c61194e6d6d0d57085247f6a164be072642a74f5790bbf",
+      "retrieved": "2026-12-30",
+      "title": "Resort history • fixed revision"
+    },
+    "wd": {
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q11386108.json",
+      "status": 200,
+      "sha256": "9cce1e7a5babe46b23f1ca27d4d6f590fa23a55410576a28231485c7e094b404",
+      "retrieved": "2026-12-30",
+      "title": "Wikidata • ski area"
+    },
+    "osm": {
+      "url": "https://www.openstreetmap.org/way/1201230619",
+      "status": 200,
+      "sha256": "b390347344509659d5ff8ce5fe61e9fb6aa933ce23fe83f4e0e2d04fd9ffff7d",
+      "retrieved": "2026-12-30",
+      "title": "OSM • winter sports boundary"
+    },
+    "gsi": {
+      "url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "status": 200,
+      "sha256": "5a709cd0411ec13c849b7b80dc2d00904ed344102f6aafde89027b2d7c740cd0",
+      "retrieved": "2026-12-30",
+      "title": "GSI • elevation tiles"
+    },
+    "usgs": {
+      "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer?f=json",
+      "status": 200,
+      "sha256": "22d7f5a0017ce2dc91012808d11010d9a575e8e28da3cdacbec3385e8deca2c5",
+      "retrieved": "2026-12-30",
+      "title": "USGS • 3DEP elevation"
+    },
+    "a13": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A13.html",
+      "status": 200,
+      "sha256": "58fb885a4bfed05263c14a4c167436c8895c708d596c0e1d02a7ac1cbecff227",
+      "retrieved": "2026-12-30",
+      "title": "MLIT • forest zones"
+    },
+    "registry": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/index.html",
+      "status": 200,
+      "sha256": "6a9d13c16eac0e92d7244563b562c0dfef825b07b4889f6633e8cac5e35bf4b6",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • scores and checks"
+    },
+    "forest": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/data/snowrecon_forest.json",
+      "status": 200,
+      "sha256": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
+      "retrieved": "2026-12-30",
+      "title": "Forest intersection measurements"
+    },
+    "decks": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/data/snowrecon_decks.json",
+      "status": 200,
+      "sha256": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
+      "retrieved": "2026-12-30",
+      "title": "Lift inventory and road checks"
+    },
+    "layouts": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/snowrecon_us/owner-blocks/layouts.json",
+      "status": 200,
+      "sha256": "19dbc623a14f4207609e16350fb30420fa8f2af3e426fcd63638f2c0e7cdc21a",
+      "retrieved": "2026-12-30",
+      "title": "Montana • route and restrictions"
+    },
+    "plots": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/snowrecon_plots.geojson",
+      "status": 200,
+      "sha256": "8b101fbf36c8aef2bbb1cc344aa3f85405c4f8505ee26c34d8d0479c1c570a10",
+      "retrieved": "2026-12-30",
+      "title": "Mapped plot evidence"
+    },
+    "areas": {
+      "url": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
+      "sha256": "78b31b493ef19e989b8abe636200c9fbbb5afc99c92db530e4ac6ea3fd28c7f9",
+      "retrieved": "2026-12-30",
+      "status": 200,
+      "title": "OpenSkiMap • ski areas"
+    },
+    "lifts": {
+      "url": "https://tiles.openskimap.org/geojson/lifts.geojson",
+      "sha256": "64de9acd7b46d3d484b28287d8634ff4a33114138926eb472d3694f34d50112f",
+      "retrieved": "2026-12-30",
+      "status": 200,
+      "title": "OpenSkiMap • lifts"
+    },
+    "mt": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/snowrecon_us/dd-mt.json",
+      "status": 200,
+      "sha256": "7c7c62a02b1fa76573cf88e56bd1c0714dc95194d699813f3551f034cce31706",
+      "retrieved": "2026-12-30",
+      "title": "Montana • land and winter checks"
+    },
+    "sweet": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/snowrecon_us/sweetgrass/sweetgrass.json",
+      "status": 200,
+      "sha256": "c230973cf8b3be2192a74f43910a4cc2282f20783b84b55d41c0819da89531e0",
+      "retrieved": "2026-12-30",
+      "title": "Sweet Grass • easement and sale screen"
+    },
+    "decision": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/be1cb08e6e28c18e2c6181d92dba6746a2e8756a/docs/snowrecon_decisions.json",
+      "status": 200,
+      "sha256": "1b2d73d10ea107bf186e98fcf98c1ba14c58284586fae458bba30aaefd39f346",
+      "retrieved": "2026-12-30",
+      "title": "Conditional plots • measured evidence"
+    },
+    "lidar": {
+      "title": "Utah • block evidence",
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/8d7c0b1da912009b4b17f177d0920ea65ade18aa/docs/snowrecon_us/lidar-blocks-wywaut.json",
+      "sha256": "81729b13e284dc1c0e3270dca7aed2803cfdc28c48612ff7a1a79d4290e66135",
+      "retrieved": "2026-12-30",
+      "status": 200
+    },
+    "owner-blocks/west/id/lidar-north": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/owner-blocks/west/id/lidar-north.json",
+      "status": 200,
+      "sha256": "7cb3ca9a2c2138f28053baa9e0a655029a39f65874cb9c644bca4b717a93d060",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • owner-blocks/west/id/lidar-north"
+    },
+    "owner-blocks/west/or/layouts": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/owner-blocks/west/or/layouts.json",
+      "status": 200,
+      "sha256": "9ec44501b6e61fdf12061258e6bc8c4d45d102ae29c50d4ec321ed976ce548cf",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • owner-blocks/west/or/layouts"
+    },
+    "lidar-id-south-nv": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/lidar-id-south-nv.json",
+      "status": 200,
+      "sha256": "eef98eee4d6f1a6286581c145d16b3403d7da1cd78c5bc3c3c1563cfddd0cb06",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • lidar-id-south-nv"
+    },
+    "fs-edge/ut": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/ut.json",
+      "status": 200,
+      "sha256": "8c82c1716208e979301839cccb6b21b7749f26c59208e0e515c5f58c35f87e25",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/ut"
+    },
+    "fs-edge/wy": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/wy.json",
+      "status": 200,
+      "sha256": "215c8ecec703b236b213f72d9de0d368adc0af5904c0184aac838cdbf551bb66",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/wy"
+    },
+    "fs-edge/mt": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/mt.json",
+      "status": 200,
+      "sha256": "c5ba33a1e4ef20fb261fc2dfb3e625980f50ff7c15e51274052bfd57b92989d3",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/mt"
+    },
+    "fs-edge/id": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/id.json",
+      "status": 200,
+      "sha256": "2ae51e8a556bcaa97acd9f0d5ea9f5d4e9607f18bc3d54bf504b6ac2e0f8e895",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/id"
+    }
+  },
+  "skiresort_info": "unavailable",
+  "nomugi": {
+    "name_ja": "松本市野麦峠スキー場",
+    "owner_type": "municipal",
+    "opened": "1981-12",
+    "quad": "1987-12-25",
+    "pair": "1992-12-27",
+    "merger": "2005-04-01",
+    "management": 2008,
+    "term": [
+      "2025-09-01",
+      "2026-08-31"
+    ],
+    "lifts": 4,
+    "courses": 12,
+    "slope_m2": 400000,
+    "low": 1400,
+    "high": 2130,
+    "vertical": 700,
+    "longest": 4000,
+    "study": 2020,
+    "season": "2025–26",
+    "start": "12-20",
+    "pass_km": 16,
+    "history_note": "The city proposed studying a private transfer. No completed sale is established by that proposal.",
+    "searched": [
+      "city",
+      "strategy",
+      "wiki"
+    ]
+  }
+}
