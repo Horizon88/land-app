@@ -2029,6 +2029,27 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_niseko_coast():
+    import hashlib
+    digest = hashlib.sha256()
+    files = [DOCS / ("snowrecon_niseko_coast" + suffix) for suffix in (".json", ".html")]
+    files += [DOCS.parent / "data" / ("snowrecon_niseko_coast" + suffix)
+              for suffix in ("_ledger.csv", "_pending_moj.csv")]
+    packet = DOCS.parent / "data/snowrecon_niseko_coast.csv"
+    if packet.exists():
+        files.append(packet)
+    for path in files:
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run127").iterdir())
+    require(0 < len(images) <= 5, "Run 127 evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "d66c1d1e604ea2a73323c6b8f16a50164f75c1f95abed4bfc1b3846c97e98a6d", "Run 127 reviewed outputs")
+
+
 def check_sapporo_verified():
     import hashlib
     digest = hashlib.sha256()
@@ -3211,6 +3232,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_niseko_coast()
     check_sapporo_verified()
     check_sweetgrass_niseko()
     check_niseko_midlot()
