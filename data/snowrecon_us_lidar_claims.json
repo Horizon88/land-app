@@ -244,5 +244,107 @@
     "id": "NV-ELKO-7070007-7080091",
     "source": "data/snowrecon_us_lidar_id_south_nv.json",
     "status": "confirmed"
+  },
+  "48N01E338600": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-163D7DDA6DF63F1C",
+    "status": "fails_on_lidar"
+  },
+  "44N07E180200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-57F3A293C906B987",
+    "status": "confirmed_with_steep_review"
+  },
+  "43N07E010200+44N07E250200+44N07E360200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-D3FC52A63B4DA93F",
+    "status": "confirmed"
+  },
+  "45N04E310200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-065615F929D0DF53",
+    "status": "fails_on_lidar"
+  },
+  "44N01E130200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-9D5FC72D9B9A6B9D",
+    "status": "fails_on_lidar"
+  },
+  "44N01E010200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-E8B69DF4C4FCC19D",
+    "status": "fails_on_lidar"
+  },
+  "45N03E210200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-2C8F0590FA475D11",
+    "status": "fails_on_lidar"
+  },
+  "RP40N03E031200+RP41N03E350001": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-493FC5B188C5F516",
+    "status": "fails_on_lidar"
+  },
+  "RP38N05E010001+RP39N05E361200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-D80BDC51637134C2",
+    "status": "fails_on_lidar"
+  },
+  "RP40N03E046001+RP40N03E090001": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-10BD3CD702D31CB4",
+    "status": "fails_on_lidar"
+  },
+  "42N03E330200+42N03E340200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-7CDCDD37E5E8FE27",
+    "status": "fails_on_lidar"
+  },
+  "RP40N03E052401+RP41N03E320001": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-744DF0EADF3F2C8D",
+    "status": "fails_on_lidar"
+  },
+  "RP39N05E253000+RP39N06E300001": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-9262CFA7D993868C",
+    "status": "fails_on_lidar"
+  },
+  "43N07E030200+43N07E090200+43N07E100200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-F31914889A127C51",
+    "status": "confirmed_with_steep_review"
+  },
+  "44N07E170200+44N07E200200+44N07E200800": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-D120D713C634C97E",
+    "status": "fails_on_lidar"
+  },
+  "44N02E012500+44N02E020200+44N02E110200": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-E0C3DB7E1006A686",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E211800+RP41N03E270001+RP41N03E280001": {
+    "lane": "LIDAR-ID-NORTH",
+    "source": "data/snowrecon_us_lidar_id_north.json",
+    "id": "OBW-ID-7A9FE5720020740B",
+    "status": "fails_on_lidar"
   }
 }
