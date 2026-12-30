@@ -284,6 +284,31 @@ def card(site):
     return " · ".join(parts)
 
 
+def layout_evidence(row, site):
+    """A shared parcel links layouts for navigation, never for gate inference."""
+    lots = set(prior.lots(row))
+    measured = set(site["measured_lots"])
+    if lots == measured:
+        relation = "exact"
+    elif lots > measured:
+        relation = "contains"
+    elif lots.isdisjoint(measured):
+        relation = "disjoint"
+    else:
+        relation = "overlaps"
+    exact = relation == "exact"
+    return dict(
+        reference_relation=relation,
+        lidar_check={
+            "status": site["lidar_check"]["status"] if exact else "reference_only"
+        },
+        lidar_pass=site["lidar_pass"] if exact else None,
+        proposed_tier_under_standing_rules=(
+            site["proposed_tier_under_standing_rules"] if exact else "unverified"
+        ),
+    )
+
+
 def publish(work, rows):
     audit = read(ROOT / OLD_FILE)["rows"]
     control = next(x for x in audit if x["lidar_check"].get("same_grid_regression"))
@@ -335,8 +360,9 @@ def publish(work, rows):
                 dict(site=key, id=site["measured_id"], lots=site["measured_lots"])
             )
         sites[key] = site
-        assert not any(set(lots) & set(other.split("+")) for other in claims)
-        claims[key] = dict(
+        measured = set(site["measured_lots"])
+        assert not any(measured & set(other.split("+")) for other in claims)
+        claims["+".join(sorted(measured))] = dict(
             lane=LANE,
             source=str(OUT.relative_to(ROOT)),
             id=site["measured_id"],
@@ -349,9 +375,7 @@ def publish(work, rows):
                 source=r["source"],
                 tier=r["tier"],
                 passed=r["passed"],
-                lidar_check={"status": status},
-                lidar_pass=site["lidar_pass"],
-                proposed_tier_under_standing_rules=TIERS[status],
+                **layout_evidence(r, site),
             )
             cards[k] = card(site)
     meter = read(work / "meter.json")
@@ -368,7 +392,7 @@ def publish(work, rows):
             grid_m=3,
             method=[
                 "Sites are transitive components of pending Montana layouts sharing a parcel. Keys describe membership, not a single ski footprint.",
-                "Use the prior R0 measurement contained in the component. Its floor and routes belong only to the reference lots. Propagation does not verify each variant.",
+                "Only an exact match to the reference lots receives its lidar result. All other layouts remain unverified with a null lidar_pass. Claims identify only the reference footprint.",
                 "Keep other footprints separate. Retry incomplete coverage on the fewest-lot pending layout. Do not fill elevation gaps or change R0.",
             ],
             meter=meter,

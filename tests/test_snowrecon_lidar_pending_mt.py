@@ -18,7 +18,7 @@ rows = data["rows"]
 cards = mt.read(mt.CARDS)
 
 
-def test_exhaustive_unchanged_and_inherited():
+def test_unchanged_r0_and_exact_footprint_only():
     audit = mt.read(mt.DATA / "snowrecon_us_standing_rules_diff.json")
     ids = set(audit["states"]["MT"]["pass_to_pending_lidar"])
     assert len(ids) == 100 and set(rows) == set(cards) == ids
@@ -41,10 +41,37 @@ def test_exhaustive_unchanged_and_inherited():
         assert k in site["members"] and set(mt.prior.lots(r)) <= set(
             item["site"].split("+")
         )
-        assert item["lidar_check"]["status"] == site["lidar_check"]["status"]
-        for key in ("lidar_pass", "proposed_tier_under_standing_rules"):
-            assert item[key] == site[key]
+        lots = set(mt.prior.lots(r))
+        ref = set(site["measured_lots"])
+        assert mt.layout_evidence(r, site) == {
+            key: item[key]
+            for key in (
+                "reference_relation",
+                "lidar_check",
+                "lidar_pass",
+                "proposed_tier_under_standing_rules",
+            )
+        }
+        if lots == ref:
+            assert item["reference_relation"] == "exact"
+            assert item["lidar_check"]["status"] == site["lidar_check"]["status"]
+            for key in ("lidar_pass", "proposed_tier_under_standing_rules"):
+                assert item[key] == site[key]
+        else:
+            assert item["reference_relation"] == (
+                "contains" if ref < lots else "overlaps" if ref & lots else "disjoint"
+            )
+            assert item["lidar_check"] == {"status": "reference_only"}
+            assert item["lidar_pass"] is None
+            assert item["proposed_tier_under_standing_rules"] == "unverified"
         assert cards[k] == mt.card(site) and "Site reference only" in cards[k]
+    assert Counter(x["reference_relation"] for x in rows.values()) == {
+        "exact": 1,
+        "contains": 40,
+        "overlaps": 9,
+        "disjoint": 50,
+    }
+    assert data["counts"]["layouts"] == {"no_lidar": 1, "reference_only": 99}
     assert data["counts"]["sites"] == Counter(
         x["lidar_check"]["status"] for x in sites.values()
     )
@@ -93,9 +120,12 @@ def test_no_duplicate_claims_or_personal_fields():
         return dict(pairs)
 
     claims = json.loads(mt.CLAIMS.read_bytes(), object_pairs_hook=distinct)
-    assert {k for k, c in claims.items() if c["lane"] == mt.LANE} == set(sites)
+    expected = {"+".join(sorted(s["measured_lots"])) for s in sites.values()}
+    assert {k for k, c in claims.items() if c["lane"] == mt.LANE} == expected
     seen = set()
-    for key, site in sites.items():
+    for site in sites.values():
+        key = "+".join(sorted(site["measured_lots"]))
+        assert claims[key]["id"] == site["measured_id"]
         assert claims[key]["status"] == site["lidar_check"]["status"]
         lots = set(key.split("+"))
         assert not seen & lots
