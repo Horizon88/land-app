@@ -215,7 +215,7 @@ def row(k, p):
 
 
 def acquire():
-    reserve()
+    read(CLAIMS)  # Comparisons are not reservations.
     footprints()
     geo = geometries()
     print("located", len(geo), flush=True)
@@ -511,7 +511,7 @@ def distances():
 def compute():
     from multiprocessing import get_context
 
-    reserve()
+    read(CLAIMS)  # Comparisons are not reservations.
     with get_context("spawn").Pool(3) as pool:
         for size in range(1, 6):
             pool.map(run_one, [j for j in jobs() if j[0].count("+") == size - 1], chunksize=1)
@@ -520,16 +520,35 @@ def compute():
 LANE = "NEIGHBOUR-EVIDENCE-BLOCKS"
 
 
-def reserve():
-    claims = read(CLAIMS)
-    for k, floor in jobs():
-        claims.setdefault(
-            k,
-            dict(
-                lane=LANE, source=str((OUT / "layouts.json").relative_to(ROOT)), id=k, status="reserved"
-            ),
-        )
-    CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
+def selected_claims(existing, sites):
+    """Keep one representative per connected site, respecting all prior claims."""
+    claims = {k: v for k, v in existing.items() if v["lane"] != LANE}
+    occupied = {lot for k in claims for lot in k.split("+")}
+    groups = []
+    for r, e in sites:
+        lots = set(r["lots"])
+        if e["best_measured"]:
+            lots.update(e["best_measured"].split("+"))
+        members = [(r, e)]
+        for group in groups[:]:
+            if lots & group[0]:
+                lots.update(group[0])
+                members.extend(group[1])
+                groups.remove(group)
+        groups.append((lots, members))
+    for _, members in groups:
+        for r, e in sorted(members, key=lambda pair: (len(pair[0]["lots"]), pair[0]["id"])):
+            k = e["best_measured"]
+            if r["shadow_only"] or not k or e["outcome"] == "pending_retry":
+                continue
+            if occupied.intersection(k.split("+")):
+                continue
+            claims[k] = dict(
+                lane=LANE, source=str((OUT / "layouts.json").relative_to(ROOT)), id=k, status="measured"
+            )
+            occupied.update(k.split("+"))
+            break
+    return claims
 
 
 def snapshot():
@@ -577,7 +596,7 @@ def boundary_table():
 
 
 def export():
-    reserve()
+    read(CLAIMS)  # Comparisons are not reservations.
     table = read(OUT / "adjacency.json")["lots"]
     geo = geometries()
     meta = {f.stem: read(f) for f in sorted(WORK.glob("*.info"))}
@@ -597,9 +616,7 @@ def export():
     )
     ledger = {}
     depths = boundary_table()
-    claims = read(CLAIMS)
     for k, floor in jobs():
-        assert k in claims
         record = ledger.setdefault(k, dict(basis=basis(k, table), fits={}))
         path = WORK / (k + "_" + str(floor) + ".result")
         ids = k.split("+")
@@ -631,14 +648,6 @@ def export():
                 reason=bad[0]["reason"] if bad else "incomplete 1 m window within byte budget",
             )
         record["fits"][str(floor)] = item
-    for k, v in ledger.items():
-        if claims[k]["lane"] != LANE:
-            continue
-        if any(a["status"] == "measured" for a in v["fits"].values()):
-            claims[k]["status"] = "measured"
-        else:
-            del claims[k]
-    CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
     save(OUT / "layouts.json", ledger)
     publish()
 
@@ -760,11 +769,15 @@ def publish():
     table = read(OUT / "adjacency.json")["lots"]
     ledger = read(OUT / "layouts.json")
     cards = {}
+    sites = []
     for r in plans():
         e = summarize(r, table, ledger)
         path = DD / (r["id"] + ".neighbours.json")
         save(path, dict(id=r["id"], neighbour_evidence=e))
         cards[r["id"]] = e["note"]
+        sites.append((r, e))
+    claims = selected_claims(read(CLAIMS), sites)
+    CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
     save(ROOT / "docs/snowrecon_us/neighbour-evidence.json", cards)
     print(Counter(s.split("layouts measured · ")[1].split(" · ")[0] for s in cards.values()))
 

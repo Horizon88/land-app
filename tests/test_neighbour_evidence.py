@@ -36,13 +36,19 @@ def test_meter_and_claims():
     assert min(packet["start_free"], packet["end_free"], info["free_after"]) >= 5 * 2**30
     claims = n.read(n.CLAIMS)
     assert len({frozenset(k.split("+")) for k in claims}) == len(claims)
+    added = {k for k, r in claims.items() if r["lane"] == n.LANE}
+    previous = {lot for k, r in claims.items() if r["lane"] != n.LANE for lot in k.split("+")}
+    lots = [lot for k in added for lot in k.split("+")]
+    assert len(lots) == len(set(lots)) and not previous.intersection(lots)
+    sites = [(r, n.summarize(r, table, ledger)) for r in n.plans()]
+    assert claims == n.selected_claims(claims, sites)
+    assert added <= {e["best_measured"] for r, e in sites if not r["shadow_only"]}
     travel = n.read(n.OUT / "travel.json")
     for k, record in ledger.items():
         assert len(travel[k]) == 7
         assert record["basis"] == n.basis(k, table)
         for x in record["fits"].values():
             if x["status"] == "measured":
-                assert k in claims
                 assert all(info["windows"][w]["source_m"] == 1 for w in x["windows"])
             elif x["status"] == "pending_retry":
                 assert x["host"]
