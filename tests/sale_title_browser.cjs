@@ -23,6 +23,7 @@ const cards=require('../docs/snowrecon_us/sale-title.json');
         return route.fulfill({path:file});
       });
       for(const [tab,id] of [
+        ['clearwater','CW-ID-RP37N05E120001'],
         ['carson','NV-WASHOE-12601060--13001009'],
         ['central-mt','MT-4794AFC2C63919B1'],
         ['fs-edge','FSE-34-MT-26204E9DEC3F3986'],
