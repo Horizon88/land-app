@@ -97,7 +97,8 @@ def test_exact_claims_and_access():
     seen = set()
     claims = e.read(wa.ROOT / "data/snowrecon_us_lidar_claims.json")
     for key, v in claims.items():
-        seen.update(key.split("+"))
+        if v["lane"] != "WA-NORTH-FOLLOW":
+            seen.update(key.split("+"))
         if v["lane"] == "FS-EDGE-WA-NORTH":
             measured = plan["measured"][v["id"]]
             assert key == "+".join(sorted(k.split(":")[1] for k in measured["lots"]))
