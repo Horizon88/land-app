@@ -149,6 +149,46 @@ class ThaiTenure(unittest.TestCase):
         for name in ("ขาย/ให้เช่า", "ขาย/ให้เช่า 1 ปี"):
             self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "freehold")
 
+    def test_tenancy_rights_and_long_lease_wording_are_never_freehold_top_picks(self):
+        # Tenant-marketing removal must not eat "ผู้เช่า 30 ปี" from the right to
+        # be the tenant, and a bare "เช่าระยะยาว ขาย…" is no sale-or-rent offer.
+        fields = dict(tp="apartment", t="", m2=45, rg="Koh Samui", a="")
+        for layout in (dict(name="ขายสิทธิการเป็นผู้เช่า 30 ปี"),
+                       dict(name="ที่ดินเช่าระยะยาว", desc="ขายสิทธิที่เหลือ 20 ปี"),
+                       dict(name="ที่ดินเช่าระยะยาว ขายสิทธิที่เหลือ 20 ปี"),
+                       dict(name="คอนโดลีซโฮลด์ 30 ปี"), dict(name="ขายคอนโดลีสโฮลด์"),
+                       dict(name="ขายพร้อมผู้เช่า", desc="สัญญาเช่า 30 ปี")):
+            with self.subTest(**layout):
+                rows = [plot(i, 1000, name="Freehold condo", **fields) for i in range(1, 11)]
+                r = plot(0, 700, title="โฉนด", **dict(fields, **layout))
+                rank.rank_listings([r] + rows)
+                self.assertEqual(r["tenure_class"], "leasehold")
+                self.assertNotIn("comp", r)
+                self.assertNotEqual(r["rank_tier"], "top")
+                self.assertFalse(rank.acquisition(r))
+        self.assertEqual(rank.thai_tenure({"name": "คอนโดลีซโฮลด์"}), "leasehold")
+        # Genuine sale-or-rent offers, with or without a connector, still strip.
+        for name in ("ขายหรือให้เช่า", "ให้เช่าหรือขาย", "ให้เช่า ขาย", "เช่าระยะยาว/ขาย",
+                     "ขาย หรือเช่า ระยะยาว"):
+            with self.subTest(name=name):
+                self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "freehold")
+                self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
+
+    def test_sitting_tenant_contract_never_overrides_ownership(self):
+        f = dict(tp="villa", m2=200, living_m2=200)
+        for desc in ("ขายพร้อมผู้เช่า สัญญาเช่า 1 ปี", "ขายพร้อมผู้เช่า มีสัญญาเช่า",
+                     "Sold with tenant on a 10-year contract",
+                     "Rental income 7% under a 10-year contract",
+                     "Tenanted, with a 6 month lease agreement"):
+            with self.subTest(desc=desc):
+                r = plot(0, 700, freehold=True, name="Villa for sale", desc=desc, **f)
+                rank.rank_listings([r] + [plot(i, 1000, **f) for i in range(1, 7)])
+                self.assertEqual(r["tenure_class"], "freehold")
+                self.assertEqual(r["comp"]["discount_pct"], 30)
+                self.assertEqual(rank.thai_tenure({"name": "Villa", "desc": desc}), "unknown")
+        # Without tenant wording a lease contract is still the interest sold.
+        self.assertEqual(rank.thai_tenure({"title": "โฉนด", "desc": "สัญญาเช่า 1 ปี"}), "leasehold")
+
     def test_rental_marketing_never_overrides_explicit_freehold(self):
         f = dict(tp="villa", m2=200, living_m2=200)
         for desc in ("Includes leasing services", "Rental income under a 10-year contract",

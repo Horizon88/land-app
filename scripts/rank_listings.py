@@ -150,26 +150,37 @@ def thai_tenure(r):
                          r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
         return "company_share"
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
+    # An explicit transfer of lease or tenancy rights wins over everything
+    # else, before any tenant or option wording is removed: สิทธิ(์)การเช่า
+    # lease rights, สิทธิการเป็นผู้เช่า the right to be the tenant, เซ้ง lease
+    # transfer, ลีสโฮลด์ / ลีซโฮลด์ leasehold.
+    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
+            or re.search(r"สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*(?:เป็น\s*)?(?:ผู้\s*)?เช่า|เซ้ง|ลี[สซ]\s*โฮลด์?"
+                         r"|\b(?:lease\s*(?:hold\s*)?rights?|rights?\s*of\s*(?:the\s*)?lease|lease\s*transfer"
+                         r"|leasing\s*rights?|assignment\s*of\s*(?:the\s*)?lease)\b", text)):
+        return "leasehold"
     # Tenant and management marketing (rental income, a sitting tenant, a
     # rental pool) describes how a home earns, not the interest being sold.
-    # Drop it first, with any contract term it carries, so it neither reads
-    # as a lease nor overrides a deed or freehold claim.
-    term = r"(?:\s*(?:under|with|on|for)\s*(?:a|an)?\s*\d+\s*(?:years?|yrs?|y)\s*(?:contract|term|agreement|guarantee|lease)?)?"
+    # Drop it first so it neither reads as a lease nor overrides a deed.
+    # Where it is present, a short contract term (สัญญาเช่า 1 ปี, "on a
+    # 10-year contract") is the tenant's, so it goes too. Fifteen years or
+    # more is a lease being sold.
+    tenanted = re.search(r"ผู้\s*เช่า|ค่า\s*เช่า|\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool"
+                         r"|programs?|programmes?|management|services?|guarantee[ds]?)\b|\btenant(?:ed|s)?\b", text)
     text = re.sub(r"\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool|programs?|programmes?"
-                  r"|management|services?|guarantee[ds]?|history|potential|business)" + term + r"\b"
+                  r"|management|services?|guarantee[ds]?|history|potential|business)\b"
                   r"|\bready\s*to\s*(?:rent|lease|let)\b|\b(?:sold\s*)?with\s*(?:a\s*|an\s*|the\s*)?(?:sitting\s*|existing\s*)?tenants?\b"
                   r"|\btenant(?:ed|s)?\b", " ", text)
-    text = re.sub(r"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่))?(?:\s*\d+\s*(?:ปี|เดือน))?"
+    text = re.sub(r"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่|เดิม))?(?:\s*\d+\s*(?:ปี|เดือน))?"
                   r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
-    # Explicit lease rights and contracts win before any sale-or-rent option
-    # is removed: stripping "เช่า ขาย" must never erase "ขายสิทธิการเช่า".
-    # สิทธิ(์)การเช่า lease rights, สัญญาเช่า lease contract, เซ้ง lease
-    # transfer, ลีสโฮลด์ leasehold, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
-    lease_rights = (r"สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*เช่า|สัญญา\s*เช่า|เซ้ง|ลีส\s*โฮลด์"
-                    r"|เช่า\s*(?:ระยะ\s*เวลา|\d{2}\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า"
-                    r"|\blease\s*(?:hold\s*)?(?:rights?|contract|agreement|transfer|term)\b|\bleasing\s*rights?\b")
-    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(lease_rights, text)):
+    if tenanted:
+        short = r"(?:(?<!\d)(?:[1-9]|1[0-4])\s*(?:ปี|years?|yrs?|y\b)|\d+\s*(?:เดือน|months?))"
+        text = re.sub(rf"สัญญา\s*เช่า(?:\s*{short}|(?!\s*\d))|\b(?:on|under|with|for)\s*(?:a\s*|an\s*)?{short}"
+                      r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", " ", text)
+    # Lease contracts and terms also win before sale-or-rent options are
+    # removed: สัญญาเช่า lease contract, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
+    if re.search(r"สัญญา\s*เช่า|เช่า\s*(?:ระยะ\s*เวลา|\d{2}\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า"
+                 r"|\blease\s*(?:hold\s*)?(?:contract|agreement|term)\b", text):
         return "leasehold"
     # A lease option does not make the sale price a lease premium. Remove
     # only the option wording so separate evidence of a lease still wins.
@@ -179,10 +190,13 @@ def thai_tenure(r):
     lease = r"(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
     either = r"\s*(?:or|and|&|/)\s*"
     offer = re.sub(rf"\b(?:{sale}{either}{lease}|{lease}{either}{sale}|lease\s+to\s+own)\b", "", text)
-    # Thai sale-or-rent offers ("ขาย/ให้เช่า", "ขาย หรือเช่า ระยะยาว").
-    th_or = r"\s*(?:หรือ|และ|/|&)?\s*"
-    offer = re.sub(rf"ขาย{th_or}(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?|(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?{th_or}ขาย",
-                   "", offer)
+    # Thai sale-or-rent offers ("ขาย/ให้เช่า", "ขาย หรือเช่า ระยะยาว",
+    # "ให้เช่า ขาย"). Either a connector or the rent verb ให้/ปล่อย must join
+    # them: a bare "เช่าระยะยาว ขาย…" across fields is a lease sale.
+    th_or = r"\s*(?:หรือ|และ|/|&)\s*"
+    rent = r"(?:ให้|ปล่อย)\s*เช่า(?:\s*ระยะ\s*ยาว)?"
+    offer = re.sub(rf"ขาย(?:{th_or}(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะ\s*ยาว)?|\s*{rent})"
+                   rf"|(?:{rent}|เช่า(?:\s*ระยะ\s*ยาว)?(?={th_or}))(?:{th_or}|\s*)ขาย", "", offer)
     if (re.search(r"\bleas(?:e|ed|es|ing|e\s*hold)\b|\bless(?:ee|or)s?\b"
                   r"|\b\d{2}\s*(?:years?|yrs?|y)\s*(?:term|contract|tenure)\b|\b\d{2}\s*\+\s*\d{2}(?:\s*\+\s*\d{2})?\s*(?:years?\b|yrs?\b|y\b|ปี)"
                   r"|เช่า\s*(?:ระยะ\s*ยาว|\d+\s*ปี)", offer)):
