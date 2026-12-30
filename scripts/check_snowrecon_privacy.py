@@ -1858,7 +1858,7 @@ def check_sapporo_fewlot_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "0ec2e6d25191864fafb06f477949ed1cae8315c6c367393eff95c8f09b7e0c5f",
+    require(digest.hexdigest() == "ce30e431e194a28f8949e1a95c4af2034a1c7cd1fd9cc43565c706805ecf6171",
             "unreviewed operating evidence")
 
 
@@ -2029,6 +2029,305 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_forest_review():
+    """Pin the aggregate comparison, parcel overlay, packet and four reviewed screens."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_forest_review.json", DOCS / "snowrecon_forest_review.html",
+                 DOCS.parent / "data/snowrecon_forest_review.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run131").iterdir())
+    require(0 < len(images) <= 4, "Run 131 screens")
+    for image in images:
+        require(image.suffix == ".png" and image.stat().st_size < 300000, image)
+        digest.update(image.read_bytes())
+    require(digest.hexdigest() == "9a6592c207980b9f1ca33c35a71b3758e9294c6c01ea5f9ee0eddb09a27e1651", "Run 131 evidence")
+
+
+def check_day1():
+    if __package__:
+        from .check_snowrecon_day1 import forest_fields
+    else:
+        from check_snowrecon_day1 import forest_fields
+    files = [DOCS / "snowrecon_day1.json", DOCS / "snowrecon_day1.html",
+             DOCS.parent / "data/snowrecon_day1_lookup.csv"]
+    pins = DOCS.parent / "data/snowrecon_moj2026_day1_pins.json"
+    if pins.exists():
+        files.append(pins)
+    for path in files:
+        raw = path.read_text()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw, re.I), path)
+    report = json.loads(files[0].read_text())
+    for table in (report["forest"], report["precheck"]["forest"]):
+        for row in table.values():
+            if "area_m2" in row:
+                forest_fields(row)
+            else:
+                require(set(row) == {"status"}, "Day 1 forest schema")
+    for image in (DOCS / "evidence/run130").iterdir():
+        require(image.suffix == ".png" and image.stat().st_size <= 300000, image)
+
+
+def check_furano_rusutsu_fringe():
+    import hashlib
+    digest = hashlib.sha256()
+    files = [DOCS / ("snowrecon_furano_rusutsu_fringe" + suffix) for suffix in (".json", ".html")]
+    files += [DOCS.parent / "data" / ("snowrecon_furano_rusutsu_fringe" + suffix)
+              for suffix in (".csv", "_pending_moj.csv", "_ledger.csv")]
+    for path in files:
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run129").iterdir())
+    require(0 < len(images) <= 5, "Run 129 evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "2721e0491cb4dd017c800b7b27321c10ecd520c6ca47d8dd2fbeac6b62899502", "Run 129 reviewed outputs")
+
+
+def check_niseko_coast():
+    import hashlib
+    digest = hashlib.sha256()
+    files = [DOCS / ("snowrecon_niseko_coast" + suffix) for suffix in (".json", ".html")]
+    files += [DOCS.parent / "data" / ("snowrecon_niseko_coast" + suffix)
+              for suffix in ("_ledger.csv", "_pending_moj.csv")]
+    packet = DOCS.parent / "data/snowrecon_niseko_coast.csv"
+    if packet.exists():
+        files.append(packet)
+    for path in files:
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run127").iterdir())
+    require(0 < len(images) <= 5, "Run 127 evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "d45b1d68ed089bdb6ffe43f9eb4a29d98f8e610043c048f3be56d4395272b0cd", "Run 127 reviewed outputs")
+
+
+def check_sapporo_verified():
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_sapporo_verified"
+    for folder, suffixes in ((DOCS, (".json", ".html", ".js")), (DOCS.parent / "data", (".csv", "_ledger.csv"))):
+        for suffix in suffixes:
+            path = folder / (name + suffix)
+            raw = path.read_bytes()
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+            digest.update(raw)
+    shots = sorted((DOCS / "evidence/run124").iterdir())
+    require(0 < len(shots) <= 6, "Run 124 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, shot)
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "fe5f66d0a749b5ef32375841d4b7aa5d055e3dba57479c375f5e7e0f0b2f72a0",
+            "unreviewed Run 124 survey or screenshots")
+
+
+def check_sweetgrass_niseko():
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_sweetgrass_niseko"
+    for folder, suffixes in ((DOCS, (".json", ".html", ".js")), (DOCS.parent / "data", (".csv", "_all.csv"))):
+        for suffix in suffixes:
+            path = folder / (name + suffix)
+            raw = path.read_bytes()
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+            digest.update(raw)
+    shots = sorted((DOCS / "evidence/run121").iterdir())
+    require(0 < len(shots) <= 6, "Run 121 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, shot)
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ae114a7edd56a25d5ca902cb4ae748737dc4a213f714885bcad8dff1e2b7d617",
+            "unreviewed Run 121 survey or screenshots")
+
+
+def check_hb035_tomamu():
+    """Pin the public, geometry-only review package and mobile renders."""
+    import hashlib
+    from snowrecon_inputs import HB035_TOMAMU, HB035_BLOCKS, ROOT
+
+    product = ROOT / HB035_TOMAMU
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / HB035_BLOCKS):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|所有形態|在＿不在村", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run126").iterdir())
+    require(0 < len(shots) <= 4, "Run 126 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "45b321cf97a9478bcc7a9e50d4c6ad83155d466bbc7f91d20129a311b33a5ecf", "Run 126 reviewed evidence")
+
+
+def check_yubari_ring():
+    """Pin the audited public fields, three CSVs, evidence page and screenshots together."""
+    import hashlib
+    from snowrecon_inputs import YUBARI_RING, ROOT
+
+    product = ROOT / YUBARI_RING
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 ROOT / "docs/snowrecon_yubari_ring_cards.json", ROOT / "data/snowrecon_yubari_ring.csv",
+                 ROOT / "data/snowrecon_yubari_ring_review.csv", ROOT / "data/snowrecon_yubari_ring_ledger.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run125").iterdir())
+    require(0 < len(shots) <= 6, "Run 125 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "6a614e9ad0b49f6f68979a3997a2f62dd9357a3639c691beedac943fd51fb420", "Run 125 reviewed evidence")
+
+
+def check_verified_fringe():
+    """Pin the audited public fields, two CSVs, evidence page and screenshots together."""
+    import hashlib
+    from snowrecon_inputs import VERIFIED_FRINGE, VERIFIED_FRINGE_LEDGER, VERIFIED_FRINGE_PACKET, ROOT
+
+    product = ROOT / VERIFIED_FRINGE
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 ROOT / VERIFIED_FRINGE_LEDGER, ROOT / VERIFIED_FRINGE_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run122").iterdir())
+    require(0 < len(shots) <= 6, "Run 122 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 122 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "43ce60be0ef20e9a1a0e9afde79bb2b66c82c70f3c3c546a278bf41e30046648", "Run 122 reviewed evidence")
+
+
+def check_niseko_midlot():
+    """Pin the reviewed geometry-only report, empty packet headers and mobile evidence."""
+    import hashlib
+    from snowrecon_inputs import NISEKO_MIDLOT, NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, ROOT
+
+    product = ROOT / NISEKO_MIDLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / NISEKO_MIDLOT_PACKET, ROOT / NISEKO_MIDLOT_PENDING):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run120").iterdir())
+    require(0 < len(shots) <= 4, "Run 120 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 120 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ac5851b121f186733afe53d210dfdf59d2da298222f82bde00f1619176c6f510", "Run 120 review")
+
+
+def check_discretion_sweep():
+    import hashlib
+    import csv
+    name = "snowrecon_discretion_sweep"
+    report = DOCS / (name + ".json")
+    records = json.loads(report.read_bytes())
+    local, pending = [DOCS.parent / "data" / (name + suffix + ".csv") for suffix in ("", "_pending_moj")]
+    fields = "lot_count town source id tier metric measured_m shortfall_m needs lane".split()
+    for path, extra in [(local, ["所在", "地番"]), (pending, ["geometry_sha256"])]:
+        with path.open() as f:
+            reader = csv.DictReader(f)
+            require(reader.fieldnames == fields + extra, path)
+            for row in reader:
+                require(None not in row and row["tier"] == "discretion", path)
+                if path == pending:
+                    require(row["lane"] == "pending_moj" and re.fullmatch("[a-f0-9]{64}", row["geometry_sha256"]), path)
+                else:
+                    require(row["lane"] == "local" and row["所在"] and row["地番"], path)
+    for row in records["rows"] + records["frontier"]:
+        if "cat_path" in row:
+            require(coordinates(row["cat_path"], 1), report)
+        for g in ([row["geometry"]] if "geometry" in row else []) + row.get("members", []):
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon")
+                    and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), report)
+        require("refs" not in row or row["lane"] == "local" and row["gates"]["audit"] is True
+                and all(set(ref) == {"所在", "地番"} for ref in row["refs"]), report)
+    shots = sorted((DOCS / "evidence/run117").iterdir())
+    require(0 < len(shots) <= 6 and all(p.suffix == ".png" and p.stat().st_size <= 300000 for p in shots), report)
+    digest = hashlib.sha256()
+    for path in [report, report.with_suffix(".html"), local, pending, *shots]:
+        raw = path.read_bytes()
+        if path not in shots:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path)
+        digest.update(path.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
+
+
+def check_furano_verified():
+    import hashlib
+    import snowrecon_inputs as inputs
+
+    product = inputs.ROOT / inputs.FURANO_VERIFIED
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 inputs.ROOT / inputs.FURANO_VERIFIED_CARDS, inputs.ROOT / inputs.FURANO_VERIFIED_PACKET,
+                 inputs.ROOT / inputs.FURANO_VERIFIED_LEDGER):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run123").iterdir())
+    require(0 < len(shots) <= 6, "Run 123 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 123 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "342fa6669ecbd7fa509a4ceef5d65d503c727d6643d70ea58090b5fa4b766e72",
+            "unreviewed Run 123 evidence")
+
+
+def check_furano_midlot():
+    import hashlib
+    from snowrecon_inputs import FURANO_MIDLOT, FURANO_MIDLOT_PACKET, ROOT
+
+    product = ROOT / FURANO_MIDLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / FURANO_MIDLOT_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|地番|chiban", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run119").iterdir())
+    require(0 < len(shots) <= 4, "Run 119 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 119 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "abb15993ba84f7c42040df9f3d62f54c0aa077a30cbef9bc2d36b09089b068f9",
+            "unreviewed Run 119 survey or screenshots")
+
+
+def check_furano_followup():
+    import hashlib
+    from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
+
+    product = ROOT / FURANO_FOLLOWUP
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FURANO_FOLLOWUP_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run118").iterdir())
+    require(0 < len(shots) <= 5, "Run 118 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 118 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3cb5bfc580d77587d91d6714d55636d703a5a353be3adaa0108357d9c6a4e24a",
+            "unreviewed Run 118 survey or screenshots")
+
+
 def check_fewlot_niseko_ring():
     """Run 115 permits only geometry and derived evidence, never lot labels."""
     import hashlib
@@ -2070,7 +2369,7 @@ def check_fewlot_niseko_ring():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 115 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "f741f037971c58f4306b8bd5b5261139f858320bd262a3e7688c2f2f8ee6446b", "unreviewed Run 115 survey or screenshots")
+    require(digest.hexdigest() == "ed8367c52af00cff54ae5d373e1e189b4fdb5ea7697ac93de91e780899eb6238", "unreviewed Run 115 survey or screenshots")
 
 
 def check_view_clear():
@@ -2102,6 +2401,46 @@ def check_view_clear():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
             "unreviewed Run 110 survey or screenshots")
+
+
+def check_fewlot():
+    import hashlib
+    from snowrecon_inputs import FEWLOT, FEWLOT_PACKET, ROOT
+
+    product = ROOT / FEWLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / FEWLOT_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run112").iterdir())
+    require(0 < len(shots) <= 5, "Run 112 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 112 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "156252b9affbd3ccd044df8e6d716b1398b2a4978f071396878040ca24649e0a",
+            "unreviewed Run 112 survey or screenshots")
+
+
+def check_fewlot_furano():
+    import hashlib
+    from snowrecon_inputs import FEWLOT_FURANO, FEWLOT_FURANO_PACKET, ROOT
+
+    product = ROOT / FEWLOT_FURANO
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FEWLOT_FURANO_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run114").iterdir())
+    require(0 < len(shots) <= 5, "Run 114 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 114 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "18dd4998726898ebecf562dffc7d7b184db9a485be381c6d258c2892e9f42beb",
+            "unreviewed Run 114 survey or screenshots")
 
 
 def check_backlog_105():
@@ -2846,8 +3185,14 @@ def check_nv_sweep(folder):
         "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
         "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
+        "r0-newcells.json": "3a318622c0ce9c494d244fc0cf3d073cf9fe80610848d1a726db1a6f75998b04",
+        "r0-newcells/plan.json": "8510cecc5b731aa432b6ed19b844711d7f9a73ef8a40ca2a9cf56fe0efe5e221",
+        "r0-newcells/report.json": "253e5edeeebe49a0ba0275b9d7e95970e0df3e95cc523c047c9a58cf1f06d2d7",
+        "r0-newcells/sources.json": "ad40c660871c919fffc102e81e358cee16deb3dd246318d3412e21f00da31e93",
     }
-    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    public_files = {str(p.relative_to(folder)) for p in folder.rglob("*")
+                    if p.is_file() and p.parent != folder/"masks"}
+    require(public_files == set(expected), "Nevada sweep inventory")
     for name, digest in expected.items():
         require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
     report = json.loads((folder/"report.json").read_bytes())
@@ -2900,7 +3245,29 @@ def check_base_usfs_study():
         require(hashlib.sha256((DOCS.parent / name).read_bytes()).hexdigest() == digest, "USFS study evidence")
 
 
+def check_wy_rescreen():
+    import hashlib
+    for name, digest in {
+        "rescreen/report.json": "72d54cf2ba4bca73f078c17756872d7ab43c312cf536c9bffe058eefd8e30bff",
+        "rescreen.json": "d54594f571f93d9d073e50361e3ea1a1a4c737551fd432e155b51e3f5d555ec7",
+    }.items():
+        require(hashlib.sha256((DOCS / "snowrecon_us/wy-sweep" / name).read_bytes()).hexdigest() == digest,
+                "Wyoming lowered-floor evidence " + name)
+
+
 def main():
+    from check_snowrecon_story import check as check_story
+    check_story()
+    from check_ak_owner_blocks import check as check_ak_blocks
+    check_ak_blocks()
+    from check_owner_blocks import check as check_owner_blocks
+    check_owner_blocks()
+    from check_owner_windows import check as check_owner_windows
+    check_owner_windows()
+    from check_snowrecon_access import check as check_access
+    check_access()
+    from check_r2_id import check as check_r2_id
+    check_r2_id()
     from check_wy_snow_evidence import check as check_wy_snow
     check_wy_snow()
     check_base_usfs_study()
@@ -2926,10 +3293,26 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_forest_review()
+    check_day1()
+    check_furano_rusutsu_fringe()
+    check_niseko_coast()
+    check_sapporo_verified()
+    check_sweetgrass_niseko()
+    check_niseko_midlot()
+    check_hb035_tomamu()
+    check_yubari_ring()
+    check_verified_fringe()
+    check_discretion_sweep()
+    check_furano_verified()
+    check_furano_midlot()
+    check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()
+    check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
+    check_fewlot()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
@@ -2968,6 +3351,7 @@ def main():
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     from snowrecon_wy_sweep import check_privacy
     check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
+    check_wy_rescreen()
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)
@@ -2976,6 +3360,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from check_ak_matsu import check as check_matsu
+    check_matsu(DOCS/"snowrecon_us/alaska")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
     import hashlib

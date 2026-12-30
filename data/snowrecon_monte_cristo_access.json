@@ -1,0 +1,268 @@
+{
+  "site": "FSE-MonteCristo-UT-17B604A7DF525E36",
+  "date": "2026-12-30",
+  "sources": {
+    "roads": {
+      "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "OBJECTID,STATUS,CARTOCODE,ACCESSCODE,DOT_RTNAME",
+        "outSR": 4326,
+        "f": "geojson",
+        "geometryType": "esriGeometryEnvelope",
+        "geometry": "-111.423,41.455,-111.405,41.484",
+        "inSR": 4326
+      },
+      "count": 19
+    },
+    "parcels": {
+      "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Parcels_Rich/FeatureServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "PARCEL_ID,OWN_TYPE,OBJECTID",
+        "outSR": 4326,
+        "f": "geojson",
+        "geometryType": "esriGeometryEnvelope",
+        "geometry": "-111.423,41.455,-111.405,41.484",
+        "inSR": 4326
+      },
+      "count": 24
+    },
+    "posts": {
+      "url": "https://services.arcgis.com/pA2nEVnB6tquxgOW/arcgis/rest/services/Physical_Location_of_Reference_Post_Open_Data_RP/FeatureServer/3/query",
+      "params": {
+        "where": "ROUTE_ID='0039PM'",
+        "outFields": "OBJECTID,ROUTE_ID,LEGEND_NUM",
+        "outSR": 4326,
+        "f": "geojson"
+      },
+      "count": 66
+    },
+    "priority": {
+      "url": "https://services.arcgis.com/pA2nEVnB6tquxgOW/arcgis/rest/services/sn_gdb/FeatureServer/0/query",
+      "params": {
+        "where": "roadname='0039PM'",
+        "outFields": "objectid,roadname,routepriority,snowroutesegmentid,servicestatus",
+        "outSR": 4326,
+        "f": "geojson"
+      },
+      "count": 42
+    }
+  },
+  "crs": "EPSG:32612",
+  "lidar_end": [
+    -111.40791303036198,
+    41.456232502169065
+  ],
+  "start_gap_m": 2.521885514564443,
+  "boundary_route_m": 1993.878452202381,
+  "routes": [
+    {
+      "chain": [
+        82937,
+        82160,
+        84386,
+        82167,
+        82684,
+        84127,
+        151733
+      ],
+      "length_m": 3612.364819816539,
+      "hits": [
+        {
+          "fragment_id": 1962,
+          "parcel": "12-05-000-0006",
+          "site": true,
+          "land_class": "Private",
+          "length_m": 1631.7016388029128
+        },
+        {
+          "fragment_id": 11621,
+          "parcel": "17-30-000-0003",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 190.2871837702339
+        },
+        {
+          "fragment_id": 8771,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 426.58342717999926
+        },
+        {
+          "fragment_id": 8781,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 449.63292009677514
+        },
+        {
+          "fragment_id": 8789,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 428.3557084329821
+        },
+        {
+          "fragment_id": 8797,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 485.8039415336347
+        }
+      ],
+      "off_site_m": 1980.663181013626,
+      "unmapped_m": 9.094947017729282e-13,
+      "duplicate_coverage_m": 0.0
+    },
+    {
+      "chain": [
+        82937,
+        82160,
+        84386,
+        82181,
+        80615,
+        151733
+      ],
+      "length_m": 3556.531633933255,
+      "hits": [
+        {
+          "fragment_id": 1962,
+          "parcel": "12-05-000-0006",
+          "site": true,
+          "land_class": "Private",
+          "length_m": 1631.7016388029128
+        },
+        {
+          "fragment_id": 11621,
+          "parcel": "17-30-000-0003",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 190.2871837702339
+        },
+        {
+          "fragment_id": 8771,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 426.58342717999926
+        },
+        {
+          "fragment_id": 8781,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 449.09347051181413
+        },
+        {
+          "fragment_id": 8789,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 414.15198671316307
+        },
+        {
+          "fragment_id": 8797,
+          "parcel": "17-31-000-0001",
+          "site": false,
+          "land_class": "Private",
+          "length_m": 444.7139269551301
+        }
+      ],
+      "off_site_m": 1924.829995130342,
+      "unmapped_m": 1.3642420526593924e-12,
+      "duplicate_coverage_m": 0.0
+    }
+  ],
+  "local_roads": [
+    {
+      "OBJECTID": 80615,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 82160,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 82167,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 82181,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 82684,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 82937,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 84127,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 84386,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    },
+    {
+      "OBJECTID": 151733,
+      "STATUS": "Active",
+      "CARTOCODE": "11",
+      "ACCESSCODE": null,
+      "DOT_RTNAME": null
+    }
+  ],
+  "winter_access": "unknown",
+  "sale_status": "unknown",
+  "land_swap": "unknown",
+  "deed_limits": "unknown",
+  "easement_rights": "unknown",
+  "owner_type": "unknown",
+  "land_class": "private",
+  "nearest_post": {
+    "fields": {
+      "OBJECTID": 1741,
+      "ROUTE_ID": "0039PM",
+      "LEGEND_NUM": 53
+    },
+    "offset_m": 69.79626053728266
+  },
+  "priority_segment": {
+    "fields": {
+      "objectid": 7838,
+      "roadname": "0039PM",
+      "routepriority": "3",
+      "snowroutesegmentid": "1437",
+      "servicestatus": null
+    },
+    "offset_m": 0.003622987170670581
+  }
+}

@@ -1,3 +1,5 @@
+const slopePainted = require('./slope_pixels.cjs');
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -33,7 +35,7 @@ const { rows } = JSON.parse(
       const current = async row => {
         await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
         await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
-        await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
+        await waitForWhiteParcelRings(page);
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
         assert.equal(await page.inputValue('#snowRegionTab'), deck);
         const text=await page.innerText('#triageCard');
@@ -45,12 +47,7 @@ const { rows } = JSON.parse(
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       };
       await current(cards[0]);
-      await page.waitForFunction(() => Array.from(document.querySelectorAll('#snowMap .snow-steepness canvas')).some(canvas => {
-        const pixels = canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-        for(let i=0;i<pixels.length;i+=4)
-          if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]>0) return true;
-        return false;
-      }), null, {polling:400});
+      await page.waitForFunction(slopePainted, null, {polling:400, timeout:60000});
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
       await page.locator('.snow-pin-input').fill('Review approach');
@@ -100,7 +97,7 @@ const { rows } = JSON.parse(
       }
       assert.deepEqual(errors, []);
       await page.close();
-      console.log(width, "px verified", cards.length, "Plot Swipe cards, purple slope, saved decisions and pin,", rows.length, "PNW diagnostic combinations");
+      console.log(width, "px verified", cards.length, "Plot Swipe cards, gradient slope, saved decisions and pin,", rows.length, "PNW diagnostic combinations");
     }
   } finally {
     await browser.close();

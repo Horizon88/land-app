@@ -1,0 +1,1090 @@
+{
+  "diagnostic": true,
+  "shadow_only": true,
+  "headline": {
+    "r0_sites_10m": 104,
+    "r0_confirmed": 11,
+    "r0_measured": 55,
+    "r2_sites_10m": 38,
+    "r2_holds": 5,
+    "r2_checked": 25,
+    "additional_10m": 32,
+    "additional_held": 0,
+    "additional_checked": 19
+  },
+  "rows": {
+    "MT": {
+      "r0_sites_10m": 26,
+      "r0_lidar": {
+        "confirmed": 11,
+        "measured": 24,
+        "weakened": 2,
+        "fails": 11,
+        "no_lidar": 2
+      },
+      "r2_shadow": {
+        "sites_10m": 12,
+        "checked": 12,
+        "holds": 5,
+        "fails": 7,
+        "not_checked": 0
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 7,
+        "checked": 7,
+        "holds": 0,
+        "fails": 7,
+        "not_checked": 0
+      },
+      "r2_discretion": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "floor_shift": {
+        "replayed": 0,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "mtwy",
+          "mtwy/docs/snowrecon_us/clearwater/index.json",
+          "mtwy/docs/snowrecon_us/colorado/montana-index.json",
+          "mtwy/docs/snowrecon_us/mt-assemblies-2/index.json",
+          "mtwy/docs/snowrecon_us/mt-assemblies-3/index.json",
+          "mtwy/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "mtwy/docs/snowrecon_us/panhandle/index.json",
+          "mtwy/docs/snowrecon_us/swan-bigbelt/index.json",
+          "mtwy/docs/snowrecon_us/wave2/plots.json",
+          "mtwy/docs/snowrecon_us/wy-sweep/index.json"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/colorado/montana-index.json",
+          "published/docs/snowrecon_us/mt-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mt-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "published/docs/snowrecon_us/swan-bigbelt/index.json",
+          "published/docs/snowrecon_us/wave2/plots.json",
+          "MT",
+          "R2-MT-06139616301010000",
+          "R2-MT-07383224101010000",
+          "R2-MT-13117709101010000",
+          "R2-MT-18040823101010000",
+          "R2-MT-25033211101010000",
+          "R2-MT-43159405101010000",
+          "R2-MT-43169520101010000",
+          "R2-MT-43169529101010000",
+          "R2-MT-43169532101010000",
+          "R2-MT-47169608101010000",
+          "R2-MT-13117715101030000-13117715101040000",
+          "R2-MT-47169617101010000-47169617401010000",
+          "R2-MT-07383323401100000-07383323401400000-07383324301010000"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/colorado/montana-index.json",
+          "published/docs/snowrecon_us/mt-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mt-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "published/docs/snowrecon_us/swan-bigbelt/index.json",
+          "published/docs/snowrecon_us/wave2/plots.json",
+          "MT",
+          "R2-MT-06139616301010000",
+          "R2-MT-07383224101010000",
+          "R2-MT-13117709101010000",
+          "R2-MT-18040823101010000",
+          "R2-MT-25033211101010000",
+          "R2-MT-43159405101010000",
+          "R2-MT-43169520101010000",
+          "R2-MT-43169529101010000",
+          "R2-MT-43169532101010000",
+          "R2-MT-47169608101010000",
+          "R2-MT-13117715101030000-13117715101040000",
+          "R2-MT-47169617101010000-47169617401010000",
+          "R2-MT-07383323401100000-07383323401400000-07383324301010000"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/colorado/montana-index.json",
+          "published/docs/snowrecon_us/mt-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mt-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "published/docs/snowrecon_us/swan-bigbelt/index.json",
+          "published/docs/snowrecon_us/wave2/plots.json",
+          "MT",
+          "R2-MT-06139616301010000",
+          "R2-MT-07383224101010000",
+          "R2-MT-13117709101010000",
+          "R2-MT-18040823101010000",
+          "R2-MT-25033211101010000",
+          "R2-MT-43159405101010000",
+          "R2-MT-43169520101010000",
+          "R2-MT-43169529101010000",
+          "R2-MT-43169532101010000",
+          "R2-MT-47169608101010000",
+          "R2-MT-13117715101030000-13117715101040000",
+          "R2-MT-47169617101010000-47169617401010000",
+          "R2-MT-07383323401100000-07383323401400000-07383324301010000"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    },
+    "ID": {
+      "r0_sites_10m": 60,
+      "r0_lidar": {
+        "confirmed": 0,
+        "measured": 26,
+        "weakened": 0,
+        "fails": 26,
+        "no_lidar": 2
+      },
+      "r2_shadow": {
+        "sites_10m": 13,
+        "checked": 9,
+        "holds": 0,
+        "fails": 9,
+        "not_checked": 4
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 12,
+        "checked": 8,
+        "holds": 0,
+        "fails": 8,
+        "not_checked": 4
+      },
+      "r2_discretion": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "floor_shift": {
+        "replayed": 0,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "idwanv",
+          "plan"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/id-sweep/index.json",
+          "published/docs/snowrecon_us/idwy-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mtid-gaps/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "ID",
+          "R2-ID-49N05W177100",
+          "R2-ID-RP06N04E190650",
+          "R2-ID-RP58N02W082401A",
+          "R2-ID-RP58N02W160005A",
+          "R2-ID-RP59N02W070001A",
+          "R2-ID-RP59N02W080002A",
+          "R2-ID-RP59N02W180001A",
+          "R2-ID-RP59N02W190001A",
+          "R2-ID-RP59N02W200001A",
+          "R2-ID-RP59N02W330001A",
+          "R2-ID-50N05W322800-50N05W327400",
+          "R2-ID-RP57N03W011502A-RP57N03W020301A",
+          "R2-ID-49N05W084500-49N05W087000-49N05W087700"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/id-sweep/index.json",
+          "published/docs/snowrecon_us/idwy-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mtid-gaps/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "ID",
+          "R2-ID-49N05W177100",
+          "R2-ID-RP06N04E190650",
+          "R2-ID-RP58N02W082401A",
+          "R2-ID-RP58N02W160005A",
+          "R2-ID-RP59N02W070001A",
+          "R2-ID-RP59N02W080002A",
+          "R2-ID-RP59N02W180001A",
+          "R2-ID-RP59N02W190001A",
+          "R2-ID-RP59N02W200001A",
+          "R2-ID-RP59N02W330001A",
+          "R2-ID-50N05W322800-50N05W327400",
+          "R2-ID-RP57N03W011502A-RP57N03W020301A",
+          "R2-ID-49N05W084500-49N05W087000-49N05W087700"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/clearwater/index.json",
+          "published/docs/snowrecon_us/id-sweep/index.json",
+          "published/docs/snowrecon_us/idwy-assemblies-2/index.json",
+          "published/docs/snowrecon_us/mtid-gaps/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "published/docs/snowrecon_us/panhandle/index.json",
+          "ID",
+          "R2-ID-49N05W177100",
+          "R2-ID-RP06N04E190650",
+          "R2-ID-RP58N02W082401A",
+          "R2-ID-RP58N02W160005A",
+          "R2-ID-RP59N02W070001A",
+          "R2-ID-RP59N02W080002A",
+          "R2-ID-RP59N02W180001A",
+          "R2-ID-RP59N02W190001A",
+          "R2-ID-RP59N02W200001A",
+          "R2-ID-RP59N02W330001A",
+          "R2-ID-50N05W322800-50N05W327400",
+          "R2-ID-RP57N03W011502A-RP57N03W020301A",
+          "R2-ID-49N05W084500-49N05W087000-49N05W087700"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    },
+    "WA": {
+      "r0_sites_10m": 13,
+      "r0_lidar": {
+        "confirmed": 0,
+        "measured": 4,
+        "weakened": 0,
+        "fails": 4,
+        "no_lidar": 6
+      },
+      "r2_shadow": {
+        "sites_10m": 11,
+        "checked": 4,
+        "holds": 0,
+        "fails": 4,
+        "not_checked": 7
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 11,
+        "checked": 4,
+        "holds": 0,
+        "fails": 4,
+        "not_checked": 7
+      },
+      "r2_discretion": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "floor_shift": {
+        "replayed": 0,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "idwanv",
+          "plan"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/orwa-assemblies-2/index.json",
+          "published/docs/snowrecon_us/pnw-assemblies/index.json",
+          "published/docs/snowrecon_us/pnw-sweep/index.json",
+          "WA",
+          "R2-WA-261623000000",
+          "R2-WA-261624000050",
+          "R2-WA-P51095",
+          "R2-WA-P51096",
+          "R2-WA-P51232",
+          "R2-WA-P51261",
+          "R2-WA-54141.9001-54144.9012",
+          "R2-WA-58111.9001-58112.9002",
+          "R2-WA-58252.9003-58255.9005",
+          "R2-WA-3706074550650000-3706084593270000",
+          "R2-WA-3706271322650000-3706341813400000",
+          "R2-WA-3706274003100000-3706344623310000"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/orwa-assemblies-2/index.json",
+          "published/docs/snowrecon_us/pnw-assemblies/index.json",
+          "published/docs/snowrecon_us/pnw-sweep/index.json",
+          "WA",
+          "R2-WA-261623000000",
+          "R2-WA-261624000050",
+          "R2-WA-P51095",
+          "R2-WA-P51096",
+          "R2-WA-P51232",
+          "R2-WA-P51261",
+          "R2-WA-54141.9001-54144.9012",
+          "R2-WA-58111.9001-58112.9002",
+          "R2-WA-58252.9003-58255.9005",
+          "R2-WA-3706074550650000-3706084593270000",
+          "R2-WA-3706271322650000-3706341813400000",
+          "R2-WA-3706274003100000-3706344623310000"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/orwa-assemblies-2/index.json",
+          "published/docs/snowrecon_us/pnw-assemblies/index.json",
+          "published/docs/snowrecon_us/pnw-sweep/index.json",
+          "WA",
+          "R2-WA-261623000000",
+          "R2-WA-261624000050",
+          "R2-WA-P51095",
+          "R2-WA-P51096",
+          "R2-WA-P51232",
+          "R2-WA-P51261",
+          "R2-WA-54141.9001-54144.9012",
+          "R2-WA-58111.9001-58112.9002",
+          "R2-WA-58252.9003-58255.9005",
+          "R2-WA-3706074550650000-3706084593270000",
+          "R2-WA-3706271322650000-3706341813400000",
+          "R2-WA-3706274003100000-3706344623310000"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    },
+    "OR": {
+      "r0_sites_10m": 1,
+      "r0_lidar": "pending",
+      "r2_shadow": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "r2_discretion": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "floor_shift": {
+        "replayed": 0,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "idwanv",
+          "plan"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/warners-east-cascades/index.json",
+          "OR",
+          "R2-OR-10S43E02300"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/warners-east-cascades/index.json",
+          "OR",
+          "R2-OR-10S43E02300"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/warners-east-cascades/index.json",
+          "OR",
+          "R2-OR-10S43E02300"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    },
+    "NV": {
+      "r0_sites_10m": 3,
+      "r0_lidar": "pending",
+      "r2_shadow": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 1,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 1
+      },
+      "r2_discretion": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "floor_shift": {
+        "replayed": 0,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "idwanv",
+          "plan"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/nevada/index.json",
+          "published/docs/snowrecon_us/carson/index.json",
+          "NV",
+          "R2-NV-8090013"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/nevada/index.json",
+          "published/docs/snowrecon_us/carson/index.json",
+          "NV",
+          "R2-NV-8090013"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/nevada/index.json",
+          "published/docs/snowrecon_us/carson/index.json",
+          "NV",
+          "R2-NV-8090013"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    },
+    "WY": {
+      "r0_sites_10m": 1,
+      "r0_lidar": {
+        "confirmed": 0,
+        "measured": 1,
+        "weakened": 0,
+        "fails": 1,
+        "no_lidar": 0
+      },
+      "r2_shadow": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "r2_without_r0_parcel_overlap": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "r2_discretion": {
+        "sites_10m": 0,
+        "checked": 0,
+        "holds": "pending",
+        "fails": 0,
+        "not_checked": 0
+      },
+      "floor_shift": {
+        "replayed": 2,
+        "would_change": 0
+      },
+      "controls": {
+        "R0": {
+          "passes": 12,
+          "false_negatives": 0,
+          "unverified": 5,
+          "no_dem": 0,
+          "fits_losing_qualification": 3
+        },
+        "R1": {
+          "passes": 11,
+          "false_negatives": 0,
+          "unverified": 6,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        },
+        "R2": {
+          "passes": 15,
+          "false_negatives": 0,
+          "unverified": 2,
+          "no_dem": 0,
+          "fits_losing_qualification": 1
+        }
+      },
+      "citations": {
+        "r0_sites_10m": [
+          "base"
+        ],
+        "r0_lidar": [
+          "mtwy",
+          "mtwy/docs/snowrecon_us/clearwater/index.json",
+          "mtwy/docs/snowrecon_us/colorado/montana-index.json",
+          "mtwy/docs/snowrecon_us/mt-assemblies-2/index.json",
+          "mtwy/docs/snowrecon_us/mt-assemblies-3/index.json",
+          "mtwy/docs/snowrecon_us/mtidwy-assemblies/index.json",
+          "mtwy/docs/snowrecon_us/panhandle/index.json",
+          "mtwy/docs/snowrecon_us/swan-bigbelt/index.json",
+          "mtwy/docs/snowrecon_us/wave2/plots.json",
+          "mtwy/docs/snowrecon_us/wy-sweep/index.json"
+        ],
+        "r2_shadow": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/idwy-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json"
+        ],
+        "r2_discretion": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/idwy-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json"
+        ],
+        "r2_without_r0_parcel_overlap": [
+          "base",
+          "routes",
+          "published/docs/snowrecon_us/idwy-assemblies-3/index.json",
+          "published/docs/snowrecon_us/mtidwy-assemblies/index.json"
+        ],
+        "floor_shift": [
+          "manual",
+          "impact",
+          "raised",
+          "ranch",
+          "sweep"
+        ],
+        "controls": [
+          "controls"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "base": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "data/snowrecon_us_r2_decision_table.json"
+    },
+    "routes": {
+      "commit": "3f091e036a664dd703254a5fce763f4e3b57ab56",
+      "file": "data/snowrecon_us_r2_route_detail.json"
+    },
+    "controls": {
+      "commit": "80d962174f2a630e3a17be3e50572ea878acf461",
+      "file": "data/snowrecon_us_ladder_validation.json"
+    },
+    "manual": {
+      "commit": "0a0922c1882ecad8e980a247619240c4ed8157da",
+      "file": "data/snowrecon_us_awdb_manual.json"
+    },
+    "impact": {
+      "commit": "0a0922c1882ecad8e980a247619240c4ed8157da",
+      "file": "data/snowrecon_us_awdb_impact.json"
+    },
+    "raised": {
+      "commit": "20847b39b8308a8350a675efdb46fcc575637f59",
+      "file": "docs/snowrecon_us/wy-ranch/impact_audit.json"
+    },
+    "ranch": {
+      "commit": "20847b39b8308a8350a675efdb46fcc575637f59",
+      "file": "docs/snowrecon_us/wy-ranch/rescreen/report.json"
+    },
+    "sweep": {
+      "commit": "8f51e52e90ad51ed897b50cc33d83e21af64bfdc",
+      "file": "docs/snowrecon_us/wy-sweep/rescreen/report.json"
+    },
+    "mtwy": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "data/snowrecon_us_lidar_audit_mtwy.json"
+    },
+    "idwanv": {
+      "commit": "92128c990c046baec3c6d1cf4b654475bd6f468b",
+      "file": "data/snowrecon_us_lidar_audit_idwanv.json"
+    },
+    "plan": {
+      "commit": "92128c990c046baec3c6d1cf4b654475bd6f468b",
+      "file": "data/snowrecon_us_lidar_audit_idwanv.plan.json"
+    },
+    "mtwy/docs/snowrecon_us/clearwater/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/clearwater/index.json"
+    },
+    "mtwy/docs/snowrecon_us/colorado/montana-index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/colorado/montana-index.json"
+    },
+    "mtwy/docs/snowrecon_us/mt-assemblies-2/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/mt-assemblies-2/index.json"
+    },
+    "mtwy/docs/snowrecon_us/mt-assemblies-3/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/mt-assemblies-3/index.json"
+    },
+    "mtwy/docs/snowrecon_us/mtidwy-assemblies/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/mtidwy-assemblies/index.json"
+    },
+    "mtwy/docs/snowrecon_us/panhandle/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/panhandle/index.json"
+    },
+    "mtwy/docs/snowrecon_us/swan-bigbelt/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/swan-bigbelt/index.json"
+    },
+    "mtwy/docs/snowrecon_us/wave2/plots.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/wave2/plots.json"
+    },
+    "mtwy/docs/snowrecon_us/wy-sweep/index.json": {
+      "commit": "8e9c31abb7714b788d8370c1e7b583be67d9806b",
+      "file": "docs/snowrecon_us/wy-sweep/index.json"
+    },
+    "published/docs/snowrecon_us/clearwater/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/clearwater/index.json"
+    },
+    "published/docs/snowrecon_us/colorado/montana-index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/colorado/montana-index.json"
+    },
+    "published/docs/snowrecon_us/mt-assemblies-2/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/mt-assemblies-2/index.json"
+    },
+    "published/docs/snowrecon_us/mt-assemblies-3/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/mt-assemblies-3/index.json"
+    },
+    "published/docs/snowrecon_us/mtidwy-assemblies/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/mtidwy-assemblies/index.json"
+    },
+    "published/docs/snowrecon_us/panhandle/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/panhandle/index.json"
+    },
+    "published/docs/snowrecon_us/swan-bigbelt/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/swan-bigbelt/index.json"
+    },
+    "published/docs/snowrecon_us/wave2/plots.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/wave2/plots.json"
+    },
+    "MT": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "docs/snowrecon_us/r2-shadow/mt.json"
+    },
+    "R2-MT-06139616301010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-1.json"
+    },
+    "R2-MT-07383224101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-13.json"
+    },
+    "R2-MT-13117709101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-2.json"
+    },
+    "R2-MT-18040823101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-3.json"
+    },
+    "R2-MT-25033211101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-4.json"
+    },
+    "R2-MT-43159405101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-5.json"
+    },
+    "R2-MT-43169520101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-6.json"
+    },
+    "R2-MT-43169529101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-7.json"
+    },
+    "R2-MT-43169532101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-8.json"
+    },
+    "R2-MT-47169608101010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-9.json"
+    },
+    "R2-MT-13117715101030000-13117715101040000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-10.json"
+    },
+    "R2-MT-47169617101010000-47169617401010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-11.json"
+    },
+    "R2-MT-07383323401100000-07383323401400000-07383324301010000": {
+      "commit": "ca08b76c57770f9500ec768bb9ecf0fc228469f7",
+      "file": "data/snowrecon_us_r2_dossiers/MT-12.json"
+    },
+    "published/docs/snowrecon_us/id-sweep/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/id-sweep/index.json"
+    },
+    "published/docs/snowrecon_us/idwy-assemblies-2/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/idwy-assemblies-2/index.json"
+    },
+    "published/docs/snowrecon_us/mtid-gaps/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/mtid-gaps/index.json"
+    },
+    "ID": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "docs/snowrecon_us/r2-shadow/id.json"
+    },
+    "R2-ID-49N05W177100": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-1.json"
+    },
+    "R2-ID-RP06N04E190650": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-2.json"
+    },
+    "R2-ID-RP58N02W082401A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-3.json"
+    },
+    "R2-ID-RP58N02W160005A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-4.json"
+    },
+    "R2-ID-RP59N02W070001A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-5.json"
+    },
+    "R2-ID-RP59N02W080002A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-6.json"
+    },
+    "R2-ID-RP59N02W180001A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-7.json"
+    },
+    "R2-ID-RP59N02W190001A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-8.json"
+    },
+    "R2-ID-RP59N02W200001A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-9.json"
+    },
+    "R2-ID-RP59N02W330001A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-10.json"
+    },
+    "R2-ID-50N05W322800-50N05W327400": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-11.json"
+    },
+    "R2-ID-RP57N03W011502A-RP57N03W020301A": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-12.json"
+    },
+    "R2-ID-49N05W084500-49N05W087000-49N05W087700": {
+      "commit": "58ce6a2d1dd50faaf5cf7107cd6fe62a21aab48f",
+      "file": "data/snowrecon_us_r2_dossiers/ID-13.json"
+    },
+    "published/docs/snowrecon_us/orwa-assemblies-2/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/orwa-assemblies-2/index.json"
+    },
+    "published/docs/snowrecon_us/pnw-assemblies/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/pnw-assemblies/index.json"
+    },
+    "published/docs/snowrecon_us/pnw-sweep/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/pnw-sweep/index.json"
+    },
+    "WA": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "docs/snowrecon_us/r2-shadow/wa.json"
+    },
+    "R2-WA-261623000000": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-1.json"
+    },
+    "R2-WA-261624000050": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-2.json"
+    },
+    "R2-WA-P51095": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-3.json"
+    },
+    "R2-WA-P51096": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-4.json"
+    },
+    "R2-WA-P51232": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-5.json"
+    },
+    "R2-WA-P51261": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-6.json"
+    },
+    "R2-WA-54141.9001-54144.9012": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-7.json"
+    },
+    "R2-WA-58111.9001-58112.9002": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-8.json"
+    },
+    "R2-WA-58252.9003-58255.9005": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-9.json"
+    },
+    "R2-WA-3706074550650000-3706084593270000": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-10.json"
+    },
+    "R2-WA-3706271322650000-3706341813400000": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-11.json"
+    },
+    "R2-WA-3706274003100000-3706344623310000": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/WA-12.json"
+    },
+    "published/docs/snowrecon_us/warners-east-cascades/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/warners-east-cascades/index.json"
+    },
+    "OR": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "docs/snowrecon_us/r2-shadow/or.json"
+    },
+    "R2-OR-10S43E02300": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/OR-1.json"
+    },
+    "published/docs/nevada/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/nevada/index.json"
+    },
+    "published/docs/snowrecon_us/carson/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/carson/index.json"
+    },
+    "NV": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "docs/snowrecon_us/r2-shadow/nv.json"
+    },
+    "R2-NV-8090013": {
+      "commit": "80840de1cc6432cba4508c06561bee9035c0f9c6",
+      "file": "data/snowrecon_us_r2_dossiers/NV-1.json"
+    },
+    "published/docs/snowrecon_us/idwy-assemblies-3/index.json": {
+      "commit": "cfd0ee453390278a5ef958d6839b2661ab844f3d",
+      "file": "docs/snowrecon_us/idwy-assemblies-3/index.json"
+    }
+  }
+}

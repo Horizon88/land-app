@@ -1,0 +1,9 @@
+{
+  "steep": "warn_if_cat_and_one_return_avoid",
+  "steep_touch": "enters_steep_cell",
+  "steep_buffer_m": 0,
+  "site_lots_preferred": 3,
+  "site_lots_max": 5,
+  "sliver_review_max_width_m": 5,
+  "source": "Edmund 2026-12-30 Sweet Grass lesson + 5 m sliver rule"
+}

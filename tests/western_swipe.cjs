@@ -1,3 +1,5 @@
+const slopePainted = require('./slope_pixels.cjs');
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Use LIVE_TILES=1 to check the painted slope overlay against the tile server.
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
@@ -22,18 +24,14 @@ module.exports=async function check(deck){
       });
       const link='https://land.test/index.html#snowrecon-'+deck;
       await page.goto(link,{waitUntil:'domcontentloaded'});
-      if(rows.every(r=>r.tier==='fail')) await page.check('#snowRejected');
+      if(rows.every(r=>r.tier==='fail')) {
+        if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
+        await page.check('#snowRejected');
+      }
       const map=page.locator('#snowMap');
-      await map.locator('.review-neighbors').first().waitFor({state:'attached'});
+      await waitForWhiteParcelRings(page);
       await map.locator('.snow-steepness').waitFor({state:'attached'});
-      if(process.env.LIVE_TILES) await page.waitForFunction(()=>
-        [...document.querySelectorAll('#snowMap canvas')].some(c=>{
-          const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
-          const [r,g,b]=SnowReconMap.STYLE.violet.rgb;
-          for(let i=0;i<pixels.length;i+=4)
-            if(pixels[i]===r&&pixels[i+1]===g&&pixels[i+2]===b&&pixels[i+3]) return true;
-          return false;
-        }),null,{timeout:60000});
+      if(process.env.LIVE_TILES) await page.waitForFunction(slopePainted, null, {polling:400, timeout:60000});
       const first=rows[0];
       if(first.parcels) assert.equal(await map.locator('.review-member').count(),first.parcels.length);
       const details=page.locator('#triageCard .snow-metrics');

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Biei · Operating evidence</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #091d26;
+      color: #eff8fb;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 910px;
+      margin: auto;
+      padding: 14px;
+    }
+    a {
+      color: inherit;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 5px 0;
+    }
+    small,
+    .note {
+      font-size: 13px;
+      color: #b1cbd5;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: #163843;
+      border: 1px solid #406472;
+      padding: 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    button[aria-pressed="true"] {
+      background: #a2ebd9;
+      color: #12292f;
+      border-color: transparent;
+    }
+    section {
+      margin: 10px 0;
+      background: #112f3a;
+      border: 1px solid #31505e;
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 12px;
+    }
+    #map {
+      height: clamp(250px, 35vh, 405px);
+      background: #14282c;
+    }
+    .tools {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: start;
+      padding: 8px;
+    }
+    .tools button {
+      font-size: 13px;
+      padding: 7px 9px;
+    }
+    #needs {
+      color: #ffcf8a;
+      font-size: 14px;
+    }
+    #legend {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #2d4b56;
+      padding: 7px 1px;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #acd0dc;
+    }
+    footer {
+      padding: 10px 0 25px;
+    }
+  </style>
+  <main>
+    <section>
+      <div class="pad">
+        <h2 id="title">Loading evidence…</h2>
+        <p id="needs"></p>
+        <p id="status" class="note"></p>
+      </div>
+      <div id="map"></div>
+      <div class="tools" id="tools"></div>
+      <div id="legend"></div>
+    </section>
+    <section class="pad">
+      <h2>Lift fit</h2>
+      <p id="lift"></p>
+      <p id="growth"></p>
+    </section>
+    <section class="pad">
+      <h2>Return pitch</h2>
+      <p id="span"></p>
+      <div id="pitch"></div>
+      <p class="note">
+        The connected 15–25° patch and the longest uninterrupted descent measure different things. The
+        route strips show the share of vertical by 10 m segment.
+      </p>
+    </section>
+    <section class="pad">
+      <h2>Cat route and road</h2>
+      <p id="cat"></p>
+      <p id="access"></p>
+    </section>
+    <section class="pad">
+      <h2>Storm capacity</h2>
+      <p id="weather"></p>
+      <table id="capacity"></table>
+      <p class="note">
+        T0 uses the original footprint. T1 uses the largest screened extension for each original lead.
+        Kept variants use their own footprint in both columns. It does not establish construction rights.
+      </p>
+    </section>
+    <section class="pad">
+      <h2>View clearance</h2>
+      <table id="rays"></table>
+      <p class="note">
+        Clearance in metres. A dash means missing elevation data. The ground model excludes trees.
+        Copernicus GLO-30 includes trees and buildings at a different resolution and date. Confirm views
+        on site.
+      </p>
+    </section>
+    <footer>
+      AMX 2024 · MLIT · GSI · © OpenStreetMap contributors · Contains modified Copernicus DEM data
+      (2021). <a href="snowrecon_furano_followup.json">Survey data</a>
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function add(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    const fmt = (v, n = 2) => (v == null ? "—" : v.toFixed(n));
+    function table(id, rows) {
+      for (const [i, values] of rows.entries()) {
+        const tr = add($(id), "tr", "");
+        for (const v of values) add(tr, i ? "td" : "th", v);
+      }
+    }
+    async function show() {
+      const key = location.hash.slice(1);
+      if (self === top) {
+        location.replace(
+          "index.html" +
+            (/^[0-9a-f]{16}$/.test(key) ? "?plot=AMX-" + key : "") +
+            "#snowrecon-furano-followup",
+        );
+        return;
+      }
+      const d = await fetch("snowrecon_furano_followup.json").then((r) => r.json());
+      const r = d.cards.find((x) => x.hash === key);
+      $("title").textContent =
+        r.lot_count + (r.lot_count === 1 ? " lot · " : " lots · ") + r.town + " · " + fmt(r.ha) + " ha";
+      const labels = {
+        "mesh_src=G02-22": "G02-22",
+        moj2026_audit: "MOJ audit",
+        return_graded: "graded return",
+        tbar_flag: "T-bar as flag",
+      };
+      $("needs").textContent = "Still needs " + r.needs.map((k) => labels[k] || k).join(" · ");
+      $("status").textContent = "AMX 2024 · geometry only · no title lookup";
+      const map = L.map("map", { scrollWheelZoom: false, zoomAnimation: false });
+      SnowReconMap.topoLayer(true).addTo(map);
+      const bounds = L.geoJSON(r.base, { style: { color: "#fff", weight: 2, fillOpacity: 0.04 } })
+        .addTo(map)
+        .getBounds();
+      const colors = ["#a9c1fa", "#50dafa", "#55f79d", "#ffc35a", "#ff617a"];
+
+      function toggle(label, layer, on = false) {
+        if (on) bounds.extend(layer.getBounds());
+        const btn = add($("tools"), "button", label);
+        function draw() {
+          btn.setAttribute("aria-pressed", on);
+          if (on) layer.addTo(map);
+          else layer.remove();
+        }
+        btn.onclick = () => {
+          on = !on;
+          draw();
+          if (on && label.includes("rays")) map.fitBounds(layer.getBounds(), { padding: [10, 10] });
+        };
+        draw();
+      }
+      for (const route of ["natural", "graded"]) {
+        const pieces = r.features.filter((x) => x.properties.route === route);
+        if (pieces.length)
+          toggle(
+            route === "graded" ? "Graded" : "Natural",
+            L.geoJSON(pieces, { style: (f) => ({ weight: 4, color: colors[f.properties.band] }) }),
+            true,
+          );
+      }
+      toggle(
+        "Cat",
+        L.geoJSON(
+          r.features.filter((f) => f.properties.kind === "trace"),
+          { style: (f) => ({ color: f.properties.degrees > 25 ? "#ff617a" : "#33c5ff", weight: 3 }) },
+        ),
+        true,
+      );
+      if (r.lift.line)
+        toggle(
+          "T-bar",
+          L.geoJSON(
+            { type: "LineString", coordinates: r.lift.line },
+            { style: { color: "#ffad42", weight: 3, dashArray: r.tbar ? null : "5 5" } },
+          ),
+          true,
+        );
+      const views = [["Target", "Ground", "DSM"]];
+      for (const mode of ["Ground", "DSM"]) {
+        const group = L.featureGroup();
+        for (const [k, ray] of Object.entries(r.rays)) {
+          const [lon, lat] = d.targets[k],
+            [x, y] = r.observer;
+          const margin = mode === "Ground" ? ray.bare_m : ray.dsm?.margin;
+          const ok = mode === "Ground" ? margin >= d.clearance_m : ray.dsm?.clear;
+          L.polyline(
+            [
+              [y, x],
+              [lat, lon],
+            ],
+            {
+              color: margin == null ? "#ffc35a" : ok ? "#55f79d" : "#ff617a",
+              dashArray: mode === "DSM" ? "4 5" : null,
+            },
+          )
+            .bindTooltip(k + " · " + fmt(margin) + " m")
+            .addTo(group);
+          if (mode === "Ground") views.push([k, fmt(ray.bare_m), fmt(ray.dsm?.margin)]);
+        }
+        toggle(mode + " rays", group);
+      }
+      const fit = () => map.fitBounds(bounds, { padding: [16, 16] });
+      add($("tools"), "button", "Fit lots").onclick = fit;
+      fit();
+      new ResizeObserver(() => {
+        if ($("map").clientWidth) {
+          map.invalidateSize();
+          fit();
+        }
+      }).observe($("map"));
+      ["<8°", "8–15°", "15–25°", "25–35°", ">35°"].forEach(
+        (v, i) => (add($("legend"), "span", v).style.color = colors[i]),
+      );
+      const l = r.lift;
+      $("lift").textContent =
+        (l.reason ? "Best attempt stopped at " + l.reason : "Fits") +
+        " · " +
+        fmt(l.length_m) +
+        " m · gain " +
+        fmt(l.gain_m) +
+        " m · max pitch " +
+        fmt(l.max_deg) +
+        "° · cross-slope " +
+        fmt(l.cross_deg) +
+        "°";
+      $("growth").textContent =
+        r.trials.length +
+        " growth trials · " +
+        Object.entries(
+          r.trials.reduce((a, t) => {
+            const k = t.reason || t.gate;
+            a[k] = (a[k] || 0) + 1;
+            return a;
+          }, {}),
+        )
+          .map(([k, n]) => k + " " + n)
+          .join(" · ");
+      $("span").textContent =
+        "Natural median " +
+        r.median +
+        " m · p25 " +
+        r.p25 +
+        " m · 3 m reference patch " +
+        r.pitch.m0_m +
+        " m · replay " +
+        r.pitch.replayed_single_3m +
+        " m";
+      for (const k of ["natural", "graded"]) {
+        const p = r.pitch[k];
+        if (p)
+          add(
+            $("pitch"),
+            "p",
+            k +
+              " · " +
+              fmt(p.km, 3) +
+              " km · " +
+              p.percent[2] +
+              "% of vertical at 15–25° · " +
+              p.switchbacks +
+              " switchbacks · longest continuous drop " +
+              p.longest +
+              " m",
+          );
+      }
+      const c = r.cat,
+        a = r.access;
+      $("cat").textContent =
+        fmt(c.km, 3) +
+        " km · " +
+        c.km_per_100m +
+        " km per 100 m · " +
+        fmt(c.share_le25 * 100) +
+        "% at ≤25° · steepest 30 m " +
+        fmt(c.steepest_30.degrees) +
+        "° · " +
+        c.verdict;
+      $("access").textContent =
+        fmt(r.road_m) +
+        " m to road · OSM " +
+        a.osm.highway +
+        " · GSI " +
+        (a.gsi?.rdCtg || "unknown") +
+        " · winter " +
+        a.winter +
+        " · OSM winter_service " +
+        (a.osm.winter_service || "unknown") +
+        " · seasonal " +
+        (a.osm.seasonal || "unknown");
+      const w = r.capacity;
+      $("weather").textContent = "Observed storm interval " + fmt(w.storm_days) + " days";
+      table("capacity", [
+        ["Tier", "ha", "Days"],
+        ...["T0", "T1"].map((k) => [k, fmt(w[k].ha), w[k].reason || fmt(w[k].days)]),
+      ]);
+      table("rays", views);
+      add(
+        $("rays").parentElement,
+        "p",
+        "A clear view requires at least " + d.clearance_m + " m of clearance.",
+      ).className = "note";
+    }
+    show().catch((e) => {
+      $("title").textContent = "Evidence unavailable";
+      throw e;
+    });
+  </script>
+</html>

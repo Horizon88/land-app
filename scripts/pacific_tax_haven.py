@@ -31,6 +31,8 @@ cached - no block, and a current detail result for every listed URL) replaces th
 half the rows held. Any other run is partial: it updates and adds rows, keeps the rows it didn't
 reach or couldn't fetch, and drops only confirmed removals (a page that is gone, sold, rented or
 commercial, a URL that left a checked enumeration, a duplicate of another source's listing).
+Keep a source unchanged if there are no candidates, or the merge would shrink it by more than 20% on a run
+with detail parse rejections. Apply this check separately to each source after deduplication.
 Measured fields are carried over from the old row as in italy_homes.py. foreign_note is per country;
 clean_listings.py moves it to docs/foreign_notes.json.
 
@@ -80,6 +82,7 @@ CACHE = os.path.join(ROOT, "data", "pacific_tax_haven_cache.json")
 ROBOTS_PRODUCT = "land-app"
 UA = f"Mozilla/5.0 (compatible; {ROBOTS_PRODUCT} research; +https://horizon88.github.io/land-app)"
 TIMEOUT, RETRIES, MIN_GAP, REFRESH_DAYS, MAX_NEW, KEEP_SHARE = 30, 2, 1.5, 14, 60, 0.5
+MIN_SHARE_WITH_REJECTIONS = 0.8
 # USD per unit, mid-market mid-December 2026 (VUV ~120/USD, FJD ~2.3/USD), rounded.
 FX = {"USD": 1.0, "VUV": 1 / 120, "FJD": 0.43, "AUD": 0.64, "NZD": 0.57, "EUR": 1.08}
 CARRY = VIEW_CARRY + ("v", "price_drops", "total_drop_pct", "distress", "distress_breakdown", "code", "warn",
@@ -1801,7 +1804,28 @@ def osa_page(soup, url):
                   price, area_m2(stat("lot")),
                   town.strip(), region.strip(), ".pd-gallery img", beds=stat("bed"))
 
+def panamare_land_area(title, description):
+    """Some Building Lots show only Sale Price. Require the same acreage in both listing fields."""
+    if MULTI_LOT.search(title) or MULTI_LOT.search(description):
+        return None
+    # "Sale of 23 Hectares" / "Exceptional 23-hectare property". Don't interpret
+    # ranges, comma decimals, or an area mentioned only in the description.
+    match = re.search(r"(?<![\d.,-])\b\d+(?:\.\d+)?[ -]?(?:hectares?|ha)\b", title, re.I)
+    if not match or re.search(r"(?:\d\s*[-–—]|\bto)\s*$", title[:match.start()], re.I):
+        return None
+
+    def sizes(value):
+        value = re.sub(r"(?<=\d)[-–—](?=hectares?\b|ha\b)", " ", value, flags=re.I)
+        return {area_m2(m[0]) for m in AREA.finditer(value)}
+
+    plot = area_m2(match[0].replace("-", " "))
+    return plot if sizes(title) == sizes(description) == {plot} else None
+
 def panamare_page(soup, url):
+    # Withdrawn pages still return 200, a For Sale breadcrumb and an old USD offer.
+    if any(text(node).lower().rstrip(".") == "this property is no longer available"
+           for node in soup.select("strong")):
+        return "not for sale"
     product = jsonld(soup, "Product")
     address = product.get("location") or {}
     crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement") or []
@@ -1823,6 +1847,8 @@ def panamare_page(soup, url):
         # Use that only when the title states the same size.
         if not plot and built and any(math.isclose(built, area_m2(m[0]), rel_tol=.02) for m in AREA.finditer(title)):
             plot = built
+        if tp == "land" and fields.keys().isdisjoint({"Land Area", "Lot Size", "Total Area", "Built Area", "Bedrooms"}):
+            plot = panamare_land_area(title, text(soup.select_one(".description-body")))
     elif not plot and tp in ("house", "villa") and built and total and total > built:
         plot = total  # a house's Total Area is its lot only beside a smaller floor area
     props = product.get("additionalProperty")
@@ -1868,11 +1894,12 @@ def scrape(key, f, cache, max_per_source, max_new, today):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why", "card"?, "area_version"?}.
     status (for merge): complete - a complete refresh, so rows not in it can go; listed - every listing URL when
     the enumeration was checked and whole, else None; removed - URLs confirmed gone, sold, rented or commercial;
-    thin - URLs whose candidate is only a search card or a stale detail."""
+    thin - URLs whose candidate is only a search card or a stale detail;
+    parse_rejections - fresh detail parses that failed without confirming removal."""
     cc, cf, rb, name, urls_fn, page_fn = SOURCES[key]
     rep = {"source": name, "country": cf, "enumerated": 0, "fetched": 0, "parsed": 0, "from_cache": 0,
-           "skipped": Counter(), "errors": 0, "blocked": None, "mode": "detail", "complete": False}
-    status = {"complete": False, "listed": None, "removed": set(), "thin": set()}
+           "skipped": Counter(), "errors": 0, "parse_rejections": 0, "blocked": None, "mode": "detail", "complete": False}
+    status = {"complete": False, "listed": None, "removed": set(), "thin": set(), "parse_rejections": 0}
     f.stats = Counter()
     cut = None
     try:
@@ -1932,9 +1959,11 @@ def scrape(key, f, cache, max_per_source, max_new, today):
         try:
             c = "gone (404)" if soup is None else page_fn(soup, u)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+            status["parse_rejections"] += 1
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
         if not isinstance(c, dict) and c not in REMOVALS:
+            status["parse_rejections"] += 1
             rep["skipped"][c or "no price or location"] += 1
             # Keep the last good detail and its old freshness markers. A first-time
             # miss stays due, behind URLs we haven't tried yet.
@@ -1973,6 +2002,7 @@ def scrape(key, f, cache, max_per_source, max_new, today):
             rep["skipped"][e["why"]] += 1
             if u not in pending and e["why"] in REMOVALS: status["removed"].add(u)
     rep["parsed"] = len(out)
+    rep["parse_rejections"] = status["parse_rejections"]
     rep["http"] = {str(k): v for k, v in sorted(f.stats.items(), key=str)}
     rep["skipped"] = dict(rep["skipped"])
     log(f"  {name}: {rep['enumerated']} URLs, {rep['fetched']} fetched, {rep['from_cache']} cached, "
@@ -2020,7 +2050,7 @@ def to_row(key, c, today):
     return row
 
 def merge(path, fresh, today, dest=None):
-    """fresh[key] = {"rows", "complete", "listed", "removed", "thin"} (see scrape) -> each source's rows updated,
+    """fresh[key] = scrape status plus "rows" -> each source's rows updated,
     written to dest (default path) when anything changed. Returns {key: (rows now, rows before)} for the
     sources that changed."""
     d = shards.read_json(path)
@@ -2030,9 +2060,11 @@ def merge(path, fresh, today, dest=None):
         if key not in fresh: continue
         st = fresh[key]
         rows, held = st["rows"], [r for r in d if rb0(r) == rb]
-        if key in ESTATES and not rows: continue  # never clear a source on a zero-card run
+        if not rows:
+            if held: log(f"  {name}: zero candidates, keeping {len(held)} held rows")
+            continue
         listed, removed, thin = st.get("listed"), st.get("removed") or set(), st.get("thin") or set()
-        complete = bool(st.get("complete") and rows and len(rows) >= KEEP_SHARE * len(held))
+        complete = bool(st.get("complete") and len(rows) >= KEEP_SHARE * len(held))
         if st.get("complete") and not complete and held:
             log(f"  {name}: {len(rows)} rows vs {len(held)} held - only confirmed removals applied")
         if listed is not None and len(listed) < KEEP_SHARE * len(held):
@@ -2054,6 +2086,13 @@ def merge(path, fresh, today, dest=None):
             if r["u"] in new: now.append(new.pop(r["u"]))
             elif not (complete or r["u"] in removed or (listed is not None and r["u"] not in listed)): now.append(r)
         now += new.values()
+        # A partial fetch can still prune many held URLs via a seemingly whole
+        # sitemap. Compare the proposed inventory, not the bounded fetch count.
+        rejected = st.get("parse_rejections", 0)
+        if rejected and len(now) < MIN_SHARE_WITH_REJECTIONS * len(held):
+            log(f"  {name}: keeping {len(held)} held rows, merge would leave {len(now)} "
+                f"with {rejected} parse rejections")
+            continue
         # clean_listings.py moves foreign_note to a sidecar, so a held row without one matches a fresh row with it
         same = lambda a, b: a == b or ("foreign_note" not in b and {k: v for k, v in a.items() if k != "foreign_note"} == b)
         if len(now) == len(held) and all(map(same, now, held)): continue

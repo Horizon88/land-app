@@ -1332,8 +1332,6 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     const tab=await openTab(true);
     t.after(()=>closeTab(tab));
     await tab.evaled(`document.getElementById('snowViewSlides')?.click()`);
-    await tab.evaled(`{ const country=document.getElementById('snowCountry'); country.value='USA'; country.dispatchEvent(new Event('change')); }`);
-    await new Promise(r=>setTimeout(r, 1500));
     await tab.evaled(`{ const region=document.getElementById('snowRegionTab'); region.value='orid'; region.dispatchEvent(new Event('change')); }`);
     await new Promise(r=>setTimeout(r, 1500));
     const mounted=await tab.evaled(`!!document.querySelector('#snowMap.leaflet-container .leaflet-control-zoom')`);
@@ -1435,8 +1433,6 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     await connect(one);
     await connect(two);
     await one.evaled(`document.getElementById('snowViewSlides')?.click()`);
-    await one.evaled(`{ const country=document.getElementById('snowCountry'); country.value='USA'; country.dispatchEvent(new Event('change')); }`);
-    await new Promise(r=>setTimeout(r, 1500));
     await one.evaled(`{ const region=document.getElementById('snowRegionTab'); region.value='orid'; region.dispatchEvent(new Event('change')); }`);
     await new Promise(r=>setTimeout(r, 1500));
     await one.evaled(`document.getElementById('snowFullMap').click()`);

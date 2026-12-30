@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yubari ring · SnowRecon 125</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 16px;
+      background: #10232a;
+      color: #eef5f4;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #92dacd;
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      font-weight: 700;
+    }
+    a {
+      color: #8bdfcd;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      margin: 15px 0 6px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 20px 0 8px;
+    }
+    p {
+      margin: 5px 0 10px;
+    }
+    section {
+      min-width: 0;
+    }
+    select,
+    button {
+      min-height: 44px;
+      color: inherit;
+      border: 1px solid #48656a;
+      background: #203840;
+      border-radius: 8px;
+      padding: 8px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 7px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 46px 46px;
+      gap: 6px;
+      margin-top: 14px;
+      align-items: start;
+    }
+    #map {
+      height: clamp(290px, 42vh, 490px);
+      border-radius: 10px;
+      background: #243d44;
+      margin: 6px 0;
+    }
+    #flag,
+    .gold {
+      color: #ffcf72;
+    }
+    #flag {
+      font-weight: 650;
+    }
+    .muted,
+    small {
+      color: #bed2d7;
+      font-size: 13px;
+    }
+    article,
+    details {
+      border-top: 1px solid #38535c;
+      padding: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    summary {
+      cursor: pointer;
+      color: #93e4d2;
+      padding: 6px 0;
+    }
+    #widths article {
+      border-left: 3px solid #ffb94e;
+      padding-left: 12px;
+      background: #203840;
+      margin: 6px 0;
+    }
+    .lot {
+      background: #10232ad9;
+      color: white;
+      border: none;
+      font: bold 12px system-ui;
+      padding: 2px 5px;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    #ledger strong {
+      display: block;
+    }
+    #ledger button {
+      text-align: left;
+      width: 100%;
+      margin: 4px 0;
+    }
+    #legend {
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    #lead {
+      min-height: 2em;
+    }
+    #brief {
+      padding: 10px 0;
+    }
+    #layer {
+      float: right;
+      font-size: 13px;
+      margin-left: 5px;
+    }
+    @media (min-width: 770px) {
+      main {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 22px;
+      }
+      #map {
+        height: 470px;
+      }
+    }
+  </style>
+  <header>SNOWRECON / 125 <a href="index.html">Plot Swipe ↗</a></header>
+  <h1 id="title">Yubari ring</h1>
+  <p id="lead">Loading verified archive evidence…</p>
+  <main>
+    <section>
+      <nav>
+        <select id="group" aria-label="Evidence group"></select
+        ><button id="prev" aria-label="Previous record">←</button
+        ><button id="next" aria-label="Next record">→</button>
+      </nav>
+      <select id="choice" aria-label="Mapped record"></select>
+      <div id="map"></div>
+      <button id="layer" hidden>Fit overlap</button>
+      <p id="legend">
+        White · lot &nbsp; <span class="gold">Amber · overlap</span> &nbsp; Grey
+        · adjoining, rose · blocked<br />Green · return &nbsp; Blue · cat &nbsp;
+        Violet · steep
+      </p>
+    </section>
+    <section>
+      <div id="brief">
+        <a id="swipe" hidden>Open in Plot Swipe ↗</a>
+        <div id="flag"></div>
+        <div id="widths"></div>
+        <div id="facts"></div>
+      </div>
+      <details id="neighbours">
+        <summary id="adjCount"></summary>
+        <div id="adj"></div>
+      </details>
+      <details id="access">
+        <summary>Getting there · straight-line distances</summary>
+        <div id="travel"></div>
+        <small
+          >From the centroid using the pinned airport and municipality sources. Local
+          facilities may be missing. Check permission, winter operations and
+          schedules.</small
+        >
+      </details>
+    </section>
+  </main>
+  <h2>Search ledger</h2>
+  <p class="muted">
+    All four towns need a prefectural forest title check. Grouping by title
+    awaits that lookup. Recorded road reach does not establish legal entry.
+  </p>
+  <div id="ledger"></div>
+  <h2>How to read the evidence</h2>
+  <p>
+    A connected site combines upper terrain, return and road access. We screened
+    whole-lot sets of at least 3 ha, starting with up to three lots. Larger sets
+    add a terrain or access role, up to five lots. The closest five in each town
+    are ordered by the largest measured vertical deficit, then by relief and
+    road distance. A missing measurement can hide a further shortfall.
+  </p>
+  <p>
+    The coarse screen uses DEM5A with the standard DEM10B void fill. Missing
+    DEM1A tiles leave the high-resolution verdict pending. A sustained steep
+    section over 35° for 100 m requires the cat route and a qualifying return to
+    avoid the steep cells. Touching counts as entering.
+  </p>
+  <p>
+    Overlap width is the largest inscribed diameter. We use a 0.5 m distance
+    grid, continuous edge distances and erosion checks. A conflict no wider than
+    5 m goes to review. Wider restrictions still apply. Mapped lines have no
+    assumed corridor width.
+  </p>
+  <p id="history"></p>
+  <a href="snowrecon_yubari_ring.json"
+    >Measurements, lot graph and source pins</a
+  >
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    const el = (id) => document.getElementById(id),
+      text = (id, s) => (el(id).textContent = s);
+    const d = await fetch("snowrecon_yubari_ring.json").then((r) => r.json());
+    const map = L.map("map", { fadeAnimation: false, zoomAnimation: false }),
+      topo = SnowReconMap.topoLayer(true).addTo(map),
+      members = L.featureGroup().addTo(map),
+      overlap = L.featureGroup().addTo(map),
+      neighbors = L.layerGroup().addTo(map),
+      tracks = L.featureGroup().addTo(map);
+    L.control
+      .layers(
+        { Terrain: topo, Satellite: SnowReconMap.satelliteLayer(true) },
+        { "Boundary overlaps": overlap, Adjoining: neighbors, Routes: tracks },
+      )
+      .addTo(map);
+    const groups = new Map(),
+      index = new Map(),
+      rows = new Map(),
+      group = el("group"),
+      choice = el("choice");
+    const article = (id, s) => {
+      const p = document.createElement("article");
+      p.textContent = s;
+      el(id).append(p);
+      return p;
+    };
+    const labels = {
+      farm: "Agricultural land",
+      kokuyu: "National forest",
+      hoan: "Protected forest",
+      ski: "Mapped ski feature",
+      OSM: "Mapped water",
+      near: "Nearest road",
+      road_m: "Station road",
+      relief: "Coarse relief",
+      relief_1a: "DEM1A relief",
+      median: "Natural median",
+      p25: "Natural p25",
+      graded_3m: "Graded 3 m",
+      graded_5m: "Graded 5 m",
+      steep: "Sustained steep run",
+      dem1a_pending: "DEM1A pending",
+      conditional: "Conditional lookup",
+      discretion: "Discretion review",
+      furano: "Furano",
+      ashibetsu: "芦別岳",
+      yubari: "夕張岳",
+      tokachidake: "Tokachidake",
+      coarse_relief: "Below coarse relief",
+      coarse_road: "Beyond 1.5 km road screen",
+      return: "Return below threshold",
+      coverage: "Incomplete terrain or return coverage",
+      seam_overlap: "Overlapping lot outlines",
+      sliver_review: "Boundary review",
+      near_miss: "Near miss",
+      fail: "Held",
+      strip: "Airstrip",
+      public: "Public airport",
+      airline: "Airline airport",
+      major: "Major airport",
+      centre: "Population centre",
+      "50k": "50k+ centre",
+      "100k": "100k+ centre",
+    };
+    const label = (k) => labels[k] || k.replaceAll("_", " ");
+    function put(bucket, x) {
+      if (!groups.has(bucket)) groups.set(bucket, []);
+      groups.get(bucket).push(x);
+      index.set(x.key, [bucket, x]);
+    }
+    const older = Object.values(d.rejudged.parcels).filter(
+      (x) => x.status === "sliver_review",
+    );
+    for (const [name, t] of Object.entries(d.towns)) {
+      const keys = Object.keys(t.records || {}).sort();
+      t.keys = keys;
+      for (const x of t.rows || []) {
+        x.lots = x.lots.map((i) => keys[i]);
+        x.key = x.id;
+        if (x.id) rows.set(x.id, x);
+      }
+    }
+    for (const id of d.sites) put("Site evidence", rows.get(id));
+    for (const v of older)
+      put("Earlier boundary reviews", {
+        key: v.lot,
+        lots: [v.lot],
+        town: v.town,
+        prior: v,
+      });
+    const records = d.order.map((name) => [name, d.towns[name]]);
+    let pending = 0,
+      sets = 0;
+    for (const [name, t] of records) {
+      const all = t.rows || [],
+        hold = all.filter((x) => x.gate === "dem1a_pending").length;
+      sets += all.length;
+      pending += hold;
+      const box = document.createElement("details"),
+        head = document.createElement("summary");
+      head.textContent =
+        name +
+        " · " +
+        all.length.toLocaleString() +
+        " sets · " +
+        hold +
+        " DEM1A pending";
+      box.append(head);
+      el("ledger").append(box);
+      const note = document.createElement("p");
+      note.textContent =
+        t.status.replaceAll("_", " ") +
+        " · " +
+        Object.keys(t.cells).length +
+        " snow cells · " +
+        t.keys.length +
+        " mapped lots";
+      box.append(note);
+      const gates = new Map();
+      for (const x of all) gates.set(x.gate, (gates.get(x.gate) || 0) + 1);
+      const split = document.createElement("p");
+      split.textContent = Array.from(
+        gates,
+        ([k, n]) => label(k) + " " + n.toLocaleString(),
+      ).join(" · ");
+      box.append(split);
+      if (t.closest?.length) {
+        const subtitle = document.createElement("strong");
+        subtitle.textContent = "Closest five · review evidence";
+        box.append(subtitle);
+      }
+      for (const keys of t.closest || []) {
+        const x = all.find((v) => v.lots.join() === keys.join());
+        put(name + " · closest five", x);
+        const btn = document.createElement("button");
+        btn.textContent =
+          keys.length +
+          (keys.length === 1 ? " lot · " : " lots · ") +
+          x.id +
+          " · " +
+          label(x.gate) +
+          " · " +
+          metrics(x);
+        btn.onclick = () => {
+          open(x.id);
+          el("title").scrollIntoView();
+        };
+        box.append(btn);
+      }
+      for (const k of t.keys) {
+        const v = t.records[k];
+        if (v.review.length)
+          put(name + " · boundaries", {
+            key: k,
+            town: name,
+            lots: [k],
+            record: v,
+          });
+      }
+    }
+    function metrics(x) {
+      return [
+        "relief",
+        "relief_1a",
+        "median",
+        "p25",
+        "graded_3m",
+        "graded_5m",
+        "near",
+        "road_m",
+        "steep",
+      ]
+        .filter((k) => x[k] != null)
+        .map(
+          (k) =>
+            label(k) +
+            " " +
+            x[k].toFixed(2) +
+            " m" +
+            (x.shortfalls?.[k]
+              ? " (" + x.shortfalls[k].toFixed(2) + " m short of gate)"
+              : ""),
+        )
+        .join(" · ");
+    }
+    text(
+      "lead",
+      sets.toLocaleString() +
+        " sets screened · " +
+        pending.toLocaleString() +
+        " DEM1A pending · " +
+        d.sites.length +
+        " configurations in " +
+        d.overlap_groups.length +
+        " shared-lot groups. " +
+        (d.sites.length ? "" : "No new lookup sites."),
+    );
+    text(
+      "history",
+      older.length +
+        " earlier whole lots are boundary reviews only. " +
+        d.rejudged.other_holds.length +
+        " prior measured sets retain separate road or return holds. " +
+        Object.keys(d.rejudged.incomplete).length +
+        " earlier lots lack complete terrain coverage.",
+    );
+    const draw = (g, layer, color, weight = 2, fillOpacity = 0.1) =>
+      L.geoJSON(g, { style: { color, weight, fillOpacity } }).addTo(layer);
+    const numbers = (v, k) => {
+      const [a, p, w] = v.overlaps[k];
+      return label(k) + " · " + a + " m² · " + p + "% · max width " + w + " m";
+    };
+    function show() {
+      const x = index.get(choice.value)[1],
+        t = d.towns[x.town],
+        v = x.record || x.prior;
+      history.replaceState(null, "", "#" + x.key);
+      el("swipe").hidden = !d.sites.includes(x.key);
+      el("swipe").href = "index.html?plot=" + x.key + "#snowrecon-yubari-ring";
+      text(
+        "title",
+        x.lots.length +
+          (x.lots.length === 1 ? " lot" : " lots") +
+          " · " +
+          x.town,
+      );
+      text(
+        "flag",
+        v
+          ? v.blocks.length
+            ? "Held · " + v.blocks.map(label).join(", ")
+            : "Boundary review only"
+          : d.sites.includes(x.id)
+            ? label(x.status) + " · pending acceptance"
+            : label(x.gate) + " · " + label(x.status),
+      );
+      for (const layer of [members, overlap, neighbors, tracks])
+        layer.clearLayers();
+      for (const id of ["widths", "facts", "adj", "travel"])
+        el(id).replaceChildren();
+      const adj = new Map();
+      for (const [i, k] of x.lots.entries()) {
+        const detail = d.boundaries[k],
+          lot = v || t.records[k],
+          ref = detail?.ref || x.refs?.[i] || d.labels?.[k];
+        const poly = draw(
+          detail?.geometry || d.shapes[k],
+          members,
+          "#fff",
+          2,
+          0.13,
+        );
+        const tag = document.createElement("span");
+        tag.textContent = ref?.地番 || k.slice(0, 8);
+        if (x.roles) {
+          const roles = x.roles[k];
+          const fillColor = roles.includes("upper")
+            ? "#f7bb56"
+            : roles.includes("station")
+              ? "#46c3ff"
+              : roles.includes("return")
+                ? "#63eb9f"
+                : "#94a9af";
+          poly.setStyle({ fillColor, fillOpacity: 0.24 });
+          const info = document.createElement("span");
+          info.textContent = tag.textContent + " · " + roles.join(" / ");
+          poly.bindPopup(info);
+        }
+        poly.bindTooltip(tag, {
+          className: "lot",
+          permanent: true,
+          direction: "center",
+        });
+        for (const kind of lot.review) {
+          const clip = detail.clips[kind];
+          draw(clip, overlap, "#ffac28", 4, 0.5);
+          article("widths", numbers(lot, kind));
+        }
+        article(
+          "facts",
+          (ref ? ref.所在 + " " + ref.地番 + " · " : "") +
+            k.slice(0, 12) +
+            " · " +
+            (lot.area / 1e4).toFixed(3) +
+            " ha · " +
+            (x.roles?.[k]?.join(" / ") || "whole lot"),
+        );
+        for (const kind of lot.blocks)
+          if (lot.overlaps[kind]) article("facts", numbers(lot, kind));
+        for (const [j, e] of Object.entries(t?.adjoining?.[k] || {}))
+          if (!x.lots.includes(j)) adj.set(j, e);
+      }
+      if (x.gate) article("facts", metrics(x));
+      if (x.view) {
+        const group = d.overlap_groups.find((g) => g.includes(x.id));
+        article(
+          "facts",
+          "Shared-lot group " +
+            (d.overlap_groups.indexOf(group) + 1) +
+            " · " +
+            group.length +
+            " configurations · registry check pending",
+        );
+        const alternatives = d.sites.filter(
+          (id) =>
+            id !== x.id && rows.get(id).lots.some((k) => x.lots.includes(k)),
+        );
+        if (alternatives.length)
+          article(
+            "facts",
+            "Shares lots with " +
+              alternatives.length +
+              " other configurations. Choose one use per lot.",
+          );
+        article(
+          "facts",
+          "Station " +
+            x.point[1] +
+            ", " +
+            x.point[0] +
+            " · cat " +
+            x.cat_km +
+            " km · " +
+            x.cat_grade +
+            "° max · T-bar " +
+            (x.tbar ? "fits" : "exception required") +
+            " · Furano base lift " +
+            x.km.toFixed(2) +
+            " km",
+        );
+        if (x.lift) draw(x.lift, tracks, "#ff83d1", 3);
+      }
+      if (x.prior)
+        article(
+          "facts",
+          "Run 121 · DEM1A elevations " +
+            v.low +
+            " to " +
+            v.high +
+            " m. No assembly approval.",
+        );
+      if (x.missing != null)
+        article(
+          "facts",
+          t.missing_tiles[x.missing].length +
+            " missing DEM1A tiles. No terrain verdict.",
+        );
+      if (x.miss)
+        article(
+          "facts",
+          x.miss.metric +
+            " " +
+            x.miss.measured_m +
+            " m · " +
+            x.miss.shortfall_m +
+            " m short",
+        );
+      if (x.view)
+        article(
+          "facts",
+          "GSI bare earth · trees unmodelled · 5 m clearance required.",
+        );
+      if (x.needs) article("facts", "Needs " + x.needs.join(" · "));
+      if (x.view)
+        article(
+          "facts",
+          "Clear targets · " + (x.view.clear.join(", ") || "none confirmed"),
+        );
+      if (x.view)
+        for (const [target, m] of Object.entries(x.view.margins))
+          article(
+            "facts",
+            label(target) +
+              " · " +
+              (m == null ? "unknown" : m.toFixed(2) + " m clearance"),
+          );
+      if (x.steep_mask) draw(x.steep_mask, tracks, "#ae66ff");
+      for (const [k, g] of Object.entries(x.paths || {}))
+        draw(g, tracks, k === "cat" ? "#39afff" : "#5ae49b", 3);
+      for (const [k, e] of adj) {
+        const a = d.adjacent[k];
+        draw(
+          d.shapes[k],
+          neighbors,
+          a.blocks.length ? "#e28988" : a.review.length ? "#f5c968" : "#a0aeb9",
+          1,
+        );
+        article(
+          "adj",
+          k.slice(0, 12) +
+            " · " +
+            a.area +
+            " m² · " +
+            (a.blocks.join(", ") ||
+              (a.review.length ? "boundary review" : a.land)) +
+            " · " +
+            (e.gap_m ? "gap " + e.gap_m : "edge " + e.edge_m) +
+            " m " +
+            Object.keys(a.overlaps)
+              .map((kind) => numbers(a, kind))
+              .join(" · "),
+        );
+      }
+      el("neighbours").hidden = !adj.size;
+      text("adjCount", adj.size + " adjoining lots");
+      members.bringToFront();
+      overlap.bringToFront();
+      tracks.bringToFront();
+      const travel =
+        x.travel || d.boundaries[x.key]?.travel || d.travel?.[x.key];
+      el("access").hidden = !travel;
+      for (const [k, [name, km]] of Object.entries(travel || {}))
+        article(
+          "travel",
+          label(k) + " · " + name + " · " + km.toFixed(1) + " km",
+        );
+      const fit = (layer) =>
+        map.fitBounds(layer.getBounds(), {
+          padding: [22, 22],
+          maxZoom: 20,
+          animate: false,
+        });
+      const siteBounds = {
+        getBounds: () => members.getBounds().extend(tracks.getBounds()),
+      };
+      fit(siteBounds);
+      const btn = el("layer");
+      btn.hidden = !overlap.getLayers().length;
+      btn.textContent = "Fit overlap";
+      btn.onclick = () => {
+        const zoom = btn.textContent === "Fit overlap";
+        fit(zoom ? overlap : siteBounds);
+        btn.textContent = zoom ? "Fit lot" : "Fit overlap";
+      };
+    }
+    function open(key) {
+      const [bucket, x] = index.get(key) || index.values().next().value;
+      group.value = bucket;
+      choice.replaceChildren();
+      for (const v of groups.get(bucket))
+        choice.add(
+          new Option(
+            v.lots.length + " · " + v.town + " · " + v.key.slice(0, 12),
+            v.key,
+          ),
+        );
+      choice.value = x.key;
+      show();
+    }
+    for (const [k, list] of groups)
+      group.add(new Option(k + " (" + list.length + ")", k));
+    group.onchange = () => open(groups.get(group.value)[0].key);
+    choice.onchange = show;
+    for (const [id, step] of [
+      ["prev", -1],
+      ["next", 1],
+    ])
+      el(id).onclick = () => {
+        choice.selectedIndex =
+          (choice.selectedIndex + step + choice.length) % choice.length;
+        show();
+      };
+    if (index.size) open(location.hash.slice(1));
+  </script>
+</html>

@@ -14,9 +14,11 @@ def test_scraped_notes_preserve_country_notes(tmp_path):
     docs = tmp_path / "docs"
     scripts.mkdir()
     docs.mkdir()
-    for name in ("clean_listings.py", "rank_listings.py", "th_distress_signals.py", "shards.py"):
+    for name in ("clean_listings.py", "rank_listings.py", "th_local_comps.py", "th_distress_signals.py", "shards.py"):
         shutil.copy(ROOT / "scripts" / name, scripts)
 
+    (scripts / "geo").mkdir()
+    shutil.copy(ROOT / "scripts/geo/th_land.json", scripts / "geo")
     original = (ROOT / "docs" / "foreign_notes.json").read_bytes()
     notes = docs / "foreign_notes.json"
     notes.write_bytes(original)

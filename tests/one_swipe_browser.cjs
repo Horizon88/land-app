@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Run from the repo root with Playwright installed. No live services or tile requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -7,7 +8,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
 const rejected=['orwa-assemblies-3','nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
-async function check(browser,viewport){
+async function check(browser,viewport,honshuOnly=false){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
   const errors=[], requests=[];
   await page.addInitScript(()=>{
@@ -19,6 +20,8 @@ async function check(browser,viewport){
     const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
     if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
     requests.push(u.pathname);
+    if(u.pathname==='/data/snowrecon_us_r2_route_detail.json')
+      return r.fulfill({path:path.resolve('data/snowrecon_us_r2_route_detail.json')});
     if(file.startsWith(root+path.sep)&&fs.existsSync(file)) return r.fulfill({path:file});
     errors.push('Missing local file '+u.pathname);
     return r.fulfill({status:404});
@@ -31,7 +34,7 @@ async function check(browser,viewport){
     assert.deepEqual(errors,[],url);
   }
   async function controls(){
-    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add comment pin'],['snowBack','Back']]){
+    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add pin'],['snowBack','Back']]){
       const button=card.locator('#'+id);
       assert.ok(await button.isVisible(),page.url()+' missing '+label);
       assert.equal(await button.innerText(),label);
@@ -41,6 +44,29 @@ async function check(browser,viewport){
     assert.ok(await card.locator('#triageCard').evaluate(el=>el.scrollWidth<=el.clientWidth),page.url());
   }
   try {
+    if(honshuOnly){
+      const rows=Object.entries(require('../docs/snowrecon_honshu_order.json').cards).sort((a,b)=>a[1].order-b[1].order);
+      await open('index.html#snowrecon-honshu');
+      assert.match(await progress.innerText(),/1 of 37 .*HON-EDGE-01/);
+      for(const [id,row] of rows){
+        assert.ok((await progress.innerText()).includes(id),id);
+        const fail=card.locator('.snow-body > .snow-story:first-child > .honshu-fail:first-child');
+        assert.equal(await fail.count(),Number(row.class===3),id);
+        if(id==='HON-010') assert.equal(await fail.innerText(),'Fails: 42% national forest, 55% protection forest; inside operating Shinshu-Matsumoto Nomugitoge Ski Resort (野麦峠スキー場)');
+        assert.match(await card.locator('.honshu-unscored').innerText(),/^Unscored · .+/);
+        assert.ok(await card.locator('.snow-access').count(),id);
+        const sizes=await card.locator('.honshu-reason').evaluateAll(els=>els.map(el=>[el.scrollWidth-el.clientWidth,el.clientHeight/parseFloat(getComputedStyle(el).lineHeight)]));
+        assert.ok(sizes.every(([overflow,lines])=>overflow<=0&&lines<=2.05),id+' '+JSON.stringify(sizes));
+        await card.locator(id==='HON-010'?'#triKeep':'#triSkip').click();
+      }
+      for(const [id,mark] of [['HON-010','Kept'],['HON-EDGE-01','Passed']]){
+        await open('index.html?plot='+id+'#snowrecon-honshu');
+        const text=await progress.innerText();
+        assert.ok(text.includes(id)&&text.includes(mark),text);
+      }
+      console.log('390 px Honshu · 37 cards, reasons, access and saved links OK');
+      return;
+    }
     await open('index.html#snowrecon');
     assert.ok(!requests.some(p=>p.includes('pnw-sweep')||p.includes('candidate_book')));
     const extra=await page.evaluate(async()=>Object.keys((await import('./snowrecon_decks.js')).regions));
@@ -56,6 +82,7 @@ async function check(browser,viewport){
       }
       if(rejected.includes(tab)){
         if(tab!=='nvca-assemblies') await card.locator('#snowEmpty').waitFor();
+        if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
         await card.locator('#snowRejected').check();
       }
       await controls();
@@ -79,6 +106,7 @@ async function check(browser,viewport){
       ['snowrecon_capacity_new_sites.html#'+jp,jp],
       ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],
       ['snowrecon_fringe_g02_22.html#R99-13ad02926dfd','R99-13ad02926dfd'],
+      ['index.html?plot=HON-EDGE-01#snowrecon-honshu','HON-EDGE-01'],
       ['snowrecon_niseko_g02_22.html','R96-994343341272'],
       ['snowrecon_us/swmt/index.html?deck=pnw-sweep#'+pnw+'?layers=slope',pnw],
       ['index.html?plot='+jp+'#snowrecon-top-picks',jp],
@@ -88,10 +116,10 @@ async function check(browser,viewport){
       await controls();
       assert.ok((await progress.innerText()).includes(id),url);
       if(id===jp) assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
-      if(id===jp || id.startsWith('R96-')){
-        await card.locator('#snowMap .review-neighbors').first().waitFor({state:'attached'});
+      if(id===jp || id.startsWith('R96-') || id==='HON-EDGE-01'){
+        await waitForWhiteParcelRings(page);
         assert.ok(!requests.includes('/snowrecon_neighbors/'+id+'.geojson'));
-      }
+      }else if(id===pnw || id.startsWith('REC-')) await waitForWhiteParcelRings(page);
       if(url.includes('capacity_new_sites')){
         assert.equal(await card.locator('#snowRegionTab').inputValue(),'capacity-new-sites');
         assert.match(await progress.innerText(),/1 of 13/);
@@ -131,6 +159,7 @@ async function check(browser,viewport){
     await open('index.html?plot='+id+'#snowrecon-pnw-sweep');
     assert.ok(await card.locator('#snowRejected').isChecked());
     assert.ok((await progress.innerText()).includes(id));
+    if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
     await card.locator('#snowRejected').uncheck();
     assert.ok((await progress.innerText()).includes(pnw));
     assert.deepEqual(errors,[]);
@@ -139,6 +168,10 @@ async function check(browser,viewport){
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
-  try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);}
+  try{
+    // Separate context so the 37 votes cannot affect the route smoke test.
+    await check(browser,{width:390,height:844},true);
+    if(!process.argv.includes('--honshu')) for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);
+  }
   finally{await browser.close();}
 })().catch(e=>{console.error(e); process.exitCode=1;});

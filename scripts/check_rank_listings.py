@@ -14,6 +14,8 @@ def plot(i, cf="Thailand", rg="Phuket", usd=None, upm=None, m2=4000, **extra):
     row = {"u": f"https://example.test/{cf}/{rg}/{i}", "cf": cf, "rg": rg, "tp": "land",
            "m2": m2, "upm": upm, "usd": usd or upm * m2, "lat": 8 + i / 100, "lon": 98 + i / 100,
            "imgs": ["https://example.test/a.jpg"]}
+    if cf == "Thailand":
+        row.update(lat=8 + i / 10000, lon=98.35)  # on land, within one local market
     row.update(extra)
     return row
 
@@ -30,8 +32,9 @@ class RankTest(unittest.TestCase):
     def test_confirmed_open_views_keep_scores_and_obey_blocks(self):
         row = plot(1, m2=200, v="sea_view", view_verified=True)
         plain = dict(row, view_verified=False)
-        rk.rank_listings([plain])
-        preview = rk.prepare_feeds([row])
+        peers = [plot(i, m2=200, upm=105) for i in range(2, 7)]
+        rk.rank_listings([plain] + peers)
+        preview = rk.prepare_feeds([row] + peers)
         self.assertEqual(row["rank_score"], plain["rank_score"])
         self.assertEqual(row["rank_tier"], "top")
         self.assertTrue(preview["rows"][0]["view_verified"])
@@ -39,7 +42,7 @@ class RankTest(unittest.TestCase):
         for change in ({"v": "no_view"}, {"v": "sea_visible"}, {"view_verified": False},
                        {"area_est": True}, {"deal": ["blocked"]}, {"restricted_foreign": True}):
             other = dict(row, **change)
-            rk.rank_listings([other])
+            rk.rank_listings([other] + peers)
             self.assertNotEqual(other["rank_tier"], "top", change)
 
 
@@ -183,7 +186,12 @@ class RankTest(unittest.TestCase):
             # all-market benchmark has its own budget: below-market or flagged
             # rows only, each compact.
             bench = [len(json.dumps(r["bench"], separators=(",", ":"))) + 9 for r in full if "bench" in r]
-            self.assertLessEqual(path.stat().st_size - baseline - sum(bench), 42 * len(rows))
+            # Thai plots now publish their basis even without a view or seller signal.
+            comps = [len(json.dumps(r["comp"], separators=(",", ":"))) + 8 for r in full if "comp" in r]
+            self.assertTrue(comps and max(comps) <= 220)
+            tenure_bytes = sum(len(json.dumps(r["tenure_class"])) + len(',"tenure_class":') for r in full)
+            self.assertLessEqual(path.stat().st_size - baseline - sum(bench) - sum(comps) - tenure_bytes,
+                                 42 * len(rows))
             self.assertTrue(all(size <= 120 for size in bench))
             self.assertTrue(all(r["bench"].get("flag") or r["bench"]["disc"] >= rk.BENCH_PUBLISH_DISC
                                 or r["rank_tier"] == "top" for r in full if "bench" in r))

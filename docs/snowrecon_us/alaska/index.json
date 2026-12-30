@@ -2,6 +2,12 @@
   "shards": [
     "fairbanks",
     "anchorage",
-    "kenai"
+    "kenai",
+    "matsu",
+    "blocks-anchorage",
+    "blocks-valdez",
+    "blocks-matsu",
+    "blocks-kenai",
+    "blocks-fairbanks"
   ]
 }

@@ -148,13 +148,17 @@ def main(only):
                 url = next((v for k, v in r.items() if k and k.startswith("URL")), None)
                 price = num(r.get("PRICE")); lat = num(r.get("LATITUDE")); lng = num(r.get("LONGITUDE"))
                 ptype = (r.get("PROPERTY TYPE") or "").strip()
-                if not (url and price and lat and lng): continue
+                if not url: continue
                 if kind == "land" and "land" not in ptype.lower(): continue
                 if url.startswith("/"): url = "https://www.redfin.com" + url
-                if url in out: continue
+                # A blank price or pin still proves the listing is live: emit it (the merge keeps
+                # the stored copy) so it is never treated as delisted. A complete copy wins.
+                blank = not (price and lat and lng)
+                if url in out and (blank or not out[url].get("blank")): continue
                 lot = num(r.get("LOT SIZE"))
                 out[url] = {
-                    "url": url, "kind": kind, "region": name, "region_kind": rkind, "price_usd": int(price),
+                    "url": url, "kind": kind, "region": name, "region_kind": rkind,
+                    "price_usd": int(price) if price else None,
                     "sqft_lot": lot, "acres": round(lot / 43560, 3) if lot else None,
                     "sqft_living": num(r.get("SQUARE FEET")), "beds": num(r.get("BEDS")), "baths": num(r.get("BATHS")),
                     "year": num(r.get("YEAR BUILT")), "hoa": num(r.get("HOA/MONTH")), "lat": lat, "lng": lng,
@@ -162,7 +166,8 @@ def main(only):
                     "state": (r.get("STATE OR PROVINCE") or "").strip(), "dom": num(r.get("DAYS ON MARKET")),
                     "ptype": ptype,
                 }
-                got[kind] += 1
+                if blank: out[url]["blank"] = True
+                else: got[kind] += 1
         (complete if region_ok else failed).append(name)
         print(f"  {name}: {dict(got)}" + ("" if region_ok else " INCOMPLETE"), file=sys.stderr)
         with open(OUT, "w") as f:

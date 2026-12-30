@@ -1,0 +1,1334 @@
+{
+  "id": "UT-WEBER-230070012--230070039",
+  "parcels": [
+    "230070012",
+    "230070039"
+  ],
+  "area": "Ogden Valley · Weber, UT",
+  "date": "2026-12-30",
+  "lidar": "confirmed",
+  "steep_review": false,
+  "adjoining": 24,
+  "winter_access": {
+    "sources": [
+      {
+        "url": "https://services.arcgis.com/pA2nEVnB6tquxgOW/arcgis/rest/services/sn_gdb/FeatureServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-112.02546696600754,40.96215060197396,-111.18645937807459,41.53609938263004",
+          "inSR": 4326,
+          "where": "routepriority IN ('1','2','3')",
+          "outFields": "objectid,routepriority",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "UDOT",
+        "hits": 509,
+        "role": "maintenance"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49003_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 604,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49005_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 1067,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49011_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 5504,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49029_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 1880,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49033_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 1120,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49043_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 590,
+        "status": "checked",
+        "date": "2026-12-30"
+      },
+      {
+        "name": "TIGER",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_49057_roads.zip",
+        "query": {
+          "bbox": [
+            -112.02546696600754,
+            40.96215060197396,
+            -111.18645937807459,
+            41.53609938263004
+          ],
+          "classes": [
+            "S1100",
+            "S1200",
+            "S1400",
+            "S1500",
+            "S1630",
+            "S1640",
+            "S1740"
+          ]
+        },
+        "role": "network",
+        "hits": 7078,
+        "status": "checked",
+        "date": "2026-12-30"
+      }
+    ],
+    "status": "partly_plowed",
+    "segments": [
+      {
+        "class": "S1400",
+        "source": null,
+        "length_m": 5280.264770656961,
+        "line": [
+          [
+            -111.6145296923362,
+            41.26424933050889
+          ],
+          [
+            -111.61472,
+            41.26529199999999
+          ],
+          [
+            -111.615478,
+            41.26558899999999
+          ],
+          [
+            -111.615448,
+            41.265840999999995
+          ],
+          [
+            -111.615054,
+            41.26622999999999
+          ],
+          [
+            -111.615054,
+            41.26639000000001
+          ],
+          [
+            -111.615236,
+            41.26648099999999
+          ],
+          [
+            -111.61707800000002,
+            41.26681099999999
+          ],
+          [
+            -111.617147,
+            41.26682399999999
+          ],
+          [
+            -111.618785,
+            41.267348999999996
+          ],
+          [
+            -111.6193,
+            41.26741700000001
+          ],
+          [
+            -111.62121,
+            41.26741700000001
+          ],
+          [
+            -111.625284,
+            41.26812400000001
+          ],
+          [
+            -111.625764,
+            41.268100999999994
+          ],
+          [
+            -111.627193,
+            41.268079
+          ],
+          [
+            -111.62713200000002,
+            41.268491
+          ],
+          [
+            -111.626646,
+            41.268994
+          ],
+          [
+            -111.626258,
+            41.269291
+          ],
+          [
+            -111.626258,
+            41.26951999999999
+          ],
+          [
+            -111.626326,
+            41.26956599999999
+          ],
+          [
+            -111.626494,
+            41.269679999999994
+          ],
+          [
+            -111.628404,
+            41.270368
+          ],
+          [
+            -111.629859,
+            41.270413999999995
+          ],
+          [
+            -111.630496,
+            41.27062099999999
+          ],
+          [
+            -111.631587,
+            41.271307
+          ],
+          [
+            -111.63168100000001,
+            41.271341
+          ],
+          [
+            -111.632285,
+            41.271559
+          ],
+          [
+            -111.633559,
+            41.271513999999996
+          ],
+          [
+            -111.634552,
+            41.271624
+          ],
+          [
+            -111.635369,
+            41.271875
+          ],
+          [
+            -111.6365,
+            41.27243300000001
+          ],
+          [
+            -111.636988,
+            41.272857
+          ],
+          [
+            -111.637206,
+            41.273045999999994
+          ],
+          [
+            -111.637331,
+            41.273154
+          ],
+          [
+            -111.637766,
+            41.27408
+          ],
+          [
+            -111.638131,
+            41.274606999999996
+          ],
+          [
+            -111.639103,
+            41.275526
+          ],
+          [
+            -111.639388,
+            41.276475000000005
+          ],
+          [
+            -111.639777,
+            41.27713500000001
+          ],
+          [
+            -111.640047,
+            41.278372
+          ],
+          [
+            -111.64021400000001,
+            41.278636000000006
+          ],
+          [
+            -111.641017,
+            41.279357000000005
+          ],
+          [
+            -111.641013,
+            41.280019
+          ],
+          [
+            -111.6409,
+            41.280460000000005
+          ],
+          [
+            -111.641096,
+            41.280746000000015
+          ],
+          [
+            -111.641816,
+            41.281313000000004
+          ],
+          [
+            -111.64194800000001,
+            41.281666
+          ],
+          [
+            -111.641867,
+            41.282683
+          ],
+          [
+            -111.641474,
+            41.283157
+          ],
+          [
+            -111.641411,
+            41.283232000000005
+          ],
+          [
+            -111.641381,
+            41.283303999999994
+          ],
+          [
+            -111.641092,
+            41.28402
+          ],
+          [
+            -111.640061,
+            41.285006
+          ],
+          [
+            -111.640027,
+            41.28504399999999
+          ],
+          [
+            -111.640223,
+            41.285342
+          ],
+          [
+            -111.640419,
+            41.28558
+          ],
+          [
+            -111.64073600000002,
+            41.285802
+          ],
+          [
+            -111.640829,
+            41.285904
+          ],
+          [
+            -111.640846,
+            41.285923
+          ],
+          [
+            -111.640897,
+            41.28604
+          ],
+          [
+            -111.640984,
+            41.286207
+          ],
+          [
+            -111.641082,
+            41.286365999999994
+          ],
+          [
+            -111.641107,
+            41.28644499999999
+          ],
+          [
+            -111.641138,
+            41.286543
+          ],
+          [
+            -111.641149,
+            41.286562
+          ],
+          [
+            -111.641212,
+            41.286670999999984
+          ],
+          [
+            -111.641238,
+            41.28685099999999
+          ],
+          [
+            -111.641267,
+            41.28690999999999
+          ],
+          [
+            -111.641324,
+            41.28702200000001
+          ],
+          [
+            -111.641091,
+            41.28719399999998
+          ],
+          [
+            -111.640858,
+            41.287344
+          ],
+          [
+            -111.640542,
+            41.287547
+          ],
+          [
+            -111.640061,
+            41.28786899999999
+          ],
+          [
+            -111.639891,
+            41.287983999999994
+          ],
+          [
+            -111.639832,
+            41.28802100000001
+          ],
+          [
+            -111.639406,
+            41.28828599999998
+          ],
+          [
+            -111.639061,
+            41.28849099999999
+          ],
+          [
+            -111.63879100000001,
+            41.28866699999999
+          ],
+          [
+            -111.638418,
+            41.288857
+          ],
+          [
+            -111.638139,
+            41.288971
+          ],
+          [
+            -111.63775700000001,
+            41.28901999999999
+          ],
+          [
+            -111.636722,
+            41.289218
+          ],
+          [
+            -111.635984,
+            41.28933800000001
+          ],
+          [
+            -111.635829,
+            41.28936300000001
+          ],
+          [
+            -111.634755,
+            41.289544
+          ],
+          [
+            -111.634574,
+            41.289715
+          ],
+          [
+            -111.634536,
+            41.28984400000001
+          ],
+          [
+            -111.634571,
+            41.289877999999995
+          ],
+          [
+            -111.634671,
+            41.289974
+          ],
+          [
+            -111.635006,
+            41.290043
+          ],
+          [
+            -111.635037,
+            41.29005
+          ],
+          [
+            -111.635408,
+            41.29007099999999
+          ],
+          [
+            -111.635779,
+            41.290060000000004
+          ],
+          [
+            -111.636089,
+            41.290099
+          ],
+          [
+            -111.636324,
+            41.290166
+          ],
+          [
+            -111.636353,
+            41.290174
+          ],
+          [
+            -111.63643,
+            41.29020400000002
+          ],
+          [
+            -111.636589,
+            41.290265
+          ],
+          [
+            -111.636734,
+            41.290322
+          ],
+          [
+            -111.636879,
+            41.290380000000006
+          ],
+          [
+            -111.636927,
+            41.29039900000001
+          ],
+          [
+            -111.637071,
+            41.29045599999999
+          ],
+          [
+            -111.63712,
+            41.290476
+          ],
+          [
+            -111.63723,
+            41.290565
+          ],
+          [
+            -111.637266,
+            41.29059500000001
+          ],
+          [
+            -111.637487,
+            41.290905
+          ],
+          [
+            -111.637591,
+            41.291003
+          ]
+        ]
+      },
+      {
+        "class": "S1200",
+        "source": "UDOT",
+        "length_m": 25.606345620827486,
+        "line": [
+          [
+            -111.637591,
+            41.291003
+          ],
+          [
+            -111.637872,
+            41.290912
+          ]
+        ]
+      }
+    ],
+    "destination": "winter route",
+    "boundary_gap_m": 0.0,
+    "length_m": 5305.871116277789,
+    "local_m": 5280.264770656961,
+    "unverified_m": 5280.264770656961,
+    "nearest_published_plowed_m": 5280.264770656961,
+    "check": "checked"
+  },
+  "owner_type": {
+    "value": "unknown",
+    "owners_count": null,
+    "rule": "private category does not distinguish entity types",
+    "class_field": "OWN_TYPE",
+    "source_classes": [
+      "Private"
+    ],
+    "status": "checked",
+    "sources": [
+      {
+        "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Parcels_Weber/FeatureServer/0/query",
+        "query": {
+          "f": "json",
+          "where": "PARCEL_ID IN ('230070012','230070039')",
+          "returnGeometry": "false",
+          "outFields": "PARCEL_ID,OWN_TYPE"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      }
+    ]
+  },
+  "easements": {
+    "status": "not_checked",
+    "reason": "Federal centerline services incomplete. No recorded rights inferred.",
+    "sources": [
+      {
+        "url": "https://conservationeasement.us/downloads/",
+        "query": "national download and update status",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "retired, directs users to PAD-US"
+      },
+      {
+        "url": "https://www.sciencebase.gov/catalog/file/get/652d4f80d34e44db0e2ee45c?f=__disk__f4%2Ff8%2Fe8%2Ff4f8e81e9f31b4484d6d99349fb34e1a39e32dde",
+        "query": {
+          "layer": "PADUS4_0Easement_State_UT",
+          "bounds": [
+            -1296738.6352851477,
+            2131002.1723768986,
+            -1286832.4998123609,
+            2135618.950606356
+          ],
+          "crs": "ESRI:102039",
+          "operation": "intersect parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor roads",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Trails/FeatureServer/4/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Nonmotorized_Trails/FeatureServer/6/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM nonmotor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/2/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM trails",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.6631679957429,41.23496300988567,-111.54521012650629,41.26473293936128",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS trails",
+        "reason": "ConnectTimeout or incomplete response"
+      }
+    ],
+    "features": []
+  },
+  "land_exchange_or_deed_limits": {
+    "status": "not_checked",
+    "reason": "Active exchanges and recorded limits require agency and recorder review",
+    "deed_restrictions": "not_available_public (county recorder search required)",
+    "sources": [
+      {
+        "url": "https://www.fs.usda.gov/sopa/",
+        "query": "Weber County, UT / Uinta-Wasatch-Cache / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://www.fs.usda.gov/r04/uwcnf/projects",
+        "query": "Weber County, UT / Uinta-Wasatch-Cache / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://eplanning.blm.gov/",
+        "query": "Weber County, UT / Uinta-Wasatch-Cache / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "landing page only, area-specific project review required"
+      },
+      {
+        "url": "https://trustlands.utah.gov/land-exchanges/",
+        "query": "Weber County, UT / Uinta-Wasatch-Cache / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://www.federalregister.gov/api/v1/documents.json",
+        "query": {
+          "conditions[term]": "\"Weber County\" AND (\"land exchange\" OR \"land acquisition\")",
+          "conditions[publication_date][gte]": "2023-01-01",
+          "conditions[publication_date][lte]": "2026-12-30",
+          "conditions[agencies][]": [
+            "land-management-bureau",
+            "forest-service"
+          ],
+          "fields[]": [
+            "document_number",
+            "publication_date"
+          ],
+          "per_page": 100
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "count": 0,
+        "notices": []
+      },
+      {
+        "url": "https://gis.trustlands.utah.gov/mapping/rest/services/Exchanges_Dingell/FeatureServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.78360440536655,41.144144703406376,-111.4253064786447,41.3553115913031",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "Dingell",
+        "hits": 0
+      },
+      {
+        "url": "https://gis.trustlands.utah.gov/mapping/rest/services/Exchanges_Recreation/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.78360440536655,41.144144703406376,-111.4253064786447,41.3553115913031",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "Recreation",
+        "hits": 0
+      }
+    ],
+    "nearby": []
+  },
+  "sale_status": {
+    "status": "checked",
+    "value": "no_listing_found",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "230070012",
+            "230070039"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "sha256": "05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a",
+        "rows": 21205,
+        "point_hits": 0,
+        "token_hits": 0
+      },
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/manifest.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "230070012",
+            "230070039"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/listings.json",
+        "sha256": "e62929ca3cc623ced134c42940dd23514305d857de2c8fc26b30df9ade55ecea",
+        "rows": 21265,
+        "point_hits": 0,
+        "token_hits": 0
+      }
+    ]
+  },
+  "summary": {
+    "status": "checked",
+    "line": "No listing match. Verify title, rights, winter access and permits before relying on the site.",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/data/snowrecon_us_lidar_west.json",
+        "query": "UT-WEBER-230070012--230070039",
+        "date": "2026-12-30",
+        "status": "checked"
+      }
+    ]
+  },
+  "winter_road_evidence": {
+    "date": "2026-12-30",
+    "status": "unknown",
+    "total_m": 5305.871116277788,
+    "segments": [
+      {
+        "length_m": 3285.5594216719396,
+        "jurisdiction": "unknown",
+        "land_class": [],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.0,
+        "end_fraction": 0.6222338394714922,
+        "sections": [
+          "UT260060N0030E0SN080",
+          "UT260060N0030E0SN090",
+          "UT260060N0030E0SN160"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 447.71545042920997,
+        "jurisdiction": "unknown",
+        "land_class": [
+          [
+            "FED",
+            "USFS"
+          ]
+        ],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.6222338394714922,
+        "end_fraction": 0.7070241804629547,
+        "sections": [
+          "UT260060N0030E0SN050",
+          "UT260060N0030E0SN060",
+          "UT260060N0030E0SN080"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 80.4551777874196,
+        "jurisdiction": "unknown",
+        "land_class": [],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.7070241804629547,
+        "end_fraction": 0.7222611394568519,
+        "sections": [
+          "UT260060N0030E0SN060"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 225.32764738972787,
+        "jurisdiction": "unknown",
+        "land_class": [
+          [
+            "FED",
+            "USFS"
+          ]
+        ],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.7222611394568519,
+        "end_fraction": 0.7649346903442807,
+        "sections": [
+          "UT260060N0030E0SN050",
+          "UT260060N0030E0SN060"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 1241.2070733786643,
+        "jurisdiction": "Utah inventory",
+        "land_class": [
+          [
+            "FED",
+            "USFS"
+          ]
+        ],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.7649346903442807,
+        "end_fraction": 1.0,
+        "inventory": [
+          [
+            "Utah inventory",
+            "unknown"
+          ]
+        ],
+        "sections": [
+          "UT260060N0030E0SN050"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 25.606345620827486,
+        "jurisdiction": "state highway",
+        "land_class": [
+          [
+            "FED",
+            "USFS"
+          ]
+        ],
+        "winter": "unknown",
+        "access_status": "public_road",
+        "kind": "S1200",
+        "path_index": 1,
+        "start_fraction": 0.0,
+        "end_fraction": 1.0,
+        "sections": [
+          "UT260060N0030E0SN050"
+        ],
+        "mlrs": "no_case_found",
+        "source": "UDOT",
+        "route": {
+          "roadname": "0039PM",
+          "routepriority": "3",
+          "servicestatus": null
+        },
+        "reason": "Priority route only. Confirm location against UDOT seasonal closure gates before crediting winter service."
+      }
+    ],
+    "unknown_km": 5.305871116277788,
+    "unplowed_km": 0.0,
+    "reason": "Unknown service needs the road authority’s plow schedule, signed gate and winter order checks, and any private maintenance agreement. Zero confirmed unplowed distance does not imply plowing.",
+    "sources": {
+      "UDOT": {
+        "url": "https://services.arcgis.com/pA2nEVnB6tquxgOW/arcgis/rest/services/sn_gdb/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.63887182588594,41.28991217411406,-111.63659117411406,41.292002825885945",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "roadname,routepriority,servicestatus",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 1,
+        "bytes": 1903,
+        "status": "checked"
+      },
+      "mvum": {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "ID,PASSENGERVEHICLE,PASSENGERVEHICLE_DATESOPEN",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "status": "unknown",
+        "reason": "ConnectTimeout"
+      },
+      "usfs": {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "ID,JURISDICTION,OPER_MAINT_LEVEL",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "status": "unknown",
+        "reason": "ConnectTimeout"
+      },
+      "route": {
+        "date": "2026-12-30",
+        "url": "https://github.com/Horizon88/land-app/blob/7dc350f882d5d9fbe03bb8beb4a827240e2d333d/data/snowrecon_us_due_diligence/UT-WEBER-230070012--230070039.json",
+        "query": "UT-WEBER-230070012--230070039",
+        "status": "checked"
+      },
+      "closure": {
+        "date": "2026-12-30",
+        "url": "https://connect.udot.utah.gov/current-conditions/seasonal-roads/",
+        "query": "seasonal road restrictions",
+        "status": "unknown",
+        "reason": "HTTP 403. Check current UDOT gates."
+      }
+    },
+    "path_ref": "winter_access",
+    "forest_road": {
+      "maintenance_level": "unknown",
+      "mvum_season": "unknown",
+      "easement": "unknown",
+      "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
+    }
+  },
+  "legal_access": {
+    "date": "2026-12-30",
+    "status": "no_public_access_found",
+    "cases": {},
+    "sources": {
+      "acq": {
+        "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "CSE_NR,BLM_PROD,CSE_DISP",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 42,
+        "status": "checked"
+      },
+      "fee": {
+        "url": "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/Manager_Name_PADUS/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "Own_Type,Mang_Name",
+          "where": "Category='Fee'",
+          "geometryPrecision": 6
+        },
+        "date": "2026-12-30",
+        "count": 1,
+        "bytes": 145760,
+        "status": "checked"
+      },
+      "gtlf": {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 98,
+        "status": "checked"
+      },
+      "limited": {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Limited_Public_Motorized_Roads/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 98,
+        "status": "checked"
+      },
+      "plss": {
+        "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "FRSTDIVID",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 9,
+        "bytes": 8108,
+        "status": "checked"
+      },
+      "row": {
+        "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_LUA_ROW/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "CSE_NR,BLM_PROD,CSE_DISP",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 42,
+        "status": "checked"
+      },
+      "utah": {
+        "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.64234782179604,41.26384938054404,-111.61412974237136,41.29140293035438",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,STATUS,CARTOCODE,ACCESSCODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 23,
+        "bytes": 13923,
+        "status": "checked"
+      }
+    },
+    "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
+    "segment_ref": "winter_road_evidence.segments"
+  }
+}

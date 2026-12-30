@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot count and return · Niseko & Rusutsu</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 16px 44px;max-width:990px;background:#0c191d;color:#ecf3f2;font:15px/1.5 system-ui,sans-serif}
+header,section{margin-bottom:22px}
+header small,h2,a{color:#7ee1d9}
+small{letter-spacing:.09em;font-weight:700}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.13;margin:12px 0}
+h2{font-size:18px;margin:0 0 6px}
+p{margin:6px 0;color:#c2d2d4}
+#result{border-left:3px solid #ecbc71;padding-left:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#map{height:350px;background:#20363f;border-radius:10px}
+select{background:#17323a;color:white;border:1px solid #4f686e;font:inherit;border-radius:6px;width:100%;padding:9px;margin:0 0 10px}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;padding:8px 3px;border-bottom:1px solid #2b4247}
+td:first-child,th:first-child{text-align:left}
+th{color:#abc6ca;font-size:12px}
+tr.selected{background:#1a3e43}
+details{margin:12px 0}summary{cursor:pointer;color:#7ee1d9}
+#overlaps td:first-child{font:12px monospace}#overlaps td{font-size:13px}
+#skipped li{margin:8px 0;overflow-wrap:anywhere}
+#restrict{accent-color:#ff8872}label{display:block;margin:10px 0;color:#ffac9c}
+#diagnostics td{font-size:13px}#legend{font-size:13px;color:white}
+@media(max-width:720px){.grid{display:block}#map{height:290px}body{padding-top:16px}}
+</style>
+<header>
+<small>SNOWRECON / 120 &nbsp; · &nbsp; HOKKAIDO</small>
+<h1>Does adding lots extend the return?</h1>
+<p id="result">Reading measured assemblies…</p>
+</header>
+<div class="grid">
+<section>
+<select id="choice" aria-label="Measured assembly"></select>
+<div id="map"></div>
+<p id="legend">White · seed &nbsp; <span style="color:#3de5f4">Cyan · added lot</span> &nbsp; <span style="color:#ffc35e">Gold · graded track</span> &nbsp; Violet · clear ray</p>
+<p id="detail"></p>
+<label><input type="checkbox" id="restrict"> Adjoining lots and restricted overlaps</label>
+</section>
+<section>
+<h2>Best return by lot count</h2>
+<table>
+<thead><tr><th>Seed</th><th>Lots</th><th>Tested</th><th>Best m</th></tr></thead>
+<tbody id="cost"></tbody>
+</table>
+<p>Best uses the higher of the natural median and the weaker graded grid. A missing grid gives no graded credit. The natural lower quartile remains a separate gate.</p>
+<p id="limits"></p>
+<p id="binding"></p>
+<a href="index.html?plot=11a2741b6cfb#snowrecon-discretion-sweep">Review the original Kutchan seed in Plot Swipe ↗</a>
+</section>
+</div>
+<section>
+<h2>Why adjoining lots were held</h2>
+<p>Maximum width is the diameter of the largest circle inside each mapped overlap, calculated in local metres to 1 mm. Widths of 5 m or less need review. Percentages use the adjoining lot’s area. Layers can overlap.</p>
+<table><thead><tr><th>Lot hash / layer</th><th>Area m²</th><th>Lot %</th><th>Width m</th></tr></thead><tbody id="overlaps"></tbody></table>
+</section>
+<details><summary>Kutchan · seven- and eight-lot terrain checks</summary>
+<p>Each combination includes restricted farmland. Both grids reached 150 m only when adding d56d5c alone or with 72a2f6. No straight lift fit. A dash means the grid yielded no graded result. None counts as an eligible site or a lookup. Added lots use the first six characters of the hashes above.</p>
+<table><thead><tr><th>Added lots</th><th>3 m grid</th><th>5 m grid</th><th>Lift</th></tr></thead><tbody id="diagnostics"></tbody></table>
+</details>
+<details><summary id="skipTitle"></summary>
+<p>Each entry extends the same three-lot seed. The 25-variant cap was reached before these combinations could be measured.</p>
+<ol id="skipped"></ol></details>
+<details><summary>Town census and method</summary>
+<p>Two- and three-lot cores with complete DEM1A need a natural median of at least 110 m or both graded grids at least 120 m. Kutchan is a separate six-lot retest. Extensions use whole lots within three times the original area, up to 25 tests per seed.</p>
+<table><thead><tr><th>Town</th><th>Full DEM</th><th>Seeds</th><th>Variants</th></tr></thead><tbody id="towns"></tbody></table>
+<p>古平町 · Three Run 115 sets need steep terrain review. Each recorded 107.5 m sustained above 35°. The source lacks a mapped cat route and return showing avoidance. Counts refer to mapped parcels. Shared title is unknown.</p>
+<p>Sources · Local MOJ 2026 archives, AMX 2024 screen, GSI elevation and topographic tiles, OSM roads and lifts. Bare-earth views leave trees unmodelled.</p>
+</details>
+<script src="vendor/leaflet.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const fmt=x=>x==null?'—':x.toFixed(2);
+function line(id,values,key){
+  const tr=el(id).insertRow();
+  if(key)tr.dataset.key=key;
+  values.forEach(v=>tr.insertCell().textContent=v);
+}
+async function start(){
+  const d=await (await fetch('snowrecon_niseko_midlot.json')).json();
+  const rows=[...d.seeds,...d.variants], [kut,rank]=d.seeds;
+  const bySeed=r=>d.seeds.find(s=>s.id===(r.seed||r.id));
+  const best=d.cost.find(x=>x.seed===rank.id&&x.lot_count===4);
+  el('result').textContent=d.variants.length+' extensions tested · '+d.sites.length+' new sites. The best four-lot return in 蘭越町 was '+fmt(best.vertical)+' m. The three-lot seed reached the same height.';
+  const incomplete=d.variants.filter(r=>r.graded_3m==null||r.graded_5m==null);
+  el('limits').textContent=incomplete.length+' of '+d.variants.length+' extensions lack a complete pair of graded grids. Graded discretion remains undetermined for the five- and six-lot Rankoshi sets.';
+  for(const s of d.seeds){
+    line('overlaps',[s.town,'','','']);
+    for(const [key,clips] of Object.entries(s.overlaps)){
+      for(const hit of clips){
+        line('overlaps',[key.slice(0,12)+' '+hit.source.replace('_',' ')+(hit.review?' · review':''),
+          fmt(hit.area_m2),hit.pct.toFixed(4),hit.width_m.toFixed(3)]);
+      }
+    }
+  }
+  for(const r of d.diagnostics){
+    line('diagnostics',[r.lots.slice(kut.lot_count).map(k=>k.slice(0,6)).join(' + '),
+      fmt(r.graded_3m),fmt(r.graded_5m),r.tbar==null?'—':r.tbar?'Fits':'Fails']);
+  }
+  el('skipTitle').textContent='Rankoshi · '+d.untested.length+' untested combinations';
+  for(const r of d.untested){
+    const li=document.createElement('li');
+    li.textContent=r.lots.length+' lots · '+r.reason+' · '+r.lots.slice(rank.lot_count).map(k=>k.slice(0,12)).join(' + ');
+    el('skipped').append(li);
+  }
+  for(const r of rows){
+    const label=r.lot_count+' lots · '+r.town+' · '+(r.seed?r.outline.slice(0,8):'seed');
+    el('choice').add(new Option(label,r.outline));
+  }
+  for(const r of d.cost){
+    const s=d.seeds.find(x=>x.id===r.seed);
+    if(r.lot_count>=s.lot_count)line('cost',[s.town,r.lot_count,r.measured,fmt(r.vertical)],r.best);
+  }
+  for(const [name,c] of Object.entries(d.census)){
+    line('towns',[name,Object.values(c).reduce((a,b)=>a+b,0)-(c.incomplete||0),
+      d.seeds.filter(r=>r.town===name).length,d.variants.filter(r=>r.town===name).length]);
+  }
+  el('binding').textContent='倶知安町 · '+kut.graded_5m+' m on the 5 m grid, '+fmt(150-kut.graded_5m)+' m short. All '+Object.keys(kut.neighbors).length+' adjoining lots have farmland overlaps wider than 5 m. Straight lift failed. Discretion and prefectural forest review remain open.';
+  const map=L.map('map',{scrollWheelZoom:false});
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{attribution:'GSI Japan',maxNativeZoom:18,maxZoom:20}).addTo(map);
+  const group=L.featureGroup().addTo(map);
+  function draw(){
+    const r=rows.find(x=>x.outline===el('choice').value),s=bySeed(r);
+    group.clearLayers();
+    r.lots.forEach(k=>L.geoJSON(d.shapes[k],{style:{color:s.lots.includes(k)?'#fff':'#3de5f4',weight:2,fillOpacity:.17}}).addTo(group));
+    if(el('restrict').checked){
+      for(const [k,clips] of Object.entries(s.overlaps)){
+        L.geoJSON(d.shapes[k],{style:{color:'#ffd1c6',dashArray:'4 5',weight:1,fillOpacity:.04}}).addTo(group);
+        for(const hit of clips)L.geoJSON(hit.geometry,{style:{color:'#ff7157',fillOpacity:.6,weight:2}})
+          .bindTooltip(k.slice(0,12)+' · '+hit.source+' · '+hit.width_m.toFixed(3)+' m').addTo(group);
+      }
+    }
+    map.fitBounds(group.getBounds(),{padding:[14,14]});
+    if(r.track)L.geoJSON(r.track,{style:{color:'#ffc35e',weight:4}}).addTo(group);
+    for(const key of r.view.clear)L.polyline([r.view.point,d.targets[key]].map(([x,y])=>[y,x]),{color:'#d1a4ff',dashArray:'5 6'}).addTo(group);
+    el('detail').textContent=fmt(r.ha)+' ha · natural median / p25 '+fmt(r.median)+' / '+fmt(r.p25)+' m · graded 3 / 5 m grids '+fmt(r.graded_3m)+' / '+fmt(r.graded_5m)+' m · straight lift '+(r.tbar?'fits':'failed')+' · clear targets '+(r.view.clear.join(', ')||'none confirmed')+(r.seed?' · held on return':'');
+    document.querySelectorAll('#cost tr').forEach(t=>t.classList.toggle('selected',t.dataset.key===r.outline));
+    history.replaceState(null,'','#'+r.outline);
+  }
+  if(rows.some(r=>r.outline===location.hash.slice(1)))el('choice').value=location.hash.slice(1);
+  el('choice').onchange=draw;
+  el('restrict').onchange=draw;
+  draw();
+}
+start().catch(e=>{el('result').textContent='Survey unavailable';throw e});
+</script>
+</html>
