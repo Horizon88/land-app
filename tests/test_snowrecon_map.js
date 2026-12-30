@@ -44,10 +44,10 @@ function client(storage = memoryStorage()) {
 test('Keeps uses plot metrics and omits missing measurements and placeholder ranks', () => {
   const {api} = client();
   const row = {metrics:{area_ha:13.24,vertical_m:420,score:78},rank_score:0};
-  assert.deepEqual([...api.plotStats(row,{})],['13.2 ha','420 m vertical','Score 78']);
+  assert.deepEqual([...api.plotStats(row,{})],['13.2 ha','420 m vertical']);
   assert.deepEqual([...api.plotStats({rank_score:0},{})],[]);
   assert.deepEqual([...api.plotStats({m2:25000},{drop:340,score:0,scan:1})],
-    ['2.5 ha','340 m vertical','Estimated score 0']);
+    ['2.5 ha','340 m vertical']);
 });
 
 function room(name, initial = {}) {
@@ -334,6 +334,8 @@ function syncUI(storage) {
     section('  function archiveUrl(', '  // ---- watchlist'),
     section("  document.getElementById('exportBtn').onclick", '  // ---- photo lightbox'),
     'let snowTab="japan", snowIdx=0, snowHist=[], snowList, tphoto, tbad;',
+    'const landOf=new WeakMap();',
+    section('  function landMark(', '  function deckOptions('),
     section('  function snowMark(', '  function closeTriage()'),
     section('  function loadWatch()', '  // ---- deal tracking'),
     'function bindNote(r){'+section("    const dn=document.getElementById('dealNotes')", "    detailBg.classList.add('show')")+'}',
@@ -2028,7 +2030,7 @@ test('Lines loads once, shows only the active plot and ignores a late response a
     return new Promise(done => { resolve=done; });
   };
   sandbox.L.geoJSON = (features, opts) => {
-    drawn = features.map(f => opts.style(f).color);
+    (drawn ||= []).push(...features.map(f => opts.style(f).color));
     assert.equal(opts.interactive, false);
     return sandbox.L.featureGroup();
   };
@@ -2043,7 +2045,7 @@ test('Lines loads once, shows only the active plot and ignores a late response a
   await pending;
   assert.equal(layers.size, 0);
   await button.onclick();
-  assert.deepEqual(drawn, ['#8020dc','#16d766']);
+  assert.deepEqual(drawn, ['#fff','#000000','#16d766']);
   assert.equal(layers.size, 1);
   await button.onclick();
   assert.equal(button['aria-pressed'], 'false');

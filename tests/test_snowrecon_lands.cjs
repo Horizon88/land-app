@@ -1,0 +1,138 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {criteria,score,option,lands,sameLand,blockReason}=require('../docs/snowrecon_lands.js');
+
+test('the same fixed weights produce exactly the displayed tenths',()=>{
+  assert.equal(criteria.reduce((n,[,,max])=>n+max,0),100);
+  const full={road:100,vertical:500,back:600,mix:60,steep:0,run:50,depth:150,storm:3,
+    cat:150,lift:true,days:5,lots:1,same:true,view:true,adjacent:true};
+  assert.equal(score(full).total,100);
+  assert.equal(score({}).total,0);
+  assert.equal(score({}).ceiling,100);
+  assert.equal(score({road:1500,vertical:100,back:0}).ceiling,50);
+  assert.equal(score({road:800,vertical:300,back:300}).total,25);
+  assert.equal(score({mix:30,steep:15,run:125}).total,6);
+  for(const input of [full,{}, {road:749.45,vertical:254.83,days:3.14,lift:false}]){
+    const result=score(input);
+    assert.equal(result.total,result.parts.reduce((sum,p)=>sum+Math.round(p.points*10),0)/10);
+    assert.equal(result.ceiling,result.total+result.parts.filter(p=>!p.known).reduce((n,p)=>n+p.max,0));
+    assert.ok(result.parts.filter(p=>!p.known).every(p=>p.value==='unknown'&&p.points===0));
+  }
+});
+const row=(id,parcel,road_m,flags={})=>option({cf:'USA',snowrecon_id:id},{parcel,road_m,area:'Lewis, WA',...flags});
+test('fixed anchor stops chains and sorts failed options last even with a better score',()=>{
+  const a=row('A','1+2',110),b=row('B','2 + 3',200),c=row('C','3+4',300);
+  const failed=row('D','2',0,{gates:{floor:{pass:false}}});
+  const resort=row('E','7',0,{resort_owned:true});
+  assert.deepEqual(lands([failed,c,b,resort,a]).map(g=>g.map(o=>o.r.snowrecon_id)),[['A','B','D'],['C'],['E']]);
+  assert.ok(blockReason({cf:'Japan',doyu_pct:20},{}));
+  assert.ok(blockReason({cf:'Japan'},{jp_base:false}));
+  assert.ok(blockReason({cf:'USA'},{owner_type:'resort/club'}));
+  assert.match(blockReason({cf:'USA'},{skiAreas:[{pct:100}]}),/overlap.*unverified/);
+  assert.equal(blockReason({cf:'USA'},{resort_status:'clear',skiAreas:[{pct:100}]}),'');
+  assert.match(blockReason({cf:'USA'},{resort_status:'owned'}),/ownership/);
+});
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]].map(p=>p.map(t=>t/111320));
+const shape=(rings,cf='Japan')=>option({cf,plotGeometry:{type:'Polygon',coordinates:rings}},{});
+test('material polygon overlap excludes holes, edge slivers and different countries',()=>{
+  const a=shape([rect(0,0,100,100),rect(10,10,60,60)]);
+  for(const x of [95,97,100,101])assert.equal(sameLand(a,shape([rect(x,0,50,50)])),false);
+  assert.ok(sameLand(a,shape([rect(94,0,50,50)])));
+  assert.ok(!sameLand(a,shape([rect(20,20,20,20)])));
+  assert.ok(!sameLand(a,shape([rect(80,80,20,20)],'USA')));
+  assert.ok(!sameLand(row('A','1',0),row('B','11',0)));
+});
+test('raw relief alone, unverified ownership and missing measurements are not evidence',()=>{
+  const o=option({cf:'Japan'},{drop:600,lot_count:2});
+  assert.equal(o.facts.vertical,undefined);
+  assert.equal(o.facts.same,undefined);
+  assert.equal(o.total,3);
+  assert.equal(o.ceiling,99);
+});
+
+test('rule 4 retains the raw steep gate and only waives it for a routed review',()=>{
+  const {rows}=require('../docs/snowrecon_us/owner-blocks/layouts.json');
+  const source=rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
+  assert.equal(source.tier,'steep terrain review');
+  assert.equal(blockReason({},source),'');
+  assert.equal(source.gates.steep.pass,false);
+  assert.match(blockReason({},{...source,cat_clear:false}),/steep/);
+  assert.match(blockReason({},{...source,gates:{...source.gates,road:false}}),/road/);
+  const hits=require('../docs/snowrecon_us/owner-windows/ski-areas.json');
+  for(const skiAreas of Object.values(hits))
+    assert.match(blockReason({},{tier:'pass',skiAreas}),/overlap.*unverified/);
+});
+
+test('steep lengths, terrain percentages and snow depth keep their source units',()=>{
+  const b=option({cf:'USA',deck:'bitterroot'},{steep:42.8,plot_mesh_cm:121});
+  assert.equal(b.facts.steep,42.8);
+  assert.equal(b.facts.run,undefined);
+  assert.equal(b.parts.find(p=>p.key==='run').points,0);
+  assert.equal(b.facts.depth,121);
+  assert.equal(option({cf:'USA'},{steep:true}).facts.run,undefined);
+  assert.equal(option({cf:'Japan',review:{}},{steep:44}).facts.run,44);
+  assert.equal(option({cf:'USA'},{steep_run_m:105}).facts.run,105);
+});
+
+test('capacity compares four riders, never falls back to gross pilot days',()=>{
+  const days=(r,v)=>option(r,v).facts.days;
+  assert.equal(days({deck:'bitterroot'},{capacity_days:2,private_days:2}),2);
+  assert.equal(days({deck:'west-us'},{pilot_capacity_days:2}),undefined);
+  assert.equal(days({deck:'west-us'},{pilot_capacity_days:2,calibration:{gates:{capacity:{value:1.3}}}}),1.3);
+  assert.equal(days({deck:'montana'},{capacity_days:1.25}),3.75);
+  assert.equal(days({cf:'Japan',review:{}},{capacity:[{tier:0,capacity_days:0.45}]}),1.35);
+  assert.equal(days({review:{}},{capacity_days:1.25}),undefined);
+  assert.equal(days({}, {days:7.8}),7.8);
+});
+
+test('local parcel IDs have jurisdictions and different identity systems allow interior matching',()=>{
+  const a=row('A','42',0);
+  assert.ok(!sameLand(a,row('B','42',0,{area:'Lewis, ID'})));
+  assert.ok(!sameLand(a,row('B','42',0,{area:'King, WA'})));
+  const jp=(x,p)=>option({cf:'Japan',plotGeometry:{type:'Polygon',coordinates:[rect(x,0,100,100)]}},
+    {town:'町',refs:[p]});
+  const hashed=jp(0,{hash:'a'});
+  assert.ok(sameLand(hashed,jp(90,{所在:'字',地番:'1'})));
+  assert.ok(!sameLand(hashed,jp(95,{所在:'字',地番:'1'})));
+  assert.ok(!sameLand(hashed,jp(0,{hash:'b'})));
+});
+
+test('operating footprints and use status are separate from proximity and ownership',()=>{
+  const data=require('../docs/snowrecon_story.json');
+  const story=require('../docs/snowrecon_story.js').storyBlock(data,String);
+  const japan={cf:'Japan'};
+  for(const id of ['SR-OG058','SR-OG035'])
+    assert.match(blockReason(japan,story.skiArea(id)),/Mapped ski-area overlap/);
+  assert.equal(story.skiArea('SR-OSA-B01').formerStatus,'abandoned');
+  for(const id of ['SR-OSA-B01','HON-018','HON-013'])
+    assert.equal(blockReason(japan,story.skiArea(id)),'');
+  assert.match(blockReason({land_status:'operating resort or private club land'},{}),/Operating resort/);
+  const o=row('A','42',0,{land_status:'owner not checked'});
+  assert.equal(o.blocked,'');
+  assert.match(require('../docs/snowrecon_lands.js').panel([o],o,1,()=>'',String),/owner not checked/);
+});
+
+test('boundary and no-clear concerns cannot waive independent failures or clearing inside forest',()=>{
+  const edge=require('../docs/snowrecon_honshu_edge.json').card;
+  const o=option({cf:'Japan',edge},{});
+  assert.deepEqual(o.labels,['622-2','622-1']);
+  assert.equal(o.blocked,'');
+  assert.match(o.concern,/2.11 m/);
+  const jp={cf:'Japan',hoan_pct:1};
+  const through={jp_skithru:true,jp_base:true};
+  assert.equal(blockReason(jp,through),'');
+  assert.match(option(jp,through).concern,/no clearing/);
+  assert.match(blockReason(jp,{...through,clearing:true}),/Protection/);
+  assert.match(blockReason({...jp,kokuyu_pct:1},through),/National/);
+  assert.equal(blockReason(jp,{jp_base:false,overlap_width_m:5}),'');
+  assert.match(blockReason(jp,{tier:'sliver_review',overlap_width_m:5.1}),/Protection/);
+  assert.match(blockReason(jp,{tier:'sliver_review',gates:{road:false}}),/road/);
+});
+
+test('mapped cat and west descent suffice for steep review even with a steep return',()=>{
+  const v={gates:{steep:false},failed:['steep'],return_clear:false,
+    sustained_cells_touched:{cat:0,return:2,west_descent:0}};
+  assert.equal(blockReason({},v),'');
+  assert.match(blockReason({},{...v,failed:['steep','floor']}),/floor/);
+  assert.match(blockReason({},{...v,cat_clear:false}),/steep/);
+});

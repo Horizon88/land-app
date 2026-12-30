@@ -1,3 +1,7 @@
+import {screenLand,resortLast} from './snowrecon_us/land-status.js';
+export {screenLand,resortLast};
+export {landNotice,landLabel} from './snowrecon_us/land-status.js';
+
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   'yubari-ring':'Yubari · MOJ lots',
@@ -100,6 +104,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    function listingFor(v){
+      const failed=v.tier==='fail';
+      screenLand(tab,v);
+      const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      listing.rejected=failed;
+      return listing;
+    }
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
     if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
     if(tab==='furano-verified') return (await import('./snowrecon_furano_verified.js')).cards(readJSON);
@@ -193,7 +204,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
       return rows.map(row=>deep.lines[row.snowrecon_id]?
         {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
-        ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
+        ...listingFor(v),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
       }));
     }
@@ -213,14 +224,24 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         const audit=await readJSON('snowrecon_us/lidar-blocks-wywaut.json').catch(()=>({rows:[],lines:{}}));
         rows.push(...audit.rows);
         for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id] ?? v.blockLidar;
+        const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
+        const audited=await reviewRow();
+        const source=rows.find(v=>v.snowrecon_id===audited.snowrecon_id);
+        if(source) source.measurements=audited.measurements;
       }
       return rows.map(v=>({
-        ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
+        ...listingFor(v),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
       }));
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    // This list shares a plot with owner-windows. Keep its existing-use
+    // evidence even when Clearwater is opened first from a direct link.
+    if(tab==='clearwater'){
+      const areas=await readJSON('snowrecon_us/owner-windows/ski-areas.json');
+      for(const v of data.rows) v.skiAreas=areas[v.snowrecon_id];
+    }
     if(tab==='central-mt'){
       const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
       data={...data,rows:[...data.rows,await reviewRow()]};
@@ -258,7 +279,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
-      const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      const listing=listingFor(v);
       if(tab==='mt-assemblies-2'||tab==='mt-assemblies-3'){
         listing.westNeighbors=contexts[v.seed];
         listing.priorSite=extensions[v.snowrecon_id]?.[0];
@@ -270,12 +291,15 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         winterAccess:access?.paths?.find(p=>p.representative===listing.snowrecon_id),
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
         legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
-        rejected:v.tier==='fail'||rejected.includes(v)};
+        rejected:listing.rejected||rejected.includes(v)};
     }).sort((a,b)=>(order[a.review.tier]??2)-(order[b.review.tier]??2));
   }
   function ensure(tab){
     if(!handles(tab)||cache.has(tab)) return;
-    if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>cache.set(tab,rows)).finally(()=>pending.delete(tab)));
+    if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>{
+      if(country(tab)==='USA') rows.sort(resortLast);
+      cache.set(tab,rows);
+    }).finally(()=>pending.delete(tab)));
     return pending.get(tab);
   }
   function plots(tab){ return handles(tab)?(cache.get(tab)||[]):base(tab); }
@@ -303,6 +327,12 @@ export function summary(r){
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
       v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
+    if(v.snowrecon_id==='FSE-12-MT-E0EBF246D0D6F66C')
+      lines.push('Easement review · No ground outside mapped easements in 26 small layouts. Public access closed on NCED records. Lift rights unknown.');
+    if(v.snowrecon_id==='FSE-6-MT-13EA6937E34E8E9D')
+      lines.push('Easement review · No clear layout passed. Best remaining return 153.733154296875 m, road 1,034.43 m, capacity 1.48 days. Lift rights unknown.');
+    if(['FSE-309-WA-180C68A6D254C193','FSE-289-WA-A5A35121B8C52BC3'].includes(v.snowrecon_id))
+      lines.push('Lidar unavailable · NOAA tile gaps. Pending usable 1 m coverage.');
     if(v.lidar_audit) lines.push(...v.lidar_audit,'Published measurements and mapped routes');
     if(v.block_basis && v.check?.penalty_points) lines.push('Steep terrain penalty · '+v.check.penalty_points+' points');
     if(v.check?.steep_review) lines.push('Steep terrain review · mapped cat and return avoid >35° cells. Avalanche safety unknown.');
@@ -432,7 +462,7 @@ export function summary(r){
     lines.push(v.ak_region+' · R0 '+(v.ak_validation==='validated'?'validated':'unverified'));
     if(v.ownership==='native_corporation') lines.push('Includes Native corporation land · eligibility unresolved');
   }
-  if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
+  if(r.priorSite && v.tier!=='Not a lead') lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
   if(miss || v.tier==='discretion'||v.shortfall_m!=null){
