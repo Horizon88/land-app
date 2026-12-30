@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
 const deck='fs-edge';
-const rows=['mt'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
-const benchmark=rows.find(v=>v.lidar_class==='confirmed');
+const rows=['mt','id-counties'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
+const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -38,7 +38,7 @@ const benchmark=rows.find(v=>v.lidar_class==='confirmed');
         console.log(width,row.snowrecon_id);
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
-        if(row.tier==='pass' && row.lidar_class==='confirmed'){
+        if(row.area.endsWith(', MT') && row.tier==='pass' && row.lidar_class==='confirmed'){
           assert.equal(row.dd_lines.length,6);
           for(const line of row.dd_lines) assert.ok(text.includes(line),line);
           assert.ok(text.includes(row.dd_date));
