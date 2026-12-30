@@ -44,9 +44,18 @@ def check(data):
                 else:
                     book.require(s[k] == v, "source " + k)
     book.require(rows == sorted(rows, key=book.ranking), "order")
+    sites = {r["id"]: r["site"] for r in book.inputs.cached_payload(book.inputs.LOT_MIN)["rows"] if "site" in r}
+    book.require([r["id"] for r in data["reductions"]] ==
+                 sorted(sites, key=lambda k: sites[k]["lot_count"]), "reduction order")
     seen = set()
     for i, s in enumerate(rows, 1):
         book.require(i == s["rank"] and s["lookup_now"] == book.lookup(s), "lookup")
+        site = sites.get(s["id"], s)
+        primary = s.get("primary_hashes", s["audit"]["hashes"])
+        book.require(primary == site["audit"]["hashes"] and
+                     len(primary) == s["lot_count"] and
+                     set(primary) <= set(s["audit"]["hashes"]) and
+                     s["pitch"] == book.minimum.label(len(primary)), "primary lots")
         hashes = set()
         for c in [s] + s["alternatives"]:
             lots = {p["hash"] for p in c["map"]["parcels"]}

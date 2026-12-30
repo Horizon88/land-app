@@ -33,7 +33,7 @@ window.CandidateBook = (() => {
     return "";
   }
   function picker(s, esc, rows) {
-    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${c.rank} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
+    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${c.rank} · ${c.lot_count} lot${c.lot_count === 1 ? "" : "s"} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
   }
   function heading(s, esc) {
     const message = notice;
@@ -76,7 +76,7 @@ window.CandidateBook = (() => {
       GSI experimental_rdcl centreline · ${centreline}<br>
       Cat ${fmt(s.cat_km)} km · straight lift ${s.flag ? "failed · " + esc(s.reason) : "fits"} · steep ${fmt(s.steep)} m<br>
       Snow G02-12 / G02-22 · ${s.snow["G02-12"].cm} / ${s.snow["G02-22"].cm} cm</p>
-      <p>${esc(s.layers.pending) || "Return pitch and lift fit available on map"}</p>
+      <p>${s.reduced_from ? "Original route layers omitted from the subset map" : esc(s.layers.pending) || "Return pitch and lift fit available on map"}</p>
       <strong>Summit view · 5 m clearance</strong>
       ${Object.entries(v.dsm)
         .map(
@@ -102,7 +102,7 @@ window.CandidateBook = (() => {
     if (this.getContainer().id !== "snowMap") return;
     this.whenReady(() => {
       const s = this._snowRow?.candidate;
-      if (s) overlays(this, s);
+      if (s && !s.reduced_from) overlays(this, s);
     });
   });
   async function overlays(map, s) {
