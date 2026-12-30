@@ -1,0 +1,257 @@
+{
+  "base": "8aaf098e178a628a758c86131c462f43803da360",
+  "source_m": 1,
+  "grid_m": 3,
+  "buffer_m": 5,
+  "bounds": [
+    577275,
+    5163291,
+    582186,
+    5167479
+  ],
+  "epsg": 32610,
+  "hosts": {
+    "https://prd-tnm.s3.amazonaws.com/StagedProducts/": {
+      "attempts": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x57y517_WA_CentralWildfire_D22.tif",
+          "status": "read",
+          "bounds": [
+            577275.0000006704,
+            5163290.999878906,
+            580006.0000006704,
+            5167478.999878906
+          ],
+          "sha256": "66831468f89b2c2a893a086aa4fe1b36483673148c3e97569683a716e8db03f2",
+          "finite": 405451
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x58y517_WA_CentralWildfire_D22.tif",
+          "status": "read",
+          "bounds": [
+            579993.9999833894,
+            5163290.999878906,
+            582185.9999833894,
+            5167478.999878906
+          ],
+          "sha256": "5f1e5f17760d8a0df9cf239a4c898638975c7efc789526e3b49972fb1d5fa512",
+          "finite": 0
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x57y517_WA_Western_South_2016.tif",
+          "status": "non_cog"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x58y517_WA_Western_South_2016.tif",
+          "status": "non_cog"
+        }
+      ],
+      "grid_sha256": "09d0a00e9e44812dfe8a3b8cb13a3db9d11bb2a3b0f6aefffa20ea56a79b8c4b",
+      "layouts": {
+        "FSE-289-WA-A5A35121B8C52BC3": {
+          "missing_cells": 274841,
+          "required_cells": 447943
+        },
+        "FSE-289-WA-75FA9995502C3C99": {
+          "missing_cells": 412411,
+          "required_cells": 740674
+        },
+        "FSE-270-WA-36B83AF3CE979129": {
+          "missing_cells": 723525,
+          "required_cells": 879668
+        }
+      }
+    },
+    "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/": {
+      "attempts": [
+        {
+          "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x57y517_WA_CentralWildfire_D22.tif",
+          "status": "read",
+          "bounds": [
+            577275.0000006704,
+            5163290.999878906,
+            580006.0000006704,
+            5167478.999878906
+          ],
+          "sha256": "66831468f89b2c2a893a086aa4fe1b36483673148c3e97569683a716e8db03f2",
+          "finite": 405451
+        },
+        {
+          "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x58y517_WA_CentralWildfire_D22.tif",
+          "status": "read",
+          "bounds": [
+            579993.9999833894,
+            5163290.999878906,
+            582185.9999833894,
+            5167478.999878906
+          ],
+          "sha256": "5f1e5f17760d8a0df9cf239a4c898638975c7efc789526e3b49972fb1d5fa512",
+          "finite": 0
+        },
+        {
+          "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x57y517_WA_Western_South_2016.tif",
+          "status": "non_cog"
+        },
+        {
+          "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x58y517_WA_Western_South_2016.tif",
+          "status": "non_cog"
+        }
+      ],
+      "grid_sha256": "09d0a00e9e44812dfe8a3b8cb13a3db9d11bb2a3b0f6aefffa20ea56a79b8c4b",
+      "layouts": {
+        "FSE-289-WA-A5A35121B8C52BC3": {
+          "missing_cells": 274841,
+          "required_cells": 447943
+        },
+        "FSE-289-WA-75FA9995502C3C99": {
+          "missing_cells": 412411,
+          "required_cells": 740674
+        },
+        "FSE-270-WA-36B83AF3CE979129": {
+          "missing_cells": 723525,
+          "required_cells": 879668
+        }
+      }
+    }
+  },
+  "dnr": {
+    "portal": "https://lidarportal.dnr.wa.gov/",
+    "index_status": 200,
+    "index_retry_status": 403,
+    "index_sha256": "2078b412b3c910f12e6161cea816e906422422c9c0650b702ac4187a0f69cf22",
+    "query_bounds": [
+      -121.99028762938191,
+      46.618960170822774,
+      -121.92688631948275,
+      46.65591645512102
+    ],
+    "query_status": 403,
+    "extent_candidates": [
+      {
+        "project": "Cowlitz Clark Refresh23 2024",
+        "dataset": 1795,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1795",
+        "head_status": 403
+      },
+      {
+        "project": "Lewis 2009",
+        "dataset": 813,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=813",
+        "head_status": 403
+      },
+      {
+        "project": "Lewis East Sthelens 2020",
+        "dataset": 1525,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1525",
+        "head_status": 403
+      },
+      {
+        "project": "Lewis Yakima 2005",
+        "dataset": 575,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=575",
+        "head_status": 403
+      },
+      {
+        "project": "Riffe Lake Wali 2022",
+        "dataset": 1705,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1705",
+        "head_status": 403
+      },
+      {
+        "project": "Swwa Foothills 2017",
+        "dataset": 1075,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1075",
+        "head_status": 403
+      },
+      {
+        "project": "Tacoma Pud Lakes Leafon 2025",
+        "dataset": 1897,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1897",
+        "head_status": 403
+      },
+      {
+        "project": "Tahoma Block 2022",
+        "dataset": 1597,
+        "url": "https://lidarportal.dnr.wa.gov/download?ids=1597",
+        "head_status": 403
+      }
+    ],
+    "scope": "Project bounds intersect the envelope. Actual coverage is unknown.",
+    "controls": [],
+    "accepted": false,
+    "used": false,
+    "gate": "At least three distinct areas. On corresponding lines both 15–25 degree return length and maximum steep run must agree within 5 m in every area."
+  },
+  "layouts": [
+    {
+      "id": "FSE-289-WA-A5A35121B8C52BC3",
+      "lots": [
+        "Lewis:034917001000",
+        "Lewis:038044002000"
+      ],
+      "basis": "contiguity (no owner field)",
+      "tier": "pending_lidar",
+      "proposed_tier": "pending_lidar",
+      "previous_missing": 274841,
+      "reason": "Incomplete USGS coverage. No equivalent DNR source verified.",
+      "coarse": {
+        "acres": 984.946515821455,
+        "floor_m": 1206.3595283971451,
+        "vertical_m": 396.3843060541901,
+        "return_m": 235.9385744076278,
+        "road_m": 0.0,
+        "days": 4.486685957673615
+      }
+    },
+    {
+      "id": "FSE-289-WA-75FA9995502C3C99",
+      "lots": [
+        "Lewis:034917001000",
+        "Lewis:034918000000",
+        "Lewis:038044002000"
+      ],
+      "basis": "contiguity (no owner field)",
+      "tier": "pending_lidar",
+      "proposed_tier": "pending_lidar",
+      "previous_missing": 412411,
+      "reason": "Incomplete USGS coverage. No equivalent DNR source verified.",
+      "coarse": {
+        "acres": 1632.4190867235611,
+        "floor_m": 1206.3595283971451,
+        "vertical_m": 396.67377601527687,
+        "return_m": 235.60589025135096,
+        "road_m": 0.0,
+        "days": 5.405928917696099
+      }
+    },
+    {
+      "id": "FSE-270-WA-36B83AF3CE979129",
+      "lots": [
+        "Lewis:034918000000",
+        "Lewis:034933001000",
+        "Lewis:034934000000"
+      ],
+      "basis": "contiguity (no owner field)",
+      "tier": "pending_lidar",
+      "proposed_tier": "pending_lidar",
+      "previous_missing": 723525,
+      "reason": "Incomplete USGS coverage. No equivalent DNR source verified.",
+      "coarse": {
+        "acres": 1941.6719658357874,
+        "floor_m": 1061.6003432157622,
+        "vertical_m": 323.5453362513517,
+        "return_m": 263.38278624540555,
+        "road_m": 0.0,
+        "days": 3.548522354601263
+      }
+    }
+  ],
+  "representative": "FSE-289-WA-A5A35121B8C52BC3",
+  "meter": {
+    "used": 40239104,
+    "start": 11336953856,
+    "low": 11235627008,
+    "limit": 2147483648,
+    "end": 11980632064
+  }
+}

@@ -33,6 +33,7 @@ const benchmark=rows[0];
       for(const row of rows){
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.snowrecon_id===benchmark.snowrecon_id) assert.ok(text.includes(row.lidar_followup)&&text.includes('pending lidar'));
         if(row.block_basis){
           assert.ok(text.includes(row.block_basis) && !text.includes('Same-owner block'));
           assert.ok(text.includes(String(row.vertical_m)));
