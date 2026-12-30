@@ -71,7 +71,7 @@ export async function cards(readJSON) {
       m2: parts.reduce((sum, p) => sum + p.area_m2, 0),
       plotGeometry: { type: "GeometryCollection", geometries: members },
       members,
-      review: {
+      review: { measurements: {...r,refs:parts},
         tier: r.status,
         needs: r.needs,
         area,
