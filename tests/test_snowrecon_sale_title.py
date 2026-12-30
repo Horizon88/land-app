@@ -29,10 +29,10 @@ def test_geometry_in_metres(x, status):
     assert title.match(polygon, None, False) == (None, None)
 
 
-def test_complete_inventory_and_only_two_sibling_items():
+def test_complete_inventory_and_only_expected_sibling_items():
     assert records.keys() == cards.keys()
     assert len(records) == 141
-    assert all(set(r) == {"listing_match", "title_history"} for r in records.values())
+    assert all(set(r) == {"listing_match", "title_history", "subsurface"} for r in records.values())
     assert all(title.line(d) == cards[k] for k, d in records.items())
     assert all("tier" not in d for d in records.values())
     for key, s in index.items():

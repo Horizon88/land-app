@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs');
+const minerals=require('../docs/snowrecon_us/subsurface.json');
 const cards=require('../docs/snowrecon_us/sale-title.json');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
@@ -23,6 +24,9 @@ const cards=require('../docs/snowrecon_us/sale-title.json');
         return route.fulfill({path:file});
       });
       for(const [tab,id] of [
+        ['owner-blocks','MB-49025805301010000-49025808401010000-49025817101010000'],
+        ['fs-edge','FSE-19-MT-5C0A3CA49977601A'],
+        ['owner-blocks','OBW-WA-1FC4FB98C61C6AB4'],
         ['clearwater','CW-ID-RP37N05E120001'],
         ['carson','NV-WASHOE-12601060--13001009'],
         ['central-mt','MT-4794AFC2C63919B1'],
@@ -35,7 +39,8 @@ const cards=require('../docs/snowrecon_us/sale-title.json');
         await page.waitForSelector('[data-sale-title]',{timeout:12000});
         assert.ok((await page.innerText('.snow-progress')).includes(id));
         const text=await page.innerText('[data-sale-title]');
-        for(const line of cards[id]) assert.ok(text.includes(line),line);
+        assert.ok(text.includes("Minerals:"));
+        for(const line of [...(cards[id]||[]),...minerals[id]]) assert.ok(text.includes(line),line);
         assert.ok((await page.locator('[data-sale-title] a').getAttribute('href')).endsWith(id+'.title.json'));
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
