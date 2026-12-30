@@ -257,6 +257,12 @@
   .snow-top:has(#snowFilters[open]){max-height:50vh;overflow:auto}
   .snow-top .snow-planner{margin:0}
   #snowVerdict{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;width:100%;text-align:left;color:#d7e3f4;background:#132336;border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:8px;font:inherit;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+  .snow-story{font:13px/1.36 system-ui,sans-serif;color:#c6d4e3;overflow-wrap:anywhere;margin:0 0 10px;border-bottom:1px solid #385062;padding-bottom:6px}
+  .snow-story .honshu-reason{margin:0}
+  .story-near,.story-risk{color:#edf6fd;font-weight:550}
+  .snow-story summary,.snow-story a{cursor:pointer;color:#80dccc;padding:4px 0}
+  .snow-story a{display:block}
+  .snow-story p{margin:6px 0}
   .honshu-reason{font-size:13px;line-height:1.35;color:#c6d4e3;margin-bottom:6px;overflow-wrap:anywhere}
   .honshu-fail{color:#ff9696;font-weight:600}
   @media(max-width:480px){.honshu-fail{font:600 11px/1.4 Arial,sans-serif}}
@@ -1533,7 +1539,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(resort){
       const ja=resort.short_ja||resort.name_ja;
       const name=resort.name_en&&ja?resort.name_en+' ('+ja+')':resort.name_en||ja||resort.osm_id;
-      parts.push((resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
+      const conflict=snowStory?.conflict(r.snowrecon_id);
+      parts.push(conflict ? (resort.name_en||ja||name)+' · conflict: map open vs reported '+conflict :
+        (resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
     }
     const warning=entry.class===3?`<div class="honshu-reason honshu-fail" title="${escHtml(resort?.name_ja||'')}">Fails: ${escHtml(parts.join('; '))}</div>`:'';
     return warning+`<div class="honshu-reason honshu-unscored">Unscored · ${escHtml(entry.unscored_reason)}</div>`;
@@ -3752,7 +3760,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     });
   }
   let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
-  let snowAccess, regionTabs, tabIndex={totals:{},lists:{}};
+  let snowStory, snowAccess, regionTabs, tabIndex={totals:{},lists:{}};
   async function loadSnowPlanner(){
     [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
@@ -3766,6 +3774,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
       readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),Promise.all([import('./snowrecon_access.js'),readJSON('snowrecon_access.json')])
         .then(([m,d])=>{snowAccess=m.accessTable(d,escHtml);}).catch(()=>console.warn('Travel distances unavailable')),
+      Promise.all([import('./snowrecon_story.js'),readJSON('snowrecon_story.json')])
+        .then(([m,d])=>{snowStory=m.storyBlock(d,escHtml);}).catch(()=>console.warn('Site context unavailable')),
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
@@ -7479,7 +7489,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     function card(c,i){
       const field=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(value)}</dd></div>`;
       const lots=c.map.parcels;
-      return `<div class="eyebrow">Conditional · ${i+1} / ${allCards.length} · ${c.id} · Audit ${c.audit} · ${escHtml(lotText(c))}</div>
+      return `${snowStory?.render(c.id,'decision-evidence')||''}<div class="eyebrow">Conditional · ${i+1} / ${allCards.length} · ${c.id} · Audit ${c.audit} · ${escHtml(lotText(c))}</div>
         <h2>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</h2>
         <b>${needs(c)}</b> · ${names[c.resort]} boundary ${n(c.resort_km,2)} km
         ${c.floor_src?`<div class="snow-notice ${v2Only(c)?'v2-only':'passes'}">G02-22 · ${v2Only(c)?'v2 only · ':''}${c.cm} cm vs ${(c[c.floor_src].threshold+c[c.floor_src].se).toFixed(1)} cm required · ${c.natural?'Natural return':'Grading required'} · Conditional only</div>`:snowNotice(c.id)}
@@ -7794,7 +7804,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
-        ${honshuReasons(r)}
+        ${snowStory?.render(pid,snowTab,honshuReasons(r))||honshuReasons(r)}
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}

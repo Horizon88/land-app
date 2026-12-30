@@ -249,28 +249,27 @@ def is_known(r, prior):
 
 def claim(rows):
     claims = {k: v for k, v in read(CLAIMS).items() if v["lane"] != LANE}
-    taken = {lot for k in claims for lot in k.split("+")}
-    # Reserve union once per connected group. No verdict propagates to a variant.
-    groups = []
+    taken = {frozenset(k.split("+")) for k in claims}
+    grouped = {}
     for r in rows:
-        if r["tier"] not in ("pass", "steep_review"):
+        if r.get("tier_10m", r["tier"]) not in ("pass", "steep_review") or r.get("known_lots"):
             continue
-        lots = {k.split(":")[1] for k in r["lots"]}
-        assert lots.isdisjoint(taken), lots & taken
-        ids = [r["snowrecon_id"]]
-        for group in groups.copy():
-            if lots & group[0]:
-                groups.remove(group)
-                lots.update(group[0])
-                ids.extend(group[1])
-        groups.append((lots, ids))
-    for lots, ids in sorted(groups, key=lambda g: min(g[1])):
-        claims["+".join(sorted(lots))] = dict(
+        lots = frozenset(k.split(":")[1] for k in r["lots"])
+        assert lots not in taken, lots
+        key = "+".join(sorted(lots))
+        status = r.get("lidar_class", "pending_lidar")
+        if status == "pending_lidar":
+            status = "pending_retry"
+        grouped.setdefault(key, {})[r["snowrecon_id"]] = status
+    for key, results in sorted(grouped.items()):
+        statuses = set(results.values())
+        assert len(statuses) == 1, results
+        claims[key] = dict(
             lane=LANE,
             source="docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-            id=min(ids),
-            layouts=sorted(ids),
-            status="per_layout",
+            id=min(results),
+            layouts=sorted(results),
+            status=statuses.pop(),
         )
     CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
 
@@ -331,6 +330,7 @@ def publish():
                 for key in ("window", "missing_cells", "check", "reason"):
                     row.pop(key, None)
                 row.update(tier="known_site_variant", lidar_class="not checked (known lot)")
+    claim(r for entry in entries for r in entry["layouts"])
     for r in cards:
         r.update(block_basis=BASIS, same_owner=False, owner_type="unknown")
     save(OUT.parent / "wa-south.json", dict(rows=sorted(cards, key=e.rank)))

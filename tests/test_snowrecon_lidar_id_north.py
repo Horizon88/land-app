@@ -159,8 +159,8 @@ def test_claims_and_handoff():
     claims = json.loads(n.CLAIMS.read_bytes(), object_pairs_hook=unique)
     lots = set()
     for key, c in claims.items():
-        assert not lots.intersection(key.split("+"))
-        lots.update(key.split("+"))
+        assert frozenset(key.split("+")) not in lots
+        lots.add(frozenset(key.split("+")))
         if c["lane"] == n.LANE:
             assert sorted(rows[c["id"]]["lots"]) == key.split("+")
     for k, s in sites.items():

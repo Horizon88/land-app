@@ -159,3 +159,21 @@ def test_steep_and_discretion():
     assert decide(data)["tier"] == "fail"
     assert decide(dict(data, steep_sustained=False, return_15_25_m=145))["tier"] == "discretion"
     assert decide(dict(data, steep_sustained=False, return_15_25_m=144.999999))["tier"] == "fail"
+
+
+def test_exact_claims_and_global_cards():
+    claims = {k: v for k, v in wa.read(wa.CLAIMS).items() if v["lane"] == wa.LANE}
+    expected = {}
+    for cell in ledger:
+        for row in cell["layouts"]:
+            if row["known_lots"] or row["tier_10m"] not in ("pass", "steep_review"):
+                continue
+            key = "+".join(sorted(lot.split(":")[1] for lot in row["lots"]))
+            expected.setdefault(key, []).append(row["snowrecon_id"])
+            status = row["lidar_class"]
+            assert claims[key]["status"] == ("pending_retry" if status == "pending_lidar" else status)
+    assert len(expected) == 19
+    assert {k: v["layouts"] for k, v in claims.items()} == {k: sorted(v) for k, v in expected.items()}
+    cards = {r["snowrecon_id"] for r in wa.read(out.parent / "wa-south.json")["rows"]}
+    for name in ("access", "story"):
+        assert cards <= wa.read(f.ROOT / f"docs/snowrecon_{name}.json")["plots"].keys()
