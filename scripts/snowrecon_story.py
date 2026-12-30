@@ -150,6 +150,7 @@ def build():
                 decision_year=2021, closed="2022-01",
                 project=survey["sources"]["exchange"],
                 vertical=block["vertical_m"],
+                steepRun=block["steep_max_run_m"],
                 return_m=block["return_m"],
                 lots=len(block["parcels"]),
                 pad_m2=float(re.search(r"([0-9.]+) m²", check[2])[1]),

@@ -124,6 +124,31 @@ async function main() {
               el.querySelectorAll(".story-line").length > 4
             )
               throw Error(id + " rows");
+            const summary = Array.from(el.querySelectorAll(".story-line"), (n) => n.textContent).join(
+              " ",
+            );
+            const reason = v.metric.blocker || "";
+            const expect = (pattern) => {
+              if (!pattern.test(summary)) throw Error(id + " expected " + pattern + " in " + summary);
+            };
+            if (v.metric.tier === "discretion") {
+              expect(/discretionary|too many lots/);
+              if (/too short to qualify|fails the current checks/.test(summary)) throw Error(id);
+            } else if (v.tab === "r2-shadow") {
+              expect(/model has not been adopted/);
+            } else if (/forest overlap|保安林|国有林/.test(reason)) expect(/forest overlap/i);
+            else if (/No sustained/.test(reason)) expect(/steep.*review/);
+            else if (/Snowcat/.test(reason)) expect(/snowcat route/);
+            else if (/PAD-US/.test(reason)) expect(/protected land/);
+            else if (/water/.test(reason)) expect(/water/);
+            else if (/Blocked: Road/.test(reason)) expect(/road access/);
+            else if (/Blocked: Return/.test(reason))
+              expect(v.metric.back != null && v.metric.back < 150 ? /too short/ : /return check failed/);
+            if (v.sweet) expect(/reportedly.*213 m.*35°.*steep-terrain review.*recording is unverified/);
+            if (v.metric.back >= 149.5 && v.metric.back < 150 && !v.unscored && !v.candidate)
+              expect(/just under 150 m/);
+            if (v.tab !== "hokkaido-batch" && /Newer snow figures fall short/.test(summary))
+              throw Error(id);
             const evidence = JSON.stringify([
               v,
               d.areas[v.former.id],
@@ -140,6 +165,7 @@ async function main() {
               v.candidate?.median,
               v.candidate?.relief,
               v.sweet?.vertical,
+              v.sweet?.steepRun,
             ])
               if (value != null) set.add(String(Math.round(value)));
             for (const n of numbers(el.innerText || el.textContent))

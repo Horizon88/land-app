@@ -38,6 +38,44 @@ export function scoreText(m, reason) {
   return score + (measures.length ? " · from measured checks: " + measures.join(", ") : "");
 }
 const metres = (n) => Math.round(n) + " m";
+function dropText(value) {
+  return value < 150 && Math.round(value) === 150 ? "just under 150 m" : "about " + metres(value);
+}
+
+function assessment(r, snow) {
+  const m = r.metric,
+    reason = m.blocker || "";
+  if (m.tier === "discretion")
+    return "It falls just short and is included for discretionary review only.";
+  if (r.tab === "r2-shadow")
+    return "This snow model has not been adopted, so the site remains unverified.";
+  if (r.tab === "hokkaido-batch" && reason.includes("snow hold"))
+    return "Newer snow figures fall short, so this site remains unverified.";
+  if (/forest|保安林|国有林/.test(reason)) return "Forest overlap rules out a base here.";
+  if (reason.includes("No sustained") || m.tier?.includes("steep"))
+    return "Sustained steep slopes need review to see whether a snowcat and a skier can avoid them.";
+  if (reason.includes("Snowcat")) return "The site fails the snowcat route check.";
+  if (reason.includes("PAD-US")) return "Mapped protected land blocks this site.";
+  if (reason.includes("water")) return "Mapped water blocks the proposed site.";
+  if (reason.includes("Road")) return "The site fails the road access check.";
+  if (reason.includes("Return"))
+    return m.back != null && m.back < 150
+      ? "The gentler return is too short to qualify."
+      : "The return check failed, and the measured drop alone cannot explain why.";
+  if (reason.startsWith("Floor: below") || reason.includes("Base floor"))
+    return "The site falls below the required base elevation.";
+  if (snow) return "The local snow estimate falls short of the required depth.";
+  if (m.blocked || m.tier === "fail") return "The site fails the current checks.";
+  if (m.tier === "pass" || reason === "6 gates verified")
+    return "It passed the terrain screen, but access rights still need checking.";
+  if (m.tier === "pending_lidar") return "A detailed elevation survey is still needed.";
+  if (m.tier === "conditional") return "It depends on proposed changes to the screening rules.";
+  if (m.tier === "near") return "The site narrowly missed the requirements.";
+  if (m.tier === "sliver_review") return "Check the narrow boundary overlap before proceeding.";
+  if (m.tier === "base-usfs") return "Use of national forest land would require a permit.";
+  return "Keep this unverified until the outstanding checks are complete.";
+}
+
 function sentences(r, conflict) {
   const m = r.metric,
     f = r.facts || {},
@@ -48,16 +86,18 @@ function sentences(r, conflict) {
   const forest = r.forest?.hoan_pct > 0 || r.forest?.kokuyu_pct > 0;
   if (r.sweet)
     return [
-      "These three Sweet Grass lots include former national forest land from an exchange reported closed in January " +
+      "These three Sweet Grass lots reportedly include former national forest land from an exchange that closed in January " +
         r.sweet.closed.slice(0, 4) +
         ".",
       "The site offers about " +
         metres(r.sweet.vertical) +
-        " above the snow line, and the mapped snowcat climb and return avoid sustained steep slopes.",
+        " above the snow line, but a " +
+        metres(r.sweet.steepRun) +
+        " stretch over 35° needs steep-terrain review.",
       "The " +
         r.sweet.decision_year +
         " Forest Service decision describes a conservation easement, but its recording is unverified.",
-      "Check the deed and winter access before going further.",
+      "The mapped climb and return avoid those slopes, but check the deed and winter access before proceeding.",
     ];
   if (r.nomugi)
     return [
@@ -85,7 +125,7 @@ function sentences(r, conflict) {
       "The terrain drops " +
       metres(c.relief) +
       (c.natural
-        ? ", with about " + metres(c.median) + " on the gentler natural return."
+        ? ", with " + dropText(c.median) + " on the gentler natural return."
         : ", but the return needs grading.");
     if (c.town === "赤井川村" && c.needs.length === 1 && c.needs.includes("mesh_src=G02-22"))
       return [
@@ -116,7 +156,7 @@ function sentences(r, conflict) {
   if (r.unscored && !r.ways.length)
     return [
       "The Tsukioka parcel has a mapped road about " + metres(m.road) + " away.",
-      "The gentler return drops about " + metres(m.back) + ".",
+      "The gentler return drops " + dropText(m.back) + ".",
       "Keep it under review until a survey resolves the forest boundary.",
     ];
   if (r.unscored) {
@@ -127,9 +167,11 @@ function sentences(r, conflict) {
       : "The mapped lifts have no confirmed resort identity.";
     const past = conflict
       ? "Current operation is unverified."
-      : h
-        ? h.split(". ")[0].replace(/\.$/, "") + "."
-        : "The site's operating history is unclear.";
+      : h.startsWith("The resort opening year")
+        ? "When the mapped lift stopped running is unknown."
+        : h
+          ? h.split(". ")[0].replace(/\.$/, "") + "."
+          : "The site's operating history is unclear.";
     const terrain =
       m.drop != null
         ? "The mapped lift endpoints differ by about " + metres(m.drop) + "."
@@ -155,31 +197,7 @@ function sentences(r, conflict) {
       : h.includes("land-use screen")
         ? "A land-use notice needs checking."
         : "Previous use and sale history are unconfirmed.";
-  const verdict = m.blocker?.includes("snow hold")
-    ? "Newer snow figures fall short, so this site remains unverified."
-    : snow
-      ? "The local snow estimate falls short of the required depth."
-      : m.blocker?.includes("Return")
-        ? "The gentler return is too short to qualify."
-        : m.blocker?.includes("forest")
-          ? "Forest overlap rules out a base here."
-          : m.blocked || m.tier === "fail"
-            ? "The site fails the current checks."
-            : m.tier === "pass" || m.blocker === "6 gates verified"
-              ? "It passed the terrain screen, but access rights still need checking."
-              : m.tier === "discretion"
-                ? "It falls just short and is included for discretionary review only."
-                : m.tier === "pending_lidar"
-                  ? "A detailed elevation survey is still needed."
-                  : m.tier === "conditional"
-                    ? "It depends on proposed changes to the screening rules."
-                    : m.tier?.includes("steep")
-                      ? "Check whether a safe route avoids the steep ground."
-                      : m.tier === "near"
-                        ? "The site narrowly missed the requirements."
-                        : m.tier === "sliver_review"
-                          ? "Check the narrow boundary overlap before proceeding."
-                          : "Keep this unverified until the outstanding checks are complete.";
+  const verdict = assessment(r, snow);
   const road =
     m.road != null
       ? m.road === 0
@@ -195,9 +213,9 @@ function sentences(r, conflict) {
       (r.operating.inside ? " lies within a mapped ski area." : " has no confirmed road distance."));
   const terrain =
     m.back != null
-      ? "The gentler return drops about " + metres(m.back) + "."
+      ? "The gentler return drops " + dropText(m.back) + "."
       : m.drop != null
-        ? "The measured vertical is about " + metres(m.drop) + "."
+        ? "The measured vertical is " + dropText(m.drop) + "."
         : r.aspect
           ? "The slope gets " + sun[r.aspect.octant] + "."
           : "";
