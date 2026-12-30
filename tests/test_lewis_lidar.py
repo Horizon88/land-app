@@ -20,7 +20,15 @@ def test_footprints_and_retries():
     for host, v in report["hosts"].items():
         hashes.add(v["grid_sha256"])
         assert [x["url"] for x in v["attempts"]] == [lewis.mirror(p, host) for p in source["products"]]
-        assert sorted(x["status"] for x in v["attempts"]) == ["non_cog", "non_cog", "read", "read"]
+        assert [x["status"] for x in v["attempts"]] == ["read"] * 4
+        assert [x["block"] for x in v["attempts"] if not x["cog"]] == [[256, 256]] * 2
+        for a in v["attempts"]:
+            if not a["cog"]:
+                assert a["overviews"][:3] == [2, 4, 8]
+                assert a["valid_1m"] == a["finite"] == 0 < a["total_1m"]
+        assert [a["sha256"] for a in v["attempts"]] == [
+            a["sha256"] for a in report["hosts"][lewis.S3]["attempts"]
+        ]
         for r in report["layouts"]:
             check = v["layouts"][r["id"]]
             assert 0 < check["missing_cells"] < check["required_cells"]
@@ -63,6 +71,7 @@ def test_equivalence_requires_three_distinct_areas_and_both_limits(field):
 def test_card_and_privacy():
     (card,) = lewis.read(lewis.wa.OUT.parent / "wa-south.json")["rows"]
     assert card["tier"] == "pending_lidar" and card["snowrecon_id"] == report["representative"]
+    assert "NoData" in card["lidar_followup"]
     assert "274,841" in card["lidar_followup"] and "403" in card["lidar_followup"]
     assert card["snowrecon_id"] in lewis.read(lewis.wa.OUT / "access.json")["plots"]
     assert card["block_basis"] == lewis.wa.BASIS and not card["same_owner"]
@@ -74,7 +83,7 @@ def test_card_and_privacy():
 def test_a_union_claim_cannot_cover_an_individual_retry():
     _, rows = lewis.inputs()
     claims = lewis.read(lewis.wa.CLAIMS)
-    key = "+".join(sorted(k.split(":")[1] for k in rows[0]["lots"]))
+    key = lewis.lot_key(next(r for r in rows if r["snowrecon_id"] == report["representative"]))
     union = "+".join(sorted({k.split(":")[1] for r in rows for k in r["lots"]}))
     assert key != union
     claims[union] = claims.pop(key)
@@ -82,3 +91,33 @@ def test_a_union_claim_cannot_cover_an_individual_retry():
     with patch.object(lewis, "read", lambda p: claims if p == lewis.wa.CLAIMS else original(p)):
         with pytest.raises(KeyError):
             lewis.inputs()
+
+
+def test_tiled_window_and_strip_rejection(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(lewis.e.ROOT / "scripts"))
+    rio = lewis.rio
+    np = lewis.np
+    pixels = np.arange(512**2, dtype="float32").reshape(512, 512)
+    for tiled in (False, True):
+        path = tmp_path / f"{tiled}.tif"
+        options = dict(tiled=True, blockxsize=256, blockysize=256) if tiled else {}
+        with rio.open(
+            path,
+            "w",
+            driver="GTiff",
+            width=512,
+            height=512,
+            count=1,
+            dtype="float32",
+            transform=rio.transform.from_origin(0, 512, 1, 1),
+            **options,
+        ) as dst:
+            dst.write(pixels, 1)
+            dst.build_overviews([2, 4, 8], rio.enums.Resampling.nearest)
+        with rio.open(path) as src:
+            assert lewis.PRIOR.windowable(src) == tiled
+            with pytest.raises(ValueError):
+                lewis.PRIOR.read_window(src, rio.windows.Window(0, 0, 512, 512))
+            if tiled:
+                win = rio.windows.Window(248, 250, 20, 10)
+                np.testing.assert_array_equal(lewis.PRIOR.read_window(src, win), pixels[win.toslices()])

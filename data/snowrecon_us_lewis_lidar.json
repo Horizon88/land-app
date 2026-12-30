@@ -1,5 +1,5 @@
 {
-  "base": "8aaf098e178a628a758c86131c462f43803da360",
+  "base": "1f2cc1d207ae9c76c5ed4d1712ba49d45f6225ab",
   "source_m": 1,
   "grid_m": 3,
   "buffer_m": 5,
@@ -16,6 +16,18 @@
         {
           "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x57y517_WA_CentralWildfire_D22.tif",
           "status": "read",
+          "cog": true,
+          "block": [
+            512,
+            512
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
           "bounds": [
             577275.0000006704,
             5163290.999878906,
@@ -28,6 +40,18 @@
         {
           "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x58y517_WA_CentralWildfire_D22.tif",
           "status": "read",
+          "cog": true,
+          "block": [
+            512,
+            512
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
           "bounds": [
             579993.9999833894,
             5163290.999878906,
@@ -39,11 +63,57 @@
         },
         {
           "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x57y517_WA_Western_South_2016.tif",
-          "status": "non_cog"
+          "status": "read",
+          "cog": false,
+          "block": [
+            256,
+            256
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "valid_1m": 0,
+          "total_1m": 11437428,
+          "nodata": -3.4028234663852886e+38,
+          "bounds": [
+            577275.0000006704,
+            5163290.999878906,
+            580006.0000006704,
+            5167478.999878906
+          ],
+          "sha256": "a1e5ed51002865a95dd2a33ae78e4406c35cc2de9e2c1e5607d0226a47e149a4",
+          "finite": 0
         },
         {
           "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x58y517_WA_Western_South_2016.tif",
-          "status": "non_cog"
+          "status": "read",
+          "cog": false,
+          "block": [
+            256,
+            256
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "valid_1m": 0,
+          "total_1m": 9180096,
+          "nodata": -999999.0,
+          "bounds": [
+            579994.0,
+            5163290.999878906,
+            582186.0,
+            5167478.999878906
+          ],
+          "sha256": "5f1e5f17760d8a0df9cf239a4c898638975c7efc789526e3b49972fb1d5fa512",
+          "finite": 0
         }
       ],
       "grid_sha256": "09d0a00e9e44812dfe8a3b8cb13a3db9d11bb2a3b0f6aefffa20ea56a79b8c4b",
@@ -67,6 +137,11 @@
         {
           "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x57y517_WA_CentralWildfire_D22.tif",
           "status": "read",
+          "cog": true,
+          "block": [
+            512,
+            512
+          ],
           "bounds": [
             577275.0000006704,
             5163290.999878906,
@@ -79,6 +154,11 @@
         {
           "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_CentralWildfire_D22/TIFF/USGS_1M_10_x58y517_WA_CentralWildfire_D22.tif",
           "status": "read",
+          "cog": true,
+          "block": [
+            512,
+            512
+          ],
           "bounds": [
             579993.9999833894,
             5163290.999878906,
@@ -90,11 +170,57 @@
         },
         {
           "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x57y517_WA_Western_South_2016.tif",
-          "status": "non_cog"
+          "status": "read",
+          "cog": false,
+          "block": [
+            256,
+            256
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "valid_1m": 0,
+          "total_1m": 11437428,
+          "nodata": -3.4028234663852886e+38,
+          "bounds": [
+            577275.0000006704,
+            5163290.999878906,
+            580006.0000006704,
+            5167478.999878906
+          ],
+          "sha256": "a1e5ed51002865a95dd2a33ae78e4406c35cc2de9e2c1e5607d0226a47e149a4",
+          "finite": 0
         },
         {
           "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/Projects/WA_Western_South_2016/TIFF/USGS_one_meter_x58y517_WA_Western_South_2016.tif",
-          "status": "non_cog"
+          "status": "read",
+          "cog": false,
+          "block": [
+            256,
+            256
+          ],
+          "overviews": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "valid_1m": 0,
+          "total_1m": 9180096,
+          "nodata": -999999.0,
+          "bounds": [
+            579994.0,
+            5163290.999878906,
+            582186.0,
+            5167478.999878906
+          ],
+          "sha256": "5f1e5f17760d8a0df9cf239a4c898638975c7efc789526e3b49972fb1d5fa512",
+          "finite": 0
         }
       ],
       "grid_sha256": "09d0a00e9e44812dfe8a3b8cb13a3db9d11bb2a3b0f6aefffa20ea56a79b8c4b",
@@ -248,10 +374,10 @@
   ],
   "representative": "FSE-289-WA-A5A35121B8C52BC3",
   "meter": {
-    "used": 40239104,
-    "start": 11336953856,
-    "low": 11235627008,
+    "used": 46579712,
+    "start": 7814733824,
+    "low": 7259316224,
     "limit": 2147483648,
-    "end": 11980632064
+    "end": 7377190912
   }
 }

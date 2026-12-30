@@ -266,6 +266,38 @@ def gateway(m):
                 raise errors[0]
 
 
+def windowable(src):
+    """Permit range reads of tiled GeoTIFFs even without a COG layout tag."""
+    return src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG" or (
+        src.driver == "GTiff" and src.is_tiled
+    )
+
+
+def _read_tiled(path, win):
+    with rio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MULTIRANGE="SERIAL",
+                 GDAL_HTTP_TIMEOUT="60"), rio.open(path) as src:
+        pixels = src.read(1, window=win, masked=True)
+        return pixels.filled(np.nan), dict(overviews=src.overviews(1), valid_1m=int(pixels.count()),
+                                          total_1m=int(pixels.size), nodata=src.nodata)
+
+
+def read_window(src, win, evidence=None):
+    if not windowable(src) or (win.width >= src.width and win.height >= src.height):
+        raise ValueError("Expected a partial window on a tiled raster")
+    if src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG":
+        return src.read(1, window=win, masked=True).filled(np.nan)
+    # GDAL may hold the GIL while scanning non-COG mask directories. Keep
+    # the metered range server responsive in the parent during that scan.
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    with ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn")) as pool:
+        raw, detail = pool.submit(_read_tiled, src.name, win).result()
+    if evidence is not None:
+        evidence.update(detail)
+    return raw
+
+
 def surface(r, urls, register, info, *, buffer_m=500, private_only=False):
     epsg, p, _inv = routes().project(r)
     x, y, X, Y = [
@@ -294,14 +326,14 @@ def surface(r, urls, register, info, *, buffer_m=500, private_only=False):
                 "cog": src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG",
             }
             info["tiles"].append(tile)
-            if not tile["cog"]:
+            if not windowable(src):
                 if private_only:
                     info.setdefault("skipped_non_cog", []).append(info["tiles"].pop())
                     continue
                 return "non-COG"
             if any(abs(v - 1) > 0.01 for v in src.res):
                 raise ValueError("resolution")
-            raw = src.read(1, window=win, masked=True).filled(np.nan)
+            raw = read_window(src, win)
             tmp = np.full_like(z, np.nan)
             reproject(
                 raw,

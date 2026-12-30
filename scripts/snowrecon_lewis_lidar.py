@@ -15,6 +15,10 @@ TNM = "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/"
 OUT = e.ROOT / "data/snowrecon_us_lewis_lidar.json"
 
 
+def lot_key(row):
+    return "+".join(sorted(k.split(":")[1] for k in row["lots"]))
+
+
 def inputs():
     (card,) = read(wa.OUT.parent / "wa-south.json")["rows"]
     source = read(wa.OUT / "report.json")["sources"][card["window"]]
@@ -22,11 +26,11 @@ def inputs():
     rows = [r for x in ledger for r in x["layouts"] if r.get("site_reference") == card["snowrecon_id"]]
     claims = read(wa.CLAIMS)
     assert set(source["layouts"]) == {r["snowrecon_id"] for r in rows}
-    for row in rows:
-        key = "+".join(sorted(k.split(":")[1] for k in row["lots"]))
-        claim = claims[key]
-        assert claim["lane"] == wa.LANE and claim["status"] == "pending_retry"
-        assert row["snowrecon_id"] in claim["layouts"]
+    (row,) = [r for r in rows if r["snowrecon_id"] == card["snowrecon_id"]]
+    assert sorted(row["lots"]) == sorted(card["lots"])
+    claim = claims[lot_key(row)]
+    assert claim["lane"] == wa.LANE and claim["layouts"] == [row["snowrecon_id"]]
+    assert claim["status"] == "pending_retry"
     return source, rows
 
 
@@ -69,7 +73,7 @@ def sample(url, source, meter):
     t = e.Affine(3, 0, x, 0, -3, Y)
     grid = np.full(((Y - y) // 3, (X - x) // 3), np.nan, dtype="float32")
     with PRIOR.gateway(meter) as register, rio.open(register(url)) as src:
-        if src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") != "COG":
+        if not PRIOR.windowable(src):
             return None, dict(status="non_cog")
         assert all(abs(v - 1) <= 0.01 for v in src.res)
         bounds = rasterio.warp.transform_bounds(source["epsg"], src.crs, x, y, X, Y)
@@ -78,7 +82,8 @@ def sample(url, source, meter):
             .intersection(rio.windows.Window(0, 0, src.width, src.height))
             .round_lengths()
         )
-        raw = src.read(1, window=win, masked=True).filled(np.nan)
+        evidence = {}
+        raw = PRIOR.read_window(src, win, evidence)
         e.reproject(
             raw,
             grid,
@@ -92,6 +97,9 @@ def sample(url, source, meter):
         )
         return grid, dict(
             status="read",
+            cog=src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG",
+            block=src.block_shapes[0],
+            **evidence,
             bounds=src.window_bounds(win),
             sha256=hashlib.sha256(raw.astype("<f4").tobytes()).hexdigest(),
             finite=int(np.isfinite(grid).sum()),
@@ -223,9 +231,10 @@ def publish():
     src, rows = inputs()
     shapes = footprints(rows)
     hosts = {host: coverage(src, shapes, host) for host in (S3, TNM)}
-    if not (W / "portal").exists():
-        save(W / "portal", portal(shapes))
-    dnr = read(W / "portal")
+    assert len({v["grid_sha256"] for v in hosts.values()}) == 1
+    assert all(a["status"] == "read" for v in hosts.values() for a in v["attempts"])
+    # Preserve the original failed DNR probe. No DNR measurements enter this retry.
+    dnr = read(OUT)["dnr"]
     assert not accepts(dnr["controls"]) and not dnr["used"]
     meter = read(W / "meter")
     assert meter["used"] <= e.LIMIT
@@ -247,7 +256,7 @@ def publish():
             )
         )
     data = dict(
-        base="8aaf098e178a628a758c86131c462f43803da360",
+        base="1f2cc1d207ae9c76c5ed4d1712ba49d45f6225ab",
         source_m=1,
         grid_m=3,
         buffer_m=5,
@@ -266,7 +275,11 @@ def publish():
     packet = read(wa.OUT.parent / "wa-south.json")
     (card,) = packet["rows"]
     assert card["snowrecon_id"] == key and card["tier"] == "pending_lidar"
+    tiled = [a for a in hosts[S3]["attempts"] if not a["cog"]]
+    assert tiled and all(a["valid_1m"] == 0 for a in tiled)
     card["lidar_followup"] = (
+        f"All {len(src['products'])} USGS windows read on both hosts. "
+        f"The {len(tiled)} tiled 2016 windows contain only NoData. "
         f"USGS S3 and RockyWeb each lack {counts[0]['missing_cells']:,} of {counts[0]['required_cells']:,} required 3 m cells. WA DNR returned HTTP 403. Equivalence unverified."
     )
     save(wa.OUT.parent / "wa-south.json", packet)
