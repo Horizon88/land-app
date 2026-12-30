@@ -1240,6 +1240,9 @@ async function check() {
       const r=wholelotReview.records.find(x=>x.tier===tier);
       await page.goto('https://land.test/index.html?discretion='+r.fingerprint+'#snowrecon-hokkaido-batch',
                       {waitUntil:'domcontentloaded'});
+      const steepness=panel92.locator('.map-quick [data-layer=slope]');
+      await steepness.waitFor();
+      if(await steepness.getAttribute('aria-pressed')==='false') await steepness.click();
       await panel92.locator('.snow-steepness').waitFor({state:'attached'});
       assert.equal(await panel92.locator('path.dr-lot').count(),r.lots.length);
       assert.equal(await panel92.locator('path.dr-neighbor').count(),r.neighbors.length);
