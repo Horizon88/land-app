@@ -2,10 +2,10 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 210891,
- "bytes": 232406865,
+ "total": 210905,
+ "bytes": 232427744,
  "tiers": {
-  "1": 195893,
+  "1": 195907,
   "2": 14998
  },
  "countries": {
@@ -36,11 +36,11 @@
    ]
   },
   "Japan": {
-   "rows": 21223,
-   "bytes": 17957126,
+   "rows": 21237,
+   "bytes": 17978005,
    "tier": 1,
    "shards": [
-    "shards/japan.8107d1c237c568feb5e7cd4d69271f1ae0a2adc0a6110a5b1ef02af473f19cfc.json"
+    "shards/japan.f9363cdba2cda6b72ef2394fe73f13eeb29010d318e6e8cce6b19ba77aecb692.json"
    ]
   },
   "USA": {
@@ -590,11 +590,11 @@
    "tier": 1
   },
   {
-   "path": "shards/japan.8107d1c237c568feb5e7cd4d69271f1ae0a2adc0a6110a5b1ef02af473f19cfc.json",
+   "path": "shards/japan.f9363cdba2cda6b72ef2394fe73f13eeb29010d318e6e8cce6b19ba77aecb692.json",
    "cf": "Japan",
    "slug": "japan",
-   "rows": 21223,
-   "bytes": 17957126,
+   "rows": 21237,
+   "bytes": 17978005,
    "tier": 1
   },
   {

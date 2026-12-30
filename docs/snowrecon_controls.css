@@ -21,6 +21,8 @@
 .map-deck .leaflet-tooltip {background:var(--halo);color:var(--line);font-size:14px;border-color:var(--line)}
 .map-deck.hide-parcels :is(.leaflet-parcelContext-pane,.map-neighbor,.mt-neighbors,.review-neighbors,.decision-neighbors) {display:none}
 .map-deck.hide-parcels :is(.review-member,.nevada-member) {stroke:none}
+/* While placing a pin, let the map receive clicks over neighboring parcels. */
+#snowMapStage:has(#snowPinBtn[aria-pressed=true]) .map-neighbor {pointer-events:none}
 .map-deck .leaflet-control-zoom a {width:44px;height:44px;line-height:44px;font-size:24px}
 .map-deck .leaflet-control-attribution {max-width:100%;line-height:1.2}
 .map-deck .leaflet-bottom {max-width:100%}

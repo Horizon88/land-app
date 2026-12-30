@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Few-lot survey | SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c2024;
+      --fg: #eff8f4;
+      --panel: #173438;
+      --line: #335354;
+      --muted: #b4ccca;
+      --mint: #97ead3;
+      --amber: #ffd08a;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 970px;
+      margin: auto;
+      padding: 16px;
+    }
+    nav,
+    .line,
+    #filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav {
+      border-bottom: 1px solid var(--line);
+      padding: 6px 0 14px;
+      color: var(--mint);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    a {
+      color: var(--mint);
+    }
+    h1,
+    h2 {
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      margin: 24px 0 10px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+    p,
+    dt,
+    footer,
+    small,
+    th {
+      color: var(--muted);
+    }
+    p {
+      margin: 8px 0 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 9px 3px;
+      border-bottom: 1px solid var(--line);
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      color: var(--mint);
+      font-weight: 650;
+    }
+    th {
+      font-size: 12px;
+      font-weight: 500;
+    }
+    button,
+    select {
+      font: inherit;
+      background: var(--panel);
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--mint);
+    }
+    :focus-visible {
+      outline: 3px solid var(--amber);
+    }
+    #filters {
+      justify-content: flex-start;
+      margin: 22px 0 10px;
+    }
+    #filters button {
+      font-size: 14px;
+      flex: 1;
+      padding: 10px 3px;
+    }
+    select {
+      width: 100%;
+      font-size: 14px;
+    }
+    article {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    #stop {
+      color: var(--amber);
+      font-weight: 600;
+    }
+    #area {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      margin: 8px 0 12px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+    }
+    #map {
+      height: 375px;
+      background: #234047;
+      isolation: isolate;
+      border-radius: 9px;
+    }
+    .leaflet-tooltip.lot {
+      border: 0;
+      padding: 1px 3px;
+      box-shadow: none;
+      font-size: 11px;
+      color: #12343c;
+    }
+    #legend {
+      font-size: 12px;
+      margin: 9px 0;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 12px;
+      margin: 0;
+      font-size: 14px;
+    }
+    dd {
+      text-align: right;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    details,
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 15px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    footer {
+      font-size: 12px;
+    }
+    @media (max-width: 740px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      #map {
+        height: 260px;
+      }
+      main {
+        padding: 14px;
+      }
+      th {
+        font-size: 11px;
+      }
+      td,
+      th {
+        padding: 8px 1px;
+      }
+    }
+    #best button {
+      font-size: 12px;
+      padding: 7px 3px;
+      overflow-wrap: anywhere;
+      max-width: 136px;
+      color: var(--mint);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #filters button[data-k="4"],
+    #filters button[data-k="5"] {
+      border-style: dashed;
+    }
+    #legend {
+      color: var(--muted);
+    }
+    #area {
+      font-weight: 550;
+      color: var(--mint);
+    }
+  </style>
+  <main>
+    <nav><a href="index.html#snowrecon">Plot Swipe</a><span>Hokkaido · 112</span></nav>
+    <h1>One lot, two or three?</h1>
+    <p id="lead" role="status">Loading the survey…</p>
+    <table aria-label="Census by lot count">
+      <thead>
+        <tr>
+          <th>Lots</th>
+          <th>≥3 ha</th>
+          <th>Screened in</th>
+          <th>DEM1A</th>
+          <th>Finds</th>
+          <th>Pending</th>
+        </tr>
+      </thead>
+      <tbody id="census"></tbody>
+    </table>
+    <small
+      >DEM1A counts include incomplete coverage. Only complete surfaces have a return measurement.</small
+    >
+    <div id="links"></div>
+    <div id="filters"></div>
+    <select id="pick" aria-label="Survey footprint"></select>
+    <article>
+      <div class="line">
+        <h2 id="title"></h2>
+        <span id="stop"></span>
+      </div>
+      <p id="area"></p>
+      <div class="layout">
+        <div>
+          <div id="map" aria-label="Whole lot boundaries"></div>
+          <div id="legend"></div>
+          <div class="line">
+            <button id="fit">Fit lots</button><button id="rays">View rays</button
+            ><button id="next">Next →</button>
+          </div>
+        </div>
+        <dl id="facts"></dl>
+      </div>
+    </article>
+    <details open>
+      <summary>Best measured return by lot count</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Lots</th>
+            <th>Natural median</th>
+            <th>Graded, lower grid</th>
+          </tr>
+        </thead>
+        <tbody id="best"></tbody>
+      </table>
+      <p>
+        Select a measurement to see its footprint and stopping gate. Graded return uses the lower of the
+        3 m and 5 m results. A dash means the measurement was unavailable.
+      </p>
+    </details>
+    <details>
+      <summary>Scope and limits</summary>
+      <p>
+        Seven parent components remain after excluding earlier backlog rows and Run 110. Every connected
+        set of up to three whole lots covering at least 3 ha is screened. Sets with four or five lots
+        require a three-lot core with at least 130 m of measured return.
+      </p>
+      <p>
+        The coarse screen used the existing DEM10B fallback for all 227 sets because DEM5A was unavailable there. It uses the same grid and checks for a road within
+        1.5 km of the footprint. The final road limit at the station is 1 km. Only DEM1A can establish
+        return. View rays model terrain, without trees.
+      </p>
+      <p>
+        Survey outlines show the measured or rejected sets. Only audited finds qualify for hand-off. No
+        pending policy decision has changed.
+      </p>
+    </details>
+    <footer>
+      MOJ 2026 · GSI terrain · MLIT A13 and G02-22 · © OpenStreetMap contributors<br /><a
+        href="snowrecon_fewlot.json"
+        >Survey data and source hashes</a
+      >
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    const units = (k) => (k === 1 ? "1 lot" : k + " lots");
+    const length = (n) => (n == null ? "—" : n + " m");
+    const stop = (r) =>
+      ({
+        coarse_road: "Road screen",
+        coarse_relief: "Relief screen",
+        coarse_void: "Coarse void",
+        floor: "Snow floor",
+        return: "Return below cutoff",
+        coverage: "Incomplete coverage",
+        road: "Road over 1 km",
+        find: "Conditional find",
+      })[r.gate] || r.gate.replaceAll("_", " ");
+    function render([d, source]) {
+      const map = L.map("map", { zoomAnimation: false, scrollWheelZoom: false });
+      SnowReconMap.topoLayer(true).addTo(map);
+      const features = L.layerGroup().addTo(map),
+        sight = L.layerGroup().addTo(map);
+      const choose = $("pick");
+
+      $("lead").textContent =
+        d.sites.length +
+        " audited finds across " +
+        d.rows.length +
+        " connected sets. Singles were checked first. The only triple eligible for expansion had no adjacent lot left.";
+      for (const s of d.sites)
+        add($("links"), "a", units(s.lot_count) + " · " + s.id + " in Plot Swipe →").href = s.map_link;
+      function show() {
+        const i = Number(choose.value),
+          r = d.rows[i],
+          s = d.sites.find((x) => x.fingerprint === r.outline);
+        const ps = r.lots.map((k) => d.parcels[k]),
+          m = s?.map || r.masks || {};
+        features.clearLayers();
+        sight.clearLayers();
+        $("title").textContent = units(r.lot_count) + " · " + r.town;
+        $("stop").textContent = stop(r);
+        $("area").textContent = ps.map((p) => p.所在 + " " + p.地番).join(" · ");
+        const bounds = L.latLngBounds([]),
+          legend = ["White · whole lots"];
+        for (const p of ps) {
+          const lot = L.geoJSON(p.geometry, {
+            style: { color: "white", weight: 2, fillOpacity: 0.07 },
+          }).addTo(features);
+          lot.bindTooltip(document.createTextNode(p.地番), {
+            permanent: true,
+            className: "lot",
+            direction: "center",
+          });
+          bounds.extend(lot.getBounds());
+        }
+        for (const [shape, color, label] of [
+          [m.band, "#6cf2b2", "Mint · return band"],
+          [m.above35, "#c47ffe", "Purple · above 35°"],
+          [m.steep, "#ff8791", "Pink · steep run"],
+          [m.track, "#ffd279", "Gold · graded"],
+        ]) {
+          if (shape) {
+            L.geoJSON(shape, { style: { weight: 1, color, fillOpacity: 0.55 } }).addTo(features);
+            legend.push(label);
+          }
+        }
+        for (const [path, color, label] of [
+          [m.cat, "#5cdbff", "Blue · cat"],
+          [m.tbar, "#ff9537", "Orange · T-bar"],
+        ]) {
+          if (path) {
+            L.polyline(
+              path.map(([x, y]) => [y, x]),
+              { color, dashArray: path === m.tbar && s.flag ? "5 5" : null },
+            ).addTo(features);
+            legend.push(label);
+          }
+        }
+        function fit() {
+          sight.clearLayers();
+          map.fitBounds(bounds, { padding: [15, 15], animate: false });
+          $("legend").textContent = legend.join("　");
+        }
+        $("fit").onclick = fit;
+        fit();
+        $("rays").disabled = !r.view?.point;
+        $("rays").onclick = () => {
+          sight.clearLayers();
+          const [x, y] = r.view.point,
+            span = L.latLngBounds([[y, x]]);
+          for (const [name, margin] of Object.entries(r.view.margins)) {
+            const [lon, lat] = source.targets[name].point;
+            span.extend([lat, lon]);
+            const color =
+              margin == null ? "#ffc376" : r.view.clear.includes(name) ? "#6cf2b2" : "#ff8791";
+            L.polyline(
+              [
+                [y, x],
+                [lat, lon],
+              ],
+              { color, dashArray: margin == null ? "6 5" : null },
+            ).addTo(sight);
+            L.circleMarker([lat, lon], { color, radius: 4 })
+              .bindTooltip(name + " · " + length(margin))
+              .addTo(sight);
+          }
+          map.fitBounds(span, { padding: [12, 12], animate: false });
+          $("legend").textContent = "Green · clear　Pink · blocked　Dashed · unknown";
+        };
+        const facts = $("facts");
+        facts.replaceChildren();
+        function fact(k, v) {
+          add(facts, "dt", k);
+          add(facts, "dd", v);
+        }
+        fact("Area", r.ha.toFixed(2) + " ha");
+        if (r.road_m != null) fact("Station road", length(r.road_m));
+        fact("Coarse relief", length(r.coarse_m));
+        fact("Source", r.dem);
+        fact("Road to edge", r.near_m == null ? "Outside search buffer" : length(r.near_m));
+        if (r.coverage_ratio != null) {
+          fact("DEM1A coverage", r.coverage_ratio * 100 + "%");
+          fact("Relief", length(r.relief_1a));
+          fact("Median return", length(r.median));
+          fact("Lower quartile", length(r.p25));
+          fact("Graded 3 m", length(r.graded_3m));
+          fact("Graded 5 m", length(r.graded_5m));
+          fact("Steep run", length(r.steep));
+          fact("Clear views", r.view.clear.join(", ") || "None confirmed");
+        }
+        if (s) fact("Needs", s.needs.join(", ") || "None");
+        history.replaceState(null, "", "#set-" + (i + 1));
+      }
+      choose.onchange = show;
+      $("next").onclick = () => {
+        choose.selectedIndex = (choose.selectedIndex + 1) % choose.options.length;
+        show();
+      };
+      for (const c of d.census) {
+        const row = add($("census"), "tr", "");
+        for (const key of ["lot_count", "enumerated", "prefiltered", "measured", "passed", "pending"])
+          add(row, "td", c[key]);
+        const subset = d.rows.filter((r) => r.lot_count === c.lot_count);
+        const best = add($("best"), "tr", "");
+        add(best, "td", c.lot_count);
+        for (const value of [
+          (r) => r.median,
+          (r) =>
+            r.graded_3m != null && r.graded_5m != null ? Math.min(r.graded_3m, r.graded_5m) : null,
+        ]) {
+          const top = subset.filter((r) => value(r) != null).sort((a, b) => value(b) - value(a))[0];
+          const td = add(best, "td", top ? "" : "—");
+          if (top)
+            add(td, "button", length(value(top))).onclick = () => {
+              btn.click();
+              choose.value = d.rows.indexOf(top);
+              show();
+              $("filters").scrollIntoView();
+            };
+        }
+        if (!subset.length) continue;
+        const btn = add($("filters"), "button", units(c.lot_count));
+        btn.dataset.k = c.lot_count;
+        btn.onclick = () => {
+          for (const b of $("filters").children) b.setAttribute("aria-pressed", String(b === btn));
+          choose.replaceChildren();
+          for (const r of subset)
+            add(choose, "option", r.town + " · " + r.ha.toFixed(2) + " ha · " + stop(r)).value =
+              d.rows.indexOf(r);
+          const measured =
+            subset.find((r) => r.median != null) || subset.find((r) => r.coverage_ratio != null);
+          if (measured) choose.value = d.rows.indexOf(measured);
+          show();
+        };
+      }
+      const index = Number(location.hash.split("-")[1]) - 1;
+      if (d.rows[index]) {
+        document.querySelector('[data-k="' + d.rows[index].lot_count + '"]').click();
+        choose.value = index;
+        show();
+      } else $("filters").firstChild.click();
+    }
+    Promise.all(
+      ["fewlot", "view_first"].map((k) => fetch("snowrecon_" + k + ".json").then((r) => r.json())),
+    )
+      .then(render)
+      .catch((e) => {
+        $("lead").textContent = "Survey unavailable";
+        console.error(e);
+      });
+  </script>
+</html>

@@ -20,6 +20,8 @@ async function check(browser,viewport){
     const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
     if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
     requests.push(u.pathname);
+    if(u.pathname==='/data/snowrecon_us_r2_route_detail.json')
+      return r.fulfill({path:path.resolve('data/snowrecon_us_r2_route_detail.json')});
     if(file.startsWith(root+path.sep)&&fs.existsSync(file)) return r.fulfill({path:file});
     errors.push('Missing local file '+u.pathname);
     return r.fulfill({status:404});

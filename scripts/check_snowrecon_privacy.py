@@ -2029,6 +2029,25 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_niseko_midlot():
+    """Pin the reviewed geometry-only report, empty packet headers and mobile evidence."""
+    import hashlib
+    from snowrecon_inputs import NISEKO_MIDLOT, NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, ROOT
+
+    product = ROOT / NISEKO_MIDLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / NISEKO_MIDLOT_PACKET, ROOT / NISEKO_MIDLOT_PENDING):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run120").iterdir())
+    require(0 < len(shots) <= 4, "Run 120 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 120 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ac5851b121f186733afe53d210dfdf59d2da298222f82bde00f1619176c6f510", "Run 120 review")
+
+
 def check_discretion_sweep():
     import hashlib
     import csv
@@ -2180,6 +2199,26 @@ def check_view_clear():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
             "unreviewed Run 110 survey or screenshots")
+
+
+def check_fewlot():
+    import hashlib
+    from snowrecon_inputs import FEWLOT, FEWLOT_PACKET, ROOT
+
+    product = ROOT / FEWLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / FEWLOT_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run112").iterdir())
+    require(0 < len(shots) <= 5, "Run 112 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 112 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "156252b9affbd3ccd044df8e6d716b1398b2a4978f071396878040ca24649e0a",
+            "unreviewed Run 112 survey or screenshots")
 
 
 def check_fewlot_furano():
@@ -2944,8 +2983,14 @@ def check_nv_sweep(folder):
         "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
         "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
+        "r0-newcells.json": "3a318622c0ce9c494d244fc0cf3d073cf9fe80610848d1a726db1a6f75998b04",
+        "r0-newcells/plan.json": "8510cecc5b731aa432b6ed19b844711d7f9a73ef8a40ca2a9cf56fe0efe5e221",
+        "r0-newcells/report.json": "253e5edeeebe49a0ba0275b9d7e95970e0df3e95cc523c047c9a58cf1f06d2d7",
+        "r0-newcells/sources.json": "ad40c660871c919fffc102e81e358cee16deb3dd246318d3412e21f00da31e93",
     }
-    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    public_files = {str(p.relative_to(folder)) for p in folder.rglob("*")
+                    if p.is_file() and p.parent != folder/"masks"}
+    require(public_files == set(expected), "Nevada sweep inventory")
     for name, digest in expected.items():
         require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
     report = json.loads((folder/"report.json").read_bytes())
@@ -3036,6 +3081,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_niseko_midlot()
     check_discretion_sweep()
     check_furano_midlot()
     check_furano_followup()
@@ -3044,6 +3090,7 @@ def main():
     check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
+    check_fewlot()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
@@ -3091,6 +3138,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from check_ak_matsu import check as check_matsu
+    check_matsu(DOCS/"snowrecon_us/alaska")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
     import hashlib
