@@ -448,9 +448,12 @@ async function check() {
       if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
       await page.locator('#snowNotes').fill('note '+id);
+      const neighbor = page.locator('#snowMap path.map-neighbor.leaflet-interactive').first();
       await page.locator('#snowPinBtn').click();
+      if (tab==='orid') assert.equal(await neighbor.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
       await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
       await page.locator('.snow-pin-input').fill('pin '+id);
+      if (tab==='orid') assert.notEqual(await neighbor.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
       await page.locator('.snow-pin-save').click();
       await page.waitForFunction(id => {
         const d=SnowReconMap.exportObject().plots[id];
