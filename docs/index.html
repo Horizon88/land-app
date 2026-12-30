@@ -1285,6 +1285,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   };
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
+  // Reporting policy remains unchanged until the comparison is approved.
+  const RULE6_ALIGNED = false;
+  const rule6Rows = await readJSON('snowrecon_us/rule6.json').catch(()=>({}));
+  function rule6Line(pid){
+    const row=rule6Rows[pid];
+    if(!row)return '';
+    const decision=RULE6_ALIGNED?row.aligned:row.current;
+    return [decision.replaceAll('_',' '),row.detail].filter(Boolean).join(' · ');
+  }
   const leadVerdicts=await readJSON('snowrecon_us/lead-verdicts.json').catch(()=>({}));
   const accessRights=await readJSON('snowrecon_us/access-rights.json').catch(()=>({}));
   const ddNewLeads=await readJSON('snowrecon_us/dd-new-leads.json').catch(()=>({}));
@@ -7818,7 +7827,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
         ${snowAccess?.render(pid,snowTab,snowSortFor(snowTab))||''}
-        ${Object.hasOwn(leadVerdicts,pid)?`<div class="snow-metrics" data-lead-verdict>${escHtml(leadVerdicts[pid])}</div>`:''}
+        ${Object.hasOwn(rule6Rows,pid)?`<div class="snow-metrics" data-lead-verdict data-rule6 style="overflow-wrap:anywhere">${escHtml(rule6Line(pid))}</div>`:Object.hasOwn(leadVerdicts,pid)?`<div class="snow-metrics" data-lead-verdict>${escHtml(leadVerdicts[pid])}</div>`:''}
         ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(pendingWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-pending-west>${escHtml(pendingWest[pid])}</div>`:''}
