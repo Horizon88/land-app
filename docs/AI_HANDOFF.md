@@ -8,6 +8,34 @@
 
 ---
 
+## Honshu · Tsukioka decision pack (HON-EDGE-01)
+
+Terrain pass · registry hold. The two lots have a connected return of 165.6226249382113 m.
+The 622-2 base spans at most 178.47151202795092 m against a 300 m T-bar minimum.
+622-1 is travel-only. No clearing or construction is assumed. The ground supports a
+1.2418813844421341 km climb entirely inside the two lots, but neither endpoint is
+mapped open. Ministry vegetation polygons (map creation year 2000, survey date
+unknown) and the annotated GSI aerial cannot establish winter tree spacing.
+The 981 m return trace on 622-1 is a path through the measured patch, not a surveyed trail.
+
+The road 84.51826718875066 m away is E48, with no confirmed entry. Winter access,
+sale, easements, grouping and ski-through rights remain unknown. Check prefectural forest
+via registry. One unsent inquiry covers both lots. No contact was made.
+
+Excluding protection forest leaves 215865.01544284326 m² of 622-1. The diagnostic
+combined footprint after the national cut returns 132.83108877897473 m, short by
+17.16891122102527 m. Never admit this as a base without a new decision and legal review.
+
+The card joins the decision pack by footprint key. The shared Story inventory and
+Getting there distances are unchanged. See `scripts/snowrecon_tsukioka_sources.json`
+for the search log, including failed requests. Rebuild offline with the pinned
+Honshu Gassan and rule-refresh caches and the named snapshots in `TSUKIOKA_CACHE`
+(default `~/.cache/snowrecon/tsukioka`). Run `python3 scripts/snowrecon_tsukioka.py --roads`
+to derive roads.json from the pinned Tohoku extract, then `python3 scripts/snowrecon_tsukioka.py`.
+Check with `python3 -m pytest tests/test_snowrecon_tsukioka.py` and
+`node tests/honshu_edge_browser.cjs`.
+
+
 ## Honshu rule refresh · 30 December 2026
 
 **HON-EDGE-01, 西川町 大字月岡, passes the terrain screen and stays on registry hold.**
