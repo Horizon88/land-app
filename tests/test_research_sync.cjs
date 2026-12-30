@@ -71,4 +71,8 @@ test("Room picks are independent per plot, isolated from private lists and retri
   await tick();
   assert.equal(b.picks.c.note, "pending");
   assert.ok(!writes.includes("private"));
+  const blocked = researchStore(cb => cb("D", "failed", null, null), () => {});
+  assert.match(blocked.message, /could not load/);
+  blocked.update("x", {note:"unread room"});
+  assert.deepEqual(blocked.picks, {});
 });

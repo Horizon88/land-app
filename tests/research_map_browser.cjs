@@ -47,6 +47,7 @@ async function check(browser, width, height) {
   await go();
   await page.locator(".rm-dot").first().waitFor();
   assert.equal(shards.size, 0);
+  assert.equal(await page.locator(".rm-detail").isVisible(), false);
   assert.equal(
     await page.locator("#rmTotal").textContent(),
     data.plots.length + " shown",

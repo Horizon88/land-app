@@ -6,6 +6,7 @@ export function researchStore(subscribe, changed) {
     state,
     key,
     ready,
+    readFailed,
     warning = "",
     generation = 0;
   const sending = new Set();
@@ -56,6 +57,7 @@ export function researchStore(subscribe, changed) {
       }
     }
     const initial = switched || !ready;
+    readFailed = status === "failed";
     ready = !room || status === "ready";
     if (room && ready) {
       state.picks = { ...remote };
@@ -79,6 +81,7 @@ export function researchStore(subscribe, changed) {
       return ready;
     },
     get message() {
+      if (readFailed) return "Room picks could not load · reconnect Sync to retry";
       return (
         warning ||
         (!scope

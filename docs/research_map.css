@@ -45,7 +45,7 @@
   outline-offset: 1px;
 }
 #research [hidden] {
-  display: none;
+  display: none !important;
 }
 #research :is(header, nav, .rm-row, .rm-tools) {
   display: flex;
