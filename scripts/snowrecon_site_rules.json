@@ -1,0 +1,7 @@
+{
+  "steep": "warn_if_cat_and_return_avoid",
+  "steep_avoid_buffer_m": 10,
+  "site_lots_preferred": 3,
+  "site_lots_max": 5,
+  "source": "Edmund 2026-12-30, Sweet Grass lesson"
+}
