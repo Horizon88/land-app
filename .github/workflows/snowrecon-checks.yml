@@ -23,6 +23,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_candidate_ops.py
       - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
+      - run: python3 scripts/check_snowrecon_furano_midlot.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
       - run: python scripts/check_snowrecon_lot_min.py
@@ -88,6 +89,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_ops.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_followup.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_midlot.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/orwa_assemblies3_browser.cjs

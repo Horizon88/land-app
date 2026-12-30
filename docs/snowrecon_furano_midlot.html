@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Furano · Lot growth</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0a1e28;
+      color: #f5f8fb;
+      font:
+        14px/1.45 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 700px;
+      margin: auto;
+    }
+    section,
+    header,
+    footer {
+      padding: 10px 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.4px;
+    }
+    p {
+      margin: 4px 0;
+      color: #bdcfda;
+    }
+    #needs {
+      color: #f6c980;
+    }
+    #map {
+      height: clamp(245px, 44vh, 420px);
+      background: #172e37;
+    }
+    nav {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    button {
+      background: #183746;
+      color: #eff9ff;
+      border: 1px solid #456273;
+      font: inherit;
+      font-size: 13px;
+      border-radius: 7px;
+      padding: 7px;
+      min-height: 38px;
+    }
+    button[aria-pressed="true"] {
+      background: #98e3d8;
+      color: #09252e;
+    }
+    table {
+      table-layout: fixed;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      border-collapse: collapse;
+      width: 100%;
+      text-align: right;
+    }
+    td,
+    th {
+      padding: 6px 0;
+      border-bottom: 1px solid #31505d;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    footer {
+      font-size: 12px;
+      color: #adcad9;
+    }
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      font-weight: 600;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Furano · 4–6 lots</h1>
+      <p id="needs"></p>
+      <p id="counts"></p>
+      <label
+        >Compare a core with its best measured expansion
+        <select
+          id="seed"
+          style="
+            font: inherit;
+            color: white;
+            background: #183746;
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+          "
+        ></select
+      ></label>
+      <p id="status"></p>
+    </header>
+    <div id="map"></div>
+    <section>
+      <div id="legend"><span>White · core</span><span style="color: #4de9ff">Cyan · added</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>DEM1A</th>
+            <th>Core</th>
+            <th>Expanded</th>
+          </tr>
+        </thead>
+        <tbody id="comparison"></tbody>
+      </table>
+      <p id="note"></p>
+      <p id="backup"></p>
+    </section>
+    <footer>
+      AMX 2024 geometry · GSI terrain. Regional examples only. No cadastral identity or purchase
+      recommendation. Keep, Pass and pins apply to the original Plot Swipe card.
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    if (self === top) location.replace("index.html?survey=119#snowrecon-furano-followup");
+    else {
+      const d = await fetch("snowrecon_furano_midlot.json").then((r) => r.json());
+      const $ = (id) => document.getElementById(id);
+      const rows = new Map(d.variants.map((r) => [r.fingerprint, r]));
+      const best = (r) => Math.max(r.median ?? 0, Math.min(r.graded_3m ?? 0, r.graded_5m ?? 0));
+      const eligible = d.seeds.filter((r) => r.gate === "eligible");
+      const seeds = eligible
+        .filter((s) => s.best)
+        .sort((a, b) => best(rows.get(b.best)) - best(rows.get(a.best)));
+      $("needs").textContent =
+        eligible.length +
+        " eligible cores · " +
+        rows.size.toLocaleString("en-US") +
+        " distinct expansions · " +
+        d.sites.length +
+        " leads";
+      $("counts").textContent = ["return", "floor", "coverage"]
+        .map(
+          (g, i) =>
+            d.variants.filter((r) => r.gate === g).length +
+            " " +
+            ["failed return", "failed snow", "incomplete DEM"][i],
+        )
+        .join(" · ");
+      $("note").textContent =
+        seeds.filter((s) => best(rows.get(s.best)) > best(s)).length +
+        " of " +
+        seeds.length +
+        " cores with measurements improved. " +
+        (eligible.length - seeds.length) +
+        " had no measured expansion. Best compares median return with the lower of both graded returns. Natural return requires 150 m median and 135 m p25.";
+      $("backup").textContent =
+        "1–3 lot backup · " +
+        Object.entries(d.backup.inventory.census)
+          .map(
+            ([name, bins]) => name + " " + bins.reduce((n, b) => n + b.connected, 0) + " connected sets",
+          )
+          .join(" · ") +
+        ". No sets cleared the initial screen.";
+      const map = L.map("map", { scrollWheelZoom: false, zoomAnimation: false });
+      SnowReconMap.topoLayer(true).addTo(map);
+      const group = L.featureGroup().addTo(map);
+      const select = $("seed");
+      for (const [i, s] of seeds.entries()) {
+        const r = rows.get(s.best);
+        select.add(
+          new Option(
+            s.town + " · " + s.lot_count + " → " + r.lot_count + " lots · " + s.fingerprint.slice(0, 8),
+            i,
+          ),
+        );
+      }
+      function fit() {
+        map.invalidateSize();
+        map.fitBounds(group.getBounds(), { padding: [12, 12] });
+      }
+      function show() {
+        const s = seeds[select.selectedIndex],
+          r = rows.get(s.best);
+        $("status").textContent =
+          r.lot_count +
+          " lots · " +
+          r.ha.toFixed(2) +
+          " ha · " +
+          ({ return: "Return failed", floor: "Snow failed" }[r.gate] || r.gate);
+        group.clearLayers();
+        for (const k of r.lots) {
+          const core = s.lots.includes(k);
+          L.geoJSON(d.parcels[k], {
+            style: {
+              color: core ? "#fff" : "#4de9ff",
+              className: core ? "core" : "added",
+              weight: 2,
+              fillOpacity: core ? 0.08 : 0.25,
+            },
+          }).addTo(group);
+        }
+        fit();
+        $("comparison").replaceChildren();
+        for (const [key, label] of Object.entries({
+          relief_1a: "Relief",
+          median: "Median",
+          p25: "p25",
+          graded_3m: "Graded 3 m",
+          graded_5m: "Graded 5 m",
+        })) {
+          const tr = $("comparison").insertRow();
+          tr.insertCell().textContent = label;
+          for (const v of [s[key], r[key]]) tr.insertCell().textContent = v == null ? "—" : v + " m";
+        }
+      }
+      select.onchange = show;
+      show();
+      new ResizeObserver(() => {
+        if ($("map").clientWidth) fit();
+      }).observe($("map"));
+    }
+  </script>
+</html>

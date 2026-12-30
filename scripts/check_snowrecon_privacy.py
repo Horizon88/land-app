@@ -2067,6 +2067,26 @@ def check_discretion_sweep():
     require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
 
 
+def check_furano_midlot():
+    import hashlib
+    from snowrecon_inputs import FURANO_MIDLOT, FURANO_MIDLOT_PACKET, ROOT
+
+    product = ROOT / FURANO_MIDLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / FURANO_MIDLOT_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|地番|chiban", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run119").iterdir())
+    require(0 < len(shots) <= 4, "Run 119 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 119 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "45c0b8f1e94a03827cdde8aa37a9b411bb2c226f2380c4f073d5016e70d5ca5a",
+            "unreviewed Run 119 survey or screenshots")
+
+
 def check_furano_followup():
     import hashlib
     from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
@@ -3017,6 +3037,7 @@ def main():
     check_frontier()
     check_cache_complete()
     check_discretion_sweep()
+    check_furano_midlot()
     check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()
