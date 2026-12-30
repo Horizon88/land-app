@@ -46,6 +46,9 @@ async function check(engine) {
     const report = "https://land.test/snowrecon_niseko_coast.html";
     await page.goto(report);
     await page.waitForSelector("#map path", { state: "attached" });
+    await page.locator("#area summary").click();
+    assert.match(await page.innerText("#screen"),/26852.30 m² · 3147.70 m² short/);
+    await page.locator("#area summary").click();
     const count = await page.locator("#picker option").count();
     assert.equal(count, Object.keys(data.travel).length);
     for (const [name, index] of [

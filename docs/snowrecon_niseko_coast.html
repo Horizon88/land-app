@@ -84,6 +84,10 @@
   <small>RUN 127 · SURVEY EVIDENCE</small>
   <h1>Niseko west coast</h1>
   <div id="summary">Loading measurements…</div>
+  <details id="area">
+    <summary>黒松内町 · connected lot areas</summary>
+    <div id="screen"></div>
+  </details>
   <select id="picker" aria-label="Survey assembly"></select>
   <h2 id="headline"></h2>
   <p id="result"></p>
@@ -143,6 +147,49 @@
       ...Object.entries(data.phase_b),
     ]) {
       if (!t) continue;
+      if (t.area_screen) {
+        const screen = t.area_screen;
+        add(
+          "screen",
+          t.whole +
+            " whole parcels · " +
+            t.eligible +
+            " originally eligible. Original exclusions by overlap: " +
+            Object.entries(screen.reasons)
+              .map(([k, n]) => k + " " + n)
+              .join(", ") +
+            ". Farm is agricultural land, hoan is protected forest.",
+        );
+        for (const [label, sets] of [
+          ["Original", screen.original],
+          ["Including thin overlaps for review", screen.with_reviews],
+        ]) {
+          add(
+            "screen",
+            label + " · largest footprint by lot count against 30,000 m²",
+          );
+          for (const [n, { count, maximum: m }] of Object.entries(sets))
+            add(
+              "screen",
+              n +
+                " · " +
+                count +
+                " sets · " +
+                (m
+                  ? fmt(m.area_m2) +
+                    " m² · " +
+                    fmt(m.shortfall_m2) +
+                    " m² short"
+                  : "none connected"),
+            );
+        }
+        add(
+          "towns",
+          name +
+            " · see the connected area screen above for all five lot counts.",
+        );
+        continue;
+      }
       const closest = t.closest.map((x) => x.join("+"));
       const rows = t.rows
         .filter((r) => data.travel[r.id])

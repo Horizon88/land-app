@@ -31,6 +31,32 @@ def validate(d):
     for name, t in d["towns"].items():
         orig = [r for r in src["rows"] if r["town"] == name]
         require(len(t["rows"]) == len(orig) + t["growth"], "coast census")
+        if not orig:
+            rec = t["records"]
+            screen = t["area_screen"]
+            require(
+                len(rec) == t["whole"]
+                and sum(v["original_eligible"] for v in rec.values()) == t["eligible"],
+                "whole lots",
+            )
+            require(
+                Counter(
+                    "+".join(sorted(r["reasons"]))
+                    for r in rec.values()
+                    if not r["original_eligible"]
+                )
+                == screen["reasons"],
+                "reason census",
+            )
+            for mode in ("original", "with_reviews"):
+                for n in range(1, 6):
+                    m = screen[mode][str(n)]["maximum"]
+                    require(
+                        len(m["lots"]) == n
+                        and set(m["lots"]) <= rec.keys()
+                        and 30000 - m["area_m2"] == m["shortfall_m2"] > 0,
+                        "area maximum",
+                    )
         for old, r in zip(orig, t["rows"]):
             require(
                 all(r.get(k) == v for k, v in old.items() if k != "gate"),

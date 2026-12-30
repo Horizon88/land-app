@@ -172,6 +172,62 @@ def replay(rows, lots, mod, budget):
             "sliver_review" if r.get("seam") and r["seam"][2] <= 5 else mod.status(r)
         )
 
+        return_status(r)
+
+
+def return_status(row):
+    """The terrain stop controls the tier. Keep independent road gaps as context."""
+    row["shortfalls"].update(median=150 - row["median"], p25=135 - row["p25"])
+    if (
+        row["status"] == "near_miss"
+        and max(row["shortfalls"][k] for k in ("median", "p25")) > 10
+    ):
+        row["status"] = "fail"
+
+
+def area_screen(raw, eligible, graph, records, previous, review_graph, box):
+    """Exhaust connected sets, measuring each union once to avoid double-counting seams."""
+    for k, g in raw.items():
+        rec = records[k]
+        reasons = list(rec["blocks"] + rec["review"])
+        if k in previous:
+            reasons.append("prior_footprint")
+        rec.update(
+            original_eligible=k in eligible,
+            reasons=[] if k in eligible else reasons,
+            edge=edge(g, box),
+        )
+        require(k in eligible or reasons, "unexplained exclusion")
+
+    def census(edges):
+        level = [(k,) for k in sorted(edges)]
+        result = {}
+        for n in range(1, 6):
+            best = None
+            for keys in level:
+                geom = sh.union_all([raw[k] for k in keys])
+                area = core.to_metres(geom, core.local_crs(geom)).area
+                if best is None or area > best["area_m2"]:
+                    best = dict(
+                        lots=list(keys), area_m2=area, shortfall_m2=30000 - area
+                    )
+            result[str(n)] = dict(count=len(level), maximum=best)
+            if n < 5:
+                level = ring.grow(level, edges)
+        return result
+
+    return dict(
+        original=census(graph),
+        with_reviews=census(review_graph),
+        reasons=dict(
+            Counter(
+                "+".join(sorted(r["reasons"]))
+                for r in records.values()
+                if not r["original_eligible"]
+            )
+        ),
+    )
+
 
 def expand(seeds, raw, env, records, mod, box, budget):
     # Two adjacency steps from a triple, three from a pair. Retain blocked
@@ -210,6 +266,8 @@ def expand(seeds, raw, env, records, mod, box, budget):
             shortfalls=mod.shortfalls(x),
         )
         x.setdefault("status", mod.status(x))
+        if x["gate"] == "return":
+            return_status(x)
     return growth, cache.pins
 
 
@@ -296,7 +354,7 @@ def coast(d, src, mod, env, budget):
             ]
             growth = []
             coarse = {}
-            if full:
+            if full or not rows:
                 rawlots, partial, cover = ring.parcels(
                     archive, old["cells"], bounds[name]
                 )
@@ -304,6 +362,28 @@ def coast(d, src, mod, env, budget):
                     partial == old["partial"] == 0 and lots.keys() <= rawlots.keys(),
                     "AMX coverage",
                 )
+                if not rows:
+                    prior = ring.excluded()
+                    eligible, graph = ring.inventory(rawlots, *env[:2], prior)
+                    require(
+                        len(eligible) == old["eligible"]
+                        and len(rawlots) == old["whole"],
+                        "inventory drift",
+                    )
+                    records = {k: mod.describe(g, env) for k, g in rawlots.items()}
+                    previous = [k for k, g in rawlots.items() if ring.overlap(g, prior)]
+                    review_graph = mod.fu.graph(
+                        [
+                            k
+                            for k, r in records.items()
+                            if not r["blocks"] and k not in previous
+                        ],
+                        rawlots,
+                        env[0][-1],
+                    )
+                    screen = area_screen(
+                        rawlots, eligible, graph, records, previous, review_graph, box
+                    )
                 if seeds:
                     growth, coarse = expand(
                         seeds, rawlots, env, records, mod, box, budget
@@ -352,6 +432,8 @@ def coast(d, src, mod, env, budget):
                 growth=len(growth),
                 coarse=coarse,
             )
+            if not rows:
+                d["towns"][name]["area_screen"] = screen
         require(
             all(src["amx"][k] == val for k, val in archive.pins.items()),
             "AMX tile drift",

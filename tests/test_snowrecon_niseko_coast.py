@@ -85,3 +85,21 @@ def test_pins():
 def test_network():
     with pytest.raises((ValueError, RuntimeError)):
         run.ring.allowed("https://www.geospatial.jp/ckan/")
+
+
+def test_kuromatsunai(report):
+    t = report["towns"]["黒松内町"]
+    assert len(t["records"]) == 176
+    assert sum(t["area_screen"]["reasons"].values()) == 148
+    for scope in ("original", "with_reviews"):
+        largest = max(x["maximum"]["area_m2"] for x in t["area_screen"][scope].values())
+        assert round(largest, 2) == 26852.30
+
+
+def test_return_binds(report):
+    r = next(
+        r for r in report["towns"]["積丹町"]["rows"] if r.get("prior_gate") == "road"
+    )
+    assert r["status"] == "fail"
+    assert r["shortfalls"]["median"] == 150 - r["median"]
+    assert r["shortfalls"]["road_m"] == r["road_m"] - 1000
