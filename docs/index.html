@@ -1284,14 +1284,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
-  const saleTitle=await readJSON('snowrecon_us/sale-title.json').catch(()=>({}));
+  const [saleTitle,subsurface]=await Promise.all(['sale-title','subsurface'].map(key=>
+    readJSON('snowrecon_us/'+key+'.json').catch(()=>({}))));
   function saleTitlePanel(id){
-    if(!Object.hasOwn(saleTitle,id))return '';
+    if(!Object.hasOwn(saleTitle,id)&&!Object.hasOwn(subsurface,id))return '';
     const path='data/snowrecon_us_due_diligence/'+encodeURIComponent(id)+'.title.json';
     const href=location.hostname==='rawcdn.githack.com' || location.hostname==='localhost' || location.hostname==='127.0.0.1'
       ? '../'+path : 'https://github.com/Horizon88/land-app/blob/main/'+path;
     return `<section class="snow-metrics" data-sale-title style="overflow-wrap:anywhere"><strong>Sale and title</strong>
-      ${saleTitle[id].map(line=>'<div>'+escHtml(line)+'</div>').join('')}
+      ${[...(saleTitle[id]||[]),...(subsurface[id]||[])].map(line=>'<div>'+escHtml(line)+'</div>').join('')}
       <a href="${escHtml(href)}" target="_blank" rel="noopener">Lot records and sources</a></section>`;
   }
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
