@@ -1287,7 +1287,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       slot.hidden=false;
     });
   }
-  const lidarIdWaNv=await readJSON('snowrecon_us/lidar-idwanv.json').catch(()=>({}));
+  const [lidarIdWaNv,lidarWest]=await Promise.all(['lidar-idwanv','lidar-west'].map(
+    name=>readJSON('snowrecon_us/'+name+'.json').catch(()=>({}))));
   for(const id of Object.keys(reviews.regions)) snowHashes['#snowrecon-'+id]=id;
   // Run 102 packet and sheet bookmarks share Top picks, without a second deck.
   snowHashes['#snowrecon-candidates']='top-picks';
@@ -7676,6 +7677,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
         ${winterAccessLine(r.winterAccess)}
+        ${Object.hasOwn(lidarWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-west>${escHtml(lidarWest[pid])}</div>`:''}
         ${Object.hasOwn(lidarIdWaNv,pid)?`<div class="snow-metrics" data-lidar-idwanv>${escHtml(lidarIdWaNv[pid])}</div>`:''}
         ${/^(R2-(MT|ID|WA)-|WY-SNOW-|AK-MOA-)/.test(pid)?'<div id="winterApproach"></div>':''}
         ${r.site?assemblyProfile(snowFacts(r)):''}
