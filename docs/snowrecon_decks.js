@@ -224,6 +224,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         const audit=await readJSON('snowrecon_us/lidar-blocks-wywaut.json').catch(()=>({rows:[],lines:{}}));
         rows.push(...audit.rows);
         for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id] ?? v.blockLidar;
+        const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
+        const audited=await reviewRow();
+        const source=rows.find(v=>v.snowrecon_id===audited.snowrecon_id);
+        if(source) source.measurements=audited.measurements;
       }
       return rows.map(v=>({
         ...listingFor(v),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
@@ -232,6 +236,12 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    // This list shares a plot with owner-windows. Keep its existing-use
+    // evidence even when Clearwater is opened first from a direct link.
+    if(tab==='clearwater'){
+      const areas=await readJSON('snowrecon_us/owner-windows/ski-areas.json');
+      for(const v of data.rows) v.skiAreas=areas[v.snowrecon_id];
+    }
     if(tab==='central-mt'){
       const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
       data={...data,rows:[...data.rows,await reviewRow()]};

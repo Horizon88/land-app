@@ -52,16 +52,51 @@ async function inventory() {
       const facts=${facts.toString()};
       await ensureR2();
       for(const tab of ['decisions',...Object.keys(reviews.regions)]) await reviewDecks.ensure(tab);
-      if (${process.argv.includes("--tabs")}) {
-        const groups = {}, lists = {};
-        for (const {id,label,rows} of snowCatalog()) {
-          const group = id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
-          const cards = rows.filter(r=>!r.rejected && (!r.site || r.snowrecon_id===r.site.representative));
-          const ids = groups[group] ||= new Set();
-          for (const row of cards) ids.add(SnowReconMap.plotId(row));
-          lists[id] = [group,label,cards.length];
+      if (${process.argv.includes("--lands")} || ${process.argv.includes("--tabs")}) {
+        const groups={},lists={},report=[],leaders=[],validation=[],largest={};
+        const liked=new Set(['HON-EDGE-01','MT-4794AFC2C63919B1','R93-1a6410910877']);
+        for(const {id,label,rows} of snowCatalog()){
+          const region=id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
+          const before=rows.filter(r=>!r.rejected&&(!r.site||r.snowrecon_id===r.site.representative));
+          const all=landRank.lands(rows.map(rankedOption));
+          const shown=all.filter(g=>g.some(o=>!o.r.rejected));
+          if(all.flat().length!==rows.length) throw Error('Lost option in '+id);
+          for(const [i,g] of all.entries()){
+            if(i && landRank.compare(all[i-1][0],g[0])>0) throw Error('Land order in '+id);
+            for(const [j,o] of g.entries()){
+              if(j && (!landRank.sameLand(g[0],o)||landRank.compare(g[j-1],o)>0))
+                throw Error('Option order or anchor in '+id);
+              const ticks=o.parts.reduce((n,p)=>n+Math.round(10*p.points),0);
+              if(ticks/10!==o.total||o.total>o.ceiling||o.ceiling>100) throw Error('Score in '+id);
+              if(o.r.land_status==='operating resort or private club land' && !o.blocked)
+                throw Error('Missing resort block in '+id);
+              if(o.r.review?.skiAreas?.length && !o.blocked && o.resort!=='clear')
+                throw Error('Missing ski-area hold in '+id);
+            }
+          }
+          (groups[region] ||= []).push(...shown.map(g=>g[0]));
+          lists[id]=[region,label,shown.length];
+          report.push([id,rows.length,all.length,before.length,shown.length]);
+          largest[id]=Math.max(0,...shown.map(g=>g.length));
+          for(const [index,group] of shown.entries()){
+            const head=group[0];
+            leaders.push(head);
+            for(const [i,o] of group.entries()){
+              if(!liked.has(o.r.snowrecon_id)) continue;
+              validation.push({id,rank:index+1,leader:head.r.snowrecon_id,option:i+1,options:group.length,
+                plot:o.r.snowrecon_id,score:o.total,ceiling:o.ceiling,blocked:o.blocked,
+                points:o.parts.map(p=>[p.label,p.value,p.points,p.max])});
+            }
+          }
         }
-        return {totals:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.size])),lists};
+        const tabs={totals:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,landRank.lands(v).length])),lists};
+        if(!${process.argv.includes("--lands")}) return tabs;
+        const top={};
+        for(const country of ['USA','Japan']){
+          top[country]=landRank.lands(leaders.filter(o=>o.r.cf===country)).slice(0,5)
+            .map(([o])=>[o.r.snowrecon_id,o.total]);
+        }
+        return {report,top,validation,tabs,largest};
       }
       return snowCatalog().map(({id,rows})=>[id,rows.map(row=>{
         const values=snowValues.get(row.snowrecon_id);
@@ -103,6 +138,11 @@ async function inventory() {
       JSON.stringify(await window.researchInventory()),
     );
     assert.deepEqual(errors, []);
+    if (process.argv.includes("--lands")) {
+      if (process.argv.includes("--tabs")) fs.writeFileSync(path.join(docs,"snowrecon_tabs.json"),JSON.stringify(JSON.parse(rows).tabs)+"\n");
+      process.stdout.write(rows+"\n");
+      return;
+    }
     if (process.argv.includes("--tabs")) {
       fs.writeFileSync(path.join(docs,"snowrecon_tabs.json"),rows+"\n");
       return;
