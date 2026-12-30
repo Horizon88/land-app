@@ -47,20 +47,20 @@ const { chromium, webkit } = require("playwright");
       await page.innerText("#candidateQuestions"),
       /198.66 m.*198.32 m.*165 cm/,
     );
-    await page.selectOption("#candidatePick", data.groups[0].id);
+    await page.selectOption("#candidatePick", "R93-1a6410910877");
     assert.match(
       await page.innerText(".snow-body"),
       /GSI experimental_rdcl centreline.*from OSM point/,
     );
     assert.match(await page.innerText(".snow-body"), /d · short/);
-    const missing = data.groups.find((s) => s.capacity.some((t) => t.missing));
+    const missing = data.groups.find((s) => !s.reduced_from && s.capacity.some((t) => t.missing));
     await page.selectOption("#candidatePick", missing.id);
     assert.ok(
       (await page.innerText(".snow-body")).includes(
         missing.capacity.find((t) => t.missing).missing,
       ),
     );
-    const previous = data.groups.find((s) => s.layers.file);
+    const previous = data.groups.find((s) => !s.reduced_from && s.layers.file);
     await page.selectOption("#candidatePick", previous.id);
     await page
       .locator("#snowMap .leaflet-control-layers label")

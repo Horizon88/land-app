@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings, waitForJapanOutlines} = require('./parcel_outlines.cjs');
 // Run from the repo root with Playwright installed. No live services or tile requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -19,6 +20,8 @@ async function check(browser,viewport){
     const u=new URL(r.request().url()), file=path.resolve(root,'.'+u.pathname);
     if(!u.href.startsWith(origin)||r.request().resourceType()==='image') return r.abort();
     requests.push(u.pathname);
+    if(u.pathname==='/data/snowrecon_us_r2_route_detail.json')
+      return r.fulfill({path:path.resolve('data/snowrecon_us_r2_route_detail.json')});
     if(file.startsWith(root+path.sep)&&fs.existsSync(file)) return r.fulfill({path:file});
     errors.push('Missing local file '+u.pathname);
     return r.fulfill({status:404});
@@ -31,7 +34,7 @@ async function check(browser,viewport){
     assert.deepEqual(errors,[],url);
   }
   async function controls(){
-    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add comment pin'],['snowBack','Back']]){
+    for(const [id,label] of [['triKeep','Keep'],['triSkip','Pass'],['snowPinBtn','Add pin'],['snowBack','Back']]){
       const button=card.locator('#'+id);
       assert.ok(await button.isVisible(),page.url()+' missing '+label);
       assert.equal(await button.innerText(),label);
@@ -56,6 +59,7 @@ async function check(browser,viewport){
       }
       if(rejected.includes(tab)){
         if(tab!=='nvca-assemblies') await card.locator('#snowEmpty').waitFor();
+        if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
         await card.locator('#snowRejected').check();
       }
       await controls();
@@ -67,8 +71,8 @@ async function check(browser,viewport){
       if(hash==='#snowrecon-idwy-assemblies-3') assert.match(await progress.innerText(),/ID3-WY-/);
       if(tab==='mt-assemblies-2') assert.match(await progress.innerText(),/ASM-MT-/);
       if(tab==='top-picks'){
-        assert.match(await progress.innerText(),/1 of 18 · R93-1a6410910877/);
-        assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
+        assert.match(await progress.innerText(),/1 of 18 · HB-035/);
+        assert.match(await card.locator('.snow-metrics').first().innerText(),/1 lot/);
       }
       console.log(viewport.width,hash,await progress.innerText());
     }
@@ -87,10 +91,11 @@ async function check(browser,viewport){
       await open(url);
       await controls();
       assert.ok((await progress.innerText()).includes(id),url);
+      if(id===jp) assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
       if(id===jp || id.startsWith('R96-')){
-        await card.locator('#snowMap .review-neighbors').first().waitFor({state:'attached'});
+        await waitForJapanOutlines(page, 'path.review-neighbors[stroke="#ffffff"]');
         assert.ok(!requests.includes('/snowrecon_neighbors/'+id+'.geojson'));
-      }
+      }else if(id===pnw || id.startsWith('REC-')) await waitForWhiteParcelRings(page);
       if(url.includes('capacity_new_sites')){
         assert.equal(await card.locator('#snowRegionTab').inputValue(),'capacity-new-sites');
         assert.match(await progress.innerText(),/1 of 13/);
@@ -130,6 +135,7 @@ async function check(browser,viewport){
     await open('index.html?plot='+id+'#snowrecon-pnw-sweep');
     assert.ok(await card.locator('#snowRejected').isChecked());
     assert.ok((await progress.innerText()).includes(id));
+    if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
     await card.locator('#snowRejected').uncheck();
     assert.ok((await progress.innerText()).includes(pnw));
     assert.deepEqual(errors,[]);

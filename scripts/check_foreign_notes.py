@@ -27,6 +27,9 @@ class ForeignNotesTest(unittest.TestCase):
         shutil.copy(SCRIPT.with_name("rank_listings.py"), root / "scripts")
         shutil.copy(SCRIPT.with_name("th_distress_signals.py"), root / "scripts")
         shutil.copy(SCRIPT.with_name("shards.py"), root / "scripts")
+        shutil.copy(SCRIPT.with_name("th_local_comps.py"), root / "scripts")
+        (root / "scripts/geo").mkdir()
+        shutil.copy(SCRIPT.parent / "geo/th_land.json", root / "scripts/geo")
         self.script = root / "scripts" / SCRIPT.name
         (root / "docs" / "listings.json").write_text(json.dumps(ROWS))
         self.notes = root / "docs" / "foreign_notes.json"

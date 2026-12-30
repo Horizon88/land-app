@@ -11,7 +11,7 @@ class SwipeDeckTest(unittest.TestCase):
             return dict({"code": code, "u": "https://example.org/" + code,
                          "cf": "Thailand", "tp": "villa", "v": "sea_view",
                          "view_verified": True, "company_owned": True,
-                         "lat": 9, "lon": 100, "usd": 900000}, **fields)
+                         "lat": 9.5, "lon": 100, "usd": 900000}, **fields)
 
         villas = [listing(str(i)) for i in range(20)]
         rows = villas + [

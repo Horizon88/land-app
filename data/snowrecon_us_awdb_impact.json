@@ -1,0 +1,2189 @@
+{
+  "shadow_only": true,
+  "badge": "R2 shadow — not adopted — not a pass",
+  "sources": {
+    "285": "27b4eb8c95b530c3442a0e2322d4c637d82ae0c9",
+    "286": "272f24ad74b808e449c4adbda9e8b07ce90848f9",
+    "287": "c85dcc26b1573e11ae66fc1d33b34399abaebb55",
+    "279": "86d1f7658c35124e42e7ba1b3c1f37fb170a6555"
+  },
+  "manifest_sha256": "36c5b7ee84747d443cf460ea787d0779a6775e9ff19efc1e9dafaf4f8a031743",
+  "dossiers": [
+    {
+      "id": "MT-1",
+      "shadow_only": true,
+      "fit_point": [
+        46.18419402496643,
+        -111.23231024499187
+      ],
+      "center": [
+        46.18419402496643,
+        -111.23231024499187
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 211.412777376451
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 211.412777376451
+      },
+      "r0_floor_m": 2120.5685980673557,
+      "r2_floor_m": 2103.755717117872,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-2",
+      "shadow_only": true,
+      "fit_point": [
+        46.024672532784,
+        -114.08659861977063
+      ],
+      "center": [
+        46.024672532784,
+        -114.08659861977063
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 360.50205018776103
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 360.50205018776103
+      },
+      "r0_floor_m": 1608.4416198093156,
+      "r2_floor_m": 1722.4267992924792,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-3",
+      "shadow_only": true,
+      "fit_point": [
+        45.2988838802374,
+        -113.40743603356948
+      ],
+      "center": [
+        45.2988838802374,
+        -113.40743603356948
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 280.6563886124837
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 280.6563886124837
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 2196.4757643333073,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-4",
+      "shadow_only": true,
+      "fit_point": [
+        45.239108546268795,
+        -111.93877547031616
+      ],
+      "center": [
+        45.239108546268795,
+        -111.93877547031616
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 172.04515183542688
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 172.04515183542688
+      },
+      "r0_floor_m": 2310.7563172182668,
+      "r2_floor_m": 2245.077725748991,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-5",
+      "shadow_only": true,
+      "fit_point": [
+        46.39515109099469,
+        -111.12804860819159
+      ],
+      "center": [
+        46.39515109099469,
+        -111.12804860819159
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 229.48323245433733
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 229.48323245433733
+      },
+      "r0_floor_m": 2112.3603513126022,
+      "r2_floor_m": 2074.0773037917784,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-6",
+      "shadow_only": true,
+      "fit_point": [
+        46.43799830195936,
+        -111.1300378396268
+      ],
+      "center": [
+        46.43799830195936,
+        -111.1300378396268
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 233.9595808215782
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 233.9595808215782
+      },
+      "r0_floor_m": 2076.8768672594915,
+      "r2_floor_m": 2037.9212765170848,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-7",
+      "shadow_only": true,
+      "fit_point": [
+        46.42410308167628,
+        -111.12879714957974
+      ],
+      "center": [
+        46.42410308167628,
+        -111.12879714957974
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 232.48966051878747
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 232.48966051878747
+      },
+      "r0_floor_m": 2076.8768672594915,
+      "r2_floor_m": 2037.9212765170848,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-8",
+      "shadow_only": true,
+      "fit_point": [
+        46.409614780172966,
+        -111.1287978010971
+      ],
+      "center": [
+        46.409614780172966,
+        -111.1287978010971
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 230.99523047671545
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 230.99523047671545
+      },
+      "r0_floor_m": 2089.491443196873,
+      "r2_floor_m": 2025.9569816155056,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-9",
+      "shadow_only": true,
+      "fit_point": [
+        46.467585200143155,
+        -111.12887249566411
+      ],
+      "center": [
+        46.467585200143155,
+        -111.12887249566411
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 236.9860583107687
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 236.9860583107687
+      },
+      "r0_floor_m": 2076.8768672594915,
+      "r2_floor_m": 2037.9212765170848,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-10",
+      "shadow_only": true,
+      "fit_point": [
+        46.01025823145121,
+        -114.07604447267403
+      ],
+      "center": [
+        46.01025823145121,
+        -114.07604447267403
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 359.049099305506
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 359.049099305506
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1787.6990574667755,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-11",
+      "shadow_only": true,
+      "fit_point": [
+        46.45531352232206,
+        -111.12873054577193
+      ],
+      "center": [
+        46.45531352232206,
+        -111.12873054577193
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 235.7123176108802
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 235.7123176108802
+      },
+      "r0_floor_m": 2076.8768672594915,
+      "r2_floor_m": 2037.9212765170848,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "MT-12",
+      "shadow_only": true,
+      "fit_point": [
+        48.084427813448904,
+        -114.3493706915534
+      ],
+      "center": [
+        48.084427813448904,
+        -114.3493706915534
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 519.9817233410488
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 519.9817233410488
+      },
+      "r0_floor_m": 1522.563737954348,
+      "r2_floor_m": 1520.5786435599077,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-1",
+      "shadow_only": true,
+      "fit_point": [
+        47.73773646886545,
+        -120.81183918690841
+      ],
+      "center": [
+        47.73773646886545,
+        -120.81183918690841
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 657.514784173097
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 657.514784173097
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 994.8033688931159,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-2",
+      "shadow_only": true,
+      "fit_point": [
+        47.737807905932875,
+        -120.79052663386842
+      ],
+      "center": [
+        47.737807905932875,
+        -120.79052663386842
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 657.2499735845024
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 657.2499735845024
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1028.493221486605,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-3",
+      "shadow_only": true,
+      "fit_point": [
+        48.58064828395078,
+        -122.12912495944184
+      ],
+      "center": [
+        48.58064828395078,
+        -122.12912495944184
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 771.4152919489353
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 771.4152919489353
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 830.8163040313372,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-4",
+      "shadow_only": true,
+      "fit_point": [
+        48.58038113376891,
+        -122.15131385312958
+      ],
+      "center": [
+        48.58038113376891,
+        -122.15131385312958
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 771.8597341072975
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 771.8597341072975
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 830.8163040313372,
+      "would_pass_if_R2": "discretion",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-5",
+      "shadow_only": true,
+      "fit_point": [
+        48.637537665066986,
+        -121.99428353953971
+      ],
+      "center": [
+        48.637537665066986,
+        -121.99428353953971
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 774.7031360987304
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 774.7031360987304
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 839.8002496653627,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-6",
+      "shadow_only": true,
+      "fit_point": [
+        48.62018655331539,
+        -121.99180721550898
+      ],
+      "center": [
+        48.62018655331539,
+        -121.99180721550898
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 772.7974405889466
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 772.7974405889466
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 839.8002496653627,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-7",
+      "shadow_only": true,
+      "fit_point": [
+        47.572658854615185,
+        -117.07323610786932
+      ],
+      "center": [
+        47.572658854615185,
+        -117.07323610786932
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 642.5915247811708
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 642.5915247811708
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1308.8921711509163,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-8",
+      "shadow_only": true,
+      "fit_point": [
+        47.94242711907462,
+        -117.07763534473641
+      ],
+      "center": [
+        47.94242711907462,
+        -117.07763534473641
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 664.2469009841258
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 664.2469009841258
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1302.9599077237228,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-9",
+      "shadow_only": true,
+      "fit_point": [
+        47.89373719931545,
+        -117.05832873277623
+      ],
+      "center": [
+        47.89373719931545,
+        -117.05832873277623
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 660.1125839861315
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 660.1125839861315
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1302.9599077237228,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-10",
+      "shadow_only": true,
+      "fit_point": [
+        48.70863181866403,
+        -122.0662152751969
+      ],
+      "center": [
+        48.70863181866403,
+        -122.0662152751969
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 783.7567193658509
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 783.7567193658509
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 830.8163040313372,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-11",
+      "shadow_only": true,
+      "fit_point": [
+        48.6618353774876,
+        -122.02265512625223
+      ],
+      "center": [
+        48.6618353774876,
+        -122.02265512625223
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 777.8724809895585
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 777.8724809895585
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 839.8002496653627,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "WA-12",
+      "shadow_only": true,
+      "fit_point": [
+        48.664245618350584,
+        -122.01146747031846
+      ],
+      "center": [
+        48.664245618350584,
+        -122.01146747031846
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 777.9048613115318
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 777.9048613115318
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 839.8002496653627,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "OR-1",
+      "shadow_only": true,
+      "fit_point": [
+        44.708167,
+        -117.391292
+      ],
+      "center": [
+        44.708167,
+        -117.391292
+      ],
+      "nearest_to_fit": {
+        "station": "750:NV:SNTL",
+        "km": 353.2487673994242
+      },
+      "nearest_to_center": {
+        "station": "750:NV:SNTL",
+        "km": 353.2487673994242
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1681.409125140013,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "NV-1",
+      "shadow_only": true,
+      "fit_point": [
+        40.76,
+        -115.2
+      ],
+      "center": [
+        40.857103456108426,
+        -115.13217900150687
+      ],
+      "nearest_to_fit": {
+        "station": "549:NV:SNTL",
+        "km": 107.8997809576959
+      },
+      "nearest_to_center": {
+        "station": "549:NV:SNTL",
+        "km": 103.66186840659562
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 2467.2540833820044,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-1",
+      "shadow_only": true,
+      "fit_point": [
+        47.588007589014886,
+        -117.0103738275912
+      ],
+      "center": [
+        47.588007589014886,
+        -117.0103738275912
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 639.3599614021258
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 639.3599614021258
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1308.8921711509163,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-2",
+      "shadow_only": true,
+      "fit_point": [
+        43.843393675121675,
+        -116.03166301143207
+      ],
+      "center": [
+        43.843393675121675,
+        -116.03166301143207
+      ],
+      "nearest_to_fit": {
+        "station": "549:NV:SNTL",
+        "km": 259.0663742473872
+      },
+      "nearest_to_center": {
+        "station": "549:NV:SNTL",
+        "km": 259.0663742473872
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1759.3760472654915,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-3",
+      "shadow_only": true,
+      "fit_point": [
+        48.39196203403481,
+        -116.62541169115813
+      ],
+      "center": [
+        48.39196203403481,
+        -116.62541169115813
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 666.0628979206524
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 666.0628979206524
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1240.7033052868014,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-4",
+      "shadow_only": true,
+      "fit_point": [
+        48.37837644534335,
+        -116.59798850946179
+      ],
+      "center": [
+        48.37837644534335,
+        -116.59798850946179
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 663.5374325478632
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 663.5374325478632
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1240.7033052868014,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-5",
+      "shadow_only": true,
+      "fit_point": [
+        48.478856715324014,
+        -116.64606502581042
+      ],
+      "center": [
+        48.478856715324014,
+        -116.64606502581042
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 673.2831929416949
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 673.2831929416949
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1253.75746795215,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-6",
+      "shadow_only": true,
+      "fit_point": [
+        48.47917611692253,
+        -116.62386724378399
+      ],
+      "center": [
+        48.47917611692253,
+        -116.62386724378399
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 672.0328326681268
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 672.0328326681268
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1253.75746795215,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-7",
+      "shadow_only": true,
+      "fit_point": [
+        48.46446976763227,
+        -116.64599812739704
+      ],
+      "center": [
+        48.46446976763227,
+        -116.64599812739704
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 672.2762306687541
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 672.2762306687541
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1253.75746795215,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-8",
+      "shadow_only": true,
+      "fit_point": [
+        48.45012611384879,
+        -116.64594167056181
+      ],
+      "center": [
+        48.45012611384879,
+        -116.64594167056181
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 671.275169144301
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 671.275169144301
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1245.5239644710318,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-9",
+      "shadow_only": true,
+      "fit_point": [
+        48.450214585239095,
+        -116.6239261356292
+      ],
+      "center": [
+        48.450214585239095,
+        -116.6239261356292
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 670.0146025981708
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 670.0146025981708
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1245.5239644710318,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-10",
+      "shadow_only": true,
+      "fit_point": [
+        48.42165806736133,
+        -116.60184072340451
+      ],
+      "center": [
+        48.42165806736133,
+        -116.60184072340451
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 666.757072067429
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 666.757072067429
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1240.7033052868014,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-11",
+      "shadow_only": true,
+      "fit_point": [
+        47.637262838013484,
+        -116.99210104166154
+      ],
+      "center": [
+        47.637262838013484,
+        -116.99210104166154
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 640.9519719264064
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 640.9519719264064
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1308.8921711509163,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-12",
+      "shadow_only": true,
+      "fit_point": [
+        48.31583828599321,
+        -116.64920152022856
+      ],
+      "center": [
+        48.31583828599321,
+        -116.64920152022856
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 662.2372845410688
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 662.2372845410688
+      },
+      "r0_floor_m": 1346.1471695281373,
+      "r2_floor_m": 1265.794144925824,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    },
+    {
+      "id": "ID-13",
+      "shadow_only": true,
+      "fit_point": [
+        47.605495318077615,
+        -117.01073992692368
+      ],
+      "center": [
+        47.605495318077615,
+        -117.01073992692368
+      ],
+      "nearest_to_fit": {
+        "station": "807:WY:SNTL",
+        "km": 640.3631726481008
+      },
+      "nearest_to_center": {
+        "station": "807:WY:SNTL",
+        "km": 640.3631726481008
+      },
+      "r0_floor_m": null,
+      "r2_floor_m": 1308.8921711509163,
+      "would_pass_if_R2": "yes",
+      "fit_changed": false
+    }
+  ],
+  "scenarios": {
+    "yes": 38,
+    "discretion": 1
+  },
+  "changed_shadow_cells": [
+    {
+      "source": "mtid-gaps",
+      "cell": 173,
+      "shadow_only": true,
+      "before": {
+        "n": 11,
+        "r2": 0.323769235307755,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "806:WY:SNTL",
+          "819:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.35443316994882207,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "819:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 9,
+      "shadow_only": true,
+      "before": {
+        "n": 3,
+        "r2": 0.5803321629081617,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "USC00041614",
+          "USC00043157",
+          "USC00350036"
+        ]
+      },
+      "after": {
+        "n": 4,
+        "r2": 0.06614139743970558,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL",
+          "USC00041614",
+          "USC00043157",
+          "USC00350036"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 10,
+      "shadow_only": true,
+      "before": {
+        "n": 2,
+        "r2": 1.0,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "USC00043157",
+          "USC00350036"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": 0.1633939456803502,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL",
+          "USC00043157",
+          "USC00350036"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 11,
+      "shadow_only": true,
+      "before": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL"
+        ]
+      },
+      "after": {
+        "n": 2,
+        "r2": 0.9999999999999998,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 12,
+      "shadow_only": true,
+      "before": {
+        "n": 3,
+        "r2": 0.8877883202391124,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "445:NV:SNTL",
+          "USC00264527"
+        ]
+      },
+      "after": {
+        "n": 4,
+        "r2": 0.7478590314386779,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "445:NV:SNTL",
+          "750:NV:SNTL",
+          "USC00264527"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 29,
+      "shadow_only": true,
+      "before": {
+        "n": 2,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "USC00350036",
+          "USC00353692"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL",
+          "USC00350036",
+          "USC00353692"
+        ]
+      }
+    },
+    {
+      "source": "or-gaps",
+      "cell": 30,
+      "shadow_only": true,
+      "before": {
+        "n": 2,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "USC00350036",
+          "USC00353692"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL",
+          "USC00350036",
+          "USC00353692"
+        ]
+      }
+    },
+    {
+      "source": "nv-shadow",
+      "cell": 215,
+      "shadow_only": true,
+      "before": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "337:NV:SNTL",
+          "USC00260507"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": 0.9826504535155687,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "2170:NV:SNTL",
+          "337:NV:SNTL",
+          "USC00260507"
+        ]
+      }
+    },
+    {
+      "source": "nv-shadow",
+      "cell": 231,
+      "shadow_only": true,
+      "before": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "337:NV:SNTL",
+          "USC00260507"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": 0.9826504535155687,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "2170:NV:SNTL",
+          "337:NV:SNTL",
+          "USC00260507"
+        ]
+      }
+    },
+    {
+      "source": "nv-shadow",
+      "cell": 347,
+      "shadow_only": true,
+      "before": {
+        "n": 13,
+        "r2": 0.3302435363820071,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1203:NV:SNTL",
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "1211:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "454:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "573:NV:SNTL",
+          "698:NV:SNTL",
+          "746:NV:SNTL",
+          "871:ID:SNTL"
+        ]
+      },
+      "after": {
+        "n": 14,
+        "r2": 0.4542208817435405,
+        "floor_m": 2332.5400587788263,
+        "se_m": 64.75632825400264,
+        "stations": [
+          "1203:NV:SNTL",
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "1211:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "454:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "549:NV:SNTL",
+          "573:NV:SNTL",
+          "698:NV:SNTL",
+          "746:NV:SNTL",
+          "871:ID:SNTL"
+        ]
+      }
+    }
+  ],
+  "other_r0_grids": [
+    {
+      "deck": "id-sweep",
+      "cell": 3,
+      "stations": [
+        "549:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -116.1,
+      "before": {
+        "n": 8,
+        "r2": 0.6287839145593023,
+        "floor_m": 2258.8444054119914,
+        "se_m": 52.911911783720335,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "573:NV:SNTL",
+          "746:NV:SNTL"
+        ]
+      },
+      "after": {
+        "n": 9,
+        "r2": 0.7665933798769511,
+        "floor_m": 2267.3805084972737,
+        "se_m": 40.305830846142335,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "549:NV:SNTL",
+          "573:NV:SNTL",
+          "746:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "id-sweep",
+      "cell": 4,
+      "stations": [
+        "549:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -115.7,
+      "before": {
+        "n": 11,
+        "r2": 0.787067190811589,
+        "floor_m": 2254.5815225440624,
+        "se_m": 29.198399220824985,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "454:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "573:NV:SNTL",
+          "698:NV:SNTL",
+          "746:NV:SNTL",
+          "871:ID:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.8283934355205695,
+        "floor_m": 2261.5401905952554,
+        "se_m": 26.890743829151813,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "454:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "549:NV:SNTL",
+          "573:NV:SNTL",
+          "698:NV:SNTL",
+          "746:NV:SNTL",
+          "871:ID:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 9,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -120.0,
+      "before": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "after": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 10,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -119.6,
+      "before": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "after": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 11,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -119.2,
+      "before": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL"
+        ]
+      },
+      "after": {
+        "n": 2,
+        "r2": 0.9999999999999998,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 12,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.0,
+      "lon": -118.8,
+      "before": {
+        "n": 2,
+        "r2": 1.0000000000000002,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "445:NV:SNTL"
+        ]
+      },
+      "after": {
+        "n": 3,
+        "r2": 0.999952563075599,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "1194:NV:SNTL",
+          "445:NV:SNTL",
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 29,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.32,
+      "lon": -119.6,
+      "before": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "after": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "pnw-sweep",
+      "cell": 30,
+      "stations": [
+        "750:NV:SNTL"
+      ],
+      "lat": 42.32,
+      "lon": -119.2,
+      "before": {
+        "n": 0,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": []
+      },
+      "after": {
+        "n": 1,
+        "r2": null,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "750:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "truckee",
+      "cell": "Elko 116.0",
+      "stations": [
+        "549:NV:SNTL"
+      ],
+      "lat": 41.9199995,
+      "lon": -116.0,
+      "before": {
+        "n": 8,
+        "r2": 0.6287839145593023,
+        "floor_m": 2258.8444054119914,
+        "se_m": 52.911911783720335,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "573:NV:SNTL",
+          "746:NV:SNTL"
+        ]
+      },
+      "after": {
+        "n": 9,
+        "r2": 0.7665933798769511,
+        "floor_m": 2267.3805084972737,
+        "se_m": 40.305830846142335,
+        "stations": [
+          "1204:NV:SNTL",
+          "1207:NV:SNTL",
+          "321:NV:SNTL",
+          "336:NV:SNTL",
+          "476:NV:SNTL",
+          "548:NV:SNTL",
+          "549:NV:SNTL",
+          "573:NV:SNTL",
+          "746:NV:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-ranch",
+      "cell": "absaroka-sunlight",
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.7,
+      "lon": -109.55,
+      "before": {
+        "n": 11,
+        "r2": 0.6013833589909228,
+        "floor_m": 2341.1152108315223,
+        "se_m": 104.00888791813404,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "407:MT:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "616:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.6374108427746675,
+        "floor_m": 2313.589085429453,
+        "se_m": 93.11041202669614,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "407:MT:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "616:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-ranch",
+      "cell": "absaroka-wapiti",
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.45,
+      "lon": -109.45,
+      "before": {
+        "n": 8,
+        "r2": 0.6626109080219995,
+        "floor_m": 2542.9598688898527,
+        "se_m": 75.37204735652583,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "819:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 9,
+        "r2": 0.5772774072275683,
+        "floor_m": 2465.043184119659,
+        "se_m": 99.21088475660378,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "819:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 171,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.2,
+      "lon": -110.6,
+      "before": {
+        "n": 11,
+        "r2": 0.5949316883518458,
+        "floor_m": 1804.6978472878154,
+        "se_m": 183.34118020179406,
+        "stations": [
+          "1082:WY:SNTL",
+          "314:WY:SNTL",
+          "347:MT:SNTL",
+          "384:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "609:MT:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.6040915638605341,
+        "floor_m": 1927.9781974733899,
+        "se_m": 136.5909918348776,
+        "stations": [
+          "1082:WY:SNTL",
+          "314:WY:SNTL",
+          "347:MT:SNTL",
+          "384:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "609:MT:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 172,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.2,
+      "lon": -110.2,
+      "before": {
+        "n": 10,
+        "r2": 0.5496686700540779,
+        "floor_m": 1714.3338948358232,
+        "se_m": 272.55259901939763,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "816:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 11,
+        "r2": 0.5778173534970913,
+        "floor_m": 1876.994963041054,
+        "se_m": 192.3441400592003,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "816:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 173,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.2,
+      "lon": -109.8,
+      "before": {
+        "n": 11,
+        "r2": 0.323769235307755,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "806:WY:SNTL",
+          "819:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.35443316994882207,
+        "floor_m": null,
+        "se_m": null,
+        "stations": [
+          "314:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "819:WY:SNTL",
+          "822:WY:SNTL",
+          "837:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 174,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.2,
+      "lon": -109.4,
+      "before": {
+        "n": 8,
+        "r2": 0.7163505679843346,
+        "floor_m": 2653.2248329417143,
+        "se_m": 47.213340716044904,
+        "stations": [
+          "1130:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "819:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 9,
+        "r2": 0.4676952538600881,
+        "floor_m": 2579.6164966994356,
+        "se_m": 97.45082034887758,
+        "stations": [
+          "1130:WY:SNTL",
+          "350:WY:SNTL",
+          "379:WY:SNTL",
+          "472:WY:SNTL",
+          "560:WY:SNTL",
+          "616:WY:SNTL",
+          "807:WY:SNTL",
+          "819:WY:SNTL",
+          "878:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 188,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.52,
+      "lon": -110.6,
+      "before": {
+        "n": 12,
+        "r2": 0.6083732467512506,
+        "floor_m": 1854.38632677861,
+        "se_m": 152.11957537328323,
+        "stations": [
+          "347:MT:SNTL",
+          "384:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "609:MT:SNTL",
+          "683:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL",
+          "858:MT:SNTL",
+          "924:MT:SNTL"
+        ]
+      },
+      "after": {
+        "n": 13,
+        "r2": 0.6053943553563251,
+        "floor_m": 1932.4820841488406,
+        "se_m": 125.02925083491485,
+        "stations": [
+          "347:MT:SNTL",
+          "384:WY:SNTL",
+          "499:WY:SNTL",
+          "577:WY:SNTL",
+          "609:MT:SNTL",
+          "683:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL",
+          "858:MT:SNTL",
+          "924:MT:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 189,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.52,
+      "lon": -110.2,
+      "before": {
+        "n": 11,
+        "r2": 0.7180170190054531,
+        "floor_m": 2154.903223833443,
+        "se_m": 98.55983921214538,
+        "stations": [
+          "350:WY:SNTL",
+          "384:WY:SNTL",
+          "472:WY:SNTL",
+          "577:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.7532198360407765,
+        "floor_m": 2173.4227923332237,
+        "se_m": 79.17043064146485,
+        "stations": [
+          "350:WY:SNTL",
+          "384:WY:SNTL",
+          "472:WY:SNTL",
+          "577:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "764:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "816:WY:SNTL",
+          "837:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 190,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.52,
+      "lon": -109.8,
+      "before": {
+        "n": 10,
+        "r2": 0.6439723659633417,
+        "floor_m": 2386.9581894236085,
+        "se_m": 97.08960737013608,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "837:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 11,
+        "r2": 0.6670726334889807,
+        "floor_m": 2343.7518053940144,
+        "se_m": 91.54036899994546,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "837:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 191,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.52,
+      "lon": -109.4,
+      "before": {
+        "n": 7,
+        "r2": 0.7266740980879851,
+        "floor_m": 2576.6673718055963,
+        "se_m": 70.83852087826666,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "683:WY:SNTL",
+          "819:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 8,
+        "r2": 0.6020060413392158,
+        "floor_m": 2488.3818548177474,
+        "se_m": 103.4027831317931,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "472:WY:SNTL",
+          "616:WY:SNTL",
+          "683:WY:SNTL",
+          "807:WY:SNTL",
+          "819:WY:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 205,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.84,
+      "lon": -110.6,
+      "before": {
+        "n": 14,
+        "r2": 0.7595925074820082,
+        "floor_m": 2115.274835134609,
+        "se_m": 70.42151294608288,
+        "stations": [
+          "347:MT:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "385:MT:SNTL",
+          "480:MT:SNTL",
+          "609:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "816:WY:SNTL",
+          "858:MT:SNTL",
+          "862:MT:SNTL",
+          "924:MT:SNTL"
+        ]
+      },
+      "after": {
+        "n": 15,
+        "r2": 0.7749362650338285,
+        "floor_m": 2132.868016428112,
+        "se_m": 60.66870738502806,
+        "stations": [
+          "347:MT:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "385:MT:SNTL",
+          "480:MT:SNTL",
+          "609:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "816:WY:SNTL",
+          "858:MT:SNTL",
+          "862:MT:SNTL",
+          "924:MT:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 206,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.84,
+      "lon": -110.2,
+      "before": {
+        "n": 11,
+        "r2": 0.9222753845417244,
+        "floor_m": 2280.3599532104704,
+        "se_m": 37.599781964766834,
+        "stations": [
+          "326:WY:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      },
+      "after": {
+        "n": 12,
+        "r2": 0.9285853187136824,
+        "floor_m": 2270.5878818055617,
+        "se_m": 33.31616601080209,
+        "stations": [
+          "326:WY:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL"
+        ]
+      }
+    },
+    {
+      "deck": "wy-sweep",
+      "cell": 207,
+      "stations": [
+        "807:WY:SNTL"
+      ],
+      "lat": 44.84,
+      "lon": -109.8,
+      "before": {
+        "n": 14,
+        "r2": 0.9364207915206995,
+        "floor_m": 2248.804766712185,
+        "se_m": 32.62995924215001,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "407:MT:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL",
+          "981:MT:SNTL"
+        ]
+      },
+      "after": {
+        "n": 15,
+        "r2": 0.9400990763663333,
+        "floor_m": 2246.9929441277036,
+        "se_m": 29.446678108540706,
+        "stations": [
+          "326:WY:SNTL",
+          "350:WY:SNTL",
+          "363:MT:SNTL",
+          "384:WY:SNTL",
+          "407:MT:SNTL",
+          "472:WY:SNTL",
+          "480:MT:SNTL",
+          "635:MT:SNTL",
+          "670:MT:SNTL",
+          "683:WY:SNTL",
+          "806:WY:SNTL",
+          "807:WY:SNTL",
+          "862:MT:SNTL",
+          "875:WY:SNTL",
+          "981:MT:SNTL"
+        ]
+      }
+    }
+  ],
+  "nevada_existing_terrain": [
+    {
+      "cell": 331,
+      "floor_m": 2391.247412779915,
+      "routed": 0,
+      "terrain_ready": 0,
+      "max_vertical_m": null,
+      "within_vertical_cutoff": 0
+    },
+    {
+      "cell": 346,
+      "floor_m": 2345.084868043401,
+      "routed": 0,
+      "terrain_ready": 0,
+      "max_vertical_m": null,
+      "within_vertical_cutoff": 0
+    },
+    {
+      "cell": 347,
+      "floor_m": 2332.5400587788263,
+      "routed": 683,
+      "terrain_ready": 252,
+      "max_vertical_m": 52.01169903367372,
+      "within_vertical_cutoff": 0
+    }
+  ]
+}

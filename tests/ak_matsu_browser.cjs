@@ -23,6 +23,9 @@ async function check(browser,width){
   }
   try{
     await page.goto(origin+'index.html#snowrecon-alaska',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowRejected').waitFor({state:'attached'});
+    if (await page.locator('details:not([open]):has(#snowRejected)').count())
+      await page.locator('details:has(#snowRejected) > summary').click();
     await page.locator('#snowRejected').check();
     await page.waitForSelector('#snowPinBtn');
     await open(first);

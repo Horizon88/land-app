@@ -52,6 +52,8 @@ export async function attach(map, region, id, fallback) {
   const active = new Map();
   let revision = 0;
   async function refresh() {
+    // A queued moveend can fire after Leaflet removes the map panes.
+    if (signal.aborted) return;
     const token = ++revision;
     const bounds = map.getBounds().pad(0.12);
     const visible = map.getZoom() >= 11;
@@ -60,12 +62,18 @@ export async function attach(map, region, id, fallback) {
     for (const [key, layer] of active) {
       if (!keys.includes(key)) { layer.remove(); active.delete(key); }
     }
+    // Outside the packed coverage (e.g. Alaska), keep the local outlines.
+    if (visible && !keys.length) {
+      fallback.addTo(map);
+      message(notes[id]);
+      return;
+    }
     try {
       await Promise.all(keys.filter(k => !active.has(k)).map(async key => {
         const rings = await decode(region, key, signal);
         if (signal.aborted || token !== revision) return;
         const layer = L.polyline(rings, {renderer, interactive:false, smoothFactor:0,
-          color:'#fff', weight:1.1, opacity:0.8}).addTo(map);
+          color:'#fff', weight:1.6, opacity:1}).addTo(map);
         active.set(key, layer);
       }));
       if (signal.aborted || token !== revision) return;

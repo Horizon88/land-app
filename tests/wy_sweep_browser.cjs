@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path"),
@@ -37,7 +38,7 @@ const { chromium } = require("playwright"),
       assert.ok(text.includes(gap.value + " m — " + (-gap.margin) + " m under " + gap.threshold + " m, included by discretion"));
       assert.ok(await page.locator("#snowExport").isVisible());
       assert.ok((await progress.innerText()).includes(id));
-      await page.waitForSelector('.mt-neighbors[stroke="#ffffff"]');
+      await waitForWhiteParcelRings(page);
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"][fill="none"]');
       await page.waitForSelector(".snow-steepness canvas", {state:"attached"});
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
@@ -49,6 +50,7 @@ const { chromium } = require("playwright"),
       await page.waitForFunction(id => SnowReconMap.exportObject().plots[id]?.pins[0]?.text === "Check access", id);
       await page.click("#triKeep");
       await page.waitForFunction(id => !document.querySelector(".snow-progress").innerText.includes(id), id);
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").check();
       assert.ok((await progress.innerText()).includes("1 of " + (data.rows.length - 1)));
       const rejected = (await progress.innerText()).split(" · ")[1];
@@ -58,6 +60,7 @@ const { chromium } = require("playwright"),
       await page.reload({waitUntil:"domcontentloaded"});
       await page.waitForSelector("#triKeep");
       assert.match(await progress.innerText(), /Passed/);
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").uncheck();
       await page.click("#snowKept");
       await page.locator("[data-jump]").first().click();

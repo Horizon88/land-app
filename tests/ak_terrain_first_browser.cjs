@@ -44,6 +44,8 @@ async function check(browser,width){
       assert.ok((await page.innerText('.snow-progress')).includes(row.snowrecon_id));
     };
     await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
+    // Wait for the packed index before checking the out-of-coverage fallback.
+    await page.waitForSelector('#snowMap .leaflet-parcelContext-pane', {state:'attached'});
     await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
     await page.waitForSelector('.snow-steepness canvas',{state:'attached'});
     assert.ok((await page.innerText('#triageCard')).includes(shards[0].notice));
