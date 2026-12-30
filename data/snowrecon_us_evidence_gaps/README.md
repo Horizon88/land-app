@@ -15,6 +15,8 @@
 
 The inventory joins 694 qualifying published rows across 238 connected sites. A shared lot within a state joins groups transitively. The representative favours R0, then tier, fewer lots and ID. A result belongs to its measured layout only. R2 remains shadow only. Exclusions include prior claims, active forest-edge work and the Montana follow-up. Alaska has a separate access-only inventory of 512 cards including ten from #359. One Idaho shadow variant, `R2-ID-RP57N03W011502A-RP57N03W020301A`, has no access entry. Its larger assembly has a different footprint and cannot supply its distances.
 
+The shared lidar registry has 38 claims for the exact representative layouts checked, including coverage and retry statuses. The 16 adjoining comparisons share seed lots with these claims. Their results remain in the ledger and on the cards. An added lot alone carries no claim for a combined measurement.
+
 ## What changed
 
 Of 103 unreserved sites, 65 had prior evidence. The 38 new site checks found 28 terrain failures, two R2 shadow confirmations, one empty TNM coverage result and seven retry cases. The two shadow confirmations were `R2-NV-8090013` and `R2-WA-58111.9001-58112.9002`. Neither changes R0.
