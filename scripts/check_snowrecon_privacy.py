@@ -2068,6 +2068,27 @@ def check_hb035_tomamu():
     require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
 
 
+def check_yubari_ring():
+    """Pin the audited public fields, three CSVs, evidence page and screenshots together."""
+    import hashlib
+    from snowrecon_inputs import YUBARI_RING, ROOT
+
+    product = ROOT / YUBARI_RING
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 ROOT / "docs/snowrecon_yubari_ring_cards.json", ROOT / "data/snowrecon_yubari_ring.csv",
+                 ROOT / "data/snowrecon_yubari_ring_review.csv", ROOT / "data/snowrecon_yubari_ring_ledger.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run125").iterdir())
+    require(0 < len(shots) <= 6, "Run 125 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "d9a64c8d9482834c580f01e7b498e97b4f7d6ec3232f1b6ea9f158c0094bf985", "Run 125 reviewed evidence")
+
+
 def check_verified_fringe():
     """Pin the audited public fields, two CSVs, evidence page and screenshots together."""
     import hashlib
@@ -3173,6 +3194,7 @@ def main():
     check_sweetgrass_niseko()
     check_niseko_midlot()
     check_hb035_tomamu()
+    check_yubari_ring()
     check_verified_fringe()
     check_discretion_sweep()
     check_furano_verified()

@@ -25,6 +25,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_hb035_tomamu.py
+      - run: python3 scripts/check_snowrecon_yubari_ring.py
       - run: python3 scripts/check_snowrecon_verified_fringe.py
       - run: python3 scripts/check_snowrecon_furano_midlot.py
       - run: python3 scripts/check_snowrecon_furano_verified.py
