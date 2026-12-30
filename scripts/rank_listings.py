@@ -163,13 +163,15 @@ def thai_tenure(r):
     # สิทธิ(์)การเช่า lease rights, สิทธิการเป็นผู้เช่า the right to be the
     # tenant (never the end of กรรมสิทธิ์ ownership), เซ้ง lease transfer,
     # ลีส/ลีซโฮลด์ leasehold, ขายสัญญาเช่า / สัญญาเช่าระยะยาว a lease contract
-    # for sale, "for sale on a 30-year lease".
+    # for sale, "for sale on a 30-year lease" / "for sale (10-year lease)".
     if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
             or re.search(r"(?<!กรรม)สิทธิ์?\s*(?:(?:ใน\s*)?การ\s*(?:เป็น\s*ผู้\s*)?)?เช่า|เซ้ง|ลี[สซ]\s*โฮลด์?"
+                         # ขาย/โอนสิทธิ์ผู้เช่า: selling or transferring the tenant's rights.
+                         r"|(?:ขาย|โอน)\s*สิทธิ์?\s*(?:การ\s*)?(?:เป็น\s*)?ผู้\s*เช่า|(?<!กรรม)สิทธิ์?ผู้\s*เช่า"
                          r"|ขาย\s*สัญญา\s*เช่า|สัญญา\s*เช่า\s*ระยะ\s*ยาว"
                          r"|\b(?:lease\s*(?:hold\s*)?rights?|rights?\s*of\s*(?:the\s*)?lease|lease\s*transfer"
                          r"|leasing\s*rights?|assignment\s*of\s*(?:the\s*)?lease"
-                         r"|(?:sale|sell(?:ing)?|sold)\s*(?:on|with|as)\s*(?:a\s*|an\s*)?\d+\s*(?:years?|yrs?|y)\s*lease(?:\s*hold)?)\b",
+                         r"|(?:sale|sell(?:ing)?|sold)\s*(?:(?:on|with|as)\s*|[(,:]\s*)(?:a\s*|an\s*)?\d+\s*(?:years?|yrs?|y)\s*lease(?:\s*hold)?)\b",
                          text)):
         return "leasehold"
     # Tenant and management marketing (rental income, a sitting tenant, a
@@ -190,7 +192,7 @@ def thai_tenure(r):
                   rf"(?:[\s,(]*(?:มี\s*)?สัญญา\s*เช่า(?!\s*(?:\d|ระยะ)))?"
                   r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
     if tenanted:
-        text = re.sub(rf"สัญญา\s*เช่า\s*{short}|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:a\s*|an\s*)?{short}"
+        text = re.sub(rf"สัญญา\s*เช่า\s*(?:ระยะ\s*เวลา\s*)?{short}|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:a\s*|an\s*)?{short}"
                       r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", " ", text)
     # Lease contracts and terms also win before sale-or-rent options are
     # removed: สัญญาเช่า lease contract, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
