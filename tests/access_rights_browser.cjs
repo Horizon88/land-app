@@ -3,6 +3,8 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
 const {execFileSync}=require('node:child_process');
 const root=path.resolve('docs');
 const cards={...require('../docs/snowrecon_us/access-rights.json'),...require('../docs/snowrecon_us/county-roads/cards.json')};
+const chains=require('../docs/snowrecon_us/access-chain/cards.json');
+assert.ok(Object.keys(chains).every(id=>Object.hasOwn(cards,id)));
 const windows=new Set(require('../docs/snowrecon_us/owner-windows/layouts.json').rows.map(r=>r.snowrecon_id));
 const revision='4f27a75c3cb64526ed6d46b7a3152bdcc44b3f64';
 const pending=!fs.existsSync(path.join(root,'snowrecon_us/fs-edge/id-counties.json'));
@@ -31,11 +33,20 @@ const tabFor=id=>windows.has(id)?'owner-windows':id.startsWith('MB-')?'owner-blo
     return route.fulfill({path:file});
    });
    for(const [id,line] of Object.entries(cards)){
+    if(process.env.CHAINS_ONLY&&!chains[id])continue;
     integration=pending&&/^FSE-\d+-ID-/.test(id);
     console.log(width,id,integration?'stack':'main');
     await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tabFor(id),{waitUntil:'domcontentloaded'});
     await page.waitForFunction(id=>document.querySelector('.snow-progress')?.innerText.includes(id),id,{timeout:10000});
     assert.equal(await page.locator('[data-access-rights]').innerText({timeout:6000}),line);
+    if(chains[id]){
+     const chain=page.locator('[data-access-chain]');
+     assert.match(await chain.innerText(),/Getting in.*Travel rights unverified/);
+     for(const [i,row] of chains[id].entries()){
+      assert.ok((await chain.innerText()).includes(row.line));
+      assert.equal(await chain.locator('a').nth(i).getAttribute('href'),'snowrecon_us/access-chain/'+encodeURIComponent(row.id)+'.json');
+     }
+    }
     await page.waitForSelector('.snow-access',{timeout:5000});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
