@@ -265,11 +265,11 @@ def gateway(m):
                 raise errors[0]
 
 
-def surface(r, urls, register, info):
+def surface(r, urls, register, info, *, buffer_m=500, private_only=False):
     epsg, p, _inv = routes().project(r)
     x, y, X, Y = [
         (math.floor if i < 2 else math.ceil)(v / 3) * 3
-        for i, v in enumerate(p.buffer(500).bounds)
+        for i, v in enumerate(p.buffer(buffer_m).bounds)
     ]
     t = rio.transform.from_origin(x, Y, 3, 3)
     z = np.full(((Y - y) // 3, (X - x) // 3), np.nan, dtype="float32")
@@ -294,6 +294,9 @@ def surface(r, urls, register, info):
             }
             info["tiles"].append(tile)
             if not tile["cog"]:
+                if private_only:
+                    info.setdefault("skipped_non_cog", []).append(info["tiles"].pop())
+                    continue
                 return "non-COG"
             if any(abs(v - 1) > 0.01 for v in src.res):
                 raise ValueError("resolution")
@@ -315,7 +318,14 @@ def surface(r, urls, register, info):
                 break
     z = z[crop.toslices()].copy()
     if not np.isfinite(z).all():
-        return "incomplete coverage"
+        if not private_only:
+            return "incomplete coverage"
+        # The private route calculation needs each in-polygon cell and its
+        # gradient neighbours. Do not fill holes or extrapolate any heights.
+        needed = geometry_mask([p.buffer(5)], z.shape, rio.windows.transform(crop, t), invert=True)
+        if not np.isfinite(z[needed]).all():
+            return "incomplete coverage" if info["tiles"] else "no usable COG"
+        info["outside_nodata"] = True
     info["sha256"] = hashlib.sha256(z.astype("<f4").tobytes()).hexdigest()
     return z.astype(float), rio.windows.transform(crop, t)
 
