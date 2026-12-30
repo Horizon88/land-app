@@ -182,6 +182,13 @@
       "retrieved": "2026-12-30",
       "title": "Plot Swipe • fs-edge/id"
     },
+    "fs-edge/wa-north": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/27f0b7d91784f6f39cf2e94f04da9c5471159b13/docs/snowrecon_us/fs-edge/wa-north.json",
+      "status": 200,
+      "sha256": "da7ec001dfd8ea3b059fa4fe42eddf3c66cc093bdc49a6b5bf7a2cc20342d769",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/wa-north"
+    },
     "bookFacts": {
       "url": "https://raw.githubusercontent.com/Horizon88/land-app/8e789c817c3d90b3a35164b247afb6f468000208/docs/snowrecon_candidate_book_v2.json",
       "status": 200,

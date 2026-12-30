@@ -46,6 +46,16 @@ async function check(browser, width, height) {
     });
   await go();
   await page.locator(".rm-dot").first().waitFor();
+  const steep = page.locator(".rm-tools button", {hasText:"Steepness"});
+  const key = page.locator(".rm-legend .snow-slope-key");
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await key.isVisible(), await steep.getAttribute("aria-pressed") === "true");
+    if (await key.isVisible()) {
+      assert.match(await key.textContent(), /18°.*23°.*29°.*35°.*45°/);
+      assert.ok(await key.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+    }
+    await steep.click();
+  }
   assert.equal(shards.size, 0);
   assert.equal(await page.locator(".rm-detail").isVisible(), false);
   assert.equal(

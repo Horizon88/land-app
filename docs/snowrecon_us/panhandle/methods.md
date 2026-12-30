@@ -1,6 +1,6 @@
 # Northwest Montana and Idaho Panhandle
 
-Open [Western parcels](../../index.html#snowrecon-west-us) and look for the NW badge. White lines mark each parcel within the cyan footprint. The purple steepness layer uses Terrarium tiles for display. Numerical terrain results use USGS 3DEP.
+Open [Western parcels](../../index.html#snowrecon-west-us) and look for the NW badge. White lines mark each parcel within the cyan footprint. The yellow-to-red-to-purple steepness layer uses Terrarium tiles for display. Numerical terrain results use USGS 3DEP.
 
 ## What a pass means
 
