@@ -749,6 +749,7 @@ def card(key, record):
         f"Legal access: {text} · Winter: "
         + (note + ", " if note else "")
         + f"{wtr['unknown_km']:.2f} km unknown"
+        + (" · Unsent records draft" if "county_review" in wtr["sources"] else "")
     )
 
 
