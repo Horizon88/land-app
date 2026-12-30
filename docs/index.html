@@ -1275,14 +1275,19 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
-  function westEvidence(id){
-    if(!Object.hasOwn(ddWest,id)) return '';
+  const ddNewLeads=await readJSON('snowrecon_us/dd-new-leads.json').catch(()=>({}));
+  function westEvidence(id,review){
+    const lead=Object.hasOwn(ddNewLeads,id)?ddNewLeads[id]:null;
+    if(!lead && !Object.hasOwn(ddWest,id)) return '';
+    const evidence=lead||ddWest[id];
+    const revisit=lead && review?.lidar_class && lead.lidar!==review.lidar_class;
+    const lines=revisit?['Revisit land checks · lidar classification changed.',...evidence.lines]:evidence.lines;
     const path='data/snowrecon_us_due_diligence/'+encodeURIComponent(id)+'.json';
     const url=location.hostname==='rawcdn.githack.com'||location.hostname==='raw.githack.com'
       ? '../'+path : 'https://github.com/Horizon88/land-app/blob/main/'+path;
-    return `<section class="snow-metrics" data-dd-west style="overflow-wrap:anywhere">
-      <strong>Due diligence · ${escHtml(ddWest[id].date)}</strong>
-      ${ddWest[id].lines.map(line=>'<div>'+escHtml(line)+'</div>').join('')}
+    return `<section class="snow-metrics" data-dd-west ${lead?'data-dd-new':''} style="overflow-wrap:anywhere">
+      <strong>Due diligence · ${escHtml(evidence.date)}</strong>
+      ${lines.map(line=>'<div>'+escHtml(line)+'</div>').join('')}
       <a href="${url}" target="_blank" rel="noopener">Sources and measurements ↗</a>
     </section>`;
   }
@@ -7731,7 +7736,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, choose More layers → Region for towns and ski hills, and use Add pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
     const details=r.review?reviews.summary(r).map(escHtml):null;
-    const evidence=snowTab==='yubari-ring'?'yubari_ring':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
+    const evidence=snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
@@ -7771,7 +7776,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div class="snow-body">
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
-        ${westEvidence(pid)}
+        ${westEvidence(pid,r.review)}
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
