@@ -3289,14 +3289,19 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
+    "docs/snowrecon_honshu_rules.json": "40b7baccdc72a6d83303a6af957ddcd0a9d915558ef1d4b7f203b15508bb71aa",
+    "scripts/snowrecon_honshu_rules_sources.json": "c1089ec9b6a9e3fdad382001d949eed51ea2e8a09d55aa74aa0062a75f35913d",
     "scripts/snowrecon_honshu_closed_sources.json": "8d2d772828560d0eeea24c3b275d3ea6c891fb7c1ddbf07c911ec1471022862d",
-    "docs/snowrecon_honshu_closed.json": "6a2fabd079a1f428536c99794db03a9610b1f0f1af26dbba2b9b3fd3de39174e",
+    "docs/snowrecon_honshu_closed.json": "4a5dd87ec21f51a693040995160c618e72b20328ac2d972b9b360eb89f14a93b",
     "docs/snowrecon_honshu_closed_packet.csv": "9a0de35051ef3209b3ead72fbc27133cf0abf4d7c8f68359c192a1ac5818a6e0",
 }
 
 def main():
     from snowrecon_honshu_closed import check_public as check_closed
     check_closed()
+    import snowrecon_honshu_rules as rules
+    rules.check(rules.inputs.cached_payload(rules.OUT))
     import hashlib
     for name, expected in HONSHU_CLOSED_DIGESTS.items():
         require(hashlib.sha256((DOCS.parent/name).read_bytes()).hexdigest()==expected, "Honshu gap evidence")

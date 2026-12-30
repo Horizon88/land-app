@@ -2749,7 +2749,7 @@
         ]
       },
       "history_note": {
-        "text_en": "The Tsukioka parcel has a mapped forest boundary overlap. Survey the edge before relying on the usable area.",
+        "text_en": "The Tsukioka lots share a forest boundary. The protected upper lot is for natural skiing only. Confirm rights before relying on it.",
         "sources": [
           {
             "url": "https://raw.githubusercontent.com/Horizon88/land-app/437fe6a602fbd1631287b2e2703f401afeba0c67/docs/snowrecon_honshu_edge.json",

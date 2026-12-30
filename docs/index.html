@@ -1586,10 +1586,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   async function loadHonshuEdge(){
     const {card:e}=await readJSON('snowrecon_honshu_edge.json');
-    if(e?.tier!=='boundary_review' || e.first_stop!=='national_10m_through' || e.registry!=='hold' || e.lots.length!==2) return;
+    if(e?.tier!=='pass' || e.first_stop!=='registry_hold' || e.rule_refresh?.registry!=='hold' || e.registry!=='hold' || e.lots.length!==2) return;
     const [lon,lat]=e.cut.low;
     const name='西川町 大字月岡 '+e.lots.map(p=>p.地番).join(' + ');
-    honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:e.tier,cf:'Japan',rg:'Honshu',
+    honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:'registry_hold',cf:'Japan',rg:'Honshu',
       name,a:name,rb:'src:snowrecon',lon,lat,u:`https://www.google.com/maps?q=${lat},${lon}#${e.id}`,
       t:'MOJ 2026 · full lot outlines including the excluded edge',edge:e,
       plotGeometry:{type:'GeometryCollection',geometries:e.lots.map(p=>p.geometry)},
@@ -3913,36 +3913,39 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return 'Blocked: '+failed.label;
   }
   function edgeLabel(e){
-    return 'National forest boundary-review exception · '+e.lots.length+' lots';
+    return 'Terrain pass · registry hold · '+e.lots.length+' lots';
   }
   function edgeSummary(e){
-    const [base,through]=e.lots, m=e.cut;
+    const [base,through]=e.lots, m=e.cut, review=e.rule_refresh;
     const n=(x,d=1)=>x.toFixed(d);
     return `<section class="snow-metrics" id="honshuEdge">
       <button id="snowVerdict" type="button" aria-controls="snow-section-checklist"><strong>${edgeLabel(e)}</strong> Checklist ↓</button>
       <strong>西川町 大字月岡 · ${base.地番} + ${through.地番}</strong>
-      <div>Fails the 10 m national forest clearance rule on ${through.地番}. Mapped overlap is ${n(e.forest.overlap_m2,0)} m², up to ${n(e.forest.depth_upper_m,2)} m deep. Registry on hold.</div>
-      <div>After excluding the overlap, all vertical cutoffs pass.</div>
+      <div>National forest boundary overlap on ${through.地番} is ${e.forest.depth_upper_m} m deep, ${e.forest.overlap_m2} m² (≤5 m, allowed).</div>
+      <div>After excluding the overlap, all vertical cutoffs pass. Prefectural forest unverified · ownership grouping unknown.</div>
       <div class="edge-stats">
         <span><b>${n(m.relief_m,2)} m</b>Relief</span><span><b>${n(m.return_m,2)} m</b>Return</span>
         <span><b>${n(m.robustness.median_m,2)} m</b>Median</span><span><b>${n(m.robustness.p25_m,2)} m</b>Lower quartile</span>
       </div>
-      <div>Road ${n(m.road_m)} m away · G02-22 ${m.snow_g02_22_cm} cm</div>
-      <div>With a 10 m setback, return falls to ${n(e.setback.return_m)} m and fails.</div>
+      <div>Road ${m.road_m} m away · G02-22 ${m.snow_g02_22_cm} cm and G02-12 ${review.snow_12_cm} cm, both pass v1 and v2</div>
+      <div>Steep run ${m.steep_m} m (maximum ${m.robustness.max_steep_m} m). Canopy unconfirmed.</div>
+      <div>From Morioka Station · ${review.morioka.great_circle_km} km direct · ${review.morioka.road_km==null?'road route unavailable':review.morioka.road_km+' km by road (road distance, not winter driving time)'}</div>
+      <div>From the base low to operating resort centres · ${review.centroid_resorts.map(([km,id,name])=>escHtml(name.split(',')[0])+' '+km+' km').join(' · ')}</div>
+      <div>Winter access, sale status, ownership, easements, cat route and T-bar unknown.</div>
     </section>`;
   }
   function edgeEvidence(e){
     const m=e.cut, [base,through]=e.lots;
     return `<section class="snow-metrics" id="edgeEvidence">
-      <div>Failed gate · <code>${escHtml(e.first_stop)}</code>. The map shows both whole lots, including the overlap. Confirm the boundary before excluding that area.</div>
+      <div>Earlier stop · <code>${escHtml(e.rule_refresh.old_first_stop)}</code>. The current boundary rule allows this depth. The map shows both whole lots, including the overlap. Confirm the boundary before excluding that area.</div>
       <strong>Natural skiing only · no clearing on ${through.地番}</strong>
-      <div>${base.地番} is the unprotected base. Nearly all the terrain lies on protected ${through.地番}. Registry ownership and prefectural forest status are unchecked.</div>
+      <div>${base.地番} is the unprotected base. Protection forest covers ${e.rule_refresh.lots[1].areas_m2["10"]} m² of ${through.地番}. Both lots have zero A12 overlap and no mapped land-use stop. Registry ownership and prefectural forest status are unchecked.</div>
       <strong>Forest visibility · unconfirmed</strong>
       <div>GSI aerial imagery shows extensive tree cover. No continuous open return is apparent. Tree spacing under the canopy needs a field check.</div>
       <details><summary>DEM1A measurements and ${e.alternatives.length} other base options</summary>
         <div>Base ${base.地番} · ${(base.area_m2/10000).toFixed(2)} ha. Protected lot ${through.地番} · ${(through.area_m2/10000).toFixed(2)} ha before exclusion. Areas are whole lots.</div>
-        <div>Low on base · ${m.low[1]}, ${m.low[0]}. Removing the mapped overlap alone leaves a 15–25° return of ${m.return_m.toFixed(2)} m, median ${m.robustness.median_m.toFixed(2)} m and lower quartile ${m.robustness.p25_m.toFixed(2)} m. This leaves zero clearance.</div>
-        <div>Other bases paired with ${through.地番} share the same boundary problem.</div>
+        <div>Low on base · ${m.low[1]}, ${m.low[0]}. Relief ${m.relief_m} m. Removing the mapped overlap leaves a 15–25° return of ${m.return_m} m, median ${m.robustness.median_m} m and lower quartile ${m.robustness.p25_m} m. This leaves zero clearance.</div>
+        <div>Other bases paired with ${through.地番} share the same ski-through lot. A separate 10 m setback scenario returned ${e.setback.return_m} m.</div>
         <ul>${e.alternatives.map(parts=>`<li>${parts.length+1} lots · ${parts.map(escHtml).join(' + ')} with ${through.地番}</li>`).join('')}</ul>
         <small>MOJ 2026 · Forestry Agency 国有林GIS 2025 · GSI seamlessphoto · road proximity does not establish access.</small>
       </details></section>`;

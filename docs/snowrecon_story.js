@@ -157,9 +157,9 @@ function sentences(r, conflict) {
   }
   if (r.unscored && !r.ways.length)
     return [
-      "The Tsukioka parcel has a mapped road about " + metres(m.road) + " away.",
+      "The two Tsukioka forest lots have a mapped road about " + metres(m.road) + " away.",
       "The gentler return drops " + dropText(m.back) + ".",
-      "Keep it under review until a survey resolves the forest boundary.",
+      "The narrow national forest overlap is within the limit. Registry rights, prefectural forest and canopy still need checking.",
     ];
   if (r.unscored) {
     const intro = name
