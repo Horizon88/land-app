@@ -53,3 +53,42 @@ def test_deny_other_hosts_and_low_disk():
         usage.return_value.free = 4 * 1024**3
         with pytest.raises(ValueError):
             run.space()
+
+
+def test_width_cutoff_and_disconnected_parts(monkeypatch):
+    # Metric fixtures avoid a geographic reprojection at the inclusive boundary.
+    monkeypatch.setattr(run.b.core, "to_metres", lambda g, crs: g)
+    sh = run.sh
+    lot = sh.box(0, 0, 20, 20)
+    clip = sh.union_all([sh.box(0, 0, 5, 5), sh.box(16, 16, 20, 20)])
+    assert run.overlap_metrics(lot, clip) == dict(
+        area_m2=41, pct=10.25, width_m=5, review=True
+    )
+    assert not run.overlap_metrics(lot, sh.box(0, 0, 5.001, 5.001))["review"]
+
+
+def test_all_neighbors_and_holds(report):
+    kut, rank = report["seeds"]
+    assert len(kut["neighbors"]) == 4 and len(rank["neighbors"]) == 8
+    assert all(
+        h["source"] == "farmland" and h["width_m"] > 5
+        for hits in kut["overlaps"].values()
+        for h in hits
+    )
+    assert len(report["diagnostics"]) == 10
+    assert not report["sites"]
+    assert len(run.packet(report).splitlines()) == 1
+
+
+def test_wrong_overlap(report):
+    hit = next(iter(report["seeds"][0]["overlaps"].values()))[0]
+    hit["width_m"] = 0
+    with pytest.raises(ValueError, match="overlap metrics"):
+        check.validate(report)
+
+
+def test_cap_is_accounted_for(report):
+    assert len(report["untested"]) == 11
+    report["untested"].pop()
+    with pytest.raises(ValueError, match="cap census"):
+        check.validate(report)

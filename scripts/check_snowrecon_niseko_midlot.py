@@ -1,4 +1,4 @@
-"""Offline Run 120 reconciliation. --sources also checks the two Git snapshots."""
+"""Offline Run 120 reconciliation. --sources also checks both merged reports."""
 
 import argparse
 import json
@@ -31,6 +31,18 @@ def validate(d, sources=False):
     amx = run.b.read(inputs.RING115)
     require(
         all(d["manifest"][k] == amx["manifest"][k] for k in d["controls"]), "preflight"
+    )
+    reviews = [
+        r
+        for r in amx["rows"]
+        if r["town"] == "古平町"
+        and r["lot_count"] in (2, 3)
+        and run.screen(r) == "steep"
+    ]
+    require(
+        len(reviews) == 3
+        and all(r["steep"] == 107.5 and not r.get("cat") for r in reviews),
+        "steep review",
     )
     prior = run.b.read(inputs.VIEW_FIRST)
     require(
@@ -112,7 +124,90 @@ def validate(d, sources=False):
             require(run.outcome(r)[0] == r["gate"] == "return", "binding gate")
         else:
             require(r["gate"] == "seed" and r["id"] == r["outline"][:12], "identity")
+    # Replay each restriction using the published parcel and clipped geometry.
+    for seed in seeds.values():
+        hits = seed["overlaps"]
+        require(
+            set(hits)
+            == {
+                k
+                for k, v in seed["neighbors"].items()
+                if v in ("forest_or_farm", "land", "overlap_review")
+            },
+            "missing overlap",
+        )
+        for k, layers in hits.items():
+            require(
+                layers and len(layers) == len({h["source"] for h in layers}), "layers"
+            )
+            for h in layers:
+                g = sh.geometry.shape(h["geometry"])
+                require(
+                    g.area > 0 and g.difference(shapes[k]).area < 1e-15,
+                    "clip outside parcel",
+                )
+                expected = run.overlap_metrics(shapes[k], g)
+                require(
+                    all(
+                        abs(h[field] - value) < 1e-7
+                        for field, value in expected.items()
+                    ),
+                    "overlap metrics",
+                )
+            require(
+                (seed["neighbors"][k] == "overlap_review")
+                == any(h["review"] for h in layers),
+                "sliver review",
+            )
+    rank = next(s for k, s in seeds.items() if k != run.SPECIAL)
+    require(len(d["untested"]) == 11, "cap census")
+    for r in d["untested"]:
+        keys = r["lots"]
+        group = frozenset(keys)
+        require(
+            r["seed"] == rank["id"]
+            and keys[:3] == rank["lots"]
+            and len(keys) == len(group)
+            and 4 <= len(keys) <= 6
+            and group <= shapes.keys()
+            and group not in seen
+            and r["reason"] == "25-variant cap",
+            "untested group",
+        )
+        seen.add(group)
+    require(len(seen) == 38, "distinct assemblies")
     kut = seeds[run.SPECIAL]
+    require(len(kut["overlaps"]) == 4 and len(rank["overlaps"]) == 3, "neighbor census")
+    require(
+        [r["lots"] for r in d["diagnostics"]]
+        == [kut["lots"] + extra for extra in run.diagnostic_groups(kut)],
+        "Kutchan retests",
+    )
+    reached = [
+        [k[:6] for k in r["lots"][6:]]
+        for r in d["diagnostics"]
+        if min(r.get("graded_3m") or 0, r.get("graded_5m") or 0) >= inputs.RETURN_MIN
+    ]
+    require(
+        reached == [["d56d5c"], ["72a2f6", "d56d5c"]]
+        and all(
+            r["tbar"] is False and r["gate"] == "terrain_only" and not r["forest_clear"]
+            for r in d["diagnostics"]
+        ),
+        "terrain checks",
+    )
+    for r in d["diagnostics"]:
+        g = sh.union_all([shapes[k] for k in r["lots"]])
+        review = any(kut["neighbors"][k] == "overlap_review" for k in r["lots"][6:])
+        require(
+            r["seed"] == run.SPECIAL
+            and r["lot_count"] == len(r["lots"])
+            and c.digest(g) == r["outline"]
+            and r["hold"] == ("overlap_review" if review else "restricted_overlap")
+            and r["gate"] not in ("pass", "discretion")
+            and not r.get("audit"),
+            "diagnostic isolation",
+        )
     require(
         not kut["tbar"]
         and run.outcome(kut)[0] == "discretion"

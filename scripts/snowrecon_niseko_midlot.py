@@ -1,8 +1,10 @@
 """Run 120. Grow measured cores using whole, unclaimed 2026 parcels only."""
 
-import argparse, csv, hashlib, io, json, os, shutil, subprocess
+import argparse, csv, hashlib, io, json, os, shutil
 from collections import Counter, defaultdict
 from functools import lru_cache
+from itertools import combinations, zip_longest
+from shapely.ops import polylabel
 from pathlib import Path
 from unittest.mock import patch
 
@@ -39,20 +41,9 @@ SPECIAL = "11a2741b6cfb"
 
 
 def snapshot(name):
-    ref, sha = PINS[name]
-    raw = (
-        (ROOT / inputs.DISCRETION_SWEEP).read_bytes()
-        if name == "discretion_sweep"
-        else subprocess.check_output(
-            [
-                "git",
-                "--no-lazy-fetch",
-                "show",
-                ref + ":docs/snowrecon_" + name + ".json",
-            ],
-            cwd=ROOT,
-        )
-    )
+    _, sha = PINS[name]
+    path = {"discretion_sweep": inputs.DISCRETION_SWEEP, "fewlot": inputs.FEWLOT}[name]
+    raw = (ROOT / path).read_bytes()
     require(hashlib.sha256(raw).hexdigest() == sha, "snapshot drift")
     return json.loads(raw)
 
@@ -189,7 +180,7 @@ def outcome(row):
     return "discretion", *yield_miss
 
 
-def measure(row, base, idx, pistes, budget, prior, seed=False):
+def measure(row, base, idx, pistes, budget, prior, seed=False, diagnostic=False):
     name = row["town"]
     parts = [p[0] for p in base]
     g = sh.union_all(parts)
@@ -257,11 +248,10 @@ def measure(row, base, idx, pistes, budget, prior, seed=False):
     )
     for ok, reason in [
         (row["station"], "station"),
-        (row["land"] in ("none", "notice"), "land"),
+        (diagnostic or row["land"] in ("none", "notice"), "land"),
         (row["ski_clear"], "ski"),
-        (row["forest_clear"], "forest"),
+        (diagnostic or row["forest_clear"], "forest"),
         (distance <= 1000, "road"),
-        (row["steep"] < inputs.STEEP_LIMIT, "steep"),
         (row["floor"] == "pass", "snow"),
     ]:
         if not ok:
@@ -281,6 +271,12 @@ def measure(row, base, idx, pistes, budget, prior, seed=False):
     if not cat or not cat["feasible"]:
         return "cat"
     row.update(cat_km=cat["cat_route_km"], cat_grade=cat["max_grade"])
+    if row["steep"] >= inputs.STEEP_LIMIT:
+        row["warning"] = "steep terrain review"
+        # No clearance without a mapped descent and cat route avoiding the slope.
+        return "route_review"
+    if diagnostic:
+        return "terrain_only"
     if seed:
         return "seed"
     tier, mode, miss = outcome(row)
@@ -350,6 +346,64 @@ def excluded(discretion):
     return refs, hashes
 
 
+def overlap_metrics(lot, clip):
+    """Widest local cross-section by maximum inscribed diameter, in the lot UTM."""
+    crs = b.core.local_crs(lot)
+    local = b.core.to_metres(clip, crs)
+    # polylabel bounds the radius error by 0.5 mm. Use each disconnected part,
+    # never a hull or bounding box that bridges unoccupied space.
+    width = max(
+        2 * polylabel(p, tolerance=0.0005).distance(p.boundary)
+        for p in sh.get_parts(local)
+        if p.area > 0
+    )
+    return dict(
+        area_m2=local.area,
+        pct=100 * local.area / b.core.to_metres(lot, crs).area,
+        width_m=width,
+        review=width <= hb.MARGIN,
+    )
+
+
+def overlaps(g, idx):
+    """Intersect in source coordinates, dissolving repeated features per blocker."""
+    layers = defaultdict(list)
+    for source, tree in zip(("forest", "farmland"), idx[:2]):
+        for i in tree.query(g):
+            layers[source].append(tree.geometries[i])
+    for i in idx[3].query(g):
+        kind, _, geom = idx[2][i]
+        if kind in ("OSM", "W09") or b.land.LEVELS.get(kind) in (
+            "unknown",
+            "blocked",
+            "permit",
+        ):
+            layers[kind].append(geom)
+    result = []
+    for source, geoms in sorted(layers.items()):
+        parts = [
+            p for geom in geoms for p in sh.get_parts(g.intersection(geom)) if p.area
+        ]
+        if parts:
+            clip = sh.union_all(parts)
+            result.append(
+                dict(
+                    source=source,
+                    geometry=sh.geometry.mapping(clip),
+                    **overlap_metrics(g, clip),
+                )
+            )
+    return result
+
+
+def diagnostic_groups(seed):
+    # Counterfactuals never feed the ranked sites, cost table or lookup packet.
+    pool = sorted(seed["overlaps"])
+    for n in (1, 2):
+        for group in combinations(pool, n):
+            yield list(group)
+
+
 def variants(seed, lots, idx, pistes, banned):
     core = seed["lots"]
     shape = sh.union_all([lots[k][0] for k in core])
@@ -371,6 +425,7 @@ def variants(seed, lots, idx, pistes, banned):
         }
     )
     seed["neighbors"] = {}
+    seed["overlaps"] = {}
     for k in direct:
         g, p, _ = lots[k]
         if k in hashes or bst.parcel_keys(seed["town"], [p]) & refs:
@@ -385,6 +440,12 @@ def variants(seed, lots, idx, pistes, banned):
             reason = "area"
         else:
             reason = "eligible"
+        if reason in ("forest_or_farm", "land"):
+            hits = overlaps(g, idx)
+            require(hits, "missing overlap")
+            seed["overlaps"][k] = hits
+            if any(h["review"] for h in hits):
+                reason = "overlap_review"
         seed["neighbors"][k] = reason
     nearby = [
         k
@@ -430,8 +491,6 @@ def variants(seed, lots, idx, pistes, banned):
             g = sh.union_all([shape] + [lots[k][0] for k in group])
             if b.core.to_metres(g, crs).area <= 3 * seed["ha"] * 10000:
                 groups.append(group)
-            if len(groups) >= 25:
-                break
         if not depth:
             require(
                 {k for k, v in seed["neighbors"].items() if v == "eligible"}
@@ -493,6 +552,8 @@ def run(folder, limit):
         census=counts,
         seeds=[],
         variants=[],
+        diagnostics=[],
+        untested=[],
         manifest=budget.manifest,
     )
     with (
@@ -548,17 +609,56 @@ def run(folder, limit):
                 )
                 groups = list(variants(seed, lots, idx, pistes, banned))
                 print("choices", list(map(len, groups)), flush=True)
-                from itertools import zip_longest
+                for k in seed["neighbors"]:
+                    report["shapes"][k] = sh.geometry.mapping(lots[k][0])
+                if seed["id"] == SPECIAL:
+                    for added in diagnostic_groups(seed):
+                        keys = seed["lots"] + added
+                        review = any(
+                            seed["neighbors"][k] == "overlap_review" for k in added
+                        )
+                        row = dict(
+                            town=name,
+                            seed=seed["id"],
+                            lots=keys,
+                            hold="overlap_review" if review else "restricted_overlap",
+                        )
+                        row["gate"] = measure(
+                            row,
+                            [lots[k] for k in keys],
+                            idx,
+                            pistes,
+                            budget,
+                            prior,
+                            diagnostic=True,
+                        )
+                        print(
+                            "Diagnostic",
+                            len(keys),
+                            row["gate"],
+                            row.get("graded_5m"),
+                            flush=True,
+                        )
+                        report["diagnostics"].append(row)
 
                 attempted = 0
                 for trio in zip_longest(*groups):
                     for group in trio:
-                        if not group or attempted >= 25:
+                        if not group:
                             continue
                         keys = seed["lots"] + list(group)
                         if tuple(sorted(keys)) in seen:
                             continue
                         seen.add(tuple(sorted(keys)))
+                        if attempted >= 25:
+                            report["untested"].append(
+                                dict(
+                                    seed=seed["id"], lots=keys, reason="25-variant cap"
+                                )
+                            )
+                            for k in group:
+                                report["shapes"][k] = sh.geometry.mapping(lots[k][0])
+                            continue
                         attempted += 1
                         r = dict(town=name, lots=keys, seed=seed["id"])
                         r["gate"] = measure(
