@@ -172,6 +172,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
+DAY1 = "docs/snowrecon_day1.json"
 FURANO_RUSUTSU_FRINGE = "docs/snowrecon_furano_rusutsu_fringe.json"
 NISEKO_COAST = "docs/snowrecon_niseko_coast.json"
 SAPPORO_VERIFIED = "docs/snowrecon_sapporo_verified.json"
@@ -341,6 +342,14 @@ PRODUCTS = {
                      *(f"scripts/snowrecon_{n}.py" for n in ("forest_review", "minyurin", "verified_fringe", "yubari_ring",
                          "access", "core", "forest", "lidar", "hb_discretion", "furano_rusutsu_fringe"))),
                     "forest_review.py --offline"),
+    DAY1: ((NISEKO_COAST, FURANO_RUSUTSU_FRINGE, RING115, FEWLOT_FURANO, SAPPORO_FEWLOT_OPS,
+            FURANO_FOLLOWUP, DISCRETION_SWEEP, FURANO_MIDLOT, NISEKO_MIDLOT, VERIFIED_FRINGE, FURANO_VERIFIED,
+            BOOK95, CANDIDATE_BOOK, DECISIONS, HB035_TOMAMU, FLOOR_CURRENCY, DOYU_TABLE, POLICY, LANDUSE, VIEW_FIRST,
+            "scripts/snowrecon_moj2026.json", "scripts/snowrecon_access_sources.json", "data/snowrecon_day1_lookup.csv",
+            "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json", "tests/fixtures/day1/synthetic.zip",
+            *(f"scripts/snowrecon_{x}.py" for x in ("day1", "niseko_coast", "furano_rusutsu_fringe", "yubari_ring",
+                "verified_fringe", "handoff_audit", "access", "minyurin", "hb_discretion", "batch", "core", "lidar", "bst"))),
+            "day1.py --dry-run"),
     FURANO_RUSUTSU_FRINGE: ((RING115, VIEW_FIRST, FLOOR_CURRENCY, LANDUSE, DOYU_TABLE, POLICY,
                     YUBARI_RING, FEWLOT_FURANO, PERMITS, "data/snowrecon_snowline.json",
                     "data/snowrecon_furano_rusutsu_fringe_ledger.csv", "data/snowrecon_furano_rusutsu_fringe_pending_moj.csv",
@@ -1118,6 +1127,7 @@ POLICY_READS = {
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
     FOREST_REVIEW: FLOOR | GATES | {"mesh_src"},
+    DAY1: FLOOR | GATES | {"mesh_src"},
     FURANO_RUSUTSU_FRINGE: FLOOR | GATES | {"mesh_src"},
     NISEKO_COAST: FLOOR | GATES | {"mesh_src"},
     SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},

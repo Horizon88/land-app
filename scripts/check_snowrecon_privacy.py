@@ -2046,6 +2046,30 @@ def check_forest_review():
     require(digest.hexdigest() == "9a6592c207980b9f1ca33c35a71b3758e9294c6c01ea5f9ee0eddb09a27e1651", "Run 131 evidence")
 
 
+def check_day1():
+    if __package__:
+        from .check_snowrecon_day1 import forest_fields
+    else:
+        from check_snowrecon_day1 import forest_fields
+    files = [DOCS / "snowrecon_day1.json", DOCS / "snowrecon_day1.html",
+             DOCS.parent / "data/snowrecon_day1_lookup.csv"]
+    pins = DOCS.parent / "data/snowrecon_moj2026_day1_pins.json"
+    if pins.exists():
+        files.append(pins)
+    for path in files:
+        raw = path.read_text()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw, re.I), path)
+    report = json.loads(files[0].read_text())
+    for table in (report["forest"], report["precheck"]["forest"]):
+        for row in table.values():
+            if "area_m2" in row:
+                forest_fields(row)
+            else:
+                require(set(row) == {"status"}, "Day 1 forest schema")
+    for image in (DOCS / "evidence/run130").iterdir():
+        require(image.suffix == ".png" and image.stat().st_size <= 300000, image)
+
+
 def check_furano_rusutsu_fringe():
     import hashlib
     digest = hashlib.sha256()
@@ -3270,6 +3294,7 @@ def main():
     check_frontier()
     check_cache_complete()
     check_forest_review()
+    check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()
     check_sapporo_verified()
