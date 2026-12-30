@@ -6,6 +6,8 @@ the legally broken, and surfaces the few worth a look.
 
 **Open it:** https://raw.githack.com/Horizon88/land-app/main/docs/index.html
 
+In Plot Swipe, expand [Getting there](docs/snowrecon_access.md) for straight-line distances to airports and towns. Major airports are FAA large and medium hubs in the US and Japan’s 28 designated 拠点空港, including New Chitose.
+
 GitHub Pages (`https://horizon88.github.io/land-app/`) is not enabled for this repo.
 Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. Japan is the
 default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and

@@ -3034,6 +3034,8 @@ def check_wy_rescreen():
 
 
 def main():
+    from check_snowrecon_access import check as check_access
+    check_access()
     from check_r2_id import check as check_r2_id
     check_r2_id()
     from check_wy_snow_evidence import check as check_wy_snow

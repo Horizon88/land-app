@@ -64,6 +64,8 @@ jobs:
       - run: node tests/test_snowrecon_map.js
       - run: node tests/test_shard_ui.js
       - run: node --test tests/test_mobile_decisions.js
+      - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/snowrecon_access_inventory.cjs
       - id: window
         run: |
           if [[ $(date -u +%F) < 2027-01-01 ]]; then echo 'rollout=true' >> "$GITHUB_OUTPUT"; fi

@@ -191,6 +191,10 @@ LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 PRODUCTS = {
+    "docs/snowrecon_access.json": ((
+        "scripts/snowrecon_access.py", "scripts/snowrecon_access_inventory.cjs",
+        "scripts/snowrecon_access_sources.json", "data/snowrecon_outlines.geojson",
+        "docs/snowrecon_plots.geojson"), "access.py /path/to/access-sources"),
     "docs/snowrecon_us/r2-shadow/id.json": ((
         "scripts/snowrecon_r2_dossiers_id.py", "scripts/snowrecon_r2_dossier.py",
         "scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.json",
