@@ -2202,7 +2202,7 @@ def check_legacy_rejudge():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 128 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "577160c11e69d979e66d7c0ae8f00fa8db95caea9d4212066a9decdf57f10af8", "Run 128 reviewed evidence")
+    require(digest.hexdigest() == "aee7312885cc6ff3c10dbe45483e04f3fdc22359d8745ce42660a100aa258e05", "Run 128 reviewed evidence")
 
 
 def check_yubari_ring():

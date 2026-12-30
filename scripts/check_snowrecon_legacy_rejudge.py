@@ -106,7 +106,7 @@ def check():
         g = sh.union_all([shapes[k] for k in r["lots"]])
         require(
             c.digest(g) == key
-            and r["travel"] == run.travel(g, table)
+            and r["travel"] == d["cards"][key]["travel"] == run.travel(g, table)
             and len(r["travel"]) == 7,
             "assembly or travel",
         )

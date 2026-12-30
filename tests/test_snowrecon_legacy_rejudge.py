@@ -113,3 +113,29 @@ def test_scope_and_snow():
             v = figures[src]
             assert v["pass_cm"] > v["floor_cm"] > v["depth_cm"]
             assert v["pass_gap_cm"] > v["shortfall_cm"] == -v["margin_cm"]
+
+
+def test_every_serialized_travel_copy_matches_current_inventory():
+    doc = legacy.b.read(legacy.REPORT)
+    table = legacy.b.read("docs/snowrecon_access.json")
+
+    def copies(value):
+        if isinstance(value, dict):
+            if "travel" in value:
+                yield value
+            for child in value.values():
+                yield from copies(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from copies(child)
+
+    seen = set()
+    for row in copies(doc):
+        geometry = sh.union_all(
+            [sh.geometry.shape(doc["lots"][k]["geometry"]) for k in row["lots"]]
+        )
+        key = legacy.c.digest(geometry)
+        assert row["travel"] == legacy.travel(geometry, table)
+        assert row["travel"] == doc["cards"][key]["travel"]
+        seen.add(key)
+    assert seen == set(doc["cards"])
