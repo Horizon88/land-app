@@ -11,23 +11,30 @@ const focus=sites.filter(s=>s.id.startsWith('FSE-')||s.id==='NV-ELKO-7070007-708
  try{
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:844}});
-   let integration;
+   const loader=fs.readFileSync(path.join(root,'snowrecon_decks.js'),'utf8');
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',route=>{
     const u=new URL(route.request().url());
     if(u.origin!=='https://land.test')return route.abort();
     const name=u.pathname.slice(1);
-    if(integration&&(name==='snowrecon_decks.js'||/^snowrecon_us\/fs-edge\/(wa-(south|north)|id-counties)/.test(name))){
-     return route.fulfill({body:execFileSync('git',['show',inputs[integration]+':docs/'+name],{maxBuffer:12<<20}),contentType:name.endsWith('.js')?'text/javascript':'application/json'});
-    }
     const file=path.resolve(root,name);
-    return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404});
+    if(!file.startsWith(root+path.sep))return route.fulfill({status:404});
+    if(fs.existsSync(file))return route.fulfill({path:file});
+    const missing=/^snowrecon_us\/fs-edge\/(wa-north(?:-access)?|(?:wa-south|id-counties)(?:\/access)?)\.json$/.exec(name);
+    if(!missing)return route.fulfill({status:404});
+    const pin=inputs[missing[1].startsWith('wa-north')?'380':'388'];
+    return route.fulfill({body:execFileSync('git',['show',pin+':docs/'+name],{maxBuffer:12<<20}),contentType:'application/json'});
    });
    for(const {id,state} of focus){
     const shard=state==='ID'?'id-counties':state==='WA'?(id.startsWith('FSE-309')?'wa-north':'wa-south'):null;
-    integration=shard&&!fs.existsSync(path.join(root,'snowrecon_us/fs-edge/'+shard+'.json'))?(shard==='wa-north'?'380':'388'):null;
-    console.log(width,id,integration||'main');
+    // Before #363 lands the local app has no southern WA loader. Never
+    // substitute a different app to simulate a successful integration.
+    if(shard==='wa-south'&&!fs.existsSync(path.join(root,'snowrecon_us/fs-edge/wa-south.json'))&&!loader.includes("'wa-south'")){
+     console.log(width,id,'unregistered until #363');
+     continue;
+    }
+    console.log(width,id,'local app');
     await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+(state==='NV'?'nevada':'fs-edge'),{waitUntil:'domcontentloaded'});
     await page.waitForFunction(id=>document.querySelector('.snow-progress')?.innerText.includes(id),id,{timeout:10000});
     assert.equal(await page.locator('[data-lead-verdict]').innerText({timeout:6000}),cards[id]);
