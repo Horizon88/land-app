@@ -193,6 +193,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       }
       points.push(...idCounties.points);
       const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
+      const lidar=await readJSON('snowrecon_us/fs-edge/mt/lidar-complete.json');
+      for(const row of rows) if(lidar[row.snowrecon_id]) row.routeCheck=lidar[row.snowrecon_id];
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;
       if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
@@ -205,7 +207,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return rows.map(row=>deep.lines[row.snowrecon_id]?
         {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
         ...listingFor(v),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
-        studyRoutes:{ski:v.descent,road:v.cat_line}
+        studyRoutes:{ski:v.routeCheck?.descent??v.descent,road:v.routeCheck?.cat??v.cat_line}
       }));
     }
     if(tab==='owner-blocks'||tab==='owner-windows'){
@@ -321,6 +323,7 @@ export function summary(r){
       'FSE-32-MT-4143A39BE946148E':'Neighbour review · 2 same-owner neighbours, 4 layouts including the original. No USGS 1 m coverage to verify improvement.'
     }[v.snowrecon_id];
     const lines=[v.area+' · '+v.parcel,
+      ...(v.routeCheck?[v.routeCheck.line]:[]),
       ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
       (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
