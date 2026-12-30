@@ -201,6 +201,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       }
       return {...listing,plotGeometry:v.geometry||{type:'GeometryCollection',geometries:v.parcels},
         members:v.parcel_shapes||v.parcels,review:v,
+        ...(v.terrain_class && v.descent?.length && v.cat?.length && tab==='alaska'
+          ? {studyRoutes:{ski:v.descent,road:v.cat}} : {}),
         winterAccess:access?.paths?.find(p=>p.representative===listing.snowrecon_id),
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
         legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
@@ -224,6 +226,22 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v.terrain_class && v.snowrecon_id?.startsWith('AKB-')){
+    const lines=[v.area+' · '+v.parcel,
+      'Unverified · Terrain: '+v.terrain_class+' (return '+v.return_m+' m, '+v.dem+') · snow floor not validated (AK-0)',
+      v.site.replaceAll('_',' ')+' · '+v.parcels.length+(v.parcels.length===1?' lot · ':' lots · ')+(v.basis==='same_owner'?'matching recorded names, title unverified':v.basis)+' · '+v.ownership.join(', '),
+      'Raw relief '+v.drop+' m · TIGER road '+v.road_m.toFixed(1)+' m · private connection '+(v.private_road_link?'mapped':'unverified'),
+      'Teal return · dashed gold cat route · longest steep run '+v.steep_max_run_m.toFixed(2)+' m · ≥35° '+v.pct_ge35.toFixed(1)+'%',
+      'Reachable '+v.reachable_ac.toFixed(1)+' ac · terrain-only capacity '+v.dry_days.toFixed(2)+' days · snow capacity unknown'];
+    if(v.failed.length) lines.push('Missed terrain gates · '+v.failed.join(', '));
+    for(const [gate,short] of Object.entries(v.shortfall_m)) lines.push(gate+' '+short+' m short of 150 m');
+    if(v.steep_review) lines.push('Steep terrain review · both mapped lines avoid >35° cells. Avalanche safety unknown.');
+    if(v.ownership.includes('native_corporation')) lines.push('Native corporation land · eligibility unresolved');
+    for(const strip of v.strips) lines.push('Public strip removed · '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
+    if(v.area==='Matsu, AK') lines.push('2022 Mat-Su snapshot · current boundaries unverified');
+    lines.push('Exchange, restrictions, easements, winter access and sale status unknown');
+    return lines;
+  }
   if(v.cat_line && v.descent && typeof v.same_owner==='boolean'){
     const lots=v.parcel_shapes.length;
     const lines=[v.area+' · '+v.parcel,v.tier+' · '+lots+(lots===1?' lot':' lots'),
