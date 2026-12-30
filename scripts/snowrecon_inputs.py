@@ -208,7 +208,18 @@ LOT_MIN = "docs/snowrecon_lot_min.json"
 LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
+STORY = "docs/snowrecon_story.json"
+STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
+    STORY: (("scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
+             "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
+             "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
+             "docs/snowrecon_us/lidar-blocks-wywaut.json",
+             "scripts/snowrecon_story_snapshot.py", "scripts/snowrecon_story_terrain.py",
+             "scripts/snowrecon_story_gazetteer.json", "scripts/snowrecon_access_inventory.cjs",
+             "docs/snowrecon_access.json", "docs/snowrecon_decisions.json",
+             "docs/snowrecon_us/owner-blocks/layouts.json", HONSHU_ORDER, FOREST, PLOTS,
+             "data/snowrecon_decks.json", *(p for p in STORY_FACTS if (ROOT/p).exists())), "story.py"),
     "docs/snowrecon_access.json": ((
         "scripts/snowrecon_access.py", "scripts/snowrecon_access_inventory.cjs",
         "scripts/snowrecon_access_sources.json", "data/snowrecon_outlines.geojson",

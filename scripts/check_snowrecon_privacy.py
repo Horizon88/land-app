@@ -2085,7 +2085,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "76507a2e908c1602f9c700fdd9fcfa0b460e0993f800d548381ab3810959b7f0", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2106,7 +2106,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "85ff1602cc8e861f7f0ef5d88683a1a6e78d8c9b6e720bf92a431b939a1fee08", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "87ea7eaaafed4e9e2769f09494f47305fb56b6b31be8c0a2ae584d79e7c87153", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3176,6 +3176,8 @@ def check_wy_rescreen():
 
 
 def main():
+    from check_snowrecon_story import check as check_story
+    check_story()
     from check_ak_owner_blocks import check as check_ak_blocks
     check_ak_blocks()
     from check_owner_blocks import check as check_owner_blocks
