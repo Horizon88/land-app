@@ -57,3 +57,19 @@ for stage in claim geometry acquire retry run regression neighbors diligence bou
   python scripts/snowrecon_id_counties_follow.py "$stage" || exit 1
 done
 ```
+
+## Five-lot Benewah and Boundary due diligence
+
+[Three site records](../../../../data/snowrecon_us_benewah_dd.json) include queries, source dates, nearest points and recorded type only. The five-lot alternative has its own Getting there distances on the single-lot card. Its origin is the assembled polygon centroid. Boundary uses the existing card centroids. All seven destination categories use the [shared sources](../../../snowrecon_access.md). No tier, score or parcel selection changed.
+
+**Benewah** — The five-lot assembly is classified as timber or resource company. The BLM MLRS Acquisitions layer has an authorized reciprocal road right-of-way footprint on RP46N01E044800 and RP46N01E051800 (1,000,342.56 m² overlap). A Public Land Administration Act record intersects RP46N01E074600 by just 1.23 m². MLRS maps legal descriptions. These areas cannot establish an alignment, road width, beneficiary, public right of passage or exchange. Obtain the agreement, exhibits, amendments and chain of title. Confirm permitted users, gates, maintenance obligations and whether winter recreation traffic is allowed. The closest [ITD winter reporting](https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/RoadNetwork_Other/FeatureServer/7) segment is SH-3, 10.03 km away. Verified plow distance is unknown. Request the applicable road district's route and turnaround map.
+
+**Boundary** — The two-lot site is classified as company or LLC. The one-lot site's recorded type is unresolved and needs county classification confirmation. The [county road layer](https://services5.arcgis.com/ZopoLvPkBp5W7W8U/arcgis/rest/services/1_publishToArcGisOnline_author_roads/FeatureServer/2) contains space-only plow values. The previous non-null screen counted two segments at the two-lot site. Restricting the query to assignments 1–7 and the two interagency agreements puts the closest assigned segments 16.35 km away (two lots, area 3) and 11.29 km away (one lot, area 6). The [county winter policy](https://boundarycountyid.org/departments/road-bridge/road-bridge-winter-operations/) describes storm response across seven areas. Ask Road & Bridge for current termini and verify any intervening private maintenance agreements. Distances are straight-line minima from site edge to mapped centerline in UTM 11N, within a 30 km expanded envelope. No through-route or travel time is implied.
+
+**All three** — The [NCED polygon view](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/nced_DO_NOT_DELETE_240308_view/FeatureServer/0) and PAD-US 4.0 both show zero conservation easement overlap. This cannot rule out unrecorded or unmapped interests. No BLM acquisition polygons intersect the Boundary parcels. The prior Federal Register search since 2023 had no matching notices. USFS project pages and Idaho exchange notices were unavailable. Obtain federal and state land-status files and county title reports with all exceptions, including restrictive covenants, reservations and recorded easements. The pinned Plot Swipe inventory had no parcel-token or point matches. Confirm availability through current MLS and broker inventory. Sale status, exchange history, deed restrictions and winter access remain unknown.
+
+Replay after the follow-up stage with the shared Idaho terrain masks and verified access source directory. Use an external scratch directory.
+
+```sh
+python scripts/snowrecon_benewah_dd.py "$SCRATCH" "$ACCESS_SOURCES"
+```
