@@ -1240,8 +1240,8 @@
       // Keep the PAD-US fallback until the current layout's multi-layer review loads.
       const card=target.closest('#triageCard');
       if (record.overlap.length) {
-        for (const line of card.querySelectorAll('[data-sale-title] > div')) {
-          const revised=line.textContent.replace(/Mapped easement share \d+(?:\.\d+)?%\.\s*/, '');
+        for (const line of card.querySelectorAll('[data-sale-title] > div, [data-us-gap] > div')) {
+          const revised=line.textContent.replace(/Mapped easement (?:share|overlap) \d+(?:\.\d+)?%(?:\.|\s*·)\s*/, '');
           if (revised!==line.textContent) line.textContent=revised;
         }
         for (const line of card.querySelectorAll('[data-dd-west] > div')) {

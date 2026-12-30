@@ -34,9 +34,16 @@ const cards=require('../docs/snowrecon_us/top-leads/cards.json');
         if(record.overlap.length){
           await page.waitForSelector('path.dd-easement',{timeout:12000});
           const visible=await page.innerText('#triageCard');
-          assert.doesNotMatch(visible,/Mapped easement share|No PAD-US easement intersection/);
+          assert.doesNotMatch(visible,/Mapped easement (?:share|overlap)|No PAD-US easement intersection/);
           const evidence=require('../docs/snowrecon_us/top-leads/'+id+'.json');
           assert.equal(visible.split(evidence.easement_pct+'%').length,2);
+          if(id==='UT-SUMMIT-PP-59--PP-67-A-X'){
+            assert.ok(visible.includes('51.428745833516295% of the site in amber · Utah Conservation Easements (UGRC)'));
+            const gap=await page.innerText('[data-us-gap]');
+            assert.ok(gap.includes('4889.9 m to mapped winter service. Recorder review required.'));
+            assert.ok(gap.includes('Exchange and deed limits need title review.'));
+            assert.doesNotMatch(visible,/easement[^\n%]*\b0(?:\.0+)?%/i);
+          }
           assert.match(await page.innerText('[data-sale-title]'),/Recorder review required/);
           assert.ok(await page.locator('[data-sale-title] a').isVisible());
         }
