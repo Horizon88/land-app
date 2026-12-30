@@ -11051,12 +11051,7 @@
   "coast_km": null,
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
-  "ski_lifts": 3,
-  "cat_vert": 105,
-  "cat_vert3": 124,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
-  "cat_score": 9
+  "ski_lifts": 3
  },
  {
   "cf": "USA",
@@ -11084,12 +11079,7 @@
   "rb": "src:redfin-akmt+region:Willow-Talkeetna AK+base+22+size+32+val+12",
   "coast_km": null,
   "ski_km": null,
-  "ski_r": "",
-  "cat_vert": 8,
-  "cat_vert3": 35,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
-  "cat_score": 5
+  "ski_r": ""
  },
  {
   "cf": "USA",
@@ -11341,7 +11331,7 @@
   "rb": "src:mirr",
   "source": "Mirr Ranch Group",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "loc_approx": false,
   "state": "WY",
   "m2": 36178928.4,
@@ -11409,7 +11399,7 @@
   "rb": "src:livewater",
   "source": "Live Water Properties",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "loc_approx": false,
   "state": "WA",
   "m2": 202343000.0,
@@ -12622,7 +12612,7 @@
   "source": "PanamaRE",
   "foreign_note": "Panama: territorial tax - foreign-source income untaxed; no tax on foreign dividends/interest. Foreigners can hold titled freehold in their own name or via a company; restrictions within 10 km of borders and on some islands; many beach/island plots are ROP rights-of-possession, not titled - insist on titled land. Transfer tax 2%, annual property tax with primary-home exemption up to USD 120k.",
   "foreign_friction": 0,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "loc_approx": false,
   "m2": 1400000,
   "plot_m2": 1400000,
@@ -12631,6 +12621,14 @@
   "coast_km": 2.98,
   "ski_km": null,
   "ski_r": "",
+  "view_deg": 165,
+  "view_near_km": 2.87,
+  "elev_m": 32,
+  "prom_m": 31,
+  "pano_deg": 0,
+  "relief_m": 89,
+  "view_v": 3,
+  "view_score": 56,
   "upm": 0.057
  }
 ]
