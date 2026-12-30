@@ -1216,6 +1216,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // #snowrecon-north44 and #snowrecon-multiparcel open the newer Hokkaido decks.
   // #snowrecon-rankoshi opens the Rankoshi–Niseko–Rusutsu deck.
   // #snowrecon-furano opens the Furano deck.
+  let ensureR2;
   const snowHashes = {
     '#snowrecon': null,
     '#snowrecon-decisions': 'decisions',
@@ -1232,6 +1233,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
     '#snowrecon-bitterroot': 'bitterroot',
+    '#snowrecon-r2-shadow': await import('./snowrecon_us/r2-shadow/deck.js').then(m=>{ [ensureR2,snowBaseDeck,snowCatalog,snowSections,snowVerdict,snowFilterBar]=m.register(snowBaseDeck,snowCatalog,snowSections,snowVerdict,snowFilterBar,()=>({readJSON,westernListing,snowValues,escHtml,reset:()=>drawSnow('r2-shadow')})); return 'r2-shadow'; }),
     '#snowrecon-base-usfs': await import('./snowrecon_us/base-usfs/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,snowBlocker]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,snowBlocker,()=>({readJSON,westernListing,westRows,snowValues})); return 'base-usfs'; }),
     '#snowrecon-nvca-assemblies': await import('./snowrecon_us/nvca-assemblies/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,usDiscretion]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowPlanner,usDiscretion,()=>({readJSON,westernListing,westRows,snowValues,tab:()=>snowTab})); return 'nvca-assemblies'; }),
     '#snowrecon-nevada': await import('./nevada/deck.js').then(m=>{ [loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine]=m.register(loadInholdings,snowBaseDeck,snowCatalog,snowMetrics,publicLandLine,()=>({readJSON,westernListing,westRows,snowValues})); return 'nevada'; }).catch(error=>{ console.error('Nevada deck unavailable',error); return 'nevada'; }),
@@ -7384,6 +7386,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       await (snowReady ||= loadSnowPlanner());
       if(request!==snowRequest) return;
       try{
+        if(openTab==='r2-shadow') await ensureR2();
         await reviewDecks.ensure(openTab);
       }catch(error){
         if(request!==snowRequest) return;
