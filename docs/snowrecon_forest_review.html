@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HB-026 · Otaru forest review</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f4ef;
+      color: #173328;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 970px;
+      margin: auto;
+      padding: 22px 14px 65px;
+    }
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    header {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 7px 0;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.025em;
+      margin-top: 23px;
+    }
+    .chip {
+      color: #245645;
+      background: #e2efe6;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      letter-spacing: 0;
+      font-weight: 650;
+    }
+    .forest_review {
+      background: #ffe4b3;
+      color: #744000;
+    }
+    .sliver_review {
+      background: #fff3c8;
+      color: #694f00;
+    }
+    .no_coverage,
+    .register_pending_day1 {
+      color: #506060;
+      background: #edf0ee;
+    }
+    article,
+    details,
+    .sheet {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #dce3dc;
+      background: white;
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+    }
+    details > summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    small,
+    .sub {
+      display: block;
+      font-size: 13px;
+      color: #52665d;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #cdd8d0;
+      color: inherit;
+      background: white;
+      border-radius: 9px;
+      min-height: 42px;
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    button {
+      font-weight: 650;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #155044;
+      color: white;
+      border-color: #155044;
+    }
+    #choices {
+      display: flex;
+      gap: 4px;
+      margin: 14px 0 8px;
+    }
+    #choices button {
+      flex: auto;
+      padding: 6px 3px;
+    }
+    #map {
+      height: clamp(320px, 43vh, 460px);
+      background-color: #193436;
+      background-image:
+        linear-gradient(#ffffff09 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+      background-size: 28px 28px;
+      border-radius: 14px;
+    }
+    .leaflet-tooltip.tag {
+      background: #102a2ccf;
+      color: white;
+      border: none;
+      box-shadow: none;
+      padding: 1px 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .leaflet-tooltip.tag::before {
+      display: none;
+    }
+    .leaflet-tooltip.tag.measure {
+      color: #c9ffac;
+      font-size: 12px;
+      padding: 3px 7px;
+    }
+    #legend {
+      display: flex;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 0;
+    }
+    i {
+      display: inline-block;
+      width: 13px;
+      height: 5px;
+      vertical-align: middle;
+      border-radius: 2px;
+      margin-right: 4px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 12px 0;
+    }
+    .metrics strong {
+      display: block;
+      font-size: 19px;
+      letter-spacing: -0.035em;
+    }
+    .metrics small {
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 7px 0;
+      border-bottom: 1px solid #e8ede8;
+      text-align: right;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    a {
+      color: #155044;
+      font-weight: 650;
+    }
+    #filters {
+      display: flex;
+      gap: 5px;
+      margin: 14px 0;
+    }
+    #filters input {
+      flex: 1;
+    }
+    #filters select {
+      max-width: 52%;
+    }
+    #list summary {
+      font-size: 14px;
+    }
+    #list .chip {
+      display: inline-block;
+      margin: 2px 0;
+    }
+    #list details {
+      padding: 10px 13px;
+    }
+    @media (min-width: 760px) {
+      .layout {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 16px;
+      }
+      .layout article {
+        margin-top: 0;
+      }
+      h1 {
+        font-size: 36px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      SNOWRECON &nbsp; / &nbsp; HB-026
+      <span class="chip forest_review">Forest review</span>
+    </header>
+    <h1>Otaru · 朝里川温泉１丁目</h1>
+    <p id="lead">Reading the forest comparison…</p>
+    <div id="choices">
+      <button data-id="as-is">As mapped</button
+      ><button data-id="remove">Remove lots</button
+      ><button data-id="ski">Ski-through</button>
+    </div>
+    <div class="layout">
+      <section>
+        <div id="map" aria-label="HB-026 cadastral and route overlay"></div>
+        <div id="legend"></div>
+        <div class="bar">
+          <button id="focus">Inspect strip</button
+          ><button id="fit">Full site</button><small>MOJ 2026 · north up</small>
+        </div>
+      </section>
+      <article id="option"></article>
+    </div>
+    <h2>Where the maps disagree</h2>
+    <div class="sheet" id="diagnosis"></div>
+    <h2>Footprint register</h2>
+    <p class="sub">
+      Includes individual boundary reviews, adjoining lots and older assemblies.
+      These rows are evidence, not new recommendations. Unmapped land remains
+      unknown.
+    </p>
+    <div id="filters">
+      <input
+        id="search"
+        placeholder="Town, ID or hash"
+        aria-label="Filter footprints"
+      /><select id="filter" aria-label="Review status">
+        <option value="">All statuses</option>
+      </select>
+    </div>
+    <div id="count" class="sub"></div>
+    <div id="list"></div>
+    <div class="bar">
+      <button id="prev">Previous</button><button id="next">Next</button
+      ><a href="snowrecon_forest_review.json">Exact measurements</a>
+    </div>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) =>
+        n == null
+          ? "—"
+          : n.toLocaleString("en-US", {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2,
+            });
+    function add(p, tag, text, cls) {
+      const e = document.createElement(tag);
+      e.textContent = text ?? "";
+      if (cls) e.className = cls;
+      p.append(e);
+      return e;
+    }
+    function table(el, rows) {
+      const t = add(el, "table");
+      for (const row of rows) {
+        const tr = add(t, "tr");
+        for (const x of row) add(tr, "td", x);
+      }
+    }
+    function render(d) {
+      const h = d.diagnostic,
+        a = h.alignment,
+        p = h.stats.differences[0],
+        wet = h.lots.filter((x) => x.overlap_m2);
+      $("lead").textContent =
+        fmt(p.m2) +
+        " m² of class 11 protection in the 2014 register crosses lots " +
+        wet.map((x) => x.地番).join(" and ") +
+        ". A13 shows no protection inside the site.";
+      const map = L.map("map", {
+        scrollWheelZoom: false,
+        zoomSnap: 0.25,
+        attributionControl: false,
+        maxZoom: 20,
+        minZoom: 10,
+      });
+      map.fitBounds(L.geoJSON(h.piece).getBounds());
+      L.control.scale({ imperial: false }).addTo(map);
+      const group = L.layerGroup().addTo(map),
+        draw = (g, style) => L.geoJSON(g, { style }).addTo(group);
+      const colors = { return: "#fcab52", tbar: "#91c9ff", cat: "#ffdf42" };
+      for (const [name, color] of Object.entries({
+        "Class 11": "#7df391",
+        "A13 10": "#fc7f84",
+        Cat: "#e4b709",
+        Return: "#ef8c29",
+        "T-bar": "#6094dd",
+      })) {
+        const item = add($("legend"), "span", name),
+          icon = add(item, "i");
+        icon.style.background = color;
+        item.prepend(icon);
+      }
+      function label(g, text, css = "") {
+        L.tooltip({
+          permanent: true,
+          direction: "center",
+          className: "tag " + css,
+          interactive: false,
+        })
+          .setLatLng(g)
+          .setContent(text)
+          .addTo(group);
+      }
+      function select(id) {
+        const opt = d.options.find((x) => x.id === id),
+          alt = id !== "as-is";
+        for (const el of $("choices").children)
+          el.setAttribute("aria-pressed", el.dataset.id === id);
+        group.clearLayers();
+        if (h.a13)
+          draw(h.a13, { color: "#ff9191", weight: 1, fillOpacity: 0.2 });
+        const bounds = L.latLngBounds([]);
+        for (const lot of h.lots) {
+          const held = alt && lot.overlap_m2 > 0;
+          const layer = draw(lot.geometry, {
+            ...SnowReconMap.STYLE.base,
+            weight: 1.6,
+            opacity: held ? 0.5 : 1,
+            dashArray: held ? "4 4" : null,
+            fillColor: held ? "#809a95" : "#65b9cd",
+            fillOpacity: held ? 0.09 : 0.27,
+          });
+          bounds.extend(layer.getBounds());
+          const center = layer.getLayers()[0].getCenter();
+          label(center, lot.地番);
+        }
+        if (!alt) {
+          for (const [k, color] of Object.entries(colors))
+            draw(h.roles[k].geometry, {
+              color,
+              weight: k === "cat" ? 3 : 2.5,
+              dashArray: k === "tbar" ? "7 4" : null,
+            });
+          L.circleMarker(
+            h.roles.station.geometry.coordinates.slice().reverse(),
+            { radius: 4, color: "white", fillOpacity: 1 },
+          ).addTo(group);
+        }
+        const overlay = draw(h.piece, {
+          color: "#81fc9c",
+          weight: 2,
+          fillOpacity: 0.9,
+          fillColor: "url(#stripe)",
+        });
+        map.fitBounds(bounds, { padding: [22, 28] });
+        const svg = $("map").querySelector("svg.leaflet-zoom-animated");
+        if (svg && !$("stripe"))
+          svg.insertAdjacentHTML(
+            "afterbegin",
+            '<defs><pattern id="stripe" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(40)"><rect width="6" height="6" fill="#15563d"/><rect width="2" height="6" fill="#8aff96"/></pattern></defs>',
+          );
+        const point = overlay.getBounds().getNorthEast();
+        L.tooltip({
+          permanent: true,
+          direction: "top",
+          offset: [-48, -8],
+          className: "tag measure",
+        })
+          .setLatLng(point)
+          .setContent(
+            fmt(p.width_m) +
+              " m wide<br>A13 " +
+              fmt(h.a13_distance_m) +
+              " m away",
+          )
+          .addTo(group);
+        $("focus").onclick = () =>
+          map.fitBounds(overlay.getBounds(), {
+            padding: [20, 30],
+            animate: false,
+          });
+        $("fit").onclick = () =>
+          map.fitBounds(bounds, { padding: [22, 28], animate: false });
+        const box = $("option");
+        box.replaceChildren();
+        add(
+          box,
+          "span",
+          alt ? "Return shortfall" : "Review before lookup",
+          "chip forest_review",
+        );
+        add(
+          box,
+          "h3",
+          opt.lots.length + " lots · " + fmt(opt.clear_m2 / 10000) + " ha base",
+        );
+        const metrics = add(box, "div", null, "metrics");
+        for (const [title, val] of [
+          ["Relief", opt.relief_1a],
+          ["Median", opt.median],
+          ["p25", opt.p25],
+        ]) {
+          const cell = add(metrics, "div");
+          add(cell, "small", title);
+          add(cell, "strong", fmt(val) + " m");
+        }
+        add(
+          box,
+          "p",
+          alt
+            ? (id === "ski"
+                ? "Lots 466 and 467 would be ski-only, pending approval of allow_skithrough. "
+                : "Removing 466 and 467 leaves three connected lots. ") +
+                "No graded return fits the remaining base. Routes are hidden."
+            : "Graded returns measure " +
+                fmt(opt.graded_3m) +
+                " and " +
+                fmt(opt.graded_5m) +
+                " m. The site still needs graded construction.",
+        );
+        add(
+          box,
+          "small",
+          "Sustained steep length " +
+            fmt(opt.steep) +
+            " m · " +
+            Object.keys(opt.adjacent).length +
+            " adjoining lots",
+        );
+        const numbers = add(box, "details");
+        add(numbers, "summary", "Exact measurements and neighbours");
+        for (const [label, val, limit] of [
+          ["Relief", opt.relief_1a, 150],
+          ["Natural median", opt.median, 150],
+          ["Natural p25", opt.p25, 135],
+          ["Graded 3 m", opt.graded_3m, 150],
+          ["Graded 5 m", opt.graded_5m, 150],
+        ]) {
+          if (val != null)
+            add(
+              numbers,
+              "p",
+              label +
+                " " +
+                val +
+                " m" +
+                (val < limit
+                  ? " · " + fmt(limit - val) + " m below " + limit + " m"
+                  : ""),
+            );
+        }
+        for (const key of Object.keys(opt.adjacent)) {
+          const n = d.neighbours[key];
+          add(
+            numbers,
+            "p",
+            key.slice(0, 12) +
+              " · " +
+              fmt(n.area) +
+              " m² · " +
+              [...n.blocks, ...n.review].join(", "),
+          );
+        }
+        const travel = add(box, "details");
+        add(travel, "summary", "Getting there · straight-line km");
+        table(
+          travel,
+          Object.entries(opt.travel).map(([k, [name, km]]) => [
+            k,
+            name,
+            fmt(km),
+          ]),
+        );
+      }
+      for (const el of $("choices").children)
+        el.onclick = () => select(el.dataset.id);
+      select("as-is");
+      const diag = $("diagnosis");
+      add(diag, "strong", "Likely misregistration · confirmation required");
+      add(
+        diag,
+        "p",
+        "Check the 道 保安林台帳 or registry before lookup. A boundary alignment estimate cannot establish legal status.",
+      );
+      table(diag, [
+        ["Lot", "Class 11", "Lot share", "Width"],
+        ...h.lots.map((x) => [
+          x.地番,
+          fmt(x.overlap_m2) + " m²",
+          fmt(x.percent) + "%",
+          fmt(x.width_m) + " m",
+        ]),
+      ]);
+      add(
+        diag,
+        "p",
+        "The strip covers " +
+          fmt(h.base_pct) +
+          "% of the base. The register leaves " +
+          fmt(h.stats.unmapped_m2) +
+          " m² unmapped.",
+      );
+      add(
+        diag,
+        "p",
+        "The nearest A13 protection polygon is " +
+          (h.a13_distance_m == null
+            ? "beyond 500 m."
+            : fmt(h.a13_distance_m) + " m from the strip."),
+      );
+      table(diag, [
+        ["Mapped feature", "Inside strip", "Separation"],
+        ...Object.entries(h.roles).map(([k, v]) => [
+          k,
+          k === "station" ? "Point" : fmt(v.length_m) + " m",
+          fmt(v.distance_m) + " m",
+        ]),
+      ]);
+      const method = add(diag, "details");
+      add(method, "summary", "How the alignment was measured");
+      add(
+        method,
+        "p",
+        "JGD2000 / Japan Plane Rectangular CS XI (EPSG:2453). The long axis of the minimum bounding rectangle measures " +
+          fmt(a.length_m) +
+          " m and differs from the adjacent lot edge by " +
+          fmt(a.delta_deg) +
+          "°. The strip touches both lot and register boundaries.",
+      );
+      add(
+        method,
+        "p",
+        "At 1 m intervals along nearby stand boundaries, the nearest lot segment within 100 m and 10° was used where the perpendicular foot lay on it. The mean across " +
+          a.samples +
+          " samples was " +
+          fmt(a.mean_offset_m) +
+          " m. " +
+          fmt(a.outside_band_m2) +
+          " m² lies outside that edge band. Parallel unrelated boundaries may inflate the estimate.",
+      );
+      const entries = Object.entries(d.footprints);
+      for (const k of [...new Set(entries.map(([, v]) => v.status))].sort()) {
+        const o = add($("filter"), "option", k.replaceAll("_", " "));
+        o.value = k;
+      }
+      let page = 0;
+      function list() {
+        const needle = $("search").value.trim().toLowerCase(),
+          kind = $("filter").value;
+        const use = entries.filter(
+          ([k, v]) =>
+            (!kind || v.status === kind) &&
+            (!needle ||
+              [k, v.town, v.region, ...v.refs]
+                .join(" ")
+                .toLowerCase()
+                .includes(needle)),
+        );
+        const start = page * 20;
+        $("count").textContent = use.length
+          ? start +
+            1 +
+            "–" +
+            Math.min(start + 20, use.length) +
+            " of " +
+            use.length.toLocaleString("en-US") +
+            " footprints"
+          : "No matching footprints";
+        $("prev").disabled = !page;
+        $("next").disabled = start + 20 >= use.length;
+        $("list").replaceChildren();
+        for (const [k, v] of use.slice(start, start + 20)) {
+          const el = add($("list"), "details"),
+            s = add(
+              el,
+              "summary",
+              v.town +
+                " · " +
+                v.lots +
+                " lot" +
+                (v.lots === 1 ? "" : "s") +
+                " · ",
+            );
+          add(s, "span", v.status.replaceAll("_", " "), "chip " + v.status);
+          add(el, "small", v.region + " · " + v.refs.join(" / "));
+          if (v.area_m2 != null) {
+            add(
+              el,
+              "p",
+              "Covered " +
+                fmt(v.covered_m2) +
+                " m² · unmapped " +
+                fmt(v.unmapped_m2) +
+                " m² · A13 " +
+                fmt(v.a13_m2) +
+                " m²",
+            );
+            for (const diff of v.differences)
+              add(
+                el,
+                "p",
+                diff.side +
+                  " · " +
+                  diff.m2 +
+                  " m² · " +
+                  diff.percent +
+                  "% · width " +
+                  diff.width_m +
+                  " m · " +
+                  diff.review,
+              );
+          }
+          add(el, "small", k);
+        }
+      }
+      $("search").oninput = $("filter").onchange = () => {
+        page = 0;
+        list();
+      };
+      for (const k of ["prev", "next"])
+        $(k).onclick = () => {
+          page += k === "next" ? 1 : -1;
+          list();
+          $("filters").scrollIntoView();
+        };
+      list();
+    }
+    fetch("snowrecon_forest_review.json")
+      .then((r) => r.json())
+      .then(render)
+      .catch((e) => {
+        $("lead").textContent = e.message;
+        throw e;
+      });
+  </script>
+</html>

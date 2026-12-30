@@ -55,6 +55,16 @@ async function inventory(testCards = false, story = false) {
       "decision-evidence",
       decisions.map((r) => [r.id, null, null, r.map.base]),
     ]);
+    // Superseded Idaho footprints remain shadow evidence, without a second swipe card.
+    const idaho = JSON.parse(
+      fs.readFileSync(path.join(root, "snowrecon_us/r2-shadow/id.json")),
+    );
+    rows.push([
+      "r2-shadow-evidence",
+      idaho.rows
+        .filter((r) => r.shadow_only && r.superseded_by_r0)
+        .map((r) => [r.snowrecon_id, r.lat, r.lon, r.geometry]),
+    ]);
     for (const tab of [
       "central-mt",
       "japan",
