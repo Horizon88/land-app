@@ -508,5 +508,11 @@
     "id": "FSE-310-WA-9B0D5B1CAE4A34FC",
     "source": "data/snowrecon_fs_edge_wa_north/plan.json",
     "status": "fails_on_lidar"
+  },
+  "0819131000+0819241000+0819241001+0819251000+0819361000": {
+    "id": "FSE-309-WA-180C68A6D254C193",
+    "lane": "WA-NORTH-FOLLOW",
+    "source": "data/snowrecon_us_wa_north_follow.json",
+    "status": "pending_lidar"
   }
 }
