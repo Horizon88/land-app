@@ -1053,12 +1053,13 @@ def retry_gaps():
         try:
             with west.prior.gateway(meter) as register:
                 for tile in d["tiles"]:
+                    assert tile["cog"]
                     with rio.open(register(tile["url"])) as src:
-                        assert west.prior.windowable(src) and all(
+                        assert src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG" and all(
                             abs(z - 1) <= 0.01 for z in src.res
                         )
                         w = src.window(*tile["bounds"]).round_lengths()
-                        raw = west.prior.read_window(src, w)
+                        raw = src.read(1, window=w, masked=True).filled(np.nan)
                         tmp = np.full_like(grid, np.nan)
                         reproject(
                             raw,

@@ -115,9 +115,9 @@ def test_tiled_window_and_strip_rejection(tmp_path, monkeypatch):
             dst.write(pixels, 1)
             dst.build_overviews([2, 4, 8], rio.enums.Resampling.nearest)
         with rio.open(path) as src:
-            assert lewis.PRIOR.windowable(src) == tiled
+            assert lewis.windowable(src) == tiled
             with pytest.raises(ValueError):
-                lewis.PRIOR.read_window(src, rio.windows.Window(0, 0, 512, 512))
+                lewis.read_window(src, rio.windows.Window(0, 0, 512, 512))
             if tiled:
                 win = rio.windows.Window(248, 250, 20, 10)
-                np.testing.assert_array_equal(lewis.PRIOR.read_window(src, win), pixels[win.toslices()])
+                np.testing.assert_array_equal(lewis.read_window(src, win), pixels[win.toslices()])
