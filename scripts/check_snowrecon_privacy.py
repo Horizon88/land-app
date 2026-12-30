@@ -2068,7 +2068,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "031783074736535d2e22617220579f91049947df2ea48af20d51008dc65a0636", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "2721e0491cb4dd017c800b7b27321c10ecd520c6ca47d8dd2fbeac6b62899502", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2089,7 +2089,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "d66c1d1e604ea2a73323c6b8f16a50164f75c1f95abed4bfc1b3846c97e98a6d", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "d45b1d68ed089bdb6ffe43f9eb4a29d98f8e610043c048f3be56d4395272b0cd", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2148,7 +2148,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "45b321cf97a9478bcc7a9e50d4c6ad83155d466bbc7f91d20129a311b33a5ecf", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2169,7 +2169,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "85ff1602cc8e861f7f0ef5d88683a1a6e78d8c9b6e720bf92a431b939a1fee08", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "6a614e9ad0b49f6f68979a3997a2f62dd9357a3639c691beedac943fd51fb420", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3239,6 +3239,8 @@ def check_wy_rescreen():
 
 
 def main():
+    from check_snowrecon_story import check as check_story
+    check_story()
     from check_ak_owner_blocks import check as check_ak_blocks
     check_ak_blocks()
     from check_owner_blocks import check as check_owner_blocks

@@ -91,7 +91,7 @@ def evaluator():
 PINS = {
     inputs.RING115: "d0181d0c820c784189e32fbbcfef7f04da993742ae9c167743e5a34cf0ec454f",
     inputs.SAPPORO_VERIFIED: "32e6b1e9e55f184180c918d2aaa581bdb223e37c7f7cbbec000b71ec13aed6c3",
-    inputs.HB035_TOMAMU: "08f6aea3041d67d73727ded6bc02ad2cf260c8a9afb217537fdde75e2b4b2d52",
+    inputs.HB035_TOMAMU: "7deb89b38facf82f4fa17264650348b4f922d653d3e32b8233f27930659c8319",
 }
 
 
