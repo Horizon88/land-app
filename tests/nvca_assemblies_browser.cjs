@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path"),
@@ -44,7 +45,7 @@ const { chromium } = require("playwright"),
       }
       assert.ok(await page.locator("#snowExport").isVisible());
       assert.ok((await progress.innerText()).includes(id));
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await waitForWhiteParcelRings(page);
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
       await page.waitForSelector(".snow-steepness canvas", {state:"attached"});
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
