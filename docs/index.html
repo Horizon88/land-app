@@ -257,6 +257,9 @@
   .snow-top:has(#snowFilters[open]){max-height:50vh;overflow:auto}
   .snow-top .snow-planner{margin:0}
   #snowVerdict{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;width:100%;text-align:left;color:#d7e3f4;background:#132336;border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:8px;font:inherit;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+  .honshu-reason{font-size:13px;line-height:1.35;color:#c6d4e3;margin-bottom:6px;overflow-wrap:anywhere}
+  .honshu-fail{color:#ff9696;font-weight:600}
+  @media(max-width:480px){.honshu-fail{font:600 11px/1.4 Arial,sans-serif}}
   #honshuEdge #snowVerdict{justify-content:space-between}
   #honshuEdge #snowVerdict strong{color:#ffc774}
   #honshuEdge .edge-stats{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;margin:6px 0;max-width:460px}
@@ -1519,7 +1522,22 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
-  let honshuEdge;
+  let honshuEdge, honshuOrder={};
+  function honshuReasons(r){
+    if(r.deck!=='honshu') return '';
+    const entry=honshuOrder[r.snowrecon_id];
+    if(!entry) return '';
+    const resort=entry.operating_resort;
+    const reasons=entry.fails.filter(f=>f.gate!=='ski area').map(f=>f.value+'% '+f.gate);
+    const parts=reasons.length?[reasons.join(', ')]:[];
+    if(resort){
+      const ja=resort.short_ja||resort.name_ja;
+      const name=resort.name_en&&ja?resort.name_en+' ('+ja+')':resort.name_en||ja||resort.osm_id;
+      parts.push((resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
+    }
+    const warning=entry.class===3?`<div class="honshu-reason honshu-fail" title="${escHtml(resort?.name_ja||'')}">Fails: ${escHtml(parts.join('; '))}</div>`:'';
+    return warning+`<div class="honshu-reason honshu-unscored">Unscored · ${escHtml(entry.unscored_reason)}</div>`;
+  }
   async function loadHonshuEdge(){
     const {card:e}=await readJSON('snowrecon_honshu_edge.json');
     if(e?.tier!=='boundary_review' || e.first_stop!=='national_10m_through' || e.registry!=='hold' || e.lots.length!==2) return;
@@ -3578,6 +3596,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(sort==='airline') return rows;
     if(sort==='planner') return plannerOrder(rows);
     if(sort==='rank'){
+      if(tab==='honshu') return rows.sort((a,b)=>(honshuOrder[a.snowrecon_id]?.order??Infinity)-(honshuOrder[b.snowrecon_id]?.order??Infinity));
       const tier=r=>r.tier==='pass'?0:r.tier==='discretion'?1:r.tier==='boundary_review'?3:2;
       return rows.some(r=>r.tier)?rows.sort((a,b)=>tier(a)-tier(b)):rows;
     }
@@ -3749,6 +3768,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         .then(([m,d])=>{snowAccess=m.accessTable(d,escHtml);}).catch(()=>console.warn('Travel distances unavailable')),
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
+      readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
@@ -7774,6 +7794,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
+        ${honshuReasons(r)}
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${westEvidence(pid,r.review)}
