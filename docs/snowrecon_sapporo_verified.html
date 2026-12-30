@@ -90,6 +90,7 @@
   <h1 id="title">Whole-lot evidence</h1>
   <select id="choice" aria-label="Configuration"></select>
   <p id="badge"></p>
+  <p id="bankei" hidden style="color:#ffcd83"></p>
   <div id="map"></div>
   <p id="legend">
     White · base &nbsp; Green · return &nbsp; Gold · cat &nbsp; Violet ·
@@ -143,7 +144,7 @@
   <script src="vendor/leaflet.js"></script>
   <script src="snowrecon_map.js"></script>
   <script type="module">
-    import { sites, lines } from "./snowrecon_sapporo_verified.js";
+    import { sites, lines, bankeiNote } from "./snowrecon_sapporo_verified.js";
     const el = (id) => document.getElementById(id),
       choice = el("choice");
     const d = await fetch("snowrecon_sapporo_verified.json").then((r) =>
@@ -154,11 +155,12 @@
       topo = SnowReconMap.topoLayer(true).addTo(map);
     const lots = L.featureGroup().addTo(map),
       near = L.layerGroup().addTo(map),
+      ski = L.layerGroup().addTo(map),
       tracks = L.layerGroup().addTo(map);
     L.control
       .layers(
         { Terrain: topo, Photo: SnowReconMap.satelliteLayer(true) },
-        { Adjoining: near, Routes: tracks },
+        { Adjoining: near, Routes: tracks, "Bankei ski area and lines": ski },
       )
       .addTo(map);
     function add(parent, text) {
@@ -336,7 +338,16 @@
         "index.html?plot=" + r.id + "#snowrecon-sapporo-verified";
       el("title").textContent = lines(r)[0];
       el("badge").textContent = lines(r)[1] + " · " + r.needs.join(" · ");
-      for (const layer of [lots, near, tracks]) layer.clearLayers();
+      for (const layer of [lots, near, tracks, ski]) layer.clearLayers();
+      const note = bankeiNote(r);
+      el("bankei").hidden = !note;
+      el("bankei").textContent = note;
+      if (note) {
+        draw(d.bankei.area, "#ff905f", ski).bindTooltip(d.bankei.name);
+        draw(d.bankei.lines[r.bankei.line_way], "#ff65be", ski, 4)
+          .bindTooltip("Nearest mapped piste/lift line");
+        el("bankei").textContent += " Orange · ski area. Pink · nearest line.";
+      }
       el("detail").replaceChildren();
       el("adj").replaceChildren();
       for (const [k, edges] of Object.entries(r.adjacent)) {
@@ -382,7 +393,7 @@
         );
       });
       map.fitBounds(lots.getBounds(), { padding: [18, 18] });
-      for (const line of lines(r).slice(3)) add("detail", line);
+      for (const line of lines(r).slice(3)) if (line !== note) add("detail", line);
       if (r.steep_mask) draw(r.steep_mask, "#ad63ff", tracks);
       for (const [key, path] of Object.entries(r.paths || {}))
         draw(path, key === "cat" ? "#ffbb4c" : "#36ec95", tracks, 3);

@@ -621,6 +621,55 @@ def screen(r, code, t, parts, budget, pool, sig):
             print(code, i, result.get("gate", "terrain ready"), flush=True)
 
 
+def bankei_features():
+    """Read geometry only from the same pinned PBF as the ski exclusion."""
+    import osmium
+
+    path = b.routes.CACHE / "osm/hokkaido.osm.pbf"
+    pin = b.read(inputs.LANDUSE)["sources"]["hokkaido.pbf"]["sha256"]
+    require(view.digest(path) == pin, "Hokkaido OSM drift")
+    name = "さっぽろばんけいスキー場"
+    areas, lines = {}, {}
+    ways = (
+        osmium.FileProcessor(str(path)).with_locations()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_filter(osmium.filter.KeyFilter("landuse", "piste:type", "aerialway"))
+    )
+    for w in ways:
+        if w.tags.get("landuse") == "winter_sports" and w.tags.get("name") == name:
+            require(w.is_closed(), "Bankei boundary")
+            areas[w.id] = sh.Polygon([(n.lon, n.lat) for n in w.nodes])
+        if (w.tags.get("piste:type") or w.tags.get("aerialway")) and len(w.nodes) >= 2:
+            if w.tags.get("area") == "yes" and w.is_closed():
+                continue
+            lines[str(w.id)] = sh.LineString([(n.lon, n.lat) for n in w.nodes])
+    require(len(areas) == 1, "Bankei area identity")
+    way, area = next(iter(areas.items()))
+    local = {k: sh.geometry.mapping(g) for k, g in lines.items() if g.intersects(area)}
+    require(local, "Bankei piste/lift ways")
+    return dict(name=name, sha256=pin, way=way, area=sh.geometry.mapping(area), lines=local)
+
+
+def bankei_distances(geometry, features):
+    """Shortest horizontal gaps from the entire assembly in its local metric CRS."""
+    g = sh.geometry.shape(geometry)
+    crs = b.core.local_crs(g)
+    lot = b.core.to_metres(g, crs)
+    area = b.core.to_metres(sh.geometry.shape(features["area"]), crs)
+    keys = sorted(features["lines"])
+    lines = b.core.to_metres([sh.geometry.shape(features["lines"][k]) for k in keys], crs)
+    distance, way = min((lot.distance(line), k) for k, line in zip(keys, lines))
+    return dict(area_m=lot.distance(area), line_m=distance, line_way=way)
+
+
+def add_bankei(d):
+    features = d["bankei"] = bankei_features()
+    for ward in d["wards"].values():
+        for x in ward.get("sets", []):
+            if x["gate"] == "eligible":
+                x["bankei"] = bankei_distances(x["geometry"], features)
+
+
 def build(limit):
     r, prior = dependency()
     r.space()
@@ -682,6 +731,7 @@ def build(limit):
             d.update(coarse=cache.pins, rays=rays.pins)
     archive_table(d, towns)
     compact_edges(d)
+    add_bankei(d)
     write_ledger(ROOT / inputs.SAPPORO_VERIFIED_LEDGER, towns)
     d.update(downloaded=sorted(budget.downloaded), controls=sorted(budget.controls))
     (ROOT / inputs.SAPPORO_VERIFIED_PACKET).write_text(packet(d))

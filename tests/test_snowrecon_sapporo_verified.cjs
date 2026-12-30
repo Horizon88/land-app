@@ -48,6 +48,14 @@ async function check(engine) {
     const rows = Object.values(data.wards)
       .flatMap((t) => t.sets || [])
       .filter((x) => x.gate === "eligible");
+    const bankei = new Set(rows.filter(r => r.bankei.area_m <= 50).map(r => r.id));
+    assert.equal(bankei.size, 5);
+    function checkNote(r, text) {
+      assert.equal(text.includes("Bankei adjacency"), bankei.has(r.id));
+      if (!bankei.has(r.id)) return;
+      assert.ok(text.includes(r.bankei.area_m.toFixed(2) + " m to mapped ski area"));
+      assert.ok(text.includes(r.bankei.line_m.toFixed(2) + " m to nearest piste/lift line"));
+    }
     const selected = new Set(
       [
         data.sites[0],
@@ -98,6 +106,7 @@ async function check(engine) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      checkNote(r, await page.locator("#bankei").textContent());
       if (selected.has(id)) await capture("map-" + id);
       links.push(await page.locator("#swipe").evaluate((a) => a.href));
     }
@@ -105,7 +114,7 @@ async function check(engine) {
       await page.locator(".leaflet-control-zoom-in").click();
     for (const [i, id] of data.sites.entries()) {
       const r = rows.find((r) => r.id === id && r.gate === "eligible");
-      if (!selected.has(id)) continue;
+      await page.goto("about:blank");
       await page.goto(links[i]);
       await page.waitForLoadState("networkidle");
       const card = page.locator("#triageBg.snow.show"),
@@ -115,6 +124,11 @@ async function check(engine) {
       assert.equal(await member.count(), r.lots.length);
       assert.ok((await progress.innerText()).includes(id));
       assert.ok((await card.innerText()).includes(String(r.relief_1a)));
+      checkNote(r, await card.innerText());
+      const access = await card.locator(".snow-access").textContent();
+      for (const label of ["Nearest strip", "Public airport", "Scheduled airline", "Major hub", "Town or city", "City 50k+", "City 100k+"])
+        assert.ok(access.includes(label), id + " " + label);
+      if (!selected.has(id)) continue;
       if (await card.locator("#snowHint").isVisible())
         await card.locator("#snowHint").click();
       await page.waitForLoadState("networkidle");
@@ -129,6 +143,7 @@ async function check(engine) {
         ["triSkip", "Passed"],
       ]) {
         await card.locator("#" + button).click();
+        await page.goto("about:blank");
         await page.goto(links[i]);
         await page.waitForLoadState("networkidle");
         await page.reload();
@@ -148,7 +163,7 @@ async function check(engine) {
     }
     assert.deepEqual(errors, []);
     console.log(
-      "375 px · exact vertical, outlines, zoom, Keep, Pass, notes and pin reload OK",
+      "375 px · Getting there, Bankei gaps, exact vertical, outlines, zoom, Keep, Pass, notes and pin reload OK",
       links.length,
     );
   } finally {

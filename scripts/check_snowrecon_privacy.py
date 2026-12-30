@@ -2045,7 +2045,7 @@ def check_sapporo_verified():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, shot)
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "d7c7a27339d71db7543fa9782d5148998ac012b78e145c0158649b6eecc009a5",
+    require(digest.hexdigest() == "fe5f66d0a749b5ef32375841d4b7aa5d055e3dba57479c375f5e7e0f0b2f72a0",
             "unreviewed Run 124 survey or screenshots")
 
 

@@ -79,3 +79,25 @@ def test_slivers(report):
         assert all(0 <= v["overlaps"][kind][2] <= 5 for kind in v["review"])
         for kind in {"kokuyu", "hoan"} & v["overlaps"].keys():
             assert kind in (v["review"] if v["overlaps"][kind][2] <= 5 else v["blocks"])
+
+
+def test_bankei_and_access(report):
+    rows = [
+        x for ward in report["wards"].values() for x in ward.get("sets", [])
+        if x["gate"] == "eligible"
+    ]
+    assert {x["id"] for x in rows if min(x["bankei"]["area_m"], x["bankei"]["line_m"]) <= 50} == {
+        "63483c49a430", "f482e0a57535", "dcdc1f7c5d76", "9509ed5b9381", "425d624a1f0d"
+    }
+    import snowrecon_access as access
+
+    data = run.b.read("docs/snowrecon_access.json")
+    for x in rows:
+        gap = x["bankei"]
+        assert min(gap["area_m"], gap["line_m"]) > 0
+        assert gap["line_way"] in report["bankei"]["lines"]
+        point = tuple(round(v, 7) for v in access.origin(x["geometry"]))
+        values = data["plots"][x["id"]]
+        assert len(values) == 22
+        for i, tenths in zip(values[::2], values[1::2]):
+            assert tenths == round(10 * access.distance(point, data["points"][i][-2:]))

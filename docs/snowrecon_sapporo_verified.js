@@ -7,6 +7,17 @@ export function sites(d) {
   );
   return d.sites.map((id) => index.get(id));
 }
+// Proximity disclosure only. No change to the footprint or the ski gate.
+export function bankeiNote(r) {
+  const { area_m, line_m } = r.bankei;
+  if (Math.min(area_m, line_m) > 50) return "";
+  return (
+    "Bankei adjacency · さっぽろばんけいスキー場 · " +
+    area_m.toFixed(2) + " m to mapped ski area · " +
+    line_m.toFixed(2) + " m to nearest piste/lift line. " +
+    "Measured from the lot boundary. Check winter access and operating limits."
+  );
+}
 export function lines(r) {
   const count = r.lots.length;
   return [
@@ -32,6 +43,7 @@ export function lines(r) {
             })[k] || k,
         )
         .join(" · ") || "none"),
+    ...(bankeiNote(r) ? [bankeiNote(r)] : []),
     "Station snow margin " + r.snow_margin + " cm",
     ["rusutsu", "niseko", "kiroro"]
       .map((k) => k + " " + r.km[k].toFixed(2) + " km")

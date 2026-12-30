@@ -96,6 +96,10 @@ def ledger(d):
 
 
 def validate(d):
+    features = d["bankei"]
+    require(features["sha256"] == b.read(inputs.LANDUSE)["sources"]["hokkaido.pbf"]["sha256"], "ski source")
+    access = b.read("docs/snowrecon_access.json")["plots"]
+    require(all(len(access.get(k, [])) == 22 for k in d["sites"]), "Getting there")
     require(d["source"] == run.REV and d["pins"] == run.PINS, "Run 122 revision")
     require(
         len(d["downloaded"]) <= 6000
@@ -245,6 +249,11 @@ def validate(d):
                 and x["floor"] == "pass",
                 "gates",
             )
+            gaps = run.bankei_distances(x["geometry"], features)
+            require(gaps["line_way"] == x["bankei"]["line_way"] and all(
+                math.isclose(gaps[k], x["bankei"][k], abs_tol=1e-6)
+                for k in ("area_m", "line_m")
+            ), "Bankei edge distances")
             review = run.mid.hb.review(
                 run.mid.hb.terrain(dict(x, return_mode=x["mode"])),
                 floor=x["floor"],
