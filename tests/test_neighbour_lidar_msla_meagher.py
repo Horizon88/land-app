@@ -165,3 +165,19 @@ def test_publish_leaves_access_evidence_unchanged(tmp_path, monkeypatch):
     assert [p.read_bytes() for p in files] == before
     assert n.read(n.DECK) == deck
     assert {p.name for p in tmp_path.iterdir()} == {"meter", "claims", "deck", "report"}
+
+
+def test_reserve_complete_layouts_and_isolate_retries(tmp_path, monkeypatch):
+    groups = [deepcopy(report["sites"][uid]["layouts"]) for uid in n.IDS]
+    monkeypatch.setattr(n, "W", tmp_path)
+    monkeypatch.setattr(n, "batches", lambda: groups)
+    n.reserve()
+    reserved = n.read(tmp_path / "layout_claims.json")
+    assert reserved == {k: dict(v, status="reserved") for k, v in report["layout_claims"].items()}
+    groups[0][-1]["proposed_tier"] = "pending_retry"
+    claims = n.exact_claims(groups, measured=True)
+    assert [v["id"] for v in claims.values() if v["status"] == "pending_retry"] == [
+        "FSE-34-MT-F4D8C790F82CD27D"
+    ]
+    with pytest.raises(ValueError, match="Duplicate"):
+        n.exact_claims(groups + groups)

@@ -1,3 +1,4 @@
+const slopePainted = require('../tests/slope_pixels.cjs');
 const { chromium } = require("playwright"),
   fs = require("fs"),
   path = require("path"),
@@ -28,24 +29,7 @@ const { chromium } = require("playwright"),
       await page.waitForURL(/swmt\/index.html.*swan-bigbelt/);
       await page.waitForSelector(".mt-neighbors", { timeout: 30000 });
       await page.waitForSelector(".snow-steepness canvas", { timeout: 30000 });
-      await page.waitForFunction(
-        () =>
-          [...document.querySelectorAll(".snow-steepness canvas")].some((c) => {
-            const pixels = c.getContext("2d").getImageData(0, 0, 256, 256).data;
-            const [r, g, b] = SnowReconMap.STYLE.violet.rgb;
-            for (let i = 0; i < pixels.length; i += 4)
-              if (
-                pixels[i] === r &&
-                pixels[i + 1] === g &&
-                pixels[i + 2] === b &&
-                pixels[i + 3]
-              )
-                return true;
-            return false;
-          }),
-        null,
-        { timeout: 60000 },
-      );
+      await page.waitForFunction(slopePainted, null, {polling:400, timeout:60000});
       const a = await page.evaluate(() => [
         document.body.scrollWidth,
         document.querySelector("#summary").innerText,

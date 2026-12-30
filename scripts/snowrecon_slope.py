@@ -3,8 +3,8 @@
 Slope comes from a DEM. Japan uses GSI DEM5A tiles where they exist and the
 10 m mesh (the published DEM10B layer, dem_png) everywhere else. Montana uses
 AWS terrain tiles in Terrarium encoding, which are built from USGS 3DEP.
-The shading sits semi-transparent on the close aerial: nothing under 25
-degrees, then yellow-green, orange, red, purple, and near-black. The public
+The shading sits semi-transparent on the close aerial: clear through 18
+degrees, then yellow through orange and red to purple. The public
 snapshot has a point, not a polygon, so the plot is a marker at that point.
 
     python3 scripts/snowrecon_slope.py
@@ -24,22 +24,23 @@ from snowrecon_dem import Z, japan_elev, montana_elev, slope_deg
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
-# Hard classes, semi-transparent so the aerial still shows through.
-BANDS = (
-    (25, 30, (186, 206, 40, 145)),
-    (30, 35, (240, 148, 28, 165)),
-    (35, 40, (214, 40, 36, 175)),
-    (40, 45, (142, 36, 186, 185)),
-    (45, 91, (28, 0, 36, 210)),
+# Keep in sync with SnowReconMap.STYLE.slope (degrees, sRGB and alpha bytes).
+STOPS = (
+    (18, 255, 220, 0, 0),
+    (23, 255, 220, 0, 112),
+    (29, 255, 128, 0, 144),
+    (35, 244, 32, 32, 168),
+    (45, 150, 32, 220, 195),
 )
 
 
 def colorize(slope):
+    degrees, *channels = zip(*STOPS)
     rgba = np.zeros(slope.shape + (4,), np.uint8)
     finite = np.isfinite(slope)
-    for lo, hi, col in BANDS:
-        m = finite & (slope >= lo) & (slope < hi)
-        rgba[m] = col
+    angles = slope[finite]
+    for i, values in enumerate(channels):
+        rgba[..., i][finite] = np.rint(np.interp(angles, degrees, values))
     return rgba
 
 
@@ -59,28 +60,16 @@ def crop_resize(arr, frame, out_wh):
 
 
 def legend(draw, font):
-    rows = [
-        ("< 25°", None),
-        ("25–30", BANDS[0][2]),
-        ("30–35", BANDS[1][2]),
-        ("35–40", BANDS[2][2]),
-        ("40–45", BANDS[3][2]),
-        ("45°+", BANDS[4][2]),
-    ]
-    pad, sw, gap = 8, 16, 4
-    line = 18
-    tw = max(draw.textlength(t, font=font) for t, _ in rows)
-    box_w = int(pad * 2 + sw + 6 + tw)
-    box_h = int(pad * 2 + line * len(rows) - gap)
-    x, y = 12, 12
-    draw.rounded_rectangle((x, y, x + box_w, y + box_h), radius=6, fill=(10, 14, 18, 210))
-    for i, (text, col) in enumerate(rows):
-        yy = y + pad + i * line
-        if col is None:
-            draw.rectangle((x + pad, yy + 2, x + pad + sw, yy + 2 + sw), outline=(220, 220, 220), width=1)
-        else:
-            draw.rectangle((x + pad, yy + 2, x + pad + sw, yy + 2 + sw), fill=col[:3])
-        draw.text((x + pad + sw + 6, yy), text, font=font, fill=(240, 240, 240))
+    start, end = STOPS[0][0], STOPS[-1][0]
+    width = 243
+    draw.rounded_rectangle((12, 12, width + 56, 59), radius=6, fill=(16, 30, 42))
+    for x, (r, g, b, alpha) in enumerate(colorize(np.linspace(start, end, width + 1)).tolist()):
+        rgb = tuple(round(bg + (c - bg) * alpha / 255) for bg, c in zip((16, 30, 42), (r, g, b)))
+        draw.line((34 + x, 20, 34 + x, 30), fill=rgb)
+    for angle, *_ in STOPS:
+        x = 34 + width * (angle - start) / (end - start)
+        label = f"{angle}°" + ("+" if angle == end else "")
+        draw.text((x, 34), label, font=font, fill="white", anchor="mt")
 
 
 def marker(draw, w, h):

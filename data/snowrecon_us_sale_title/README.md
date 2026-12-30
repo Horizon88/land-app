@@ -1,0 +1,62 @@
+# US sale and title review · 30 December 2026
+
+[All layouts, fewest lots first](sites.md) · [Listing snapshots and disk log](sources.json) · [Eligibility evidence](sites.json)
+
+**No direct listing match.** The Washoe County layout `NV-WASHOE-12601060--13001009` had seven nearby residential listings. The closest point was 44.92 m outside. No listing was found for the other 140 layouts in these sources. No layout met both the listing and zero mapped easement criteria. Availability remains unknown.
+
+**Request the recorded instruments before relying on any layout.** The public [GLO advanced search](https://glorecords.blm.gov/s/advanced-search) returned historic cash-entry records. These describe federal dispositions, and do not establish the current parcel boundary or chain of title. Mineral ownership, ditch and canal rights, access rights and present restrictions remain unknown. No county deed was obtained.
+
+## Cash-entry follow-up
+
+The search returned 115 distinct documents for 115 BLM serials across 31 lots in 33 layouts. Of 141 distinct lot and serial pairs, 131 matched at section level, five had different sections and five lacked a matching patent reference. Two Montana lots had no qualifying match, `49025805301010000` and `49034101301010000`. The remaining 29 lots had at least one lead.
+
+Of the 111 serials matching at least one lot, 109 have the US reservation flag. Four have the mineral reservation flag. Prioritize the five Montana lots tied to SER-819145, SER-881405 and SER-793271, and Idaho lot `RP37N05E120001` tied to SER-249444, for instrument review. See the individual rows in the [layout table](sites.md) for links to each lot’s evidence.
+
+To reproduce a lookup, open the [BLM portal](https://www.blm.gov/services/land-records/glo), choose Advanced Search, select Patents and search by BLM serial number under Document Identifier. Open View Details and compare the serial in Details, ignoring spaces only. Each checked lot links directly to the public document page. The [metadata extract](glo.json) contains dates of signature, authority, identifiers, cancellation and reservation flags, and survey sections. The original search and API returned HTTP 401, and the short search path returned 404. These failed paths are logged in the extract. The legacy failure in the first review is retained for provenance.
+
+A section lead requires a matching MLRS patent reference in the document number or numeric accession, no cancellation, complete survey rows and at least one matching state, principal meridian, township, range and section. Repeated sections represent separate description rows. The comparison stops at section level. A small boundary sliver may match, and even a matching section does not establish that the legal description includes the lot. The reservation counts on cards count distinct matching serials within that layout. “No” is a historical index flag only. Other lots were outside this cash-entry search.
+
+Run `python scripts/snowrecon_glo.py` to replay this follow-up offline.
+
+## Coverage
+
+The review covers 141 published or queued layouts on 164 distinct lots. Multiple footprints can share lots. The inventory includes direct confirmations, steep-review confirmations, qualifying 1 m Montana block layouts, six R2 shadow layouts and 16 existing passes with no lidar. A shadow or lack of coverage confers no new clearance. All original scores and tiers stand. Washington was excluded by instruction, including Pierce. The current Washington follow-up has coverage gaps. Earlier Washington block records do exist. Iron and the two Weber state-lidar layouts remain with the UGRC lane. The two Boundary records use the pinned #366 footprint source and appear when those cards are installed.
+
+The access-rights lane is editing the original diligence records. Each sibling `.title.json` contains only `listing_match` and `title_history`. The IDs are the existing vote keys. The records do not alter earlier evidence.
+
+## How to read the evidence
+
+* **Listings.** Check the local combined file, each USA manifest shard and both tracked US source archives. The local combined file is untracked. Its snapshot and the other input hashes are logged. Ignore map-only links. Deduplicate by listing URL after testing pins against the whole footprint in a local azimuthal equidistant projection. A pin in or on a lot, or a matching recorded Montana parcel ID from the listing or parcel cache, is a direct match. A pin outside but within 250 m is nearby only. A reported acreage of zero means unknown. The acreage ratio compares stated area with the mapped footprint and cannot prove the offering includes the land. First and last observations use the repository history. Dates older than 14 days are flagged.
+* **Legal geography.** BLM PLSS sections are selected by positive-area intersections with individual lot shapes. Township and range retain the fractional digit from PLSSID. For example, 0040S means township 4 south. Small boundary slivers can add adjacent sections. Where only a union was published, the builder uses existing lot shapes or public Montana DNRC or Deschutes tax-lot polygons by ID.
+* **Federal records.** MLRS Acquisitions and Historic Sales and the 2020 USFS project boundary archive were checked across those sections. Serial, product, disposition, disposition year when present, and map intersection are recorded. The MLRS layers are partial indexes. A cash-entry case, an agency acquisition or a map overlap does not establish an exchange, a present restriction or ownership. No exchange decision was verified. The live Forest Service SOPA archive and South Crazy Mountains project 56687 returned HTTP 403. Check the Sweet Grass exchange instruments separately. The Montana DNRC notice mentions Missoula County but does not establish a parcel match. Utah checks cover the mapped Dingell and Recreation exchanges.
+* **Easements.** Reuse existing percentages from the exact layout where available, including the #371 audit. Otherwise report the area share of PAD-US easement polygons clipped to the footprint in EPSG:5070. A map zero cannot exclude an unrecorded or unmapped restriction. NCED points users to PAD-US. Establishment years are not verified recording years. Holder classes only are retained. Recorder links are referral points, with county directories where necessary. They do not imply a completed search.
+
+Run `python scripts/snowrecon_sale_title.py /path/to/empty-external-scratch` with the repository listing snapshots and pinned Idaho revision available. Live GIS layers and the ignored local listing export can change. The tests use committed results without network access. No elevation data is needed.
+
+## Federal map overlaps
+
+**Check the Washoe instruments before pursuing the nearby listings.** Together, 69 Lake Tahoe Basin cases and two Nevada & Toiyabe cases map over more than 99.99% of each lot. These are survey-level leads. They do not prove federal ownership, private title, or a current restriction.
+
+Of 19 layouts with non-cash overlaps, 15 intersect [BLM MLRS Acquisitions](https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1). Four have Title 32 or FLPMA records in [BLM MLRS Historic Sales](https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Sales_Historic/FeatureServer/4). An unknown product remains labelled unknown. Count distinct case serials across each layout. Union the polygons for each product, densify edges to at most 0.0001° and intersect each lot in EPSG:5070. The combined footprint is a union across products. Do not sum repeated cases or shared lots. Figures are displayed to two decimals. The linked records give full precision under `overlap_by_product`. Tiny slivers may reflect boundary alignment.
+
+| Layout | Mapped area and share of each lot |
+|---|---|
+| [FSE-32-MT-4143A39BE946148E](../snowrecon_us_due_diligence/FSE-32-MT-4143A39BE946148E.title.json) | BLM MLRS Historic Sales · Title 32 · 1 case mapped over 28148610101010000 (484,187.90 m², 18.68%). |
+| [IDS-RP41N02E280001](../snowrecon_us_due_diligence/IDS-RP41N02E280001.title.json) | BLM MLRS Acquisitions · USFS Clarke-McNary · 4 cases mapped over RP41N02E280001 (20,279.65 m², 0.85%). |
+| [WEC-41017-1710000000101](../snowrecon_us_due_diligence/WEC-41017-1710000000101.title.json) | BLM MLRS Acquisitions · Unknown product · 1 case mapped over 1710000000101 (17.73 m², <0.01%). |
+| [NV-CARSONCITY-702111--702112](../snowrecon_us_due_diligence/NV-CARSONCITY-702111--702112.title.json) | BLM MLRS Acquisitions · USFS Nevada & Toiyabe National Forest · 1 case mapped over 702111 (1,082.30 m², 0.04%), 702112 (18,089.87 m², 1.02%). |
+| [NV-ELKO-7070007-7080091](../snowrecon_us_due_diligence/NV-ELKO-7070007-7080091.title.json) | BLM MLRS Acquisitions · USFS Organic Act · 1 case mapped over 7070007 (0.01 m², <0.01%). |
+| [NV-WASHOE-12601060--13001009](../snowrecon_us_due_diligence/NV-WASHOE-12601060--13001009.title.json) | BLM MLRS Acquisitions · Combined footprint · 71 cases mapped over 12601060 (1,470,549.87 m², >99.99%), 13001009 (1,391,877.87 m², >99.99%).<br>BLM MLRS Acquisitions · USFS Lake Tahoe Basin · 69 cases mapped over 12601060 (1,470,547.80 m², >99.99%), 13001009 (891,100.63 m², 64.02%).<br>BLM MLRS Acquisitions · USFS Nevada & Toiyabe National Forest · 2 cases mapped over 12601060 (2.07 m², <0.01%), 13001009 (500,777.25 m², 35.98%). |
+| [OBW-ID-C277CE1D6F9E563B](../snowrecon_us_due_diligence/OBW-ID-C277CE1D6F9E563B.title.json) | BLM MLRS Acquisitions · USFS miscellaneous · 1 case mapped over 43N07E090200 (1,119,497.68 m², 43.31%), 43N07E100200 (649.25 m², 0.03%). |
+| [OBW-NV-40878908197ABB81](../snowrecon_us_due_diligence/OBW-NV-40878908197ABB81.title.json) | BLM MLRS Acquisitions · USFS Organic Act · 1 case mapped over 7070007 (0.01 m², <0.01%). |
+| [OBW-UT-F49704DC1803D56B](../snowrecon_us_due_diligence/OBW-UT-F49704DC1803D56B.title.json) | BLM MLRS Historic Sales · Title 32 · 1 case mapped over 00-0002-2168 (3,184.72 m², 0.12%). |
+| [UT-MORGAN-00-0000-0958--00-0082-5430](../snowrecon_us_due_diligence/UT-MORGAN-00-0000-0958--00-0082-5430.title.json) | BLM MLRS Acquisitions · Bankhead-Jones · 1 case mapped over 00-0082-5430 (8.16 m², <0.01%). |
+| [UT-MORGAN-00-0000-2053--00-0000-2111](../snowrecon_us_due_diligence/UT-MORGAN-00-0000-2053--00-0000-2111.title.json) | BLM MLRS Acquisitions · Bankhead-Jones · 1 case mapped over 00-0000-2053 (2,714,389.37 m², 99.28%), 00-0000-2111 (14,096.39 m², 0.69%). |
+| [UT-WEBER-230070012--230070039](../snowrecon_us_due_diligence/UT-WEBER-230070012--230070039.title.json) | BLM MLRS Historic Sales · Federal Land Policy and Management Act (FLPMA) · 1 case mapped over 230070012 (25,611.97 m², 0.25%), 230070039 (3,875.20 m², 0.03%). |
+| [UT-WEBER-230070021--230070023](../snowrecon_us_due_diligence/UT-WEBER-230070021--230070023.title.json) | BLM MLRS Historic Sales · Federal Land Policy and Management Act (FLPMA) · 1 case mapped over 230070021 (38,375.97 m², 0.74%), 230070023 (2,157.85 m², 0.04%). |
+| [WEC-41017-1610000001011-1710000000101](../snowrecon_us_due_diligence/WEC-41017-1610000001011-1710000000101.title.json) | BLM MLRS Acquisitions · Unknown product · 1 case mapped over 1710000000101 (17.73 m², <0.01%). |
+| [WEC-41017-1710000000100-1710000000101](../snowrecon_us_due_diligence/WEC-41017-1710000000100-1710000000101.title.json) | BLM MLRS Acquisitions · Unknown product · 1 case mapped over 1710000000101 (17.73 m², <0.01%). |
+| [WEC-41017-1710000000101-1710000000103](../snowrecon_us_due_diligence/WEC-41017-1710000000101-1710000000103.title.json) | BLM MLRS Acquisitions · Unknown product · 1 case mapped over 1710000000101 (17.73 m², <0.01%). |
+| [WEC-41017-1710000000101-1710000000104](../snowrecon_us_due_diligence/WEC-41017-1710000000101-1710000000104.title.json) | BLM MLRS Acquisitions · Unknown product · 1 case mapped over 1710000000101 (17.73 m², <0.01%). |
+| [NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A](../snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.title.json) | BLM MLRS Acquisitions · USFS Clarke-McNary · 1 case mapped over RP57N03W011502A (2,768.02 m², 0.25%), RP57N03W020301A (304,319.10 m², 95.64%). |
+| [OBW-ID-F31914889A127C51](../snowrecon_us_due_diligence/OBW-ID-F31914889A127C51.title.json) | BLM MLRS Acquisitions · USFS miscellaneous · 1 case mapped over 43N07E090200 (1,119,497.68 m², 43.31%), 43N07E100200 (649.25 m², 0.03%). |

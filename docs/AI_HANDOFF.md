@@ -847,7 +847,11 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   | MT-U27 | 88.68% | MT-U28 | 87.41% |
   | MT-U29 | 50.21% | NT2-05v | 43.30% |
 
-  Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
+  Steepness starts on and uses Mapzen Terrarium elevations. The overlay fades
+  in above 18°, reaching yellow at 23°, orange at 29°, red at 35° and purple
+  at 45° and above. The legend follows the same stops. This display scale
+  leaves the sustained >35° warning and all terrain calculations unchanged.
+  Slides retains archived slope images with their own embedded keys.
   Lines starts off. Its first click fetches `docs/snowrecon_terrain/<id>.geojson`
   and draws the active plot above parcel paths and below pins. Lines stays on
   across swipes and prefetches the next open card while enabled. Plots without

@@ -1,3 +1,4 @@
+const slopePainted = require('../tests/slope_pixels.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -26,11 +27,7 @@ const {rows}=require('../docs/snowrecon_us/truckee/plots.json');
         if(v.mapped_lifts) assert.match(await badge.textContent(),/control only/);
         if(v.discretion) assert.ok((await badge.textContent()).includes(v.discretion.shortfall_m+' m under'));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-        await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
-          const d=c.getContext('2d').getImageData(0,0,256,256).data;
-          for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]) return true;
-          return false;
-        }));
+        await page.waitForFunction(slopePainted, null, {polling:400, timeout:60000});
         console.log(width,v.snowrecon_id,v.tier);
       }
       assert.deepEqual(errors,[]);

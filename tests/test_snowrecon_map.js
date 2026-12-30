@@ -457,13 +457,37 @@ test('Terrarium slope colours include tile edges and correct for latitude', () =
     return pixels;
   }
   // At the equator each pixel spans 4.78 m, near 45° it spans 3.38 m.
-  assert.equal(ramp(2, 16384)[3], 0);
-  const violet = ramp(2, 11787);
+  assert.equal(ramp(1, 16384)[3], 0);
+  const equator = ramp(2, 16384), north = ramp(2, 11787);
   for (const i of [0, 128, 65535]) {
-    assert.deepEqual([...violet.slice(i * 4, i * 4 + 3)], [158, 51, 255]);
-    assert.ok(violet[i * 4 + 3] > 0 && violet[i * 4 + 3] < 255);
+    const k = i * 4;
+    assert.ok(equator[k + 3] > 0 && equator[k + 3] < 112);
+    assert.ok(north[k + 1] < 128 && north[k + 1] > 32);
+    assert.ok(north[k + 3] > 144 && north[k + 3] < 168);
   }
-  assert.deepEqual([...ramp(3, 11787).slice(0, 3)], [255, 36, 187]);
+  assert.ok(ramp(3, 11787)[2] > 32);
+});
+
+test('slope fades in, interpolates RGBA across 35° and saturates at 45°', () => {
+  const {slopeColor, slopeLegend, STYLE} = client().api;
+  function color(degrees) {
+    const pixel = new Uint8ClampedArray(4);
+    slopeColor(degrees, pixel, 0);
+    return [...pixel];
+  }
+  assert.deepEqual(color(18), [255,220,0,0]);
+  assert.deepEqual(color(20.5), [255,220,0,56]);
+  assert.deepEqual(color(26), [255,174,0,128]);
+  assert.deepEqual(color(35), [244,32,32,168]);
+  assert.deepEqual(color(40), [197,32,126,182]);
+  assert.deepEqual(color(80), [150,32,220,195]);
+  const key = slopeLegend();
+  assert.match(key, /linear-gradient/);
+  for (const {degrees,rgba} of STYLE.slope) {
+    assert.deepEqual(color(degrees), [...rgba]);
+    assert.ok(key.includes(degrees+'°') && key.includes('rgba('+rgba.slice(0,3)+','+rgba[3]/255+')'));
+    assert.deepEqual(color(degrees - 0.001), color(degrees + 0.001));
+  }
 });
 
 const docs = path.join(__dirname, '../docs');
@@ -2162,7 +2186,7 @@ test('blocked and corrupt layer storage use safe defaults', () => {
 
 test('legend uses the exact map style objects including dashes and slope thresholds', () => {
   const {STYLE,LAYERS} = client().api;
-  const expected = {slope:['violet','pink'], lines:['steep','returnLine'], route:['route'],
+  const expected = {slope:['slope'], lines:['steep','returnLine'], route:['route'],
     tracked:['route'], tbar:['tbar'], lifts:['lifts']};
   for (const [key,names] of Object.entries(expected)) {
     const {legend} = LAYERS.find(l=>l.key===key);
@@ -2171,8 +2195,6 @@ test('legend uses the exact map style objects including dashes and slope thresho
   }
   assert.equal(STYLE.route.dashArray,'7 5');
   assert.equal(STYLE.lifts.dashArray,'6 5');
-  assert.equal(STYLE.violet.min,23);
-  assert.equal(STYLE.pink.min,35);
 });
 
 test('opportunity grid is opt-in and decodes third-order JIS bounds',()=>{

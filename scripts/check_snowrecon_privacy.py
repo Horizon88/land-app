@@ -2029,6 +2029,39 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_forest_review():
+    """Pin the aggregate comparison, parcel overlay, packet and four reviewed screens."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_forest_review.json", DOCS / "snowrecon_forest_review.html",
+                 DOCS.parent / "data/snowrecon_forest_review.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run131").iterdir())
+    require(0 < len(images) <= 4, "Run 131 screens")
+    for image in images:
+        require(image.suffix == ".png" and image.stat().st_size < 300000, image)
+        digest.update(image.read_bytes())
+    require(digest.hexdigest() == "4e92e83469cf9e0d67bfb2b889e8e625b4f0de0e46c62accba41b4bcb9cb3d1d", "Run 131 evidence")
+
+
+def check_registry_worklist():
+    import hashlib
+    files = [DOCS / "snowrecon_registry_worklist.json", DOCS / "snowrecon_registry_worklist.html",
+             DOCS.parent / "data/snowrecon_registry_worklist.csv"]
+    digest = hashlib.sha256()
+    for path in files:
+        raw = path.read_bytes()
+        public = raw.decode().replace("Q-SAME-OWNER", "")
+        require(not re.search(r'所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|answer|["_,]name["_,]', public, re.I), path)
+        digest.update(raw)
+    for path in sorted((DOCS / "evidence/run132").iterdir()):
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "a095e0a1f4a7d63833650780edb530315efe2bdb606fb2104fddf2d97b80b527", "registry worklist review")
+
+
 def check_day1():
     if __package__:
         from .check_snowrecon_day1 import forest_fields
@@ -2068,7 +2101,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "c1bcb7eb9811fa690a38aaf9b4f0f0a7341bde562baa359922e32929d223ad8b", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "3b2a69942fde73915b5b8d408248df4c7cb30ae68711a349d8b072c452c21762", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2089,7 +2122,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "5b91d1898cb85d14a0cf193ee474082528ceed977578ff72a3205a2ae9d7631a", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "a326fc9768f7a9d3358b0c89403d32692e6d3f682b4e990c9458d6449496821d", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2148,7 +2181,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "81ad3628bf1e6124130d665d5f70f0058f7787c24b20e1f36bf3e2693f8a19fc", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "663ab3d816cd8d650b98f75d20af5dd1056a0d8644dba504a43420bc111df9cc", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2169,7 +2202,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "54291a6eaed289e88498e9b2e97d0b004473ffd162d8a821ba7af227438d5be9", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "55abf1dd1af6049d801a1e8ba1e3320b6f779df298c77d8dfe6d8e22ae231c15", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3276,6 +3309,8 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_forest_review()
+    check_registry_worklist()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()

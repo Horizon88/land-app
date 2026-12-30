@@ -103,7 +103,7 @@ export async function openResearch({
       <div class="rm-stage map-deck">
         <div id="researchMap" aria-label="SnowRecon plots"></div>
         <div class="rm-tools">${["Satellite", "Topo", "Steepness", "Parcels"].map((t) => `<button>${t}</button>`).join("")}</div>
-        <div class="rm-legend"><b>● Research</b>　<span id="rmHint">Loading plots…</span></div>
+        <div class="rm-legend"><b>● Research</b>　<span id="rmHint">Loading plots…</span><div id="rmSlope" hidden>${api.slopeLegend()}</div></div>
       </div>
       <aside>
         <button class="rm-sheet" aria-expanded="false"></button>
@@ -217,7 +217,7 @@ export async function openResearch({
   pane.style.zIndex = 390;
   pane.style.pointerEvents = "none";
   const renderer = L.canvas({ pane: "parcelContext", padding: 0.1 });
-  const slope = api.makeSlope(),
+  const slope = api.makeSlope({inlineLegend:true}),
     stage = $(".rm-stage"),
     choices = api.readLayers();
   const controls = [...root.querySelectorAll(".rm-tools button")];
@@ -258,6 +258,7 @@ export async function openResearch({
       baseKey = name;
     }
     const steep = choices.layers.includes("slope");
+    $("#rmSlope").hidden = !steep;
     if (steep && map.getZoom() >= 10) {
       if (!map.hasLayer(slope)) slope.addTo(map);
     } else slope.remove();
