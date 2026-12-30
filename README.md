@@ -142,3 +142,19 @@ Scrapers that hit bot-protected sites go through a small Cloudflare Worker relay
 scoring, legal rules, open threads). `HANDOVER.md` holds older notes.
 
 Moved here from `Horizon88/hello`, which keeps the full earlier history.
+
+### SnowRecon research map
+
+Open [Research map](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#snowrecon-research-map) from Plot Swipe or use `docs/index.html?plot=<ID>#snowrecon-research-map`. Select a plot, then **Research**, or Shift-click a dot or outline. On phones, expand **Filters & research**. Zoom in for plot outlines and steepness (zoom 10), and parcel context where available (zoom 13). RB-001 uses its published terrain marker. Repeated IDs with distinct footprint centroids retain separate card links. The near-miss filter includes discretion and near rows. Pass only includes explicit pass rows. Review groups the rest. Original tiers are shown on selection and no vote or gate is changed. A dash means the measurement is absent. Travel uses the existing Getting there table. For newer sites without a record, the map labels the straight-line distance to the closest scheduled airport in that limited table as approximate.
+
+**Read-only room access.** Research selections and short notes are saved under `snowrecon_research_v1` on this device. Connected rooms have separate local caches keyed by database URL and room. Private device selections are never seeded into another room. While connected, edits write one child of `rooms/<room>/picks/research` at a time, separate from Keep and Pass. A removal deletes that child. A pending edit retries on reconnect. Do not put personal information in notes.
+
+An authorized outside reader can make this single GET using the database URL from Sync and the URL-encoded room name. Keep both private.
+
+```sh
+curl --fail --silent --show-error "${DATABASE_URL%/}/rooms/${ENCODED_ROOM}/picks/research.json"
+```
+
+The result is null for an empty list or an object keyed by deck and plot ID (periods encoded as %2E), with fields `id`, `tab`, `region`, `lat`, `lon`, `note`. Use the fields, not the key, for display. The app has no shared database URL or deployed security rules in this repository. Anonymous read access **cannot be confirmed from the checkout**. Press **Check anonymous read** in a connected research panel to make a credential-free GET with `?shallow=true` at the same path. A successful Firebase JSON response confirms anonymous read at that time. HTTP 401 or 403 means access is denied. Stop there. No rules changes or write permissions are needed to perform this check.
+
+**Inventory refresh.** From the repo root run `python scripts/build_research_map.py /path/to/tl_2025_us_county.zip` with the cached Census TIGER 2025 US county archive, Python access-table dependencies, Playwright and Chrome. The build enumerates the real Swipe registry, including rejected plots, uses the Getting there centroid method, and writes a compact index plus content-addressed geometry files under `docs/research/`. Commit the regenerated directory with catalog changes. The map reads the index at launch and loads only shards intersecting the viewport at outline zoom. Run `node tests/research_map_browser.cjs` and `node --test tests/test_research_sync.cjs` for browser and room checks.

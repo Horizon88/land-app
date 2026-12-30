@@ -12,13 +12,200 @@ from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_dist
 
 def plot(i, price=100, **fields):
     return dict({"u": f"https://example.test/{i}", "code": str(i), "tp": "land",
-                 "cf": "Thailand", "rg": "Phuket", "a": "Kata", "m2": 1600,
+                 "cf": "Thailand", "t": "Chanote", "rg": "Phuket", "a": "Kata", "m2": 1600,
                  "usd": price * 1600, "lat": 8 + i / 1000, "lon": 98.35, "imgs": ["x"],
                  "v": "sea_view", "view_score": 75}, **fields)
 
 
 def peers(n=5, start=1, **fields):
     return [plot(i, **fields) for i in range(start, start + n)]
+
+
+class ThaiTenure(unittest.TestCase):
+    def test_offered_interest_overrides_underlying_title(self):
+        for fields, expected in [
+            ({"t": "Chanote"}, "freehold"), ({"title": "โฉนด"}, "freehold"),
+            ({"ownership": "Freehold"}, "freehold"), ({"t": "verify title"}, "unknown"),
+            ({"description": "30-year lease on Chanote land"}, "leasehold"),
+            ({"name": "30y term"}, "leasehold"), ({"tenure": "leasehold"}, "leasehold"),
+            ({"name": "สิทธิการเช่า 30 ปี"}, "leasehold"),
+            ({"t": "Chanote", "desc": "30 yr lease + BVI shares"}, "company_share"),
+            ({"land_ownership": "Company"}, "company_share"),
+            ({"name": "estate-share"}, "company_share"),
+            ({"t": "Chanote", "a": "At Santikhiri Estate In Na Mue"}, "company_share"),
+            ({"name": "shared road near an estate"}, "unknown"),
+            ({"name": "near Santikhiri Estate"}, "unknown"),
+            ({"name": "no chanote"}, "unknown"),
+            ({"t": "Chanote", "nominee": {"title_q": "lease"}}, "leasehold"),
+        ]:
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.thai_tenure(fields), expected)
+
+    def test_merge_defaults_do_not_establish_freehold(self):
+        for label in ("Chanote (Thai) — verify with seller", "Chanote (Thai)",
+                      "Chanote (verify)", "Freehold"):
+            with self.subTest(label=label):
+                self.assertEqual(rank.thai_tenure({"t": label}), "unknown")
+                self.assertEqual(rank.thai_tenure({"t": label, "name": "Freehold plot"}), "freehold")
+                self.assertEqual(rank.thai_tenure({"t": label, "name": "30-year lease"}), "leasehold")
+
+    def test_dual_offers_and_lease_to_own_keep_the_sale_option(self):
+        for name in ("Freehold or Leasehold", "Freehold & Leasehold Options!",
+                     "Freehold/ Leasehold", "For sale/lease", "For sale and lease",
+                     "Sale or long-term lease", "Lease-to-Own Option",
+                     "ขาย หรือเช่า ระยะยาว", "ขาย/ให้เช่า"):
+            with self.subTest(name=name):
+                self.assertEqual(rank.thai_tenure({"name": name, "t": "Chanote"}), "freehold")
+        for name in ("Sale or lease", "Lease or sale", "Long-term lease / sale"):
+            self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
+        for name in ("Leasehold or freehold", "Long-term lease & freehold"):
+            self.assertEqual(rank.thai_tenure({"name": name}), "freehold")
+        self.assertEqual(rank.thai_tenure({"name": "Lease or sale", "desc": "30-year lease only"}),
+                         "leasehold")
+        self.assertEqual(rank.thai_tenure({"name": "Freehold or leasehold", "lease_years": 30}),
+                         "leasehold")
+
+    def test_age_and_experience_are_not_lease_terms(self):
+        for name in ("30 years old house", "30 yrs in business", "30y"):
+            self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
+        for name in ("30 yrs lease", "30 year term", "Long-term lease", "30 years lease term"):
+            self.assertEqual(rank.thai_tenure({"name": name}), "leasehold")
+
+    def test_thai_company_wording_overrides_deed_and_lease(self):
+        for phrase in ("ขายพร้อมบริษัท", "พร้อมบริษัทไทย", "ในนามบริษัท", "บริษัท", "ถือหุ้น"):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(rank.thai_tenure({"name": phrase, "t": "Chanote", "lease_years": 30}),
+                                 "company_share")
+        self.assertEqual(rank.thai_tenure({"land_ownership": "บริษัท"}), "company_share")
+
+    def test_company_byline_is_not_an_ownership_claim(self):
+        for field in ("name", "desc"):
+            byline = {field: "บริษัท ตัวอย่าง จำกัด"}
+            self.assertEqual(rank.thai_tenure(byline), "unknown")
+            self.assertEqual(rank.thai_tenure(dict(byline, t="Chanote")), "freehold")
+            self.assertEqual(rank.thai_tenure(dict(byline, tenure="leasehold")), "leasehold")
+
+    def test_district_sanity_screen_includes_rare_interests_without_pricing_them(self):
+        for offer in ("leasehold", "company shares"):
+            r = plot(0, 3, name=offer)
+            rank.rank_listings([r] + peers())
+            self.assertTrue(r["price_suspect"])
+            self.assertNotIn("comp", r)
+            r["usd"] = 100 * r["m2"]
+            rank.rank_listings([r] + peers())
+            self.assertNotIn("price_suspect", r)
+            self.assertEqual(r["comp_thin_n"], 0)
+
+    def test_view_sale_recovers_ten_peers_across_portals_and_softens_if_thinned(self):
+        for title in ("Chanote", "Chanote (verify)"):
+            r = plot(0, 30, t=title, view_verified=True)
+            rows = [r] + peers(9, t="Chanote (Thai)") + [plot(10, t="Chanote")]
+            rank.rank_listings(rows)
+            self.assertEqual((r["rank_tier"], r["comp"]["n"], r["comp"]["discount_pct"]),
+                             ("top", 10, 70))
+            rows[-1]["tenure"] = "leasehold"
+            rank.rank_listings(rows)
+            self.assertEqual((r["rank_tier"], r["comp"]["n"], r["comp"]["confidence"]),
+                             ("top", 9, "low"))
+            self.assertNotIn("discount_pct", r["comp"])
+            self.assertFalse(any("verify price" in x for x in r["rank_reasons"]))
+
+    def test_ordinary_unknown_deep_discounts_need_verification(self):
+        for tp in ("land", "apartment"):
+            fields = dict(tp=tp, t="", m2=100 if tp == "apartment" else 1600)
+            r = plot(0, 30, view_verified=True, **fields)
+            rows = [r] + peers(8, **fields) + [plot(9, tenure="leasehold", **fields)]
+            rank.rank_listings(rows)
+            self.assertEqual(r["rank_tier"], "weak")
+            self.assertIn("⚠ verify price and area", r["rank_reasons"])
+            self.assertTrue(r["comp"]["verify"])
+            rank.rank_listings(rows + [plot(10, tenure="company shares", **fields)])
+            self.assertEqual(r["rank_tier"], "top")
+            self.assertNotIn("verify", r["comp"])
+            self.assertNotIn("discount_pct", r["comp"])
+
+    def test_excluded_distant_lease_does_not_waive_local_verification(self):
+        r = plot(0, 30, t="")
+        distant = plot(10, lat=7.86, a="Other", tenure="leasehold")
+        rank.rank_listings([r] + peers(9) + [distant])
+        self.assertIn("⚠ verify price and area", r["rank_reasons"])
+        self.assertEqual(r["rank_tier"], "weak")
+
+    def test_thin_premiums_keep_actual_percentile_only_for_weak_floor(self):
+        plain = dict(t="", v="none", view_score=0, m2=5000)
+        for n in (5, 6, 9):
+            for price, tier in [(100, "standard"), (100.01, "weak"), (578, "weak")]:
+                r = plot(0, price, **plain)
+                rank.rank_listings([r] + peers(n, **plain))
+                self.assertEqual(r["rank_tier"], tier)
+                self.assertLess(r["rank_score"], 25)
+                self.assertNotIn("discount_pct", r["comp"])
+        # Three of seven peers cost more. Their actual percentile clears
+        # the weak floor without awarding a score bonus to this premium.
+        r = plot(0, 110, **plain)
+        rank.rank_listings([r] + peers(4, **plain) + peers(3, 5, price=120, **plain))
+        self.assertEqual(r["rank_tier"], "standard")
+        self.assertLess(r["rank_score"], 25)
+
+    def test_explicit_freehold_keeps_local_discount_with_five_unlabelled_sales(self):
+        r = plot(0, 75, t="Chanote (verify)", name="Freehold view plot")
+        rank.rank_listings([r] + peers(t="verify title") + peers(10, 10, price=300, t="leasehold"))
+        self.assertEqual((r["tenure_class"], r["comp"]["n"], r["comp"]["discount_pct"]),
+                         ("freehold", 5, 25))
+        self.assertTrue(rank.acquisition(r))
+
+    def test_shared_sale_pool_and_separate_lease_benchmark_on_replay(self):
+        r = plot(0, 75)
+        free = [plot(i, 90+i) for i in range(1, 14)]
+        lease = [plot(i, 2000+i, tenure="leasehold") for i in range(14, 26)]
+        rows = [r] + free + lease + [plot(i, 100, t="", lat=8 + i / 10000) for i in range(40, 60)]
+        rank.rank_listings(rows)
+        self.assertEqual(r["comp"]["n"], 33)
+        self.assertLess(r["bench"]["usd_m2"], 110)
+        self.assertNotIn("price_suspect", r)
+        self.assertEqual(lease[0]["comp"]["n"], 11)
+        self.assertEqual(lease[0]["bench"]["conf"], "low")
+        self.assertNotIn("score", lease[0]["bench"])
+        r["desc"] = "30 year lease plus BVI share"
+        rank.rank_listings(rows)
+        self.assertEqual(r["tenure_class"], "company_share")
+        self.assertEqual(r["comp_thin_n"], 0)
+        self.assertNotIn("comp", r)
+        self.assertNotIn("bench", r)
+        self.assertFalse(rank.acquisition(r))
+
+    def test_only_supported_unknowns_can_publish_discounts(self):
+        for title, n, supported in [("", 9, False), ("", 10, True),
+                                    ("leasehold", 12, False), ("company shares", 12, False)]:
+            with self.subTest(title=title, n=n):
+                r = plot(0, 70, t=title)
+                excluded = peers(15, 20, price=200, t="leasehold" if not title else "Chanote")
+                rank.rank_listings([r] + peers(n, t=title) + excluded)
+                self.assertEqual(r["comp"]["n"], n)
+                self.assertEqual(rank.acquisition(r), supported)
+                if not supported:
+                    self.assertEqual(r["comp"]["confidence"], "low")
+                    self.assertTrue({"priority", "discount_pct", "value"}.isdisjoint(r["comp"]))
+                    self.assertFalse(any("cheaper" in x for x in r["rank_reasons"]))
+
+    def test_local_before_region_with_same_tenure(self):
+        r = plot(0, 70)
+        distant = [plot(i, 150, lat=7.86 + i / 10000, a="Other") for i in range(20, 40)]
+        rows = [r] + peers(4) + distant + peers(20, 40, t="leasehold")
+        rank.rank_listings(rows)
+        self.assertEqual((r["comp"]["scope"], r["comp"]["n"]), ("region", 24))
+        self.assertEqual(r["comp"]["confidence"], "low")
+        rank.rank_listings(rows + [plot(5)])
+        self.assertEqual((r["comp"]["radius_km"], r["comp"]["n"]), (3, 5))
+        self.assertEqual(r["comp"]["discount_pct"], 30)
+
+    def test_apartments_never_borrow_a_different_tenure(self):
+        fields = dict(tp="apartment", m2=100)
+        r = plot(0, 75, **fields)
+        rank.rank_listings([r] + peers(15, price=200, t="leasehold", **fields)
+                           + peers(5, 20, t="verify title", **fields))
+        self.assertEqual(r["comp"]["n"], 5)
+        self.assertNotIn("bench", r)
 
 
 class Pricing(unittest.TestCase):
@@ -208,6 +395,8 @@ class Pricing(unittest.TestCase):
                 self.assertEqual(r["rank_tier"], "top" if promoted else "weak")
                 if not promoted:
                     self.assertIn("⚠ verify price and area", r["rank_reasons"])
+                    self.assertTrue(r["comp"]["verify"])
+                    self.assertEqual(r["comp"]["confidence"], "low")
                     self.assertEqual(swipe_deck.score(r), swipe_deck.score(dict(r, comp=None)))
 
     def test_photo_required_for_promotion_even_on_saved_annotations(self):
@@ -271,6 +460,7 @@ class Pricing(unittest.TestCase):
         rows = [r] + peers(15)
         first = rank.prepare_feeds(rows)
         preview = next(x for x in first["rows"] if x["u"] == r["u"])
+        self.assertEqual(preview["tenure_class"], "freehold")
         self.assertEqual(preview["comp"], r["comp"])
         self.assertEqual(preview["drop_30d_pct"], 4)
         self.assertNotIn("private", json.dumps(preview))
@@ -565,7 +755,13 @@ class SwipePricing(unittest.TestCase):
                 no_photo = plot(3, 70, imgs=[], distress=100, **fields)
                 rows = [fixed, dict(deal, **fields), deep, no_photo] + peers(5, 10, imgs=[], **fields)
                 picks = self.select(rows)
-                self.assertEqual(picks[:2], [rows[1], fixed])
+                if tp == "villa":
+                    # Company villas remain available, without opening as bargains.
+                    self.assertEqual(picks[0], fixed)
+                    self.assertIn(rows[1], picks)
+                    self.assertFalse(rank.acquisition(rows[1]))
+                else:
+                    self.assertEqual(picks[:2], [rows[1], fixed])
                 self.assertIn(deep, picks)
                 self.assertIn(no_photo, picks)
 

@@ -178,5 +178,47 @@
     "source": "data/snowrecon_us_lidar_pending_west.json",
     "id": "UT-WEBER-230120211--231280034",
     "status": "no_lidar"
+  },
+  "25033717101010000+25033717301010000+25033717401010000": {
+    "id": "CW-MT-25033717101010000-25033717301010000-25033717401010000",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "fails_on_lidar"
+  },
+  "25042521101010000+25042522101010000": {
+    "id": "ASM-MT-063EE09ADAA0A844",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "fails_on_lidar"
+  },
+  "25042620101010000+25042620102100000": {
+    "id": "CW-MT-25042620101010000-25042620102100000",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "fails_on_lidar"
+  },
+  "30147826101010000+30147827101010000+30147828101010000+30147833101010000+30147835101010000": {
+    "id": "ASM-MT-A3FF5DAC2B5B488B",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "no_lidar"
+  },
+  "47169617101010000": {
+    "id": "MT-4F0A2806DDCABB41",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "confirmed"
+  },
+  "49025808401010000+49025817101010000": {
+    "id": "ASM-MT-302289B37FFCA2B2",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "weakened"
+  },
+  "49034206301010000+49043131301010000": {
+    "id": "ASM-MT-BC680900DA48F490",
+    "lane": "LIDAR-PENDING-MT",
+    "source": "data/snowrecon_us_lidar_pending_mt.json",
+    "status": "confirmed"
   }
 }
