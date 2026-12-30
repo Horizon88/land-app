@@ -107,6 +107,8 @@ def build():
         for path in inputs.STORY_US
         for row in read(path)["rows"]
     }
+    book = {v["id"]: v for v in read("docs/snowrecon_candidate_book_v2.json")["groups"]}
+    terrain = read("docs/snowrecon_terrain.json")
     plots = {}
     variants = {}
     for key, r in snapshot["records"].items():
@@ -124,6 +126,13 @@ def build():
             ids.append(evidence[pid])
         if pid in lidar:
             ids.append("lidar")
+        if pid in book and not tab and r["tab"] == "top-picks":
+            site = book[pid]
+            assert site["road_m"] == r["metric"]["road"]
+            record["candidate"] = {k: site[k] for k in (
+                "lot_count", "town", "median", "relief", "natural", "needs", "snow", "miss", "cat_km"
+            )}
+            ids.append("bookFacts")
         if pid == SWEET:
             check = read("docs/snowrecon_us/dd-mt.json")[pid]["lines"]
             assert read("docs/snowrecon_us/sweetgrass/sweetgrass.json")["sale_status"] == "unknown"
@@ -132,12 +141,23 @@ def build():
                 and "partly plowed" in check[0]
                 and "terms unverified" in check[3]
             )
+            survey = read("docs/snowrecon_us/sweetgrass/sweetgrass.json")
+            block = survey["rows"][survey["card"]["sweetGrass"]]
+            assert set(block["parcels"]) == set(layouts[pid]["parcel"].split(" + "))
+            assert block["vertical_m"] == layouts[pid]["vertical_m"]
+            assert not any(survey["card"]["sustained_cells_touched"].values())
             record["sweet"] = dict(
+                decision_year=2021, closed="2022-01",
+                project=survey["sources"]["exchange"],
+                vertical=block["vertical_m"],
+                steepRun=block["steep_max_run_m"],
+                return_m=block["return_m"],
+                lots=len(block["parcels"]),
                 pad_m2=float(re.search(r"([0-9.]+) m²", check[2])[1]),
                 winter_km=float(re.search(r"([0-9.]+) km", check[0])[1]),
                 searched=["sweet", "mt"],
             )
-            ids.extend(["sweet", "mt"])
+            ids.extend(["sweet", "mt", "exchangeReport"])
             record["tier"] = 1
         if r["tab"] in ("decisions", "decision-evidence"):
             ids.append("decision")
@@ -171,6 +191,11 @@ def build():
             record["ways"] = decks.get(pid, {}).get("osm_ids", [])
             ids.append("decks")
         if pid == "HON-010":
+            lift = decks[pid]
+            assert lift["top_m"] - lift["base_m"] == r["metric"]["drop"]
+            record["lift_span"] = [lift["base_m"], lift["top_m"]]
+            record["terrain_relief"] = terrain[pid]["relief_m"]
+            ids.append("honTerrain")
             # Facility history, never title to the footprint. See city reports pp.1 and 4–8.
             record.update(tier=1, nomugi=manifest["nomugi"])
             ids.extend(["city", "strategy", "wiki", "wd", "osm"])
