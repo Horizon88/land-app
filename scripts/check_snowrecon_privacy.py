@@ -2900,6 +2900,16 @@ def check_base_usfs_study():
         require(hashlib.sha256((DOCS.parent / name).read_bytes()).hexdigest() == digest, "USFS study evidence")
 
 
+def check_wy_rescreen():
+    import hashlib
+    for name, digest in {
+        "rescreen/report.json": "72d54cf2ba4bca73f078c17756872d7ab43c312cf536c9bffe058eefd8e30bff",
+        "rescreen.json": "d54594f571f93d9d073e50361e3ea1a1a4c737551fd432e155b51e3f5d555ec7",
+    }.items():
+        require(hashlib.sha256((DOCS / "snowrecon_us/wy-sweep" / name).read_bytes()).hexdigest() == digest,
+                "Wyoming lowered-floor evidence " + name)
+
+
 def main():
     from check_r2_id import check as check_r2_id
     check_r2_id()
@@ -2970,6 +2980,7 @@ def main():
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     from snowrecon_wy_sweep import check_privacy
     check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
+    check_wy_rescreen()
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)

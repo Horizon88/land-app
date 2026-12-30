@@ -3,7 +3,11 @@ export function register(load, base, catalog, context) {
   let request;
   async function loadSweep() {
     const {readJSON, westernListing, westRows, snowValues} = context();
-    const {rows} = await readJSON('snowrecon_us/wy-sweep/index.json');
+    const [baseDeck, delta] = await Promise.all([
+      readJSON('snowrecon_us/wy-sweep/index.json'),
+      readJSON('snowrecon_us/wy-sweep/rescreen.json').catch(()=>null),
+    ]);
+    const rows = baseDeck.rows.concat(delta?.rows || []);
     rows.forEach(({geometry, neighbors, ...v}, index) => {
       v.deck_rank = index + 1;
       v.wySweep = true;
