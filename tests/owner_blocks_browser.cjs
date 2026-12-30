@@ -29,6 +29,11 @@ const benchmark = rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         return text;
       };
+      for(const row of rows.filter(r=>r.tier==='discretion'&&!r.gates.steep.pass)){
+        const warning=await visit(row);
+        assert.ok(warning.includes('steep terrain review'));
+        assert.ok(warning.includes((-row.shortfall.margin)+' m short of 150 m'));
+      }
       await visit(rows.find(r=>r.tier==='discretion'));
       await visit(rows.find(r=>!r.same_owner&&r.tier==='pass'));
       const text=await visit(benchmark);

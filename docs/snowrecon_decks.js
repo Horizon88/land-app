@@ -220,7 +220,7 @@ export function summary(r){
     const lines=[v.area+' · '+v.parcel,v.tier+' · '+lots+(lots===1?' lot':' lots'),
       v.same_owner?'Matching recorded names · title unverified':'Different recorded names · multiple parties may be involved'];
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
-    if(v.tier==='steep terrain review') lines.push('Warning · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
+    if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
     lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
       '25–35° terrain '+v.pct_25_35.toFixed(2)+'% · exposure ≥35° '+v.pct_35_plus.toFixed(2)+'%',

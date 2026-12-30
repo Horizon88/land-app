@@ -8,10 +8,10 @@ Of 291 distinct private candidates in the components and seed comparison rings, 
 
 |Recorded names|Pass|Discretion|Steep terrain review|Fail|Withheld for boundary review|
 |---|---:|---:|---:|---:|---:|
-|Matching or single|44|3|14|11|2|
+|Matching or single|44|5|14|9|2|
 |Different|8|0|1|0|1|
 
-The 52 passing layouts form seven groups when linked transitively by shared parcel. They include previously known land. The 15 steep reviews miss only the sustained steep gate and have mapped ascent and return paths clear of sustained steep cells. In a separate replay of six earlier steep-only rejections, ASM-MT-19A4A1DD6433B498 in Park County cleared R0 on lidar. The other five missed the intermediate return. Original rankings remain unchanged.
+The 52 passing layouts form seven groups when linked transitively by shared parcel. They include previously known land. Two of the five discretion layouts also carry steep terrain review warnings. Their returns fall 1.363525390625 m and 0.057861328125 m short of 150 m. Both mapped routes avoid sustained steep cells. The other 15 steep reviews miss only the sustained steep gate and have mapped ascent and return paths clear of sustained steep cells. In a separate replay of six earlier steep-only rejections, ASM-MT-19A4A1DD6433B498 in Park County cleared R0 on lidar. The other five missed the intermediate return. Original rankings remain unchanged.
 
 For private cadastral candidates, subtract every public strip. A boundary-connected intrusion up to 5 m deep qualifies for clipping even when its area exceeds 5 m². Wider or internal conflicts require review. The lot audit records projected bounds, area and maximum inward depth in UTM 12N. Public and tribal exclusions still apply.
 

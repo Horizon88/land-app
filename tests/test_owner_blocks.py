@@ -101,7 +101,7 @@ def test_gate_and_routes():
             assert -5 <= r["shortfall"]["margin"] < 0
         if r["tier"] == "steep terrain review":
             assert all(
-                ob.classify(dict(r, status="fails_on_lidar"), a, b) == "fail"
+                ob.classify(dict(r, status="fails_on_lidar"), a, b)[0] == "fail"
                 for a, b in [(False, True), (True, False)]
             )
 
@@ -124,3 +124,22 @@ def test_privacy_and_comparison():
         row.update(extra)
         with pytest.raises(ValueError):
             privacy.validate(report, {"rows": [row]})
+
+
+def test_clear_steep_routes_preserve_discretion():
+    near = [r for r in cards["rows"] if r["tier"] == "discretion"]
+    assert len(near) == 5
+    steep = [r for r in near if not r["gates"]["steep"]["pass"]]
+    assert sorted(r["return_m"] for r in steep) == [148.636474609375, 149.942138671875]
+    for r in steep:
+        assert r["snowrecon_id"] in report["steep_reviews"]
+        assert ob.classify(r, True, True) == ("discretion", r["shortfall"])
+        assert r["shortfall"]["margin"] == r["return_m"] - 150
+        for a, b in [(True, False), (False, True)]:
+            assert ob.classify(r, a, b)[0] == "fail"
+        bad = copy.deepcopy(r)
+        bad["gates"]["intermediate"]["value"] = 144.999
+        assert ob.classify(bad, True, True) == ("fail", None)
+        bad["gates"]["intermediate"]["value"] = 145
+        bad["gates"]["road"]["value"] = 1001
+        assert ob.classify(bad, True, True) == ("fail", None)

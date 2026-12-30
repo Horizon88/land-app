@@ -690,14 +690,34 @@ def safe_route(line, p, sustained, t):
 
 
 def classify(result, clear_cat, clear_return):
-    missed = {k for k, v in result["gates"].items() if v["pass"] is not True}
-    if missed == {"steep"} and clear_cat and clear_return:
-        return "steep terrain review"
-    if not missed and clear_cat and clear_return:
-        return "pass"
-    if result["status"] == "weakened" and clear_cat and clear_return:
-        return "discretion"
-    return "fail"
+    # Keep the measured steep gate in the audit. Only discount it for
+    # classification when both mapped routes avoid sustained steep cells.
+    if not (clear_cat and clear_return):
+        return "fail", result.get("shortfall")
+    g = result["gates"]
+    steep = g["steep"]["pass"] is False
+    if not steep:
+        if all(v["pass"] is True for v in g.values()):
+            return "pass", None
+        return ("discretion" if result["status"] == "weakened" else "fail"), result.get(
+            "shortfall"
+        )
+    row = dict(
+        vert_above_floor_m=g["floor"]["value"],
+        ski_ac_above_floor=g["floor"]["ski_ac"],
+        road_m=g["road"]["value"],
+        steep_sustained=False,
+        return_15_25_m=g["intermediate"]["value"],
+        transport=g["transport"]["value"],
+        models={us.CFG["active"]: {"days_without_refill": g["capacity"]["value"]}},
+    )
+    if "vertical" in g:
+        row["drop"] = g["vertical"]["value"]
+    decision = us.evaluate(row)
+    tier = {"pass": "steep terrain review", "discretion": "discretion"}.get(
+        decision["tier"], "fail"
+    )
+    return tier, decision.get("shortfall")
 
 
 def checked(r, p, z, t, prior=None):
@@ -753,9 +773,10 @@ def checked(r, p, z, t, prior=None):
             "shortfall",
         )
     }
+    tier, result["shortfall"] = classify(v, clear_cat, clear_return)
     return dict(
         **result,
-        tier=classify(v, clear_cat, clear_return),
+        tier=tier,
         cat_clear=clear_cat,
         return_clear=clear_return,
         cat_line=cat["polyline"] if cat else [],
@@ -1142,7 +1163,10 @@ def report():
         "outcomes": dict(Counter(x["outcome"] for x in inventory.values())),
         "steep_replay": review,
         "steep_reviews": [
-            r["id"] for r in comparisons if r["tier"] == "steep terrain review"
+            r["id"]
+            for r in comparisons
+            if r["tier"] in ("steep terrain review", "discretion")
+            and r["gates"]["steep"]["pass"] is False
         ],
         "sources": {p.stem: load(p) for p in WORK.rglob("*.source")},
         "reserved_bytes": sum(int(p.read_text()) for p in WORK.rglob("bytes")),
