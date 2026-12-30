@@ -228,6 +228,12 @@ STORY_US = (
 )
 STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
+    "docs/snowrecon_search_areas.json": ((
+        PLOTS, "data/snowrecon_decks.json", "docs/snowrecon_score_roads.json", MESH,
+        "docs/snowrecon_snowline.json", DOYU_TABLE, "scripts/snowrecon_moj2026.json",
+        *(f"scripts/snowrecon_{name}.py" for name in (
+            "search_areas", "japan", "forest", "terrain", "snowline", "lidar", "score_roads",
+            "parcels_src", "routes", "dem", "core"))), "search_areas.py /path/to/hokkaido.osm.pbf"),
     STORY: ((*STORY_US, "docs/snowrecon_candidate_book_v2.json", "docs/snowrecon_terrain.json", "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
              "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
              "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
@@ -1443,6 +1449,8 @@ def book95_bytes(raw, root, paths):
 
 
 PROJECTIONS = {
+    ("docs/snowrecon_search_areas.json", "docs/snowrecon_snowline.json"):
+        json_projection(lambda data: data["regions"]["North44"]["floor_v2"]),
     (None, BOOK95): book95_bytes,
     (None, "data/snowrecon_handoff_batch.csv"): gate_csv,
     (None, PREVIEW_CSV): gate_csv,

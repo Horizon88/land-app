@@ -149,3 +149,9 @@
   #triageBg.snow .plot-lists button {padding-inline:6px}
   #triageBg.snow .map-deck:not(.full):has(.map-sheet[hidden]) #snowMapWrap {height:clamp(240px,calc(46dvh - 52px),420px)}
 }
+
+/* Give dense parcel context less weight than the selected boundary. */
+.map-deck .wide-area path:is(.map-neighbor,.mt-neighbors,.review-neighbors,.decision-neighbors,.dr-neighbor) {stroke-width:.7;stroke-opacity:.36}
+.map-deck .wide-area .leaflet-parcelContext-pane canvas {opacity:.36;filter:var(--canvas)}
+.map-deck .wide-area path.map-outline {stroke-width:2.25}
+.map-deck[data-background=topo] path.map-search {stroke:#724000}
