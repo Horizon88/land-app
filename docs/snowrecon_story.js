@@ -207,13 +207,14 @@ function sentences(r, conflict, diligence) {
         ? "A land-use notice needs checking."
         : "Previous use and sale history are unconfirmed.";
   const verdict = assessment(r, snow);
+  const access=m.roadKind==="track"?"mapped track":"mapped road";
   const road =
     m.road != null
       ? m.road === 0
-        ? " touches a mapped road."
+        ? " touches a "+access+"."
         : m.road < 1
-          ? " is less than a metre from a mapped road."
-          : " is about " + metres(m.road) + " from a mapped road."
+          ? " is less than a metre from a "+access+"."
+          : " is about " + metres(m.road) + " from a "+access+"."
       : null;
   const intro =
     "This site" +
@@ -246,7 +247,7 @@ export function storyBlock(data, esc) {
     if (!r) return notice || reasons;
     if(active){
       const {road,vertical,back}=active.facts;
-      const metric={...r.metric,road,back,drop:r.unscored?r.metric.drop:vertical};
+      const metric={...r.metric,road,back,roadKind:active.roadKind,drop:r.unscored?r.metric.drop:vertical};
       if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
         metric.blocker=active.blocked||'Continuous return unknown';
         metric.tier=active.blocked?'fail':'unverified';

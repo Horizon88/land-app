@@ -81,6 +81,7 @@ export function measurements(r,v,count){
 // Keep the evidence types separate. A connected patch can cross a saddle.
 // Historic gate decisions stay available independently of the scored facts.
 export const precedence=[
+  'Fresh tracks: exact-layout lidar capacity for four riders wins over earlier models. The same six laps per day apply to all options.',
   'Vertical: use the exact layout’s lidar drop above the floor, then V2 routed drop where the floor clears, then the local above-floor estimate or floor-cleared relief.',
   'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points. Japanese route profiles use consecutive 10 m steps on one route, a stricter test than US 30 m downhill chords.',
   'Road: use the layout audit or nearest mapped line to the plot area. Intersections count as zero. Context lists include eligible tracks. A point-only fallback may overstate distance. Winter access is unverified.',
@@ -98,7 +99,8 @@ function roadSource(r,v){
     return [label,access.kind,access.basis==='legacy'?'':mapped].filter(Boolean).join(' · ');
   }
   if(v.routeRoad) return 'road point fallback · line unavailable · not lidar';
-  if(r.deck==='west-us'||r.deck==='bitterroot'||r.snowrecon_id?.startsWith('WEC-')) return 'TIGER · '+mapped;
+  if(v.scoreEvidence?.lidar?.source==='sweetgrass') return 'Sweet Grass audit · TIGER · '+mapped;
+  if(!r.review&&['west-us','bitterroot'].includes(r.deck)||r.snowrecon_id?.startsWith('WEC-')) return 'TIGER · '+mapped;
   if(r.review||r.edge||v.hb||Number.isFinite(v.road_m)) return 'layout audit · '+mapped;
   return v.osm_road_m!=null?older:'source unknown';
 }
@@ -151,7 +153,7 @@ export function resolveMeasurements(r,v,count){
   }
   const drop=v.v2Route?.drop;
   const routeDrop=Number.isFinite(drop)&&sources.vertical!==routed?drop:undefined;
-  return {facts,sources,patch,patchSource:jpLidar?lidar:older,routeDrop,
+  return {facts,sources,patch,patchSource:jpLidar?lidar:older,routeDrop,roadKind:v.accessMeasurement?.kind,
     survey:lidarVerdict(v,sources,jpLidar)};
 }
 
@@ -167,8 +169,9 @@ function lidarVerdict(v,sources,jpLidar){
   const gaps=keys=>keys.map(key=>{
     const [name,x,limit,unit]=checks[key]||[];
     if(!Number.isFinite(x)) return key;
-    const gap=Math.abs(limit-x).toFixed(1);
-    return name+' '+x.toFixed(1)+' '+unit+' · '+gap+' '+unit+
+    const digits=unit==='days'||Math.abs(limit-x)<.1?2:1;
+    const gap=Math.abs(limit-x).toFixed(digits);
+    return name+' '+x.toFixed(digits)+' '+unit+' · '+gap+' '+unit+
       (key==='steep'?' over ':' short of ')+limit+' '+unit;
   }).join(' · ');
   if(misses?.length) return {status:'failed',label:'Failed lidar check · '+gaps(misses)};
@@ -406,7 +409,7 @@ export function panel(group,current,rank,mark,esc){
   const value=k=>parts.find(p=>p.key===k).value;
   const strength=parts.filter(p=>p.points>0).sort((a,b)=>b.points-a.points)[0];
   const concern=parts.filter(p=>p.max>p.points).sort((a,b)=>(b.max-b.points)-(a.max-a.points))[0];
-  const describe=p=>p.label.toLowerCase()+' '+p.value;
+  const describe=p=>(p.key==='road'&&current.roadKind==='track'?'mapped track distance':p.label.toLowerCase())+' '+p.value;
   const thought=(strength?'Best asset is '+describe(strength):'No measured strengths yet')+
     (blocked?'. '+blocked:current.steepReview?'. Review the '+value('run')+' steep section':concern?'. Check '+describe(concern):'. All criteria met')+'.';
   const size=r=>Number.isFinite(r.m2??r.area_m2)?+((r.m2??r.area_m2)/10000).toFixed(2)+' ha':'size unknown';

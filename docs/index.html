@@ -7585,7 +7585,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowKeepLabel(r){
     const facts=r.review||snowFacts(r);
-    const stats=SnowReconMap.plotStats(r,{...facts,drop:rankedOption(r).facts.vertical});
+    const stats=SnowReconMap.plotStats(r,{...facts,drop:rankedOption(r).facts.vertical??NaN});
     if(rankedOption(r).blocked) stats.push('Not a lead');
     else if(r.land_status==='owner not checked') stats.push(reviews.landLabel(r.land_status,r.tier));
     else if(r.edge) stats.push(edgeLabel(r.edge));

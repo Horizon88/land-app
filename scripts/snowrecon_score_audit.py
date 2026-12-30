@@ -1,4 +1,4 @@
-"""Compare two research_inventory.cjs --score-snapshot files. Output Markdown."""
+"""Compare BEFORE AFTER [MAIN] research_inventory.cjs --score-snapshot files."""
 import json
 import sys
 from collections import Counter
@@ -50,7 +50,29 @@ def cells(counts):
         ["conflict", "withdrawn", "added", "leader"]])
 
 
-def report(before, after):
+def survey_report(after):
+    print("""## Lidar outcomes by country
+
+Count each list appearance, including hidden options. A land takes the status of its ranked leader. This table counts all current groups, including reformed ones. A completed lidar screen can still be blocked by another gate. Passed includes explicit steep-route reviews. A weakened result stays discretionary. A partial survey supplies measurements without a complete pass/fail verdict. No check means no usable exact-layout lidar measurement.
+
+Country | Unit | Passed | Failed | Discretion | Measurements only | No check | Total
+---|---|---|---|---|---|---|---""")
+    for country in ("USA", "Japan"):
+        for unit in ("options", "lands"):
+            counts = Counter()
+            for deck in after.values():
+                rows = index(deck["options"])
+                selected = rows.values() if unit == "options" else [rows[g[0]] for g in deck["groups"]]
+                for row in selected:
+                    if row["country"] == country:
+                        counts[row["survey"]["status"]] += 1
+            keys = ("passed", "failed", "review", "partial", "none")
+            assert set(counts) <= set(keys)
+            print(country, unit, *(counts[k] for k in keys), sum(counts.values()), sep=" | ")
+    print()
+
+
+def report(before, after, main=None):
     assert before.keys() == after.keys()
     print("""# Score audit against c375d114
 
@@ -58,6 +80,15 @@ All list appearances, including hidden options. Land cards match on the full set
 
 Each row shows total / up / down, absolute point changes in bins (0,1), [1,5), [5,10), ≥10, then newly blocked / released. Causes partition score changes in priority order. A leader switch comes first, then conflicting numeric evidence (including mixed changes), withdrawal of unsupported credit, then newly measured evidence. Comparisons use displayed tenths. A release means no hard block, with review requirements still applicable.
 """)
+    if main is not None:
+        assert before.keys() == main.keys()
+        for name, deck in before.items():
+            a, b = index(deck["options"]), index(main[name]["options"])
+            assert a.keys() == b.keys() and groups(deck) == groups(main[name]), name
+            for pid, row in a.items():
+                assert row["score"] == b[pid]["score"] and bool(row["blocked"]) == bool(b[pid]["blocked"]), pid
+        print("The unmodified main snapshot has the same memberships, leaders, scores and eligibility as c375d114. No displayed score or eligibility changes below came from main alone.\n")
+    survey_report(after)
     print("## Measurement changes across all options")
     print("\nField | Higher | Lower | Now unknown | Newly measured")
     print("---|---|---|---|---")

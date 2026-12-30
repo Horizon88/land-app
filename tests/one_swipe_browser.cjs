@@ -86,12 +86,33 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       await page.goto(origin+'index.html?plot=NO-SUCH-PLOT',{waitUntil:'domcontentloaded'});
       await card.locator('[role=alert]').waitFor();
       assert.match(await card.innerText(),/NO-SUCH-PLOT was not found/);
-      for(const [id,vertical,back,road] of [['B3-06',56.9,34.7,26],['B3-01',195.2,0,548]]){
+      for(const [id,vertical,back,road] of [['B3-06',56.9,34.7,0],['B3-01',195.2,0,0]]){
         await open('index.html?plot='+id+'#snowrecon-japan');
         assert.ok((await card.locator('.land-panel').innerText()).includes('vertical '+vertical+' m · return '+back+' m · road '+road+' m'));
         const story=await card.locator('.snow-story').innerText();
         assert.ok(story.includes('drops '+back+' m'),story);
-        assert.ok(story.includes(road+' m'),story);
+        assert.match(story,id==='B3-01'?/touches a mapped track/:/touches a mapped road/);
+        assert.equal(await card.locator('.land-lidar').innerText(),'No lidar check');
+      }
+      for(const [id,hash,height,back,run,days,status] of [
+        ['NW-MT-56439508101010000','west-us',550.37,120.39,15,3.28,/120\.4 m · 29\.6 m short/],
+        ['NW-ID-RP57N03W030001A','west-us',467.8,261.61,58.15,5.24,/Passed lidar check/],
+        ['IDS-43N07E020200','id-sweep',579.65,141.13,69,4.15,/141\.1 m · 8\.9 m short/],
+        ['IDS-43N07E100200','id-sweep',500.98,118.03,101.82,4.15,/118\.0 m · 32\.0 m short.*101\.8 m · 1\.8 m over/],
+        ['MT-O101','us',null,228.7,41,7.71,/No lidar check/]
+      ]){
+        await open('index.html?plot='+id+'#snowrecon-'+hash);
+        const panel=card.locator('.land-panel');
+        const visible=await panel.innerText();
+        assert.ok(visible.includes('return '+back+' m'),visible);
+        assert.ok(visible.includes(height==null?'V2 routed drop 246.1 m':'vertical '+height+' m'),visible);
+        assert.match(await panel.locator('.land-lidar').innerText(),status);
+        assert.equal(await panel.locator('.land-block').count(),id.startsWith('IDS-')||id.startsWith('NW-MT')?1:0);
+        await panel.locator('.land-score summary').click();
+        const breakdown=await panel.locator('.land-score').innerText();
+        assert.ok(breakdown.includes(' · '+run+' m · '),breakdown);
+        assert.ok(breakdown.includes(' · '+days+' days · '),breakdown);
+        if(height!==null) assert.ok(breakdown.includes(days+' days · lidar measurement'));
       }
       const liked='MT-4794AFC2C63919B1';
       await open('index.html?plot='+liked+'#snowrecon-owner-blocks');

@@ -190,3 +190,55 @@ test('published evidence is specific to the same option and measurement type',()
     assert.ok(data.lidar[id].failed.includes('intermediate'));
   }
 });
+
+test('same-layout lidar replaces the four-rider values, displays shortfalls and sorts failures last',()=>{
+  const {panel,compare}=require('../docs/snowrecon_lands.js');
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  const cards=[];
+  for(const [id,height,back,run,days,status,warning] of [
+    ['NW-MT-56439508101010000',550.37,120.39,15,3.279,'failed',/29\.6 m short/],
+    ['IDS-43N07E020200',579.65,141.13,69,4.149,'failed',/8\.9 m short/],
+    ['IDS-43N07E100200',500.98,118.03,101.82,4.145,'failed',/32\.0 m short.*1\.8 m over/],
+    ['NW-ID-RP57N03W030001A',467.8,261.61,58.15,5.243,'passed',/Passed lidar check/]
+  ]){
+    const o=option({cf:'USA',snowrecon_id:id,deck:'west-us'},
+      {private_days:10,return_15_25_m:425,steep_max_run_m:28,scoreEvidence:{lidar:lidar[id]}});
+    const f=o.facts;
+    assert.deepEqual([f.vertical,f.back,f.run].map(x=>+x.toFixed(2)),[height,back,run]);
+    assert.equal(+f.days.toFixed(3),days);
+    assert.equal(o.sources.days,'lidar measurement');
+    assert.equal(o.survey.status,status);
+    assert.equal(!!o.blocked,status==='failed');
+    assert.match(panel([o],o,1,()=>'',String),warning);
+    cards.push(o);
+  }
+  assert.equal(cards.sort(compare)[0].survey.status,'passed');
+});
+
+test('V2 links render measured zeros and keep unverified snow-floor drop separate',()=>{
+  const {panel}=require('../docs/snowrecon_lands.js');
+  const {matches}=require('../docs/snowrecon_v2.json');
+  for(const [id,drop,back] of [['MT-O101',246.1,228.7],['B3-06',56.9,34.7],['B3-01',195.2,0]]){
+    const us=id==='MT-O101';
+    const o=option({cf:us?'USA':'Japan',snowrecon_id:id},
+      {floorOK:us?null:true,v2Route:matches[id],patchReturn:299});
+    assert.equal(o.facts.vertical,us?undefined:drop);
+    assert.equal(o.routeDrop??o.facts.vertical,drop);
+    assert.equal(o.facts.back,back);
+    assert.equal(o.survey.status,'none');
+    const html=panel([o],o,1,()=>'',String);
+    assert.match(html,/No lidar check/);
+    assert.ok(html.includes('return '+back+' m'));
+    assert.ok(html.includes(drop+' m'));
+  }
+});
+
+test('a mapped road is never attributed to a lidar terrain survey',()=>{
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  for(const id of ['MT-4794AFC2C63919B1','WEC-41017-1710000000103','R93-1a6410910877']){
+    const o=option({snowrecon_id:id,review:{},cf:id.startsWith('R93')?'Japan':'USA'},
+      {road_m:120,vertical_m:200,scoreEvidence:{lidar:lidar[id]}});
+    assert.match(o.sources.road,/current mapped measurement · not lidar/);
+    if(id.startsWith('WEC')) assert.match(o.sources.vertical,/3DEP.*not lidar/);
+  }
+});
