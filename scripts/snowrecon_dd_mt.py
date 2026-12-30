@@ -303,7 +303,9 @@ def privacy(outputs, raw):
         text = json.dumps(obj, ensure_ascii=False).casefold()
         if any(v.casefold() in text for v in raw if v):
             raise ValueError("registry string detected")
-        if re.search("mailing|situs|lastsell|ownername|mailaddres|locationad|legal|not for sale", text):
+        # Permit the access review key only. Continue scanning its contents.
+        fields = text.replace('"legal_access":', ':')
+        if re.search("mailing|situs|lastsell|ownername|mailaddres|locationad|legal|not for sale", fields):
             raise ValueError("disallowed output")
 
 
