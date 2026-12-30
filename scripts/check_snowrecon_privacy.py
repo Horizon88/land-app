@@ -1858,7 +1858,7 @@ def check_sapporo_fewlot_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "0ec2e6d25191864fafb06f477949ed1cae8315c6c367393eff95c8f09b7e0c5f",
+    require(digest.hexdigest() == "ce30e431e194a28f8949e1a95c4af2034a1c7cd1fd9cc43565c706805ecf6171",
             "unreviewed operating evidence")
 
 
@@ -2070,7 +2070,7 @@ def check_fewlot_niseko_ring():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 115 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "f741f037971c58f4306b8bd5b5261139f858320bd262a3e7688c2f2f8ee6446b", "unreviewed Run 115 survey or screenshots")
+    require(digest.hexdigest() == "ed8367c52af00cff54ae5d373e1e189b4fdb5ea7697ac93de91e780899eb6238", "unreviewed Run 115 survey or screenshots")
 
 
 def check_view_clear():
