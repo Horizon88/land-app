@@ -8,15 +8,18 @@ import snowrecon_story as story
 from snowrecon_inputs import ROOT, STORY, STORY_FACTS
 
 # Review all free text (including resort labels) and evidence before updating.
-REVIEWED = "cf9500ac5af7a6399736d1f74bc237cc41879ac4090afa7d00cd6e1ce4287108"
+REVIEWED = "b713714028fa0d26549f5bfcd61d601d5314e65c7a7916ecfbd44ccbe0509f55"
 
 
 def reviewed_digest():
     h = hashlib.sha256()
     images = sorted((ROOT / "docs/evidence/site_story").iterdir())
     assert len(images) == 6 and all(p.suffix == ".png" for p in images)
+    japan = sorted((ROOT / "docs/evidence/site_story_jp").glob("*.png"))
+    assert {p.stem for p in japan} == {"HON-010-390", "HON-013-390", "HON-018-390", "HB-001-390"}
+    images.extend(japan)
     paths = [
-        ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources")
+        ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources", "japan")
     ]
     paths.extend(ROOT / f for f in STORY_FACTS if (ROOT / f).exists())
     for path in paths + [ROOT / "docs/snowrecon_story.js", *images]:
@@ -56,6 +59,9 @@ def safe(obj):
 
 def check():
     assert reviewed_digest() == REVIEWED, "Unreviewed source or render"
+    from snowrecon_story_japan import generate
+    generate(check=True)
+    safe(story.read("scripts/snowrecon_story_japan.json"))
     data = story.build()
     if (ROOT / STORY).read_text() != story.encode(data):
         raise ValueError("Stale or unreviewed story data")
@@ -63,7 +69,10 @@ def check():
     for s in data["sources"].values():
         assert 200 <= s["status"] < 400 and urlsplit(s["url"]).scheme == "https"
         date.fromisoformat(s["retrieved"])
-        assert re.fullmatch("[0-9a-f]{64}", s["sha256"])
+        if "snapshot" in s:
+            assert "sha256" not in s and re.fullmatch("[0-9a-f]{64}", s["snapshot_sha256"])
+        else:
+            assert re.fullmatch("[0-9a-f]{64}", s["sha256"])
     for row in list(data["plots"].values()) + [r for v in data["variants"].values() for r in v.values()]:
         assert set(row["sources"]) <= data["sources"].keys()
         for name, allowed in [("operating", ("operating",)), ("former", ("abandoned", "disused"))]:

@@ -50,21 +50,30 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
-        ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /116\.5°/],
-        ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /298\.4°/],
-        ["HON-010", "honshu", /286.8°/],
-        ["HB-001", "hokkaido-batch", /snow hold/],
-        ["MT-4794AFC2C63919B1", "owner-blocks", /steep terrain review/],
+        ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /discretionary review/],
+        ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /elevation survey/],
+        ["HON-010", "honshu", /202 m.*disused lift endpoints/],
+        ["HON-013", "honshu", /conflict: map open vs reported suspension/],
+        ["HON-018", "honshu", /conflict: map open vs reported closure/],
+        ["R93-1a6410910877", "candidates", /Akaigawa.*206 m.*186 m.*154 cm.*168 cm/],
+        ["HB-001", "hokkaido-batch", /snow figures fall short/],
+        ["MT-4794AFC2C63919B1", "owner-blocks", /January 2022/],
       ]) {
         await page.goto("https://land.test/index.html?plot=" + id + "#snowrecon-" + tab, {
           waitUntil: "domcontentloaded",
         });
         const block = page.locator('.snow-body > .snow-story:first-child[data-story="' + id + '"]');
         await block.waitFor({ timeout: 15000 });
-        assert.match(await block.innerText(), match);
+        const visible = await block.innerText();
+        assert.match(visible.replace(/\s+/g, " "), match);
+        assert.doesNotMatch(visible, /PAD-US|from measured checks|\d+\.\d{3,}|gate checks only/);
+        if (id.startsWith("MT-")) assert.match(visible, /2021.*easement.*unverified/);
         assert.ok(await block.evaluate((el) => el.parentNode.scrollWidth <= el.parentNode.clientWidth));
         assert.equal(await page.locator(".snow-body .snow-access").count(), 1);
-        if (process.argv.includes("--capture")) {
+        if (
+          process.argv.includes("--capture") &&
+          ["HON-010", "HB-001", "MT-4794AFC2C63919B1"].includes(id)
+        ) {
           const dir = path.join(root, "evidence/site_story");
           fs.mkdirSync(dir, { recursive: true });
           await page.screenshot({ path: path.join(dir, id + "-" + width + ".png") });
@@ -72,7 +81,25 @@ async function main() {
         await block.locator("summary").click();
         assert.ok(await block.locator("details[open] a").first().isVisible());
         assert.ok(await block.evaluate((el) => el.scrollWidth <= el.clientWidth));
-        if (id === "HON-010") assert.match(await block.innerText(), /transfer.*sale/);
+        if (id === "HON-010") assert.match(await block.innerText(), /1834–2036.*202 m.*268 m/);
+        if (id.startsWith("MT-")) assert.ok(await block.locator('a[href*="56687"]').count());
+        if (["HON-013", "HON-018"].includes(id)) {
+          assert.match(
+            await block.locator('a[href*="news.google.com"]').first().innerText(),
+            /snapshot only/,
+          );
+          assert.match(await block.innerText(), /Current operation is unverified/);
+          assert.ok(await block.locator('a[href*="wikipedia.org"]').count());
+        }
+        if (
+          width === 390 &&
+          process.argv.includes("--capture-jp") &&
+          data.plots[id].facts &&
+          tab !== "candidates"
+        ) {
+          await block.evaluate((el) => (el.parentElement.scrollTop = 0));
+          await page.screenshot({ path: path.join(root, "evidence/site_story_jp", id + "-390.png") });
+        }
         console.log(width, id, "sources and layout OK");
       }
       assert.deepEqual(errors, []);
@@ -93,10 +120,35 @@ async function main() {
           ]) {
             el.innerHTML = block.render(id, v.tab);
             if (
-              el.querySelectorAll(".story-line").length < 4 ||
-              el.querySelectorAll(".story-line").length > 6
+              el.querySelectorAll(".story-line").length < 3 ||
+              el.querySelectorAll(".story-line").length > 4
             )
               throw Error(id + " rows");
+            const summary = Array.from(el.querySelectorAll(".story-line"), (n) => n.textContent).join(
+              " ",
+            );
+            const reason = v.metric.blocker || "";
+            const expect = (pattern) => {
+              if (!pattern.test(summary)) throw Error(id + " expected " + pattern + " in " + summary);
+            };
+            if (v.metric.tier === "discretion") {
+              expect(/discretionary|too many lots/);
+              if (/too short to qualify|fails the current checks/.test(summary)) throw Error(id);
+            } else if (v.tab === "r2-shadow") {
+              expect(/model has not been adopted/);
+            } else if (/forest overlap|保安林|国有林/.test(reason)) expect(/forest overlap/i);
+            else if (/No sustained/.test(reason)) expect(/steep.*review/);
+            else if (/Snowcat/.test(reason)) expect(/snowcat route/);
+            else if (/PAD-US/.test(reason)) expect(/protected land/);
+            else if (/water/.test(reason)) expect(/water/);
+            else if (/Blocked: Road/.test(reason)) expect(/road access/);
+            else if (/Blocked: Return/.test(reason))
+              expect(v.metric.back != null && v.metric.back < 150 ? /too short/ : /return check failed/);
+            if (v.sweet) expect(/reportedly.*213 m.*35°.*steep-terrain review.*recording is unverified/);
+            if (v.metric.back >= 149.5 && v.metric.back < 150 && !v.unscored && !v.candidate)
+              expect(/just under 150 m/);
+            if (v.tab !== "hokkaido-batch" && /Newer snow figures fall short/.test(summary))
+              throw Error(id);
             const evidence = JSON.stringify([
               v,
               d.areas[v.former.id],
@@ -106,6 +158,16 @@ async function main() {
             ]);
             const numbers = (s) => s.match(/\d+(?:\.\d+)?(?:e-\d+)?/gi) || [];
             const set = new Set(numbers(evidence));
+            for (const value of [
+              v.metric.drop,
+              v.metric.back,
+              v.metric.road,
+              v.candidate?.median,
+              v.candidate?.relief,
+              v.sweet?.vertical,
+              v.sweet?.steepRun,
+            ])
+              if (value != null) set.add(String(Math.round(value)));
             for (const n of numbers(el.innerText || el.textContent))
               if (!set.has(n) && n !== String(el.querySelectorAll("a").length))
                 throw Error(id + " unsupported number " + n);
