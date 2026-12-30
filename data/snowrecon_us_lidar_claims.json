@@ -261,7 +261,7 @@
     "lane": "LIDAR-ID-NORTH",
     "source": "data/snowrecon_us_lidar_id_north.json",
     "id": "OBW-ID-D3FC52A63B4DA93F",
-    "status": "confirmed"
+    "status": "weakened"
   },
   "45N04E310200": {
     "lane": "LIDAR-ID-NORTH",

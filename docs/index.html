@@ -1301,7 +1301,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
-  const neighbourEvidence=await readJSON('snowrecon_us/neighbour-evidence.json').catch(()=>({}));
+  const neighbourEvidence=Object.assign({},...await Promise.all(['neighbour-evidence','block-retries'].map(file=>readJSON('snowrecon_us/'+file+'.json').catch(()=>({})))));
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const [saleTitle,subsurface]=await Promise.all(['sale-title','subsurface'].map(key=>
     readJSON('snowrecon_us/'+key+'.json').catch(()=>({}))));
@@ -1316,6 +1316,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
   const leadVerdicts=await readJSON('snowrecon_us/lead-verdicts.json').catch(()=>({}));
+  const blockEvidence=await readJSON('snowrecon_us/block-meagher.json').catch(()=>({}));
   const titleEvidenceURL=location.hostname==='rawcdn.githack.com' || location.hostname==='localhost' || location.hostname==='127.0.0.1'
     ? '../data/snowrecon_us_benewah_title.json' : 'https://github.com/Horizon88/land-app/blob/main/data/snowrecon_us_benewah_title.json';
   const leadTitleReview=await readJSON('snowrecon_us/lead-title-review.json').catch(()=>({}));
@@ -7940,6 +7941,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${snowAccess?.render(pid,snowTab,null)||''}
         ${Object.hasOwn(leadTitleReview,pid)?`<section class="snow-metrics" data-lead-title><strong>Title review</strong> · ${escHtml(leadTitleReview[pid])} <a href="${escHtml(titleEvidenceURL)}" target="_blank" rel="noopener">Title and mineral sources</a></section>`:''}
       ${pid==='NV-ELKO-7070007-7080091' ? '<div class="snow-metrics">Neighbour review · 5 contiguous candidates, 26 layouts including the original. All have a 236.508544921875 m lidar return. Adding 7080117 shortens the mapped highway approach from 5.08 to 4.46 km. Public access and plowing remain unknown.</div>' : ''}
+        ${Object.hasOwn(blockEvidence,pid)?`<details class="snow-metrics" data-block-review><summary>Neighbour lidar review · ${pid.startsWith('OBW-')?'discretion only':'two-lot alternative'}</summary><p>${escHtml(blockEvidence[pid])}</p></details>`:''}
         ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(pendingWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-pending-west>${escHtml(pendingWest[pid])}</div>`:''}

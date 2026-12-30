@@ -222,7 +222,9 @@ function sentences(r, conflict, diligence) {
       (r.operating.inside ? " lies within a mapped ski area." : " has no confirmed road distance."));
   const terrain =
     m.back != null
-      ? "The gentler return drops " + dropText(m.back) + "."
+      ? m.tier === "discretion" && m.back >= 145 && m.back < 150
+        ? "The gentler return drops " + m.back + " m, " + (150 - m.back) + " m short of 150 m."
+        : "The gentler return drops " + dropText(m.back) + "."
       : m.drop != null
         ? "The measured vertical is " + dropText(m.drop) + "."
         : r.aspect

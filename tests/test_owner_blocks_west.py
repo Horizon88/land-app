@@ -148,7 +148,7 @@ def test_unrounded_discretion_alternatives():
 def test_pass_diligence_matches_parcels_and_ledger():
     leads = w.read(w.OUT / "handoff_dd.json")["sites"]
     passing = [s for s in leads if s["tier"] == "pass"]
-    assert len(passing) == 2
+    assert len(passing) == 1
     cards = w.read(w.DOC / "dd-new-leads.json")
     for site in passing:
         assert site["snowrecon_id"] in cards

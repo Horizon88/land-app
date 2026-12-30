@@ -60,7 +60,7 @@ def sites():
         for r in read(BLOCKS / st / "layouts.json")["rows"]:
             if not r["known_site_variant"]:
                 rows.append(r)
-    rows.sort(key=lambda r: r["tier"] != "pass")
+    rows.sort(key=lambda r: r["tier"] not in ("pass", "discretion"))
     for deck in ["swan-bigbelt", "mtidwy-assemblies"]:
         rows.extend(
             r
