@@ -1048,7 +1048,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 213.43107190634336,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2316.994877938173,
@@ -1074,7 +1082,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2316.9948779376014,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 281.8748678694416,
@@ -1104,7 +1120,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 281.87486786942384,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 28.922794687707785,
@@ -1212,7 +1236,11 @@
     },
     "county_sources": [
       "Morgan"
-    ]
+    ],
+    "framework_queries": {
+      "UGRC": "UT-MORGAN-00-0001-1302.UGRC",
+      "UDOT": "UT-MORGAN-00-0001-1302.UDOT"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",

@@ -336,7 +336,15 @@
         "reason": "No alignment across the gap. Obtain a survey and recorded approach rights.",
         "drafts": [
           "elko_roads.md"
-        ]
+        ],
+        "framework": {
+          "match_m": 0,
+          "share": 0,
+          "source": null,
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no alignment"
+        }
       },
       {
         "length_m": 4989.003049143418,
@@ -359,11 +367,19 @@
         "drafts": [
           "elko_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 15.51931507008039,
+          "share": 0.0031107046672871927,
+          "source": "NDOT",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       },
       {
         "length_m": 85.53691450432899,
-        "jurisdiction": "unknown",
+        "jurisdiction": "state maintenance",
         "land_class": [],
         "winter": "unknown",
         "access_status": "unknown",
@@ -378,7 +394,16 @@
         "drafts": [
           "elko_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 85.53691450432899,
+          "share": 1,
+          "source": "NDOT",
+          "jurisdiction": "state maintenance",
+          "confidence": "high",
+          "reason": null,
+          "winter_check": "NDOT state maintenance only; no winter assignment layer found"
+        }
       }
     ],
     "unknown_km": 5.075527668424352,
@@ -658,7 +683,11 @@
     },
     "county_sources": [
       "Elko"
-    ]
+    ],
+    "framework_queries": {
+      "NDOT": "NV-ELKO-7070007-7080091.NDOT",
+      "NVinventory": "NV-ELKO-7070007-7080091.NVinventory"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",

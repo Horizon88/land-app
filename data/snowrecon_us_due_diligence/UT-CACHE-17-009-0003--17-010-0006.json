@@ -1944,7 +1944,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2.9103830456733704e-10,
+          "share": 2.5264775130358747e-13,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 668.3536418319521,
@@ -1970,7 +1978,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 668.3536418295942,
+          "share": 0.9999999999966905,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 201.50774293334754,
@@ -1989,7 +2005,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 3.4924596548080444e-10,
+          "share": 1.733163998548426e-12,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 328.01431635843034,
@@ -2014,7 +2038,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 328.0143163581145,
+          "share": 0.9999999999985123,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 34.16763188598467,
@@ -2033,7 +2065,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 0,
+          "share": 0.0,
+          "source": null,
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       },
       {
         "length_m": 186.1154585421432,
@@ -2058,7 +2098,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 186.11545854152024,
+          "share": 0.9999999999955859,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 101.11724331503764,
@@ -2077,7 +2125,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 1.3387762010097504e-09,
+          "share": 1.3239840774133545e-11,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2956.836299502887,
@@ -2104,7 +2160,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2956.836299502621,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 1770.8290840243953,
@@ -2124,7 +2188,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 17.420686372332572,
+          "share": 0.009837587675454555,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2683.646396602429,
@@ -2151,7 +2223,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2683.646396602129,
+          "share": 0.9999999999999182,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 33.35956509887267,
@@ -2254,7 +2334,11 @@
     },
     "county_sources": [
       "Cache"
-    ]
+    ],
+    "framework_queries": {
+      "UGRC": "UT-CACHE-17-009-0003--17-010-0006.UGRC",
+      "UDOT": "UT-CACHE-17-009-0003--17-010-0006.UDOT"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",
