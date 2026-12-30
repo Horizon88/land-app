@@ -264,7 +264,8 @@ export function summary(r){
       '15–25° return '+v.return_m+' m · '+v.days.toFixed(2)+' days without refill',
       'Road '+v.road_m+' m · '+v.road_status,
       'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
-      'Owner type, exchange and deed limits, easements, winter access and sale status unknown.');
+      ...(v.dd_lines ? ['Due diligence · '+v.dd_date, ...v.dd_lines] :
+        ['Owner type, exchange and deed limits, easements, winter access and sale status unknown.']));
     for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;
   }
