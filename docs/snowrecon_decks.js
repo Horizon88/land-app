@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'sweetgrass':'Hokkaido · Adjoining lots',
   alaska:'Alaska',
   'discretion-sweep':'Hokkaido · Discretion survey',
   'furano-amx':'Furano · AMX audit pending',
@@ -31,6 +32,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
+japan.add('sweetgrass');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
 japan.add('furano-followup');
@@ -89,6 +91,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='sweetgrass') return (await import('./snowrecon_sweetgrass_niseko.js')).cards(readJSON);
     if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);

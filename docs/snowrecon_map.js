@@ -1868,9 +1868,9 @@
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
-    if (row.cf === 'USA') {
-      const target = map, id = currentId;
-      if (id === 'MT-510D28D0A6A517B8' || row.review?.sweetGrass) {
+    if (row.cf === 'USA' || japan) {
+      const target = map, id = currentId, region = japan ? 'jp' : 'us';
+      if (row.cf === 'USA' && (id === 'MT-510D28D0A6A517B8' || row.review?.sweetGrass)) {
         const slot = document.getElementById('mtwyAudit');
         import('./snowrecon_us/sweetgrass/sweetgrass.js').then(({attach}) => {
           if (slot && target === map) return attach(target, slot, row.review?.sweetGrass);
@@ -1879,9 +1879,9 @@
         });
       }
       import('./parcel_context/layer.js').then(({attach}) => {
-        if (target === map) return attach(target, 'us', id, fallback);
+        if (target === map) return attach(target, region, id, fallback);
       }).catch(() => {
-        if (target === map) {
+        if (target === map && typeof L.control === 'function' && typeof L.DomUtil?.create === 'function') {
           const note = L.control({position:'bottomleft'});
           note.onAdd = () => {
             const el = L.DomUtil.create('div','leaflet-control-attribution');
@@ -2046,6 +2046,14 @@
     const keys=[...LAYERS,{key:'rays',label:'View lines'}];
     if(decision){
       layers.base=base;
+      const fallback = L.featureGroup().addTo(parcels);
+      let disposed = false;
+      target.once('unload', () => { disposed = true; });
+      import('./parcel_context/layer.js').then(({attach}) => {
+        if (!disposed) return attach(target, 'jp', row.id, fallback, parcels);
+      }).catch(() => {
+        if (!disposed) dialog.querySelector('.lift-keys').append(' Wider parcel map unavailable.');
+      });
       if(row.neighbors){
         const request=new AbortController();
         target.once('unload',()=>request.abort());
@@ -2056,7 +2064,7 @@
           }).then(data=>{
             if(request.signal.aborted) return;
             L.geoJSON(data,{interactive:false,style:{className:'decision-neighbors',
-              color:'#ffffff',weight:.8,opacity:.85}}).addTo(parcels);
+              color:'#ffffff',weight:.8,opacity:.85}}).addTo(fallback);
           }).catch(()=>{
             if(!request.signal.aborted) dialog.querySelector('.lift-keys').append(' Surrounding lots unavailable');
           });

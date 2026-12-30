@@ -50,8 +50,8 @@ export async function attach(map,slot,initial='base') {
     <div>Easement map · <a href="${data.sources.easements.state}" target="_blank" rel="noopener">Montana statewide</a>
       and <a href="${data.sources.easements.mlr}" target="_blank" rel="noopener">Montana Land Reliance</a> ·
       ${data.easement_check.counts.state===0 && data.easement_check.counts.mlr===0?'no mapped easement overlap':'unknown'}.
-      A deed restriction may still apply.</div>
-    <div>Winter road access · ${data.winter_access}</div>
+      These two layers cover conservation easements. PAD-US 4.1 separately maps a federal historic or cultural easement on the base. Its relationship to the reported reservation is unknown.</div>
+    <div>Winter road access · ${data.winter_access} at the parcel boundary</div>
     <div>Sale status · ${data.sale_status}</div>
     <label>Map <select style="max-width:100%;font-size:16px;min-height:44px" aria-label="Sweet Grass configuration"></select></label>
     <div data-result></div>

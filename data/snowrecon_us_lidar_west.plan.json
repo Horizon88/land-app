@@ -1,0 +1,1533 @@
+{
+  "commit": "f14b9d67ff5edaa69439cb160bcc8dbaecb0e9ff",
+  "sites": [
+    {
+      "id": "IDW-ID-9C1BEF7D28973916",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "44N02E012500",
+        "44N02E020200",
+        "44N02E020800",
+        "44N02E026100",
+        "44N02E110200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.18234176198925,
+      "lon": -116.17360335849533,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-1E28125EBA53F410",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP39N05E030001",
+        "RP40N05E330001",
+        "RP40N05E340001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.762682927234984,
+      "lon": -115.82398795629759,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-10C478A264E1ADCC",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP39N06E090001",
+        "RP39N06E160001",
+        "RP39N06E210001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.7238207052788,
+      "lon": -115.7121830088074,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-287DCFD62598D4E8",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP15N04E070004",
+        "RP15N04E080004"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.65338711467342,
+      "lon": -116.0035642555977,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP15N04E180605",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E180605"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.636424112963965,
+      "lon": -116.01591411667225,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP15N04E200605",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E200605"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.62373751092001,
+      "lon": -115.99731671161217,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP15N04E280006",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E280006"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.60923454281472,
+      "lon": -115.97858147497732,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP15N04E330006",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E330006"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.594110460544975,
+      "lon": -115.97671412316397,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP38N06E110001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP38N06E110001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.65115394046573,
+      "lon": -115.66658546152061,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP39N06E140001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E140001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.72349357715112,
+      "lon": -115.67058165392282,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP39N06E206600",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E206600"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.709535948371304,
+      "lon": -115.73312977247934,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP39N06E220001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E220001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.70920899072456,
+      "lon": -115.69168294818515,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP40N05E120002",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E120002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.82513783626729,
+      "lon": -115.77470154465763,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP40N05E130001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E130001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.81072741663747,
+      "lon": -115.77470951766712,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP40N06E180002",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N06E180002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.81111135131504,
+      "lon": -115.75442175367665,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP41N02E020001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E020001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.92742598632002,
+      "lon": -116.17384160624542,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP41N02E100001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E100001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.91347984002472,
+      "lon": -116.19517919435832,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP41N02E280001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E280001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.86959877192996,
+      "lon": -116.2145405310682,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDS-RP41N03E270001",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N03E270001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.87058784300948,
+      "lon": -116.06977803596459,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-45N04E260200",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "45N04E260200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.218231,
+      "lon": -115.913316,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-47N02E290200",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N02E290200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.392471,
+      "lon": -116.235573,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-RP57N03W030001A",
+      "state": "ID",
+      "area": "Bonner, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W030001A"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 48.319049,
+      "lon": -116.685912,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-RP60N01E130000A",
+      "state": "ID",
+      "area": "Boundary, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP60N01E130000A"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 48.552484,
+      "lon": -116.276849,
+      "scope": "existing layout"
+    },
+    {
+      "id": "OW2-53015-FB1DEF5112DD3BBB",
+      "state": "WA",
+      "area": "Cowlitz, WA",
+      "source": "docs/snowrecon_us/orwa-assemblies-2/index.json",
+      "parcels": [
+        "EV2701001",
+        "EV3401001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.31564200969626,
+      "lon": -122.29418659766176,
+      "scope": "existing layout"
+    },
+    {
+      "id": "PNA-62A42EDE66424BAB",
+      "state": "WA",
+      "area": "Lewis, WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "027075000000",
+        "027144000000"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.40958630995253,
+      "lon": -122.20861908288606,
+      "scope": "existing layout"
+    },
+    {
+      "id": "PNA-7B71067C4DDC5C4E",
+      "state": "WA",
+      "area": "Cowlitz, WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "EV1201001",
+        "EV1301002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.354522648378534,
+      "lon": -122.25026482308873,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-00DDADFF0F88BE4F",
+      "state": "ID",
+      "area": "Adams, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP17N02E090001",
+        "RP17N02E102400"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 44.82590943788299,
+      "lon": -116.21522470552644,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-2044D7BA75D374B8",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP40N03E100001",
+        "RP40N03E110002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.82493964979742,
+      "lon": -116.058241247745,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-E48088C01FC85BB6",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E270200",
+        "48N01E340200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.4746544161174,
+      "lon": -116.31653428114183,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-2427C73C3A9216BA",
+      "state": "ID",
+      "area": "Clearwater, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP40N05E330001",
+        "RP40N05E340001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 46.7675026747927,
+      "lon": -115.8274902625414,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-47N01E260200-47N01E261300",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N01E260200",
+        "47N01E261300"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.393462,
+      "lon": -116.293716,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-6FE97C31F566E663",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "47N02E302500",
+        "47N02E304400",
+        "47N02E306100"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 47.39093597944005,
+      "lon": -116.25616834852376,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-CEC2CAE29915CCE6",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP16N04E040006",
+        "RP16N04E043005",
+        "RP16N04E050006"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 44.75307934422835,
+      "lon": -115.98670446877695,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-C6A422C533A63781",
+      "state": "ID",
+      "area": "Kootenai, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E215000",
+        "48N01E217200",
+        "48N01E217800"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.48928440922945,
+      "lon": -116.34055720935837,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+      "state": "ID",
+      "area": "Bonner, ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W011502A",
+        "RP57N03W017200A",
+        "RP57N03W020301A"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 48.315502,
+      "lon": -116.647144,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-CBAB8C6B1E4B1211",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP11N03E254805",
+        "RP11N03E260006",
+        "RP11N03E267805",
+        "RP11N03E350605"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 44.25322274624625,
+      "lon": -116.05965387385555,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-49807DBB70A2B71D",
+      "state": "ID",
+      "area": "Valley, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP13N05E060008",
+        "RP13N05E070006",
+        "RP13N05E077805",
+        "RP13N05E080005"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 44.479583496189484,
+      "lon": -115.90094288862505,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-ID-A908F419AA4461EC",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "45N03E280200",
+        "45N03E283700",
+        "45N03E292000",
+        "45N03E297300"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.21986134128767,
+      "lon": -116.09114315976237,
+      "scope": "existing layout"
+    },
+    {
+      "id": "IDW-ID-FF46A0F1E02EC1CC",
+      "state": "ID",
+      "area": "Shoshone, ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "44N02E012500",
+        "44N02E020200",
+        "44N02E020800",
+        "44N02E110200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 47.18230547122126,
+      "lon": -116.17332227979597,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NV-ELKO-7070007-7080091",
+      "state": "NV",
+      "area": "Ruby · Elko, NV",
+      "source": "docs/nevada/index.json",
+      "parcels": [
+        "7070007",
+        "7080091"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.693078,
+      "lon": -115.432571,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NV-CARSONCITY-702111--702112",
+      "state": "NV",
+      "area": "Spooner · Carson City, NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "702111",
+        "702112"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 39.125708,
+      "lon": -119.906939,
+      "scope": "existing layout"
+    },
+    {
+      "id": "NV-WASHOE-12601060--13001009",
+      "state": "NV",
+      "area": "Mount Rose · Washoe, NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "12601060",
+        "13001009"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 39.249351,
+      "lon": -119.915549,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-0DEB67EA2C510284",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55160524315713,
+      "lon": -110.42901835143897,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-710616C857DDAC7B",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30143330002400"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55201004873138,
+      "lon": -110.43088032811985,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-D60CE3A458330AE3",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240002800"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55345945594922,
+      "lon": -110.42725910072626,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-3AAAA038FF7CE1AD",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240002800"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55489448610526,
+      "lon": -110.41352893648916,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-67DBF1040A939292",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240002800",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55271239594549,
+      "lon": -110.42577422332774,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-79DF83E1842E445B",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240002800",
+        "30143330002400"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.553087493774704,
+      "lon": -110.42729865218658,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ID3-WY-32DF80BE8B8981DA",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "30142030001000",
+        "30143330002400",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55124583204519,
+      "lon": -110.42901465563504,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-AEEDEB093D98C956",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240002800",
+        "30143330002400"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55459893863468,
+      "lon": -110.41380090330453,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-B850C7EE01A8F144",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240002800",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55429866201151,
+      "lon": -110.41291854437796,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-F1A4C1F3BEA220C9",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240001600",
+        "30142240002800"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.555021826205326,
+      "lon": -110.41340506797312,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ID3-WY-EA36A6A608CDC4B7",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "31193410013300",
+        "31193410016600",
+        "31193420013200",
+        "31193420032200"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.62694273289969,
+      "lon": -110.9823570439431,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-4A9D2FDFBC9CFD49",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "31193410013300",
+        "31193410016600",
+        "31193420013200",
+        "31193420032200",
+        "31193430016400"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62622093197458,
+      "lon": -110.98314833856847,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-53CD08E0F95F9FB3",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "31193410013300",
+        "31193420013200",
+        "31193420032200",
+        "31193430016400",
+        "31193520009600"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62611575897645,
+      "lon": -110.98047802699246,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-7B3467F27488D7B5",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240001600",
+        "30142240002800",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.554426660625815,
+      "lon": -110.4128040739127,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-A4BA73C77B018D14",
+      "state": "WY",
+      "area": "Sublette, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "30142030001000",
+        "30142240001200",
+        "30142240002800",
+        "30143330002400",
+        "30143440002500"
+      ],
+      "published": "discretion",
+      "passed_at_source": false,
+      "lat": 42.55402335809309,
+      "lon": -110.41319170806909,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ASM-WY-B7BB7BCD562886B4",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "31193410013300",
+        "31193420012900",
+        "31193420013200",
+        "31193420032200",
+        "31193430016400"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62620248979532,
+      "lon": -110.98431891324373,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ID3-WY-0B96BCF0329026AD",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "31193410013300",
+        "31193410016600",
+        "31193420012900",
+        "31193420013200",
+        "31193420032200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62738886895255,
+      "lon": -110.98257013095365,
+      "scope": "existing layout"
+    },
+    {
+      "id": "ID3-WY-5595BD4DC5FE5FC5",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "31192720012900",
+        "31193410013300",
+        "31193410016600",
+        "31193420012900",
+        "31193420013200",
+        "31193420032200"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62974346967641,
+      "lon": -110.98306453690611,
+      "scope": "historical only: exceeds five lots"
+    },
+    {
+      "id": "ID3-WY-FA3B410D24AED792",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "31192720012900",
+        "31193410013300",
+        "31193410016600",
+        "31193420012900",
+        "31193420013200",
+        "31193420032200",
+        "31193520009600"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.62926033864113,
+      "lon": -110.98032632449164,
+      "scope": "historical only: exceeds five lots"
+    },
+    {
+      "id": "ID3-WY-CDAEC05A9AA0923B",
+      "state": "WY",
+      "area": "Lincoln, WY",
+      "source": "docs/snowrecon_us/idwy-assemblies-3/index.json",
+      "parcels": [
+        "31192720012900",
+        "31193410013300",
+        "31193410016600",
+        "31193420012900",
+        "31193420013200",
+        "31193420032200",
+        "31193510009500",
+        "31193520009600"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 42.6291208905649,
+      "lon": -110.97738134940741,
+      "scope": "historical only: exceeds five lots"
+    },
+    {
+      "id": "RICH-UT-RICH-07-05-000-0002",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "07-05-000-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.372106,
+      "lon": -111.412094,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-16-000-0002",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-16-000-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.428618,
+      "lon": -111.391111,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-17-000-0002",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-17-000-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.429475,
+      "lon": -111.413465,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-27-000-0001",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-27-000-0001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.400906,
+      "lon": -111.373319,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-29-000-0001",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-29-000-0001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.400709,
+      "lon": -111.412363,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-17-22-000-0001",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "17-22-000-0001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.503008,
+      "lon": -111.356445,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-26-24-000-0001",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "26-24-000-0001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.674531,
+      "lon": -111.33188,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-17-006-0005",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "17-006-0005"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.589963,
+      "lon": -111.728077,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-EMERY-U3-0014-0012",
+      "state": "UT",
+      "area": "Wasatch East · Emery, UT",
+      "source": "docs/snowrecon_us/plateaus/index.json",
+      "parcels": [
+        "U3-0014-0012"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 39.37097,
+      "lon": -111.1574,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-IRON-D-0316-0319-0000",
+      "state": "UT",
+      "area": "Markagunt West · Iron, UT",
+      "source": "docs/snowrecon_us/plateaus/index.json",
+      "parcels": [
+        "D-0316-0319-0000"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 37.571212,
+      "lon": -112.940913,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0000-1238",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0000-1238"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.889315,
+      "lon": -111.731507,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0001-1302",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0001-1302"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.951858,
+      "lon": -111.593028,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WASATCH-00-0020-8427",
+      "state": "UT",
+      "area": "Heber East · Wasatch, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0020-8427"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.461101,
+      "lon": -111.272448,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-11-000-0002--12-11-000-0007",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-11-000-0002",
+        "12-11-000-0007"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.445103,
+      "lon": -111.355407,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-12-30-000-0001--12-30-000-0002",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "12-30-000-0001",
+        "12-30-000-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.400836,
+      "lon": -111.427915,
+      "scope": "existing layout"
+    },
+    {
+      "id": "RICH-UT-RICH-17-20-000-0001--17-20-000-0003",
+      "state": "UT",
+      "area": "Rich, UT",
+      "source": "docs/snowrecon_us/rich/plots.json",
+      "parcels": [
+        "17-20-000-0001",
+        "17-20-000-0003"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.504807,
+      "lon": -111.39645,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-16-086-0001--16-086-0009",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "16-086-0001",
+        "16-086-0009"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.539519,
+      "lon": -111.550309,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-17-005-0003--17-008-0002",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "17-005-0003",
+        "17-008-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.582362,
+      "lon": -111.690284,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-17-008-0003--17-009-0004",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "17-008-0003",
+        "17-009-0004"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.56081,
+      "lon": -111.699581,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-17-009-0001--17-009-0002",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "17-009-0001",
+        "17-009-0002"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.575229,
+      "lon": -111.71839,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-CACHE-17-009-0003--17-010-0006",
+      "state": "UT",
+      "area": "Cache East · Cache, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "17-009-0003",
+        "17-010-0006"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.560929,
+      "lon": -111.73654,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0000-0958--00-0082-5430",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0000-0958",
+        "00-0082-5430"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.928283,
+      "lon": -111.693523,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0000-1113--00-0000-1121",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0000-1113",
+        "00-0000-1121"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.904319,
+      "lon": -111.684648,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0000-1253--00-0082-5682",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0000-1253",
+        "00-0082-5682"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.889694,
+      "lon": -111.694165,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0000-2053--00-0000-2111",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0000-2053",
+        "00-0000-2111"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.897623,
+      "lon": -111.63733,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0001-0825--00-0001-0833",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0001-0825",
+        "00-0001-0833"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.981392,
+      "lon": -111.609984,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-MORGAN-00-0002-2176--00-0002-2325",
+      "state": "UT",
+      "area": "East Canyon · Morgan, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0002-2176",
+        "00-0002-2325"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.089447,
+      "lon": -111.633648,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-SUMMIT-CWPC-4ELK-5-C--PP-S-MC-1",
+      "state": "UT",
+      "area": "Park City · Summit, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "CWPC-4ELK-5-C",
+        "PP-S-MC-1"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.635098,
+      "lon": -111.54364,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-SUMMIT-PP-59--PP-67-A-X",
+      "state": "UT",
+      "area": "Park City · Summit, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "PP-59",
+        "PP-67-A-X"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.71567,
+      "lon": -111.593618,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-SUMMIT-PP-61--PP-65-A",
+      "state": "UT",
+      "area": "Park City · Summit, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "PP-61",
+        "PP-65-A"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.71812,
+      "lon": -111.577298,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WASATCH-00-0009-9692--00-0013-5405",
+      "state": "UT",
+      "area": "Heber East · Wasatch, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "00-0009-9692",
+        "00-0013-5405"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 40.471952,
+      "lon": -111.281131,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230070012--230070039",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230070012",
+        "230070039"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.24927,
+      "lon": -111.615564,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230070021--230070023",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230070021",
+        "230070023"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.221229,
+      "lon": -111.641186,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230120211--231280034",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230120211",
+        "231280034"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.357582,
+      "lon": -111.766432,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230440009--230440010",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230440009",
+        "230440010"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.385562,
+      "lon": -111.817784,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230460044--230460076",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230460044",
+        "230460076"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.385348,
+      "lon": -111.648917,
+      "scope": "existing layout"
+    },
+    {
+      "id": "UT-WEBER-230640002--230790001",
+      "state": "UT",
+      "area": "Ogden Valley · Weber, UT",
+      "source": "docs/snowrecon_us/utah/index.json",
+      "parcels": [
+        "230640002",
+        "230790001"
+      ],
+      "published": "pass",
+      "passed_at_source": true,
+      "lat": 41.401001,
+      "lon": -111.66403,
+      "scope": "existing layout"
+    }
+  ],
+  "deferred": [],
+  "sierra_replay": {
+    "NV-CARSONCITY-702111--702112": {
+      "floor_m": 2245.8272649625746,
+      "stations": 23,
+      "method": "carson.floor_for"
+    },
+    "NV-WASHOE-12601060--13001009": {
+      "floor_m": 2206.5582754075867,
+      "stations": 18,
+      "method": "carson.floor_for"
+    }
+  }
+}
