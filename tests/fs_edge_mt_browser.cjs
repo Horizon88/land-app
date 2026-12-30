@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
 const deck='fs-edge';
-const rows=['mt'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
+const rows=['mt','id-counties'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
 const deep=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,'deep-3.json')));
 rows.push(deep.monte_cristo);
-const benchmark=rows.find(v=>v.lidar_class==='confirmed');
+const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -42,10 +42,18 @@ const benchmark=rows.find(v=>v.lidar_class==='confirmed');
         assert.ok(text.includes(row.block_id));
         if(row.snowrecon_id==='FSE-12-MT-E0EBF246D0D6F66C') assert.ok(text.includes('No ground outside mapped easements'));
         if(row.snowrecon_id==='FSE-6-MT-13EA6937E34E8E9D') assert.ok(text.includes('153.733154296875 m'));
+        if(row.area.endsWith(', ID')){
+          assert.ok(text.includes(row.lidar_followup));
+          if(row.lots[0].startsWith("Boundary:")){
+            assert.ok(row.lidar_audit.length>=3);
+            for(const line of row.lidar_audit) assert.ok(text.includes(line),line);
+          }
+          for(const line of row.dd_lines||[]) assert.ok(text.includes(line),line);
+        }
         if(deep.lines[row.snowrecon_id]){
           for(const line of deep.lines[row.snowrecon_id]) assert.ok(text.includes(line),line);
           if(row.snowrecon_id===deep.monte_cristo.snowrecon_id)assert.ok(text.includes('SR-39 seasonal closure'));
-        }else if(row.tier==='pass' && row.lidar_class==='confirmed'){
+        }else if(row.area.endsWith(', MT') && row.tier==='pass' && row.lidar_class==='confirmed'){
           assert.equal(row.dd_lines.length,6);
           for(const line of row.dd_lines) assert.ok(text.includes(line),line);
           assert.ok(text.includes(row.dd_date));
