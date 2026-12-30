@@ -577,6 +577,7 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const smallPool={...deal,tenure_class:'freehold',comp:{...comp,confidence:'low'}};
   assert.match(api.compNote(smallPool),/Low confidence · too few comparable asks for a discount/);
   assert.doesNotMatch(api.compNote(smallPool),/verify price|within 10 km/i);
+  assert.match(api.compNote({...smallPool,comp:{...smallPool.comp,verify:true}}),/verify price and area/);
   assert.match(api.compNote({...smallPool,tenure_class:'leasehold'}),/verify tenure terms/);
   assert.match(api.compNote(badPin),/Verify map pin/);
   state.sortKey='view_score';

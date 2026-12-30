@@ -143,7 +143,8 @@ def thai_tenure(r):
     if (r.get("company_owned") is True or r.get("share_transfer") is True
             or any(str(r.get(k)).casefold() in ("company", "share", "shares", "thai company", "บริษัท", "บริษัทไทย")
                    for k in ("tenure", "ownership", "land_ownership", "ownership_type"))
-            or re.search(r"พร้อม\s*บริษัท|ในนาม\s*บริษัท|(?:^|\s)บริษัท(?:ไทย)?(?=\s|$)|ถือหุ้น|โอนหุ้น|ขายหุ้น", text)
+            or str(r.get("name") or "").strip() in ("บริษัท", "บริษัทไทย")
+            or re.search(r"พร้อม\s*บริษัท|ในนาม\s*บริษัท|ถือหุ้น|โอนหุ้น|ขายหุ้น", text)
             or re.search(r"\b(?:bvi|sharehold(?:ing|er)?|(?:estate|company|equity|ownership) shares?"
                          r"|shares? (?:sale|transfer|structure|in (?:a |the )?company)|company (?:owned|ownership|sale|transfer)"
                          r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
@@ -151,9 +152,10 @@ def thai_tenure(r):
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
     # A lease option does not make the sale price a lease premium. Remove
     # only the option wording so separate evidence of a lease still wins.
-    offer = re.sub(r"\b(sale|free\s*hold)\s*(?:or|and|&|/)\s*(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?\b",
-                   r"\1", text)
-    offer = re.sub(r"\blease\s+to\s+own\b", "", offer)
+    sale = r"(?:sale|free\s*hold)"
+    lease = r"(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
+    either = r"\s*(?:or|and|&|/)\s*"
+    offer = re.sub(rf"\b(?:{sale}{either}{lease}|{lease}{either}{sale}|lease\s+to\s+own)\b", "", text)
     if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
             or re.search(r"\blease(?:\s*hold|d)?\b|\b30\s*(?:years?|yrs?|y)\s*term\b"
                          r"|สิทธิการเช่า|เช่าระยะยาว|เช่า\s*30", offer)):
@@ -735,7 +737,7 @@ def confirmed_open_view(r):
         "panoramic", "lake_view", "water_view", "mountain_view")
 
 
-def score(r, groups, duplicate=False, cohort=None):
+def score(r, groups, duplicate=False, cohort=None, had_support=None):
     r.pop("comp", None)
     w = WEIGHTS
     tp = r.get("tp") or "land"
@@ -764,6 +766,7 @@ def score(r, groups, duplicate=False, cohort=None):
     elif r.get("cf") == "Thailand":
         # A same-district apartment pool beats a region-wide view match.
         keys.sort(key=district_key, reverse=True)
+    floor_percentile = .5 if "comp_thin_n" in r else 0
     for key in keys:
         values = cohort.values if cohort else groups.get(key)
         if not values:
@@ -771,29 +774,38 @@ def score(r, groups, duplicate=False, cohort=None):
         mid, cheaper = peer_stats(values, unit)
         ratio = unit / mid
         local = bool(cohort.radius_km) if cohort else district_key(key)
-        # Preserve the suspicious-price check for local asks, even for complex tenure.
-        indicative = indicative_only(r, len(values) - 1, local)
-        if (cohort and r.get("pin_flag")) or (indicative and (not local or ratio >= .2)):
-            # Keep the estimate and peer observations, with no price points.
+        n = len(values) - 1
+        if (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local):
+            # Regional estimates never supply a local price signal.
             if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
-                r["comp"] = local_comp(r, key, len(values) - 1, mid, ratio, cohort)
+                r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
             break
         if ratio < .2:
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
             break
+        indicative = indicative_only(r, n, local)
         if (cohort or local_key(key)) and not blocked and ratio <= MAX_LOCAL_RATIO:
-            n = len(values) - 1
             r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
-            if needs_discount_verification(ratio, n):
-                if r.get("cf") == "Thailand":
-                    # Sparse evidence after tenure filtering is not a bad ask.
+            if needs_discount_verification(ratio, n) and not tenure_pool(r):
+                # Unknown sales also need the ordinary deep-discount check.
+                # Withhold credit without penalizing a loss of previously sufficient peers.
+                if r.get("cf") == "Thailand" and had_support and had_support(r, key):
+                    indicative = True
+                else:
+                    warnings.append("⚠ verify price and area")
+                    if r.get("cf") == "Thailand":
+                        r["comp"]["verify"] = True
+                    points -= w["outlier"]
+                    blocked = True
                     break
-                warnings.append("⚠ verify price and area")
-                points -= w["outlier"]
-                blocked = True
-                break
+        if indicative:
+            # A premium gets its actual percentile, never the median floor.
+            # This only distinguishes weak from standard, without price points.
+            if n < MIN_DEEP_DISCOUNT_PEERS:
+                floor_percentile = .5 if ratio <= 1 else cheaper
+            break
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
         if cheaper >= .6:
@@ -852,17 +864,8 @@ def score(r, groups, duplicate=False, cohort=None):
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.
-    # A thin local market only withholds price points. It never forces weak on
-    # its own: an otherwise clean row is judged as if priced at parity (half
-    # the percentile credit); any ⚠ penalty keeps the usual floor. Deal
-    # promotion stays blocked via comp_thin_n or low confidence. Keep
-    # comp_thin_n for the actual count within 10 km, not a selected subset.
-    comp = r.get("comp") or {}
-    thin = "comp_thin_n" in r or (comp.get("confidence") == "low"
-                                  and comp.get("scope") in ("radius", "area")
-                                  and comp["n"] < MIN_DEEP_DISCOUNT_PEERS)
     soft = r.get("pin_flag") == "at sea" or (
-        thin and not warnings and result + w["percentile"] / 2 >= 25)
+        not warnings and round(points + w["percentile"] * floor_percentile) >= 25)
     r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -887,6 +890,10 @@ def rank_listings(rows):
     benchmark(rows, urls)
     local = th_local_comps.LocalMarket()
     subjects = {}
+    # Count support before the split only for the deep-discount guard.
+    # Neither index below can supply the median, percentile or discount.
+    unsplit = th_local_comps.LocalMarket()
+    unsplit_counts = Counter()
     for r in rows:
         unit, keys = comparison(r) if urls[r.get("u")] == 1 else (0, [])
         if th_local_comps.applies(r):
@@ -900,12 +907,26 @@ def rank_listings(rows):
                 # is still judged against its region but never sets anyone's price.
                 if r.get("pin_flag") != "at sea":
                     local.add(key, peer)
+                    unsplit.add(key[:3], peer)
                 subjects[id(r)] = (key, peer)
         elif unit > 0:
             for key in keys:
                 buckets[tenure_pool(r), key].append(unit)
+                if r.get("cf") == "Thailand":
+                    unsplit_counts[key] += 1
         countries[r.get("cf")] += 1
     local.prepare()
+    unsplit.prepare()
+
+    def had_support(r, key):
+        # Both counts include the subject. Repeat the same radius, size,
+        # view and deduplication rules before attributing a loss to tenure.
+        if id(r) in subjects:
+            market_key, subject = subjects[id(r)]
+            before = unsplit.select(market_key[:3], subject)
+            return bool(before.radius_km) and len(before.values) > MIN_DEEP_DISCOUNT_PEERS
+        return unsplit_counts[key] > MIN_DEEP_DISCOUNT_PEERS
+
     groups = defaultdict(dict)
     for (tenure, key), values in buckets.items():
         if len(values) >= (MIN_LOCAL_PEERS + 1 if local_key(key) else MIN_COMPS):
@@ -914,7 +935,8 @@ def rank_listings(rows):
     candidates = defaultdict(list)
     for r in rows:
         cohort = local.select(*subjects[id(r)]) if id(r) in subjects else None
-        if score(r, groups[tenure_pool(r)], duplicate=urls[r.get("u")] > 1, cohort=cohort):
+        if score(r, groups[tenure_pool(r)], duplicate=urls[r.get("u")] > 1, cohort=cohort,
+                 had_support=had_support):
             candidates[r["cf"]].append(r)
     for cf, market in candidates.items():
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
