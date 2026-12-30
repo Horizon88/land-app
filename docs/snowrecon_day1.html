@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SnowRecon · Hokkaido Day 1</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f4f1;
+      color: #152e31;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 770px;
+      margin: auto;
+      padding: 20px 16px 72px;
+    }
+    header {
+      background: #10343d;
+      color: white;
+      border-radius: 18px;
+      padding: 20px;
+      background-image: linear-gradient(130deg, #11343c, #125958);
+    }
+    header p {
+      color: #d0ede6;
+      margin: 8px 0 0;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 5px 0;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 26px 0 8px;
+      letter-spacing: -0.025em;
+    }
+    h3,
+    p {
+      margin: 5px 0;
+    }
+    small {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 17px;
+    }
+    .grid div {
+      font-size: 13px;
+      border-top: 1px solid #ffffff55;
+      padding-top: 8px;
+    }
+    b {
+      display: block;
+      font-size: 22px;
+    }
+    article,
+    details {
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: white;
+      margin: 8px 0;
+      border: 1px solid #dce4df;
+      overflow-wrap: anywhere;
+    }
+    .line,
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 650;
+    }
+    summary {
+      cursor: pointer;
+    }
+    summary:before {
+      content: "+";
+      color: #267468;
+    }
+    details[open] summary:before {
+      content: "−";
+    }
+    summary span:first-child {
+      flex: 1;
+    }
+    .chip {
+      font-size: 12px;
+      font-weight: 650;
+      border-radius: 8px;
+      padding: 3px 8px;
+      color: #145347;
+      background: #dff3e9;
+    }
+    .warn {
+      color: #854112;
+      background: #ffead0;
+    }
+    a {
+      color: #08625c;
+      font-weight: 650;
+      text-underline-offset: 3px;
+    }
+    .muted {
+      font-size: 13px;
+      color: #475e61;
+    }
+    .map {
+      height: 285px;
+      border-radius: 8px;
+      background: #dae5e4;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+    }
+    td {
+      padding: 4px 0;
+      border-bottom: 1px solid #e2ebe7;
+    }
+    td:last-child {
+      text-align: right;
+    }
+  </style>
+  <main id="app"><p>Loading the survey queue…</p></main>
+  <script src="vendor/leaflet.js"></script>
+  <script>
+    const app = document.getElementById("app");
+    function add(parent, tag, text, cls) {
+      const el = document.createElement(tag);
+      el.textContent = text ?? "";
+      if (cls) el.className = cls;
+      parent.append(el);
+      return el;
+    }
+    function chip(el, status) {
+      add(
+        el,
+        "span",
+        status,
+        ["done", "ready", "compared"].includes(status) ? "chip" : "chip warn",
+      );
+    }
+    function detail(parent, title, status) {
+      const el = add(parent, "details"),
+        line = add(el, "summary");
+      add(line, "span", title);
+      chip(line, status);
+      return el;
+    }
+    function forest(el, r) {
+      if (r.area_m2 === undefined) return;
+      for (const item of r.differences)
+        add(
+          el,
+          "p",
+          item.review +
+            " · " +
+            item.side +
+            " · " +
+            item.m2 +
+            " m² · " +
+            item.width_m +
+            " m wide",
+        );
+      add(
+        el,
+        "p",
+        "Protected area · register " +
+          r.protected_m2.toFixed(2) +
+          " m² · A13 " +
+          r.a13_m2.toFixed(2) +
+          " m²",
+      );
+      add(
+        el,
+        "p",
+        "Mapped " +
+          r.covered_m2.toFixed(2) +
+          " m² of " +
+          r.area_m2.toFixed(2) +
+          " m²",
+        "muted",
+      );
+      for (const [k, v] of Object.entries(r.classes_m2))
+        add(el, "p", "森林種類 " + k + " · " + v.toFixed(2) + " m²", "muted");
+      for (const [k, v] of Object.entries(r.type_share))
+        add(el, "p", "林種 " + k + " · " + (100 * v).toFixed(2) + "%", "muted");
+    }
+    function site(r, status) {
+      const el = add(app, "article"),
+        line = add(el, "div", null, "line");
+      add(line, "strong", r.town + " · " + r.lots.length + " lots");
+      chip(line, status);
+      add(
+        el,
+        "p",
+        r.id.slice(0, 12) +
+          " · " +
+          r.refs.map((p) => p.所在 + " " + p.地番).join(" / "),
+        "muted",
+      );
+      add(
+        el,
+        "p",
+        "Relief " +
+          r.relief_1a +
+          " m · natural median " +
+          r.median +
+          " m · p25 " +
+          r.p25 +
+          " m",
+      );
+      if (r.graded_3m != null)
+        add(
+          el,
+          "p",
+          "Graded returns " + r.graded_3m + " / " + r.graded_5m + " m",
+        );
+      add(
+        el,
+        "p",
+        "Road " + r.road_m + " m · sustained steep " + r.steep + " m",
+      );
+      if (r.needs.length)
+        add(el, "p", "Pending acceptance · " + r.needs.join(" · "));
+      const div = add(el, "div", null, "map"),
+        map = L.map(div, { scrollWheelZoom: false });
+      L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {
+        attribution: "GSI Japan",
+        maxZoom: 18,
+      }).addTo(map);
+      const outline = L.geoJSON(r.geometry, {
+        style: { color: "#007265", weight: 3, fillOpacity: 0.17 },
+      }).addTo(map);
+      for (const [k, path] of Object.entries(r.paths || {}))
+        L.geoJSON(path, {
+          style: { color: k === "cat" ? "#bc5100" : "#643caa", weight: 3 },
+        }).addTo(map);
+      map.fitBounds(outline.getBounds(), { padding: [14, 14] });
+      add(el, "p", "Orange cat route · purple returns", "muted");
+      const table = add(el, "table");
+      for (const [k, [name, km]] of Object.entries(r.travel)) {
+        const tr = add(table, "tr");
+        add(tr, "td", k + " · " + name);
+        add(tr, "td", km.toFixed(2) + " km");
+      }
+      return el;
+    }
+    function render(d) {
+      app.replaceChildren();
+      const dry = d.mode === "dry-run",
+        towns = Object.entries(d.work.towns),
+        pre = d.precheck;
+      const head = add(app, "header");
+      add(head, "small", "SNOWRECON  /  HOKKAIDO  ·  " + d.mode.toUpperCase());
+      add(head, "h1", "Day 1 survey queue");
+      add(
+        head,
+        "p",
+        "CKAN " +
+          (d.probe.status ?? "unreachable") +
+          " · " +
+          d.probe.utc.slice(0, 16).replace("T", " ") +
+          " UTC",
+      );
+      add(
+        head,
+        "p",
+        dry
+          ? "Offline rehearsal. No live archive downloads or new lookup rows."
+          : "Completed towns retain their results on retry.",
+      );
+      const grid = add(head, "div", null, "grid");
+      const lookups = towns.flatMap(([n]) => {
+        const t = d.results[n];
+        return t.ledger
+          ? t.ledger.rows.filter((r) => t.lookups.includes(r.id))
+          : [];
+      });
+      for (const [count, label] of [
+        [towns.length, "towns"],
+        [towns.reduce((s, [n, q]) => s + q.gaps.length, 0), "AMX gaps"],
+        [d.requests.length, "archives"],
+      ]) {
+        const box = add(grid, "div");
+        add(box, "b", count);
+        add(box, "span", label);
+      }
+      add(app, "h2", "Phase B by town");
+      add(
+        app,
+        "p",
+        "Only 三笠市 had mapped lots in Run 129. 恵庭市 and 千歳市 still need a full survey.",
+        "muted",
+      );
+      for (const [name, q] of towns) {
+        const t = d.results[name],
+          el = add(app, "article", null, "town"),
+          line = add(el, "div", null, "line");
+        const a = add(line, "a", name + " ↗");
+        a.href =
+          q.run === 127
+            ? "snowrecon_niseko_coast.html"
+            : "snowrecon_furano_rusutsu_fringe.html";
+        chip(line, t.status);
+        add(
+          el,
+          "p",
+          q.cells.length +
+            " cells · " +
+            (q.gaps.length === q.cells.length
+              ? "unmapped"
+              : q.sets.toLocaleString("en-US") + " AMX sets") +
+            (q.gaps.length ? " · " + q.gaps.length + " gaps" : ""),
+          "muted",
+        );
+        if (t.ledger)
+          add(
+            el,
+            "p",
+            t.ledger.rows.length +
+              " MOJ sets · " +
+              t.moj_gaps.length +
+              " gaps · " +
+              t.lookups.length +
+              " lookups",
+          );
+      }
+      const requests = detail(
+        app,
+        "Archive plan",
+        d.requests.length + " files",
+      );
+      for (const t of d.requests) {
+        const a = d.archives[t.key];
+        add(
+          requests,
+          "p",
+          t.key +
+            " · " +
+            t.copies +
+            "× " +
+            (a.bytes ?? t.bytes ?? "unknown size") +
+            (a.bytes || t.bytes ? " bytes" : "") +
+            " · " +
+            a.status +
+            (a.http ? " " + a.http : ""),
+          "muted",
+        );
+      }
+      add(app, "h2", "Local parcel checks");
+      const prior = d.work.prior;
+      add(
+        app,
+        "p",
+        prior.filter((r) => r.status === "already_audited").length +
+          " source references already audited. " +
+          prior.filter((r) => r.status === "unselected_trial").length +
+          " unselected trials remain in the ledger.",
+        "muted",
+      );
+      for (const [k, r] of Object.entries(pre.local)) {
+        if (!r.audit) {
+          add(
+            app,
+            "article",
+            k +
+              " · below 95% lot match · " +
+              r.agreement.map((v) => 100 * v + "%").join(" / "),
+          );
+          continue;
+        }
+        const el = site(r, dry ? "local audit only" : r.gate);
+        add(
+          el,
+          "p",
+          Object.keys(r.adjacent).length +
+            " adjoining lots · " +
+            r.agreement.map((v) => (100 * v).toFixed(3) + "%").join(" / ") +
+            " match",
+          "muted",
+        );
+      }
+      for (const r of lookups) site(r, r.status);
+      add(app, "h2", "Forest cross-check");
+      add(
+        app,
+        "p",
+        "2014 register against A13. Information only. Shares use mapped stand area. Unmapped land is unknown.",
+        "muted",
+      );
+      const results = dry ? pre.forest : d.forest;
+      if (dry)
+        add(
+          app,
+          "p",
+          "Cached comparison · live double-download pending",
+          "muted",
+        );
+      for (const [k, r] of Object.entries(results).sort(
+        (a, b) =>
+          Number(b[1].status === "forest_review") -
+          Number(a[1].status === "forest_review"),
+      )) {
+        const el = detail(
+          app,
+          (d.candidates[k] || [k.slice(0, 12)])
+            .map((s) => s.slice(0, 12))
+            .join(" / "),
+          r.status,
+        );
+        el.open = r.status === "forest_review";
+        forest(el, r);
+      }
+      add(app, "a", "Full ledger and exact measurements").href =
+        "snowrecon_day1.json";
+    }
+    fetch("snowrecon_day1.json")
+      .then((r) => r.json())
+      .then(render)
+      .catch((e) => {
+        app.textContent = "Survey unavailable · " + e.message;
+        throw e;
+      });
+  </script>
+</html>
