@@ -12,25 +12,36 @@ def test_study():
     report = wy.read(wy.REPORT)
     assert wy.read(wy.SHARD)["rows"] == []
     old = wy.read(wy.OUT / "report.json")
-    assert not [r for r in old["cells"] if r["cell"] in wy.AUDIT and r["routed"]]
-    assert wy.AUDIT == (174, 190, 191, 206, 207)
+    prior = {r["cell"]: r for r in old["cells"]}
+    index = wy.read(wy.OUT / "index.json")["rows"]
     impact = wy.read(wy.DATA / "snowrecon_us_awdb_impact.json")
-    changes = {r["cell"]: r for r in impact["other_r0_grids"] if r["deck"] == "wy-sweep"}
-    assert tuple(r["cell"] for r in report["cells"]) == wy.AUDIT
+    changes = {
+        r["cell"]: r
+        for r in impact["other_r0_grids"]
+        if r["deck"] == "wy-sweep"
+        and r["before"]["floor_m"] is not None
+        and r["after"]["floor_m"] is not None
+        and r["after"]["floor_m"] < r["before"]["floor_m"]
+    }
+    assert tuple(r["cell"] for r in report["cells"]) == tuple(sorted(changes)) == wy.CELLS
     for r in report["cells"]:
         i = r["cell"]
         assert r["old_floor_m"] == changes[i]["before"]["floor_m"]
         assert r["new_floor_m"] == changes[i]["after"]["floor_m"]
-        assert not r["reevaluated"] and not r["crossings"]
-        if i in wy.FRESH:
-            assert r["lower_inclusive_m"] == r["new_floor_m"] + 150
-            assert r["upper_exclusive_m"] == r["old_floor_m"] + 150
-            assert 0 <= r["outside_public_tribal_m2"] <= r["query_m2"] <= r["band_m2"]
-            assert r["band_pixels"] > 0 and r["batch_counts"]
-            assert sum(r["classification"].values()) == r["band_parcels"]
-            assert not r["classification"].get("private")
-        else:
-            assert "batch_counts" not in r
+        assert r["previously_routed"] == prior[i]["routed"] == 0
+        assert r["indexed_rows"] == sum(v["zone"] == f"WY-{i}" for v in index) == 0
+        assert r["crossing_status"] == "not applicable: no prior routed rows"
+        assert r["mode"] == "delta"
+        assert r["lower_inclusive_m"] == r["new_floor_m"] + 150
+        assert r["upper_exclusive_m"] == r["old_floor_m"] + 150
+        assert 0 <= r["outside_public_tribal_m2"] <= r["query_m2"] <= r["band_m2"]
+        assert r["dem_sha256"] == old["dem"][r["dem_tile"]]
+        assert r["dem_tile"] == ("n45w111" if i == 206 else "n45w110")
+        assert r["band_pixels"] >= r["query_pixels"] > 0
+        assert len(r["batch_counts"]) == len(r["batch_sha256"]) > 0
+        assert max(r["batch_counts"]) <= r["records"] <= sum(r["batch_counts"])
+        assert sum(r["classification"].values()) == r["band_parcels"]
+        assert not r["classification"].get("private")
     assert report["passes"] == report["new_sites"] == report["routed"] == 0
     assert report["max_vertical_above_floor_m"] is None
     for path, expected in report["unchanged"].items():
@@ -120,3 +131,11 @@ def test_exclusions_and_privacy():
     assert report["disk"]["dem_scratch_bytes"] == 0
     for key in ("free_before_bytes", "free_before_publish_bytes"):
         assert report["disk"][key] > 4 * 2**30
+
+
+def test_prior_inventory_requires_replay_if_either_source_has_a_route():
+    rows = wy.read(wy.OUT / "index.json")["rows"]
+    with pytest.raises(ValueError, match="routed-row replay"):
+        wy.prior_inventory(206, {"routed": 1}, rows)
+    with pytest.raises(ValueError, match="routed-row replay"):
+        wy.prior_inventory(int(rows[0]["zone"].split("-")[1]), {"routed": 0}, rows)

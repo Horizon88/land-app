@@ -2903,7 +2903,7 @@ def check_base_usfs_study():
 def check_wy_rescreen():
     import hashlib
     for name, digest in {
-        "rescreen/report.json": "520cd5785636599a02bbf8cebf88be4382ca2302efb21971c63446a6fe2e3c63",
+        "rescreen/report.json": "72d54cf2ba4bca73f078c17756872d7ab43c312cf536c9bffe058eefd8e30bff",
         "rescreen.json": "d54594f571f93d9d073e50361e3ea1a1a4c737551fd432e155b51e3f5d555ec7",
     }.items():
         require(hashlib.sha256((DOCS / "snowrecon_us/wy-sweep" / name).read_bytes()).hexdigest() == digest,

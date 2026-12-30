@@ -15,8 +15,7 @@ from snowrecon_wy_sweep import mt, us, swan, belt, WY, OUT
 
 ROOT = OUT.parents[2]
 DATA = ROOT / "data"
-FRESH = (174, 190, 191)
-AUDIT = FRESH + (206, 207)
+CELLS = (174, 190, 191, 206, 207)
 REPORT = OUT / "rescreen/report.json"
 SHARD = OUT / "rescreen.json"
 FIELDS = "parcelnb"
@@ -37,6 +36,18 @@ def cached(name, url):
     return (us.sl.CACHE / name).read_text()
 
 
+def prior_inventory(i, cell, rows):
+    # The published index omits some rejected routes, so check both sources.
+    indexed = sum(v["zone"] == f"WY-{i}" for v in rows)
+    if cell["routed"] or indexed:
+        raise ValueError(f"Cell {i} needs a routed-row replay before publishing")
+    return dict(
+        previously_routed=cell["routed"],
+        indexed_rows=indexed,
+        crossing_status="not applicable: no prior routed rows",
+    )
+
+
 def audit():
     manual = read(DATA / "snowrecon_us_awdb_manual.json")
     impact = read(DATA / "snowrecon_us_awdb_impact.json")
@@ -53,7 +64,7 @@ def audit():
     result = {}
     for r in impact["other_r0_grids"]:
         i = r["cell"]
-        if r["deck"] != "wy-sweep" or i not in AUDIT:
+        if r["deck"] != "wy-sweep" or i not in CELLS:
             continue
         lat, lon = r["lat"], r["lon"]
         with patch.object(us.sl, "fetch", cached):
@@ -66,8 +77,6 @@ def audit():
             or fits[i]["floor_m"] != old["floor_m"]
         ):
             raise ValueError("Fit mismatch")
-        if cells[i]["routed"] or any(v["zone"] == f"WY-{i}" for v in index["rows"]):
-            raise ValueError("Original inventory changed; audit routed rows before continuing")
         result[i] = dict(
             cell=i,
             old_floor_m=old["floor_m"],
@@ -75,12 +84,10 @@ def audit():
             se_m=new["se_m"],
             stations=r["stations"],
             previously_masked=i not in baseline["unverified_cells"] and (OUT / f"masks/{i}.bin").exists(),
-            previously_routed=cells[i]["routed"],
-            reevaluated=[],
-            crossings=[],
-            mode="delta" if i in FRESH else "audit only",
+            **prior_inventory(i, cells[i], index["rows"]),
+            mode="delta",
         )
-    if tuple(result) != AUDIT:
+    if tuple(result) != CELLS:
         raise ValueError("Cell list")
     return result
 
@@ -108,59 +115,67 @@ def masks(info):
     with sweep.fiona.open("zip://" + str(mt.CACHE / swan.TRIBES)) as src:
         tribes = sh.STRtree([sh.geometry.shape(f.geometry) for f in src.filter(bbox=land.bounds)])
     os.environ["SWEEP_IN_MEMORY"] = "1"
-    path, digest, mem = sweep.tile("n45w110")
-    if digest != old["dem"]["n45w110"]:
-        raise ValueError("DEM mismatch")
-    try:
-        for i in FRESH:
-            guard()
-            r = info[i]
-            fit = read(OUT / "fits.json")["rows"][i]
-            if fit["cell"] != i or sweep.sources(fit) != ["n45w110"]:
-                raise ValueError("Bounds")
-            b = sweep.bounds(fit)
-            cell = sh.box(*b)
-            arr, grid = sweep.merge([path], bounds=b)
-            z = arr[0].astype(float)
-            inside = sweep.raster([land.intersection(cell)], z.shape, grid)
-            limit = us.CFG["minimum_vertical_m"]
-            low = r["new_floor_m"] + limit
-            high = r["old_floor_m"] + limit
-            band = inside & (z >= low) & (z < high)
-            blocked = np.zeros(z.shape, bool)
-            for tree in (public, tribes):
-                blocked |= sweep.raster(tree.geometries[tree.query(cell)], z.shape, grid)
-            query = band & ~binary_erosion(blocked, iterations=2)
-            if not r["previously_masked"]:
-                raise ValueError("The three pinned #217 masks are required")
-            packed = (OUT / f"masks/{i}.bin").read_bytes()
-            if (
-                hashlib.sha256(packed).hexdigest() != cells[i]["sha256"]
-                or list(grid)[:6] != cells[i]["affine"][:6]
-            ):
-                raise ValueError("Original mask mismatch")
-            prior = (
-                np.unpackbits(np.frombuffer(zlib.decompress(packed), dtype=np.uint8), count=query.size)
-                .reshape(query.shape)
-                .astype(bool)
-            )
-            query &= ~prior
-            r.update(
-                lower_inclusive_m=low,
-                upper_exclusive_m=high,
-                band_pixels=int(band.sum()),
-                band_m2=area(band, grid),
-                outside_public_tribal_m2=area(band & ~blocked, grid),
-                query_pixels=int(query.sum()),
-                query_m2=area(query, grid),
-                mask_sha256=hashlib.sha256(np.packbits(query)).hexdigest(),
-                dem_sha256=digest,
-            )
-            print(i, r["band_m2"], r["outside_public_tribal_m2"], r["query_pixels"], flush=True)
-            yield i, query, grid
-    finally:
-        if mem:
-            mem.close()
+    fits = read(OUT / "fits.json")["rows"]
+    by_tile = defaultdict(list)
+    for i in CELLS:
+        (tile,) = sweep.sources(fits[i])
+        by_tile[tile].append(i)
+    for tile, ids in by_tile.items():
+        guard()
+        path, digest, mem = sweep.tile(tile)
+        try:
+            if digest != old["dem"][tile]:
+                raise ValueError("DEM mismatch")
+            for i in ids:
+                guard()
+                r = info[i]
+                fit = fits[i]
+                if fit["cell"] != i:
+                    raise ValueError("Bounds")
+                b = sweep.bounds(fit)
+                cell = sh.box(*b)
+                arr, grid = sweep.merge([path], bounds=b)
+                z = arr[0].astype(float)
+                inside = sweep.raster([land.intersection(cell)], z.shape, grid)
+                limit = us.CFG["minimum_vertical_m"]
+                low = r["new_floor_m"] + limit
+                high = r["old_floor_m"] + limit
+                band = inside & (z >= low) & (z < high)
+                blocked = np.zeros(z.shape, bool)
+                for tree in (public, tribes):
+                    blocked |= sweep.raster(tree.geometries[tree.query(cell)], z.shape, grid)
+                query = band & ~binary_erosion(blocked, iterations=2)
+                if not r["previously_masked"]:
+                    raise ValueError("The pinned #217 masks are required")
+                packed = (OUT / f"masks/{i}.bin").read_bytes()
+                if (
+                    hashlib.sha256(packed).hexdigest() != cells[i]["sha256"]
+                    or list(grid)[:6] != cells[i]["affine"][:6]
+                ):
+                    raise ValueError("Original mask mismatch")
+                prior = (
+                    np.unpackbits(np.frombuffer(zlib.decompress(packed), dtype=np.uint8), count=query.size)
+                    .reshape(query.shape)
+                    .astype(bool)
+                )
+                query &= ~prior
+                r.update(
+                    lower_inclusive_m=low,
+                    upper_exclusive_m=high,
+                    band_pixels=int(band.sum()),
+                    band_m2=area(band, grid),
+                    outside_public_tribal_m2=area(band & ~blocked, grid),
+                    query_pixels=int(query.sum()),
+                    query_m2=area(query, grid),
+                    mask_sha256=hashlib.sha256(np.packbits(query)).hexdigest(),
+                    dem_tile=tile,
+                    dem_sha256=digest,
+                )
+                print(i, r["band_m2"], r["outside_public_tribal_m2"], r["query_pixels"], flush=True)
+                yield i, query, grid
+        finally:
+            if mem:
+                mem.close()
 
 
 def screened():
@@ -269,7 +284,7 @@ def screen(info):
     prior = reserved()
     seen = set()
     pool = {}
-    area = sh.box(-110, 44.04, -109.2, 44.68)
+    area = sh.box(-110.4, 44.04, -109.2, 45.0)
     tribal = sh.STRtree([g for _, g in belt.tiger(swan.TRIBES, area)])
     public, usfs = sweep.fee(WY)
     for i, mask, grid in masks(info):
@@ -354,7 +369,7 @@ def route(pool):
 
     public, forest = sweep.fee(WY)
     rows = []
-    for i in FRESH:
+    for i in CELLS:
         polys = {k: swan.project(g) for k, (cell, g) in pool.items() if cell == i}
         if not polys:
             continue
@@ -412,8 +427,8 @@ def publish(info, pool, initial):
     ]
     report = dict(
         cells=list(info.values()),
-        reevaluated_rows=sum(len(c["reevaluated"]) for c in info.values()),
-        band_parcels=sum(info[i]["band_parcels"] for i in FRESH),
+        reevaluated_rows=sum(c["previously_routed"] for c in info.values()),
+        band_parcels=sum(info[i]["band_parcels"] for i in CELLS),
         eligible_parcels=len(pool),
         routed=len(rows),
         tiers={k: tiers[k] for k in ("pass", "discretion", "near", "unverified", "fail")},
