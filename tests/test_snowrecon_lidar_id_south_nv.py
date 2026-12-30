@@ -81,10 +81,18 @@ def test_inherit(st, n):
             and src["passed"] == r["passed_at_source"] == False
         )
         assert k in s["members"] and set(src["lots"]) <= set(s["lots"])
-        assert (
-            r["lidar_class"] == s["lidar_check"]["status"]
-            and r["lidar_pass"] == s["lidar_pass"]
-        )
+        assert r == w.layout_result(src, s)
+        if r["inherited"]:
+            assert r["reference_class"] == s["lidar_check"]["status"]
+            assert r["reason"] and not r["lidar_pass"]
+            assert (
+                r["proposed_tier_under_standing_rules"]
+                == r["lidar_class"]
+                == "pending_lidar"
+            )
+        else:
+            assert r["lidar_class"] == s["lidar_check"]["status"]
+            assert r["lidar_pass"] == s["lidar_pass"]
     for row in cards["rows"]:
         if w.key(row) in actual:
             assert row["tier"] == "pending_lidar" and not row["passed"]
@@ -210,3 +218,16 @@ def test_privacy():
             path.read_text(),
             re.I,
         )
+
+
+def test_elko_confirmation_is_limited_to_measured_pair():
+    elko = next(s for s in sites.values() if s["area"] == "Elko, NV")
+    exact = "OBW-NV-40878908197ABB81"
+    assert len(elko["members"]) == 6
+    assert [k for k in layouts if layouts[k]["lidar_pass"]] == [exact]
+    for k in set(elko["members"]) - {exact}:
+        assert layouts[k]["inherited"] and layouts[k]["reference_class"] == "confirmed"
+        assert layouts[k]["proposed_tier_under_standing_rules"] == "pending_lidar"
+        assert not layouts[k]["lidar_pass"] and layouts[k]["reason"]
+    card = next(row for row in cards["rows"] if w.key(row) == exact)
+    assert "Road reach unverified" in card["blockLidar"]

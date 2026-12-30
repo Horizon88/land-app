@@ -10,7 +10,7 @@ The 136 pending layouts in #325 resolve to ten connected sites. A site joins lay
 | Elko | 6 | 1 | Previously confirmed |
 | Washoe | 8 | 1 | Incomplete COG coverage |
 
-The class belongs to the measured reference. **130 layouts inherit evidence** because their lots or floor differ. Five Idaho references and the Elko pair reuse #304 or #315. The audit copies the original metrics, including their limitations. Older checks without private road evidence leave that route unknown. A previously measured reference must fit wholly inside the site's lot set. Partial overlaps with larger historical assemblies are recorded in related claims. No plot changes tier. Only matching geometry and floor get a mapped route.
+The class belongs to the measured reference. **130 layouts inherit evidence** because their lots or floor differ. These layouts remain pending with a reason and a separate reference class. Only the measured Elko pair gets a positive lidar result. The five other Elko layouts do not have independent measurements. Five Idaho references and the Elko pair reuse #304 or #315. The audit copies the original metrics, including their limitations. Older checks without private road evidence leave that route unknown. A previously measured reference must fit wholly inside the site's lot set. Partial overlaps with larger historical assemblies are recorded in related claims. No plot changes tier. Only matching geometry and floor get a mapped route.
 
 The two fresh Valley returns measure 93.5030517578125 m and 91.4229736328125 m. Both reach a road cell. The return gate rules out both. Elko's existing pair has no verified private road connection. See its linked diligence file. No new site qualified for handoff.
 

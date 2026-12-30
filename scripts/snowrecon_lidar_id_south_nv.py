@@ -344,6 +344,32 @@ def resolve(work, st, lots, rows, kind, ref):
     return site
 
 
+def matches_reference(v, s):
+    return set(v["lots"]) == set(s["measured_lots"]) and v["floor_m"] == s["floor_m"]
+
+
+def layout_result(v, s):
+    exact = matches_reference(v, s)
+    result = dict(
+        site="+".join(s["lots"]),
+        inherited=not exact,
+        published=v["tier"],
+        passed_at_source=v["passed"],
+        floor_m=v["floor_m"],
+        lidar_class=s["lidar_check"]["status"] if exact else "pending_lidar",
+        lidar_pass=exact and s["lidar_pass"],
+        proposed_tier_under_standing_rules=s["proposed_tier_under_standing_rules"]
+        if exact
+        else "pending_lidar",
+    )
+    if not exact:
+        result["reference_class"] = s["lidar_check"]["status"]
+        result["reason"] = (
+            "Site evidence only. No independent lidar result for this lot set and floor."
+        )
+    return result
+
+
 def card(work, v, s):
     uid = key(v)
     st = s["state"]
@@ -355,7 +381,7 @@ def card(work, v, s):
         if c["lots"][i]["strip"]
     ]
     m = s.get("metrics", {})
-    exact = set(v["lots"]) == set(s["measured_lots"]) and v["floor_m"] == s["floor_m"]
+    exact = matches_reference(v, s)
     status = s["lidar_check"]["status"]
     label = f"{len(s['members'])} linked layouts · "
     if m:
@@ -377,6 +403,8 @@ def card(work, v, s):
         label += status.replace("_", " ") + " · " + s["lidar_check"]["reason"]
     if m.get("private_road"):
         label += " · private road: " + m["private_road"]["status"]
+        if not m["private_road"].get("route"):
+            label += " · Road reach unverified."
     if s.get("diligence"):
         label += " · Owner type, exchange/deed limits, easements and winter access unknown. No listing match, sale status unknown."
     return dict(
@@ -430,19 +458,7 @@ def publish(work):
                 status=s["lidar_check"]["status"],
             )
         for v in group:
-            rows[key(v)] = dict(
-                site=sitekey,
-                inherited=set(v["lots"]) != set(s["measured_lots"])
-                or v["floor_m"] != s["floor_m"],
-                published=v["tier"],
-                passed_at_source=v["passed"],
-                floor_m=v["floor_m"],
-                lidar_class=s["lidar_check"]["status"],
-                lidar_pass=s["lidar_pass"],
-                proposed_tier_under_standing_rules=s[
-                    "proposed_tier_under_standing_rules"
-                ],
-            )
+            rows[key(v)] = layout_result(v, s)
         cards.append(card(work, group[0], s))
         if s.get("metrics"):
             pass_lots = {
