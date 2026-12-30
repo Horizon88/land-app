@@ -2901,6 +2901,8 @@ def check_base_usfs_study():
 
 
 def main():
+    from check_r2_id import check as check_r2_id
+    check_r2_id()
     from check_wy_snow_evidence import check as check_wy_snow
     check_wy_snow()
     check_base_usfs_study()
