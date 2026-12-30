@@ -2029,6 +2029,44 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_discretion_sweep():
+    import hashlib
+    import csv
+    name = "snowrecon_discretion_sweep"
+    report = DOCS / (name + ".json")
+    records = json.loads(report.read_bytes())
+    local, pending = [DOCS.parent / "data" / (name + suffix + ".csv") for suffix in ("", "_pending_moj")]
+    fields = "lot_count town source id tier metric measured_m shortfall_m needs lane".split()
+    for path, extra in [(local, ["所在", "地番"]), (pending, ["geometry_sha256"])]:
+        with path.open() as f:
+            reader = csv.DictReader(f)
+            require(reader.fieldnames == fields + extra, path)
+            for row in reader:
+                require(None not in row and row["tier"] == "discretion", path)
+                if path == pending:
+                    require(row["lane"] == "pending_moj" and re.fullmatch("[a-f0-9]{64}", row["geometry_sha256"]), path)
+                else:
+                    require(row["lane"] == "local" and row["所在"] and row["地番"], path)
+    for row in records["rows"] + records["frontier"]:
+        if "cat_path" in row:
+            require(coordinates(row["cat_path"], 1), report)
+        for g in ([row["geometry"]] if "geometry" in row else []) + row.get("members", []):
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon")
+                    and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), report)
+        require("refs" not in row or row["lane"] == "local" and row["gates"]["audit"] is True
+                and all(set(ref) == {"所在", "地番"} for ref in row["refs"]), report)
+    shots = sorted((DOCS / "evidence/run117").iterdir())
+    require(0 < len(shots) <= 6 and all(p.suffix == ".png" and p.stat().st_size <= 300000 for p in shots), report)
+    digest = hashlib.sha256()
+    for path in [report, report.with_suffix(".html"), local, pending, *shots]:
+        raw = path.read_bytes()
+        if path not in shots:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path)
+        digest.update(path.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "1ba34ea0c5ed5d4d64c373c88b46d882453f0c937f4017756b79a713e1c8803a", report)
+
+
 def check_fewlot_niseko_ring():
     """Run 115 permits only geometry and derived evidence, never lot labels."""
     import hashlib
@@ -2926,6 +2964,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_discretion_sweep()
     check_fewlot_niseko_ring()
     check_view_clear()
     check_backlog_105()
