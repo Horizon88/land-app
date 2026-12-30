@@ -35,7 +35,7 @@ NOTICE = "proposed update to the #392 worklist, not applied"
 
 
 def space():
-    require(shutil.disk_usage("/").free > 3 * 1024**3, "3 GiB floor")
+    require(shutil.disk_usage("/").free > 5 * 1024**3, "5 GiB floor")
     require(
         sum(p.stat().st_size for p in TMP.rglob("*") if p.is_file()) < 1.5 * 1024**3,
         "scratch limit",
@@ -1122,6 +1122,75 @@ def details(r, show=False):
     return out
 
 
+def neighbour_ledger(site, lots, parts, strips):
+    """Explain non-membership on the actual archive graph, before simplification."""
+    covered = {i for r in site["blocks"].values() for i in r["lots"]}
+    covered.update(i for ids in site["untested"] for i in ids)
+    eligible = [
+        i
+        for i, *_ in site["ring"]
+        if lots[i]["kind"] in ("clearable", "ski-through only", "sliver_review")
+    ]
+    shapes = {i: parts[lots[i]["hash"]][0] for i, *_ in site["ring"]}
+    edges = defaultdict(set)
+    for a, z in b.graph([shapes[i] for i in eligible], strips):
+        edges[eligible[a]].add(eligible[z])
+        edges[eligible[z]].add(eligible[a])
+    # Minimum extra lot count along any path from the complete seed.
+    hops = dict.fromkeys(site["lots"], 0)
+    queue = list(hops)
+    for i in queue:
+        for j in edges[i]:
+            if j not in hops:
+                hops[j] = hops[i] + 1
+                queue.append(j)
+    crs = core.local_crs(shapes[eligible[0]])
+
+    def metric(i):
+        g = core.to_metres(shapes[i], crs)
+        return g if g.is_valid else sh.buffer(sh.make_valid(g), 0)
+
+    base = {i: metric(i) for i in site["lots"]}
+    out = {}
+    for i, n, gap, _ in site["ring"]:
+        if n != 1 or i in covered:
+            continue
+        g = metric(i)
+        lengths = {
+            str(k): b.shared_edge(h, g) if k < i else b.shared_edge(g, h)
+            for k, h in base.items()
+        }
+        longest = max(lengths.values())
+        minimum = len(base) + hops[i] if i in hops else None
+        if i not in eligible:
+            reason = (
+                lots[i]["kind"]
+                + " · "
+                + ", ".join(
+                    lots[i]["blocks"] or lots[i]["overlaps"] or ["ski area contact"]
+                )
+            )
+        elif minimum is not None and minimum > 5:
+            reason = f"Five-lot cap · shortest extension requires {minimum} lots"
+        elif len(base) >= 5:
+            reason = f"Five-lot cap · original already contains {len(base)} lots"
+        elif gap > 0:
+            reason = "Gap lacks a qualifying mapped strip connection"
+        elif longest == 0:
+            reason = "Point contact or seam without a shared edge"
+        else:
+            require(longest < b.MIN_SHARED_M, "unexplained connected neighbour")
+            reason = f"Shared edge under {b.MIN_SHARED_M} m"
+        out[str(i)] = dict(
+            reason=reason,
+            gap_m=gap,
+            shared_edge_m=longest,
+            edges_m=lengths,
+            minimum_lots=minimum,
+        )
+    return out
+
+
 def assemble(s, p, manifest, groups, records, heights, forest, views, base, measured):
     index = {k: i for i, k in enumerate(sorted(p))}
     ordered = []
@@ -1186,6 +1255,10 @@ def assemble(s, p, manifest, groups, records, heights, forest, views, base, meas
         site["constraints"] = dict(counts)
         totals.update(counts)
         totals["untested"] += len(site["untested"])
+    strips = stage("env", None)[0][-1]
+    for site in s.values():
+        site["not_combined"] = neighbour_ledger(site, ordered, p, strips)
+        totals["neighbours_not_combined"] += len(site["not_combined"])
     with guard():
         travel(proposals, p)
     for site in s.values():

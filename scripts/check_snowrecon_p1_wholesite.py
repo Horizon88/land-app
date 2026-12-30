@@ -144,6 +144,21 @@ def check():
                     and ("hoan" in l["overlaps"]) == (l["hash"] in r["ski_only"]),
                     "base forest",
                 )
+        missing = {i for i, n, *_ in s["ring"] if n == 1} - {
+            i for ids in seen for i in ids
+        }
+        require(set(map(int, s["not_combined"])) == missing, "first ring omission")
+        for i, n, gap, _ in s["ring"]:
+            if i in missing:
+                entry = s["not_combined"][str(i)]
+                require(
+                    entry["reason"]
+                    and entry["gap_m"] == gap
+                    and set(map(int, entry["edges_m"])) == set(s["lots"])
+                    and entry["shared_edge_m"] == max(entry["edges_m"].values()),
+                    "missing edge evidence",
+                )
+        totals["neighbours_not_combined"] += len(missing)
         all_rows += len(seen)
         require(
             sorted(s["improvements"], key=lambda k: run.choice(k, s["blocks"]))

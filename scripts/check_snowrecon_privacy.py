@@ -2076,7 +2076,7 @@ def check_p1_wholesite():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "13dcd59562a695f1a368d339d28984b06ed503bece62c81e93597182c63485a9", "Run 133 evidence")
+    require(digest.hexdigest() == "bc4a5caa9d1e86456ecfdf678f49b4c5c991a2206d96721382994d974735592b", "Run 133 evidence")
 
 
 def check_day1():

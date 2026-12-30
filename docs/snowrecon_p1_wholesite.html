@@ -447,7 +447,7 @@
         (s.ring_counts[1] || 0) +
         " first / " +
         (s.ring_counts[2] || 0) +
-        " second";
+        " second · " + Object.keys(s.not_combined).length + " first-ring neighbours not combined";
       $("lots").innerHTML = s.ring
         .filter((x) => x[1])
         .sort((a, b) => a[2] - b[2])
@@ -462,7 +462,10 @@
             label(l) +
             " · " +
             esc(l.kind) +
-            "</summary>Gap " +
+            (s.not_combined[i] ? " · not combined" : "") +
+            "</summary>" +
+            (s.not_combined[i] ? esc(s.not_combined[i].reason) + " · longest shared edge " + s.not_combined[i].shared_edge_m + " m<br>" : "") +
+            "Gap " +
             m +
             " m · extra span " +
             (gain ?? "unknown") +

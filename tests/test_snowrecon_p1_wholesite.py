@@ -122,3 +122,51 @@ PINS = {
     "data/snowrecon_handoff_view_clear.csv": "5af4293e015c1a32a118c76e4457e4da6764f0df075ad7af95fc1df50cc449e8",
     "data/snowrecon_handoff_view_first.csv": "5d1a208d1a8a1113a1c4ba248c8e7c780043c3202c343a2c138d5d08aa7d4c17",
 }
+
+
+def test_first_ring_reconciliation():
+    doc = run.json.loads(run.REPORT.read_bytes())
+    omitted = [
+        doc["lots"][int(i)]
+        for site in doc["sites"].values()
+        for i in site["not_combined"]
+    ]
+    assert len(omitted) == doc["totals"]["neighbours_not_combined"] == 645
+    assert (
+        sum(
+            lot["kind"] in ("clearable", "sliver_review", "ski-through only")
+            for lot in omitted
+        )
+        == 585
+    )
+    for site in doc["sites"].values():
+        for entry in site["not_combined"].values():
+            if entry["minimum_lots"] is not None:
+                assert entry["minimum_lots"] > 5
+
+
+def test_neighbour_chain_and_point(monkeypatch):
+    # Metric fixtures exercise the real shared-edge and mapped-strip graph.
+    monkeypatch.setattr(run.core, "local_crs", lambda g: None)
+    monkeypatch.setattr(run.core, "to_metres", lambda g, crs: g)
+    parts = {i: (sh.box(10 * i, 0, 10 * (i + 1), 10),) for i in range(6)}
+    parts[6] = (sh.box(-2, -2, 0, 0),)
+    parts[7] = (sh.box(-3, 3, -1, 4),)
+    parts[8] = (sh.box(-2, 5, 0, 7),)
+    lots = [dict(kind="clearable", hash=i) for i in parts]
+    ring = [
+        [
+            i,
+            int(i >= 4),
+            g.distance(sh.union_all([parts[k][0] for k in range(4)])),
+            None,
+        ]
+        for i, (g,) in parts.items()
+    ]
+    site = dict(lots=[0, 1, 2, 3], ring=ring, blocks={}, untested=[[0, 1, 2, 3, 4]])
+    out = run.neighbour_ledger(site, lots, parts, sh.STRtree([]))
+    assert set(out) == {"5", "6", "7", "8"}
+    assert out["5"]["minimum_lots"] == 6
+    assert "Point contact" in out["6"]["reason"]
+    assert "strip" in out["7"]["reason"]
+    assert out["8"]["shared_edge_m"] == 2
