@@ -10,9 +10,11 @@
 
 ## Honshu closed resorts · 30 December 2026
 
-**Survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal
-archive. In 55 of those 65 the measured low had no numbered public-coordinate lot.
-That exceeds the 70% stop even excluding 19 unavailable archives. Stop before growth,
+**Provisional survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal
+archive. 55/65 (84.62%) checked lows had no numbered public-coordinate lot.
+The other 19 windows are untested. If all have lots, the gap rate is 55/84 (65.48%),
+below 70%. If none do, it is 74/84 (88.10%). Retry those 19 windows before
+treating the hold as final. The checked sample alone triggered the provisional stop. Stop before growth,
 routing and return tests. No assemblies, new cards, passes or discretion decisions.
 Keep the registry on hold and prefectural forest and snow unverified. Use
 [survey requests](snowrecon_honshu_closed_packet.csv) for 地積測量図 / 公図.
@@ -41,7 +43,8 @@ Operating polygons in the screen describe map labels only.
 With the pinned external cache run `python3 scripts/snowrecon_honshu_closed.py scan`,
 then repeat with `publish` and `check`. Only `fetch` requests fresh source inputs
 and proposes new pins. Review availability and hashes before changing the manifest.
-If coverage improves below the stop threshold, resume with whole-lot adjacency
+After retrying the failed archives, recompute the gap rate. At 70% or below,
+resume with whole-lot adjacency
 and at most five lots. Group by common ownership only after registry confirmation.
 
 ## Honshu boundary review · 29 December 2026
