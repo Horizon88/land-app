@@ -2029,6 +2029,26 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_sapporo_verified():
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_sapporo_verified"
+    for folder, suffixes in ((DOCS, (".json", ".html", ".js")), (DOCS.parent / "data", (".csv", "_ledger.csv"))):
+        for suffix in suffixes:
+            path = folder / (name + suffix)
+            raw = path.read_bytes()
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+            digest.update(raw)
+    shots = sorted((DOCS / "evidence/run124").iterdir())
+    require(0 < len(shots) <= 6, "Run 124 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, shot)
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "d7c7a27339d71db7543fa9782d5148998ac012b78e145c0158649b6eecc009a5",
+            "unreviewed Run 124 survey or screenshots")
+
+
 def check_sweetgrass_niseko():
     import hashlib
     digest = hashlib.sha256()
@@ -3127,6 +3147,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_sapporo_verified()
     check_sweetgrass_niseko()
     check_niseko_midlot()
     check_verified_fringe()
