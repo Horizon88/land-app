@@ -1209,9 +1209,42 @@
     if (summary) summary.textContent = 'Above-floor vertical · '+(v.vert_above_snowline_m==null?'unverified':v.vert_above_snowline_m+' m');
   }
 
+  let topLeadData;
+  function topLead(id) {
+    if (!/^(UT-|NV-ELKO-|FSE-)/.test(id)) return null;
+    topLeadData ??= fetch('snowrecon_us/top-leads/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    return topLeadData.then(rows=>Object.hasOwn(rows,id)?rows[id]:null);
+  }
+  function showTopLead(id) {
+    const target=document.querySelector?.('#triageCard [data-lead-title], #triageCard [data-sale-title]');
+    if (!target) return;
+    topLead(id)?.then(record=>{
+      if (!record || !target.isConnected || id!==currentId || target.previousElementSibling?.hasAttribute('data-top-lead')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.topLead=id;
+      panel.style.overflowWrap='anywhere';
+      const heading=document.createElement('strong');
+      heading.textContent='Original lots · records review';
+      panel.append(heading);
+      for (const text of record.lines) {
+        const line=document.createElement('div');
+        line.textContent=text;
+        panel.append(line);
+      }
+      const link=document.createElement('a');
+      link.href='snowrecon_us/top-leads/'+encodeURIComponent(id)+'.json';
+      link.textContent='Lot records, crossing chain and sources';
+      panel.append(link);
+      target.before(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
+    showTopLead(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
@@ -1880,7 +1913,7 @@
     bindNotes(row);
     japan = row.cf === 'Japan' || (row.lat != null && row.lat > 20 && row.lon > 120 && row.lon < 150);
     bindPopupDelegate();
-    const [,bitterroot] = await Promise.all([load(), row.deck === 'bitterroot'
+    const [,topRecord,bitterroot] = await Promise.all([load(),topLead(plotId(row)), row.deck === 'bitterroot'
       ? fetch('bitterroot/' + encodeURIComponent(plotId(row)) + '.json')
         .then(r => r.ok ? r.json() : null).catch(() => null) : null]);
     if (document.getElementById('snowMap') !== el || map) return;
@@ -1923,7 +1956,8 @@
       }));
     } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
-    if (options.easementOverlap?.length) {
+    const overlap=topRecord?.overlap?.length ? topRecord.overlap : options.easementOverlap;
+    if (overlap?.length) {
       // Above the parcel fill even when the two boundaries coincide. Keep routes and pins on top.
       const pane = map.createPane('snowEasements');
       pane.style.zIndex = 405;
@@ -1936,7 +1970,7 @@
           <path d="M-1 1L1 -1M-1 13L13 -1M11 13L13 11" stroke="#ffc345" stroke-width="3"/>
         </pattern>
       </defs>`));
-      L.geoJSON(options.easementOverlap, {renderer, pane:'snowEasements', interactive:false, style:{
+      L.geoJSON(overlap, {renderer, pane:'snowEasements', interactive:false, style:{
         className:'dd-easement', color:'#ffb52e', weight:3, dashArray:'6 4',
         fillColor:'url(#snowEasementHatch)', fillOpacity:1
       }}).addTo(map);
