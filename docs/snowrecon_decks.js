@@ -181,7 +181,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...idCounties.points);
-      const rows=states.flatMap(s=>s.rows);
+      const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;
       if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
@@ -291,7 +291,13 @@ export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
   if(v.snowrecon_id?.startsWith('FSE-')){
+    const neighbours={
+      'FSE-MonteCristo-UT-17B604A7DF525E36':'Neighbour review · 7 contiguous candidates, 29 layouts including the original. All retain steep review and the same 173.411376953125 m lidar return on the comparison grid. SR-39 closes seasonally.',
+      'FSE-28-MT-BC5A753D7453A623':'Neighbour review · All 4 adjoining lots are public. No eligible expansion or USGS 1 m coverage.',
+      'FSE-32-MT-4143A39BE946148E':'Neighbour review · 2 same-owner neighbours, 4 layouts including the original. No USGS 1 m coverage to verify improvement.'
+    }[v.snowrecon_id];
     const lines=[v.area+' · '+v.parcel,
+      ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
       (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
