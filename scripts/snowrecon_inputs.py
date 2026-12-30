@@ -164,6 +164,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
 NISEKO_MIDLOT = "docs/snowrecon_niseko_midlot.json"
 NISEKO_MIDLOT_PACKET = "data/snowrecon_niseko_midlot.csv"
 NISEKO_MIDLOT_PENDING = "data/snowrecon_niseko_midlot_pending_moj.csv"
@@ -291,6 +292,19 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    SWEETGRASS_NISEKO: ((VIEW_FIRST, CACHE_COMPLETE, BACKLOG_105, VIEW_CLEAR, SKITHROUGH_PREVIEW, FEWLOT,
+                         BOOK95, CANDIDATE_BOOK, RESUME, NISEKO_SEARCH, FRINGE, BACKLOG_106, LOT_MIN,
+                         LIFT_GROWTH, DISCRETION_SWEEP, CURRENT_SEARCH, FEWLOT_FURANO, LANDUSE, PERMITS,
+                         RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, G02_22, MESH, DOYU_TABLE,
+                         "scripts/snowrecon_site_rules.json", "scripts/snowrecon_moj2026.json",
+                         "scripts/snowrecon_us_gates.json", "data/snowrecon_snowline.json",
+                         "data/snowrecon_sweetgrass_niseko.csv", "data/snowrecon_sweetgrass_niseko_all.csv",
+                         *(f"scripts/snowrecon_{s}.py" for s in ("sweetgrass_niseko","discretion_sweep",
+                           "skithrough_preview","route_layers","view_first","view_clear_dem1a","backlog_105",
+                           "batch","bst","components","core","lidar","terrain","routes","scan","forest",
+                           "japan","landuse","tbar","handoff_audit","hb_discretion","g02_22_resume",
+                           "g02_22_search","pipeline","resorts","opportunity","snowline","parcels_src"))),
+                        "sweetgrass_niseko.py --max-new-tiles 6000"),
     NISEKO_MIDLOT: ((FEWLOT, DISCRETION_SWEEP, RING115, CACHE_COMPLETE, SKITHROUGH_PREVIEW, LIFT_GROWTH, LOT_POLICY,
                NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, "scripts/snowrecon_us_gates.json",
                VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,

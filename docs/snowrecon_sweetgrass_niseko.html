@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Parcel roles</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #10222b;
+      color: #eaf2ef;
+      font: 14px/1.45 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 760px;
+      margin: auto;
+    }
+    header,
+    section {
+      padding: 10px 12px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 10px 0 4px;
+    }
+    p {
+      margin: 4px 0;
+      color: #c0d1d6;
+    }
+    #state {
+      color: #ffd29a;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #193843;
+      border: 1px solid #45606b;
+      border-radius: 7px;
+      padding: 7px;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    button[aria-pressed="true"] {
+      color: #10222b;
+      background: #abddd6;
+    }
+    nav,
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    #map {
+      height: clamp(270px, 50vh, 480px);
+      background: #203b46;
+    }
+    .lot {
+      background: #10222be8;
+      border: 0;
+      box-shadow: none;
+      color: white;
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    article {
+      border-top: 1px solid #38515e;
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    small {
+      color: #b8cbd1;
+    }
+    #legend span {
+      font-size: 12px;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+  </style>
+  <main>
+    <header>
+      <select id="choice" aria-label="Assembly or steep replay"></select>
+      <h1 id="title"></h1>
+      <p id="state"></p>
+      <p id="reason"></p>
+    </header>
+    <div id="map"></div>
+    <section>
+      <div id="legend"></div>
+      <nav></nav>
+      <div id="checks"></div>
+      <section id="alternatives" hidden>
+        <h2>Other near misses in this town</h2>
+        <p>Compare outlines below. Keep, Pass and pins apply to the original card.</p>
+        <div id="skipped"></div>
+      </section>
+      <h2>Whole lots · MOJ 2026</h2>
+      <div id="lots"></div>
+      <h2 id="around"></h2>
+      <div id="neighbors"></div>
+      <small
+        >Adjacency includes short shared edges and mapped gaps up to 30 m. Relief added is the change in
+        elevation range. Missing elevations remain unknown. Road contact describes the mapped line only.
+        GSI elevation and map, OSM contributors, MLIT land use and forest areas.</small
+      >
+    </section>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    import { shortfall, decisions } from "./snowrecon_sweetgrass_niseko.js";
+    const key = location.hash.slice(1);
+    if (self === top)
+      location.replace(
+        "index.html" +
+          (/^[a-f0-9]{64}$/.test(key) ? "?plot=SG-" + key.slice(0, 12) : "") +
+          "#snowrecon-sweetgrass",
+      );
+    else {
+      const d = await fetch("snowrecon_sweetgrass_niseko.json").then((r) => r.json()),
+        $ = (id) => document.getElementById(id);
+      const map = L.map("map", { scrollWheelZoom: false, zoomAnimation: false });
+      SnowReconMap.topoLayer(true).addTo(map);
+      const colors = {
+        upper: "#ffb354",
+        return: "#4ee6c1",
+        access: "#ff92be",
+        base: "#fff",
+        adjoining: "#aac6df",
+        steep: "#c390ff",
+      };
+      for (const [label, color] of Object.entries(colors)) {
+        const span = document.createElement("span");
+        span.textContent = "● " + label;
+        span.style.color = color;
+        $("legend").append(span);
+      }
+      const current = d.trials.find((t) => t.outline === key);
+      const skipped = d.trials
+        .filter(
+          (r) =>
+            r.town === current.town && r.gate === "eligible" && r.miss && r.selection !== "shortlisted",
+        )
+        .sort((a, b) => Number(a.miss.shortfall_m) - Number(b.miss.shortfall_m));
+      function why(r) {
+        if (r.selection === "shared_lot") return "Shares a lot with a higher-ranked selection.";
+        const extra = r.lots.filter(
+          (k) =>
+            !d.groups[r.parents[0]].lots.includes(k) &&
+            !r.roles[k].some((role) => ["upper", "return", "access"].includes(role)),
+        );
+        const names = extra.map((k) => d.parcels[k].所在 + " " + d.parcels[k].地番);
+        return names.join(" · ") + " serves only as base, with no upper, return or access role.";
+      }
+      const choices = [
+        current,
+        ...d.trials.filter((r) => r.replay && r.avoidance && r.outline !== key),
+        ...skipped,
+      ];
+      $("alternatives").hidden = !skipped.length;
+      for (const r of skipped) {
+        const article = document.createElement("article"),
+          button = document.createElement("button");
+        button.textContent = "Compare " + r.outline.slice(0, 12);
+        button.onclick = () => {
+          $("choice").selectedIndex = choices.indexOf(r);
+          draw();
+          $("choice").scrollIntoView();
+        };
+        const note = document.createElement("p");
+        note.textContent =
+          r.lots.length +
+          " lots · " +
+          r.miss.metric +
+          " " +
+          r.miss.measured_m +
+          " m · " +
+          r.miss.shortfall_m +
+          " m under " +
+          r.miss.cutoff_m +
+          " m. " +
+          why(r);
+        article.append(button, note);
+        $("skipped").append(article);
+      }
+      choices.forEach((r, i) =>
+        $("choice").add(
+          new Option(
+            (i ? (r.replay ? "Steep replay · " : r.outline.slice(0, 12) + " · ") : "This plot · ") +
+              r.town +
+              " · " +
+              r.lots.length +
+              " lot" +
+              (r.lots.length === 1 ? "" : "s"),
+            i,
+          ),
+        ),
+      );
+      let layers = [];
+      function draw() {
+        for (const layer of layers) layer.remove();
+        layers = [];
+        const r = choices[$("choice").selectedIndex],
+          group = d.groups[r.group || r.parents[0]],
+          nav = document.querySelector("nav");
+        nav.replaceChildren();
+        $("title").textContent =
+          r.lots.length + " lot" + (r.lots.length === 1 ? "" : "s") + " · " + r.town;
+        $("state").textContent = r.avoidance
+          ? "Builder classification · " +
+            (r.avoidance.verdict === "fail" ? "Steep fail" : "Steep-terrain review") +
+            " · " +
+            r.steep +
+            " m sustained"
+          : skipped.includes(r)
+            ? "Not shortlisted · " + r.miss.measured_m + " m · " + r.miss.shortfall_m + " m short"
+            : shortfall(r.miss) || "Conditional · " + decisions(r);
+        $("reason").textContent = r.avoidance
+          ? "The cat route and at least one return must avoid sustained steep cells. Live steep gate fails."
+          : skipped.includes(r)
+            ? why(r)
+            : r.mode === "natural"
+              ? "Natural return"
+              : "Graded return · both grids";
+        function layer(label, on = true) {
+          const g = L.featureGroup();
+          layers.push(g);
+          const btn = document.createElement("button");
+          btn.textContent = label;
+          nav.append(btn);
+          function toggle() {
+            btn.setAttribute("aria-pressed", on);
+            if (on) g.addTo(map);
+            else g.remove();
+          }
+          btn.onclick = () => {
+            on = !on;
+            toggle();
+          };
+          toggle();
+          return g;
+        }
+        const neighbors = layer("Neighbors"),
+          selected = layer("Lots"),
+          routes = layer("Routes");
+        function describe(k, other) {
+          const p = d.parcels[k],
+            roles = other ? [] : r.roles?.[k] || ["base"];
+          const role =
+            ["access", "upper", "return", "base"].find((n) => roles.includes(n)) || "adjoining";
+          const polygon = L.geoJSON(p.geometry, {
+            style: {
+              color: colors[role],
+              weight: other ? 1 : 2.5,
+              fillOpacity: other ? 0.04 : 0.19,
+              className: other ? "neighbor" : "member",
+            },
+          }).addTo(other ? neighbors : selected);
+          const name = p.所在 + " " + p.地番;
+          const label = document.createElement("span");
+          label.textContent = other ? name + " · " + p.classes.join(", ") : p.地番;
+          polygon.bindTooltip(label, { permanent: !other, className: "lot", direction: "center" });
+          const item = document.createElement("article"),
+            button = document.createElement("button");
+          button.textContent = name;
+          button.onclick = () => {
+            map.fitBounds(polygon.getBounds());
+            polygon.openTooltip();
+          };
+          item.append(button);
+          const info = document.createElement("p");
+          info.textContent = (other ? p.classes : roles).join(" · ") + " · " + p.area_m2 + " m²";
+          item.append(info);
+          const note = document.createElement("small");
+          note.textContent =
+            "Restricted " +
+            p.restricted_m2 +
+            " m² · farmland " +
+            p.farm_m2 +
+            " m² · road " +
+            (p.road.join(" / ") || "no contact");
+          if (other) {
+            const delta = group.additional_relief_m[k];
+            note.textContent +=
+              " · relief added " +
+              (delta == null ? "unknown" : delta + " m") +
+              " · " +
+              Object.values(group.adjoining[k])
+                .map((v) => (v.edge_m ? v.edge_m + " m shared" : v.gap_m + " m gap"))
+                .join(", ");
+          }
+          item.append(note);
+          $(other ? "neighbors" : "lots").append(item);
+        }
+        $("neighbors").replaceChildren();
+        $("lots").replaceChildren();
+        $("checks").replaceChildren();
+        const keys = Object.keys(group.adjoining);
+        $("around").textContent = keys.length + " adjoining lots";
+        keys.forEach((k) => describe(k, true));
+        r.lots.forEach((k) => describe(k, false));
+        if (r.avoidance) {
+          const zone = layer("Steep");
+          L.geoJSON(r.steep_mask, {
+            style: {
+              color: colors.steep,
+              weight: 1,
+              fillOpacity: 0.65,
+              className: "steep_mask",
+            },
+          }).addTo(zone);
+          $("checks").textContent = "Sustained area " + r.avoidance.area_m2 + " m²";
+        }
+        for (const [n, line] of Object.entries(r.paths)) {
+          const color = n === "cat" ? "#ff92be" : n === "graded_5m_track" ? "#ffcf62" : "#53f4cb";
+          L.geoJSON(line, {
+            style: { color, weight: 3, dashArray: n === "cat" ? "6 4" : null, className: n },
+          }).addTo(routes);
+          const p = document.createElement("p"),
+            test = r.avoidance?.paths[n];
+          p.style.color = color;
+          p.textContent =
+            {
+              cat: "Cat",
+              graded_5m_track: "Graded 5 m",
+              return_track: "Graded 3 m",
+              natural: "Natural",
+            }[n] +
+            (test
+              ? " · clearance " + test.distance_m + " m · steep crossing " + test.crossing_m + " m"
+              : "");
+          $("checks").append(p);
+        }
+        const fit = () => map.fitBounds(selected.getBounds(), { padding: [14, 14] });
+        const btn = document.createElement("button");
+        btn.textContent = "Fit lots";
+        btn.onclick = fit;
+        nav.append(btn);
+        fit();
+      }
+      $("choice").onchange = draw;
+      draw();
+      new ResizeObserver(() => map.invalidateSize()).observe($("map"));
+    }
+  </script>
+</html>
