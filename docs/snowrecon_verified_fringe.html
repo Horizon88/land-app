@@ -102,6 +102,17 @@
   </details>
   <h2>Search ledger</h2>
   <div id="stats"></div>
+  <details>
+    <summary id="reviewCount">Boundary reviews</summary>
+    <p>
+      Width is the maximum inscribed diameter in metres, measured per
+      disconnected piece to 1 mm tolerance. A blocking overlap up to 5 m wide
+      goes to review. We retest every connected set unless another restriction
+      applies. Review cases stay out of the lookup packet.
+    </p>
+    <select id="boundary" aria-label="Overlap by lot"></select>
+    <div id="overlap"></div>
+  </details>
   <p>
     Terrain and access apply to the combined site. A sustained steep run
     requires a mapped cat route and a qualifying return clear of all steep
@@ -153,6 +164,80 @@
               " mapped lots"
             : t.status),
       );
+    const boundary = el("boundary"),
+      cases = [];
+    const figures = (v) =>
+      Object.entries(v.overlaps)
+        .map(
+          ([name, [a, p, w]]) =>
+            name +
+            " · " +
+            a +
+            " m² / " +
+            p +
+            "% · max width " +
+            w +
+            " m" +
+            (v.review.includes(name) ? " · review" : ""),
+        )
+        .join(" · ");
+    for (const [name, t] of Object.entries(d.towns)) {
+      for (const [k, v] of Object.entries(t.records || {})) {
+        if (Object.keys(v.overlaps).length) cases.push({ name, k, v, t });
+      }
+    }
+    cases.sort(
+      (a, b) =>
+        Number(Boolean(b.v.review.length)) - Number(Boolean(a.v.review.length)),
+    );
+    el("reviewCount").textContent =
+      cases.filter((x) => x.v.review.length).length +
+      " lots for boundary review · all overlaps";
+    for (const { name, k, v } of cases)
+      boundary.add(
+        new Option(
+          name + " · " + k.slice(0, 12) + (v.review.length ? " · review" : ""),
+          k,
+        ),
+      );
+    boundary.onchange = () => {
+      const item = cases[boundary.selectedIndex];
+      if (!item) return;
+      const { k, v, t } = item;
+      el("overlap").replaceChildren();
+      add("overlap", figures(v));
+      if (v.blocks.length)
+        add("overlap", "Other restrictions · " + v.blocks.join(", "));
+      for (const r of t.rows.filter((r) => r.lots.includes(k))) {
+        add(
+          "overlap",
+          r.lots.map((x) => x.slice(0, 12)).join(" + ") +
+            " · " +
+            r.gate +
+            " · " +
+            r.area +
+            " m²" +
+            Object.entries(r)
+              .filter(
+                ([key, value]) =>
+                  value != null &&
+                  [
+                    "near",
+                    "relief",
+                    "relief_1a",
+                    "median",
+                    "p25",
+                    "graded_3m",
+                    "graded_5m",
+                    "road_m",
+                  ].includes(key),
+              )
+              .map(([key, value]) => " · " + key + " " + value + " m")
+              .join(""),
+        );
+      }
+    };
+    boundary.onchange();
     for (const r of rows)
       choice.add(
         new Option(r.lots.length + " · " + r.town + " · " + r.id, r.id),
@@ -186,9 +271,7 @@
               )
               .join(", ") +
             " " +
-            Object.entries(v.overlaps)
-              .map(([name, [a, p]]) => name + " " + a + " m² / " + p + "%")
-              .join(", "),
+            figures(v),
         );
       }
       el("count").textContent =

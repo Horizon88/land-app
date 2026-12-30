@@ -2066,7 +2066,7 @@ def check_verified_fringe():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 122 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "fcf76e4fbe357eb14da5626bdca112c66c475e541ce4e81c9925137d632ff4e9", "Run 122 reviewed evidence")
+    require(digest.hexdigest() == "43ce60be0ef20e9a1a0e9afde79bb2b66c82c70f3c3c546a278bf41e30046648", "Run 122 reviewed evidence")
 
 
 def check_niseko_midlot():

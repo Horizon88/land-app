@@ -146,6 +146,35 @@ def layers():
     return idx, pistes, trees, b.scan.combined_roads(idx[4], roads[1])
 
 
+def width(clip):
+    """Largest inscribed diameter per component. Polylabel bound of 0.5 mm in radius."""
+    best = 0.0
+    for p in sh.get_parts(clip):
+        if not p.area:
+            continue
+        if p.geom_type != "Polygon":
+            best = max(best, width(p) / 2)
+            continue
+        boundary = p.boundary
+        sh.prepare(p)
+        best = max(best, p.representative_point().distance(boundary))
+        x, y, X, Y = p.bounds
+        h = max(X - x, Y - y) / 2
+        centres = np.array([[(x + X) / 2, (y + Y) / 2]])
+        while len(centres):
+            points = sh.points(centres)
+            dist = sh.distance(points, boundary)
+            signed = np.where(sh.contains(p, points), dist, -dist)
+            best = max(best, float(signed.max()))
+            # Distance is 1-Lipschitz. Discard squares that cannot improve the bound.
+            centres = centres[signed + np.sqrt(2) * h > best + 0.0005]
+            h /= 2
+            centres = (
+                centres[:, None, :] + h * np.array([[-1, -1], [-1, 1], [1, -1], [1, 1]])
+            ).reshape(-1, 2)
+    return 2 * best
+
+
 def describe(g, env):
     idx, pistes, trees, roads = env
     crs = b.core.local_crs(g)
@@ -161,23 +190,32 @@ def describe(g, env):
     overlaps = {}
     for kind, parts in limits.items():
         clips = [g.intersection(p) for p in parts]
-        a = b.core.to_metres(sh.union_all(clips), crs).area
+        local = b.core.to_metres(sh.union_all(clips), crs)
+        a = local.area
         if a:
-            overlaps[kind] = [a, 100 * a / area]
+            overlaps[kind] = [a, 100 * a / area, width(local)]
     land = b.status(g, idx)
     ski = b.ski_overlap(g, pistes)
-    blocks = sorted(set(overlaps) & set(trees))
+    blockers = set(overlaps) & set(trees)
     if land not in ("none", "notice"):
-        blocks.append(land)
+        blockers.update(
+            k
+            for k in overlaps
+            if k in ("OSM", "W09")
+            or b.land.LEVELS.get(k) in ("blocked", "permit", "unknown")
+        )
+    review = sorted(k for k in blockers if overlaps[k][2] <= 5)
+    blocks = sorted(blockers - set(review))
     if ski:
         blocks.append("ski")
-    if not b.filter_lots([g], *idx[:2])[0] and not blocks:
+    if not b.filter_lots([g], *idx[:2])[0] and not blocks and not review:
         blocks.append("forest_hold")
     return dict(
         area=area,
         overlaps=overlaps,
         land=land,
         blocks=blocks,
+        review=review,
         road=bool(len(roads.query(g, predicate="intersects"))),
     )
 
@@ -679,7 +717,15 @@ def sapporo(pins, env, shapes):
         )
         require(len(set(x["lots"])) == len(keys), "duplicate")
         x["needs"] = [n for n in x["needs"] if n != "moj2026_audit"]
-        x["gate"] = "land" if any(d["blocks"] for d in x["details"]) else "eligible"
+        x["gate"] = (
+            "land"
+            if any(d["blocks"] for d in x["details"])
+            else (
+                "sliver_review"
+                if any(d["review"] for d in x["details"])
+                else "eligible"
+            )
+        )
         print(x["id"], x["gate"], [d["blocks"] for d in x["details"]], flush=True)
     details = neighbours(out, parts, env, shapes)
     return out, details
@@ -693,10 +739,17 @@ def growth(towns, pins, cache, budget):
         seeds = [r for r in t["rows"] if r["gate"] == "native"]
         if name in ("富良野市", "共和町"):
             # Shortlist by vertical, then prefer a clear view and shorter lift distance.
-            shortlist = sorted(
+            ordered = sorted(
                 [r for r in t["rows"] if r.get("relief")],
                 key=lambda r: (-r["relief"], order(t, r)),
-            )[:20]
+            )
+            # A review lot must not displace a clear seed from the backup search.
+            clear = [
+                r
+                for r in ordered
+                if not any(t["records"][k]["review"] for k in r["lots"])
+            ][:20]
+            shortlist = ordered[:20] + [r for r in clear if r not in ordered[:20]]
             if shortlist:
                 parts = {c.digest(g): g for g, _, _ in restore(pins[TOWNS[name]])}
                 for r in shortlist:
@@ -711,14 +764,12 @@ def growth(towns, pins, cache, budget):
                         g, load, backup_rays, targets_for_rays()
                     )
                 t["ray_pins"] = backup_rays.pins
-                seeds += sorted(
-                    shortlist,
-                    key=lambda r: (
-                        -len(r["view"]["clear"]),
-                        order(t, r)[2],
-                        -r["relief"],
-                    ),
-                )[:10]
+
+                def rank(r):
+                    return -len(r["view"]["clear"]), order(t, r)[2], -r["relief"]
+
+                seeds += sorted(ordered[:20], key=rank)[:10]
+                seeds += sorted(clear, key=rank)[:10]
         if not seeds:
             continue
         parts = {c.digest(g): g for g, _, _ in restore(pins[TOWNS[name]])}
@@ -970,6 +1021,10 @@ def finish(d, env, budget):
                     lidar, "prefetch", lambda g: None
                 ):
                     r["gate"] = decide(r, g, env, budget)
+                if r["gate"] == "eligible" and any(
+                    t["records"][k]["review"] for k in r["lots"]
+                ):
+                    r["gate"] = "sliver_review"
                 if r["gate"] == "eligible":
                     for k, p in zip(r["lots"], base):
                         audited[k] = p
@@ -996,6 +1051,8 @@ def finish(d, env, budget):
 
 
 def status(r):
+    if r.get("review") or r["gate"] == "sliver_review":
+        return "sliver_review"
     if r["gate"] == "eligible":
         return (
             "discretion"
@@ -1076,7 +1133,7 @@ def ledger(d):
             "status",
             "gate",
             *fields,
-            "overlaps_m2_pct",
+            "overlaps_m2_pct_max_width_m",
             "needs",
             "agreement",
         ]
@@ -1089,8 +1146,8 @@ def ledger(d):
                 name,
                 1,
                 k,
-                "sliver" if v["overlaps"] else "fail" if v["blocks"] else "clear",
-                "+".join(v["blocks"]),
+                "sliver_review" if v["review"] else "fail" if v["blocks"] else "clear",
+                "+".join(v["blocks"] + ["review:" + k for k in v["review"]]),
                 *(v.get(key) for key in fields),
                 fringe.encode(v["overlaps"]).strip(),
                 "",
@@ -1165,6 +1222,7 @@ def enrich(d):
             for n in range(1, 6)
         }
         for r in t.get("rows", []):
+            r["review"] = [k for k in r["lots"] if t["records"][k]["review"]]
             r["status"] = status(r)
             if r["gate"] != "eligible":
                 r.pop("paths", None)

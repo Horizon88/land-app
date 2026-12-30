@@ -55,6 +55,22 @@ async function check(engine) {
       data.sites.find((id) => !data.sapporo.some((r) => r.id === id)),
     ]);
     await page.goto(report);
+    await page
+      .locator("#boundary option")
+      .first()
+      .waitFor({ state: "attached" });
+    const boundary = Object.values(data.towns)
+      .flatMap((t) => Object.values(t.records || {}))
+      .filter((v) => v.review.length);
+    assert.ok(
+      (await page.innerText("#reviewCount")).includes(
+        boundary.length + " lots",
+      ),
+    );
+    await page.locator("#reviewCount").click();
+    assert.match(await page.innerText("#overlap"), /max width .* m · review/);
+    await page.locator("#reviewCount").click();
+    await page.evaluate(() => scrollTo(0,0));
     for (const id of data.sites) {
       const r = rows.find((r) => r.id === id && r.gate === "eligible");
       await page.selectOption("#choice", id);

@@ -63,15 +63,35 @@ def validate(d):
                 "assembly",
             )
             seen.add(keys)
+            require(
+                r["review"] == [k for k in keys if t["records"][k]["review"]],
+                "review trace",
+            )
             require(r["status"] == run.status(r) and r["gate"] != "native", "ledger")
             if r.get("seed") or (r.get("relief") or 0) >= 140:
                 require(
                     "adjacent" in r and set(r["adjacent"]) <= d["adjacent"].keys(),
                     "neighbours",
                 )
+        require(
+            {k for k, v in t["records"].items() if not v["blocks"]}
+            == {s[0] for s in seen if len(s) == 1},
+            "entire eligible and review universe",
+        )
     require(len({k[:16] for k in records}) == len(records), "ledger alias")
     for v in records.values():
-        for a, p in v["overlaps"].values():
+        for kind, (a, p, width) in v["overlaps"].items():
+            require(
+                width >= 0
+                and (kind not in v["blocks"] or width > 5)
+                and (kind not in v["review"] or width <= 5),
+                "width",
+            )
+            if kind in ("hoan", "kokuyu", "farm"):
+                require(
+                    kind in (v["review"] if width <= 5 else v["blocks"]),
+                    "forest/farm decision",
+                )
             require(a > 0 and p == 100 * a / v["area"], "sliver")
     sources, amx = run.sapporo_sources()
     require(
@@ -154,6 +174,7 @@ def validate(d):
             require(
                 set(p) == {"所在", "地番"}
                 and all(p.values())
+                and not v["review"]
                 and not v["blocks"]
                 and not {"hoan", "kokuyu"}.intersection(v["overlaps"]),
                 "lookup",

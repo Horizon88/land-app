@@ -88,3 +88,20 @@ def test_network_guard():
     for host in ("www.geospatial.jp", "map.moj.go.jp", "amx-project.github.io"):
         with pytest.raises(ValueError, match="network denied"):
             run.native.allowed("https://" + host + "/")
+
+
+def test_width_is_local_and_honours_holes():
+    assert run.width(sh.box(0, 0, 50, 5)) == 5
+    assert run.width(sh.box(0, 0, 50, 5.01)) > 5
+    assert (
+        run.width(sh.MultiPolygon([sh.box(0, 0, 1, 100), sh.box(10, 0, 12, 10)])) == 2
+    )
+    assert run.width(sh.box(0, 0, 10, 10).difference(sh.box(1, 1, 9, 9))) < 2
+
+
+def test_slivers_retested_separately(report):
+    reviewed = [r for t in report["towns"].values() for r in t["rows"] if r["review"]]
+    assert reviewed and all(
+        r["status"] == "sliver_review" and r["gate"] != "eligible" for r in reviewed
+    )
+    assert all(not v["review"] for r in run.eligible(report) for v in r["details"])
