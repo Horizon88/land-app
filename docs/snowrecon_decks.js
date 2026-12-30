@@ -386,7 +386,7 @@ export function summary(r){
     if(v.northLidar) lines.push(v.northLidar);
     if(v.northLidar?v.lidar_class==='confirmed_with_steep_review':!v.gates.steep.pass && v.cat_clear && v.return_clear) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push((v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+    lines.push((v.currentLidar?'Lidar · ':v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
       (v.cat_line.length && v.descent.length?'Teal descent · dashed gold cat route · ':'')+'Longest steep run '+v.steep_max_run_m+' m',
       'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
@@ -474,7 +474,9 @@ export function summary(r){
   if(r.priorSite && v.tier!=='Not a lead') lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
-  if(miss || v.tier==='discretion'||v.shortfall_m!=null){
+  if(v.currentLidar){
+    lines.push('Lidar · above floor '+metres(v.vert_above_snowline_m)+' · return '+metres(v.return_15_25_m));
+  } else if(miss || v.tier==='discretion'||v.shortfall_m!=null){
     const measured={floor:v.vert_above_snowline_m,vertical:v.drop,intermediate:v.return_15_25_m};
     const value=Number(miss?.measured_m??miss?.value??measured[gate]);
     const cutoff=Number(miss?.cutoff_m??miss?.minimum??miss?.threshold??150);
@@ -495,7 +497,7 @@ export function summary(r){
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
-      'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
+      'Relief '+metres(v.relief)+' · median connected slope span '+metres(v.median)+' · road '+metres(v.road_m));
     if(v.graded?.some(Number.isFinite)) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
@@ -515,7 +517,7 @@ export function summary(r){
       lines.push('USFS frontage '+v.usfs_shared_m+' m · '+(v.usfs_adjacent?'USFS within 50 m':'No USFS within 50 m')+(v.inholding?' · inholding':''));
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
-    if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
+    if(v.gates && !v.currentLidar) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
   }
   return lines;
 }

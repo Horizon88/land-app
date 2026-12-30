@@ -52,6 +52,17 @@ async function inventory() {
       const facts=${facts.toString()};
       await ensureR2();
       for(const tab of ['decisions',...Object.keys(reviews.regions)]) await reviewDecks.ensure(tab);
+      if (${process.argv.includes("--score-snapshot")}) {
+        return snowCatalog().map(({id,rows})=>{
+          const options=rows.map(rankedOption), groups=landRank.lands(options);
+          return {id,options:options.map(o=>({
+            id:o.r.snowrecon_id,score:o.total,blocked:o.blocked,fields:o.facts,sources:o.sources,
+            survey:o.survey,ceiling:o.ceiling,concern:o.concern,steepReview:o.steepReview,
+            landStatus:o.landStatus,routeDrop:o.routeDrop,country:o.r.cf,location:o.r.review?.town||o.r.review?.area||o.r.metrics?.municipality||
+              snowValues.get(o.r.snowrecon_id)?.area||o.r.rg,hidden:!!o.r.rejected&&o.survey?.status!=='failed'
+          })),groups:groups.map(g=>g.map(o=>o.r.snowrecon_id))};
+        });
+      }
       if (${process.argv.includes("--lands")} || ${process.argv.includes("--tabs")}) {
         const groups={},lists={},report=[],leaders=[],validation=[],largest={};
         const liked=new Set(['HON-EDGE-01','MT-4794AFC2C63919B1','R93-1a6410910877']);
@@ -59,7 +70,7 @@ async function inventory() {
           const region=id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
           const before=rows.filter(r=>!r.rejected&&(!r.site||r.snowrecon_id===r.site.representative));
           const all=landRank.lands(rows.map(rankedOption));
-          const shown=all.filter(g=>g.some(o=>!o.r.rejected));
+          const shown=all.filter(g=>!g.every(hiddenRejection));
           if(all.flat().length!==rows.length) throw Error('Lost option in '+id);
           for(const [i,g] of all.entries()){
             if(i && landRank.compare(all[i-1][0],g[0])>0) throw Error('Land order in '+id);
@@ -138,6 +149,7 @@ async function inventory() {
       JSON.stringify(await window.researchInventory()),
     );
     assert.deepEqual(errors, []);
+    if (process.argv.includes("--score-snapshot")) return process.stdout.write(rows+"\n");
     if (process.argv.includes("--lands")) {
       if (process.argv.includes("--tabs")) fs.writeFileSync(path.join(docs,"snowrecon_tabs.json"),JSON.stringify(JSON.parse(rows).tabs)+"\n");
       process.stdout.write(rows+"\n");

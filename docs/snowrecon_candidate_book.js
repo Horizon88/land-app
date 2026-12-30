@@ -38,7 +38,7 @@ window.CandidateBook = (() => {
   function heading(s, esc) {
     const message = notice;
     notice = "";
-    return `<div class="snow-meta">${message ? `<p role="status">${esc(message)}</p>` : ""}<strong>${esc(s.town)} · Pending acceptance</strong><br>Needs ${s.needs.map((k) => labels[k]).join(" + ")}<br>Relief ${fmt(s.relief)} m · return ${fmt(s.median)} m · p25 ${fmt(s.p25)} m</div>`;
+    return `<div class="snow-meta">${message ? `<p role="status">${esc(message)}</p>` : ""}<strong>${esc(s.town)} · Pending acceptance</strong><br>Needs ${s.needs.map((k) => labels[k]).join(" + ")}<br>Relief ${fmt(s.relief)} m · connected slope span ${fmt(s.median)} m · p25 ${fmt(s.p25)} m</div>`;
   }
   function capacity(t, esc) {
     const days = fmt(t.storm_days);
