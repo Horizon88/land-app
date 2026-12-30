@@ -39,6 +39,10 @@ const benchmark=rows[0];
           if(row.tier==='near') assert.ok(text.includes(String(-row.margin)));
         }
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
+        if(row.lidar_audit){
+          for(const line of row.lidar_audit)assert.ok(text.includes(line),line);
+          assert.ok(!text.includes('not checked (10 m only)'));
+        }
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);
       }
