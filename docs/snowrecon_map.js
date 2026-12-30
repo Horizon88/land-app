@@ -1865,6 +1865,24 @@
       }));
     } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
+    if (options.easementOverlap?.length) {
+      // Above the parcel fill even when the two boundaries coincide. Keep routes and pins on top.
+      const pane = map.createPane('snowEasements');
+      pane.style.zIndex = 405;
+      pane.style.pointerEvents = 'none';
+      const renderer = L.svg({pane:'snowEasements'});
+      renderer.once('add', () => pane.querySelector('svg').insertAdjacentHTML('afterbegin', `<defs>
+        <pattern id="snowEasementHatch" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#ffb52e" opacity=".22"/>
+          <path d="M-1 1L1 -1M-1 13L13 -1M11 13L13 11" stroke="#492600" stroke-width="5"/>
+          <path d="M-1 1L1 -1M-1 13L13 -1M11 13L13 11" stroke="#ffc345" stroke-width="3"/>
+        </pattern>
+      </defs>`));
+      L.geoJSON(options.easementOverlap, {renderer, pane:'snowEasements', interactive:false, style:{
+        className:'dd-easement', color:'#ffb52e', weight:3, dashArray:'6 4',
+        fillColor:'url(#snowEasementHatch)', fillOpacity:1
+      }}).addTo(map);
+    }
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
