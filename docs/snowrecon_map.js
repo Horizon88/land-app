@@ -915,7 +915,8 @@
       }));
     }
     if (row.westNeighbors) {
-      fallback.addLayer(L.geoJSON(row.westNeighbors, {
+      // Shadow sites include local boundaries even outside the live parcel tile index.
+      (row.r2State ? neighborLayer : fallback).addLayer(L.geoJSON(row.westNeighbors, {
         interactive:false, style:{color:STYLE.parcel.color, weight:1.35, opacity:0.9, fill:false, className:'mt-neighbors'}
       }));
     }

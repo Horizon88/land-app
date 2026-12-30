@@ -11,7 +11,14 @@ const { chromium } = require("playwright"),
   try {
     for (const width of [390, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
-      const errors = [];
+      const errors = [], requested = [];
+      page.on('request', req => {
+        const file=new URL(req.url()).pathname;
+        if(file.includes('/r2-shadow/') && file.endsWith('.json')) requested.push(path.basename(file));
+      });
+      page.on('response', res => {
+        if(res.url().includes('/r2-shadow/') && !res.ok()) errors.push(res.url());
+      });
       page.on("pageerror", (e) => { console.log(e.message); errors.push(e.message); });
       await page.route("https://land.test/**", (route) => {
         const f = path.resolve(
@@ -24,7 +31,11 @@ const { chromium } = require("playwright"),
       });
       await page.route(/^https?:\/\/(?!land\.test\/)/, route => route.abort());
       const url = "https://land.test/index.html#snowrecon-r2-shadow";
+      await page.goto("https://land.test/index.html#snowrecon", {waitUntil:"domcontentloaded"});
+      await page.waitForSelector("#snowPinBtn");
+      assert.deepEqual(requested, []);
       await page.goto(url, {waitUntil: "domcontentloaded"});
+      await page.waitForSelector("#r2State");
       await page.waitForSelector("#snowPinBtn");
       assert.equal(page.url().split("?")[0], url);
       const [first,second]=data.rows, id=first.snowrecon_id;
@@ -32,7 +43,7 @@ const { chromium } = require("playwright"),
       console.log(width,await progress.innerText());
       assert.ok((await page.innerText('#snowVerdict')).includes('R2 shadow — not adopted — not a pass'));
       await page.selectOption('#r2State','MT');
-      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 12'));
+      await page.waitForFunction(()=>document.querySelector('.snow-progress')?.innerText.includes('1 of 13'));
       assert.ok((await page.textContent('#r2Evidence')).includes(first.parcels[0]));
       assert.ok(await page.locator("#snowExport").isVisible());
       assert.ok((await progress.innerText()).includes(id));
@@ -63,6 +74,8 @@ const { chromium } = require("playwright"),
       await page.locator("[data-jump]").first().click();
       assert.ok((await progress.innerText()).includes(second.snowrecon_id));
       assert.match(await page.innerText('#snowVerdict'),/R2 shadow/);
+      assert.match(await page.innerText('#r2Evidence'), /R2 discretion · floor · 146\.25314354946727 m · 3\.74685645053273 m under 150 m/);
+      assert.deepEqual([...new Set(requested)].sort(), ['summary.json', ...Object.keys(require('../docs/snowrecon_us/r2-shadow/summary.json').states).map(s=>s.toLowerCase()+'.json')].sort());
       assert.deepEqual(errors, []);
       await page.close();
     }

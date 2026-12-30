@@ -38,7 +38,8 @@ def cells():
     return [
         c
         for c in read(SOURCE)["cells"]
-        if c["state"] == "MT" and any(r["shadow_tier"] == "pass" for r in c.get("sites", []))
+        if c["state"] == "MT"
+        and any(r["shadow_tier"] in ("pass", "discretion") for r in c.get("sites", []))
     ]
 
 
@@ -64,6 +65,8 @@ def terrain(ds, p, row):
     length = 30 * (len(path) - 1)
     info = west.terrain(ds, p, row["lat"], row["lon"])
     assert info["drop"] == row["drop"]
+    if row["shadow_tier"] == "discretion":
+        write(WORK / ("r0-" + "+".join(sorted(row["ids"])) + ".json"), info["calibration"])
     return dict(
         return_line=dict(polyline=path, length_m=length, vertical_m=ret, grade_pct=100 * ret / length),
         pct_35p=t["pct_35p"],
@@ -104,7 +107,7 @@ def reconstruct():
         print(key, box.bounds, flush=True)
         with g.terrain(box) as (ds, tiles):
             for row in cell["sites"]:
-                if row["shadow_tier"] != "pass":
+                if row["shadow_tier"] not in ("pass", "discretion"):
                     continue
                 ids = row["ids"]
                 p = sh.union_all([lots[k] for k in ids])
@@ -199,8 +202,13 @@ def publish():
     source = read(SOURCE)
     groups = sorted(source["summary"]["states"]["MT"]["shadow_sites"], key=lambda ids: (len(ids), ids))
     lookup = {
-        tuple(sorted(r["ids"])): r for c in cells() for r in c["sites"] if r["shadow_tier"] == "pass"
+        tuple(sorted(r["ids"])): r
+        for c in cells()
+        for r in c["sites"]
+        if r["shadow_tier"] in ("pass", "discretion")
     }
+    # Append before sorting the cards so existing dossier URLs remain stable.
+    groups.extend(list(ids) for ids, row in lookup.items() if row["shadow_tier"] == "discretion")
     lidar = read(ROOT / "docs/bitterroot/evidence/base_usfs_2.json")
     snodas = [
         r
@@ -215,16 +223,38 @@ def publish():
         access = read(WORK / ("winter-" + key + ".json"))
         access.update(road_m=r["gates"]["road"]["value"], road_classes=a["road_classes"])
         snow = shared.snow(r["lat"], r["lon"], "MT", r["crest"], r["evidence"])
-        (truth,) = [s for s in snodas if s["id"] == key and s["kind"] == "shadow"]
-        assert truth["rungs"]["R2"]["floor_m"] == snow["fits"]["R2"]["floor_m"]
-        h = truth["rungs"]["SNODAS"]["floor_m"]
+        discretion = r["shadow_tier"] == "discretion"
+        if discretion:
+            # The SNODAS study only covered qualifying groups. Replay the R0 comparison.
+            fit = read(WORK / ("r0-" + key + ".json"))
+            assert fit["floor_m"] == snow["fits"]["R0"]["floor_m"]
+            gates = r["gates"]
+            result = us.evaluate(
+                dict(
+                    fit,
+                    drop=r["drop"],
+                    road_m=gates["road"]["value"],
+                    steep_sustained=gates["steep"]["value"],
+                    transport=gates["transport"]["value"],
+                    return_15_25_m=gates["intermediate"]["value"],
+                )
+            )
+            baseline = dict(
+                result, shadow_tier=result["tier"], vert_above_floor_m=fit["vert_above_floor_m"]
+            )
+            h = None
+        else:
+            (truth,) = [s for s in snodas if s["id"] == key and s["kind"] == "shadow"]
+            assert truth["rungs"]["R2"]["floor_m"] == snow["fits"]["R2"]["floor_m"]
+            h = truth["rungs"]["SNODAS"]["floor_m"]
+            baseline = truth["rungs"]["R0"]
         snow.update(
             snodas_floor_m=h,
             snodas_status="not_available" if h is None else "diagnostic",
-            r0_vertical_m=truth["rungs"]["R0"]["vert_above_floor_m"],
-            r0_margin_m=truth["rungs"]["R0"]["gates"]["floor"]["margin"],
-            r0_comparison=truth["rungs"]["R0"]["shadow_tier"],
-            r0_binding=truth["rungs"]["R0"]["binding_gate"],
+            r0_vertical_m=baseline["vert_above_floor_m"],
+            r0_margin_m=baseline["gates"]["floor"]["margin"],
+            r0_comparison=baseline["shadow_tier"],
+            r0_binding=baseline["binding_gate"],
         )
         days = r["gates"]["capacity"]["value"]
         assert (
@@ -273,7 +303,14 @@ def publish():
             service_urls=[winter.LAYERS[k][0] for k in winter.STATE["MT"]],
             lidar="docs/bitterroot/evidence/base_usfs_2.json" if bitterroot else None,
         )
-        assert r["shadow_tier"] == "pass" and all(v["pass"] is True for v in r["gates"].values())
+        if discretion:
+            sources["snodas"] = (
+                "Outside SNODAS study. R0 comparison from the cached 10 m replay and shared gates."
+            )
+            assert -us.CFG["discretion_margin_m"] <= r["shortfall"]["margin"] < 0
+        assert [k for k, v in r["gates"].items() if v["pass"] is not True] == (
+            [r["shortfall"]["gate"]] if discretion else []
+        )
         doc = shared.dossier(
             "MT",
             n,
@@ -283,7 +320,8 @@ def publish():
             access=access,
             land={k: a[k] for k in ("public_contact_m", "inholding", "wilderness_m")},
             sources=sources,
-            verdict="yes",
+            verdict="discretion" if discretion else "yes",
+            **(dict(binding_gate=r["binding_gate"], shortfall=r["shortfall"]) if discretion else {}),
             lat=r["lat"],
             lon=r["lon"],
             bitterroot=bitterroot,
@@ -318,13 +356,14 @@ def publish():
                 dossier=path,
             )
         )
+    rows.sort(key=lambda row: (len(row["parcels"]), row["parcels"]))
     write(OUT / "mt.json", dict(shadow_only=True, rows=rows))
     write(
         OUT / "summary.json",
         dict(
             shadow_only=True,
             diagnostic=True,
-            decision_table="https://github.com/Horizon88/land-app/blob/9abfc4457a8ca3fd58a484f400911b553ca396c5/data/snowrecon_us_r2_decision_table.md",
+            decision_table="https://github.com/Horizon88/land-app/blob/2a40f61e257c09c9cc9e4082adc2949690d1cd21/data/snowrecon_us_r2_decision_table.md",
             states=shared.summarize(OUT),
             disk_bytes=dict(
                 before=read(WORK / "before.json"),

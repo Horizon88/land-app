@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -33,7 +34,7 @@ const { rows } = JSON.parse(
       const current = async row => {
         await page.waitForFunction(id => document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
         await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
-        await page.waitForSelector('#snowMap path.review-neighbors[stroke="#ffffff"]');
+        await waitForWhiteParcelRings(page);
         await page.waitForSelector('#snowMap .snow-steepness canvas',{state:"attached"});
         assert.equal(await page.inputValue('#snowRegionTab'), deck);
         const text=await page.innerText('#triageCard');

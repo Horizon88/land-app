@@ -56,11 +56,13 @@ def test_publication_scope_and_counts():
     groups = sorted(src["summary"]["states"]["MT"]["shadow_sites"], key=lambda ids: (len(ids), ids))
     shard = read(OUT / "mt.json")
     assert shard["shadow_only"]
-    assert [r["parcels"] for r in shard["rows"]] == groups
+    assert [r["parcels"] for r in shard["rows"] if r["would_pass_if_R2"] == "yes"] == groups
+    assert [len(r["parcels"]) for r in shard["rows"]] == [1] * 10 + [2, 2, 3]
+    assert read(OUT / "summary.json")["states"] == shared.summarize(OUT)
     assert [len(g) for g in groups] == [1] * 9 + [2, 2, 3]
-    assert len({r["snowrecon_id"] for r in shard["rows"]}) == 12
+    assert len({r["snowrecon_id"] for r in shard["rows"]}) == 13
     summary = read(OUT / "summary.json")
-    assert summary["states"]["MT"] == dict(yes=12, discretion=0, no=0)
+    assert summary["states"]["MT"] == dict(yes=12, discretion=1, no=0)
     assert summary["diagnostic"] and summary["shadow_only"]
     assert summary["disk_bytes"]["after"] >= 5 * 2**30
     assert all(r["shadow_only"] and r["snowrecon_id"].startswith("R2-MT-") for r in shard["rows"])
@@ -71,13 +73,17 @@ def test_publication_scope_and_counts():
     )
 
 
-@pytest.mark.parametrize("n", range(1, 13))
+@pytest.mark.parametrize("n", range(1, 14))
 def test_montana_dossier(n):
     card = read(OUT / "mt.json")["rows"][n - 1]
-    d = read(ROOT / f"data/snowrecon_us_r2_dossiers/MT-{n}.json")
+    d = read(ROOT / card["dossier"])
     assert card["profile_data"] == d
     check_scope(d)
-    assert d["badge"] == shared.BADGE and d["diagnostic"] and d["would_pass_if_R2"] == "yes"
+    assert (
+        d["badge"] == shared.BADGE
+        and d["diagnostic"]
+        and d["would_pass_if_R2"] == card["would_pass_if_R2"]
+    )
     assert d["sources"] and d["units"] and d["profile"] == "full"
     ids = card["parcels"]
     assert ids == [p["id"] for p in d["parcels"]]
@@ -91,8 +97,14 @@ def test_montana_dossier(n):
         for c in src["cells"]
         if c["state"] == "MT"
         for r in c.get("sites", [])
-        if sorted(r["ids"]) == ids and r["shadow_tier"] == "pass"
+        if sorted(r["ids"]) == ids and r["shadow_tier"] in ("pass", "discretion")
     ]
+    if row["shadow_tier"] == "discretion":
+        assert ids == ["07383224101010000"] and d["would_pass_if_R2"] == "discretion"
+        assert d["shortfall"] == dict(row["shortfall"], shadow_only=True)
+        assert d["snow"]["snodas_floor_m"] is None and d["snow"]["r0_comparison"] == "fail"
+    else:
+        assert d["would_pass_if_R2"] == "yes"
     snow = d["snow"]
     assert snow["fits"]["R2"]["floor_m"] == row["evidence"]["R2"]["floor_m"] == card["floor_m"]
     assert bool(snow["r0_reasons"]) == (row["evidence"]["R0"]["floor_m"] is None)
