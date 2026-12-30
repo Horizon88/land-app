@@ -7800,6 +7800,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </div>`;
     }
     const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
+        ${img.endsWith('-slope.jpg')?'<small>Archived slope image · see Map for the current steepness scale.</small>':''}
         <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
