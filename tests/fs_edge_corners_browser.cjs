@@ -38,6 +38,7 @@ const benchmark=rows[0];
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);
       }
       await visit(benchmark);
+      assert.match(await page.innerText('#forestEdgeNotice'),/Colorado .*13 of 15.*Monarch Mountain and Wolf Creek/);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
       await page.locator('.snow-pin-input').fill('Review approach');

@@ -155,9 +155,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     if(tab==='fs-edge'){
       const [{registerAccess},access,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
-        ...['id','wy'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        ...['id','wy','co'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       registerAccess(tab,access);
+      notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
       return states.flatMap(s=>s.rows).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
