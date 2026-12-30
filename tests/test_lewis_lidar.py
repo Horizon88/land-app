@@ -69,3 +69,16 @@ def test_card_and_privacy():
     assert card["owner_type"] == "unknown"
     for word in ("ownername", "mailing", "address", "@", '"owner"'):
         assert word not in lewis.OUT.read_text().lower()
+
+
+def test_a_union_claim_cannot_cover_an_individual_retry():
+    _, rows = lewis.inputs()
+    claims = lewis.read(lewis.wa.CLAIMS)
+    key = "+".join(sorted(k.split(":")[1] for k in rows[0]["lots"]))
+    union = "+".join(sorted({k.split(":")[1] for r in rows for k in r["lots"]}))
+    assert key != union
+    claims[union] = claims.pop(key)
+    original = lewis.read
+    with patch.object(lewis, "read", lambda p: claims if p == lewis.wa.CLAIMS else original(p)):
+        with pytest.raises(KeyError):
+            lewis.inputs()

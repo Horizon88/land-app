@@ -20,14 +20,13 @@ def inputs():
     source = read(wa.OUT / "report.json")["sources"][card["window"]]
     ledger = json.loads(gzip.decompress((wa.OUT.parent / "wa-south.ledger.json.gz").read_bytes()))
     rows = [r for x in ledger for r in x["layouts"] if r.get("site_reference") == card["snowrecon_id"]]
-    claimed = [
-        (k, v)
-        for k, v in read(wa.CLAIMS).items()
-        if v.get("lane") == wa.LANE and card["snowrecon_id"] in v["layouts"]
-    ]
-    ((key, group),) = claimed
-    assert set(source["layouts"]) == set(group["layouts"]) == {r["snowrecon_id"] for r in rows}
-    assert set(key.split("+")) == {k.split(":")[1] for r in rows for k in r["lots"]}
+    claims = read(wa.CLAIMS)
+    assert set(source["layouts"]) == {r["snowrecon_id"] for r in rows}
+    for row in rows:
+        key = "+".join(sorted(k.split(":")[1] for k in row["lots"]))
+        claim = claims[key]
+        assert claim["lane"] == wa.LANE and claim["status"] == "pending_retry"
+        assert row["snowrecon_id"] in claim["layouts"]
     return source, rows
 
 
