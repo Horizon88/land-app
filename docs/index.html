@@ -1539,7 +1539,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(resort){
       const ja=resort.short_ja||resort.name_ja;
       const name=resort.name_en&&ja?resort.name_en+' ('+ja+')':resort.name_en||ja||resort.osm_id;
-      parts.push((resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
+      const conflict=snowStory?.conflict(r.snowrecon_id);
+      parts.push(conflict ? (resort.name_en||ja||name)+' · conflict: map open vs reported '+conflict :
+        (resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
     }
     const warning=entry.class===3?`<div class="honshu-reason honshu-fail" title="${escHtml(resort?.name_ja||'')}">Fails: ${escHtml(parts.join('; '))}</div>`:'';
     return warning+`<div class="honshu-reason honshu-unscored">Unscored · ${escHtml(entry.unscored_reason)}</div>`;
