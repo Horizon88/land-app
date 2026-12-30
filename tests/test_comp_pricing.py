@@ -58,12 +58,44 @@ class ThaiTenure(unittest.TestCase):
                 self.assertEqual(rank.thai_tenure({"name": name, "t": "Chanote"}), "freehold")
         for name in ("Sale or lease", "Lease or sale", "Long-term lease / sale"):
             self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
-        for name in ("Leasehold or freehold", "Long-term lease & freehold"):
-            self.assertEqual(rank.thai_tenure({"name": name}), "freehold")
+        # A dual offer alone does not say which interest the price buys.
+        for name in ("Leasehold or freehold", "Long-term lease & freehold", "Freehold or leasehold"):
+            self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
         self.assertEqual(rank.thai_tenure({"name": "Lease or sale", "desc": "30-year lease only"}),
                          "leasehold")
         self.assertEqual(rank.thai_tenure({"name": "Freehold or leasehold", "lease_years": 30}),
                          "leasehold")
+
+    def test_freehold_evidence_survives_a_dual_offer(self):
+        for fields in ({"name": "Freehold or leasehold: Freehold"},
+                       {"desc": "Ownership: Freehold (leasehold or freehold for foreigners)"},
+                       {"name": "Freehold or leasehold", "desc": "Freehold condo"},
+                       {"name": "Freehold or leasehold", "title": "โฉนด"},
+                       {"name": "Leasehold or freehold", "freehold": True},
+                       {"name": "Sale or lease", "desc": "freehold title"}):
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.thai_tenure(fields), "freehold")
+        # Merge defaults never become freehold evidence beside a dual offer.
+        self.assertEqual(rank.thai_tenure({"name": "Leasehold or freehold", "t": "Freehold"}), "unknown")
+
+    def test_leasehold_only_never_reads_as_freehold(self):
+        for fields in ({"name": "Leasehold", "desc": "Freehold or leasehold"},
+                       {"name": "Freehold or leasehold", "desc": "30 year lease only"},
+                       {"name": "Leasehold condo", "ownership": "Freehold land title"},
+                       {"name": "Freehold or leasehold", "t": "Chanote", "lease_years": 30}):
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.thai_tenure(fields), "leasehold")
+
+    def test_leasehold_condo_is_never_a_freehold_deal(self):
+        fields = dict(tp="apartment", t="", m2=100, name="Freehold condo")
+        rows = [plot(i, **fields) for i in range(1, 13)]
+        r = plot(0, 60, view_verified=True, **dict(fields, name="Leasehold condo",
+                                                   desc="Freehold or leasehold"))
+        rank.rank_listings([r] + rows)
+        self.assertEqual(r["tenure_class"], "leasehold")
+        self.assertNotIn("comp", r)
+        self.assertFalse(rank.acquisition(r))
+        self.assertFalse(any("cheaper" in x for x in r["rank_reasons"]))
 
     def test_age_and_experience_are_not_lease_terms(self):
         for name in ("30 years old house", "30 yrs in business", "30y"):
@@ -206,6 +238,66 @@ class ThaiTenure(unittest.TestCase):
                            + peers(5, 20, t="verify title", **fields))
         self.assertEqual(r["comp"]["n"], 5)
         self.assertNotIn("bench", r)
+
+
+def condo(i, price=1000, **fields):
+    """A plain Thai condo: no view, motivation or tenure label, so price alone decides the tier."""
+    return plot(i, price, **dict(dict(tp="apartment", t="", m2=45, v="none", view_score=0), **fields))
+
+
+class RegionalThaiCondos(unittest.TestCase):
+    def phuket(self, r, n=8):
+        # One same-district peer: only the Phuket-wide size band is deep enough.
+        return [r, condo(1)] + [condo(i, a=f"District {i}") for i in range(2, n + 2)]
+
+    def test_regional_pool_keeps_parity_floor_without_price_points(self):
+        for price, tier in [(1000, "standard"), (700, "standard"), (1500, "weak")]:
+            with self.subTest(price=price):
+                r = condo(0, price)
+                rank.rank_listings(self.phuket(r))
+                self.assertEqual((r["comp"]["scope"], r["comp"]["confidence"]), ("region", "low"))
+                self.assertNotIn("discount_pct", r["comp"])
+                self.assertLess(r["rank_score"], 25)
+                self.assertEqual(r["rank_tier"], tier)
+                self.assertFalse(rank.acquisition(r))
+                self.assertFalse(any("cheaper" in x for x in r["rank_reasons"]))
+
+    def test_regional_floor_matches_a_district_pool_at_parity(self):
+        regional, district = condo(0), condo(0, a="Kathu")
+        rank.rank_listings(self.phuket(regional))
+        # Half of these district peers cost more: the subject sits at their median.
+        rank.rank_listings([district] + [condo(i, 950 + 10 * i, a="Kathu") for i in range(1, 11)])
+        self.assertEqual(district["comp"]["scope"], "area")
+        self.assertEqual(regional["rank_tier"], district["rank_tier"])
+
+    def test_island_band_is_the_local_market(self):
+        for island in ("Koh Samui", "Koh Phangan", "Koh Chang"):
+            with self.subTest(island=island):
+                fields = dict(rg=island, a="", name="Freehold condo")
+                r = condo(0, 700, **fields)
+                rank.rank_listings([r] + [condo(i, **fields) for i in range(1, 11)])
+                self.assertEqual((r["comp"]["scope"], r["comp"]["n"], r["comp"]["discount_pct"]),
+                                 ("area", 10, 30))
+                self.assertIn("💰 cheaper than 100% of similar homes per m² in " + island,
+                              r["rank_reasons"])
+
+    def test_suspiciously_cheap_regional_and_island_asks_are_blocked(self):
+        for fields in (dict(), dict(rg="Koh Samui", a="")):
+            with self.subTest(**fields):
+                r = condo(0, 100, view_verified=True, v="sea_view", view_score=90, **fields)
+                rows = (self.phuket(r) if not fields
+                        else [r] + [condo(i, **fields) for i in range(1, 11)])
+                rank.rank_listings(rows)
+                self.assertEqual(r["rank_tier"], "weak")
+                self.assertEqual(r["rank_reasons"][0], "⚠ suspiciously cheap")
+                self.assertNotIn("comp", r)
+                self.assertFalse(rank.acquisition(r))
+
+    def test_national_only_pool_still_flags_typo_prices(self):
+        r = condo(0, 100, rg="Nan", a="")
+        rank.rank_listings([r] + [condo(i, rg=f"Province {i}", a="") for i in range(1, 10)])
+        self.assertEqual(r["rank_reasons"][0], "⚠ suspiciously cheap")
+        self.assertEqual(r["rank_tier"], "weak")
 
 
 class Pricing(unittest.TestCase):

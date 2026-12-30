@@ -152,6 +152,8 @@ def thai_tenure(r):
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
     # A lease option does not make the sale price a lease premium. Remove
     # only the option wording so separate evidence of a lease still wins.
+    # Freehold is read from the same text: a dual offer alone stays unknown,
+    # but a deed or a standalone freehold claim elsewhere still counts.
     sale = r"(?:sale|free\s*hold)"
     lease = r"(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
     either = r"\s*(?:or|and|&|/)\s*"
@@ -162,7 +164,7 @@ def thai_tenure(r):
         return "leasehold"
     if title_quality in ("ns3", "ns3g", "other") or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text):
         return "unknown"
-    if (title_quality == "chanote" or r.get("freehold") is True or re.search(r"\b(?:free\s*hold|chanote?)\b|โฉนด", text)):
+    if (title_quality == "chanote" or r.get("freehold") is True or re.search(r"\b(?:free\s*hold|chanote?)\b|โฉนด", offer)):
         return "freehold"
     return "unknown"
 
@@ -244,8 +246,14 @@ def local_key(key):
     return bool(key[2]) and isinstance(key[3], int)
 
 
+# market_area() puts these island amphoe in the region slot, so the
+# island-wide size band is their local market.
+THAI_ISLANDS = ("Koh Samui", "Koh Phangan", "Koh Chang")
+
+
 def district_key(key):
-    return local_key(key) and len(key) > 4 and bool(key[4])
+    return local_key(key) and (len(key) > 4 and bool(key[4])
+                               or key[0] == "Thailand" and key[2] in THAI_ISLANDS)
 
 
 def peer_stats(values, unit):
@@ -271,7 +279,7 @@ def flag_thai_price_outliers(rows, urls):
         region, district = market_area(r)
         # The island amphoe are normalized into the region slot. Never
         # substitute a province-wide median for a missing district.
-        if region in ("Koh Samui", "Koh Phangan", "Koh Chang"):
+        if region in THAI_ISLANDS:
             district = ""
         elif not region or not district:
             continue
@@ -775,15 +783,21 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         ratio = unit / mid
         local = bool(cohort.radius_km) if cohort else district_key(key)
         n = len(values) - 1
-        if (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local):
-            # Regional estimates never supply a local price signal.
-            if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
-                r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
-            break
-        if ratio < .2:
+        regional = (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local)
+        # A typo or bait price is implausible against any pool. Thai radius
+        # cohorts without a local radius keep the 5% district land screen.
+        if ratio < .2 and not (cohort and regional):
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
+            break
+        if regional:
+            # Regional estimates never supply a local price signal.
+            if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
+                r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
+                if not cohort:
+                    # Judge a clean row as if priced at parity, like a thin local pool.
+                    floor_percentile = .5 if ratio <= 1 else cheaper
             break
         indicative = indicative_only(r, n, local)
         if (cohort or local_key(key)) and not blocked and ratio <= MAX_LOCAL_RATIO:
