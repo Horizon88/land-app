@@ -3288,7 +3288,18 @@ def check_wy_rescreen():
                 "Wyoming lowered-floor evidence " + name)
 
 
+HONSHU_CLOSED_DIGESTS = {
+    "scripts/snowrecon_honshu_closed_sources.json": "8d2d772828560d0eeea24c3b275d3ea6c891fb7c1ddbf07c911ec1471022862d",
+    "docs/snowrecon_honshu_closed.json": "6a2fabd079a1f428536c99794db03a9610b1f0f1af26dbba2b9b3fd3de39174e",
+    "docs/snowrecon_honshu_closed_packet.csv": "9a0de35051ef3209b3ead72fbc27133cf0abf4d7c8f68359c192a1ac5818a6e0",
+}
+
 def main():
+    from snowrecon_honshu_closed import check_public as check_closed
+    check_closed()
+    import hashlib
+    for name, expected in HONSHU_CLOSED_DIGESTS.items():
+        require(hashlib.sha256((DOCS.parent/name).read_bytes()).hexdigest()==expected, "Honshu gap evidence")
     from check_snowrecon_story import check as check_story
     check_story()
     from check_ak_owner_blocks import check as check_ak_blocks

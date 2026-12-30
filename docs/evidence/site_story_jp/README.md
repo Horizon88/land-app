@@ -1,6 +1,6 @@
 # Japan site story research • 2026-12-30
 
-[Echo Valley](HON-013-390.png) · [Honshu closure conflict](HON-018-390.png) · [Nomugitoge](HON-010-390.png) · [Date](HB-001-390.png)
+[Echo Valley](HON-013-390.png) · [St. Mary closure](HON-018-390.png) · [Nomugitoge](HON-010-390.png) · [Date](HB-001-390.png)
 
 The Japan file covers 365 IDs and six alternate origins in the Plot Swipe registry at `437fe6a6`. All 80 priority IDs were checked first. Each alternate location was queried separately. The same research record serves each ID. No review changed a score, policy, gate, lot boundary, rank, travel distance or saved action.
 
@@ -22,7 +22,7 @@ Run `python3 scripts/snowrecon_story.py`, `python3 scripts/check_snowrecon_story
 
 - The 36 lift leads contain 148 distinct OSM ways, including mapped ski boundaries. The remaining Honshu record is the Tsukioka parcel survey. There are 29 identified Honshu facilities and two Hokkaido facilities with a marker in a mapped ski area. There are 22 documented opening years. An opening year refers to a named facility or the documented predecessor, never the age of the land or of every lift.
 - HON-010 uses the dated municipal evidence from the core manifest. A municipal facility and a transfer study do not establish parcel ownership or a completed sale.
-- HON-018 has conflicting evidence. [St. Mary history](https://ja.wikipedia.org/w/index.php?oldid=105050245) reports the final season as 2023–24. OpenSkiMap still labels the boundary operating. HON-013 has a [reported suspension](https://ja.wikipedia.org/w/index.php?oldid=103815134). Neither map label is confirmation that a lift is running. Neither report establishes land availability.
+- HON-013 is suspended per the [operator’s archived notice of 14 October 2022](https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/). Reopening is unconfirmed. HON-018 closed after 2023–24. [Kawasaki’s 2025 council minutes, pp. 16–19](https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf) discuss the former ski area and its reuse. Both map labels still say operating. Both sites remain excluded on forest overlap.
 - HON-001, 004, 008 and 030 appear in a [portfolio sale announcement](https://tabiris.com/archives/prince-naeba/). The notice does not identify a sale of the exact plotted land. HON-016 has a documented change in management and rebranding. HON-036 has a [later transfer for camping use](https://ja.wikipedia.org/w/index.php?oldid=98080853). A change in operation, transfer or corporate transaction is insufficient evidence of a parcel sale.
 - HON-002, 014, 015, 019, 021, 028 and 034 remain unnamed inventory leads. Partial intersection, proximity or a point on the same mountain was insufficient for identity. HON-EDGE-01 is a boundary review. HB-035 is near Tomamu but a legal lift link and any national forest lease remain unconfirmed.
 

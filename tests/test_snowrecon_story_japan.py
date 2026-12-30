@@ -18,12 +18,13 @@ def test_japan_regenerates_without_previous_japan_outputs():
     assert rebuilt["sources"] == manifest["sources"]
     assert facts == json.loads(jp.FACTS.read_bytes())
     assert len(facts["plots"]) == 365
-    assert len(rebuilt["sources"]) - len(base) == 658
+    assert len(rebuilt["sources"]) - len(base) == 660
     assert len(notes["histories"]) == 148
     assert len(notes["wikidata"]["rows"]) == 384
-    assert len(notes["documents"]) == 53
-    for pid in ("HON-013", "HON-018"):
-        assert "Current operation is unverified" in facts["plots"][pid]["history_note"]["text_en"]
+    assert len(notes["documents"]) == 55
+    for pid, status in (("HON-013", "suspended"), ("HON-018", "closed")):
+        use = facts["plots"][pid]["current_use"]
+        assert use["value"] == status and use["sources"][0]["kind"] in ("operator", "municipal")
 
 
 def test_history_drops_worker_but_detects_content_change():

@@ -1,0 +1,85 @@
+seed,code,municipality,low_lon,low_lat,eStat_district,所在,地番,area_m2,reason,gap_class,request,registry
+HON-028,03214,八幡平市,141.00847005844116,39.97381496807698,松尾,松尾第１地割,290-1,6660.893622184749,coverage_stop,,hold,hold
+2c3723d39b2af3340431055add046c19d10738a3,03214,八幡平市,140.94396829605103,39.952270153234174,松尾寄木,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+9b3f49cbfb0c72f834ab5fb2131b2e5c24fb3494,05215,仙北市,140.76998949050903,39.79417738817601,田沢湖生保内,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+01fe22dd227a24764ef3340d75f8e89fde1f6e78,05215,仙北市,140.74758768081665,39.76680357061145,田沢湖生保内,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+91916c8f820694bccb85460dfe6d426ac2952550,05215,仙北市,140.71926355361938,39.74007886562319,田沢湖生保内,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+afd1aa072d244c5c92adcc209687f4e504626eb3,05434,美郷町,140.63231706619263,39.49481823201515,黒沢字川合,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+9eb1bdf194836074ec4d454425881ae52cdb3b0e,05207,湯沢市,140.65295934677124,39.020967488435296,皆瀬,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+0810f9570414e8199a11e9b6c883ff26e28c7f0c,05210,由利本荘市,140.14999151229858,39.167850998456714,鳥海町直根,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+02bc82ef22951136604595db5154286044db4c32,02204,黒石市,140.68368673324585,40.61380584186159,大字南中野,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+91faf784e26dbfd2953eb95f86a48f89dc061034,02202,弘前市,140.29453039169312,40.63523850278024,大字百沢字東岩木山,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+24bbbd8d99e6dd513f90f93d49b12e9535bfe8a7,02303,今別町,140.4589819908142,41.187649092281525,unknown,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+ec106b043c83a1d9d55052d99a4981712c610228,06367,戸沢村,140.05780935287476,38.765578297711336,大字松坂,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+HON-034,06367,戸沢村,140.05828142166138,38.76527714171891,大字松坂,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+HON-019,06401,小国町,139.70547437667847,38.06344953993152,unknown,unknown,unknown,,no_low_lot,d,地積測量図 / 公図,hold
+a3ea5def1075890fc252cd531483b4118bed1d5e,07201,福島市,140.31195402145386,37.74671016971345,町庭坂,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+dbee46cbdb7a726390b5bd506bc899a03c8143ee,07461,西郷村,140.03111600875854,37.1568792361119,大字真船,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+HON-026,15581,関川村,139.6375823020935,38.07750419450968,大字片貝,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+b8d7c73195a6835ddd36a1699552d6d75a203693,15581,関川村,139.62376356124878,38.073450244360586,大字片貝,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+50ede673e5ceb8e44e07495edeb999c5b07025ea,15206,新発田市,139.414165019989,37.84464730069628,滝谷,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+279db9031942164d2939ed300bcde792d96fc769,15223,阿賀野市,139.28975343704224,37.79722097741648,村杉,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+ef2d4e181634abb23712b28f23a382e0151202f9,15209,加茂市,139.08212900161743,37.651463477583114,大字狭口（二区）,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+ddf162d22f056b2186bb28eb00f04478fb0b957a,15225,魚沼市,139.0522599220276,37.36024869360749,東野名,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+95750348209483f00c578382686d2d8e3deac5a4,15202,長岡市,138.88012647628784,37.44649901212956,千代栄町,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+3c8ed6f366d609eb587d525045e34c1edae86a36,15225,魚沼市,138.9893889427185,37.274513830759844,横瀬,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+13e3eadda142db7a95085b7e009c484a9bc2c265,15225,魚沼市,139.06637907028198,37.20556843681481,下折立,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+e1790e808a853af30673dab297e0da10e86010f2,15208,小千谷市,138.8194441795349,37.332170376105886,大字三仏生,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+fd192c943feadd583ff467761045dcc2e60b1cbf,15202,長岡市,138.85390520095825,37.27342103617554,東川口,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+19c3b786003f5971b544e9a01e718363a0d892a0,15208,小千谷市,138.80279302597046,37.2977661043319,大字山本,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+141e0c875eb2accd80728861a88ff6b7b00122c7,15226,南魚沼市,138.94179582595825,37.19575789996725,五箇,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+105acc07b5fddebe8c8adc48cf6594f18c9053cd,15226,南魚沼市,138.92510175704956,37.178116236626614,五箇,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+867e7a9ad49631061c7dd37e743d46e70a5f41f5,15210,十日町市,138.76738786697388,37.16707100528401,中条,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+4e1b829178ed001eb3d74d5b40a2a890689f2f2c,15210,十日町市,138.74944925308228,37.16224889651685,沖立,沖立,8-6,18672.412919651135,coverage_stop,,hold,hold
+c79b4ffa43cf73b6f58aed92ec0a30706152601f,15226,南魚沼市,138.89664888381958,37.081527004278,二日町,津久野,820,1282.4980747457487,coverage_stop,,hold,hold
+6ced96651f85f2065dbee79ae3e2814de8cedca4,15205,柏崎市,138.5667586326599,37.262014045888165,大字野田,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+7cdcf40188f407ed58aa0c3bf5d81a012bafd894,15210,十日町市,138.76670122146606,37.132933434070296,本町,unknown,unknown,,no_low_lot,a,地積測量図 / 公図,hold
+f9be00b95a6b7b7edb763515e2146c0cde735b72,15226,南魚沼市,138.88158559799194,37.06735158884978,八幡八幡,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+1fe9b55f9d1e102be9e70c0f2517957ec05f7413,15226,南魚沼市,138.81407976150513,36.991533243386534,関,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-002,15461,湯沢町,138.82467985153198,36.94363245639417,大字湯沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+ef4c692cb508d03d295bd425929d944f78b65a50,15461,湯沢町,138.84965658187866,36.931969866579784,大字土樽,大字土樽,756-2,2883.218153376329,coverage_stop,,hold,hold
+57510564148295575dcaccddb095bd3a7a07d85e,15461,湯沢町,138.80704164505005,36.94829699254562,大字湯沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+8e2fc9d93fd9d8877d74dcba4bc006bc0f262e5c,15482,津南町,138.64087343215942,37.024021403196755,外丸丁小島,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+384fdfbbf755afaeca2adae233350ed386d83c54,15461,湯沢町,138.82399320602417,36.92164355501275,大字神立,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+3e157be687a98b7a1ec144723e3ea49f470fbfd3,15461,湯沢町,138.81030321121216,36.931969866579784,大字湯沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+670f4dd7bc75d7c26efffd10324a5a48b0039e5e,15461,湯沢町,138.85446310043335,36.88869979619712,大字土樽,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+8f907657cbb625cfecf80ca97fb6420c80e1732d,15461,湯沢町,138.76906156539917,36.8621628703108,大字三国,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+71c1d8e7205ced457921b61b2878f6128c1632c2,15461,湯沢町,138.78519773483276,36.77895644287409,大字三国,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+56b8b204bd02418461a9d61c7b287662752c99f3,15217,妙高市,138.2564377784729,37.028132838341584,朝日町二丁目,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+9219ff4a6986335735c4199b77e120feb8bcac10,15217,妙高市,138.2295298576355,36.906820623857115,大字大谷,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+ec17504dc54ce8bb086d7012cf652e0cae8cd17f,15217,妙高市,138.19292306900024,36.93354785078089,大字関山,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+43ec2e41f6b6e34782b1b6695a20fad77789c0d7,15216,糸魚川市,138.00001859664917,37.00709365168221,大字越,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+bd9458cbd46665cc1e233bad86aa16e5ed97e990,15217,妙高市,138.16550016403198,36.905756830522904,大字関山,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+214348b16afbb192e080f455db5c993e55939e1a,16322,上市町,137.59249448776245,36.602764238569,伊折,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+53e496dbbcd99b89aa2bb73fb113417c5623465f,16201,富山市,137.3821234703064,36.57516328802122,小見,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+98421b039af724cb6b05762b6ff02cc9b88d7947,16210,南砺市,137.015540599823,36.41397840613155,利賀村坂上,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+e943199a90755ecbc8cdbf6e7b22d6fb668d700d,20213,飯山市,138.4041953086853,36.91879585431285,大字瑞穂豊,大字瑞穂豊,242-4,442.1053823656136,base_size,,hold,hold
+HON-021,20213,飯山市,138.37780237197876,36.929808661294906,大字豊田,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+e448554e7fd28f86d96299eb36020b2a3cf7d3cd,20213,飯山市,138.37664365768433,36.9077471414497,大字豊田,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+571aa86738110cbcf86e08587d6aee5bfae3266c,20561,山ノ内町,138.4432053565979,36.813871557385724,大字夜間瀬,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-023,20561,山ノ内町,138.4851336479187,36.73222916502095,大字平穏,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+aba890b436b6ba332871cef46befcc5f0be86f90,15217,妙高市,138.2161831855774,36.887361155336826,大字蔵々,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+df704c5d2784205aeee328f3062cb07a6fb12b24,20486,小谷村,137.9707932472229,36.84619507815654,大字中土,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+3c5b76b78c320e88772268e3000a60b5642c217a,20201,長野市,138.15910577774048,36.7196743120945,北郷,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+46db7d7d6626f5a8561598fd6c66c36063c6f4a5,20202,松本市,137.6644206047058,36.1241314429375,安曇大野川,安曇,3595-2,308296.8218979181,coverage_stop,,hold,hold
+a4edab8a1ea3efb2dfb43728ed828ce8cbbb2445,20432,木曽町,137.5409960746765,35.89584693639182,三岳,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+e96ab3cffa61482cc505c858116bea24254e826c,21203,高山市,137.4842619895935,36.17739271305977,丹生川町久手,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+045374165b5c604c27163e2060b7891b6893f5b4,21203,高山市,137.4681258201599,35.95346638308429,朝日町胡桃島,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+f7a09dde57b2d8cf40f25ed336963c585133f7d4,21604,白川村,136.89743757247925,36.204165612523546,大字保木脇,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+8db1971cdcc148f6f09181e188992b77d634de3e,21219,郡上市,136.75251245498657,35.95905927971068,石徹白,unknown,unknown,,archive_unavailable,,地積測量図 / 公図,hold
+HON-005,03214,八幡平市,140.94971895217896,39.9943337895917,細野地区,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+HON-018,04324,川崎町,140.5242133140564,38.216418591415156,大字今宿,unknown,unknown,,status_exclusion,,hold,hold
+HON-025,15226,南魚沼市,138.8439917564392,37.06399566785814,思川,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-024,15226,南魚沼市,138.82781267166138,37.028783795166284,樺野沢,樺野沢,111-6,422.05320830288707,base_size,,hold,hold
+HON-022,15226,南魚沼市,138.80669832229614,37.02025239216411,君沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-029,15226,南魚沼市,138.80167722702026,36.98015225074983,石打,石打,1783-1,1452.812591393467,coverage_stop,,hold,hold
+HON-001,15461,湯沢町,138.7390637397766,36.873286843868385,大字三俣,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-004,15461,湯沢町,138.73859167099,36.86576803913378,大字三俣,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-008,15461,湯沢町,138.78021955490112,36.790436199055506,大字三国,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-032,15217,妙高市,138.1297516822815,36.86291825310254,大字杉野沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-006,20563,野沢温泉村,138.45346212387085,36.920202563130644,大字豊郷野沢,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-027,20561,山ノ内町,138.44337701797485,36.80060843774825,大字夜間瀬,大字夜間瀬,11200-1,611.4031382067102,base_size,,hold,hold
+HON-030,20561,山ノ内町,138.49255800247192,36.75097163153312,大字平穏,unknown,unknown,,no_low_lot,c,地積測量図 / 公図,hold
+HON-017,20561,山ノ内町,138.4658646583557,36.78146563823743,大字夜間瀬,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-010,20202,松本市,137.71300077438354,36.05130222670612,奈川,unknown,unknown,,no_low_lot,b,地積測量図 / 公図,hold
+HON-009,20202,松本市,137.6164412498474,36.105132992535594,安曇大野川,安曇,4307-1,2566029.3117270875,coverage_stop,,hold,hold
