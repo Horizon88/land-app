@@ -165,7 +165,7 @@ function sentences(r, conflict, diligence) {
   if (r.unscored && !r.ways.length)
     return [
       "The two Tsukioka forest lots have a mapped road about " + metres(m.road) + " away.",
-      "The gentler return drops " + dropText(m.back) + ".",
+      m.back==null?"Continuous return unknown.":"The gentler return drops " + dropText(m.back) + ".",
       "The narrow national forest overlap is within the limit. Registry rights, prefectural forest and canopy still need checking.",
     ];
   if (r.unscored) {
@@ -240,10 +240,19 @@ export function storyBlock(data, esc) {
     if (use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "", status, resortHold = false, diligence) {
+  function render(id, tab, reasons = "", status, resortHold = false, diligence, active) {
     const notice = landNotice(status);
-    const r = data.variants[id]?.[tab] || data.plots[id];
+    let r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
+    if(active){
+      const {road,vertical,back}=active.facts;
+      const metric={...r.metric,road,back,drop:r.unscored?r.metric.drop:vertical};
+      if(active.blocked || active.patch!=null&&back==null){
+        metric.blocker=active.blocked||'Continuous return unknown';
+        metric.tier=active.blocked?'fail':'unverified';
+      }
+      r={...r,metric};
+    }
     const m = r.metric,
       a = r.aspect,
       n = r.nomugi,
@@ -268,6 +277,13 @@ export function storyBlock(data, esc) {
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
     const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
+    if(active && !r.sweet && (!r.unscored || !r.ways.length)){
+      const back=active.facts.back;
+      const line=back==null?'A continuous 15–25° descent is unverified.':
+        'The continuous 15–25° return drops '+(+back.toFixed(2))+' m.';
+      story[1]=line;
+      if(active.blocked && status!==resort) story[story.length-1]=active.blocked+'.';
+    }
     if (status === resort) story.splice(2);
     if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
       story[story.length-1] = "Check ownership before treating this site as a lead.";
@@ -308,7 +324,7 @@ export function storyBlock(data, esc) {
       );
     if (r.candidate)
       more.push(
-        "Natural return median " +
+        "Connected slope span median " +
           r.candidate.median +
           " m. Required changes: " +
           r.candidate.needs.join(", "),
@@ -458,5 +474,5 @@ export function storyBlock(data, esc) {
       formerStatus:data.areas[row?.former?.id]?.status
     };
   }
-  return { render, conflict, skiArea };
+  return { render, conflict, skiArea, listFor:id=>data.plots[id]?.tab };
 }

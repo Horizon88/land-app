@@ -78,6 +78,73 @@ export function measurements(r,v,count){
   };
 }
 
+// Keep the evidence types separate. A connected patch can cross a saddle.
+// Historic gate decisions stay available independently of the scored facts.
+export const precedence=[
+  'Vertical: use the exact layout’s lidar drop above the floor, then V2 routed drop where the floor clears, then the local above-floor estimate or floor-cleared relief.',
+  'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points.',
+  'Road: use the surveyed layout or mapped route start distance to the outline before older context. Road distance does not establish winter access.',
+  'Steepness: prefer exact-layout lidar, then V2 steep share, then mapped terrain. Percentages and sustained run lengths are independent. A measured zero counts.'
+];
+const older='older estimate, not rechecked';
+const lidar='lidar measurement';
+const routed='V2 route estimate · not lidar';
+export function resolveMeasurements(r,v,count){
+  const facts=measurements(r,v,count),sources={};
+  const evidence=v.scoreEvidence||{};
+  const patch=v.patchReturn;
+  const jpLidar=r.cf==='Japan'&&(v.terrain_basis==='dem1a'||r.edge||Number.isFinite(v.median));
+  for(const key of ['vertical','back','road','run','steep','mix']){
+    if(Number.isFinite(facts[key])) sources[key]=older;
+  }
+  if(jpLidar){
+    for(const key of ['vertical','run']) if(sources[key]) sources[key]=lidar;
+  }
+  if(v.routeRoad) sources.road='mapped route start · not lidar';
+  if(v.v2Route){
+    if(Number.isFinite(v.v2Route.drop)&&v.floorOK===true){
+      facts.vertical=v.v2Route.drop;
+      sources.vertical=routed;
+    }
+    if(Number.isFinite(v.v2Route.return_m)){
+      facts.back=v.v2Route.return_m;
+      sources.back=routed;
+    }
+  }
+  if(patch!=null && !Number.isFinite(v.v2Route?.return_m)){
+    facts.back=undefined;
+    sources.back='continuous descent unknown';
+  }
+  if(Number.isFinite(evidence.natural)){
+    facts.back=evidence.natural;
+    sources.back=lidar;
+  }
+  if(Number.isFinite(evidence.share)){
+    facts.steep=evidence.share;
+    sources.steep='V2 terrain estimate · not lidar';
+  }
+  for(const key of ['vertical','back','steep','run']){
+    const x=evidence.lidar?.[key];
+    if(Number.isFinite(x)){
+      facts[key]=x;
+      sources[key]=lidar;
+    }
+  }
+  return {facts,sources,patch,patchSource:jpLidar?lidar:older};
+}
+
+// Never pair an independently sorted ID array with polygon positions.
+function outlineNames(outlines,parcels){
+  const labels=new Map();
+  for(const p of parcels||[]){
+    const label=p.地番||p.parcel;
+    if(!p.geometry||!label) continue;
+    const key=JSON.stringify(p.geometry);
+    labels.set(key,labels.has(key)?null:label);
+  }
+  return outlines.map(g=>labels.get(JSON.stringify(g))||null);
+}
+
 // Accept an adjudicated status from the ownership screen. A mapped use
 // warning is a provisional hold, never evidence of the identity of the owner.
 export function resortStatus(r,v){
@@ -137,6 +204,11 @@ export function blockReason(r,v){
   const forest=forestReview(r,v);
   if(forest.blocked) return forest.blocked;
   const exempt=key=>(key==='steep'&&steepReview(v))||(key==='jp_base'&&forest.concern);
+  const misses=v.scoreEvidence?.lidar?.failed;
+  if(misses && (!misses.length||misses.some(k=>!exempt(k)))){
+    const labels={intermediate:'return',floor:'above-floor vertical',steep:'steepness'};
+    return 'Failed lidar check'+(misses.length?' · '+misses.filter(k=>!exempt(k)).map(k=>labels[k]||k).join(', '):'');
+  }
   if(v.failure) return v.failure;
   if(v.miss?.metric) return 'Below '+v.miss.metric+' requirement';
   if(v.snow?.['G02-22']?.verdict==='fail') return 'Snow floor';
@@ -231,8 +303,11 @@ export function option(r,v,geometry){
     if(town&&p.所在&&p.地番) keys.add('lot:'+[town,p.所在,p.地番].join('/'));
   }
   const kinds=new Set([...keys].map(k=>k.split(':')[0]));
-  const facts=measurements(r,v,count);
-  return {r,keys,kinds,labels,landStatus:r.land_status??v.land_status,
+  const byId=new Map(v.outlineRecords?.map(p=>[p.parcel,p.geometry]));
+  const highlights=ids.length&&ids.every(id=>byId.has(id))?ids.map(id=>byId.get(id)):outlines;
+  const resolved=resolveMeasurements(r,v,count);
+  const {facts}=resolved;
+  return {r,keys,kinds,labels,...resolved,highlights,outlineLabels:outlineNames(highlights,v.outlineRecords||parcels),landStatus:r.land_status??v.land_status,
     concern:forestReview(r,v).concern||v.skiConcern,outlines,polys:outlines.flatMap(polygons),facts,steepReview:steepReview(v),resort:resortStatus(r,v),blocked:blockReason(r,v),...score(facts)};
 }
 export function sameLand(a,b){
@@ -260,7 +335,7 @@ export function lands(options){
 // Repeated copies of the same ring can occur hundreds of times in assemblies.
 // Deduplicate for display only. Never infer an individual survey from a union.
 export function alternatives(group,current){
-  const seen=new Set(current.outlines.map(g=>JSON.stringify(g)));
+  const seen=new Set(current.highlights.map(g=>JSON.stringify(g)));
   const context=[];
   for(const o of group){
     if(o===current) continue;
@@ -298,8 +373,8 @@ export function panel(group,current,rank,mark,esc){
   const sale=available==null?'unknown':available?'yes':'no';
   return `<section class="land-panel">
     ${choices}
-    <details class="land-score"><summary><strong>${total}<small>/100</small></strong> · Land #${rank}${current!==group[0]?' (best '+group[0].total+')':''} · Breakdown</summary>
-    ${parts.map(p=>`<div><b>${p.label} · ${p.points}/${p.max}</b> · ${p.value}<br>${p.why}</div>`).join('')}
+    <details class="land-score"><summary>This option <strong>${total}<small>/100</small></strong> · Land #${rank}${current!==group[0]?' · best option on this land '+group[0].total:''} · Breakdown</summary>
+    ${parts.map(p=>`<div><b>${p.label} · ${p.points}/${p.max}</b> · ${p.value}${current.sources[p.key]?' · '+current.sources[p.key]:''}<br>${p.why}</div>`).join('')}
     </details>
     ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
     ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
@@ -308,14 +383,17 @@ export function panel(group,current,rank,mark,esc){
     ${current.steepReview?`<div class="land-review"><b>Steep terrain review</b> · Mapped cat and ski routes avoid sustained slopes over 35°. The raw steepness gate still fails. Avalanche safety is unknown.</div>`:''}
     <div><b>What I think</b> · ${esc(thought)}</div>
     <div>${size(r)} · vertical ${value('vertical')} · return ${value('back')} · road ${value('road')}</div>
-    ${current.outlines.length>1?`<label class="land-picker">
+    <small>${['vertical','back','road','run'].filter(k=>current.sources[k]).map(k=>(k==='back'?'return':k==='run'?'steep run':k)+' · '+current.sources[k]).join(' / ')}</small>
+    ${current.patch!=null?`<div><small>Connected slope span ${+current.patch.toFixed(2)} m · ${current.patchSource}. This does not prove a continuous descent and earns no return points.</small></div>`:''}
+    ${current.highlights.length>1?`<label class="land-picker">
       <select id="landLot" aria-label="Highlight a lot within this option">
         <option value="">Show all selected lots</option>
-        ${current.outlines.map((g,i)=>`<option value="${i}">Highlight ${esc(current.labels[i]||'unknown')} · ${i+1} of ${current.outlines.length}</option>`).join('')}
+        ${current.highlights.map((g,i)=>`<option value="${i}">Highlight ${current.outlineLabels[i]?esc(current.outlineLabels[i])+' · ':'outline '}${i+1} of ${current.highlights.length}</option>`).join('')}
       </select><small>Map highlight only. Scores and votes apply to the selected option.</small></label>`:''}
     <small>Owner type ${owner} · For sale ${sale} · Price ${price} · neither scored</small>
     <details><summary>How scoring works</summary>
       The best eligible option sets the land rank. Failed sites come last. Each option must share a lot or overlap the lead by more than 5 m. Keep saves this land. Pass applies only to this option. Distances and other numeric scales change linearly between limits. Unknowns add only to the possible ceiling.
+      ${precedence.map(line=>`<div>${line}</div>`).join('')}
       ${parts.map(p=>`<div><b>${p.label} · ${p.max} points</b><br>${p.why}</div>`).join('')}
     </details></section>`;
 }

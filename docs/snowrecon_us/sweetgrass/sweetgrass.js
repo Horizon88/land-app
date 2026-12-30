@@ -21,7 +21,7 @@ export async function reviewRow(){
   const {card,rows,lots,same_private}=await load();
   const r=rows[card.sweetGrass];
   const width=Math.max(...r.lots.flatMap(k=>lots[k].strips.map(s=>s.max_depth_m)));
-  return {...card,measurements:{...r,same_owner:same_private||undefined},summary:[
+  return {...card,measurements:{...r,outlineRecords:Object.values(lots),same_owner:same_private||undefined},summary:[
     card.tier+' · Base + North + West · '+(card.m2/10000).toFixed(2)+' ha',
     'Base lot · deed limits and recording unverified. See the land checks beside the map.',
     r.vertical_m+' m above floor · 15–25° return '+r.return_line.length_m.toFixed(2)+' m long · '+r.return_m+' m drop',

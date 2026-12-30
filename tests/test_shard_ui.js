@@ -342,7 +342,7 @@ test('all western V2 cards use the published road start for the road gate',()=>{
   }
 });
 
-test('route starts fill road gaps and preserve context for the verified preset',()=>{
+test('route starts override old context for the verified preset',()=>{
   const api=plannerFixture('req=road');
   const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true}};
   api.snowRoutes.X={cat:{feasible:true},floor_verdict:'pass',steep_sustained:false,
@@ -350,9 +350,9 @@ test('route starts fill road gaps and preserve context for the verified preset',
   assert.match(api.snowRoadLine(row),/Road 340 m \(secondary, route start\)/);
   assert.ok(api.verifiedPlot(row));
   const existing={...row,osm_road_m:1001,osm_road_class:'track',road_basis:'context'};
-  assert.equal(api.verifiedPlot(existing),false);
-  assert.equal(api.snowMatches(api.snowFacts(existing)),false);
-  assert.match(api.snowRoadLine(existing),/Road 1001 m \(track\)/);
+  assert.equal(api.verifiedPlot(existing),true);
+  assert.equal(api.snowMatches(api.snowFacts(existing)),true);
+  assert.match(api.snowRoadLine(existing),/Road 340 m \(secondary, route start\)/);
 });
 
 test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{

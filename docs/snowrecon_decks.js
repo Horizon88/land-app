@@ -495,7 +495,7 @@ export function summary(r){
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
-      'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
+      'Relief '+metres(v.relief)+' · median connected slope span '+metres(v.median)+' · road '+metres(v.road_m));
     if(v.graded?.some(Number.isFinite)) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));

@@ -9,7 +9,8 @@ const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
 const rejected=['orwa-assemblies-3','nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
 async function check(browser,viewport,honshuOnly=false,landsOnly=false){
-  const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
+  const page=await browser.newPage();
+  await page.setViewportSize(viewport);
   const errors=[], requests=[];
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
@@ -72,6 +73,26 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
     await open('index.html#snowrecon');
     assert.ok(!requests.some(p=>p.includes('pnw-sweep')||p.includes('candidate_book')));
     if(landsOnly){
+      for(const [id,right,wrong] of [
+        ['IDS-43N07E020200','id-sweep','west-us'],['IDS-43N07E100200','id-sweep','west-us'],
+        ['MT-O101','us','montana']
+      ]){
+        for(const suffix of ['#snowrecon-'+wrong,'','#snowrecon-'+right]){
+          await open('index.html?plot='+id+suffix);
+          assert.ok((await progress.innerText()).includes(id),page.url());
+          assert.equal(new URL(page.url()).hash.split('?')[0],'#snowrecon-'+right);
+        }
+      }
+      await page.goto(origin+'index.html?plot=NO-SUCH-PLOT',{waitUntil:'domcontentloaded'});
+      await card.locator('[role=alert]').waitFor();
+      assert.match(await card.innerText(),/NO-SUCH-PLOT was not found/);
+      for(const [id,vertical,back,road] of [['B3-06',56.9,34.7,26],['B3-01',195.2,0,548]]){
+        await open('index.html?plot='+id+'#snowrecon-japan');
+        assert.ok((await card.locator('.land-panel').innerText()).includes('vertical '+vertical+' m · return '+back+' m · road '+road+' m'));
+        const story=await card.locator('.snow-story').innerText();
+        assert.ok(story.includes('drops '+back+' m'),story);
+        assert.ok(story.includes(road+' m'),story);
+      }
       const liked='MT-4794AFC2C63919B1';
       await open('index.html?plot='+liked+'#snowrecon-owner-blocks');
       const picker=card.locator('#landPick');
@@ -91,7 +112,8 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       assert.match(await card.locator('#landLot').textContent(),/401117/);
       assert.equal(await card.locator('.land-block').count(),0);
       assert.match(await card.locator('.land-review').innerText(),/Steep terrain review/);
-      assert.match(await card.locator('.land-score summary').innerText(),/57.3/);
+      assert.match(await card.locator('.land-score summary').innerText(),/This option 57.3.*best option on this land/);
+      assert.match(await card.locator('#landLot option').nth(1).innerText(),/40111705101010000/);
       await card.locator('.land-score summary').click();
       assert.equal(await card.locator('.land-score > div').count(),15);
       assert.ok(await card.locator('.land-alternative').count());
@@ -146,12 +168,12 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       assert.equal(await card.locator('.land-block').count(),0);
       assert.match(await card.locator('.land-review').innerText(),/mapped abandoned/);
       await open('index.html?plot=R93-1a6410910877#snowrecon-top-picks');
-      assert.match(await card.locator('.land-score summary').innerText(),/58.5/);
+      assert.match(await card.locator('.land-score summary').innerText(),/55.3/);
       assert.equal(await card.locator('.land-block').count(),0);
       await open('index.html?plot=HON-EDGE-01#snowrecon-honshu');
       assert.equal(await card.locator('.land-block').count(),0);
       assert.match(await card.locator('.land-review').innerText(),/boundary review/);
-      assert.match(await card.locator('.land-score summary').innerText(),/45.9/);
+      assert.match(await card.locator('.land-score summary').innerText(),/41.8/);
       assert.match(await card.locator('#landLot').textContent(),/622-2.*622-1/s);
       assert.doesNotMatch(await card.innerText(),/Western screen|V2 score|Screen score|Display score/);
       assert.deepEqual(errors,[]);
@@ -253,18 +275,21 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
     assert.match(await progress.innerText(),/1 of 17 · PNW-53061-27082500100100/);
     assert.deepEqual(errors,[]);
     console.log(viewport.width,all.size,'routes, legacy links, deep links, Keep, note and pin OK');
-  } finally {await page.close();}
+   } finally {
+    await page.evaluate(()=>localStorage.clear()).catch(()=>{});
+    await page.close();
+  }
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try{
-    // Separate context so the 37 votes cannot affect the route smoke test.
-    if(!process.argv.includes('--honshu')) await check(browser,{width:390,height:844},false,true);
+    const context=await browser.newContext({hasTouch:true});
+    if(!process.argv.includes('--honshu')) await check(context,{width:390,height:844},false,true);
     if(process.argv.includes('--lands')) return;
-    await check(browser,{width:390,height:844},true);
+    await check(context,{width:390,height:844},true);
     if(!process.argv.includes('--honshu')){
-      await check(browser,{width:390,height:844});
-      if(!process.argv.includes('--phone')) await check(browser,{width:1440,height:900});
+      await check(context,{width:390,height:844});
+      if(!process.argv.includes('--phone')) await check(context,{width:1440,height:900});
     }
   }
   finally{await browser.close();}

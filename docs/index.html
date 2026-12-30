@@ -1430,7 +1430,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let snowRequest=0;
   const researchHash='#snowrecon-research-map';
   const researchDirect=location.hash===researchHash;
-  let snowDirect=researchDirect || location.hash.split('?')[0] in snowHashes;
+  let snowDirect=researchDirect || new URLSearchParams(location.search).has('plot') || location.hash.split('?')[0] in snowHashes;
   // A code or import link can point to any row in the catalogue.
   if(!location.hash && !location.search){
     try {
@@ -3307,7 +3307,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     }else if(op) note=op.method+' · '+op.n_major+' major bases';
     return '<div>'+escHtml(floorPair(v)+(note?' · '+note:''))+'</div>'+
       '<div>Ski base '+m(v.ski_base_m)+' · Local snowline v1 / v2 '+pair('snowline_m')+
-      ' · Skiable vertical v1 / v2 '+pair('vert_above_snowline_m')+'</div>';
+      ' · Snow-floor model span v1 / v2 '+pair('vert_above_snowline_m')+'</div>';
   }
   const SNOW_CHECKS=[
     ['floor','Base floor',snowFloorCheck],
@@ -3346,7 +3346,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const verifiedPlot=r=>{ if(r.land_status && r.land_status!=='no resort or club evidence') return false; const facts=snowFacts(r); return !['owned','operating','overlap'].includes(rankedOption(r).resort) && (!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt','hokkaido-batch','verify-doyu','returns','bst'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
-  let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
+  let scoreData={}, snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
     const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
@@ -3383,15 +3383,36 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       if(r.deck==='bitterroot') v.capacity_days=v.private_days;
     }
     if(r.deck==='west-us'){
+      const audit=scoreData.lidar?.[id];
+      if(audit){
+        v.return_15_25_m=audit.back??v.return_15_25_m;
+        v.vert_above_snowline_m=audit.vertical??v.vert_above_snowline_m;
+        v.steep_max_run_m=audit.run??v.steep_max_run_m;
+        v.calibration={...v.calibration,vert_above_floor_m:v.vert_above_snowline_m};
+      }
       v.osm_road_m=v.road_m;
       v.osm_road_class='Census TIGER';
       v.cat_km=v.cat?.km;
       v.lap_per_km=v.cat?.round_trip_m_per_km;
       return v;
     }
-    v.osm_road_m ??= v.road?.distance_m;
-    v.osm_road_class=r.osm_road_class??v.road?.road_class;
-    v.road_basis=r.road_basis??(r.osm_road_m==null?v.road?.basis:null);
+    const raw=snowValues.get(id);
+    const legacy=snowTerrainRows[id] && !r.batch && !r.edge;
+    if(legacy || r.batch || r.edge) v.patchReturn=v.return_15_25_m;
+    if(raw?.capacityRiders===12||['orid','ruby'].includes(r.deck)){
+      v.v2Route=raw;
+      if(Number.isFinite(raw?.return_m)) v.return_15_25_m=raw.return_m;
+    }
+    if(Number.isFinite(v.road?.distance_m)&&!r.batch&&!r.edge){
+      v.routeRoad=true;
+      v.osm_road_m=v.road.distance_m;
+      v.osm_road_class=v.road.road_class;
+      v.road_basis=v.road.basis;
+    }else{
+      v.osm_road_m ??= v.road?.distance_m;
+      v.osm_road_class=r.osm_road_class??v.road?.road_class;
+      v.road_basis=r.road_basis??(r.osm_road_m==null?v.road?.basis:null);
+    }
     v.cat_km=v.cat?.cat_route_km;
     v.lap_per_km=v.cat?.round_trip_m_per_km;
     return v;
@@ -3629,6 +3650,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       if(v.scan!=null&&v.score==null) v.failure='Outside terrain or elevation limits';
       if(r.r2State) v.failure='R2 shadow only · outside live rules';
     }
+    const id=r.snowrecon_id;
+    if(r.cf==='Japan'&&r.review) v.patchReturn=v.median;
+    v.scoreEvidence={lidar:scoreData.lidar?.[id],share:scoreData.v2Steep?.[id],
+      natural:v.reduced_from||r.originalReview?undefined:scoreData.continuous?.[id]};
     const option=landRank.option(r,v,SnowReconMap.landGeometry(r));
     optionCache.set(r,{policy,option});
     return option;
@@ -3820,7 +3845,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
   let snowStory, snowAccess, regionTabs, tabIndex={totals:{},lists:{}};
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
+    [scoreData,snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
+      readJSON('snowrecon_score_sources.json'),
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3857,7 +3883,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const v=snowTerrainRows[id];
     if(!v || typeof v.steep_sustained!=='boolean') return 'terrain unverified';
     if(v.terrain_basis==='dem1a') return `DEM1A · ${msrReturn(v)} · ${msrSteep(v)} · map lines from ${v.dem}`;
-    return `Lines · 15–25°: ${v.pct_15_25}% · return ${id?.startsWith('WEST-')?usMetres(v.return_15_25_m):v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+    return `Lines · 15–25°: ${v.pct_15_25}% · older connected slope span ${id?.startsWith('WEST-')?usMetres(v.return_15_25_m):v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
   }
   function snowTbarLine(r){
     const v=snowFacts(r);
@@ -3897,9 +3923,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function terrainBlocker(r,v,gates){
     const active=rankedOption(r);
+    if(active.blocked.startsWith('Failed lidar')) return 'Not a lead · '+active.blocked;
     if(['owned','operating','overlap'].includes(active.resort)) return 'Not a lead · '+active.blocked;
     if(!active.blocked && active.steepReview) return 'Steep terrain review';
     if(!active.blocked && active.concern) return active.concern;
+    if(!v.hb&&active.patch!=null&&active.facts.back==null&&!active.blocked) return 'Continuous return unknown · original screen below';
     if(v.snowHold) return 'unverified (snow hold)';
     if(usDiscretion(v)) return usDiscretion(v);
     if(r.cf==='Japan' && v.jp_base===false){
@@ -4014,7 +4042,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowDeckNotes(r){
     return `<h3 style="margin:10px 0 4px">${escHtml(r.rg)}${r.a?' · '+escHtml(r.a):''}</h3>
-        ${r.screen&&!rankedOption(r).blocked?`<div class="snow-clear">Passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${r.osm_road_m} m</div>`:''}
+        ${r.screen&&!rankedOption(r).blocked?`<div class="snow-clear">Passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${snowFacts(r).osm_road_m} m</div>`:''}
         ${snowTab==='clearable'?clearableNote(r):''}
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
         ${rowNotes(r)}`;
@@ -4063,6 +4091,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         '<div id="snowTerrain">'+escHtml(snowTerrain(r.snowrecon_id||r.code))+'</div>',
       summary:r=>{
         const v=snowFacts(r);
+        const o=rankedOption(r);
+        if(o.patch!=null || o.sources.back==='lidar measurement')
+          return 'Continuous 15–25° return · '+o.parts.find(p=>p.key==='back').value;
         if(v.return_msr) return msrReturn(v);
         return v.return_15_25_m==null?'Return unverified':'15–25° return '+(v.calibration?usMetres(v.return_15_25_m):(v.hb||r.edge)?v.return_15_25_m.toFixed(2):v.return_15_25_m)+' m';
       }},
@@ -4126,7 +4157,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function msrReturn(b){
     const s=b.return_msr;
     if(!s) return 'Multi-grid return pending';
-    return `Return ${s.median.toFixed(2)} m (LiDAR, median of 16 grids, range ${s.min.toFixed(2)}–${s.max.toFixed(2)} m) · p25 ${s.p25.toFixed(2)} m · single 3 m grid ${b.return_single_3m.toFixed(2)} m ${snowSymbol(s.median>=150 && s.p25>=135)}`;
+    return `Connected slope span ${s.median.toFixed(2)} m (LiDAR, median of 16 grids, range ${s.min.toFixed(2)}–${s.max.toFixed(2)} m) · p25 ${s.p25.toFixed(2)} m · single 3 m grid ${b.return_single_3m.toFixed(2)} m ${snowSymbol(s.median>=150 && s.p25>=135)}`;
   }
   function msrSteep(b){
     return b.steep_msr?`Steep run ${b.steep_msr.median} m median · single 3 m grid ${b.steep_1a} m`:'Steep run pending';
@@ -4320,7 +4351,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
         ${/^(ASM|IDW|ID3|NS18)-/.test(v.snowrecon_id)?`<div>${v.snowrecon_id.startsWith('NS18-')?(v.parcel.includes(' + ')?'Assembly':'Single parcel'):'Private assembly'} · ${v.inholding?'Inholding · ':''}${Number(v.usfs_shared_m).toFixed(1)} m ${/^(ID3|NS18)-/.test(v.snowrecon_id)?'within 10 m of USFS':'shared with USFS'}</div>
         <div>Seed R0 floor · ${v.floor_m==null?'unverified':v.floor_m+' m · '+v.calibration.vert_above_floor_m+' m above floor'} · ${v.drop} m relief</div>`:''}
-        <div>${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
+        <div>Original screen · ${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
         <div>3DEP ${v.low}–${v.high} m · ${usMetres(v.drop)} m relief</div>
         ${usDiscretion(v)?'<strong>'+escHtml(usDiscretion(v))+'</strong>':''}
         <div>${usFloor(v)}</div>
@@ -7525,7 +7556,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowKeepLabel(r){
     const facts=r.review||snowFacts(r);
-    const stats=SnowReconMap.plotStats(r,facts);
+    const stats=SnowReconMap.plotStats(r,{...facts,drop:rankedOption(r).facts.vertical});
     if(rankedOption(r).blocked) stats.push('Not a lead');
     else if(r.land_status==='owner not checked') stats.push(reviews.landLabel(r.land_status,r.tier));
     else if(r.edge) stats.push(edgeLabel(r.edge));
@@ -7646,8 +7677,38 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       await (snowReady ||= loadSnowPlanner());
       if(request!==snowRequest) return;
       try{
-        if(openTab==='r2-shadow') await ensureR2();
-        await reviewDecks.ensure(openTab);
+        const wanted=snowWantedPlot();
+        const load=async tab=>{
+          if(tab==='r2-shadow') await ensureR2();
+          await reviewDecks.ensure(tab);
+          return snowBaseDeck(tab).some(r=>r.snowrecon_id===wanted||r.code===wanted||r.a===wanted);
+        };
+        const found=await load(openTab);
+        if(wanted&&!found&&!(openTab==='top-picks'&&CandidateBook.resolve(wanted))){
+          const preferred=snowStory?.listFor(wanted);
+          const candidates=new Set([preferred,...snowCatalog().map(t=>t.id)]);
+          let destination;
+          for(const tab of candidates){
+            if(!tab||tab===openTab||tab==='landsale') continue;
+            if(request!==snowRequest) return;
+            if(await load(tab)||tab==='top-picks'&&CandidateBook.resolve(wanted)){
+              destination=tab;
+              break;
+            }
+          }
+          if(request!==snowRequest) return;
+          if(!destination){
+            triageBg.classList.add('show','snow');
+            triageCard.innerHTML='<p role="alert">Plot '+escHtml(wanted)+' was not found in any list.</p><button class="btn">Browse plots</button>';
+            triageCard.querySelector('button').onclick=()=>{saveSnowTab(openTab);snowURL();openSnowDeck(openTab);};
+            return;
+          }
+          openTab=destination;
+        }
+        if(wanted&&snowHashes[location.hash.split('?')[0]]!==openTab){
+          saveSnowTab(openTab);
+          snowURL(wanted);
+        }
       }catch(error){
         if(request!==snowRequest) return;
         console.error(error);
@@ -7875,8 +7936,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, choose More layers → Region for towns and ski hills, and use Add pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
     const resortHold=['owned','operating','overlap'].includes(active.resort);
-    const evidenceRow=resortHold&&r.review?.tier==='pass'?
-      {...r,review:{...r.review,tier:'Existing use hold'}}:r;
+    const evidenceRow=r.review?{...r,review:{...r.review,
+      ...(active.blocked&&r.review.tier==='pass'?{tier:'Not a lead'}:{}),
+      ...(active.sources.back==='lidar measurement'?{return_m:active.facts.back,return_15_25_m:active.facts.back,
+        vertical_m:active.facts.vertical,vert_above_snowline_m:active.facts.vertical,steep_max_run_m:active.facts.run}:{})
+    }}:r;
     const details=r.review?reviews.summary(evidenceRow).map(escHtml):null;
     const comparisons=r.review?.compare_layouts;
     if(details && comparisons?.length){
@@ -7923,7 +7987,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${landRank.panel(groupOptions,active,snowIdx+1,snowMark,escHtml)}
-        ${snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold,r.edge?.diligence)||reviews.landNotice(r.land_status)||honshuReasons(r)}
+        ${snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold,r.edge?.diligence,active)||reviews.landNotice(r.land_status)||honshuReasons(r)}
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
@@ -8008,7 +8072,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       // Reuse the planner's loaded summaries when available.
       SnowReconMap.mount(r, DATA, {
         alternatives:landRank.alternatives(groupOptions,active),
-        selectedLots:active.outlines,
+        selectedLots:active.highlights,
         easementOverlap:ddWest[pid]?.overlap,
         forestCheck:iwateReport?.sites[r.snowrecon_id],
         capacity:frontier?.sites[pid], delta:currency?.cells, grid:snowGrid, gridMode, changeGrid:mode=>{
@@ -8193,7 +8257,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       console.error(error);
       document.body.textContent='Research map unavailable. Reload to try again.';
     }
-  } else if(location.hash.split('?')[0] in snowHashes){
+  } else if(snowWantedPlot() || location.hash.split('?')[0] in snowHashes){
     const tab = snowHashes[location.hash.split('?')[0]] || loadSnowTab();
     openSnowDeck(tab);
   } else {

@@ -1,0 +1,114 @@
+"""Export only exact-layout numeric score inputs from the published lidar audits.
+
+Run from the repo root. Optionally pass the same trusted model directory used
+by snowrecon_west.py to refresh its missing steep-share column.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+DOCS = Path("docs")
+
+
+def read(name):
+    path = Path(f"data/snowrecon_us_{name}.json")
+    raw = path.read_bytes() if path.exists() else subprocess.check_output(["git", "show", f"HEAD:{path}"])
+    return json.loads(raw)
+
+
+def lidar():
+    out = {}
+
+    def add(pid, metrics, source, row=None):
+        if not pid or not metrics:
+            return
+        m = dict(vertical=metrics.get("vert_above_floor_m", metrics.get("vertical_m")),
+                 back=metrics.get("return_m"), run=metrics.get("steep_max_run_m"),
+                 steep=metrics.get("pct_35p"))
+        values = {k: v for k, v in m.items() if type(v) in (float, int)}
+        if values:
+            check = (row or {}).get("lidar_check") or (row or {}).get("check") or metrics.get("check") or {}
+            if check.get("status") == "fails_on_lidar":
+                values["failed"] = sorted(check.get("misses") or check.get("failed") or [])
+            out[pid] = dict(values, source=source)
+
+    for name in ("lidar_audit_idwanv", "lidar_audit_mtwy", "lidar_west", "lidar_fsedge_ut"):
+        for row in read(name)["rows"]:
+            add(row["id"], row.get("metrics") or row.get("lidar_check"), name, row)
+    for name in ("lidar_blocks_wywaut", "lidar_id_south_nv", "lidar_pending_mt"):
+        for row in read(name)["sites"].values():
+            add(row.get("measured_id"), row.get("metrics") or row.get("lidar_check"), name, row)
+    for name, section in (("lidar_fsedge_idwy", "sites"), ("lidar_id_north", "rows"),
+                          ("or_blocks_lidar", "records")):
+        for pid, row in read(name)[section].items():
+            if row.get("source_id", pid) == pid:
+                add(pid, row.get("metrics"), name, row)
+    name = "lidar_pending_west"
+    audit = read(name)
+    sites = {r["key"]: r for r in audit["sites"]}
+    for row in audit["rows"]:
+        if row["id"] == row["evidence_id"]:
+            add(row["id"], sites[row["site"]].get("metrics"), name, sites[row["site"]])
+    name = "neighbour_lidar_msla_meagher"
+    for site in read(name)["sites"].values():
+        for row in site["layouts"]:
+            add(row.get("snowrecon_id"), row.get("metrics"), name, row)
+    name = "neighbour_lidar_boundary"
+    lots = {v["snowrecon_id"]: {s.strip() for s in v["parcel"].split("+")}
+            for v in json.loads((DOCS / "snowrecon_us/fs-edge/id-counties.json").read_bytes())["rows"]}
+    for pid, site in read(name)["sites"].items():
+        for row in site["layouts"]:
+            if {s.split(":")[-1] for s in row["lots"]} == lots.get(pid):
+                add(pid, row.get("measurement"), name, row)
+    sweet = json.loads((DOCS / "snowrecon_us/sweetgrass/sweetgrass.json").read_bytes())
+    add(sweet["card"]["snowrecon_id"], sweet["rows"][sweet["card"]["sweetGrass"]], "sweetgrass")
+    return out
+
+
+def shares(model):
+    # Require the same unique match and published terrain tuple as the V2 export.
+    rows = json.loads((DOCS / "snowrecon_v2.json").read_bytes())["matches"]
+    view = json.loads((DOCS / "shards/manifest.json").read_bytes())["views"]["snowrecon"]
+    listings = json.loads((DOCS / view["path"]).read_bytes())
+    out = {}
+    for country, cf in (("us", "USA"), ("hokkaido", "Japan")):
+        candidates = json.loads((model / f"rerank_{country}.json").read_bytes())["candidates"]
+        for r in listings:
+            pid = r.get("snowrecon_id")
+            if pid not in rows or r["cf"] != cf:
+                continue
+            hits = [x for x in candidates if (x["lat"], x["lon"]) == (r["lat"], r["lon"])]
+            exact = [x for x in hits if x.get("shortlist_id") == pid]
+            hits = exact or [x for x in hits if not x.get("shortlist_id")]
+            assert len(hits) == 1, pid
+            t = hits[0]["terrain"]
+            if all(t.get(k) == rows[pid][field] for k, field in (
+                ("base_m","low"), ("top_m","high"), ("route_drop_m","drop"),
+                ("intermediate_vertical_m","return_m"), ("intermediate_pct","intermediate")
+            )) and t.get("steep_pct") is not None:
+                assert pid not in out
+                out[pid] = t["steep_pct"]
+    assert set(out) == set(rows)
+    return out
+
+
+def continuous():
+    def load(name):
+        return json.loads((DOCS / f"snowrecon_{name}.json").read_bytes())
+
+    routes = {pid: v["routes"] for pid, v in load("route_layers")["sites"].items()}
+    for row in load("candidate_book")["groups"]:
+        if row.get("layers", {}).get("routes"):
+            routes[row["id"]] = row["layers"]["routes"]
+    for row in load("furano_followup")["cards"]:
+        routes["AMX-" + row["hash"]] = row["pitch"]
+    for row in load("sapporo_fewlot_ops")["rows"]:
+        routes[row["hash"]] = row["pitch"]
+    return {pid: r["natural"]["longest"] for pid, r in routes.items() if r.get("natural")}
+
+
+if __name__ == "__main__":
+    path = DOCS / "snowrecon_score_sources.json"
+    steep = shares(Path(sys.argv[1])) if len(sys.argv)>1 else json.loads(path.read_bytes())["v2Steep"]
+    path.write_text(json.dumps(dict(lidar=lidar(), v2Steep=steep, continuous=continuous()), sort_keys=True, allow_nan=False) + "\n")
