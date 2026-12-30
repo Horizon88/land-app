@@ -2029,6 +2029,44 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_discretion_sweep():
+    import hashlib
+    import csv
+    name = "snowrecon_discretion_sweep"
+    report = DOCS / (name + ".json")
+    records = json.loads(report.read_bytes())
+    local, pending = [DOCS.parent / "data" / (name + suffix + ".csv") for suffix in ("", "_pending_moj")]
+    fields = "lot_count town source id tier metric measured_m shortfall_m needs lane".split()
+    for path, extra in [(local, ["所在", "地番"]), (pending, ["geometry_sha256"])]:
+        with path.open() as f:
+            reader = csv.DictReader(f)
+            require(reader.fieldnames == fields + extra, path)
+            for row in reader:
+                require(None not in row and row["tier"] == "discretion", path)
+                if path == pending:
+                    require(row["lane"] == "pending_moj" and re.fullmatch("[a-f0-9]{64}", row["geometry_sha256"]), path)
+                else:
+                    require(row["lane"] == "local" and row["所在"] and row["地番"], path)
+    for row in records["rows"] + records["frontier"]:
+        if "cat_path" in row:
+            require(coordinates(row["cat_path"], 1), report)
+        for g in ([row["geometry"]] if "geometry" in row else []) + row.get("members", []):
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon")
+                    and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), report)
+        require("refs" not in row or row["lane"] == "local" and row["gates"]["audit"] is True
+                and all(set(ref) == {"所在", "地番"} for ref in row["refs"]), report)
+    shots = sorted((DOCS / "evidence/run117").iterdir())
+    require(0 < len(shots) <= 6 and all(p.suffix == ".png" and p.stat().st_size <= 300000 for p in shots), report)
+    digest = hashlib.sha256()
+    for path in [report, report.with_suffix(".html"), local, pending, *shots]:
+        raw = path.read_bytes()
+        if path not in shots:
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path)
+        digest.update(path.name.encode())
+        digest.update(raw)
+    require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
+
+
 def check_furano_followup():
     import hashlib
     from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
@@ -2886,8 +2924,14 @@ def check_nv_sweep(folder):
         "index.json": "5747bdc1f535ec310e64381e856764249a4da75395f98f9527b925d434684ea9",
         "plan.json": "b5ecbc0874ffe0870e016611c8c913f68f63d3aa321c43afe73b89e378251bc5",
         "report.json": "f558a2b765f398af61244a70a5f57a957cc098999a9d703a6134416d2a4951e4",
+        "r0-newcells.json": "3a318622c0ce9c494d244fc0cf3d073cf9fe80610848d1a726db1a6f75998b04",
+        "r0-newcells/plan.json": "8510cecc5b731aa432b6ed19b844711d7f9a73ef8a40ca2a9cf56fe0efe5e221",
+        "r0-newcells/report.json": "253e5edeeebe49a0ba0275b9d7e95970e0df3e95cc523c047c9a58cf1f06d2d7",
+        "r0-newcells/sources.json": "ad40c660871c919fffc102e81e358cee16deb3dd246318d3412e21f00da31e93",
     }
-    require({p.name for p in folder.iterdir()} == set(expected) | {"masks"}, "Nevada sweep inventory")
+    public_files = {str(p.relative_to(folder)) for p in folder.rglob("*")
+                    if p.is_file() and p.parent != folder/"masks"}
+    require(public_files == set(expected), "Nevada sweep inventory")
     for name, digest in expected.items():
         require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest, "Nevada sweep data")
     report = json.loads((folder/"report.json").read_bytes())
@@ -2978,6 +3022,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_discretion_sweep()
     check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()

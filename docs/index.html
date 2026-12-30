@@ -1266,6 +1266,27 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const reviews=await import('./snowrecon_decks.js');
+  let mtwyAudit;
+  function showMtwyAudit(row){
+    if(row.cf!=='USA' || !/^(CW-MT-|MT-|ASM-MT-|ASM-WY-|HG-WY-|NW-MT-|W2-MT-|R2-MT-)/.test(row.snowrecon_id)) return;
+    const slot=document.getElementById('mtwyAudit');
+    if(!slot) return;
+    mtwyAudit ||= readJSON('snowrecon_us/lidar-mtwy.json').catch(()=>{mtwyAudit=null; return {};});
+    mtwyAudit.then(rows=>{
+      const check=rows[row.snowrecon_id];
+      if(!check || !slot.isConnected) return;
+      const road=check.road==null?'':check.road?' · private cat route to mapped road':' · no private cat connection found';
+      const misses=Object.entries(check.failed||{}).map(([gate,margin])=>{
+        const unit=gate==='capacity'?' days':['intermediate','floor','vertical','road'].includes(gate)?' m':'';
+        return ({intermediate:'return',floor:'above floor'}[gate]||gate)+(unit?' short by '+Math.abs(margin)+unit:' failed');
+      });
+      slot.textContent='Lidar check · '+(check.status==='no_lidar'?'no lidar ('+check.reason+'), 10 m retained':
+        ({confirmed:'confirmed',weakened:'discretion only',fails_on_lidar:'fails on lidar'}[check.status]+
+          ' · '+check.vertical_m+' m above floor · '+check.return_m+' m return · '+check.days.toFixed(2)+' days'+
+          (misses.length?' · '+misses.join(', '):'')+road))+' · diagnostic only';
+      slot.hidden=false;
+    });
+  }
   const lidarIdWaNv=await readJSON('snowrecon_us/lidar-idwanv.json').catch(()=>({}));
   for(const id of Object.keys(reviews.regions)) snowHashes['#snowrecon-'+id]=id;
   // Run 102 packet and sheet bookmarks share Top picks, without a second deck.
@@ -7563,7 +7584,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const report=reports[snowTab];
       triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div><div class="snow-body" id="snowEmpty">
         <p>${message}</p>${escHtml(reviewDecks.notices.get(snowTab)||'')}
-        ${report?`<p><a href="${report}?evidence=1" target="_blank" rel="noopener">Survey evidence ↗</a></p>`:''}</div>`;
+        ${report?`<p><a href="${report}?evidence=1" target="_blank" rel="noopener">Survey evidence ↗</a></p>
+        ${snowTab==='nv-sweep'?'<p><a href="snowrecon_us/nv-sweep/r0-newcells/report.json" target="_blank" rel="noopener">Northern Elko evidence ↗</a></p>':''}`:''}</div>`;
       bindTabs();
       return;
     }
@@ -7609,7 +7631,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, choose More layers → Region for towns and ski hills, and use Add pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
     const details=r.review?reviews.summary(r).map(escHtml):null;
-    const evidence=snowTab==='capacity-new-sites'?'capacity_new_sites':null;
+    const evidence=snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
@@ -7649,6 +7671,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div class="snow-body">
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
+        <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
@@ -7687,6 +7710,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       </div>`;
     const winterSlot=triageCard.querySelector('#winterApproach');
     if(winterSlot) showWinterApproach(pid,winterSlot);
+    showMtwyAudit(r);
     bindTabs();
     if(!details) bindSnowSections();
     if(r.candidate){

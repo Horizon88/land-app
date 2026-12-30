@@ -1,0 +1,6 @@
+{
+  "rows": [],
+  "rejected": [],
+  "notice": "Northern Elko \u00b7 R0 floor from #288 manual NRCS validation. Two additional cells add no plots. Cell 331 has no terrain 150 m above the floor. Cell 346 has 7 parcel records and no eligible private lots.",
+  "report": "snowrecon_us/nv-sweep/r0-newcells/report.json"
+}

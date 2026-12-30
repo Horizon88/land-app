@@ -31,6 +31,8 @@ const { chromium } = require("playwright"),
       assert.equal(await page.textContent('#snowRegionTab option:checked'), "Nevada high ground");
       const summary = await page.textContent("#snowEmpty");
       assert.ok(summary.includes(data.scanned.length + " cells scanned"));
+      assert.ok(summary.includes("Northern Elko") && summary.includes("no plots"));
+      assert.ok(await page.locator("#snowEmpty a[href*=r0-newcells]").isVisible());
       if (data.dem_gap.length) {
         assert.ok(summary.includes("elevation requests failed for "+data.dem_gap.length+(data.dem_gap.length===1?" cell":" cells")));
       } else {

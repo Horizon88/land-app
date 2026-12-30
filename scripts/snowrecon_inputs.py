@@ -164,6 +164,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+DISCRETION_SWEEP = "docs/snowrecon_discretion_sweep.json"
 RING115 = "docs/snowrecon_fewlot_niseko_ring.json"
 RING115_CSV = "data/snowrecon_pending_moj_niseko_ring.csv"
 FEWLOT_FURANO = "docs/snowrecon_fewlot_furano.json"
@@ -275,6 +276,13 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    DISCRETION_SWEEP: ((SAPPORO_FEWLOT_OPS, VIEW_FIRST, CACHE_COMPLETE, BACKLOG_105, VIEW_CLEAR, SKITHROUGH_PREVIEW,
+                        RING115, LOT_POLICY, POLICY, LANDUSE, DOYU_TABLE, "scripts/snowrecon_us_gates.json",
+                        "data/snowrecon_discretion_sweep.csv", "data/snowrecon_discretion_sweep_pending_moj.csv",
+                        *(f"scripts/snowrecon_{name}.py" for name in ("discretion_sweep", "hb_discretion",
+                         "fewlot_niseko_ring", "backlog_105", "view_clear_dem1a", "view_first", "bst", "batch",
+                         "components", "lidar", "handoff_audit", "fringe_g02_22", "g02_22_resume"))),
+                       "discretion_sweep.py --max-new-tiles 2000"),
     RING115: ((VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,
                BATCH, DECISIONS, CURRENT_CARDS, RESUME, NISEKO_SEARCH, FRINGE, FURANO_ROADS,
                CANDIDATE_BOOK, WHOLELOT, CAPACITY_NEW_SITES, RANKOSHI_RESUME, PERMITS, LANDUSE,
@@ -914,6 +922,7 @@ POLICY_READS = {
     VIEW_FIRST: FLOOR | GATES | {"mesh_src"},
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
+    DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
     FURANO_FOLLOWUP: FLOOR | GATES | {"mesh_src"},
     SAPPORO_FEWLOT_OPS: FLOOR | GATES | {"mesh_src"},

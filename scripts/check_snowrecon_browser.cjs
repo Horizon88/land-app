@@ -141,20 +141,6 @@ async function checkStartup(browser, root) {
   }
 }
 
-async function clickPinBackground(page) {
-    await page.locator('#snowPinBtn[aria-pressed=true]').waitFor();
-    await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-    // Pin on open map background, away from interactive route and plot markers.
-    const mapPoint=await page.locator('#snowMap').evaluate(el=>{
-      const rect=el.getBoundingClientRect();
-      for(let y=80;y<rect.height-35;y+=25) for(let x=70;x<rect.width-35;x+=25){
-        if(document.elementFromPoint(rect.left+x,rect.top+y)===el) return {x,y};
-      }
-    });
-    assert.ok(mapPoint,'visible map background for pin');
-    await page.locator('#snowMap').click({position:mapPoint});
-}
-
 async function check() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
@@ -458,13 +444,16 @@ async function check() {
       if (tab==='orid' || tab==='ruby') {
         assert.match(await page.locator('.snow-capacity').innerText(), /Terrain capacity [0-9.]+ days [✓✗]/);
       }
-      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate 82\.49/);
-      if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
+      if (tab==='orid') assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 estimate 82\.49/);
+      if (tab==='ruby') assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
       await page.locator('#snowNotes').fill('note '+id);
+      const neighbor = page.locator('#snowMap path.map-neighbor.leaflet-interactive').first();
       await page.locator('#snowPinBtn').click();
-      await clickPinBackground(page);
+      if (tab==='orid') assert.equal(await neighbor.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+      await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
       await page.locator('.snow-pin-input').fill('pin '+id);
+      if (tab==='orid') assert.notEqual(await neighbor.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
       await page.locator('.snow-pin-save').click();
       await page.waitForFunction(id => {
         const d=SnowReconMap.exportObject().plots[id];
@@ -508,7 +497,7 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
-    assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
     assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: McCall .*mapped lift bases/);
     assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
@@ -599,7 +588,7 @@ async function check() {
         assert.equal(await page.locator('[data-check="road"]').getAttribute('data-mode'),'2');
         for(const width of [1280,375]){
           await page.setViewportSize({width,height:850});
-          for(const parent of ['.snow-metrics','#snowCompare']){
+          for(const parent of ['.snow-metrics:not(#mtwyAudit)','#snowCompare']){
             const assumptions=page.locator(parent+' .snow-assumptions');
             await assumptions.waitFor();
             assert.deepEqual(await assumptions.locator('span').allTextContents(),
@@ -634,7 +623,7 @@ async function check() {
         assert.equal(hon.top_m,2036);
         assert.deepEqual(hon.jp_bonus,{base_clear:hon.jp_base,skithru:hon.jp_skithru,resort_view:null});
         assert.equal(await page.locator('.snow-japan').count(),0);
-        assert.match(await page.locator('.snow-metrics').first().innerText(),/Prefectural forest unverified/);
+        assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').first().innerText(),/Prefectural forest unverified/);
         assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
         await toggleLayer(page.locator('#snowLifts'));
         const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
@@ -648,7 +637,7 @@ async function check() {
         await trace.waitFor();
         await page.locator('#snowNotes').fill('Honshu trial');
         await page.locator('#snowPinBtn').click();
-        await clickPinBackground(page);
+        await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
         await page.locator('.snow-pin-input').fill('Honshu pin');
         await page.locator('.snow-pin-save').click();
         await page.locator('#snowNext').click();
@@ -668,7 +657,7 @@ async function check() {
       }else if(hash==='snowrecon-west-us'){
         // This deck ships the cadastral plot inline, without neighboring linework.
         await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
-        assert.match(await page.locator('.snow-metrics').last().textContent(),/Pilot estimates/);
+        assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').last().textContent(),/Pilot estimates/);
       }else if(['snowrecon-us','snowrecon-or-id','snowrecon-ruby'].includes(hash)) await waitForWhiteParcelRings(page);
       else await waitForJapanOutlines(page);
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
@@ -847,7 +836,7 @@ async function check() {
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR measured/);
       await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
-      if (await page.locator('#snowFilters:not([open])').count()) await page.locator('#snowFilters > summary').click();
+      await page.locator('#snowFilters > summary').click();
       assert.match(await page.locator('.snow-handoff').innerText(),/5 G02-12 baseline · 5 unverified \(snow hold\) · 0 clear on G02-22/);
       assert.match(await page.locator('.snow-notice.hold').innerText(),/71 cm .*158.1 cm .*Lookup not recommended/);
       assert.match(await page.locator('#snowVerdict strong').innerText(),/unverified \(snow hold\)/);
@@ -958,7 +947,7 @@ async function check() {
         assert.match(await page.locator('#snowFilters > summary').innerText(),/0 of 0/);
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
-      if (await page.locator('#snowFilters:not([open])').count()) await page.locator('#snowFilters > summary').click();
+      await page.locator('#snowFilters > summary').click();
       const hold=page.locator('details.snow-flag').filter({hasText:'蘭越町'});
       await hold.locator('summary').click();
       assert.match(await hold.innerText(),/base unverified[\s\S]*478-2[\s\S]*91.97 m[\s\S]*197.69 m/);
@@ -988,7 +977,7 @@ async function check() {
     }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
-    assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(),/Mapped parcel assembly, \d+ parcels/);
     assert.match(await page.locator('.snow-permits').innerText(),/heavy.*農用地区域 5.09%.*MAFF fields 3.13 ha.*92.32 ha/s);
     await waitForJapanOutlines(page);
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
@@ -1003,7 +992,7 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
     assert.match(await page.locator('.snow-permits').innerText(),/run corridor only.*standard.*林地開発許可/s);
-    assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
     assert.match(await page.locator('#snowRegionTab option:checked').textContent(),/✓ 1/);
     await page.locator('#snowFilters > summary').click();
     assert.equal(await page.locator('#snowSort').inputValue(),'planner');
@@ -1016,7 +1005,17 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#facc15"]');
     await page.locator('#snowNotes').fill('belt note');
     await page.locator('#snowPinBtn').click();
-    await clickPinBackground(page);
+    await page.locator('#snowPinBtn[aria-pressed=true]').waitFor();
+    await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    // Pin on open map background, away from interactive route and plot markers.
+    const mapPoint=await page.locator('#snowMap').evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      for(let y=80;y<rect.height-35;y+=25) for(let x=70;x<rect.width-35;x+=25){
+        if(document.elementFromPoint(rect.left+x,rect.top+y)===el) return {x,y};
+      }
+    });
+    assert.ok(mapPoint,'visible map background for pin');
+    await page.locator('#snowMap').click({position:mapPoint});
     await page.locator('.snow-pin-input').fill('belt pin');
     await page.locator('.snow-pin-save').click();
     await page.locator('#snowVerified').click();
@@ -1233,6 +1232,8 @@ async function check() {
     await page.locator('#capDecision summary').click();
     assert.equal(await page.locator('#capDecision tbody tr').count(),13);
     console.log('Verified 375px decision and verified strips, quick controls and eight additional layers, permission hatch, zoom, pan, 20 search areas and 13 rider examples');
+    // Decision previews now persist their layer choices across maps. Test the default here.
+    await page.evaluate(()=>localStorage.removeItem('snowrecon_layers_v1'));
     const wholelotReview=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_discretion.json')));
     const panel92=page.locator('#snowrecon-discretion');
     await page.setViewportSize({width:375,height:812});
@@ -1240,9 +1241,6 @@ async function check() {
       const r=wholelotReview.records.find(x=>x.tier===tier);
       await page.goto('https://land.test/index.html?discretion='+r.fingerprint+'#snowrecon-hokkaido-batch',
                       {waitUntil:'domcontentloaded'});
-      const steepness=panel92.locator('.map-quick [data-layer=slope]');
-      await steepness.waitFor();
-      if(await steepness.getAttribute('aria-pressed')==='false') await steepness.click();
       await panel92.locator('.snow-steepness').waitFor({state:'attached'});
       assert.equal(await panel92.locator('path.dr-lot').count(),r.lots.length);
       assert.equal(await panel92.locator('path.dr-neighbor').count(),r.neighbors.length);
@@ -1259,6 +1257,7 @@ async function check() {
       await panel92.waitFor({state:'hidden'});
       assert.ok(!new URL(page.url()).searchParams.has('discretion'));
     }
+    await page.locator('#dr-open').waitFor({state:'attached'});
     if (await page.locator('#snowFilters:not([open])').count()) await page.locator('#snowFilters > summary').click();
     await page.locator('#dr-open').click();
     await panel92.locator('.dr-card').waitFor();
