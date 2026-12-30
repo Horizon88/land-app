@@ -4,13 +4,17 @@ Requester ____________________
 Reply details ____________________
 Date ____________________
 
-To the Missoula County Road & Bridge or responsible road department and public records office
+To the Missoula County road department and public records office, MT
 
-Please identify the road authority and provide the adopted road map, acceptance or dedication records, public travel rights and any gates or restrictions for the approach below. Please mark where public rights end. For each section with unknown winter service, please supply the plow route, priority, last maintained point and seasonal closure dates. Please refer state segments to the appropriate highway office. No personal details are requested.
+Please identify which approach segments below are accepted public roads. Please provide the adopted map, public travel rights, recorded access instruments and any gates or restrictions. Where another authority controls a segment, please identify the responsible office. Please omit personal details.
 
-The route runs from the site toward the highway. Section references are map intersections, not surveyed limits. Distances are cumulative metres.
+For winter service, please mark the last plowed point, service priority, seasonal closures and reopening criteria. Please quote any copying fees before processing.
+
+Each approach starts at a parcel boundary and runs toward a highway. Distances are cumulative metres including any gap to the road. Section identifiers are map references. Only unresolved segments are shown. Several layouts can share a road.
 
 ## FSE-34-MT-26204E9DEC3F3986
+
+Parcel IDs 04197735101020000
 
 | Segment | Metres | PLSS | Travel rights | Winter |
 |---|---|---|---|---|

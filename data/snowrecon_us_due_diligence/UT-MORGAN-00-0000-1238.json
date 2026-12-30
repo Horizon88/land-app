@@ -2499,7 +2499,11 @@
           "UT260020N0020E0SN160",
           "UT260020N0020E0SN210"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 20.4777873192303,
@@ -2514,7 +2518,11 @@
         "sections": [
           "UT260020N0020E0SN090"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 1958.1983135966832,
@@ -2536,7 +2544,11 @@
           "UT260020N0020E0SN040",
           "UT260020N0020E0SN090"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 323.53114667915236,
@@ -2563,7 +2575,11 @@
           "UT260020N0020E0SN040",
           "UT260030N0020E0SN330"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 3215.372349370332,
@@ -2586,7 +2602,11 @@
           "UT260030N0020E0SN330",
           "UT260030N0020E0SN340"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 1695.5116523734023,
@@ -2608,7 +2628,11 @@
           "UT260030N0020E0SN260",
           "UT260030N0020E0SN270"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 3.558679993866682,
@@ -2623,7 +2647,11 @@
         "sections": [
           "UT260030N0020E0SN260"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 2009.6383557636009,
@@ -2646,7 +2674,11 @@
           "UT260030N0020E0SN240",
           "UT260030N0020E0SN260"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 7.865442597789805,
@@ -2746,7 +2778,10 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
-    }
+    },
+    "county_sources": [
+      "Morgan"
+    ]
   },
   "legal_access": {
     "date": "2026-12-30",
@@ -2882,6 +2917,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Morgan"
+    ]
   }
 }
