@@ -3746,12 +3746,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       rejectedOnly=true;
       groups=groupedOptions(rows.filter(r=>r.rejected));
     }
-    return groups.filter(g=>rejectedOnly||!g.every(hiddenRejection)).map(group=>{
+    const visible=groups.filter(g=>rejectedOnly||!g.every(hiddenRejection)).map(group=>{
       const leader=group[0].r;
       for(const o of group) landOf.set(o.r,group);
       if(restored && group.some(o=>o.r===restored)) chosenOptions.set(leader,restored);
       return group.find(o=>o.r===chosenOptions.get(leader))?.r||leader;
     });
+    if(tab==='honshu') visible.sort((a,b)=>(honshuOrder[a.snowrecon_id]?.order??Infinity)-(honshuOrder[b.snowrecon_id]?.order??Infinity));
+    return visible;
   }
   function landMark(row){
     const group=landOf.get(row)||[{r:row}];
@@ -4017,6 +4019,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function edgeLabel(e){
     return 'Terrain pass · registry hold · '+e.lots.length+' lots';
   }
+  function edgeOptions(site){
+    if(!site) return '';
+    return `<details id="edgeOptions" style="overflow-wrap:anywhere"><summary>Compare the top 3 bases · ${site.count} options for one site</summary>
+      <p>All include the low point. Sites with up to three lots come first, then gentler bases and shorter road gaps. Road distance does not establish access.</p>
+      ${site.options.map(o=>`<p><b>${o.base.map(i=>escHtml(site.lots[i].地番)).join(' + ')} with 622-1 · ${o.lots.length} lots</b><br>
+      Base ${o.base_m2} m² · median slope ${o.base_slope_deg}° · road gap ${o.road_m} m<br>
+      Relief ${o.relief_m} m · connected return ${o.return_m} m · 16-grid median ${o.median_m} m · p25 ${o.p25_m} m<br>
+      Above 35° · ${o.steep_pct}% · longest run ${o.run35_m} m. Snowcat avoids sustained steep slopes: ${o.cat_avoids?'yes':'unconfirmed'}. Return avoids them: ${o.return_avoids?'yes':'unconfirmed'}.<br>
+      Avalanche exposure screen · ${o.above30_m2} m² above 30° draining to the return · longest run ${o.above30_run_m} m.</p>`).join('')}
+      <p>No mapped resort overlap or OSM buildings found. GSI building coverage unavailable. Club ownership, subdivision status and assessed value unknown. Registry hold applies to every option.</p>
+      <a href="snowrecon_honshu_sweep.json" target="_blank" rel="noopener">All options and lot checks (large JSON)</a></details>`;
+  }
   function edgeSummary(e){
     const [base,through]=e.lots, m=e.cut, review=e.rule_refresh;
     const n=(x,d=1)=>x.toFixed(d);
@@ -4031,6 +4045,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       </div>
       <div>${e.diligence?'E48 expressway · no confirmed entry ·':'Road'} ${m.road_m} m away · G02-22 ${m.snow_g02_22_cm} cm and G02-12 ${review.snow_12_cm} cm, both pass v1 and v2</div>
       <div>Steep run ${m.steep_m} m (maximum ${m.robustness.max_steep_m} m). Canopy unconfirmed.</div>
+      ${edgeOptions(e.site)}
       <div>From Morioka Station · ${review.morioka.great_circle_km} km direct · ${review.morioka.road_km==null?'road route unavailable':review.morioka.road_km+' km by road (road distance, not winter driving time)'}</div>
       <div>From the base low to operating resort centres · ${review.centroid_resorts.map(([km,id,name])=>escHtml(name.split(',')[0])+' '+km+' km').join(' · ')}</div>
       ${e.diligence?'<div>Lift · no T-bar fit on the 0.73 ha base. Snowcat access needs an existing opening.</div>':'<div>Winter access, sale status, ownership, easements, cat route and T-bar unknown.</div>'}

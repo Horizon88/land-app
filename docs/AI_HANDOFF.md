@@ -8,7 +8,59 @@
 
 ---
 
-## Northern Tohoku root sweep
+## Honshu sweep resume
+
+One site, no new independent site. All 272 qualifying assemblies use the
+same ski-through lot, 西川町 大字月岡 622-1. Keep HON-EDGE-01 on registry
+hold with 622-2 selected. No verified plots or discretion cases. The top
+three bases are 652-38 + 652-8, 652-37 + 652-8 and 652-10 + 652-38.
+These are alternatives, never a proposal to buy the whole block. Each
+contains the low. Rank up to three lots first, then up to three base lots,
+then gentler median base slope, shorter road gap, larger usable base,
+greater relief, connected return, median and p25. A road gap is no proof
+of entry or winter access. Title, sale, easements, club interests, built-out
+subdivision and assessed value remain unknown. No ownership grouping
+before registry. No contact. Verify prefectural forest via registry.
+
+The 48 lots have zero mapped overlap with the combined OpenSkiMap areas
+(including closed areas), runs, lifts and OSM ski features. GSI's vector
+tile lacked a building layer. No building was mapped in the OSM extract.
+The selected footprint still uses its own Getting-there and Morioka distances.
+On each 3 m grid, steep share and longest D8 run use >35°. The avalanche
+screen counts in-site pixels >30° draining by steepest descent to a shortest
+shared-edge path between the connected return extremes. It excludes off-site
+terrain and does not establish avalanche safety. Avoidance refers to sustained
+steep terrain. A modelled cat line establishes no right to clear trees.
+
+The resume processed 75,402 assemblies in saved order. 西川町 and 鶴岡市
+finished all 9,356 and 66,046. 西和賀町 retains 788 at zero-based index
+11,732. Its next 6,624-tile mosaic exceeds the shared budget. Coverage is
+185,012 of 185,800, including provisional results. The Morioka group did
+not need a resume and has no positive tier. The single CKAN probe on
+2026-12-30 at 15:52:45 UTC returned 503. 山形市 and the 19 unavailable
+windows still need archives. Other unlocks include 公図 for the 38 arbitrary
+sheet windows, the 月岡 registry checks and pending policy decisions.
+
+In the sweep JSON, crossref lists overlapping cells and zero-based assembly
+indices by town for all 158 geodesic 2 km windows. Tested means a lot
+intersects the window, even if its low lies outside it. Best is the furthest
+stage reached, with town and index breaking ties. Prior stops remain visible.
+The upgrade section addresses the original provisional cohort. DEM arrays
+hold index, source zoom (15 DEM5A or 14 DEM10B), 5 m relief, 16-grid
+median (null when relief already stops it), stop and, if selected, snow cm
+and road m at the final provisional grid low. Of 24,582, 833 stopped on
+relief and 23,107 on median. The other 642 all lack DEM1A pixels. Rechecks
+give code, index, missing pixel count and counts by tile, sorted by snow
+margin then road. Snow arrays give index, measured low mesh, G02-22 cm and
+verdict. All 6,886 remained marginal (162–182 cm).
+
+Use `python3 scripts/snowrecon_honshu_sweep.py` with stages `resume`,
+`upgrade`, `consolidate` for the external checkpoints. Only add `--fetch-gsi`
+when acquiring missing GSI inputs. Keep the original sweep pins. Rebuild
+the edge and offline order after pinning, then refresh their dependents.
+The `publish` stage checks pins and rebuilds offline. Run `check` to audit.
+
+## Northern Tohoku root sweep (before resume)
 
 The sweep recovered HON-EDGE-01 with its stored figures. All 272 terrain
 passes share 月岡 622-1. Three combinations need only two lots. Keep

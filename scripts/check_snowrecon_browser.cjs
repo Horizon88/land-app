@@ -565,7 +565,7 @@ async function check() {
       assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
       if(hash==='snowrecon-honshu'){
         // Exercise the disused lifts on HON-010 independently of display order.
-        for(let i=0;i<4 && !(await page.locator('.snow-progress').innerText()).includes('HON-010');i++)
+        for(let i=0;i<37 && !(await page.locator('.snow-progress').innerText()).includes('HON-010');i++)
           await page.locator('#snowNext').click();
         assert.match(await page.locator('.snow-progress').innerText(),/HON-010/);
       }

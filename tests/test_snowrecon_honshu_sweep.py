@@ -61,3 +61,73 @@ def test_funnel_and_controls():
     edge["parcels"][0]["owner"] = "injected"
     with pytest.raises(ValueError):
         sweep.check(data)
+
+
+def test_honshu_picks_and_distances():
+    import snowrecon_access as access
+
+    picks = sweep.read(Path(__file__).parent / "fixtures/honshu_picks.json")
+    cards = sweep.inputs.cached_payload(sweep.inputs.HONSHU_ORDER)["cards"]
+    rejected = cards["HON-010"]
+    expected = picks["HON-010"]
+    assert rejected["order"] == len(cards) and rejected["unscored_reason"]
+    assert rejected["operating_resort"]["short_ja"] == expected["resort"]
+    assert [x["value"] for x in rejected["fails"]] == [
+        expected["national"],
+        expected["protection"],
+        expected["status"],
+    ]
+    edge = sweep.inputs.cached_payload(sweep.EDGE)["card"]
+    lead = picks[edge["id"]]
+    assert cards[edge["id"]]["order"] == 1
+    assert edge["registry"] == lead["registry"]
+    assert [x["地番"] for x in edge["lots"]] == lead["lots"]
+    assert all(edge["rule_refresh"]["morioka"][k] > 0 for k in ("great_circle_km", "road_km"))
+    data = sweep.read("docs/snowrecon_access.json")
+    refs = data["plots"][edge["id"]]
+    origin = access.origin(
+        dict(type="GeometryCollection", geometries=[p["geometry"] for p in edge["lots"]])
+    )
+    assert len(refs) == 22
+    for index, distance in zip(refs[::2], refs[1::2]):
+        assert round(10 * access.distance(origin, data["points"][index][-2:])) == distance
+
+
+def test_resort_and_building_screen():
+    from snowrecon_honshu_resume import lot_screen
+
+    # The geographic index includes closed areas too. Never infer clearance from status.
+    for status in ("operating", "closed"):
+        feature = sh.box(0, 0, 1, 1)
+        area = rules.share(feature, sh.STRtree([feature]))
+        assert rules.resort_land(area), status
+    edge = sweep.read(sweep.EDGE)["card"]
+    poly = sh.geometry.shape(edge["lots"][0]["geometry"])
+    screen = lot_screen(poly, {"osm": [poly], "gsi": None}, 0)
+    assert screen["built_on"] and screen["osm"]["area_m2"] > 0
+    assert lot_screen(poly, {"osm": None, "gsi": None}, 0)["built_on"] == "unknown"
+
+
+def test_steep_addition_keeps_pass():
+    card = sweep.read(sweep.EDGE)["card"]
+    original = dict(
+        key=card["key"],
+        code=card["code"],
+        parcels=card["lots"],
+        tier="pass",
+        median_m=card["cut"]["robustness"]["median_m"],
+    )
+    other = next(
+        p
+        for p in card["site"]["lots"].values()
+        if p["地番"] not in {q["地番"] for q in original["parcels"]}
+    )
+    added = dict(
+        original,
+        key="extended",
+        parcels=original["parcels"] + [other],
+        warning=rules.steep(101, True, True),
+    )
+    sweep.select([original, added])
+    assert added["warning"] == "steep_penalty"
+    assert original["site"] == "HON-EDGE-01" and added["selected"] == original["key"]
