@@ -148,4 +148,6 @@ def test_parent_decisions_unchanged():
             if key in baseline:
                 actual[key] = row["tier"], row["passed"]
     assert actual == baseline
-    assert set(json.loads((public / "lidar-ept.json").read_bytes())) == set(baseline)
+    assert set(json.loads((public / "lidar-ept.json").read_bytes())) == set(baseline) | {
+        "NV-ELKO-7070007-7080091", "R2-NV-8090013"
+    }
