@@ -287,7 +287,7 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
-    NISEKO_MIDLOT: ((RING115, CACHE_COMPLETE, SKITHROUGH_PREVIEW, LIFT_GROWTH, LOT_POLICY,
+    NISEKO_MIDLOT: ((DISCRETION_SWEEP, RING115, CACHE_COMPLETE, SKITHROUGH_PREVIEW, LIFT_GROWTH, LOT_POLICY,
                NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, "scripts/snowrecon_us_gates.json",
                VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,
                BATCH, DECISIONS, CURRENT_CARDS, RESUME, NISEKO_SEARCH, FRINGE, FURANO_ROADS,

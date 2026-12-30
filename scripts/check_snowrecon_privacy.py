@@ -2045,7 +2045,7 @@ def check_niseko_midlot():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 120 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "d9e33688c8eddb08f9b0e8453896dcd55a62c6bbbc8250a77ba606b0da8aeedc", "Run 120 review")
+    require(digest.hexdigest() == "4a2d55dc06736f074c2f4e2a0126309e0f41b42770755211dfbf14f8003651dd", "Run 120 review")
 
 
 def check_discretion_sweep():

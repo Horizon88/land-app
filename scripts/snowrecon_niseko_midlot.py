@@ -40,9 +40,18 @@ SPECIAL = "11a2741b6cfb"
 
 def snapshot(name):
     ref, sha = PINS[name]
-    raw = subprocess.check_output(
-        ["git", "--no-lazy-fetch", "show", ref + ":docs/snowrecon_" + name + ".json"],
-        cwd=ROOT,
+    raw = (
+        (ROOT / inputs.DISCRETION_SWEEP).read_bytes()
+        if name == "discretion_sweep"
+        else subprocess.check_output(
+            [
+                "git",
+                "--no-lazy-fetch",
+                "show",
+                ref + ":docs/snowrecon_" + name + ".json",
+            ],
+            cwd=ROOT,
+        )
     )
     require(hashlib.sha256(raw).hexdigest() == sha, "snapshot drift")
     return json.loads(raw)
@@ -364,28 +373,18 @@ def variants(seed, lots, idx, pistes, banned):
     seed["neighbors"] = {}
     for k in direct:
         g, p, _ = lots[k]
-        reason = (
-            "claimed"
-            if k in hashes or bst.parcel_keys(seed["town"], [p]) & refs
-            else (
-                "forest_or_farm"
-                if not b.filter_lots([g], *idx[:2])[0]
-                else (
-                    "land"
-                    if b.status(g, idx) not in ("none", "notice")
-                    else (
-                        "ski"
-                        if b.ski_overlap(g, pistes)
-                        else (
-                            "area"
-                            if b.core.to_metres(sh.union_all([shape, g]), crs).area
-                            > seed["ha"] * 30000
-                            else "eligible"
-                        )
-                    )
-                )
-            )
-        )
+        if k in hashes or bst.parcel_keys(seed["town"], [p]) & refs:
+            reason = "claimed"
+        elif not b.filter_lots([g], *idx[:2])[0]:
+            reason = "forest_or_farm"
+        elif b.status(g, idx) not in ("none", "notice"):
+            reason = "land"
+        elif b.ski_overlap(g, pistes):
+            reason = "ski"
+        elif b.core.to_metres(sh.union_all([shape, g]), crs).area > seed["ha"] * 30000:
+            reason = "area"
+        else:
+            reason = "eligible"
         seed["neighbors"][k] = reason
     nearby = [
         k
