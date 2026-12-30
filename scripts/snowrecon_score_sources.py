@@ -61,8 +61,27 @@ def lidar():
         for row in site["layouts"]:
             if {s.split(":")[-1] for s in row["lots"]} == lots.get(pid):
                 add(pid, row.get("measurement"), name, row)
+    for site in read("evidence_gaps")["sites"]:
+        audit = site.get("lidar") or {}
+        add(site["id"], audit.get("metrics"), "evidence_gaps", audit)
+    benewah = read("benewah_lidar")
+    if benewah["status"] == "measured":
+        add(benewah["id"], benewah["metrics"], "benewah_lidar", benewah)
     sweet = json.loads((DOCS / "snowrecon_us/sweetgrass/sweetgrass.json").read_bytes())
     add(sweet["card"]["snowrecon_id"], sweet["rows"][sweet["card"]["sweetGrass"]], "sweetgrass")
+    # The survey's HON rows use the published footprint. A-* search buffers
+    # and the neighbouring lot groups do not measure those footprints.
+    survey = json.loads((DOCS / "snowrecon_honshu_swarm_a.json").read_bytes())
+    for row in survey["sites"]:
+        t = row.get("terrain") or {}
+        if row["id"].startswith("HON-") and t.get("return_chord_drop_m") is not None:
+            assert t["dem1a_coverage"] == 1
+            out[row["id"]] = dict(
+                source="honshu_swarm_a", back=t["return_chord_drop_m"],
+                run=t["steep_max_run_m"], steep=t["pct_35p"],
+                mix=round(t["pct_15_25"] + t["pct_25_35"], 2),
+                **({"vertical": t["relief_m"]} if t["floor_v2"] == "pass" else {}),
+            )
     return out
 
 
@@ -110,5 +129,9 @@ def continuous():
 
 if __name__ == "__main__":
     path = DOCS / "snowrecon_score_sources.json"
-    steep = shares(Path(sys.argv[1])) if len(sys.argv)>1 else json.loads(path.read_bytes())["v2Steep"]
-    path.write_text(json.dumps(dict(lidar=lidar(), v2Steep=steep, continuous=continuous()), sort_keys=True, allow_nan=False) + "\n")
+    steep = shares(Path(sys.argv[1])) if len(sys.argv) > 1 else json.loads(path.read_bytes())["v2Steep"]
+    matches = json.loads((DOCS / "snowrecon_v2.json").read_bytes())["matches"]
+    if steep.keys() != matches.keys():
+        raise ValueError("Refresh steep shares with the V2 model directory")
+    data = dict(lidar=lidar(), v2Steep=steep, continuous=continuous())
+    path.write_text(json.dumps(data, sort_keys=True, allow_nan=False) + "\n")

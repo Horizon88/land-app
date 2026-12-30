@@ -262,7 +262,9 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
     await page.evaluate(id=>localStorage.setItem('snowrecon_utah_keeps_v1',JSON.stringify([id])),utah.snowrecon_id);
     await open('snowrecon_us/utah/index.html?plot='+utah.snowrecon_id+'#snowrecon-utah');
     assert.match(await progress.innerText(),/Kept/);
-    assert.match(await card.locator('.snow-metrics').last().innerText(),/149\.83 m · 0\.17 m short/);
+    assert.match(await card.locator('.land-panel').innerText(),/vertical 150\.02 m · return 107\.07 m/);
+    assert.match(await card.locator('.land-panel').innerText(),/Failed lidar check · return/);
+    assert.doesNotMatch(await card.locator('.snow-metrics').last().innerText(),/149\.83 m|-[\d.]+ m short/);
     await card.locator('#triSkip').click();
     await card.locator('#snowBack').click();
     assert.match(await progress.innerText(),/Kept/);

@@ -3347,7 +3347,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt','hokkaido-batch','verify-doyu','returns','bst'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
   let scoreData={}, snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
-  function snowFacts(r){
+  function originalScreen(r){
     const id=r.snowrecon_id||r.code;
     const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
       jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
@@ -3383,6 +3383,24 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       if(r.deck==='bitterroot') v.capacity_days=v.private_days;
     }
     if(r.deck==='west-us'){
+      v.osm_road_m=v.road_m;
+      v.osm_road_class='Census TIGER';
+      v.cat_km=v.cat?.km;
+      v.lap_per_km=v.cat?.round_trip_m_per_km;
+      return v;
+    }
+    v.osm_road_m ??= v.road?.distance_m;
+    v.osm_road_class=r.osm_road_class??v.road?.road_class;
+    v.road_basis=r.road_basis??(r.osm_road_m==null?v.road?.basis:null);
+    v.cat_km=v.cat?.cat_route_km;
+    v.lap_per_km=v.cat?.round_trip_m_per_km;
+    return v;
+  }
+  function snowFacts(r){
+    const id=r.snowrecon_id||r.code;
+    const v=originalScreen(r);
+    v.currentMeasurements=true;
+    if(r.deck==='west-us'){
       const audit=scoreData.lidar?.[id];
       if(audit){
         v.return_15_25_m=audit.back??v.return_15_25_m;
@@ -3390,15 +3408,17 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         v.steep_max_run_m=audit.run??v.steep_max_run_m;
         v.calibration={...v.calibration,vert_above_floor_m:v.vert_above_snowline_m};
       }
-      v.osm_road_m=v.road_m;
-      v.osm_road_class='Census TIGER';
-      v.cat_km=v.cat?.km;
-      v.lap_per_km=v.cat?.round_trip_m_per_km;
       return v;
+    }
+    const survey=scoreData.lidar?.[id];
+    if(survey?.source==='honshu_swarm_a'){
+      v.steep_max_run_m=survey.run;
+      v.steep_sustained=survey.run>=100;
     }
     const raw=snowValues.get(id);
     const legacy=snowTerrainRows[id] && !r.batch && !r.edge;
     if(legacy || r.batch || r.edge) v.patchReturn=v.return_15_25_m;
+    if(survey?.source==='honshu_swarm_a') v.return_15_25_m=survey.back;
     if(raw?.capacityRiders===12||['orid','ruby'].includes(r.deck)){
       v.v2Route=raw;
       if(Number.isFinite(raw?.return_m)) v.return_15_25_m=raw.return_m;
@@ -3408,13 +3428,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       v.osm_road_m=v.road.distance_m;
       v.osm_road_class=v.road.road_class;
       v.road_basis=v.road.basis;
-    }else{
-      v.osm_road_m ??= v.road?.distance_m;
-      v.osm_road_class=r.osm_road_class??v.road?.road_class;
-      v.road_basis=r.road_basis??(r.osm_road_m==null?v.road?.basis:null);
     }
-    v.cat_km=v.cat?.cat_route_km;
-    v.lap_per_km=v.cat?.round_trip_m_per_km;
     return v;
   }
   function snowRoadLine(r){
@@ -3883,7 +3897,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const v=snowTerrainRows[id];
     if(!v || typeof v.steep_sustained!=='boolean') return 'terrain unverified';
     if(v.terrain_basis==='dem1a') return `DEM1A · ${msrReturn(v)} · ${msrSteep(v)} · map lines from ${v.dem}`;
-    return `Lines · 15–25°: ${v.pct_15_25}% · older connected slope span ${id?.startsWith('WEST-')?usMetres(v.return_15_25_m):v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+    return `Original terrain layer · 15–25°: ${v.pct_15_25}% · older connected slope span ${id?.startsWith('WEST-')?usMetres(v.return_15_25_m):v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
   }
   function snowTbarLine(r){
     const v=snowFacts(r);
@@ -3922,12 +3936,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return r.land_status?reviews.landLabel(r.land_status,terrain):terrain;
   }
   function terrainBlocker(r,v,gates){
-    const active=rankedOption(r);
-    if(active.blocked.startsWith('Failed lidar')) return 'Not a lead · '+active.blocked;
-    if(['owned','operating','overlap'].includes(active.resort)) return 'Not a lead · '+active.blocked;
-    if(!active.blocked && active.steepReview) return 'Steep terrain review';
-    if(!active.blocked && active.concern) return active.concern;
-    if(!v.hb&&active.patch!=null&&active.facts.back==null&&!active.blocked) return 'Continuous return unknown · original screen below';
+    if(v.currentMeasurements){
+      const active=rankedOption(r);
+      if(active.blocked.startsWith('Failed lidar')) return 'Not a lead · '+active.blocked;
+      if(['owned','operating','overlap'].includes(active.resort)) return 'Not a lead · '+active.blocked;
+      if(!active.blocked && active.steepReview) return 'Steep terrain review';
+      if(!active.blocked && active.concern) return active.concern;
+      if(!v.hb&&active.patch!=null&&active.facts.back==null&&!active.blocked) return 'Continuous return unknown · original screen below';
+    }
     if(v.snowHold) return 'unverified (snow hold)';
     if(usDiscretion(v)) return usDiscretion(v);
     if(r.cf==='Japan' && v.jp_base===false){
@@ -3961,7 +3977,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div>National forest boundary overlap on ${through.地番} is ${e.forest.depth_upper_m} m deep, ${e.forest.overlap_m2} m² (≤5 m, allowed).</div>
       <div>After excluding the overlap, all vertical cutoffs pass. Prefectural forest unverified · ownership grouping unknown.</div>
       <div class="edge-stats">
-        <span><b>${n(m.relief_m,2)} m</b>Relief</span><span><b>${n(m.return_m,2)} m</b>Return</span>
+        <span><b>${n(m.relief_m,2)} m</b>Relief</span><span><b>${n(m.return_m,2)} m</b>Connected slope span</span>
         <span><b>${n(m.robustness.median_m,2)} m</b>Median</span><span><b>${n(m.robustness.p25_m,2)} m</b>Lower quartile</span>
       </div>
       <div>${e.diligence?'E48 expressway · no confirmed entry ·':'Road'} ${m.road_m} m away · G02-22 ${m.snow_g02_22_cm} cm and G02-12 ${review.snow_12_cm} cm, both pass v1 and v2</div>
@@ -4012,7 +4028,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div>GSI aerial imagery shows extensive tree cover. No continuous open return is apparent. Tree spacing under the canopy needs a field check.</div>
       <details><summary>DEM1A measurements and ${e.alternatives.length} other base options</summary>
         <div>Base ${base.地番} · ${(base.area_m2/10000).toFixed(2)} ha. Protected lot ${through.地番} · ${(through.area_m2/10000).toFixed(2)} ha before exclusion. Areas are whole lots.</div>
-        <div>Low on base · ${m.low[1]}, ${m.low[0]}. Relief ${m.relief_m} m. Removing the mapped overlap leaves a 15–25° return of ${m.return_m} m, median ${m.robustness.median_m} m and lower quartile ${m.robustness.p25_m} m. This leaves zero clearance.</div>
+        <div>Low on base · ${m.low[1]}, ${m.low[0]}. Relief ${m.relief_m} m. Removing the mapped overlap leaves a 15–25° slope span of ${m.return_m} m, median ${m.robustness.median_m} m and lower quartile ${m.robustness.p25_m} m. This leaves zero clearance.</div>
         <div>Other bases paired with ${through.地番} share the same ski-through lot. A separate 10 m setback scenario returned ${e.setback.return_m} m.</div>
         <ul>${e.alternatives.map(parts=>`<li>${parts.length+1} lots · ${parts.map(escHtml).join(' + ')} with ${through.地番}</li>`).join('')}</ul>
         <small>MOJ 2026 · Forestry Agency 国有林GIS 2025 · GSI seamlessphoto · road proximity does not establish access.</small>
@@ -4042,7 +4058,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowDeckNotes(r){
     return `<h3 style="margin:10px 0 4px">${escHtml(r.rg)}${r.a?' · '+escHtml(r.a):''}</h3>
-        ${r.screen&&!rankedOption(r).blocked?`<div class="snow-clear">Passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${snowFacts(r).osm_road_m} m</div>`:''}
+        ${r.screen&&!rankedOption(r).blocked?'<div class="snow-clear">Original forest, snow, terrain and access screen passed. See the score for current measurements.</div>':''}
         ${snowTab==='clearable'?clearableNote(r):''}
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
         ${rowNotes(r)}`;
@@ -4421,7 +4437,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<div class="snow-metrics">
       <strong>${escHtml(v.area||'Terrain')}</strong>
 
-      <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
+      <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} V2 routed drop before snow-floor checks</div>
       <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
       <div>${network} mean storm interval ${num(v.storm,' days')}</div>
       <div class="snow-capacity">Terrain capacity ${capacity}${verdict}</div>
@@ -7070,8 +7086,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const chiban=ch.length?ch.join(', '):'chiban not mapped';
     let vert=`${m.vertical_m} m`;
     if(m.stitch_gain_m!=null) vert+=` · stitch +${m.stitch_gain_m} m (best single ${m.best_single_vertical_m} m)`;
-    const road=m.road_public_m!=null?m.road_public_m:m.road_m;
-    const roadType=m.road_type?` ${m.road_type}`:'';
+    const road=rankedOption(r).facts.road;
+    const roadType=!snowFacts(r).routeRoad&&m.road_type?` ${m.road_type}`:'';
     const flags=(r.flags||[]).map(f=>`<div class="snow-flag">${escHtml(f)}</div>`).join('');
     return `<div class="snow-meta">
       <div><b>${n} parcel${n===1?'':'s'}</b> · ${escHtml(chiban)}</div>
@@ -7938,7 +7954,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const resortHold=['owned','operating','overlap'].includes(active.resort);
     const evidenceRow=r.review?{...r,review:{...r.review,
       ...(active.blocked&&r.review.tier==='pass'?{tier:'Not a lead'}:{}),
-      ...(active.sources.back==='lidar measurement'?{return_m:active.facts.back,return_15_25_m:active.facts.back,
+      ...(r.cf==='USA'&&active.sources.back==='lidar measurement'?{currentLidar:true,shortfall:null,return_m:active.facts.back,return_15_25_m:active.facts.back,
         vertical_m:active.facts.vertical,vert_above_snowline_m:active.facts.vertical,steep_max_run_m:active.facts.run}:{})
     }}:r;
     const details=r.review?reviews.summary(evidenceRow).map(escHtml):null;

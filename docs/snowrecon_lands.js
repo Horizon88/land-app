@@ -84,7 +84,7 @@ export const precedence=[
   'Vertical: use the exact layout’s lidar drop above the floor, then V2 routed drop where the floor clears, then the local above-floor estimate or floor-cleared relief.',
   'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points.',
   'Road: use the surveyed layout or mapped route start distance to the outline before older context. Road distance does not establish winter access.',
-  'Steepness: prefer exact-layout lidar, then V2 steep share, then mapped terrain. Percentages and sustained run lengths are independent. A measured zero counts.'
+  'Steepness: prefer exact-layout lidar, then V2 steep share, then mapped terrain. Use the lidar slope mix where measured. Percentages and sustained run lengths are independent. A measured zero counts.'
 ];
 const older='older estimate, not rechecked';
 const lidar='lidar measurement';
@@ -123,7 +123,7 @@ export function resolveMeasurements(r,v,count){
     facts.steep=evidence.share;
     sources.steep='V2 terrain estimate · not lidar';
   }
-  for(const key of ['vertical','back','steep','run']){
+  for(const key of ['vertical','back','steep','run','mix']){
     const x=evidence.lidar?.[key];
     if(Number.isFinite(x)){
       facts[key]=x;

@@ -13,7 +13,8 @@ async function inventory(testCards = false, story = false) {
       .replace(
         "function snowCatalog(){",
         (story ? `window.storyFields=r=>{
-          const v=r.review || snowFacts(r);
+          // The gazetteer records the original survey. Live scores are joined at render time.
+          const v=r.review || originalScreen(r);
           const num=x=>Number.isFinite(x)?x:null;
           const gates=verifiedChecksFor(r).map(([key,label,fn])=>({key,label,value:fn(v)}));
           return {score:r.review?null:num(v.score),model:r.deck==='west-us'?'Western screen':v.scan!=null?'V2 estimate':'V2',

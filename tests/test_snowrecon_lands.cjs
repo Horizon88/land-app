@@ -136,3 +136,57 @@ test('mapped cat and west descent suffice for steep review even with a steep ret
   assert.match(blockReason({},{...v,failed:['steep','floor']}),/floor/);
   assert.match(blockReason({},{...v,cat_clear:false}),/steep/);
 });
+
+test('prefer exact measurements in either direction, including zero',()=>{
+  const {resolveMeasurements}=require('../docs/snowrecon_lands.js');
+  const v={activeVertical:110,floorOK:true,return_15_25_m:299,patchReturn:299,
+    v2Route:{drop:195.2,return_m:0},pct_35p:2.51,steep_max_run_m:45,
+    scoreEvidence:{share:1.11}};
+  const jp={cf:'Japan'};
+  const {facts,sources}=resolveMeasurements(jp,v);
+  assert.deepEqual([facts.vertical,facts.back,facts.steep,facts.run],[195.2,0,1.11,45]);
+  assert.match(sources.back,/V2/);
+  assert.equal(score(facts).parts.find(p=>p.key==='back').known,true);
+  const unknown=resolveMeasurements(jp,{...v,v2Route:null});
+  assert.equal(unknown.facts.back,undefined);
+  assert.match(unknown.sources.vertical,/older estimate/);
+  const exact=resolveMeasurements(jp,{...v,scoreEvidence:{natural:56.75}});
+  assert.equal(exact.facts.back,56.75);
+  const lidar={vertical:200,back:160,run:0,steep:0,failed:['intermediate']};
+  const audit={...v,scoreEvidence:{lidar}};
+  const measured=resolveMeasurements({cf:'USA'},audit);
+  assert.deepEqual(Object.keys(lidar).slice(0,4).map(k=>measured.facts[k]),[200,160,0,0]);
+  assert.match(blockReason({},audit),/lidar.*return/);
+});
+
+test('highlight labels require a geometry match, independent of parcel order',()=>{
+  const a={type:'Point',coordinates:[1,1]}, b={type:'Point',coordinates:[2,2]};
+  const v={parcel:'A + B',parcel_shapes:[b,a]};
+  const r={cf:'USA'};
+  const neutral=option(r,v);
+  assert.deepEqual(neutral.outlineLabels,[null,null]);
+  const matched=option(r,{...v,outlineRecords:[{parcel:'B',geometry:b},{parcel:'A',geometry:a}]});
+  assert.deepEqual(matched.highlights,[a,b]);
+  assert.deepEqual(matched.outlineLabels,['A','B']);
+});
+
+test('published evidence is specific to the same option and measurement type',()=>{
+  const data=require('../docs/snowrecon_score_sources.json');
+  const v2=require('../docs/snowrecon_v2.json');
+  assert.deepEqual(Object.keys(data.v2Steep).sort(),Object.keys(v2.matches).sort());
+  assert.equal(data.v2Steep['B3-01'],1.11);
+  assert.equal(data.v2Steep['B3-06'],0.88);
+  assert.equal(data.continuous['R93-1a6410910877'],56.75);
+  assert.equal(data.lidar['HON-012'].back,133);
+  assert.equal(data.lidar['HON-012'].vertical,undefined);
+  for(const id of ['SR-OSA-B01','MP-01','N44-04']){
+    assert.equal(v2.matches[id],undefined);
+    assert.equal(v2.rows.some(r=>r.snowrecon_id===id),false);
+    assert.equal(data.continuous[id],undefined);
+  }
+  assert.equal(data.lidar['WEC-41017-1710000000103'],undefined);
+  for(const id of ['IDS-43N07E020200','IDS-43N07E100200','NW-MT-56439508101010000']){
+    assert.ok(data.lidar[id].back<150);
+    assert.ok(data.lidar[id].failed.includes('intermediate'));
+  }
+});

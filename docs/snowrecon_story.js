@@ -236,8 +236,8 @@ export function storyBlock(data, esc) {
     const row = data.plots[id];
     if (!row?.operating.inside) return "";
     const use = row.facts?.current_use?.value;
-    if (use === "suspension reported, reopening unknown") return "suspension";
-    if (use === "reported closed despite map status") return "closure";
+    if (use === "suspended" || use === "suspension reported, reopening unknown") return "suspension";
+    if (use === "closed" || use === "reported closed despite map status") return "closure";
     return "";
   }
   function render(id, tab, reasons = "", status, resortHold = false, diligence, active) {
@@ -247,7 +247,7 @@ export function storyBlock(data, esc) {
     if(active){
       const {road,vertical,back}=active.facts;
       const metric={...r.metric,road,back,drop:r.unscored?r.metric.drop:vertical};
-      if(active.blocked || active.patch!=null&&back==null){
+      if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
         metric.blocker=active.blocked||'Continuous return unknown';
         metric.tier=active.blocked?'fail':'unverified';
       }
@@ -277,11 +277,12 @@ export function storyBlock(data, esc) {
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
     const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
-    if(active && !r.sweet && (!r.unscored || !r.ways.length)){
+    if(active && !r.sweet && !r.nomugi && !r.unscored){
       const back=active.facts.back;
       const line=back==null?'A continuous 15–25° descent is unverified.':
         'The continuous 15–25° return drops '+(+back.toFixed(2))+' m.';
-      story[1]=line;
+      const vertical=active.facts.vertical;
+      story[1]=Number.isFinite(vertical)?'Usable vertical '+(+vertical.toFixed(2))+' m. '+line:line;
       if(active.blocked && status!==resort) story[story.length-1]=active.blocked+'.';
     }
     if (status === resort) story.splice(2);
@@ -425,7 +426,7 @@ export function storyBlock(data, esc) {
     )
       more.push(
         "Longest steep run " +
-          r.restrictions.steep_max_run_m +
+          (active?.facts.run ?? r.restrictions.steep_max_run_m) +
           " m. Mapped cat and return paths avoid it.",
       );
     if (a) more.push(a.source + " · " + a.cells + " cells at 15–35° · " + a.dx + " × " + a.dy + " m.");
