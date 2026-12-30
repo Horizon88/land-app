@@ -165,6 +165,9 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
+VERIFIED_FRINGE = "docs/snowrecon_verified_fringe.json"
+VERIFIED_FRINGE_PACKET = "data/snowrecon_verified_fringe.csv"
+VERIFIED_FRINGE_LEDGER = "data/snowrecon_verified_fringe_ledger.csv"
 NISEKO_MIDLOT = "docs/snowrecon_niseko_midlot.json"
 NISEKO_MIDLOT_PACKET = "data/snowrecon_niseko_midlot.csv"
 NISEKO_MIDLOT_PENDING = "data/snowrecon_niseko_midlot_pending_moj.csv"
@@ -305,6 +308,15 @@ PRODUCTS = {
                            "japan","landuse","tbar","handoff_audit","hb_discretion","g02_22_resume",
                            "g02_22_search","pipeline","resorts","opportunity","snowline","parcels_src"))),
                         "sweetgrass_niseko.py --max-new-tiles 6000"),
+    VERIFIED_FRINGE: ((VERIFIED_FRINGE_PACKET, VERIFIED_FRINGE_LEDGER, POLICY, FLOOR_CURRENCY, VIEW_FIRST,
+                FEWLOT_FURANO, FURANO_FOLLOWUP, NISEKO_MIDLOT, SAPPORO_FEWLOT_OPS, RING115, DISCRETION_SWEEP,
+                PERMITS, LANDUSE, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, FRINGE, DOYU_TABLE,
+                "scripts/snowrecon_moj2026.json", "scripts/snowrecon_site_rules_v2.json", "scripts/snowrecon_us_gates.json",
+                "data/snowrecon_snowline.json", *(f"scripts/snowrecon_{x}.py" for x in
+                ("verified_fringe", "niseko_midlot", "fewlot_furano", "fewlot_niseko_ring", "handoff_audit",
+                 "backlog_105", "view_clear_dem1a", "view_first", "hb_discretion", "batch", "bst", "lidar",
+                 "terrain", "scan", "components", "route_layers", "restation", "tbar", "core"))),
+                "verified_fringe.py --towns 富良野市,共和町,泊村,神恵内村,古平町 --sapporo-audit --max-new-tiles 6000"),
     NISEKO_MIDLOT: ((FEWLOT, DISCRETION_SWEEP, RING115, CACHE_COMPLETE, SKITHROUGH_PREVIEW, LIFT_GROWTH, LOT_POLICY,
                NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, "scripts/snowrecon_us_gates.json",
                VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,
@@ -976,6 +988,7 @@ POLICY_READS = {
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
+    VERIFIED_FRINGE: FLOOR | GATES | {"mesh_src"},
     NISEKO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     FURANO_FOLLOWUP: FLOOR | GATES | {"mesh_src"},
     SAPPORO_FEWLOT_OPS: FLOOR | GATES | {"mesh_src"},

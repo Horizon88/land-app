@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Whole-lot evidence</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 900px;
+      background: #102223;
+      color: #eef4eb;
+      padding: 18px;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    a,
+    small {
+      color: #97ead2;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    h1 {
+      margin: 10px 0;
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    select {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      padding: 10px;
+      background: #1e3436;
+      border: 1px solid #547470;
+      border-radius: 6px;
+    }
+    #map {
+      height: clamp(310px, 44vh, 470px);
+      background: #243739;
+      margin: 12px 0;
+      border-radius: 9px;
+    }
+    .lot {
+      background: #102223dc;
+      color: white;
+      border: 0;
+      font-weight: bold;
+      padding: 2px 4px;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    #badge {
+      color: #ffcf82;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 0;
+      color: #afe6d8;
+    }
+    article {
+      padding: 10px 0;
+      border-top: 1px solid #355052;
+    }
+    #swipe {
+      float: right;
+      font-weight: bold;
+    }
+    #legend {
+      font-size: 13px;
+    }
+    #detail {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <small>HOKKAIDO / 122</small
+  ><a id="swipe">Open in Plot Swipe ↗</a>
+  <h1 id="title">Whole-lot evidence</h1>
+  <select id="choice" aria-label="Configuration"></select>
+  <p id="badge"></p>
+  <div id="map"></div>
+  <p id="legend">
+    White · base &nbsp; Green · return &nbsp; Gold · cat &nbsp; Violet ·
+    sustained steep cells &nbsp; Grey · adjoining
+  </p>
+  <section id="detail"></section>
+  <details>
+    <summary id="count"></summary>
+    <div id="adj"></div>
+  </details>
+  <h2>Search ledger</h2>
+  <div id="stats"></div>
+  <p>
+    Terrain and access apply to the combined site. A sustained steep run
+    requires a mapped cat route and a qualifying return clear of all steep
+    cells. Touching counts as entering. No buffer.
+  </p>
+  <p>
+    Sapporo uses the original terrain and available routes, without new
+    elevation measurements. Bare-earth sight lines omit trees. Road distance
+    does not establish legal access.
+  </p>
+  <a href="snowrecon_verified_fringe.json">Full measurements and exclusions</a>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    import { sites, lines } from "./snowrecon_verified_fringe.js";
+    const el = (id) => document.getElementById(id),
+      choice = el("choice");
+    const d = await fetch("snowrecon_verified_fringe.json").then((r) =>
+        r.json(),
+      ),
+      rows = sites(d);
+    const map = L.map("map", { fadeAnimation: false, zoomAnimation: false }),
+      topo = SnowReconMap.topoLayer(true).addTo(map);
+    const lots = L.featureGroup().addTo(map),
+      near = L.layerGroup().addTo(map),
+      tracks = L.layerGroup().addTo(map);
+    L.control
+      .layers(
+        { Terrain: topo, Photo: SnowReconMap.satelliteLayer(true) },
+        { Adjoining: near, Routes: tracks },
+      )
+      .addTo(map);
+    function add(parent, text) {
+      const node = document.createElement("article");
+      node.textContent = text;
+      el(parent).append(node);
+    }
+    for (const [town, t] of Object.entries(d.towns))
+      add(
+        "stats",
+        town +
+          " · " +
+          (t.rows
+            ? t.rows.length +
+              " sets · " +
+              t.rows.filter((r) => r.gate === "eligible").length +
+              " conditional · " +
+              Object.keys(t.records).length +
+              " mapped lots"
+            : t.status),
+      );
+    for (const r of rows)
+      choice.add(
+        new Option(r.lots.length + " · " + r.town + " · " + r.id, r.id),
+      );
+    function draw(geo, color, layer, weight = 2) {
+      return L.geoJSON(geo, {
+        style: { color, weight, fillOpacity: 0.12 },
+      }).addTo(layer);
+    }
+    async function render() {
+      const r = rows.find((v) => v.id === choice.value);
+      history.replaceState(null, "", "#" + r.id);
+      el("swipe").href =
+        "index.html?plot=" + r.id + "#snowrecon-verified-fringe";
+      el("title").textContent = lines(r)[0];
+      el("badge").textContent = lines(r)[1] + " · " + r.needs.join(" · ");
+      for (const layer of [lots, near, tracks]) layer.clearLayers();
+      el("detail").replaceChildren();
+      el("adj").replaceChildren();
+      for (const [k, edges] of Object.entries(r.adjacent)) {
+        const v = d.adjacent[k],
+          label = k.slice(0, 12) + " · " + (v.blocks.join(", ") || v.land);
+        draw(d.shapes[k], "#9dacb8", near, 1).bindTooltip(label);
+        add(
+          "adj",
+          label +
+            " · " +
+            Object.values(edges)
+              .map((e) =>
+                e.gap_m ? "gap " + e.gap_m + " m" : "edge " + e.edge_m + " m",
+              )
+              .join(", ") +
+            " " +
+            Object.entries(v.overlaps)
+              .map(([name, [a, p]]) => name + " " + a + " m² / " + p + "%")
+              .join(", "),
+        );
+      }
+      el("count").textContent =
+        Object.keys(r.adjacent).length +
+        " adjoining lots · restrictions and exact overlaps";
+      r.lots.forEach((k, i) => {
+        const ref = r.refs[i],
+          shape = draw(d.shapes[k], "white", lots);
+        const tag = document.createElement("span");
+        tag.textContent = ref.地番;
+        shape.bindTooltip(tag, {
+          permanent: true,
+          direction: "center",
+          className: "lot",
+        });
+        add(
+          "detail",
+          ref.所在 +
+            " " +
+            ref.地番 +
+            " · " +
+            r.roles[k].join(" / ") +
+            (r.agreement
+              ? " · " + 100 * r.agreement[i] + "% area agreement"
+              : ""),
+        );
+      });
+      map.fitBounds(lots.getBounds(), { padding: [18, 18] });
+      for (const line of lines(r).slice(3)) add("detail", line);
+      if (r.steep_mask) draw(r.steep_mask, "#ad63ff", tracks);
+      for (const [key, path] of Object.entries(r.paths || {}))
+        draw(path, key === "cat" ? "#ffbb4c" : "#36ec95", tracks, 3);
+      if (r.source === 117)
+        add("detail", "No return line recorded for this configuration.");
+      if (r.ops) {
+        const geo = await fetch(
+          "snowrecon_sapporo_fewlot_ops/" + r.ops + ".geojson",
+        ).then((v) => v.json());
+        if (choice.value !== r.id) return;
+        for (const f of geo.features) {
+          const p = f.properties;
+          if (Boolean(p.variant) !== (r.source === 116)) continue;
+          if (p.layer === "cat" || p.route === "graded")
+            draw(
+              f.geometry,
+              p.layer === "cat" ? "#ffbb4c" : "#36ec95",
+              tracks,
+              3,
+            );
+        }
+      }
+    }
+    if (rows.length) {
+      if (rows.some((r) => r.id === location.hash.slice(1)))
+        choice.value = location.hash.slice(1);
+      choice.onchange = render;
+      render();
+    }
+  </script>
+</html>

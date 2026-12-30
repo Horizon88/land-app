@@ -2,6 +2,7 @@
 export const regions = {
   'sweetgrass':'Hokkaido · Adjoining lots',
   alaska:'Alaska',
+  'verified-fringe':'Hokkaido · Audited lots',
   'discretion-sweep':'Hokkaido · Discretion survey',
   'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
@@ -32,6 +33,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
 japan.add('sweetgrass');
+japan.add('verified-fringe');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
 japan.add('furano-followup');
@@ -91,6 +93,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
     if(tab==='sweetgrass') return (await import('./snowrecon_sweetgrass_niseko.js')).cards(readJSON);
+    if(tab==='verified-fringe') return (await import('./snowrecon_verified_fringe.js')).cards(readJSON);
     if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
