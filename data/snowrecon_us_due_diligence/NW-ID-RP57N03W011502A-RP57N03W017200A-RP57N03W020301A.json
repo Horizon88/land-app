@@ -358,7 +358,11 @@
           "ID080570N0030W0SN020",
           "ID080570N0030W0SN110"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "bonner_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 1461.0374988243657,
@@ -373,7 +377,11 @@
         "sections": [
           "ID080570N0030W0SN110"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "bonner_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 9575.154880990302,
@@ -395,7 +403,11 @@
           "ID080570N0030W0SN110",
           "ID080570N0030W0SN120"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "bonner_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 4.744768687254783,
@@ -410,7 +422,11 @@
         "sections": [
           "ID080570N0020W0SN220"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "bonner_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       }
     ],
     "unknown_km": 11.705812939489302,
@@ -2237,7 +2253,10 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
-    }
+    },
+    "county_sources": [
+      "Bonner"
+    ]
   },
   "legal_access": {
     "date": "2026-12-30",
@@ -2355,6 +2374,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Bonner"
+    ]
   }
 }
