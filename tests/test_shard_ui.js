@@ -528,6 +528,14 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   const basic={rank_tier:'top',u:'other',cf:'Thailand',rank_score:90,v:'sea_view'};
   const comp={scope:'radius',radius_km:3,view_matched:true,confidence:'local',n:7,usd_m2:100,usd_rai:160000,fair_usd:160000,discount_pct:25,value:82,priority:true};
   const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
+  const staleShare={...deal,tenure_class:'company_share'};
+  const unknown={...deal,tenure_class:'unknown'};
+  const regional={...basic,tp:'apartment',tenure_class:'unknown',bench:{disc:90,conf:'low'}};
+  for(const row of [staleShare,unknown,regional]){
+    assert.equal(api.sortRows([row,deal])[0],deal);
+    assert.equal(api.fairValue({...row,usd:120000,m2:1600}),null);
+    assert.equal(api.compNote(row),'');
+  }
   const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
   assert.equal(api.topFeed([basic,premium,deal])[0],deal);
   // A flag outranks a stale priority bit in the Top Picks order.
