@@ -38,6 +38,7 @@ const benchmark=rows[0];
           assert.ok(text.includes(String(row.vertical_m)));
           if(row.tier==='near') assert.ok(text.includes(String(-row.margin)));
         }
+        if(/-(ID|WY)-/.test(row.snowrecon_id)) assert.ok(row.lidar_followup && text.includes(row.lidar_followup));
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
         if(row.lidar_audit){
           for(const line of row.lidar_audit)assert.ok(text.includes(line),line);

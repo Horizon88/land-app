@@ -268,7 +268,9 @@ export function summary(r){
   const v=r.review;
   if(v.snowrecon_id?.startsWith('FSE-')){
     const lines=[v.area+' · '+v.parcel,
-      (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') : v.tier.replaceAll('_',' ')+' · lidar '+v.lidar_class.replaceAll('_',' '))+' · block '+v.block_id,
+      ...(v.lidar_followup?[v.lidar_followup]:[]),
+      (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
+        (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
       v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
     if(v.lidar_audit) lines.push(...v.lidar_audit,'Published measurements and mapped routes');
