@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
 const deck='fs-edge';
-const rows=['id','wy'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
+const rows=['ut','or','nv','id','wy'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
 const benchmark=rows[0];
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
@@ -33,6 +33,11 @@ const benchmark=rows[0];
       for(const row of rows){
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.block_basis){
+          assert.ok(text.includes(row.block_basis) && !text.includes('Same-owner block'));
+          assert.ok(text.includes(String(row.vertical_m)));
+          if(row.tier==='near') assert.ok(text.includes(String(-row.margin)));
+        }
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);

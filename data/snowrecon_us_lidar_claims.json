@@ -340,5 +340,29 @@
     "id": "UT-WEBER-230640002--230790001",
     "source": "data/snowrecon_us_lidar_blocks_wywaut.json",
     "status": "confirmed"
+  },
+  "12-04-000-0001+12-05-000-0004+12-05-000-0006": {
+    "lane": "FS-EDGE-ORNVUT",
+    "id": "FSE-MonteCristo-UT-17B604A7DF525E36",
+    "source": "data/snowrecon_fs_edge_ornvut/plan.json",
+    "status": "confirmed_with_steep_review"
+  },
+  "17-050-0002+17-050-0004": {
+    "lane": "FS-EDGE-ORNVUT",
+    "id": "FSE-BearRiverPlateau-UT-113FC60BF649F032",
+    "source": "data/snowrecon_fs_edge_ornvut/plan.json",
+    "status": "fails_on_lidar"
+  },
+  "16-106-0005+16-108-0001+16-108-0009": {
+    "lane": "FS-EDGE-ORNVUT",
+    "id": "FSE-CacheEast-UT-51BC77BF5948B39D",
+    "source": "data/snowrecon_fs_edge_ornvut/plan.json",
+    "status": "fails_on_lidar"
+  },
+  "00-0010-2876+00-0010-2884+00-0010-2892+00-0010-4609": {
+    "lane": "FS-EDGE-ORNVUT",
+    "id": "FSE-HeberEast-UT-6EF9B44E9A6C6307",
+    "source": "data/snowrecon_fs_edge_ornvut/plan.json",
+    "status": "fails_on_lidar"
   }
 }
