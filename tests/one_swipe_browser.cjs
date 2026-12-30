@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
 const rejected=['orwa-assemblies-3','nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
-async function check(browser,viewport,honshuOnly=false){
+async function check(browser,viewport,honshuOnly=false,landsOnly=false){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
   const errors=[], requests=[];
   await page.addInitScript(()=>{
@@ -45,15 +45,17 @@ async function check(browser,viewport,honshuOnly=false){
   }
   try {
     if(honshuOnly){
-      const rows=Object.entries(require('../docs/snowrecon_honshu_order.json').cards).sort((a,b)=>a[1].order-b[1].order);
+      const rows=new Map(Object.entries(require('../docs/snowrecon_honshu_order.json').cards));
       await open('index.html#snowrecon-honshu');
       assert.match(await progress.innerText(),/1 of 37 .*HON-EDGE-01/);
-      for(const [id,row] of rows){
+      while(rows.size){
+        const id=(await progress.innerText()).split(' · ').at(-1),row=rows.get(id);
+        assert.ok(rows.delete(id),id);
         assert.ok((await progress.innerText()).includes(id),id);
-        const fail=card.locator('.snow-body > .snow-story:first-child > .honshu-fail:first-child');
+        const fail=card.locator('.snow-body > .snow-story > .honshu-fail:first-child');
         assert.equal(await fail.count(),Number(row.class===3),id);
         if(id==='HON-010') assert.equal(await fail.innerText(),'Fails: 42% national forest, 55% protection forest; inside operating Shinshu-Matsumoto Nomugitoge Ski Resort (野麦峠スキー場)');
-        assert.match(await card.locator('.honshu-unscored').innerText(),/^Unscored · .+/);
+        assert.equal(await card.locator('.land-score').count(),1);
         assert.ok(await card.locator('.snow-access').count(),id);
         const sizes=await card.locator('.honshu-reason').evaluateAll(els=>els.map(el=>[el.scrollWidth-el.clientWidth,el.clientHeight/parseFloat(getComputedStyle(el).lineHeight)]));
         assert.ok(sizes.every(([overflow,lines])=>overflow<=0&&lines<=2.05),id+' '+JSON.stringify(sizes));
@@ -69,6 +71,93 @@ async function check(browser,viewport,honshuOnly=false){
     }
     await open('index.html#snowrecon');
     assert.ok(!requests.some(p=>p.includes('pnw-sweep')||p.includes('candidate_book')));
+    if(landsOnly){
+      const liked='MT-4794AFC2C63919B1';
+      await open('index.html?plot='+liked+'#snowrecon-owner-blocks');
+      const picker=card.locator('#landPick');
+      await controls();
+      assert.match(await progress.innerText(),/1 of 52 · MT-4794AFC2C63919B1/);
+      const choose=async id=>{
+        await picker.locator('summary').click();
+        const buttons=picker.locator('button');
+        const target=id?buttons.filter({hasText:id}):buttons.first();
+        assert.ok((await target.boundingBox()).height>=44);
+        assert.ok(await target.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await target.click();
+      };
+      const selected=picker.locator('[aria-pressed=true]');
+      assert.ok((await selected.textContent()).includes(liked));
+      assert.match(await selected.textContent(),/401117.*\+.*401117.*ha.*57.3/s);
+      assert.match(await card.locator('#landLot').textContent(),/401117/);
+      assert.equal(await card.locator('.land-block').count(),0);
+      assert.match(await card.locator('.land-review').innerText(),/Steep terrain review/);
+      assert.match(await card.locator('.land-score summary').innerText(),/57.3/);
+      await card.locator('.land-score summary').click();
+      assert.equal(await card.locator('.land-score > div').count(),15);
+      assert.ok(await card.locator('.land-alternative').count());
+      await card.locator('#landLot').selectOption('1');
+      await card.locator('.land-focus').first().waitFor({state:'attached'});
+      await card.locator('#landLot').selectOption('');
+      assert.equal(await card.locator('.land-focus').count(),0);
+      const firstMap=await card.locator('.map-outline').first().getAttribute('d');
+      await card.locator('#snowNotes').fill('Proposed assembly');
+      await choose();
+      assert.doesNotMatch(await card.locator('.land-score summary').innerText(),/57.3/);
+      await controls();
+      assert.equal(await card.locator('.land-block').count(),0);
+      assert.notEqual(await card.locator('.map-outline').first().getAttribute('d'),firstMap);
+      assert.match(await progress.innerText(),/1 of 52 · MB-/);
+      assert.equal(await card.locator('#snowNotes').inputValue(),'');
+      await choose(liked);
+      assert.equal(await card.locator('#snowNotes').inputValue(),'Proposed assembly');
+      await card.locator('#triSkip').click();
+      await open('index.html#snowrecon-owner-blocks');
+      assert.match(await progress.innerText(),/1 of 52 · MB-/);
+      assert.doesNotMatch(await progress.innerText(),/Passed/);
+      await choose(liked);
+      assert.match(await progress.innerText(),/Passed option/);
+      await card.locator('#triKeep').click();
+      await open('index.html#snowrecon-owner-blocks');
+      assert.match(await progress.innerText(),/2 of 52/);
+      await card.locator('#snowKept').click();
+      await card.locator('[data-jump]').first().click();
+      assert.ok((await progress.innerText()).includes(liked));
+      await open('index.html?plot='+liked+'#snowrecon-central-mt');
+      assert.match(await card.locator('.land-review').innerText(),/Steep terrain review/);
+      assert.equal(await card.locator('.land-block').count(),0);
+      for(const [tab,id] of [
+        ['owner-blocks','MB-25033610101010000-25033611101010000-25033614101010000'],
+        ['owner-blocks','MB-25033603101010000-25033610101010000'],
+        ['owner-windows','CW-MT-25033610101010000'],
+        ['clearwater','CW-MT-25033610101010000']
+      ]){
+        await open('index.html?plot='+id+'#snowrecon-'+tab);
+        assert.ok((await progress.innerText()).includes(id));
+        assert.match(await card.locator('.land-block').innerText(),/Not a lead.*Operating resort or private club land/);
+        assert.doesNotMatch(await card.locator('.snow-story').innerText(),/passed the terrain screen/i);
+      }
+      for(const id of ['SR-OG035','SR-OG058']){
+        await open('index.html?plot='+id+'#snowrecon-japan');
+        assert.ok((await progress.innerText()).includes(id));
+        assert.match(await card.locator('.land-block').innerText(),/Mapped ski-area overlap · ownership unverified/);
+        assert.match(await card.locator('#snowVerdict').innerText(),/Not a lead/);
+      }
+      await open('index.html?plot=SR-OSA-B01#snowrecon-japan');
+      assert.equal(await card.locator('.land-block').count(),0);
+      assert.match(await card.locator('.land-review').innerText(),/mapped abandoned/);
+      await open('index.html?plot=R93-1a6410910877#snowrecon-top-picks');
+      assert.match(await card.locator('.land-score summary').innerText(),/58.5/);
+      assert.equal(await card.locator('.land-block').count(),0);
+      await open('index.html?plot=HON-EDGE-01#snowrecon-honshu');
+      assert.equal(await card.locator('.land-block').count(),0);
+      assert.match(await card.locator('.land-review').innerText(),/boundary review/);
+      assert.match(await card.locator('.land-score summary').innerText(),/45.9/);
+      assert.match(await card.locator('#landLot').textContent(),/622-2.*622-1/s);
+      assert.doesNotMatch(await card.innerText(),/Western screen|V2 score|Screen score|Display score/);
+      assert.deepEqual(errors,[]);
+      console.log(viewport.width,'grouped land selection, lot focus, votes, notes and liked links OK');
+      return;
+    }
     const extra=await page.evaluate(async()=>Object.keys((await import('./snowrecon_decks.js')).regions));
     const all=new Set([...hashes,...extra.map(id=>'#snowrecon-'+id)]);
     for(const hash of all){
@@ -94,8 +183,8 @@ async function check(browser,viewport,honshuOnly=false){
       if(hash==='#snowrecon-idwy-assemblies-3') assert.match(await progress.innerText(),/ID3-WY-/);
       if(tab==='mt-assemblies-2') assert.match(await progress.innerText(),/ASM-MT-/);
       if(tab==='top-picks'){
-        assert.match(await progress.innerText(),/1 of 18 · HB-035/);
-        assert.match(await card.locator('.snow-metrics').first().innerText(),/1 lot/);
+        assert.match(await progress.innerText(),/1 of 18 · R93-1a6410910877/);
+        assert.match(await card.locator('.snow-metrics').first().innerText(),/2 lots/);
       }
       console.log(viewport.width,hash,await progress.innerText());
     }
@@ -161,7 +250,7 @@ async function check(browser,viewport,honshuOnly=false){
     assert.ok((await progress.innerText()).includes(id));
     if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
     await card.locator('#snowRejected').uncheck();
-    assert.ok((await progress.innerText()).includes(pnw));
+    assert.match(await progress.innerText(),/1 of 17 · PNW-53061-27082500100100/);
     assert.deepEqual(errors,[]);
     console.log(viewport.width,all.size,'routes, legacy links, deep links, Keep, note and pin OK');
   } finally {await page.close();}
@@ -170,8 +259,13 @@ async function check(browser,viewport,honshuOnly=false){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     // Separate context so the 37 votes cannot affect the route smoke test.
+    if(!process.argv.includes('--honshu')) await check(browser,{width:390,height:844},false,true);
+    if(process.argv.includes('--lands')) return;
     await check(browser,{width:390,height:844},true);
-    if(!process.argv.includes('--honshu')) for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);
+    if(!process.argv.includes('--honshu')){
+      await check(browser,{width:390,height:844});
+      if(!process.argv.includes('--phone')) await check(browser,{width:1440,height:900});
+    }
   }
   finally{await browser.close();}
 })().catch(e=>{console.error(e); process.exitCode=1;});
