@@ -1284,6 +1284,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
+  const accessRights=await readJSON('snowrecon_us/access-rights.json').catch(()=>({}));
   const ddNewLeads=await readJSON('snowrecon_us/dd-new-leads.json').catch(()=>({}));
   function westEvidence(id,review){
     const lead=Object.hasOwn(ddNewLeads,id)?ddNewLeads[id]:null;
@@ -7814,6 +7815,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
         ${snowAccess?.render(pid,snowTab,snowSortFor(snowTab))||''}
+        ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(pendingWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-pending-west>${escHtml(pendingWest[pid])}</div>`:''}
         ${Object.hasOwn(lidarWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-west>${escHtml(lidarWest[pid])}</div>`:''}
