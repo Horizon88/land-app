@@ -317,6 +317,12 @@ export function summary(r){
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
       v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
+    if(v.snowrecon_id==='FSE-12-MT-E0EBF246D0D6F66C')
+      lines.push('Easement review · No ground outside mapped easements in 26 small layouts. Public access closed on NCED records. Lift rights unknown.');
+    if(v.snowrecon_id==='FSE-6-MT-13EA6937E34E8E9D')
+      lines.push('Easement review · No clear layout passed. Best remaining return 153.733154296875 m, road 1,034.43 m, capacity 1.48 days. Lift rights unknown.');
+    if(['FSE-309-WA-180C68A6D254C193','FSE-289-WA-A5A35121B8C52BC3'].includes(v.snowrecon_id))
+      lines.push('Lidar unavailable · NOAA tile gaps. Pending usable 1 m coverage.');
     if(v.lidar_audit) lines.push(...v.lidar_audit,'Published measurements and mapped routes');
     if(v.block_basis && v.check?.penalty_points) lines.push('Steep terrain penalty · '+v.check.penalty_points+' points');
     if(v.check?.steep_review) lines.push('Steep terrain review · mapped cat and return avoid >35° cells. Avalanche safety unknown.');
