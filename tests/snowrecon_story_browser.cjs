@@ -21,8 +21,26 @@ async function main() {
   // when the regional file arrives, without calling proximity a reviewed fact.
   const priority = new Set(["HON-010", "MT-4794AFC2C63919B1"]);
   const jp = new Set();
+  // New priority entries on main after the 705-card research snapshot.
+  // Do not promote them without evidence or let further gaps pass unnoticed.
+  const pendingUS = new Map();
+  const reviewedUS = Object.keys(require("../data/snowrecon_story_facts_us.json").plots);
+  assert.equal(reviewedUS.length, 705);
+  for (const id of reviewedUS) assert.equal(data.plots[id].tier, 1, id);
   for (const [tab, deck] of actual) {
     for (const [index, [id, , , , metric]] of deck.entries()) {
+      if (
+        data.plots[id].sources.includes("usgs") &&
+        (index < 10 ||
+          ["verified", "pass", "discretion"].includes(metric?.tier) ||
+          metric?.blocker === "6 gates verified")
+      ) {
+        if (data.plots[id].tier !== 1) {
+          assert.ok(!reviewedUS.includes(id), id);
+          const why = index < 10 ? "top ten" : metric?.tier || metric?.blocker;
+          pendingUS.set(id, tab + " · " + why);
+        }
+      }
       if (
         /^(HON-|HB-)/.test(id) ||
         (tab === "japan" && (metric?.rank ?? index + 1) <= 10) ||
@@ -31,6 +49,33 @@ async function main() {
         jp.add(id);
     }
   }
+  // Each ID below qualifies for review but has no entry in the 705-footprint
+  // US research snapshot. Pin both the ID and its priority trigger. Newly
+  // ranked alternatives cannot inherit the evidence for a related footprint.
+  assert.deepEqual(Object.fromEntries(pendingUS), {
+    "NV-HUMBOLDT-4020109-4020110": "nevada · top ten",
+    "RICH-UT-RICH-12-21-000-0003": "rich · top ten",
+    "RICH-UT-WEBER-230110005": "rich · top ten",
+    "RICH-UT-WEBER-230110017": "rich · top ten",
+    "RICH-UT-WEBER-230420043": "rich · top ten",
+    "ASM-MT-9CE158BB013CD36D": "mt-assemblies-2 · top ten",
+    "ASM-MT-BF0541C382B43EB1": "mt-assemblies-2 · top ten",
+    "ASM-MT-461745002AA8B6BD": "mt-assemblies-2 · top ten",
+    "ASM-MT-06449D49C64AB29F": "mt-assemblies-2 · top ten",
+    "ASM-MT-AE387A718BA77D70": "mt-assemblies-2 · top ten",
+    "ASM-MT-EBD807551C584834": "mt-assemblies-2 · top ten",
+    "ASM-MT-36DAA935A9DDA8A3": "mt-assemblies-2 · top ten",
+    "ASM-MT-14AE9CFA484C9118": "mt-assemblies-2 · top ten",
+    "ASM-MT-2A4859E009A631F5": "mt-assemblies-2 · top ten",
+    "ASM-MT-4D3B35308E95B80C": "mt-assemblies-2 · top ten",
+    "MB-06042723401010000-06042725101010000": "owner-windows · top ten",
+    "MB-06042722418050000-06042723302010000": "owner-windows · top ten",
+    "MB-25042501301010000-25042607101010000": "owner-windows · top ten",
+    // These two were already pending before the latest main merge.
+    "FSE-291-ID-49468D04D3066FF9": "fs-edge · discretion",
+    "R2-ID-RP57N03W011502A-RP57N03W020301A": "r2-shadow-evidence · top ten",
+  });
+  console.log("US priority research pending", pendingUS.size, "reviewed", reviewedUS.length);
   const pending = [...jp].filter((id) => data.plots[id].tier !== 1);
   console.log("Japan priority research pending", pending.length, "of", jp.size);
   if (fs.existsSync("data/snowrecon_story_facts_jp.json")) assert.deepEqual(pending, []);
@@ -53,6 +98,8 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
+        ["CW-MT-06090623101010000", "clearwater", /tiny overlap.*boundary misalignment/],
+        ["ASM-MT-0003B344CA919EF2", "mt-assemblies-2", /Big Sky Resort.*1973/],
         ["FSE-28-MT-BC5A753D7453A623", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-32-MT-4143A39BE946148E", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-309-WA-180C68A6D254C193", "fs-edge", /detailed elevation survey is still needed/],
@@ -88,7 +135,14 @@ async function main() {
           fs.mkdirSync(dir, { recursive: true });
           await page.screenshot({ path: path.join(dir, id + "-" + width + ".png") });
         }
+        if (
+          width === 390 &&
+          process.argv.includes("--capture-us") &&
+          ["MT-4794AFC2C63919B1", "ASM-MT-0003B344CA919EF2", "FSE-122-ID-773CACE2BBBFCB43"].includes(id)
+        )
+          await page.screenshot({ path: path.join(root, "evidence/site_story_us", id + "-390.png") });
         await block.locator("summary").click();
+        if (id.startsWith("ASM-MT-")) assert.ok(await block.locator('a[href*="1377468550"]').count());
         assert.ok(await block.locator("details[open] a").first().isVisible());
         assert.ok(await block.evaluate((el) => el.scrollWidth <= el.clientWidth));
         if (id === "HON-010") assert.match(await block.innerText(), /1834–2036.*202 m.*268 m/);
@@ -105,8 +159,7 @@ async function main() {
         if (
           width === 390 &&
           process.argv.includes("--capture-jp") &&
-          data.plots[id].facts &&
-          tab !== "candidates"
+          ["HON-010", "HON-013", "HON-018", "HB-001"].includes(id)
         ) {
           await block.evaluate((el) => (el.parentElement.scrollTop = 0));
           await page.screenshot({ path: path.join(root, "evidence/site_story_jp", id + "-390.png") });

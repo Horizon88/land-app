@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "counts": {
-  "thai_rows": 24135,
+  "thai_rows": 24138,
   "npa_rows": 10919,
   "score_ge_30": 11027,
-  "score_ge_50": 5951,
+  "score_ge_50": 5952,
   "score_ge_70": 683,
   "by_province": {
    "Bangkok": 2501,
@@ -918,7 +918,7 @@
    "cur": "THB",
    "m2": 1916,
    "rai": 1.2,
-   "baht_rai": 297286,
+   "baht_rai": 297348,
    "lat": 19.11712,
    "lon": 99.04795,
    "code": "TH-WG1Y18",
@@ -3809,7 +3809,7 @@
    "cur": "THB",
    "m2": 26937,
    "rai": 16.84,
-   "baht_rai": 285110,
+   "baht_rai": 285108,
    "lat": 14.05499,
    "lon": 100.3999,
    "code": "TH-JB6MFG",
@@ -4054,7 +4054,7 @@
    "cur": "THB",
    "m2": 28576,
    "rai": 17.86,
-   "baht_rai": 386338,
+   "baht_rai": 386344,
    "lat": 19.10244,
    "lon": 98.92006,
    "code": "TH-W8KAHK",
@@ -4250,7 +4250,7 @@
    "cur": "THB",
    "m2": 9870,
    "rai": 6.17,
-   "baht_rai": 1604863,
+   "baht_rai": 1604798,
    "lat": 13.78373,
    "lon": 100.8181,
    "code": "TH-0AGHJC",
@@ -4446,7 +4446,7 @@
    "cur": "THB",
    "m2": 32523,
    "rai": 20.33,
-   "baht_rai": 541155,
+   "baht_rai": 541152,
    "lat": 8.34858,
    "lon": 100.18713,
    "code": "TH-3SKP3W",
@@ -5953,7 +5953,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125338,
+   "baht_rai": 125351,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
@@ -6205,7 +6205,7 @@
      25
     ],
     [
-     "58% of Chonburi median THB/m2 (602 comps)",
+     "57% of Chonburi median THB/m2 (602 comps)",
      12
     ]
    ],
@@ -6247,7 +6247,7 @@
      25
     ],
     [
-     "58% of Chonburi median THB/m2 (602 comps)",
+     "57% of Chonburi median THB/m2 (602 comps)",
      12
     ]
    ],
@@ -6422,7 +6422,7 @@
      25
     ],
     [
-     "58% of Chonburi median THB/m2 (602 comps)",
+     "57% of Chonburi median THB/m2 (602 comps)",
      12
     ]
    ],
@@ -6778,8 +6778,8 @@
    "lp": "7500000",
    "cur": "THB",
    "m2": 35592,
-   "rai": 22.25,
-   "baht_rai": 337154,
+   "rai": 22.24,
+   "baht_rai": 337158,
    "lat": 18.21663,
    "lon": 103.34507,
    "code": "TH-6WG6H6",
@@ -7605,7 +7605,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (60 comps)",
+     "32% of Suphan Buri median THB/rai (61 comps)",
      20
     ]
    ],
@@ -7648,7 +7648,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (60 comps)",
+     "31% of Suphan Buri median THB/rai (61 comps)",
      20
     ]
    ],
@@ -7734,7 +7734,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (60 comps)",
+     "32% of Suphan Buri median THB/rai (61 comps)",
      20
     ]
    ],

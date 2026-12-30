@@ -3289,6 +3289,9 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "docs/snowrecon_honshu_sweep.json": "fc78f54ba1fabbcbb3098dd3a21a6ff3c53e9716026cfbca57b6d74a6063dc9c",
+    "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
+    "docs/snowrecon_honshu_sweep_packet.csv": "cd35288b53feaa04b40c7b984b69f8b64b98cb844f8640392d42ba956b2cf8e4",
     "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
     "docs/snowrecon_honshu_rules.json": "40b7baccdc72a6d83303a6af957ddcd0a9d915558ef1d4b7f203b15508bb71aa",
     "scripts/snowrecon_honshu_rules_sources.json": "c1089ec9b6a9e3fdad382001d949eed51ea2e8a09d55aa74aa0062a75f35913d",
@@ -3298,6 +3301,8 @@ HONSHU_CLOSED_DIGESTS = {
 }
 
 def main():
+    from snowrecon_honshu_sweep import public_check as check_sweep
+    check_sweep()
     from snowrecon_honshu_closed import check_public as check_closed
     check_closed()
     import snowrecon_tsukioka as tsukioka
