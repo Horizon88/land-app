@@ -1,0 +1,218 @@
+{
+  "airports.csv": {
+    "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/3479c7afda9067aa0ffa82a490c6a79d376801e7/airports.csv",
+    "sha256": "23576b3d9fd9b5de36615d2e9f59ffeeeadf98846a4f3a6327134a654c9c391f"
+  },
+  "runways.csv": {
+    "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/3479c7afda9067aa0ffa82a490c6a79d376801e7/runways.csv",
+    "sha256": "b051b4c2b2b08f59f5941640b3d533a0da5bc4b53a3a9f634d492cd1f5c5f459"
+  },
+  "us.csv": {
+    "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv",
+    "sha256": "e3508f5201465913476d4ddf91740f191f7977c9f2614a2a7e30b5fd22027934"
+  },
+  "gaz.zip": {
+    "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+    "sha256": "49644173a453469d9bd77fb7a493b027f87567e209edaf2078aac7543ac2ee29"
+  },
+  "hubs.xlsx": {
+    "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-commercial-service-enplanements.xlsx",
+    "sha256": "91c8d4457e9558b8bcb65c2a27cd9b95062e3c7b443e58e9714ba77942777b40"
+  },
+  "nasr.zip": {
+    "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_CSV.zip",
+    "sha256": "9acfd0b70ccf8759cf0a03a38d9b1fcc665c948683a67b16e16f07788d196e5b"
+  },
+  "tab": {
+    "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032142402&fileKind=0",
+    "sha256": "91ba30c83013cf2f6efb9fcec8c3496be99b77ab0b800f97441648e9108215ab"
+  },
+  "P34-01.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_01_GML.zip",
+    "sha256": "a645cf98aa63f5635170330a36006238c55128a5807247dd81a0eca0367c75ef"
+  },
+  "P34-02.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_02_GML.zip",
+    "sha256": "89621db44be37b8cd3e2e172dacc80e2bd42ed9f28bdc1565f3329b7a0e0bda2"
+  },
+  "P34-03.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_03_GML.zip",
+    "sha256": "e41bbb7dcc6a4fc1fa3da7eed7576ca82e0a29362743d558d7282645aa13d938"
+  },
+  "P34-04.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_04_GML.zip",
+    "sha256": "cf40b170df7ca29ff87abdeb8459a36d2e6d999d9582066730664160e705e9be"
+  },
+  "P34-05.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_05_GML.zip",
+    "sha256": "8843036802009297c839eee75805757a80a4895b31f33aa927a344fb8e99dcb6"
+  },
+  "P34-06.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_06_GML.zip",
+    "sha256": "382fb883b8c703f8ffc0e45b35f5beaea99da741127579689bb16c21eaa45c61"
+  },
+  "P34-07.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_07_GML.zip",
+    "sha256": "59c0f5288fe8293ff84b146248bc5b3a7e5db912e057131f260e820c1f31ca19"
+  },
+  "P34-08.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_08_GML.zip",
+    "sha256": "0cd3ba5d1f9adb78f65e9ed9c63c14232dd70eb670ad43737dedca73fb2e4266"
+  },
+  "P34-09.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_09_GML.zip",
+    "sha256": "fb56b9ee27de8f11a2289651ec5cb5d12919914c0439b9eb8d37f9fa5b0f46a0"
+  },
+  "P34-10.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_10_GML.zip",
+    "sha256": "e1a748c3de37083c5140b19d910611ef5fcdad1c53189b835c1b77305558c1b9"
+  },
+  "P34-11.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_11_GML.zip",
+    "sha256": "053787c18bceb64f3ff04b3613307b35a0065d4cb78ce64d40c2875f3033db9a"
+  },
+  "P34-12.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_12_GML.zip",
+    "sha256": "3159bbd07194b281c36e6bc30b4c74a89cfa956ee977d58bd663de9bb2efdb10"
+  },
+  "P34-13.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_13_GML.zip",
+    "sha256": "9b7a46ffc551390ef30a98375cb379552dd9bd7f378b72d50bf5ddad130ebda1"
+  },
+  "P34-14.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_14_GML.zip",
+    "sha256": "20e66abb25b55fdc3fee4b22380ea1a82f0081dae1ee21f2a7c4f2269f82a7ab"
+  },
+  "P34-15.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_15_GML.zip",
+    "sha256": "34fb45e7ace4e14b9dd6703a1f361033fbf0dc1abbf903670d68228f4c42d968"
+  },
+  "P34-16.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_16_GML.zip",
+    "sha256": "8a3d7f4ba0b4bd29470929557119110bb07abbaa55597cfcc95c9805fd9ef186"
+  },
+  "P34-17.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_17_GML.zip",
+    "sha256": "a6b387f36dc9191e9aae01bed72de12b5232cc90633ddb7e753b1f92b89bfeba"
+  },
+  "P34-18.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_18_GML.zip",
+    "sha256": "3557c73ca39d3d8c0da20fe673f010ec57df82a9b58c1aae5468d114f9bffdee"
+  },
+  "P34-19.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_19_GML.zip",
+    "sha256": "91c230c8561b7b9eb8ca018497bfe91ae57df3f85c085467153d6319fd721cdf"
+  },
+  "P34-20.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_20_GML.zip",
+    "sha256": "bbee811b16e107d97c9cb156239c7a438b08eea5d1a98efeeb7049d83627d11f"
+  },
+  "P34-21.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_21_GML.zip",
+    "sha256": "ffc9f3d596748fcea51e2df2d06e71894e73a6cb300440886009214edc0f6f3b"
+  },
+  "P34-22.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_22_GML.zip",
+    "sha256": "8c63e4bd0605917d5f033efe295566ef5d1f9a7211e5ab72a77f54e34a8e06de"
+  },
+  "P34-23.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_23_GML.zip",
+    "sha256": "bf457c6b0d31afdc34a5b5ee13c0e0af2a125f28526c2affea3784602bae8d02"
+  },
+  "P34-24.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_24_GML.zip",
+    "sha256": "b65d53582f73147bf0a5cb094ef2969dcca468142bad2dbcbcbb226249e1be98"
+  },
+  "P34-25.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_25_GML.zip",
+    "sha256": "42a09e7496cc52fa9827198c88804fc8c853910d361515b9875ac8862c708c97"
+  },
+  "P34-26.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_26_GML.zip",
+    "sha256": "9f467566556e344b2016bd7c6048fbc409dcbfaa21414ce1b126ef1589c334c0"
+  },
+  "P34-27.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_27_GML.zip",
+    "sha256": "e27a2dea1e4610c0b864a615d8ba0a37d17114d6d9288e88d2cf2a4b1b7875ed"
+  },
+  "P34-28.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_28_GML.zip",
+    "sha256": "cccef8ff4ffce84379e3a5fc1245e5edda128650e0a51651f63185dd1bbeb326"
+  },
+  "P34-29.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_29_GML.zip",
+    "sha256": "ce3525b647376792d55a00a23d2aadcf72bba98ae49d6dace0904f8393a34c24"
+  },
+  "P34-30.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_30_GML.zip",
+    "sha256": "faa96e8cb0e90094128fcd81e4c616b531c39b5d37e603d044ee6c2f566ba751"
+  },
+  "P34-31.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_31_GML.zip",
+    "sha256": "66f39002ef6929d5a3271277baf6a7d8ecc17183da5fa4ff0960fbd1ca6785b9"
+  },
+  "P34-32.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_32_GML.zip",
+    "sha256": "7494977a0dd7d11aab54d69bf495f0dd3f61f214971670ec807c3d5acc833408"
+  },
+  "P34-33.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_33_GML.zip",
+    "sha256": "387fa4335b6445341dcdb9dbfa673ceb58d75bac2b927f2bf36bdd3d973d3b4c"
+  },
+  "P34-34.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_34_GML.zip",
+    "sha256": "640b6669a2ef0a3a2e30a693b21ddbfdcfdfe5b5508376d1b4348a2446ef540d"
+  },
+  "P34-35.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_35_GML.zip",
+    "sha256": "642206c2aa73a3836c14ccbb3a5ed3b492f9ee156a57d06249e0d8d2f0652ca2"
+  },
+  "P34-36.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_36_GML.zip",
+    "sha256": "754603250d208be4b8632e3bbfa572d0a7c566d5ce36678d9cce68faf1c01ece"
+  },
+  "P34-37.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_37_GML.zip",
+    "sha256": "f084c860dc78ae301f632feb618a093d3d8ed070c9145f4871a7355ea007f0cd"
+  },
+  "P34-38.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_38_GML.zip",
+    "sha256": "f48a4d3079d9c20caf5e12c6a2ada42e272935da62884eefbee896b33d3ffcb2"
+  },
+  "P34-39.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_39_GML.zip",
+    "sha256": "7034e95636f110c781d9d3054dba4f7ff05b4bb32996d370c37e1beecf71c437"
+  },
+  "P34-40.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_40_GML.zip",
+    "sha256": "a4f67ab7070f6d9e0d86130efee0a5dfccd65c975a368fac834b50c6adedfc00"
+  },
+  "P34-41.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_41_GML.zip",
+    "sha256": "471362d4c9d1d912703b049e81a295640075e3aae70b4c7375b5ea5b8f919859"
+  },
+  "P34-42.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_42_GML.zip",
+    "sha256": "36d89017e78656a1c5a6bd6df930146b7e91a165a1be96028546f282dc8a830c"
+  },
+  "P34-43.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_43_GML.zip",
+    "sha256": "80073334b9b67b492d67e209100d0dbe6dc75325e0d329919736432e88cc2935"
+  },
+  "P34-44.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_44_GML.zip",
+    "sha256": "c6c5ac8aefa749a3497047ecacacf2c11e8464d29f3160c7c1a277f87e708bd0"
+  },
+  "P34-45.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_45_GML.zip",
+    "sha256": "97ab7945dfcf052b1f0b5c53333c7952bbe9a9436d0b94a8b94a8f744f279a83"
+  },
+  "P34-46.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_46_GML.zip",
+    "sha256": "73f7168082f2586f9005f9957baf849d6ddd44470d35de705727aeba6503d39f"
+  },
+  "P34-47.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P34/P34-14/P34-14_47_GML.zip",
+    "sha256": "69f6bc26ac67c9409fdf4313a8bc1384f6c25f1bd40df224164fae4cd499d8f6"
+  }
+}

@@ -3390,7 +3390,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       }
     }
     const sort=params.get('sort');
-    return {modes,sort:['rank','score','met','view','planner'].includes(sort)?sort:null};
+    return {modes,sort:['rank','score','met','view','planner','airline'].includes(sort)?sort:null};
   }
   let snowQuery=snowDirect?location.hash.split('?')[1]:undefined;
   // A layer- or section-only link must not clear or become part of the saved planner filters.
@@ -3489,6 +3489,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     }
     if(restoreUrl) rejectedOnly=!!rows.find(r=>r.u===restoreUrl)?.rejected;
     if(rows.some(r=>r.rejected)) rows=rows.filter(r=>!!r.rejected===rejectedOnly);
+    if(planner.sort==='airline' && snowAccess){
+      const km=r=>snowAccess.airline(SnowReconMap.plotId(r),tab);
+      rows=rows.slice().sort((a,b)=>km(a)-km(b));
+    }
     if(reviewDecks.handles(tab)) return rows;
     if(restoreUrl){
       const restored=rows.find(r=>r.u===restoreUrl);
@@ -3498,6 +3502,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       rows=rows.filter(r=>r===snowException || snowMatches(snowFacts(r)));
     }
     const sort=snowSortFor(tab);
+    if(sort==='airline') return rows;
     if(sort==='planner') return plannerOrder(rows);
     if(sort==='rank'){
       const tier=r=>r.tier==='pass'?0:r.tier==='discretion'?1:r.tier==='boundary_review'?3:2;
@@ -3564,7 +3569,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
       <div class="snow-chips">${snowFilters.map(([key,label])=>`<button class="btn" data-check="${key}" data-mode="${planner.modes[key]||0}">${['','✓ ','✓? '][planner.modes[key]||0]}${label}</button>`).join('')}</div>
-      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['score',snowTab==='west-us'?'Western screen':'V2 score'],['met','Checks met'],['view','Resort view first'],...(hokkaidoTabs.includes(snowTab)?[['planner','Planner order']]:[])].map(([key,label])=>`<option value="${key}" ${snowSortFor(snowTab)===key?'selected':''}>${label}</option>`).join('')}</select></label>
+      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['airline','Nearest airline'],['score',snowTab==='west-us'?'Western screen':'V2 score'],['met','Checks met'],['view','Resort view first'],...(hokkaidoTabs.includes(snowTab)?[['planner','Planner order']]:[])].map(([key,label])=>`<option value="${key}" ${snowSortFor(snowTab)===key?'selected':''}>${label}</option>`).join('')}</select></label>
       ${snowSortFor(snowTab)==='planner'?(r?.batch?.planner?'<small>Planner order: gates → resort or Yōtei DEM clearance ≥5 m within 25 km of resort → 5 km bands → lasts to refill → median return → road</small>':'<small>Planner order: verified gates → resort view → distance → drop</small>'):''}
       <button class="btn" id="snowReset">Reset filters</button></details>
       ${outside && r===snowException?'<p>Linked plot outside filters</p>':''}
@@ -3655,6 +3660,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     });
   }
   let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
+  let snowAccess;
   async function loadSnowPlanner(){
     [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
@@ -3666,7 +3672,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
-      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
+      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),Promise.all([import('./snowrecon_access.js'),readJSON('snowrecon_access.json')])
+        .then(([m,d])=>{snowAccess=m.accessTable(d,escHtml);}).catch(()=>console.warn('Travel distances unavailable')),
+      loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
@@ -7379,6 +7387,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${c.floor_src?`<div class="snow-notice ${v2Only(c)?'v2-only':'passes'}">G02-22 · ${v2Only(c)?'v2 only · ':''}${c.cm} cm vs ${(c[c.floor_src].threshold+c[c.floor_src].se).toFixed(1)} cm required · ${c.natural?'Natural return':'Grading required'} · Conditional only</div>`:snowNotice(c.id)}
         <div class="lift-map" aria-label="Conditional site map"></div><div class="lift-keys"></div>
         ${badges(c)}${distances(c)}
+        ${snowAccess?.render(c.id,'decision-evidence')||''}
         ${capacityStrip(c.id,c)}
         <small>Tap parcels for 地番 · GSI aerial · OSM lift nodes</small>
         <dl>${field('T-bar',(c.flag?'Failed · '+c.reason:'Fits')+' · '+n(c.length,0,' m')+' length · '+n(c.gain,0,' m')+' gain')}
@@ -7676,6 +7685,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
+        ${snowAccess?.render(pid,snowTab,snowSortFor(snowTab))||''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(lidarWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-west>${escHtml(lidarWest[pid])}</div>`:''}
         ${Object.hasOwn(lidarIdWaNv,pid)?`<div class="snow-metrics" data-lidar-idwanv>${escHtml(lidarIdWaNv[pid])}</div>`:''}
@@ -7710,6 +7720,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <button type="button" class="btn" id="triSkip" style="background:#3a1414;border-color:#ff8080;color:#ffd0d0">Pass</button>
         </div>
       </div>`;
+    const airSort=triageCard.querySelector('#airSort');
+    if(airSort) airSort.onclick=()=>{
+      planner.sort=planner.sort==='airline'?'rank':'airline';
+      snowIdx=0; tphoto=0; tbad=new Set(); snowURL(); drawTriage();
+    };
     const winterSlot=triageCard.querySelector('#winterApproach');
     if(winterSlot) showWinterApproach(pid,winterSlot);
     showMtwyAudit(r);
