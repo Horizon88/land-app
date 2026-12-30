@@ -156,10 +156,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
-        readJSON('snowrecon_us/fs-edge/mt/access.json'),
+        readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
         ...['id','wy','ut','or','nv','mt','co'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
@@ -170,9 +170,19 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       for(const [id,record] of Object.entries(montana.plots)){
         plots[id]=record.map((value,i)=>i%2 ? value : value+access.points.length+west.points.length);
       }
-      registerAccess(tab,{plots,points:[...access.points,...west.points,...montana.points]});
+      const points=[...access.points,...west.points,...montana.points];
+      const rows=states.flatMap(s=>s.rows);
+      // #355 predates the Utah shard. Prefer its native card when present.
+      const ut=deep.monte_cristo;
+      if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
+        rows.push(ut);
+        plots[ut.snowrecon_id]=deep.travel.plots[ut.snowrecon_id].map((x,i)=>i%2?x:x+points.length);
+        points.push(...deep.travel.points);
+      }
+      registerAccess(tab,{plots,points});
       notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
-      return states.flatMap(s=>s.rows).map(v=>({
+      return rows.map(row=>deep.lines[row.snowrecon_id]?
+        {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
       }));
