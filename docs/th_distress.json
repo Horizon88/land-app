@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-31",
  "counts": {
-  "thai_rows": 24138,
+  "thai_rows": 24144,
   "npa_rows": 10919,
   "score_ge_30": 11027,
   "score_ge_50": 5952,
@@ -357,7 +357,7 @@
      15
     ],
     [
-     "29% of Bangkok median THB/rai (198 comps)",
+     "29% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -712,6 +712,398 @@
    ]
   },
   {
+   "u": "https://www.bam.co.th/th/npa/property/10256",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86544,
+   "lon": 102.88294,
+   "code": "TH-3PP2CM",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/16488",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86441,
+   "lon": 102.8824,
+   "code": "TH-6M16CF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/1852",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-GZP1DT",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/21186",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-7ZS4VF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/21187",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-RM310Y",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2653",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-1YKY37",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2676",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-7RAQ5K",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/34179",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86519,
+   "lon": 102.88374,
+   "code": "TH-J38XQ0",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "total_drop_pct": 0,
+   "days_on_market": 1707,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "1707 days on market",
+     15
+    ],
+    [
+     "40% of Khon Kaen median THB/rai (137 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-appraisal",
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
    "u": "https://www.bam.co.th/th/npa/property/32627",
    "name": "ที่ดินเปล่า ภาชี Ayutthaya",
    "rg": "Ayutthaya",
@@ -847,7 +1239,7 @@
      15
     ],
     [
-     "39% of Khon Kaen median THB/rai (136 comps)",
+     "38% of Khon Kaen median THB/rai (137 comps)",
      20
     ]
    ],
@@ -918,7 +1310,7 @@
    "cur": "THB",
    "m2": 1916,
    "rai": 1.2,
-   "baht_rai": 297286,
+   "baht_rai": 297348,
    "lat": 19.11712,
    "lon": 99.04795,
    "code": "TH-WG1Y18",
@@ -2366,7 +2758,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -2415,7 +2807,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -2513,7 +2905,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (198 comps)",
+     "27% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -2611,7 +3003,7 @@
      15
     ],
     [
-     "40% of Samut Prakan median THB/rai (363 comps)",
+     "40% of Samut Prakan median THB/rai (364 comps)",
      20
     ]
    ],
@@ -2660,7 +3052,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (198 comps)",
+     "25% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3199,7 +3591,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3248,7 +3640,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (198 comps)",
+     "26% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3346,7 +3738,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (198 comps)",
+     "26% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3395,7 +3787,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3444,7 +3836,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3493,7 +3885,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3689,7 +4081,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (198 comps)",
+     "27% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -3787,7 +4179,7 @@
      15
     ],
     [
-     "33% of Khon Kaen median THB/rai (136 comps)",
+     "33% of Khon Kaen median THB/rai (137 comps)",
      20
     ]
    ],
@@ -3809,7 +4201,7 @@
    "cur": "THB",
    "m2": 26937,
    "rai": 16.84,
-   "baht_rai": 285110,
+   "baht_rai": 285108,
    "lat": 14.05499,
    "lon": 100.3999,
    "code": "TH-JB6MFG",
@@ -4032,7 +4424,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (198 comps)",
+     "23% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -4054,7 +4446,7 @@
    "cur": "THB",
    "m2": 28576,
    "rai": 17.86,
-   "baht_rai": 386338,
+   "baht_rai": 386344,
    "lat": 19.10244,
    "lon": 98.92006,
    "code": "TH-W8KAHK",
@@ -4250,7 +4642,7 @@
    "cur": "THB",
    "m2": 9870,
    "rai": 6.17,
-   "baht_rai": 1604863,
+   "baht_rai": 1604798,
    "lat": 13.78373,
    "lon": 100.8181,
    "code": "TH-0AGHJC",
@@ -4277,7 +4669,7 @@
      15
     ],
     [
-     "18% of Bangkok median THB/rai (198 comps)",
+     "18% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -4446,7 +4838,7 @@
    "cur": "THB",
    "m2": 32523,
    "rai": 20.33,
-   "baht_rai": 541155,
+   "baht_rai": 541152,
    "lat": 8.34858,
    "lon": 100.18713,
    "code": "TH-3SKP3W",
@@ -4522,7 +4914,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (198 comps)",
+     "28% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -4865,7 +5257,7 @@
      15
     ],
     [
-     "16% of Bangkok median THB/rai (198 comps)",
+     "16% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -5012,7 +5404,7 @@
      15
     ],
     [
-     "11% of Bangkok median THB/rai (198 comps)",
+     "11% of Bangkok median THB/rai (200 comps)",
      20
     ]
    ],
@@ -5196,7 +5588,7 @@
      15
     ],
     [
-     "57% of Khon Kaen median THB/rai (136 comps)",
+     "56% of Khon Kaen median THB/rai (137 comps)",
      12
     ]
    ],
@@ -5245,7 +5637,7 @@
      15
     ],
     [
-     "57% of Khon Kaen median THB/rai (136 comps)",
+     "56% of Khon Kaen median THB/rai (137 comps)",
      12
     ]
    ],
@@ -5441,399 +5833,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/10256",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86544,
-   "lon": 102.88294,
-   "code": "TH-3PP2CM",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/16488",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86441,
-   "lon": 102.8824,
-   "code": "TH-6M16CF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/1852",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-GZP1DT",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/21186",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-7ZS4VF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/21187",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-RM310Y",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/2653",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-1YKY37",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/2676",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-7RAQ5K",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
-     12
-    ]
-   ],
-   "th_distress_tags": [
-    "below-appraisal",
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/34179",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86519,
-   "lon": 102.88374,
-   "code": "TH-J38XQ0",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "total_drop_pct": 0,
-   "days_on_market": 1707,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "1707 days on market",
-     15
-    ],
-    [
-     "41% of Khon Kaen median THB/rai (136 comps)",
+     "54% of Khon Kaen median THB/rai (137 comps)",
      12
     ]
    ],
@@ -5953,7 +5953,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125338,
+   "baht_rai": 125351,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
@@ -6757,7 +6757,7 @@
      15
     ],
     [
-     "46% of Samut Prakan median THB/rai (363 comps)",
+     "46% of Samut Prakan median THB/rai (364 comps)",
      12
     ]
    ],
@@ -6778,8 +6778,8 @@
    "lp": "7500000",
    "cur": "THB",
    "m2": 35592,
-   "rai": 22.25,
-   "baht_rai": 337154,
+   "rai": 22.24,
+   "baht_rai": 337158,
    "lat": 18.21663,
    "lon": 103.34507,
    "code": "TH-6WG6H6",
@@ -8638,7 +8638,7 @@
      15
     ],
     [
-     "38% of Khon Kaen median THB/rai (136 comps)",
+     "38% of Khon Kaen median THB/rai (137 comps)",
      20
     ]
    ],
@@ -8768,7 +8768,7 @@
      15
     ],
     [
-     "38% of Khon Kaen median THB/rai (136 comps)",
+     "37% of Khon Kaen median THB/rai (137 comps)",
      20
     ]
    ],
