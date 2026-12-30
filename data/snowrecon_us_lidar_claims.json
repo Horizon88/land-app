@@ -568,5 +568,53 @@
     "id": "FSE-359-ID-A952B34CAA478377",
     "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
     "status": "fails_on_lidar"
+  },
+  "RP40N06E250001": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-259-ID-5B979AB30950226E",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "capacity_near_10m"
+  },
+  "RP62N02W330000A": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-359-ID-16E8C3775346C2EE",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "capacity_near_10m"
+  },
+  "RP61N02W030000A": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-359-ID-D5805C2192EB1AF7",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "capacity_near_10m"
+  },
+  "RP63N03W110000A": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-359-ID-02EE0098734A1C4F",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "capacity_near_10m"
+  },
+  "RP60N01E110000A": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-360-ID-C92B5E0791ADFE31",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "capacity_near_10m"
+  },
+  "RP37N06E281200+RP37N06E290001": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-242-ID-39B11931EB3E28A3",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "pending_retry"
+  },
+  "RP46N01W121200": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-291-ID-EEA5F45EB464AA5C",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "weakened"
+  },
+  "44N07E260200+44N07E350200": {
+    "lane": "ID-COUNTIES-FOLLOW",
+    "id": "FSE-276-ID-EE5B2EC200F412F9",
+    "source": "data/snowrecon_us_id_counties_follow.json",
+    "status": "confirmed_with_steep_review"
   }
 }

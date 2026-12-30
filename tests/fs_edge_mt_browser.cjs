@@ -38,6 +38,10 @@ const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
         console.log(width,row.snowrecon_id);
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.area.endsWith(', ID')){
+          assert.ok(text.includes(row.lidar_followup));
+          for(const line of row.dd_lines||[]) assert.ok(text.includes(line),line);
+        }
         if(row.area.endsWith(', MT') && row.tier==='pass' && row.lidar_class==='confirmed'){
           assert.equal(row.dd_lines.length,6);
           for(const line of row.dd_lines) assert.ok(text.includes(line),line);

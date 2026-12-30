@@ -8,7 +8,7 @@
 | Boundary | RP63N03W030001A + RP63N03W100010A | 526.2141941910936 | 150.2996826171875 | Steep terrain review |
 | Boundary | RP62N02W270000A | 491.033935546875 | 201.8746337890625 | Steep terrain review |
 
-Each row above has its own 1 m lidar measurement. Both Boundary sites incur the 20-point penalty. Their longest steep runs measure 187.66904755831214 m and 117.85281374238575 m respectively. Both cat routes and both returns avoid steep cells. Benewah reaches a mapped road cell and has 5.060056911870985 days of capacity. A mapped road does not establish legal access or winter service. [Diligence items](handoff_dd.json) remain unknown.
+Each row above has its own 1 m lidar measurement. Both Boundary sites incur the 20-point penalty. Their longest steep runs measure 187.66904755831214 m and 117.85281374238575 m respectively. Both cat routes and both returns avoid steep cells. Benewah reaches a mapped road cell and has 5.060056911870985 days of capacity. A mapped road does not establish legal access or winter service. The [diligence handoff](handoff_dd.json) includes public checks and the remaining unknowns.
 
 Six more sites fall short on capacity at 10 m. Clearwater's RP37N06E281200 + RP37N06E290001 is pending because its required grid lacks 339,439 cells. All seven overlapping layouts there remain in the [retry list](plan.json).
 
@@ -35,3 +35,25 @@ run_id_edge publish && node scripts/research_inventory.cjs --tabs
 ```
 
 The county adapter imports the unmodified shared engine. The digest and original Idaho products are pinned by the offline tests. Query URLs and field names are in the report. Public services and coverage can change.
+
+## Follow-up on 30 December 2026
+
+The [follow-up evidence](../../../../data/snowrecon_us_id_counties_follow.json) retains all ten published tiers. The seven near or discretion sites have 37 adjoining-lot relationships. County geometry and in-memory comparisons confirmed eight matches. The table for each site includes the tested connected layouts and exact margins. No addition produced a pass. The Clearwater retry still lacks 339,439 cells.
+
+The 27 previously unchecked layouts with only a steep miss comprise 26 Benewah configurations and one Shoshone variant of an existing northern Idaho site. Each now has its own 1 m measurement. In the original ledger, a check made only at 10 m is now labelled `not_checked_10m`. The recheck table carries the subsequent measurements separately.
+
+The priority five-lot configuration is RP46N01E044800 + RP46N01E051800 + RP46N01E074600 + RP46N01E082400 + RP46N01W121200. The 10 m screen gave 862.5516464249586 m total relief, 285.6053744593271 m above the snow floor and 281.17173920496384 m return. Lidar gave 864.0482177734375 m relief, 285.84596893696676 m above the floor, 6.486697372500666 days of capacity and a 149.0194091796875 m return. Both the default and alternative searches found zero steep-cell contacts for cat and return. The alternative search removes steep cells and corner crossings and restricts descents to the summit's reachable component.
+
+The shared route validator requires 150 m for its steep exception. Its strict result remains in `tier`. The separate `proposed_tier` applies the standing five-metre discretion rule to the single return miss when both routes are clear, with the 20-point steep warning retained. All 26 Benewah layouts remain short by 0.9805908203125 m. The known Shoshone variant reaches 150.9814453125 m and merits steep review only. Its lots overlap the northern Idaho claim, so it adds no card.
+
+The published single-lot Benewah result reproduced exactly at 149.01953125 m using the original tile windows. A separate single-lot crop measured 149.0269775390625 m. The resampling extent changes the last digits. Both results are recorded. The routes table shares identical geometry by digest. Each layout keeps its own gates and both path-hit counts.
+
+The five diligence checks found no listing matches and 0% mapped PAD-US easement overlap. Neither establishes availability or clear title. USFS project pages returned HTTP 403. Idaho exchange and deed restrictions remain unverified. Two segments with a populated county plow field intersect the two-lot Boundary site. No full winter approach was verified.
+
+To replay, set ID_FOLLOW_WORK to a fresh scratch directory and run the stages below with the shared GIS dependencies. The shared claims register reserves only previously unclaimed lots. Existing claims from #366 and the northern Idaho audit are reused.
+
+```sh
+for stage in claim geometry acquire retry run regression neighbors diligence boundary publish; do
+  python scripts/snowrecon_id_counties_follow.py "$stage" || exit 1
+done
+```
