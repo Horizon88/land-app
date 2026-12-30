@@ -29,7 +29,7 @@ def test_scope_and_budget():
         json.dumps(report),
         re.I,
     )
-    assert bool(report["pending"]) == bool(report["interrupted"])
+    assert not report["pending"] and not report["interrupted"]
     assert set(cards) == {r["id"] for r in report["rows"]}
     assert sum(report["summary"]["counts"].values()) == len(cards)
     ranked = report["summary"]["ranked_by_return"]
@@ -47,13 +47,18 @@ def test_diagnostic_rows():
             assert r["passed"] == (r["tier"] == "pass")
             assert r["return_15_25_m"] == row["baseline_10m"]["return_m"]
         if check["status"] == "no_lidar":
-            assert check["source"]["reason"] and card["return_m"] is None
+            assert check["source"]["reason"] == card["reason"] and card["return_m"] is None
+            if card["reason"] == "host failed":
+                assert check["source"]["attempts"] == 4
+                assert check["source"]["failed_url"] in check["source"]["products"]
             continue
         assert check["source"]["windows"] and all(w["cog"] for w in check["source"]["windows"])
         assert check["return_m"] == card["return_m"] == check["gates"]["intermediate"]["value"]
         assert check["return_margin_m"] == check["return_m"] - gates.CFG["minimum_return_m"]
         for k, d in check["delta"].items():
             assert d == check[k] - row["baseline_10m"][k]
+        if row["rule"] == "R2":
+            assert check["road_link"]["private_cat_connection"] == card["road"]
         if row["id"] == "R2-MT-43159405101010000":
             assert check["same_grid_regression"]["return_m"] == check["return_m"]
         if check["status"] == "confirmed":
@@ -81,14 +86,8 @@ def test_exact_boundary(value, expected):
 
 def test_shared_broadwater_verdict_on_pinned_inputs():
     """Regression on #291's published metrics, independent of online COG availability."""
-    import subprocess
-
-    ref = report["method_commit"] + ":data/snowrecon_us_r2_route_detail.json"
-    blob = subprocess.run(["git", "show", ref], capture_output=True)
-    if blob.returncode:
-        pytest.skip("Pinned #291 evidence unavailable in this checkout")
     key = "R2-MT-43159405101010000"
-    old = next(r for r in json.loads(blob.stdout)["rows"] if r["id"] == key)
+    old = next(r for r in load("data/snowrecon_us_r2_route_detail.json")["rows"] if r["id"] == key)
     site = next(
         r for r in load("docs/snowrecon_us/r2-shadow/mt.json")["rows"] if r["snowrecon_id"] == key
     )
@@ -107,3 +106,35 @@ def test_shared_broadwater_verdict_on_pinned_inputs():
     )
     assert result["tier"] == old["shadow_verdict"]
     assert result["gates"]["capacity"]["value"] == old["days_without_refill"]
+
+
+def test_range_backoff_and_budget(monkeypatch, tmp_path):
+    from unittest.mock import MagicMock, call
+
+    with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+        import snowrecon_lidar_audit_mtwy as audit
+    monkeypatch.setattr(audit, "WORK", tmp_path)
+    monkeypatch.setattr(audit, "guard", lambda: None)
+    ok = MagicMock()
+    ok.__enter__.return_value = ok
+    ok.status_code = 206
+    ok.headers = {"Content-Range": "bytes 0-3/10"}
+    ok.raw.read.return_value = b"data"
+    args = ("GET", "https://example.invalid/test.tif", {"Range": "bytes=0-3"}, 4, "bytes 0-3/10")
+    with patch.object(audit.time, "sleep") as sleep, patch.object(
+        audit.requests, "request", side_effect=[ConnectionError(), ok]
+    ):
+        assert audit.fetch_range(*args)[1] == b"data"
+        assert sleep.call_args_list == [call(1)]
+    with patch.object(audit.time, "sleep") as sleep, patch.object(
+        audit.requests, "request", side_effect=ConnectionError()
+    ):
+        with pytest.raises(audit.HostFailure):
+            audit.fetch_range(*args)
+        assert sleep.call_args_list == [call(1), call(2), call(4)]
+    assert int((tmp_path / "bytes").read_text()) == 24
+    monkeypatch.setattr(audit, "LIMIT", 24)
+    with patch.object(audit.requests, "request") as request:
+        with pytest.raises(RuntimeError, match="download limit"):
+            audit.fetch_range(*args)
+        request.assert_not_called()

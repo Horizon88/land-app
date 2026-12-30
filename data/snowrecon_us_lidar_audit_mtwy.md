@@ -1,8 +1,18 @@
-# Montana and Wyoming lidar audit · partial results
+# Montana and Wyoming lidar audit
 
-The USGS host `prd-tnm.s3.amazonaws.com` closed the connection while reading MT Statewide Phase 5 tile x48y514. Reads stopped. Of 37 checks, five have 1 m measurements, one Sublette site retains its 10 m evidence because its source lacked COG layout, and 31 remain pending. Pending includes the five R2 road checks. The measured subset cannot establish a regional survival rate.
+All 37 checks finished. The published R0 pass list may overstate the number of viable returns. The comparison changes both terrain resolution and route method, so it cannot isolate the effect of resolution. This audit leaves all published decisions unchanged.
 
-Two of the five Montana R0 sites still clear the diagnostic screen. Three fall short on the intermediate return. The shortest miss is 5.643798828125 m, outside discretion. No published decision changed. The difference includes both terrain resolution and the route method.
+| Published group | Confirmed | Discretion only | Fails on lidar | No usable lidar |
+|---|---:|---:|---:|---:|
+| R0 pass | 11 | 2 | 12 | 2 |
+| R0 discretion | 0 | 0 | 3 | 2 |
+| R2 shadow comparison | 5 | 0 | 0 | 0 |
+
+All 15 failures missed the 150 m intermediate return. Two also missed capacity. The two R0 passes within discretion measured 148.636474609375 m (1.363525390625 m short, W2-MT-06025613101010000) and 149.884033203125 m (0.115966796875 m short, ASM-MT-302289B37FFCA2B2). The Lincoln WY pass missed by 6.972412109375 m.
+
+All five R2 shadow sites retained a modeled private cat connection to a mapped road. On the same Broadwater window at parcel 43159405101010000, #291 and this audit matched on return, vertical, steep run, steep share and both vehicle paths. The 155.915771484375 m return uses staged COG windows. The earlier #291 publication used a different USGS mosaic.
+
+Four sites retain the 10 m screen. One source was non-COG, two had incomplete coverage and one had no TNM product. The initial USGS disconnect resolved on resume. No site exhausted retries.
 
 ## Evidence
 
@@ -12,14 +22,8 @@ The builder reads TNM metadata and staged USGS 1 m rasters inside a 500 m buffer
 
 As in #291, bilinear resampling places elevations on a 3 m grid. The audit uses the original fitted floor, published road distance, D8 parcel-contained return and ascent routines, and sustained steep-run test. Capacity uses terrain reachable from the modeled base at cat grades up to 25°. On-return share counts parcel cells touched by the line. The road check for R2 tests a path to a cell crossed by an in-parcel TIGER 2025 road. It cannot verify legal or winter access.
 
-## Resume after authorization
+## Run and safeguards
 
-Use the #291 commit in the report. The builder checks the module hash. From a checkout with that commit available and at least 5 GiB free, stage the import outside the repository.
+The initial disk check recorded 5.23 GiB free. The 4 GiB guard paused the run during shared disk pressure. Resuming kept all prior byte reservations. Total reserved payload was 785,211,950 bytes out of 1 GiB. Failed range attempts are charged before the next request. Requests retry after 1, 2 and 4 seconds. A fourth host failure records `no_lidar` with reason `host failed` and retains the baseline. A guard or budget stop leaves a pending site.
 
-```sh
-mkdir -p /tmp/sr210a
-git show 29a51be8b564b5f542be8024236e698ab375f2a8:scripts/snowrecon_r2_route_detail.py > /tmp/sr210a/snowrecon_r2_route_detail.py
-PYTHONPATH=/tmp/sr210a:scripts python -m snowrecon_lidar_audit_mtwy
-```
-
-The builder restores completed records and the cumulative meter from the JSON. It resumes one site at a time, stops on a range failure, and compares the first shared Broadwater window directly with #291 when reached. Keep the report and card file together.
+Run `python scripts/snowrecon_lidar_audit_mtwy.py` with the cached TIGER roads and county boundaries. It imports the merged #291 routines directly and restores the published meter and completed records when scratch has been cleared. A completed audit needs no network requests. The JSON stores the full measurements. Plot Swipe loads a compact card subset by exact plot ID.

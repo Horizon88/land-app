@@ -1280,7 +1280,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         const unit=gate==='capacity'?' days':['intermediate','floor','vertical','road'].includes(gate)?' m':'';
         return ({intermediate:'return',floor:'above floor'}[gate]||gate)+(unit?' short by '+Math.abs(margin)+unit:' failed');
       });
-      slot.textContent='Lidar check · '+(check.status==='no_lidar'?'unavailable ('+check.reason+'), 10 m retained':
+      slot.textContent='Lidar check · '+(check.status==='no_lidar'?'no lidar ('+check.reason+'), 10 m retained':
         ({confirmed:'confirmed',weakened:'discretion only',fails_on_lidar:'fails on lidar'}[check.status]+
           ' · '+check.vertical_m+' m above floor · '+check.return_m+' m return · '+check.days.toFixed(2)+' days'+
           (misses.length?' · '+misses.join(', '):'')+road))+' · diagnostic only';

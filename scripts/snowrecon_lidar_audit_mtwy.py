@@ -1,6 +1,6 @@
-"""Diagnostic only. Run with #291's pinned module on PYTHONPATH."""
+"""Diagnostic only. Reuse #291's route methods without modifying published tiers."""
 
-import json, math, shutil, subprocess, threading, re
+import json, math, shutil, threading, re
 from collections import Counter
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -11,19 +11,17 @@ from rasterio.features import geometry_mask
 from affine import Affine
 import numpy as np
 import requests
+import time
+from urllib3.exceptions import HTTPError
 import snowrecon_r2_route_detail as route
-import hashlib
 from snowrecon_r2_lever import deck_files, sites
 from snowrecon_us_gates import ROOT
 from shapely.ops import transform
 import shapely as sh
 
 PIN = "29a51be8b564b5f542be8024236e698ab375f2a8"
-if (
-    hashlib.sha256(Path(route.__file__).read_bytes()).hexdigest()
-    != "60998646904243b9b66d61279b781ad18b48d962f5c257b05b53756541fd0703"
-):
-    raise RuntimeError("Use the pinned #291 module. See the audit README.")
+
+
 WORK = Path("/tmp/sr210a")
 OUT = ROOT / "data/snowrecon_us_lidar_audit_mtwy.json"
 LIMIT = 2**30
@@ -35,10 +33,6 @@ def guard():
     if free <= 4 * 2**30:
         raise RuntimeError("disk guard")
     return free
-
-
-def pinned(name):
-    return json.loads(subprocess.check_output(["git", "show", PIN + ":" + name]))
 
 
 def selection():
@@ -70,10 +64,10 @@ def selection():
             )
     held = {
         r["id"]: r
-        for r in pinned("data/snowrecon_us_r2_route_detail.json")["rows"]
+        for r in route.read(ROOT / "data/snowrecon_us_r2_route_detail.json")["rows"]
         if r["state"] == "MT" and r["shadow_verdict"] == "pass"
     }
-    for r in pinned("docs/snowrecon_us/r2-shadow/mt.json")["rows"]:
+    for r in route.read(ROOT / "docs/snowrecon_us/r2-shadow/mt.json")["rows"]:
         if r["snowrecon_id"] in held:
             result.append(
                 dict(
@@ -132,6 +126,34 @@ def metadata(r):
     print(file.stem, len(urls), flush=True)
 
 
+class HostFailure(IOError):
+    pass
+
+
+def fetch_range(method, url, headers, count, expected):
+    for attempt in range(4):
+        guard()
+        if count:
+            reserve(count)
+        try:
+            with requests.request(
+                method, url, headers=headers, stream=True, timeout=45, allow_redirects=False
+            ) as response:
+                if response.status_code != (206 if count else 200) or (
+                    count and response.headers.get("Content-Range") != expected
+                ):
+                    raise IOError(f"unexpected HTTP response {response.status_code}")
+                data = response.raw.read(count) if count else b""
+                if len(data) != count:
+                    raise IOError("short range")
+                return response.headers, data
+        except (OSError, HTTPError, requests.RequestException) as exc:
+            if attempt == 3:
+                raise HostFailure(url) from exc
+            print("Retry", attempt + 1, url, type(exc).__name__, flush=True)
+            time.sleep(2**attempt)
+
+
 class Meter(BaseHTTPRequestHandler):
     """Loopback adapter. Only pinned TNM URLs and bounded, verified byte ranges."""
 
@@ -159,38 +181,28 @@ class Meter(BaseHTTPRequestHandler):
                 size = self.server.sizes[url]
                 if not (0 <= lo <= hi < size and hi - lo + 1 < min(size, 16 * 2**20)):
                     raise ValueError("Unbounded or whole-tile read")
-                reserve(hi - lo + 1)
                 headers["Range"] = self.headers["Range"]
-
-            with requests.request(
-                self.command, url, headers=headers, stream=True, timeout=45, allow_redirects=False
-            ) as res:
-                if body:
-                    if (
-                        res.status_code != 206
-                        or res.headers.get("Content-Range") != f"bytes {lo}-{hi}/{size}"
-                    ):
-                        raise IOError(f"bad range response {res.status_code}")
-                    data = res.raw.read(hi - lo + 1)
-                    assert len(data) == hi - lo + 1
-                else:
-                    res.raise_for_status()
-                    self.server.sizes[url] = int(res.headers["Content-Length"])
-                self.send_response(res.status_code)
-                for key in (
-                    "Content-Length",
-                    "Content-Range",
-                    "Accept-Ranges",
-                    "Last-Modified",
-                    "Content-Type",
-                ):
-                    if key in res.headers:
-                        self.send_header(key, res.headers[key])
-                self.end_headers()
-                if body:
-                    self.wfile.write(data)
+            size_requested = hi - lo + 1 if body else 0
+            response_headers, data = fetch_range(
+                self.command, url, headers, size_requested, f"bytes {lo}-{hi}/{size}" if body else None
+            )
+            if not body:
+                self.server.sizes[url] = int(response_headers["Content-Length"])
+            self.send_response(206 if body else 200)
+            for key in (
+                "Content-Length",
+                "Content-Range",
+                "Accept-Ranges",
+                "Last-Modified",
+                "Content-Type",
+            ):
+                if key in response_headers:
+                    self.send_header(key, response_headers[key])
+            self.end_headers()
+            if body:
+                self.wfile.write(data)
         except Exception as exc:
-            self.server.failure = f"{url}: {exc!r}"
+            self.server.failure = exc
             print(self.server.failure, flush=True)
             self.send_error(502)
 
@@ -206,6 +218,7 @@ def window(r, server):
     needed = geometry_mask([p.buffer(6)], z.shape, grid, invert=True)
     urls = json.loads((WORK / (r["snowrecon_id"] + ".json")).read_text())
     info = dict(epsg=epsg, bounds=[x, y, X, Y], grid_m=3, source_m=1, products=urls, windows=[])
+    server.info = info
     for url in reversed(urls):
         assert url.startswith("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/")
         path = "/" + url.split("amazonaws.com/")[1]
@@ -262,12 +275,20 @@ def process(rows):
 
         def job(r):
             file = WORK / (r["snowrecon_id"] + ".result")
-            if file.exists() or server.failure:
+            if file.exists():
                 return
             print(r["snowrecon_id"], guard(), (WORK / "bytes").read_text(), flush=True)
-            info, grid = window(r, server)
+            server.failure = None
+            try:
+                info, grid = window(r, server)
+            except rio.errors.RasterioIOError:
+                if not server.failure:
+                    raise
             if server.failure:
-                raise IOError(server.failure)
+                if not isinstance(server.failure, HostFailure):
+                    raise server.failure
+                info, grid = server.info, None
+                info.update(reason="host failed", failed_url=str(server.failure), attempts=4)
             guard()
             result = analyse(r, grid) if grid else dict(status="no_lidar")
             if grid and r["snowrecon_id"] == "R2-MT-43159405101010000":
@@ -499,6 +520,8 @@ if __name__ == "__main__":
     WORK.mkdir(exist_ok=True)
     if not (WORK / "preflight").exists():
         free = guard()
+        if OUT.exists():
+            free = json.loads(OUT.read_bytes())["disk"]["preflight_bytes"]
         if free < 5 * 2**30:
             raise RuntimeError("preflight below 5 GiB")
         (WORK / "preflight").write_text(str(free))

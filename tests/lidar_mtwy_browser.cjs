@@ -13,6 +13,8 @@ const cards=require('../docs/snowrecon_us/lidar-mtwy.json');
       await page.route('**/*',route=>{
         const u=new URL(route.request().url());
         if(u.origin!=='https://land.test') return route.abort();
+        if(u.pathname==='/data/snowrecon_us_r2_route_detail.json')
+          return route.fulfill({path:path.resolve('data/snowrecon_us_r2_route_detail.json')});
         const file=path.resolve(root,'.'+u.pathname);
         if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){
           errors.push(u.pathname);
@@ -20,7 +22,7 @@ const cards=require('../docs/snowrecon_us/lidar-mtwy.json');
         }
         return route.fulfill({path:file});
       });
-      for(const [id,tab] of [['CW-MT-06060103101010000','clearwater'],['CW-MT-06090614101010000','clearwater'],['HG-WY-30142030001000','wy-sweep']]){
+      for(const [id,tab] of [['CW-MT-06060103101010000','clearwater'],['CW-MT-06090614101010000','clearwater'],['HG-WY-30142030001000','wy-sweep'],['W2-MT-06025613101010000','west-us'],['R2-MT-43159405101010000','r2-shadow']]){
         const check=cards[id];
         await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(id=>document.querySelector('.snow-progress')?.innerText.includes(id),id);
@@ -30,6 +32,8 @@ const cards=require('../docs/snowrecon_us/lidar-mtwy.json');
         if(check.status==='no_lidar') assert.ok(line.includes('10 m retained'));
         else {
           assert.ok(line.includes(check.return_m+' m return'));
+          if(check.status==='weakened') assert.ok(line.includes('discretion only'));
+          if(check.road) assert.ok(line.includes('private cat route to mapped road'));
           if(check.return_margin_m<0) assert.ok(line.includes(Math.abs(check.return_margin_m)+' m'));
         }
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
