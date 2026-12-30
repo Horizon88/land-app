@@ -971,23 +971,47 @@
     "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
     "status": "fails_on_lidar"
   },
-  "034917001000+038044002000": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-289-WA-A5A35121B8C52BC3",
-    "layouts": [
-      "FSE-289-WA-A5A35121B8C52BC3"
-    ],
-    "status": "pending_retry"
+  "RP57N03W030001A": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "RP57N03W030001A",
+    "status": "measured"
   },
-  "10050000070000+10050000080100": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-269-WA-C141855FE196446D",
-    "layouts": [
-      "FSE-269-WA-C141855FE196446D"
-    ],
-    "status": "fails_on_lidar"
+  "06025623101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06025623101010000",
+    "status": "measured"
+  },
+  "06090614101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06090614101010000",
+    "status": "measured"
+  },
+  "25033610101010000+25033611101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "25033610101010000+25033611101010000",
+    "status": "measured"
+  },
+  "47169618101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "47169618101010000",
+    "status": "measured"
+  },
+  "43159405101010000+43169532101010000+43169533101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "43159405101010000+43169532101010000+43169533101010000",
+    "status": "measured"
+  },
+  "06025613101010000+49025807301010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06025613101010000+49025807301010000",
+    "status": "measured"
   },
   "EO2201001+EO2301001+EO2401001": {
     "lane": "FS-EDGE-WA-SOUTH",
@@ -1004,6 +1028,24 @@
     "id": "FSE-250-WA-2614EBABAFA23B24",
     "layouts": [
       "FSE-250-WA-2614EBABAFA23B24"
+    ],
+    "status": "fails_on_lidar"
+  },
+  "034917001000+038044002000": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-289-WA-A5A35121B8C52BC3",
+    "layouts": [
+      "FSE-289-WA-A5A35121B8C52BC3"
+    ],
+    "status": "pending_retry"
+  },
+  "10050000070000+10050000080100": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-269-WA-C141855FE196446D",
+    "layouts": [
+      "FSE-269-WA-C141855FE196446D"
     ],
     "status": "fails_on_lidar"
   }
