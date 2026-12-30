@@ -34,7 +34,7 @@
     base:{color:'#ffffff'}, skithru:{color:'#35ed89', dashArray:'8 5'},
     parcel:{color:'#ffffff'}, lot:{color:'#f8fafc'}, plot:{color:'#22d3ee'},
     forest:{color:'#ff6e6e', dashArray:'6 4'},
-    steep:{color:'#8020dc'}, returnLine:{color:'#16d766'},
+    steep:{color:'#000000'}, returnLine:{color:'#16d766'},
     tbar:{color:'#ffffff', lineCap:'butt'}, lifts:{color:'#ffffff', dashArray:'6 5'},
     returnTrack:{color:'#ff8a00', dashArray:'9 4'},
     route:{color:'#facc15', dashArray:'7 5'},
@@ -252,6 +252,7 @@
   }
 
   function northwestBadge(v) {
+    if (v.tier === 'Not a lead' || v.tier === 'Owner not checked') return;
     const verdict = document.getElementById('snowVerdict');
     if (!verdict || verdict.querySelector('[data-northwest]')) return;
     const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
@@ -282,7 +283,6 @@
     detail.textContent = '4 riders · 6 laps/day · '+capacity+' · 3–5 day target'+(edge?' · '+edge+' within 50 m':'');
     if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail,card.children[1] || null);
     for (const line of card.children) {
-      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
       if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
     }
     const summary = document.querySelector('#snow-section-snow summary span');
@@ -295,11 +295,9 @@
   function plotStats(row, facts) {
     const ha = row.metrics?.area_ha ?? (row.m2 != null ? row.m2 / 10000 : row.ac * 0.404686);
     const vertical = facts.drop ?? row.metrics?.vertical_m ?? facts.relief_m ?? row.mt_vert;
-    const score = facts.score ?? row.metrics?.score ?? row.screen_score ?? row.mt_score;
     const stats = [];
     if (Number.isFinite(ha) && ha > 0) stats.push(ha.toFixed(1) + ' ha');
     if (Number.isFinite(vertical)) stats.push(Math.round(vertical) + ' m vertical');
-    if (Number.isFinite(score)) stats.push((facts.scan != null ? 'Estimated score ' : 'Score ') + score);
     return stats;
   }
   function badge(id) {
@@ -595,6 +593,12 @@
     if (!row || lots.length !== 1) return null;
     const geometry = lots[0].geometry;
     return geometry && matchesArea(row, geometry) && containsListing(row, geometry) ? {...ft, geometry} : null;
+  }
+
+  function landGeometry(row) {
+    if(row.plotGeometry || row.westGeometry) return row.plotGeometry || row.westGeometry;
+    const ft=plotsFc?.features.find(f=>f.properties?.id===row.snowrecon_id);
+    return plotBoundary(row,ft,parcelsFc?.features||[])?.geometry;
   }
 
   function findPlot(id) {
@@ -1095,6 +1099,12 @@
       if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
+      if(map._alternatives?.length){
+        const context=L.geoJSON(map._alternatives,{interactive:false,smoothFactor:0,
+          style:{className:'land-alternative',color:'#ffd783',weight:2,dashArray:'6 5',fill:false}});
+        plotLayer.addLayer(context);
+        context.bringToBack();
+      }
       if (!row.edge) plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
       // Keep internal boundaries visible inside a contiguous assembly.
       const nw = northwest.get(currentId);
@@ -1158,6 +1168,7 @@
   }
 
   function waveBadge(v) {
+    if (v.tier === 'Owner not checked') return;
     const verdict = document.getElementById('snowVerdict');
     if (!verdict || verdict.querySelector('[data-wave-tier]')) return;
     const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
@@ -1192,7 +1203,6 @@
     if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail, card.children[1] || null);
     // The legacy card has a binary verdict and describes the separate gross scenario.
     for (const line of card.children) {
-      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
       if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
     }
     const summary = document.querySelector('#snow-section-snow summary span');
@@ -1327,13 +1337,16 @@
         const pane = target.createPane('snowLines');
         pane.style.zIndex = 410; // Above parcel paths, below marker pins.
         pane.style.pointerEvents = 'none';
-        layer = L.geoJSON(data.features.filter(f => f.properties.id === id), {
-          pane:'snowLines', interactive:false,
-          style: f => ({
-            color: f.properties.class === 'steep' ? STYLE.steep.color : STYLE.returnLine.color,
-            weight:1, fillOpacity:0.6
-          })
-        }).addTo(target);
+        const features=data.features.filter(f=>f.properties.id===id);
+        const steep=f=>f.properties.class==='steep';
+        const options={pane:'snowLines',interactive:false};
+        layer=L.featureGroup([
+          L.geoJSON(features.filter(steep),{...options,style:()=>({color:'#fff',weight:6,fill:false})}),
+          L.geoJSON(features,{...options,style:f=>({
+            color:steep(f)?STYLE.steep.color:STYLE.returnLine.color,
+            weight:steep(f)?3:1,fillOpacity:0.6
+          })})
+        ]).addTo(target);
       } catch (error) {
         if (button.isConnected && enabled) failed ? failed() : pressed(false);
         console.warn('SnowRecon', error);
@@ -1615,7 +1628,8 @@
     if (swatch === STYLE.slope) return slopeLegend();
     const mark = swatch.rgb
       ? '<rect x="4" width="12" height="12" rx="2" fill="rgb('+swatch.rgb+')"/>'
-      : '<path d="M0 6H22'+(swatch === STYLE.tbar ? 'M2 1V11M20 1V11' : '')+
+      : (swatch===STYLE.steep?'<path d="M0 6H22" stroke="#fff" stroke-width="6"/>':'')+
+        '<path d="M0 6H22'+(swatch === STYLE.tbar ? 'M2 1V11M20 1V11' : '')+
         '" stroke="'+swatch.color+'" stroke-width="3" stroke-dasharray="'+(swatch.dashArray || 'none')+'"/>';
     return '<span class="snow-symbol"><svg aria-hidden="true" width="22" height="12">'+mark+'</svg>'+text+'</span>';
   }
@@ -1885,6 +1899,17 @@
     map.once('unload', () => el.removeEventListener('mousedown', focusMap, true));
     observeMapSize(map);
     map._snowRow = row;
+    map._alternatives = options.alternatives;
+    const inspect=document.getElementById('landLot');
+    if(inspect && options.selectedLots){
+      let highlight;
+      inspect.onchange=()=>{
+        if(highlight) map.removeLayer(highlight);
+        if(inspect.value==='') return;
+        highlight=L.geoJSON(options.selectedLots[+inspect.value],{interactive:false,smoothFactor:0,
+          style:{className:'land-focus',color:'#ffdd56',weight:4,fillOpacity:0.32}}).addTo(map);
+      };
+    }
     selection = readLayers();
     global.SnowControls?.theme(el.closest('.map-deck'), selection);
     setBase(selection.base);
@@ -2166,7 +2191,7 @@
     westernDeck,
     mountLiftPreview, mountDecision, observeMapSize, makeSlope, slopeLegend, slopeColor, satelliteLayer, topoLayer,
     appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
-    bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
+    bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, landGeometry, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin

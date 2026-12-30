@@ -2059,7 +2059,24 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "6b5dfb442579c93541785f43d0b22b364099fc361fff0dcf72fecde852fef15c", "registry worklist review")
+    require(digest.hexdigest() == "75075f6ad0fde23e8cf49eeaec3d430873bd89f33f399ceba1bbbe661ca8a7fd", "registry worklist review")
+
+
+def check_p1_wholesite():
+    """Only the reviewed public parcel and survey evidence may ship."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_p1_wholesite.json", DOCS / "snowrecon_p1_wholesite.html",
+                 DOCS.parent / "data/snowrecon_p1_wholesite.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run133").iterdir())
+    require(0 < len(images) <= 5, "Run 133 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "bc4a5caa9d1e86456ecfdf678f49b4c5c991a2206d96721382994d974735592b", "Run 133 evidence")
 
 
 def check_day1():
@@ -3311,6 +3328,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_p1_wholesite()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()
