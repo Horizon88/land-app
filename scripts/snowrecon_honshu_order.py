@@ -118,6 +118,7 @@ def build(features):
     for row in read(inputs.HONSHU_LEDGER)["rows"]:
         if row["site"]:
             tiers[row["site"]].add(row["tier"])
+    facts = read("data/snowrecon_story_facts_jp.json")["plots"]
     records = {}
     for r in [edge, *sorted(cards, key=lambda x: x["deck_rank"])]:
         if r is edge:
@@ -138,7 +139,15 @@ def build(features):
             reason = r["t"] + " · Honshu inventory has no score model (gates only)"
             lift = "disused" if "disused lifts" in r["desc"] else "unknown"
         resort = containing(index, point, g)
-        cls, fails = classify(tier, None if r is edge else forest[pid], resort)
+        override = None
+        if pid in ("HON-013", "HON-018"):
+            use = facts[pid]["current_use"]
+            if use["value"] not in ("suspended", "closed") or not any(
+                s["kind"] in ("operator", "municipal", "news") for s in use["sources"]
+            ):
+                raise ValueError("Check status evidence for " + pid)
+            override = dict(status=use["value"], as_of=use["as_of"], sources=use["sources"])
+        cls, fails = classify(tier, None if r is edge else forest[pid], None if override else resort)
         records[pid] = {
             "class": cls,
             "fails": fails,
@@ -146,6 +155,8 @@ def build(features):
             "operating_resort": resort,
             "lift_status": lift,
         }
+        if override:
+            records[pid]["verified_status"] = override
     if len(records) != len(cards) + 1:
         raise ValueError("Duplicate Honshu ID")
     for n, p in enumerate(sorted(records.values(), key=lambda p: p["class"]), 1):
