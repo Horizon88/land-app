@@ -21,7 +21,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
-  'fs-edge':'Forest edges · ID and WY',
+  'fs-edge':'Forest edges · ID, WY, UT, OR, NV',
   'owner-blocks':'Montana · connected parcels', 'owner-windows':'Montana · extended search',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -153,11 +153,17 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,...states]=await Promise.all([
+      const [{registerAccess},access,west,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
-        ...['id','wy'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
+        ...['id','wy','ut','or','nv'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
-      registerAccess(tab,access);
+      // Each access shard indexes its own points array.
+      const plots={...access.plots};
+      for(const [id,values] of Object.entries(west.plots)){
+        plots[id]=values.map((value,i)=>i%2 ? value : value+access.points.length);
+      }
+      registerAccess(tab,{plots,points:[...access.points,...west.points]});
       return states.flatMap(s=>s.rows).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
@@ -250,7 +256,9 @@ export function summary(r){
   if(v.snowrecon_id?.startsWith('FSE-')){
     const lines=[v.area+' · '+v.parcel,
       v.tier.replaceAll('_',' ')+' · lidar '+v.lidar_class.replaceAll('_',' ')+' · block '+v.block_id,
+      v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
+    if(v.block_basis && v.check?.penalty_points) lines.push('Steep terrain penalty · '+v.check.penalty_points+' points');
     if(v.check?.steep_review) lines.push('Steep terrain review · mapped cat and return avoid >35° cells. Avalanche safety unknown.');
     if(v.shortfall){
       const s=v.shortfall;
@@ -263,7 +271,7 @@ export function summary(r){
       '15–25° return '+v.return_m+' m · '+v.days.toFixed(2)+' days without refill',
       'Road '+v.road_m+' m · '+v.road_status,
       'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
-      'Owner type, exchange and deed limits, easements, winter access and sale status unknown.');
+      (v.owner_type==='private'?'Source class private. Owner type, ':'Owner type, ')+'exchange and deed limits, easements, winter access and sale status unknown.');
     for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;
   }
