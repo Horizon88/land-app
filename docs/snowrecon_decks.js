@@ -186,7 +186,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...south.points);
-      const rows=states.flatMap(s=>s.rows);
+      const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;
       if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){

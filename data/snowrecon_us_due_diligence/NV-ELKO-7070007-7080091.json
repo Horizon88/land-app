@@ -333,7 +333,10 @@
         "access_status": "unknown",
         "kind": "off-network gap",
         "mlrs": "unknown",
-        "reason": "No alignment across the gap. Obtain a survey and recorded approach rights."
+        "reason": "No alignment across the gap. Obtain a survey and recorded approach rights.",
+        "drafts": [
+          "elko_roads.md"
+        ]
       },
       {
         "length_m": 4989.003049143418,
@@ -352,7 +355,11 @@
           "NV210330N0580E0SN290",
           "NV210330N0580E0SN330"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "elko_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 85.53691450432899,
@@ -367,7 +374,11 @@
         "sections": [
           "NV210330N0580E0SN190"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "elko_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       }
     ],
     "unknown_km": 5.075527668424352,
@@ -644,7 +655,10 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
-    }
+    },
+    "county_sources": [
+      "Elko"
+    ]
   },
   "legal_access": {
     "date": "2026-12-30",
@@ -762,6 +776,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Elko"
+    ]
   }
 }
