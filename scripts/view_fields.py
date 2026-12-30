@@ -16,11 +16,14 @@ def town_pin(row):
 def carry_verified_view(row, previous, same_listing=False):
     """Manual evidence follows a matching listing, even if its map pin moves.
 
-    same_listing: the caller matched by a stable listing id, so the evidence follows a
-    corrected property kind too; a looser match needs the kind to agree."""
-    if previous.get("view_verified") is True and (same_listing or previous.get("tp") == row.get("tp")):
-        row["view_verified"] = True
-        if previous.get("v"):
+    Both verdicts stick: view_verified True (the view is confirmed) and False (checked, no
+    such view), each with the label it was given. same_listing: the caller matched by a
+    stable listing id, so the evidence follows a corrected property kind too; a looser
+    match needs the kind to agree."""
+    verdict = previous.get("view_verified")
+    if isinstance(verdict, bool) and (same_listing or previous.get("tp") == row.get("tp")):
+        row["view_verified"] = verdict
+        if "v" in previous:
             row["v"] = previous["v"]
 
 
@@ -62,12 +65,18 @@ def enrichment_guard(pairs, src, fields=ENRICH_GUARD, max_drop=ENRICH_DROP_MAX, 
     to log instead of failing, e.g. after a deliberate re-pin of a whole source."""
     def has(row, key):   # 0 is a measurement; `0 in (None, False)` would call it missing
         v = row.get(key)
+        if key == "view_verified": return isinstance(v, bool)   # False is a verdict too
         return v is not None and v is not False and v != ""
+
+    def lost_on(p, r, key):   # a hand-set value must survive unchanged, label included
+        if key in MANUAL_FLAGS:
+            return r.get(key) != p.get(key) or (key == "view_verified" and r.get("v") != p.get("v"))
+        return not has(r, key)
 
     stats, bad = {}, []
     for key in fields:
         had = [(p, r) for p, r in pairs if has(p, key)]
-        lost = sum(1 for _, r in had if not has(r, key))
+        lost = sum(1 for p, r in had if lost_on(p, r, key))
         if not had: continue
         stats[key] = (lost, len(had))
         if lost:

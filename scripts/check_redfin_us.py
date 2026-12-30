@@ -69,6 +69,20 @@ class ScrapeTest(unittest.TestCase):
         self.assertEqual((code, out["rows"], out["complete_regions"]), (0, [], ["Park City UT"]))
 
 
+    def test_blank_price_or_pin_is_emitted_as_still_listed(self):
+        empty = HEADER + "\n"
+        for name, body in (("price", CSV.replace(",250000,", ",,")), ("lat", CSV.replace(",40.65,", ",,")),
+                           ("lng", CSV.replace(",-111.50,", ",,"))):
+            code, out = self.run_scrape(by_kind(body, empty))
+            self.assertEqual((code, out["complete_regions"]), (0, ["Park City UT"]), name)
+            self.assertEqual([(r["url"], r.get("blank")) for r in out["rows"]], [(URL, True)], name)
+
+    def test_complete_copy_wins_over_a_blank_duplicate(self):
+        row = CSV.splitlines()[1]
+        for rows in ((row.replace(",250000,", ",,"), row), (row, row.replace(",250000,", ",,"))):
+            code, out = self.run_scrape(by_kind(HEADER + "\n" + "\n".join(rows) + "\n", HEADER + "\n"))
+            self.assertEqual([(r["price_usd"], r.get("blank")) for r in out["rows"]], [(250000, None)])
+
     def test_curl_transfer_error_is_a_failure(self):
         # curl exit 18: the body was cut off after the header.
         cut = subprocess.CompletedProcess([], 18, stdout=HEADER + "\n", stderr="")
@@ -400,6 +414,78 @@ class MergeTest(unittest.TestCase):
                 os.environ.pop("ALLOW_ENRICH_DROP", None)
                 merge.enrichment_guard(pairs, "src:test")
             self.assertIn(f"{key} 1/21", str(stop.exception.code))
+
+
+    # Re-review of PR #301 at 88939ef9.
+    # P1: a usable copy under a new slug beats a rejected copy still at the old URL.
+    def test_valid_same_id_replacement_beats_rejected_old_url(self):
+        old = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/99"
+        new = "https://www.redfin.com/UT/Park-City/1-Test-Road/home/99"
+        stored = [self.enriched(old, 40.65432, -111.50123, owner_pick=True, user_added=True,
+                                view_verified=True, v="sea_view"), self.other]
+        bad = dict(scraped(old, "Park City UT"), acres=None, lat=40.6543212, lng=-111.5012347)
+        good = dict(scraped(new, "Park City UT"), lat=40.6543212, lng=-111.5012347)
+        for complete in ([], ["Park City UT"]):
+            for order in ((bad, good), (good, bad)):
+                raw = {"rows": list(order), "complete_regions": complete,
+                       "failed_regions": [] if complete else ["Park City UT"]}
+                self.assertEqual(self.run_merge(raw, json.loads(json.dumps(stored))), {new, self.other["u"]})
+                out = self.merged_row(new)
+                self.assertEqual((out["owner_pick"], out["user_added"], out["view_verified"], out["v"], out["view_deg"]),
+                                 (True, True, True, "sea_view", 210), (complete, order[0]["url"]))
+
+    # P2: a blank price or pin from the scraper is a live listing, never a delisting.
+    def test_blank_price_or_pin_keeps_stored_row_in_complete_region(self):
+        stored = [self.enriched(URL, 40.65, -111.5, owner_pick=True),
+                  held("https://example.test/us/delisted", "Park City UT"), self.other]
+        empty = HEADER + "\n"
+        for name, body in (("price", CSV.replace(",250000,", ",,")), ("lat", CSV.replace(",40.65,", ",,"))):
+            with patch.object(scrape, "OUT", str(self.raw)), patch.object(scrape, "relay", by_kind(body, empty)), \
+                 patch.object(scrape.time, "sleep"):
+                self.assertEqual(scrape.main(["Park City"]), 0)
+            self.listings.write_text(json.dumps(stored))
+            merge.main()
+            self.assertEqual({r["u"] for r in json.loads(self.listings.read_text())}, {URL, self.other["u"]}, name)
+            out = self.merged_row(URL)
+            self.assertEqual((out["usd"], out["view_deg"], out["owner_pick"]), (500000, 210, True), name)
+
+    # P2: hand verification sticks, negative or positive, label included.
+    def coast_stub(self):
+        (Path(merge.ROOT) / "scripts" / "global_distances.py").write_text(DISTANCES.replace(
+            'r.setdefault("ski_km", 1.0)', 'r.setdefault("ski_km", 1.0); r["coast_km"] = 0.1'))
+
+    def test_manual_verdicts_and_labels_survive_rescrape_and_waterfront(self):
+        self.coast_stub()
+        for verdict, label in ((False, "no_view"), (True, "sea_view"), (False, "")):
+            stored = [self.enriched(URL, 40.65432, -111.50123, view_verified=verdict, v=label), self.other]
+            raw = {"rows": [dict(scraped(URL, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+                   "complete_regions": ["Park City UT"], "failed_regions": []}
+            self.run_merge(raw, stored)
+            out = self.merged_row(URL)
+            self.assertEqual((out["view_verified"], out["v"]), (verdict, label), (verdict, label))
+        stored = [self.enriched(URL, 40.65432, -111.50123), self.other]   # unverified: waterfront still applies
+        self.run_merge(raw, stored)
+        self.assertEqual(self.merged_row(URL)["v"], "waterfront")
+
+    def test_negative_verdict_follows_a_kind_correction_by_home_id(self):
+        new = "https://www.redfin.com/UT/Park-City/1-Test-Road/home/1"
+        stored = [self.enriched(URL, 40.65432, -111.50123, view_verified=False, v="no_view"), self.other]
+        raw = {"rows": [dict(scraped(new, "Park City UT"), kind="house", sqft_living=2000, price_usd=900000,
+                             lat=40.6543212, lng=-111.5012347)], "complete_regions": [], "failed_regions": ["Park City UT"]}
+        self.assertEqual(self.run_merge(raw, stored), {new, self.other["u"]})
+        self.assertEqual((self.merged_row(new)["view_verified"], self.merged_row(new)["v"]), (False, "no_view"))
+
+    def test_guard_fails_on_a_lost_negative_verdict_or_changed_label(self):
+        cases = (({"view_verified": False, "v": "no_view"}, {"v": "no_view"}),
+                 ({"view_verified": False, "v": "no_view"}, {"view_verified": True, "v": "no_view"}),
+                 ({"view_verified": True, "v": "sea_view"}, {"view_verified": True, "v": "waterfront"}))
+        for before, after in cases:
+            with patch.dict(os.environ), self.assertRaises(SystemExit) as stop:
+                os.environ.pop("ALLOW_ENRICH_DROP", None)
+                merge.enrichment_guard([(before, after)], "src:test")
+            self.assertIn("view_verified 1/1", str(stop.exception.code), (before, after))
+        self.assertEqual(merge.enrichment_guard([({"view_verified": False, "v": ""}, {"view_verified": False, "v": ""})],
+                                                "src:test")["view_verified"], (0, 1))
 
 
 if __name__ == "__main__":
