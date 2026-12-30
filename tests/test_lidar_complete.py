@@ -70,7 +70,10 @@ def test_lead_inputs_and_published_tiers():
     assert data.keys() == cards.keys() == set(lc.TOP)
     for uid, r in data.items():
         assert "tier" not in cards[uid]
-        assert published[uid]["tier"] == "pass"
+        # Jefferson and Powell were put on hold by the 1 m coverage review.
+        missing = uid in {"FSE-28-MT-BC5A753D7453A623", "FSE-32-MT-4143A39BE946148E"}
+        assert published[uid]["tier"] == ("pending_lidar" if missing else "pass")
+        assert r["status"] == ("pending" if missing else "measured")
         if r["status"] == "pending":
             assert r["both_clear"] is None and not any(v["total"] for v in r["catalog"].values())
         else:
