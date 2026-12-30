@@ -3,6 +3,11 @@
     "fairbanks",
     "anchorage",
     "kenai",
-    "matsu"
+    "matsu",
+    "blocks-anchorage",
+    "blocks-valdez",
+    "blocks-matsu",
+    "blocks-kenai",
+    "blocks-fairbanks"
   ]
 }

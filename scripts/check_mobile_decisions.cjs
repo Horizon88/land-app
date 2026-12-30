@@ -159,7 +159,9 @@ async function check(engine) {
     await tap('#snowPassed');
     await checkNav();
     await tap('#snowHome');
-    assert.equal(page.url(),url+'index.html?nav=1');
+    await page.waitForURL(url+'index.html');
+    await page.waitForSelector('#_loadmsg',{state:'detached',timeout:60000});
+    await page.waitForLoadState('networkidle');
     assert.equal(await page.locator('#triageBg').isVisible(),false);
     await page.evaluate(()=>localStorage.clear());
     await page.reload({waitUntil:'domcontentloaded'});
@@ -168,6 +170,21 @@ async function check(engine) {
     console.log(engine.name(),'375px navigation, cross-tab Keeps and room snapshot passed');
     // Finish the home page's deferred JSON loads before navigating away.
     // WebKit otherwise reports cancelled local requests as access errors.
+    await page.waitForLoadState('networkidle');
+    await center('#researchEntry');
+    await tap('#plotSwipe');
+    await page.waitForSelector('#snowRegionTab[data-current="top-picks"]');
+    for(const [label,tab] of [['USA','central-mt'],['Clearwater','clearwater'],['Honshu','honshu'],['Hokkaido','top-picks']]){
+      const button=page.locator('.plot-tabs button').filter({hasText:new RegExp('^'+label+' [0-9,]+$')});
+      await button.tap();
+      await page.waitForSelector('#snowRegionTab[data-current="'+tab+'"]');
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+    }
+    await page.waitForLoadState('networkidle');
+    await page.goBack();
+    await page.waitForURL(url+'index.html');
+    await page.waitForSelector('#triageBg',{state:'hidden'});
+    await page.waitForSelector('#_loadmsg',{state:'detached',timeout:60000});
     await page.waitForLoadState('networkidle');
     await page.goto(url+'index.html#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#triKeep');

@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HB-035 · Tomamu | SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101e27;
+      color: #f1f6f7;
+      margin: auto;
+      max-width: 930px;
+      font: 15px/1.5 system-ui;
+    }
+    main {
+      padding: 0 14px 40px;
+    }
+    header {
+      padding: 10px 14px;
+      background: #213542;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #ffd180;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 12px 0 0;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 20px 0 4px;
+    }
+    p {
+      margin: 5px 0 10px;
+      color: #cadbe3;
+    }
+    a,
+    summary {
+      color: #7dedda;
+      cursor: pointer;
+    }
+    select,
+    button {
+      font: inherit;
+      background: #243e4e;
+      color: white;
+      border: 1px solid #668294;
+      padding: 8px;
+      border-radius: 6px;
+    }
+    select {
+      width: 100%;
+      margin: 8px 0;
+    }
+    #map {
+      height: clamp(320px, 48vh, 550px);
+      background: #284253;
+      border-radius: 9px;
+    }
+    .tag {
+      background: #112a38dd;
+      color: white;
+      border: 0;
+      box-shadow: none;
+      padding: 0 3px;
+      font-weight: bold;
+    }
+    .tag:before {
+      display: none;
+    }
+    .line {
+      display: inline-block;
+      border-left: 9px solid;
+      padding: 0 7px;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+    article,
+    details {
+      background: #182c38;
+      border-radius: 9px;
+      padding: 10px;
+      margin: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      font-weight: 600;
+    }
+    strong {
+      color: #ffce7a;
+    }
+    dl {
+      margin: 5px 0;
+      display: grid;
+      grid-template-columns: 32% 1fr;
+      gap: 4px 10px;
+    }
+    dt,
+    dd {
+      margin: 0;
+      border-bottom: 1px solid #35505e;
+      padding: 5px 0;
+    }
+    dt {
+      color: #a7c3d4;
+    }
+    dd {
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    #headline {
+      font-size: 14px;
+    }
+    small {
+      color: #b0c7d5;
+    }
+    #lots button {
+      font-size: 13px;
+    }
+    button {
+      cursor: pointer;
+    }
+    #legend {
+      margin: 6px 0;
+    }
+    #lots article:target {
+      outline: 2px solid gold;
+    }
+  </style>
+  <header>SNOWRECON / 126 <b>Claude review pending</b></header>
+  <main>
+    <h1>Tomamu · HB-035</h1>
+    <p id="headline">Loading the parcel audit…</p>
+    <a id="swipe" href="index.html?plot=HB-035#snowrecon-candidates">Open 1827 in Plot Swipe ↗</a>
+    <select id="choice" aria-label="Connected block"></select>
+    <div id="map"></div>
+    <div id="legend"></div>
+    <button id="fit">Selected block</button> <button id="resort">Resort</button>
+    <button id="rays">Sight lines</button>
+    <section id="gate"></section>
+    <section id="risk"></section>
+    <h2>Connected blocks</h2>
+    <p>
+      Physical maxima include held configurations. Ties favour fewer lots. These alternatives share one
+      core. No additional site or lookup request.
+    </p>
+    <div id="best"></div>
+    <details>
+      <summary>All block comparisons</summary>
+      <div id="table"></div>
+    </details>
+    <h2>Whole-lot census</h2>
+    <p id="counts"></p>
+    <p>
+      MOJ 2026. Ring 1 extends to 30 m, ring 2 to 500 m or along the shortest connection to the resort.
+      Links require a shared edge of at least 10 m or a mapped strip across a gap of up to 30 m. Up to
+      five lots, preferably one to three. Protection forest can only serve as an uphill ski-through.
+      National forest and resort overlaps stay outside blocks.
+    </p>
+    <p>
+      Overlap figures give m², percent of lot and width in metres (largest inscribed diameter, ±0.001 m).
+      Slivers up to 5 m wide need review. Missing elevation coverage is never assumed flat.
+    </p>
+    <div id="lots"></div>
+    <p>
+      <small
+        >Sources · MOJ 2026 / MLIT A13, G02 and land use / GSI terrain, roads and basemap / ©
+        OpenStreetMap contributors / Hokkaido 2014 民有林 / Copernicus DEM GLO-30 / JMA AMeDAS.
+        <a href="snowrecon_hb035_tomamu.json">Measurements and hashes</a></small
+      >
+    </p>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "unknown")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      facts = (rows) =>
+        "<dl>" +
+        rows.map(([a, b]) => "<dt>" + esc(a) + "</dt><dd>" + esc(b) + "</dd>").join("") +
+        "</dl>",
+      ll = (p) => [p[1], p[0]],
+      palette = {
+        clearable: "#7fc8eb",
+        "national interface": "#ff8276",
+        "inside mapped ski area (OSM)": "#dca0ff",
+        "ski-through only": "#66dc96",
+        sliver_review: "#ffce5d",
+        blocked: "#f49367",
+      };
+    async function boot() {
+      const d = await (await fetch("snowrecon_hb035_tomamu.json")).json(),
+        { lots, blocks, osm, view } = d,
+        anchor = lots[0],
+        ref = (i) => lots[i].ref["所在"] + " " + lots[i].ref["地番"],
+        name = (r) => r.lots.map((i) => lots[i].ref["地番"]).join(" + "),
+        lift = (p) => osm.lifts.find((w) => w.way === p.lift.id),
+        label = (p) => lift(p).name || "way/" + p.lift.id;
+      const map = L.map("map", { zoomSnap: 0.25, fadeAnimation: false, zoomAnimation: false }),
+        photo = SnowReconMap.satelliteLayer(true).addTo(map),
+        topo = SnowReconMap.topoLayer(true),
+        masks = L.layerGroup().addTo(map),
+        parcels = L.layerGroup().addTo(map),
+        routes = L.layerGroup().addTo(map),
+        rays = L.layerGroup(),
+        ski = L.layerGroup().addTo(map);
+      const geo = (g, color, layer, style = {}) =>
+        L.geoJSON(g, { style: { color, weight: 2, fillOpacity: 0.2, ...style } }).addTo(layer);
+      geo(osm.road, "#c1ed72", ski, { weight: 3 });
+      const hatched = geo(osm.geometry, "#dda0ff", ski, { fillOpacity: 1 });
+      const pattern = document.createElementNS("http://www.w3.org/2000/svg", "pattern");
+      for (const [k, val] of Object.entries({
+        id: "hatch",
+        width: 9,
+        height: 9,
+        patternUnits: "userSpaceOnUse",
+      }))
+        pattern.setAttribute(k, val);
+      pattern.innerHTML = '<path d="M0 9L9 0" stroke="#eda4ff" stroke-width="2"/>';
+      map.fitBounds(hatched.getBounds());
+      hatched.getLayers()[0].getElement().closest("svg").prepend(pattern);
+      hatched.getLayers()[0].getElement().setAttribute("fill", "url(#hatch)");
+      for (const [k, col] of [
+        ["kokuyu", "#ff817b"],
+        ["hoan", "#5dff8d"],
+      ])
+        geo(d.interfaces[k].geometry, col, masks, { weight: 1, fillOpacity: 0.34 });
+      for (const w of osm.lifts)
+        L.polyline(
+          w.nodes.map((p) => p.slice(1).reverse()),
+          { color: "#ffe77f", weight: 3 },
+        )
+          .addTo(ski)
+          .bindTooltip(esc(w.name || w.way));
+      geo(d.link, "#fff", ski, { dashArray: "2 6" });
+      for (const [k, p] of Object.entries(view.targets))
+        L.polyline([ll(view.observer), ll(p)], { color: "#f3acef", dashArray: "6 4" })
+          .addTo(rays)
+          .bindTooltip(k);
+      L.control
+        .layers(
+          { Photo: photo, Topo: topo },
+          { A13: masks, Resort: ski, Lots: parcels, Routes: routes, "DSM rays": rays },
+        )
+        .addTo(map);
+      $("legend").innerHTML = Object.entries({
+        1827: "white",
+        Natural: "#39ebff",
+        Cat: "#ffac3a",
+        "T-bar": "#ff6cd4",
+        Road: "#c1ed72",
+        "A13 08": "#ff817b",
+        "A13 10": "#5dff8d",
+        Resort: "#dda0ff",
+        ...palette,
+      })
+        .map(([k, c]) => '<span class="line" style="border-color:' + c + '">' + k + "</span>")
+        .join("");
+      const outlines = lots.map((p) =>
+        geo(p.geometry, p.key ? palette[p.kind] : "white", parcels, { weight: 1 }).bindTooltip(
+          esc(ref(p.key)) + " · " + esc(p.kind),
+        ),
+      );
+      const fit = (layers) => map.fitBounds(L.featureGroup(layers).getBounds(), { padding: [14, 14] });
+      $("resort").onclick = () => fit([hatched, outlines[0]]);
+      $("rays").onclick = () => {
+        rays.addTo(map);
+        fit(rays.getLayers());
+      };
+      for (const r of blocks)
+        $("choice").add(new Option(r.id + " · " + r.lots.length + " lot(s) · " + r.status, r.id));
+      $("choice").onchange = (e) => (location.hash = e.target.value);
+      function show() {
+        const r = blocks.find((x) => x.id === location.hash.slice(1)) || blocks[0],
+          a = d.access;
+        $("choice").value = r.id;
+        $("headline").innerHTML =
+          esc(d.identity.town + " " + name(r)) +
+          " · " +
+          (r.area_m2 / 1e4).toFixed(2) +
+          " ha · <strong>" +
+          esc(r.status) +
+          "</strong>";
+        routes.clearLayers();
+        for (const i of r.lots) {
+          const h = geo(lots[i].geometry, i ? "#ffce5d" : "white", routes, {
+            weight: 3,
+            fillOpacity: 0.08,
+          });
+          h.bindTooltip(esc(lots[i].ref["地番"]), {
+            className: "tag",
+            permanent: true,
+            direction: "center",
+          });
+        }
+        if (r.steep_mask) geo(r.steep_mask, "#fa4545", routes);
+        for (const [k, g] of Object.entries(r.paths))
+          geo(g, k === "cat" ? "#ffac3a" : "#39ebff", routes, { weight: 3 });
+        if (r.lift) geo(r.lift.line, "#ff6cd4", routes, { weight: 4, dashArray: "9 5" });
+        L.polyline([ll(r.low), ll(r.road)], { color: "#c1ed72", dashArray: "6 4" }).addTo(routes);
+        $("fit").onclick = () => fit([...r.lots.map((i) => outlines[i]), L.marker(ll(r.road))]);
+        $("fit").onclick();
+        const s = r.snow;
+        $("gate").innerHTML =
+          "<h2>One-site assessment</h2><strong>" +
+          esc(r.needs.join(" · ")) +
+          "</strong>" +
+          facts([
+            ["Limits", r.stops.join(", ") || "Conditional only · no policy change"],
+            ["Lane", r.lane + " · municipality absent from 道有林 table"],
+            ["Base", r.base_m2 + " m²"],
+            ["DEM1A relief", r.relief_1a + " m · " + r.coverage_ratio * 100 + "% coverage"],
+            ["Natural MSR", r.median + " m median / " + r.p25 + " m p25"],
+            ["Natural trace", r.path_length_m + " m long / " + r.path_drop_m + " m drop"],
+            [
+              "Graded 3 / 5 m",
+              r.graded_3m == null ? "No graded line" : r.graded_3m + " / " + r.graded_5m + " m",
+            ],
+            [
+              "T-bar line",
+              r.lift ? r.lift.tbar_len_m + " m long / +" + r.lift.tbar_gain_m + " m gain" : "No fit",
+            ],
+            [
+              "Steep >35°",
+              r.steep_m + " m median / " + r.steep_max_m + " m max · " + r.steep_test.verdict,
+            ],
+            ["Discretion", r.discretion?.tier || "None needed for vertical"],
+            ["Upper point", ll(r.top).join(", ")],
+            ["Low station", ll(r.low).join(", ")],
+            ["OSM ski overlap", r.lots.reduce((sum, i) => sum + lots[i].ski_m2, 0) + " m²"],
+            ["Road reach", r.road_m + " m · winter unverified"],
+            ["1827 access", a.osm.highway + " · " + a.rdcl.rdCtg + " · " + a.rdcl.rnkWidth],
+            ["Cat route", r.cat_km + " km · " + r.cat_max_deg + "° max"],
+            [
+              "V2 T0",
+              r.days +
+                " days vs " +
+                d.capacity.storm_days +
+                " days between refills · station " +
+                d.capacity.station,
+            ],
+            ...["G02-12", "G02-22"].flatMap((k) =>
+              ["v1", "v2"].map((ver) => {
+                const f = s[k][ver];
+                return [
+                  k + " " + ver,
+                  s[k].cm +
+                    " cm vs " +
+                    f.required_cm +
+                    " cm (" +
+                    f.threshold +
+                    " + " +
+                    f.se +
+                    ") · " +
+                    f.verdict,
+                ];
+              }),
+            ),
+          ]) +
+          "<p>The natural trace is one downhill path. MSR measures the return across grids. The straight uphill T-bar is a separate test.</p>" +
+          "<article>" +
+          r.lots
+            .map((i) =>
+              esc(
+                ref(i) +
+                  " · " +
+                  r.roles[i].join(", ") +
+                  " · " +
+                  lots[i].land +
+                  " · " +
+                  overlaps(lots[i]) +
+                  (lots[i].forest2014_m2?.protection
+                    ? " · check 2014 protection signal " + lots[i].forest2014_m2.protection + " m²"
+                    : ""),
+              ),
+            )
+            .join("<br>") +
+          r.seams
+            .map(
+              (t) =>
+                "<p>" +
+                esc(
+                  t.pair.map(ref).join(" / ") +
+                    " seam · " +
+                    t.area_m2 +
+                    " m² · " +
+                    t.pct +
+                    "% of block · " +
+                    t.width_m +
+                    " m wide",
+                ) +
+                "</p>",
+            )
+            .join("") +
+          "</article>" +
+          "<h2>Sight lines</h2><p>Same observer on 1827 for each block. Minimum clearance in metres, 5 m needed. A gap prevents a clear verdict. A measured obstruction still blocks a ray.</p>" +
+          facts(
+            Object.entries(r.views).map(([k, t]) => [
+              k,
+              "DSM " +
+                t.surface.margin +
+                " · ground " +
+                (t.ground_m ??
+                  "sampled minimum " +
+                    (t.sampled_min_m ?? "unknown") +
+                    " · " +
+                    t.void_count +
+                    " missing") +
+                " · " +
+                t.ground,
+            ]),
+          ) +
+          "<h2>Getting there</h2><p>Straight-line km from the block centroid to HB-035 reference destinations.</p>" +
+          facts(
+            Object.entries(r.getting_there_km).map(([k, n]) => [
+              k,
+              d.destinations[k].slice(0, 2).join(" ") + " · " + n.toFixed(2) + " km",
+            ]),
+          );
+      }
+      function overlaps(p) {
+        return (
+          Object.entries(p.overlaps)
+            .map(
+              ([k, t]) =>
+                (({ hoan: "A13 10 保安林", kokuyu: "A13 08 国有林" })[k] ?? k) +
+                " " +
+                t[0] +
+                " m² / " +
+                t[1] +
+                "% / " +
+                t[2] +
+                " m" +
+                (p.review.includes(k) ? " · sliver review" : ""),
+            )
+            .join(" · ") || "A13 08/10 and screened overlaps 0 m²"
+        );
+      }
+      const nat = d.interfaces.kokuyu.ski_m2;
+      $("risk").innerHTML =
+        "<h2>1827 · resort interface</h2>" +
+        facts([
+          ["MOJ 2026", d.identity.audit + " · " + d.identity.area_m2 + " m² · " + d.identity.hash],
+          ["OSM ski boundary", anchor.ski_m + " m · way/" + osm.way],
+          [label(anchor), anchor.lift.m + " m · way/" + anchor.lift.id],
+          ...["station", "bottom"].map((k) => [k, anchor[k].m + " m · node/" + anchor[k].id]),
+          ["Resort × A13 08", nat + " m²"],
+          ["Resort × A13 10", d.interfaces.hoan.ski_m2 + " m²"],
+        ]) +
+        "<p>A lift connection would need a continuous link and operator agreement. The operator may hold or lease adjoining land. " +
+        (nat
+          ? "A13 08 shows 国有林 beneath the mapped ski area. Confirm any national forest lease with 森林管理署 or the registry. "
+          : "") +
+        "No rights inferred. Verify title before grouping lots. A13 10 is the protection screen. Check older 2014 protection signals separately.</p><p>" +
+        esc(
+          d.register.available
+            ? "2014 民有林 maps " +
+                anchor.forest2014_m2.mapped +
+                " m² of 1827. Protection codes 11–27 cover " +
+                (anchor.forest2014_m2.protection || 0) +
+                " m² there. Unmapped ground remains unknown."
+            : d.register.reason,
+        ) +
+        "</p>";
+      const link = (id) => '<a href="#' + id + '">' + id + "</a>",
+        summary = (r) =>
+          link(r.id) +
+          " · " +
+          esc(name(r)) +
+          " · " +
+          r.relief_1a +
+          " m relief · " +
+          r.median +
+          " m MSR · " +
+          r.days +
+          " days · " +
+          esc(r.status);
+      $("best").innerHTML = Object.entries(d.best)
+        .map(
+          ([k, id]) =>
+            "<article>" +
+            esc(
+              {
+                relief_1a: "Vertical",
+                median: "Natural MSR",
+                days: "Capacity",
+                path_length_m: "Trace length",
+              }[k],
+            ) +
+            " · " +
+            summary(blocks.find((r) => r.id === id)) +
+            "</article>",
+        )
+        .join("");
+      $("table").innerHTML = blocks.map((r) => "<article>" + summary(r) + "</article>").join("");
+      $("counts").textContent = [1, 2]
+        .map((k) => "Ring " + k + " · " + lots.filter((p) => p.ring === k).length + " lots")
+        .join(" / ");
+      $("lots").innerHTML = lots
+        .map(
+          (p) =>
+            "<details><summary>" +
+            p.ring +
+            " · " +
+            esc(ref(p.key)) +
+            " · " +
+            esc(p.kind) +
+            (p.ski_width_m > 0 && p.ski_width_m <= 5 ? " · ski sliver review (interface only)" : "") +
+            (p.forest2014_m2?.protection ? " · 2014 protection check" : "") +
+            '</summary><button data-key="' +
+            p.key +
+            '">Locate lot ↑</button>' +
+            facts([
+              ["Area", p.area + " m²"],
+              ["Gap / edge", p.gap_m + " / " + p.shared_m + " m"],
+              [
+                "OSM ski",
+                p.ski_m2 +
+                  " m² / " +
+                  p.ski_pct +
+                  "% / " +
+                  p.ski_width_m +
+                  " m wide · gap " +
+                  p.ski_m +
+                  " m · touches " +
+                  p.touches,
+              ],
+              [label(p), p.lift.m + " m"],
+              ["Land", p.land + " · " + overlaps(p)],
+              [
+                "2014 codes m²",
+                Object.entries(p.forest2014_m2 ?? {})
+                  .map(([k, v]) => k + " · " + v)
+                  .join(" / ") || "unmapped",
+              ],
+              [
+                "DEM1A",
+                p.dem +
+                  " · " +
+                  p.coverage +
+                  " coverage · relief " +
+                  p.relief_m +
+                  " m · added " +
+                  (p.added_relief_m ?? "unknown") +
+                  " m",
+              ],
+              ["Blocks", p.excluded || p.configurations],
+            ]) +
+            "</details>",
+        )
+        .join("");
+      $("lots").onclick = (e) => {
+        if (e.target.dataset.key) {
+          const h = outlines[e.target.dataset.key];
+          fit([h]);
+          h.openTooltip();
+          $("map").scrollIntoView();
+        }
+      };
+      window.onhashchange = () => {
+        show();
+        window.scrollTo(0, 0);
+      };
+      show();
+    }
+    boot().catch((e) => {
+      $("headline").textContent = e.message;
+      throw e;
+    });
+  </script>
+</html>
