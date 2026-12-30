@@ -165,6 +165,9 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
+NISEKO_MIDLOT = "docs/snowrecon_niseko_midlot.json"
+NISEKO_MIDLOT_PACKET = "data/snowrecon_niseko_midlot.csv"
+NISEKO_MIDLOT_PENDING = "data/snowrecon_niseko_midlot_pending_moj.csv"
 DISCRETION_SWEEP = "docs/snowrecon_discretion_sweep.json"
 RING115 = "docs/snowrecon_fewlot_niseko_ring.json"
 RING115_CSV = "data/snowrecon_pending_moj_niseko_ring.csv"
@@ -298,6 +301,17 @@ PRODUCTS = {
                            "japan","landuse","tbar","handoff_audit","hb_discretion","g02_22_resume",
                            "g02_22_search","pipeline","resorts","opportunity","snowline","parcels_src"))),
                         "sweetgrass_niseko.py --max-new-tiles 6000"),
+    NISEKO_MIDLOT: ((FEWLOT, DISCRETION_SWEEP, RING115, CACHE_COMPLETE, SKITHROUGH_PREVIEW, LIFT_GROWTH, LOT_POLICY,
+               NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, "scripts/snowrecon_us_gates.json",
+               VIEW_CLEAR, VIEW_FIRST, BACKLOG_105, BACKLOG_106, FLOOR_CURRENCY, POLICY, GRID,
+               BATCH, DECISIONS, CURRENT_CARDS, RESUME, NISEKO_SEARCH, FRINGE, FURANO_ROADS,
+               CANDIDATE_BOOK, WHOLELOT, CAPACITY_NEW_SITES, RANKOSHI_RESUME, PERMITS, LANDUSE,
+               RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, DOYU_TABLE,
+               "data/snowrecon_snowline.json", *(f"scripts/snowrecon_{s}.py" for s in
+               ("niseko_midlot", "hb_discretion", "handoff_audit", "tbar", "fringe_g02_22",
+                "g02_22_resume", "fewlot_niseko_ring", "view_clear_dem1a", "view_first", "backlog_105", "outlines",
+                "components", "bst", "batch", "lidar", "preview_search", "scan"))),
+              "niseko_midlot.py --min-lots 4 --max-lots 6 --max-new-tiles 3500"),
     DISCRETION_SWEEP: ((SAPPORO_FEWLOT_OPS, VIEW_FIRST, CACHE_COMPLETE, BACKLOG_105, VIEW_CLEAR, SKITHROUGH_PREVIEW,
                         RING115, LOT_POLICY, POLICY, LANDUSE, DOYU_TABLE, "scripts/snowrecon_us_gates.json",
                         "data/snowrecon_discretion_sweep.csv", "data/snowrecon_discretion_sweep_pending_moj.csv",
@@ -958,6 +972,7 @@ POLICY_READS = {
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
+    NISEKO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     FURANO_FOLLOWUP: FLOOR | GATES | {"mesh_src"},
     SAPPORO_FEWLOT_OPS: FLOOR | GATES | {"mesh_src"},
     VIEW_CLEAR: FLOOR | GATES | {"mesh_src"},
@@ -1012,6 +1027,7 @@ BATCH_READS = {
     SKITHROUGH_PREVIEW: {"plots": LOTS | {"parcel_geometries"}},
     FURANO_FOLLOWUP: {"plots": LOTS | {"parcel_geometries"}},
     RING115: {"plots": LOTS | {"parcel_geometries"}},
+    NISEKO_MIDLOT: {"plots": LOTS | {"parcel_geometries"}},
     VIEW_CLEAR: {"plots": LOTS | {"parcel_geometries"}},
     FEWLOT_FURANO: {"plots": LOTS | {"parcel_geometries"}},
     BACKLOG_105: {"plots": LOTS | {"parcel_geometries"}},
@@ -1222,6 +1238,7 @@ PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"] = json_projection(
     lambda data: {"discretion_margin_m": data["discretion_margin_m"]})
 PROJECTIONS[VIEW_CLEAR, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FEWLOT_FURANO, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[NISEKO_MIDLOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[LOT_MIN, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FURANO_FOLLOWUP, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[BACKLOG_106, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
