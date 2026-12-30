@@ -1,4 +1,4 @@
-"""Offline replay of the southern WA zero-yield closure."""
+"""Offline replay of the southern WA forest-edge review."""
 
 import gzip
 import json
@@ -24,7 +24,7 @@ def test_cells_and_evidence():
     plan = wa.read(out / "plan.json")
     fits = wa.read(out.parent.parent / "pnw-sweep/fits.json")["rows"]
     assert plan["completed"] == [x["fit"]["cell"] for x in ledger]
-    assert not plan["remaining_cells"] and not plan["retry"]
+    assert not plan["remaining_cells"]
     assert [x["fit"]["se_m"] for x in ledger] == sorted(x["fit"]["se_m"] for x in ledger)
     assert len(set(plan["completed"])) == len(ledger) == 13
     assert report["states"]["wa"]["totals"] == json.loads(json.dumps(f.stats(ledger)))
@@ -36,7 +36,7 @@ def test_cells_and_evidence():
         assert report["states"]["wa"]["cells"][str(fit["cell"])] == json.loads(json.dumps(f.stats([x])))
         for r in x["parcels"] + list(x["rings"]["excluded"].values()):
             assert r["outcome"]
-            if r["outcome"] == "overlap_strip":
+            if r.get("strip_review"):
                 assert (
                     0 < r["overlap"]["max_width_m"] <= 5 and r["overlap"]["reason"] == "class_unverified"
                 )
@@ -52,28 +52,68 @@ def test_cells_and_evidence():
 
 def test_contiguity_and_closure():
     assert any(len(b["lots"]) > 5 for x in ledger for b in x["blocks"])
+    strips = [r for x in ledger for r in x["parcels"] if r.get("strip_review")]
+    assert len(strips) == 531
+    assert all(
+        r["max_z"] is not None
+        or (r["outcome"] in ("no_pixel", "no_private_area") and r["gross_touched_max_z"] is not None)
+        for r in strips
+    )
+    assert {"038044002000", "10050000080100", "034934000000"} <= {
+        r["pid"] for r in strips if r["outcome"] == "high_corner"
+    }
     for x in ledger:
         for b in x["blocks"]:
             assert b["basis"] == "contiguity (no owner field)" and b["truncated_acres"] == 0
-            assert b["outcome"] == "known_site_variant"
-            assert set(b["roots"]) == set(b["known_roots"])
-            for k, sources in b["known_roots"].items():
-                assert any(k.split(":")[1] in (f.ROOT / src).read_text() for src in sources)
+            assert b["outcome"]
             graph = {k: set(v["same"]) for k, v in b["lots"].items()}
-            options = {g for g in f.ob.groups(graph, set(b["roots"])) if len(g) <= 3}
+            options = set(f.ob.groups(graph, set(b["roots"])))
             rows = [r for r in x["layouts"] if r["block_id"] == b["block_id"]]
-            assert len(rows) == len(options) and {tuple(r["lots"]) for r in rows} == options
-        for r in x["layouts"]:
-            assert r["known_lots"] and r["outcome"] == r["tier"] == "known_site_variant"
-            assert r["lidar_class"] == "not checked (known lot)"
-            if r["tier_10m"] == "fail":
-                assert r["binding_gate"] and r["margin"] is not None
-            if r["tier_10m"] == "steep_review":
-                assert r["cat_hits"] == r["return_hits"] == 0
-    assert wa.read(out.parent / "wa-south.json") == {"rows": []}
-    assert wa.read(out / "handoff_dd.json")["defaults"]["owner_type"] == "unknown"
-    assert report["lidar"]["used"] == 0 and report["lidar"]["limit"] == 2**31
-    assert min(report["disk"].values()) >= 5 * 2**30
+            actual = {tuple(r["lots"]) for r in rows}
+            assert len(actual) == len(rows) and actual <= options
+            if options - actual:
+                assert all(len(g) > 3 for g in options - actual)
+                assert any(r["tier_10m"] in ("pass", "steep_review") for r in rows)
+
+
+def test_prior_and_lidar():
+    rows = {r["snowrecon_id"]: r for x in ledger for r in x["layouts"]}
+    sources = {uid for d in report["sources"].values() for uid in d["layouts"]}
+    assert sources == {
+        uid
+        for uid, r in rows.items()
+        if not r["known_lots"] and r["tier_10m"] in ("pass", "steep_review")
+    }
+    assert "FSE-250-WA-2439395B7BE4A6C4" in sources
+    assert sources == {
+        uid for c in wa.read(wa.CLAIMS).values() if c["lane"] == wa.LANE for uid in c["layouts"]
+    }
+    assert {r["id"] for r in wa.read(out / "plan.json")["retry"]} == {
+        k for k, r in rows.items() if r["tier"] == "pending_lidar"
+    }
+    for r in rows.values():
+        assert bool(r["known_lots"]) == (r["outcome"] == "known_site_variant")
+        for hits in r["known_lots"].values():
+            assert hits and all(h["tier"] in ("pass", "discretion", "shadow_only") for h in hits)
+        if r["tier"] == "fail":
+            assert r["binding_gate"] and r["margin"] is not None
+        if r["tier"] in ("pass", "steep_review"):
+            assert r["lidar_class"] in ("confirmed", "confirmed_with_steep_review")
+        if r["tier"] == "steep_review":
+            assert r["cat_hits"] == r["return_hits"] == 0
+    assert any("regression" in r for r in rows.values())
+    cards = wa.read(out.parent / "wa-south.json")["rows"]
+    assert (
+        {r["snowrecon_id"] for r in cards}
+        == set(wa.read(out / "access.json")["plots"])
+        == {r["id"] for r in wa.read(out / "handoff_dd.json")["sites"]}
+    )
+    assert all(
+        r["block_basis"] == wa.BASIS and r["owner_type"] == "unknown" and not r["same_owner"]
+        for r in cards
+    )
+    assert 0 < report["lidar"]["used"] <= report["lidar"]["limit"] == 2**31
+    assert min(report["lidar"]["low"], *report["disk"].values()) >= 5 * 2**30
 
 
 def test_no_owner_fields():

@@ -37,7 +37,13 @@ def inspect(v, trees):
             _, width = e.rules.public_overlap_ok(p, fee, 5, None)
             o.update(max_width_m=width["max_width_m"], reason=width["reason"])
             if o["max_width_m"] <= 5:
-                d["outcome"] = "overlap_strip"
+                remainder = e.polygon(p.difference(fee))
+                d.update(strip_review="private class unverified", remaining_m2=remainder.area)
+                if remainder.area:
+                    d.pop("outcome")
+                    d["shape"] = remainder.wkb_hex
+                else:
+                    d["outcome"] = "no_private_area"
     return d
 
 
@@ -213,103 +219,176 @@ def road_counties():
     return [(k, transform(e.xy, g)) for k, (_, g) in pnw.counties().items() if k.startswith("53")]
 
 
-def route(a):
-    out = []
-    for b in read(path(a, "blocks")):
-        gs = {k: sh.from_wkb(v["shape"]) for k, v in b.get("lots", {}).items()}
-        props = {k: (g, e.distance(g)) for k, g in gs.items()}
-        ids = []
-        for keys in e.active_groups(b):
-            if len(keys) > 3:
-                break
-            r = e.site("wa", a, keys, props)
-            ids.append(r["snowrecon_id"])
-            print(a["cell"], len(ids), r["tier"], r.get("return_m"), flush=True)
-        out.append(ids)
-    save(path(a, "run"), out)
-
-
 def routes():
     road_counties()
+    e.mosaics.cache_clear()
     e.mosaics()
-    with ThreadPoolExecutor(2) as pool:
-        list(pool.map(route, cells()))
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(lambda a: e.route_cell("wa", a), cells()))
 
 
 def known():
-    with patch.object(e, "RELATED", ()), patch.object(e, "OUT", OUT):
-        e.known()
+    import snowrecon_owner_blocks_west as blocks
+
+    prior = {}
+    for r in blocks.seeds():
+        if r["state"] == "WA" and r["tier"] in ("pass", "discretion", "shadow_only"):
+            for pid in r["ids"]:
+                prior.setdefault(pid, []).append(dict(deck=r["deck"], id=r["id"], tier=r["tier"]))
+    save(W / "known", prior)
+    return prior
+
+
+CLAIMS = e.ROOT / "data/snowrecon_us_lidar_claims.json"
+LANE = "FS-EDGE-WA-SOUTH"
+
+
+def is_known(r, prior):
+    return any(k.split(":")[1] in prior for k in r["lots"])
+
+
+def claim(rows):
+    claims = {k: v for k, v in read(CLAIMS).items() if v["lane"] != LANE}
+    taken = {lot for k in claims for lot in k.split("+")}
+    # Reserve union once per connected group. No verdict propagates to a variant.
+    groups = []
+    for r in rows:
+        if r["tier"] not in ("pass", "steep_review"):
+            continue
+        lots = {k.split(":")[1] for k in r["lots"]}
+        assert lots.isdisjoint(taken), lots & taken
+        ids = [r["snowrecon_id"]]
+        for group in groups.copy():
+            if lots & group[0]:
+                groups.remove(group)
+                lots.update(group[0])
+                ids.extend(group[1])
+        groups.append((lots, ids))
+    for lots, ids in sorted(groups, key=lambda g: min(g[1])):
+        claims["+".join(sorted(lots))] = dict(
+            lane=LANE,
+            source="docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+            id=min(ids),
+            layouts=sorted(ids),
+            status="per_layout",
+        )
+    CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
+
+
+def lidar():
+    prior = read(W / "known")
+    new = [r for r in e.catalog_rows() if not is_known(r, prior)]
+    claim(new)
+    with patch.object(e, "catalog_rows", lambda: iter(new)):
+        e.lidar()
+        e.retry_gaps()
+        e.process()
+
+
+def strip_checks(entry):
+    # Include a diagnostic touched-pixel maximum for sub-pixel or fully public lots.
+    # Neither qualifies as usable terrain in the centre-sampled builder.
+    fit = entry["fit"]
+    for i, r in enumerate(entry["parcels"]):
+        if r.get("strip_review") and r["max_z"] is None:
+            v = read(path(fit, "class"))[i]
+            assert lot(v) == lot(r)
+            p = sh.geometry.shape(v["geometry"])
+            z, t = e.elevation(transform(e.xy, p))
+            mask = e.geometry_mask([p], z.shape, t, invert=True, all_touched=True)
+            r["gross_touched_max_z"] = float(e.np.nanmax(z[mask]))
+    for r in [*entry["parcels"], *entry["rings"]["excluded"].values()]:
+        if "overlap" in r:
+            o = r["overlap"]
+            o["depth_status"] = o["status"]
+            o["status"] = "strip" if r.get("strip_review") else "boundary_review"
 
 
 def publish():
-    """Zero-yield closure. Stop if a root needs a new lidar evaluation."""
-    base = "b504f01ab6e43d07bb5cca3908ade180171e973c"
     prior = read(W / "known")
-    roots = {k for a in cells() for b in read(path(a, "blocks")) for k in b["roots"]}
-    if any(k.split(":")[1] not in prior for k in roots):
-        raise RuntimeError("Unreported root requires the shared lidar and card pipeline")
     source = W / "publish"
     source.mkdir(exist_ok=True)
-    # The shared resolver requires a reason for every unmeasured passing layout.
-    # These are deduplicated before lidar, so never expose a window or pending check.
-    skips = {
-        r["snowrecon_id"]: (None, dict(reason="previously reported lot"))
-        for r in e.catalog_rows()
-        if r["tier"] in ("pass", "steep_review")
-    }
+    sources = {f.stem: read(f) for f in sorted(W.glob("*.source"))}
+    refs = {uid: (k, v) for k, v in sources.items() for uid in v["layouts"]}
+    for r in e.catalog_rows():
+        if r["tier"] in ("pass", "steep_review") and is_known(r, prior):
+            refs[r["snowrecon_id"]] = (None, dict(reason="known lot"))
     with patch.object(e, "OUT", source):
-        cards, _ = e.assemble("wa", skips, prior)
-    assert not cards
+        cards, _ = e.assemble("wa", refs, prior)
     entries = json.loads(gzip.decompress((source / "wa.ledger.json.gz").read_bytes()))
+    roots = set()
     for entry in entries:
         entry["rings"] = read(path(entry["fit"], "rings"))
-        for r in [*entry["parcels"], *entry["rings"]["excluded"].values()]:
-            if "overlap" in r:
-                o = r["overlap"]
-                o["depth_status"] = o["status"]
-                o["status"] = "strip" if r["outcome"] == "overlap_strip" else "boundary_review"
+        strip_checks(entry)
         for b in entry["blocks"]:
-            b["known_roots"] = {k: prior[k.split(":")[1]] for k in b["roots"]}
-            b["larger_layouts"] = "All extensions retain a reported high corner. No new site possible."
+            roots.update(b["roots"])
+            b["known_roots"] = {
+                k: prior[k.split(":")[1]] for k in b["roots"] if k.split(":")[1] in prior
+            }
         entry["layouts"].sort(key=lambda r: (r["block_id"], len(r["lots"]), r["snowrecon_id"]))
         for row in entry["layouts"]:
-            assert row["known_lots"] and row["outcome"] == "known_site_variant"
-            for key in ("window", "missing_cells", "check", "reason"):
-                row.pop(key, None)
-            row.update(tier="known_site_variant", lidar_class="not checked (known lot)")
-    save(OUT.parent / "wa-south.json", dict(rows=cards))
+            if row["known_lots"]:
+                for key in ("window", "missing_cells", "check", "reason"):
+                    row.pop(key, None)
+                row.update(tier="known_site_variant", lidar_class="not checked (known lot)")
+    for r in cards:
+        r.update(block_basis=BASIS, same_owner=False, owner_type="unknown")
+    save(OUT.parent / "wa-south.json", dict(rows=sorted(cards, key=e.rank)))
     raw = json.dumps(entries, separators=(",", ":"), allow_nan=False).encode()
     (OUT.parent / "wa-south.ledger.json.gz").write_bytes(gzip.compress(raw, mtime=0))
-    meter = e.Meter()
-    meter.charge(0)
+    meter = read(W / "meter")
+    assert meter["used"] <= e.LIMIT
     stats = dict(totals=e.stats(entries), cells={x["fit"]["cell"]: e.stats([x]) for x in entries})
     save(
         OUT / "report.json",
         dict(
             states=dict(wa=stats),
-            base=base,
+            base="f199d60378cf13d9f690e889b0956f40ac4e34b7",
             benchmark=e.benchmark(),
             basis=BASIS,
-            limitation="No owner field. Contiguity cannot establish common ownership. All high corners previously reported.",
+            limitation="No owner field. Contiguity cannot establish common ownership. Public strips removed, private title unverified.",
             distinct_high_corners=sorted(roots),
             parcel_service=SOURCE,
             fields=FIELDS,
+            sources=sources,
             disk=dict(start=read(W / "start"), end=e.guard()),
-            lidar=dict(vars(meter), limit=e.LIMIT),
+            lidar=dict(meter, limit=e.LIMIT),
         ),
     )
-    save(OUT / "plan.json", dict(remaining_cells=[], retry=[], completed=[a["cell"] for a in cells()]))
+    save(
+        OUT / "plan.json",
+        dict(
+            remaining_cells=[],
+            retry=[
+                dict(id=r["snowrecon_id"], reason=r["reason"], host=sources[r["window"]]["host"])
+                for x in entries
+                for r in x["layouts"]
+                if r["tier"] == "pending_lidar"
+            ],
+            completed=[a["cell"] for a in cells()],
+        ),
+    )
+    defaults = dict.fromkeys(
+        ("owner_type", "land_swap", "deed_limits", "easement_map", "winter_road", "sale_status"),
+        "unknown",
+    )
     save(
         OUT / "handoff_dd.json",
         dict(
-            sites=[],
-            defaults=dict.fromkeys(
-                ("owner_type", "land_swap", "deed_limits", "easement_map", "winter_road", "sale_status"),
-                "unknown",
-            ),
+            sites=[dict(id=v["snowrecon_id"], lots=v["lots"], **defaults) for v in cards],
+            defaults=defaults,
         ),
     )
-    print(stats["totals"])
+    print(stats["totals"], flush=True)
+    cache = e.ROOT.home() / ".cache/snowrecon/story/access"
+    for name, d in read(e.ROOT / "scripts/snowrecon_access_sources.json").items():
+        assert e.us.file_digest(cache / name) == d["sha256"], name
+    save(
+        OUT / "access.json",
+        e.travel.build(
+            cache, [("fs-edge", [(v["snowrecon_id"], v["lat"], v["lon"], v["geometry"]) for v in cards])]
+        ),
+    )
 
 
 if __name__ == "__main__":
@@ -319,4 +398,5 @@ if __name__ == "__main__":
     blocks()
     routes()
     known()
+    lidar()
     publish()
