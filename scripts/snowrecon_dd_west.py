@@ -629,6 +629,21 @@ def build(r, sales, sensitive):
     )
 
 
+def coverage_line(x, overlaps):
+    # Measure in the PAD-US equal-area CRS, counting overlapping polygons only once.
+    site = next(s for s in sites() if s["id"] == x["id"])
+    project = Transformer.from_crs(4326, "ESRI:102039", always_xy=True).transform
+    area = transform(project, sh.geometry.shape(site["geometry"])).area
+    covered = sh.union_all([transform(project, sh.geometry.shape(f["geometry"])) for f in overlaps]).area
+    share = 100 * covered / area
+    holders = {"STAT": "state-held", "NGO": "NGO-held"}
+    labels = ", ".join(sorted({holders.get(f["holder_class"], f["holder_class"]) for f in overlaps}))
+    line = f"{share:.2f}% of the site under a mapped conservation easement ({labels}, {covered:,.2f} m², amber stripes)"
+    if share >= 80:
+        line += " — likely rules out a ski operation, check the easement terms"
+    return line
+
+
 def card(x):
     winter = x["winter_access"]
     own = x["owner_type"]
@@ -647,7 +662,7 @@ def card(x):
         + " · record groups "
         + str(count or "unknown"),
         (
-            "PAD-US easement in amber · " + ", ".join(f"{f['overlap_m2']:,.2f} m²" for f in overlaps)
+            coverage_line(x, overlaps)
             if overlaps
             else (
                 "No PAD-US easement intersection"

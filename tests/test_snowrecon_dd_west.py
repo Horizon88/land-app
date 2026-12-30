@@ -92,3 +92,14 @@ def test_routes_and_clips():
             assert shape(s["geometry"]).buffer(1e-6).covers(shape(f["geometry"]))
             overlaps += 1
     assert overlaps == 3
+
+
+def test_mapped_shares_and_warnings():
+    for site, share, holder, warning in [
+        ("UT-CACHE-17-006-0005", "99.28%", "state-held", True),
+        ("UT-SUMMIT-PP-61--PP-65-A", "83.50%", "NGO-held", True),
+        ("UT-CACHE-17-009-0001--17-009-0002", "1.39%", "state-held", False),
+    ]:
+        line = CARDS[site]["lines"][2]
+        assert line.startswith(share + " of the site") and holder in line and "rights unverified" in line
+        assert ("likely rules out a ski operation" in line) == warning

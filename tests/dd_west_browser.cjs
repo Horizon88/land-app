@@ -31,6 +31,15 @@ const { chromium } = require("playwright"),
         assert.deepEqual(await page.locator('[data-dd-west] > div').allTextContents(),lines[id].lines);
         if(lines[id].overlap.length){
           await page.waitForSelector('#snowMap .dd-easement');
+          assert.match(lines[id].lines[2], /% of the site under a mapped conservation easement/);
+          for (const base of ['Topo','Sat']) {
+            await page.locator('#snow'+base).evaluate(el=>el.click());
+            await page.waitForSelector('.map-deck[data-background="'+base.toLowerCase()+'"]');
+            const hatch = page.locator('#snowMap .dd-easement').first();
+            assert.equal(await hatch.getAttribute('fill'),'url(#snowEasementHatch)');
+            assert.equal(await page.locator('#snowEasementHatch path').count(),2);
+            assert.equal(await hatch.evaluate(el=>el.closest('.leaflet-pane').style.zIndex),'405');
+          }
           assert.equal(await page.locator('#snowMap .dd-easement').first().getAttribute('stroke'),'#ffb52e');
         }
         assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
