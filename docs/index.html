@@ -1279,12 +1279,23 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     </section>`;
   }
   const reviews=await import('./snowrecon_decks.js');
-  let mtwyAudit, mtDiligence;
+  let mtwyAudit, mtDiligence, mtSiteLidar;
   function showMtwyAudit(row){
     if(row.cf!=='USA' || !/^(CW-MT-|MT-|ASM-MT-|ASM-WY-|HG-WY-|NW-MT-|W2-MT-|R2-MT-)/.test(row.snowrecon_id)) return;
     const slot=document.getElementById('mtwyAudit');
     if(!slot) return;
     if(row.snowrecon_id.includes('MT-')){
+      mtSiteLidar ||= readJSON('snowrecon_us/lidar-pending-mt.json').catch(()=>{mtSiteLidar=null; return {};});
+      mtSiteLidar.then(lines=>{
+        const line=lines[row.snowrecon_id];
+        if(!line || !slot.isConnected) return;
+        const panel=document.createElement('div');
+        panel.id='mtSiteLidar';
+        panel.className='snow-metrics';
+        panel.style.overflowWrap='anywhere';
+        panel.textContent=line;
+        slot.after(panel);
+      });
       mtDiligence ||= readJSON('snowrecon_us/dd-mt.json').catch(()=>{mtDiligence=null; return {};});
       mtDiligence.then(records=>{
         const entry=records[row.snowrecon_id];
