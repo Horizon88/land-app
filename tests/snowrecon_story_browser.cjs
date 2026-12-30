@@ -51,6 +51,8 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
+        ["FSE-28-MT-BC5A753D7453A623", "fs-edge", /detailed elevation survey is still needed/],
+        ["FSE-32-MT-4143A39BE946148E", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-309-WA-180C68A6D254C193", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /discretionary review/],
         ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /elevation survey/],
@@ -67,6 +69,10 @@ async function main() {
         const block = page.locator('.snow-body > .snow-story:first-child[data-story="' + id + '"]');
         await block.waitFor({ timeout: 15000 });
         const visible = await block.innerText();
+        if (id.startsWith("FSE-") && match.source.includes("survey")) {
+          assert.equal(data.plots[id].metric.tier, "pending_lidar");
+          assert.doesNotMatch(visible, /passed the terrain screen/);
+        }
         assert.match(visible.replace(/\s+/g, " "), match);
         assert.doesNotMatch(visible, /PAD-US|from measured checks|\d+\.\d{3,}|gate checks only/);
         if (id.startsWith("MT-")) assert.match(visible, /2021.*easement.*unverified/);
