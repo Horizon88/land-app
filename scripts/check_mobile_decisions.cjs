@@ -174,6 +174,12 @@ async function check(engine) {
     await center('#researchEntry');
     await tap('#plotSwipe');
     await page.waitForSelector('#snowRegionTab[data-current="top-picks"]');
+    for(const [label,tab] of [['USA','central-mt'],['Clearwater','clearwater'],['Honshu','honshu'],['Hokkaido','top-picks']]){
+      const button=page.locator('.plot-tabs button').filter({hasText:new RegExp('^'+label+' [0-9,]+$')});
+      await button.tap();
+      await page.waitForSelector('#snowRegionTab[data-current="'+tab+'"]');
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+    }
     await page.waitForLoadState('networkidle');
     await page.goBack();
     await page.waitForURL(url+'index.html');

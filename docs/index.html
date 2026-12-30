@@ -3728,7 +3728,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     });
   }
   let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
-  let snowAccess;
+  let snowAccess, regionTabs, tabIndex={totals:{},lists:{}};
   async function loadSnowPlanner(){
     [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
@@ -3742,6 +3742,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
       readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),readJSON('snowrecon_floor_currency.json').catch(()=>null),Promise.all([import('./snowrecon_access.js'),readJSON('snowrecon_access.json')])
         .then(([m,d])=>{snowAccess=m.accessTable(d,escHtml);}).catch(()=>console.warn('Travel distances unavailable')),
+      import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
+      readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
       loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
@@ -7530,17 +7532,16 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <button type="button" class="btn" id="snowResearch">Research map</button>
       <button type="button" class="btn" id="snowKeeps" aria-pressed="${snowList==='all'}">★ Keeps (<span id="snowKeepsCount">${keeps.size}</span>)</button>
     </nav>`;
-    const country=reviews.country(snowTab);
-    const regions=catalog.filter(t=>reviews.country(t.id)===country);
-    const options=regions.map(({id,label,rows})=>{
+    const group=id=>id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
+    const options=catalog.map(({id,label,rows})=>{
       const count=reviewDecks.handles(id)||id==='landsale'?'':' '+rows.length;
       const verified=id!=='hokkaido-batch' && hokkaidoTabs.includes(id)?' ✓ '+rows.filter(verifiedPlot).length:'';
       return `<option data-tab="${id}" value="${id}" ${id===snowTab?'selected':''}>${escHtml(label+count+verified)}</option>`;
     });
     const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span>
       <div class="snow-tabs">
-        <select aria-label="Country" id="snowCountry">${['Japan','USA','Other'].map(c=>`<option ${c===country?'selected':''}>${c}</option>`).join('')}</select>
-        <select aria-label="Region" id="snowRegionTab" data-current="${snowTab}">${options.join('')}</select>
+        <nav class="plot-tabs" aria-label="Plot regions and lists"></nav>
+        <label class="all-lists">All lists ▾<select aria-label="All lists" id="snowRegionTab" data-current="${snowTab}">${options.join('')}</select></label>
       </div>
       ${snowTab==='honshu' && !deck[snowIdx]?.edge?'<a href="snowrecon_honshu_swarm_b.html">Parcel map ↗</a>':''}
       ${snowTab==='decisions'?'<button class="btn" id="snowEvidence">'+(decisionEvidence?'Return to swipe':'Decision evidence')+'</button>':''}
@@ -7597,7 +7598,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         snowURL();
         openSnowDeck(tab);
       }
-      document.getElementById('snowCountry').onchange=e=>changeTab({Japan:'top-picks',USA:'pnw-sweep',Other:'elsewhere'}[e.target.value]);
+      const current=group(snowTab);
+      const lists=catalog.filter(t=>group(t.id)===current).map(({id,label})=>
+        [id,label,id==='landsale'?snowSales.leads?.length:tabIndex.lists[id]?.[2]])
+        .filter(([id,,count])=>count!==0 || id===snowTab);
+      if (!regionTabs) triageCard.querySelector('.snow-tabs').classList.add('lists-only');
+      else regionTabs(triageCard.querySelector('.plot-tabs'),tabIndex.totals,current,lists,snowTab,key=>{
+        const tab=({Hokkaido:'top-picks',Honshu:'honshu',USA:'central-mt'})[key] || key;
+        if(tab!==snowTab) changeTab(tab);
+      });
       document.getElementById('snowRegionTab').onchange=e=>changeTab(e.target.value);
       const toggle=document.getElementById('snowRejected');
       if(toggle) toggle.onchange=()=>{

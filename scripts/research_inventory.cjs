@@ -51,6 +51,17 @@ async function inventory() {
       const facts=${facts.toString()};
       await ensureR2();
       for(const tab of ['decisions',...Object.keys(reviews.regions)]) await reviewDecks.ensure(tab);
+      if (${process.argv.includes("--tabs")}) {
+        const groups = {}, lists = {};
+        for (const {id,label,rows} of snowCatalog()) {
+          const group = id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
+          const cards = rows.filter(r=>!r.rejected && (!r.site || r.snowrecon_id===r.site.representative));
+          const ids = groups[group] ||= new Set();
+          for (const row of cards) ids.add(SnowReconMap.plotId(row));
+          lists[id] = [group,label,cards.length];
+        }
+        return {totals:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.size])),lists};
+      }
       return snowCatalog().map(({id,rows})=>[id,rows.map(row=>{
         const values=snowValues.get(row.snowrecon_id);
         return [SnowReconMap.plotId(row),row.lat,row.lon,
@@ -91,6 +102,10 @@ async function inventory() {
       JSON.stringify(await window.researchInventory()),
     );
     assert.deepEqual(errors, []);
+    if (process.argv.includes("--tabs")) {
+      fs.writeFileSync(path.join(docs,"snowrecon_tabs.json"),rows+"\n");
+      return;
+    }
     assert.ok(
       JSON.parse(rows).flatMap(([, d]) => d).length > 3400,
       "Incomplete catalog",

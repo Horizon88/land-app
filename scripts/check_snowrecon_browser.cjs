@@ -7,9 +7,6 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 async function selectRegion(page,tab){
-  if(!await page.locator('#snowRegionTab option[value="'+tab+'"]').count()){
-    await page.selectOption('#snowCountry',['orid','ruby'].includes(tab)?'USA':'Japan');
-  }
   await page.selectOption('#snowRegionTab',tab);
   await page.locator('#snowRegionTab[data-current="'+tab+'"]').waitFor();
 }
