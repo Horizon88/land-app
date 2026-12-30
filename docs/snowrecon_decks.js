@@ -221,6 +221,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='swan-bigbelt'){
+      const blocks=await readJSON('snowrecon_us/broadwater/cards.json');
+      for(const row of data.rows) if(blocks[row.snowrecon_id]) row.broadwater=blocks[row.snowrecon_id];
+    }
     if(tab==='central-mt'){
       const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
       data={...data,rows:[...data.rows,await reviewRow()]};
@@ -404,6 +408,7 @@ export function summary(r){
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.broadwater) lines.push(...v.broadwater);
   if(v.ranchAudit){
     const a=v.ranchAudit;
     lines.push('Absaroka rescreen · report only',
