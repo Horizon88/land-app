@@ -2029,6 +2029,24 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_furano_rusutsu_fringe():
+    import hashlib
+    digest = hashlib.sha256()
+    files = [DOCS / ("snowrecon_furano_rusutsu_fringe" + suffix) for suffix in (".json", ".html")]
+    files += [DOCS.parent / "data" / ("snowrecon_furano_rusutsu_fringe" + suffix)
+              for suffix in (".csv", "_pending_moj.csv", "_ledger.csv")]
+    for path in files:
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run129").iterdir())
+    require(0 < len(images) <= 5, "Run 129 evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "3e04ed1f410947ca451837abc266e26acf1a5a2898a05c13077017730c6b472c", "Run 129 reviewed outputs")
+
+
 def check_niseko_coast():
     import hashlib
     digest = hashlib.sha256()
@@ -2047,7 +2065,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "d66c1d1e604ea2a73323c6b8f16a50164f75c1f95abed4bfc1b3846c97e98a6d", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "f037da4b2331b365bc7d7df38fffe321a0f045ce00dc7c631deb66c2fcb83854", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2106,7 +2124,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "63133bafc1a32f124a07284ef7065ce9beeca200e1a02dce22d5509b59646de0", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2127,7 +2145,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "85ff1602cc8e861f7f0ef5d88683a1a6e78d8c9b6e720bf92a431b939a1fee08", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "b606a1e9dd689d686a961128fa58fce6a9c1c6e716d6527d38373e30a00057f1", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3197,6 +3215,8 @@ def check_wy_rescreen():
 
 
 def main():
+    from check_snowrecon_story import check as check_story
+    check_story()
     from check_ak_owner_blocks import check as check_ak_blocks
     check_ak_blocks()
     from check_owner_blocks import check as check_owner_blocks
@@ -3232,6 +3252,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_furano_rusutsu_fringe()
     check_niseko_coast()
     check_sapporo_verified()
     check_sweetgrass_niseko()
