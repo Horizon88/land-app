@@ -94,6 +94,7 @@ async function check(browser,mobile) {
       const old=await page.getAttribute(sel,'aria-pressed');
       await tap(sel);
       assert.notEqual(await page.getAttribute(sel,'aria-pressed'),old);
+      if (/slope/i.test(sel)) assert.equal(await page.isVisible(scope+'.snow-slope-key'),old==='false');
       assert.ok(await page.isVisible(sheet));
     }
     for(const b of (await page.locator(sheet).locator('.lift-keys button,#snowLayerGroups button').all()).slice(0,2)){

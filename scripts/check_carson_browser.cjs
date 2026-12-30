@@ -1,3 +1,4 @@
+const slopePainted = require('../tests/slope_pixels.cjs');
 // Run from the repository root with the shared Playwright/Chrome environment.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
@@ -28,11 +29,7 @@ const {rows} = require('../docs/snowrecon_us/carson/index.json');
       await verifyOutlines(rows[0]);
       assert.ok((await page.locator('#card').innerText()).includes(rows[0].parcel));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(canvas=>{
-        const pixels=canvas.getContext('2d').getImageData(0,0,256,256).data;
-        for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
-        return false;
-      }));
+      await page.waitForFunction(slopePainted, null, {polling:400, timeout:60000});
       await page.locator('#slope').click();
       await page.locator('.snow-steepness').waitFor({state:'detached'});
       await page.locator('#topo').click();
@@ -63,7 +60,7 @@ const {rows} = require('../docs/snowrecon_us/carson/index.json');
       await page.locator('#passes tbody a').filter({hasText:control.parcel}).click();
       await page.locator('#card h2').filter({hasText:control.parcel}).waitFor();
       assert.deepEqual(errors,[]);
-      console.log('Carson',width,'px · white parcels, purple slope, filters, keeps and links passed');
+      console.log('Carson',width,'px · white parcels, gradient slope, filters, keeps and links passed');
       await page.close();
     }
   } finally { await browser.close(); }
