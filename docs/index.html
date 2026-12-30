@@ -1266,11 +1266,35 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const reviews=await import('./snowrecon_decks.js');
-  let mtwyAudit;
+  let mtwyAudit, mtDiligence;
   function showMtwyAudit(row){
     if(row.cf!=='USA' || !/^(CW-MT-|MT-|ASM-MT-|ASM-WY-|HG-WY-|NW-MT-|W2-MT-|R2-MT-)/.test(row.snowrecon_id)) return;
     const slot=document.getElementById('mtwyAudit');
     if(!slot) return;
+    if(row.snowrecon_id.includes('MT-')){
+      mtDiligence ||= readJSON('snowrecon_us/dd-mt.json').catch(()=>{mtDiligence=null; return {};});
+      mtDiligence.then(records=>{
+        const entry=records[row.snowrecon_id];
+        if(!entry || !slot.isConnected) return;
+        const panel=document.createElement('section');
+        panel.id='mtDiligence';
+        panel.className='snow-metrics';
+        panel.style.overflowWrap='anywhere';
+        const title=document.createElement('strong');
+        title.textContent='Montana land checks'+(entry.shadow_only?' · R2 shadow only':'');
+        panel.append(title);
+        for(const line of entry.lines){
+          const item=document.createElement('div');
+          item.textContent=line;
+          panel.append(item);
+        }
+        const link=document.createElement('a');
+        link.href='../data/snowrecon_us_due_diligence/'+encodeURIComponent(row.snowrecon_id)+'.json';
+        link.textContent='Sources, road path and overlap measurements';
+        panel.append(link);
+        slot.after(panel);
+      });
+    }
     mtwyAudit ||= readJSON('snowrecon_us/lidar-mtwy.json').catch(()=>{mtwyAudit=null; return {};});
     mtwyAudit.then(rows=>{
       const check=rows[row.snowrecon_id];
