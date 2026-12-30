@@ -144,3 +144,33 @@ def test_sweet_grass_keeps_lot_ids_with_their_geometries():
         (site,) = title.inventory()
     assert site["id"] == row["snowrecon_id"]
     assert dict(zip(site["lots"], site["parts"])) == {k: shapes[k] for k in site["lots"]}
+
+
+def test_every_non_cash_product_and_lot_reaches_the_card_and_tables():
+    table = (title.DATA / "sites.md").read_text()
+    readme = (title.DATA / "README.md").read_text()
+    count = 0
+    for key, doc in records.items():
+        lots = doc["title_history"]["lots"]
+        lines = title.federal_lines(lots)
+        count += bool(lines)
+        for lot in lots:
+            for layer in lot["section_searches"]:
+                products = {
+                    r["product"]
+                    for r in layer["records"]
+                    if r.get("overlaps_lot") and r["product"] != "CASH ENTRY"
+                }
+                for product in products:
+                    m = layer["overlap_by_product"][product]
+                    assert 0 < m["overlap_m2"] <= m["lot_m2"]
+                    assert m["percent"] == pytest.approx(100 * m["overlap_m2"] / m["lot_m2"])
+                    source = "Acquisitions" if layer["url"] == title.MLRS else "Historic Sales"
+                    line = next(s for s in lines if title.PRODUCTS[product] in s and source in s)
+                    assert lot["lot"] in line and f"{m['overlap_m2']:,.2f} m²" in line
+                    assert line in cards[key] and line in table and line in readme
+    assert count == 19
+    wash = cards["NV-WASHOE-12601060--13001009"]
+    assert any("71 cases" in s and s.count(">99.99%") == 2 for s in wash)
+    assert any("69 cases" in s and "Lake Tahoe Basin" in s for s in wash)
+    assert any("2 cases" in s and "Toiyabe" in s for s in wash)

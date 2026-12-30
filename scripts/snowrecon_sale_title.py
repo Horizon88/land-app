@@ -432,6 +432,76 @@ def public_pages():
     return result
 
 
+PRODUCTS = {
+    "FOREST SERVICE LAKE TAHOE BASIN": "USFS Lake Tahoe Basin",
+    "FOREST SERVICE NEVADA & TOIYABE NATIONAL FOREST": "USFS Nevada & Toiyabe National Forest",
+    "FOREST SERVICE CLARKE-MCNARY": "USFS Clarke-McNary",
+    "FOREST SERVICE MISCELLANEOUS": "USFS miscellaneous",
+    "FOREST SERVICE UNITED STATES DEPARTMENT OF AGRICULTURE ORGANIC ACT": "USFS Organic Act",
+    "BANKHEAD JONES": "Bankhead-Jones",
+    "PUBLIC LANDS FEDERAL LANDS POLICY MANAGEMENT ACT": "Federal Land Policy and Management Act (FLPMA)",
+    "TITLE 32": "Title 32",
+    "UNKNOWN": "Unknown product",
+}
+
+
+def overlaps(p, hits):
+    """Union each product within a lot before measuring, even for repeated survey sections."""
+    project = Transformer.from_crs(4326, 5070, always_xy=True).transform
+    groups = defaultdict(list)
+    for g, attrs in hits:
+        if attrs["BLM_PROD"] != "CASH ENTRY" and g.intersection(p).area > 0:
+            groups[attrs["BLM_PROD"]].append(g)
+    if len(groups) > 1:
+        groups["Combined footprint"] = [g for group in groups.values() for g in group]
+    result = {}
+    if not groups:
+        return result
+
+    def projected(g):
+        return transform(project, sh.segmentize(g, 0.0001))
+
+    lot = projected(p)
+    lot_area = lot.area
+    for name, shapes in groups.items():
+        footprint = projected(sh.union_all(shapes))
+        area = lot_area if footprint.covers(lot) else footprint.intersection(lot).area
+        result[name] = dict(overlap_m2=area, lot_m2=lot_area, percent=100 * (area / lot_area))
+    return result
+
+
+def federal_lines(lots):
+    groups = defaultdict(list)
+    for lot in lots:
+        for layer in lot["section_searches"]:
+            for product, measure in layer.get("overlap_by_product", {}).items():
+                groups[layer["url"], product].append((lot["lot"], measure, layer["records"]))
+    lines = []
+    for (url, product), rows in sorted(groups.items()):
+        cases = {
+            r["serial"]
+            for _, _, records in rows
+            for r in records
+            if (r["product"] == product or product == "Combined footprint") and r["overlaps_lot"]
+        }
+        source = "Acquisitions" if url == MLRS else "Historic Sales"
+        parts = []
+        for lot, m, _ in rows:
+            pct = m["percent"]
+            share = "<0.01%" if pct < 0.01 else (">99.99%" if 99.99 < pct < 100 else f"{pct:.2f}%")
+            parts.append(f"{lot} ({m['overlap_m2']:,.2f} m², {share})")
+        lines.append(
+            f"BLM MLRS {source} · {PRODUCTS.get(product, product)} · {len(cases)} case"
+            + ("s" if len(cases) != 1 else "")
+            + " mapped over "
+            + ", ".join(parts)
+            + "."
+        )
+    if lines:
+        lines.append("Section maps can extend beyond the land conveyed. Present title unverified.")
+    return lines
+
+
 def history(work, state, lot, p, county_name, pages):
     surveyed = sections(work, p)
     if not surveyed:
@@ -486,6 +556,8 @@ def history(work, state, lot, p, county_name, pages):
                 error=err,
             )
         )
+        if url in (MLRS, HIST) and (areas := overlaps(p, hits)):
+            cases[-1]["overlap_by_product"] = areas
     doc["section_searches"] = cases
     doc["exchange_history"] = "unknown"
     doc["usfs_decisions"] = cite(
@@ -612,6 +684,7 @@ def line(record):
     )
     return [
         f"{result} · {sale['checked_on']}. Sale status unknown.",
+        *federal_lines(title["lots"]),
         ("MLRS cash-entry map overlap. " if cash else "")
         + f"Patent and reservations unknown. {exchange}. Mapped easement share {share}. Recorder review required.",
     ]
@@ -673,6 +746,7 @@ def publish(work, sites, shapes, pages, source_data, start):
         refs = "Project 56687 unverified" if any("project_lead" in r for r in records) else "Unknown"
         if any(t.get("county_mention") for r in records for t in r.get("trust", [])):
             refs += " / DNRC county mention"
+        refs += "".join("<br>" + text for text in federal_lines(records))
         share = "Unknown" if pct is None else f"{pct:.6g}%"
         origin = (
             "No lidar" if s["status"] == "no_lidar" else "R2 shadow" if key.startswith("R2-") else "1 m"
