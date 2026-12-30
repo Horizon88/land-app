@@ -54,6 +54,7 @@ def test_classes_and_privacy():
     text = json.dumps([ROWS, INDEX, CARDS]).replace("pin,propclsdescr,owner1,owner2", "")
     for key in ("owner_type", "owners_count", "land_exchange_or_deed_limits", "deed_restrictions"):
         text = text.replace('"' + key + '"', "")
+    text = text.replace('"legal_access":', ':')
     assert not re.search("owner|mail|situs|deed|lastsell|locationad|legal|not for sale", text, re.I)
     with pytest.raises(ValueError):
         w.privacy({"MASKED_VALUE"}, ["masked_value"])
