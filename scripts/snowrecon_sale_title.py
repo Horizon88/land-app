@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from collections import Counter, defaultdict
 
+import snowrecon_glo as glo
 import requests
 import shapely as sh
 from shapely.ops import transform
@@ -625,6 +626,7 @@ def history(work, state, lot, p, county_name, pages):
         reason="No current recording index verified. PAD-US dates are establishment years only.",
         http=pages[NCED]["http"],
     )
+    glo.enrich(doc)
     return doc, [g for g, _ in hits]
 
 
@@ -686,7 +688,7 @@ def line(record):
         f"{result} · {sale['checked_on']}. Sale status unknown.",
         *federal_lines(title["lots"]),
         ("MLRS cash-entry map overlap. " if cash else "")
-        + f"Patent and reservations unknown. {exchange}. Mapped easement share {share}. Recorder review required.",
+        + f"{glo.summary(title['lots'])} {exchange}. Mapped easement share {share}. Recorder review required.",
     ]
 
 
@@ -752,7 +754,7 @@ def publish(work, sites, shapes, pages, source_data, start):
             "No lidar" if s["status"] == "no_lidar" else "R2 shadow" if key.startswith("R2-") else "1 m"
         )
         results.append(
-            f"| [{key}](../snowrecon_us_due_diligence/{key}.title.json) | {len(records)} | {origin} | {result} | Unknown / unknown | {refs} | {len(cases)} | {share} |"
+            f"| [{key}](../snowrecon_us_due_diligence/{key}.title.json) | {len(records)} | {origin} | {result} | {glo.column(records)} | {refs} | {len(cases)} | {share} |"
         )
     save(CARDS, cards)
     (DATA / "sites.md").write_text(

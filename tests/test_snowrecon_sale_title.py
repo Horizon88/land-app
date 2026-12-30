@@ -95,7 +95,8 @@ def test_legal_evidence_and_privacy():
         assert t["easement_pct"] is None or 0 <= t["easement_pct"] <= 100
         for x in t["lots"]:
             assert x["legal"]["divisions"] and all(a["section"] for a in x["legal"]["divisions"])
-            assert x["patents"]["status"] == "not_checked" and x["patents"]["reservations"] == "unknown"
+            assert x["patents"]["reservations"] == "unknown"
+            assert x["patents"]["status"] == ("checked" if title.glo.candidates(x) else "not_checked")
             assert x["deeds"]["status"] == "not_available_public" and x["deeds"]["url"].startswith(
                 "https://"
             )
