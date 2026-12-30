@@ -8,6 +8,42 @@
 
 ---
 
+## Honshu · closed-resort follow-up
+
+Close the **tested** closed-resort roots as a source of five-lot leads. Of 44 attempts
+from 13 windows, 40 stopped on relief, two on base size and two on a protected low.
+The best measured span was 28.950000000000017 m on three lots. No pass or discretion.
+This is a bounded search around low points using the previous neighbour tables and
+beam, not a claim about every five-lot combination on each mountain.
+
+All 28 incomplete attempts now have a complete surface. Four used GSI DEM5A.
+For 24, both DEM5A and DEM1A were incomplete, so DEM10B is provisional.
+The best recovered span was 16.460000000000036 m. The relief guard stops
+below 145 m, before any return, snow or access claim.
+
+The archive hold remains provisional. After three spaced catalogue passes,
+27 lookups were unavailable. Two known resource links redirected to a notice.
+Of 84 windows, 55 of 65 checked lacked a numbered low (84.62%). If all 19
+unchecked windows have one, the gap falls to 55/84 (65.48%). Reopen those
+19 on receipt of pinned archives and recalculate the 70% stop before growing lots.
+
+OpenSkiMap runs and lifts extend the earlier resort screen, retaining the 30 m
+line corridor and >10% per-lot overlap rule. Among 764 previously incomplete
+alternatives, 133 have mapped resort land, 601 clear this map screen and 30
+remain unresolved. A mapped hit can exclude a site even with missing lots.
+No mapped clearance establishes title. No grouping before registry lookup.
+All other holds, including prefectural forest, remain in force.
+
+See `docs/snowrecon_honshu_retry.json` for per-lot overlaps, tile gaps, exact
+shortfalls and request history. The offline builder is
+`python3 scripts/snowrecon_honshu_retry.py`. To repeat the outage study use
+a fresh external `HONSHU_RETRY` directory, run
+`python3 scripts/snowrecon_honshu_retry_archives.py` three times at least ten
+minutes apart, then run the builder with `--scan` using the pinned #398 and #407
+caches. A new archive or viable relief requires a new analysis before publication.
+Review the evidence before updating its privacy digest.
+
+
 ## Honshu rule refresh · 30 December 2026
 
 **HON-EDGE-01, 西川町 大字月岡, passes the terrain screen and stays on registry hold.**

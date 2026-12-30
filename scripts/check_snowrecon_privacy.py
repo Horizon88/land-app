@@ -3283,6 +3283,8 @@ HONSHU_CLOSED_DIGESTS = {
 def main():
     from snowrecon_honshu_closed import check_public as check_closed
     check_closed()
+    import snowrecon_honshu_retry as retry
+    retry.check(retry.inputs.cached_payload(retry.OUT))
     import snowrecon_honshu_rules as rules
     rules.check(rules.inputs.cached_payload(rules.OUT))
     import hashlib

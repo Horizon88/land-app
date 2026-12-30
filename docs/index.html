@@ -1545,7 +1545,26 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
-  let honshuEdge, honshuOrder={};
+  let honshuEdge, honshuOrder={}, honshuRetry;
+  function closedSearch(id){
+    const w=honshuRetry?.growth.find(g=>g.site===id);
+    if(!w) return '';
+    const c=honshuRetry.coverage;
+    const results=w.attempts.map(a=>{
+      const lots=a.lots.map(i=>escHtml(w.lots[i].地番)).join(' + ');
+      const reason=a.first_stop==='relief'
+        ? a.relief_m+' m relief · '+a.shortfall_m+' m below 150 m'+(a.provisional?' · provisional DEM10B':' · DEM5A')
+        : ({under_size:'Base too small',protected_low:'Low point in protection forest',no_dem:'Incomplete elevation coverage'})[a.first_stop];
+      return '<p>'+lots+' · '+escHtml(reason)+'</p>';
+    });
+    return `<details class="snow-metrics" id="closedSearch" style="overflow-wrap:anywhere">
+      <summary>Parcel search · ${results.length} tested here · none qualify</summary>
+      <p>These measurements cover whole lots around the low point. The lift line covers a different footprint.</p>
+      ${results.join('')}
+      <p>Across Honshu, ${c.no_numbered_low} of ${c.checked} checked windows lacked a numbered lot at the low point. ${c.unavailable} windows remain unchecked.</p>
+      <a href="snowrecon_honshu_retry.json" target="_blank" rel="noopener">Neighbours, measurements and archive history</a>
+    </details>`;
+  }
   function honshuReasons(r){
     if(r.deck!=='honshu') return '';
     const entry=honshuOrder[r.snowrecon_id];
@@ -3802,6 +3821,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         .then(([m,d])=>{snowStory=m.storyBlock(d,escHtml);}).catch(()=>console.warn('Site context unavailable')),
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
+      readJSON('snowrecon_honshu_retry.json').then(d=>{honshuRetry=d;}).catch(e=>console.warn('Honshu retry unavailable',e)),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
@@ -7854,6 +7874,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
+        ${snowTab==='honshu'?closedSearch(pid):''}
         ${westEvidence(pid,r.review)}
         ${typeof saleTitlePanel==="function"?saleTitlePanel(pid):""}
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
