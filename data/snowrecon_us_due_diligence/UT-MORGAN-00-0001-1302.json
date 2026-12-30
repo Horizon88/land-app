@@ -1044,7 +1044,11 @@
           "UT260020N0030E0SN030",
           "UT260030N0030E0SN340"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 2316.994877938173,
@@ -1066,7 +1070,11 @@
           "UT260020N0030E0SN030",
           "UT260020N0030E0SN100"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 281.8748678694416,
@@ -1092,7 +1100,11 @@
         "sections": [
           "UT260020N0030E0SN100"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 28.922794687707785,
@@ -1197,7 +1209,10 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
-    }
+    },
+    "county_sources": [
+      "Morgan"
+    ]
   },
   "legal_access": {
     "date": "2026-12-30",
@@ -1333,6 +1348,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Morgan"
+    ]
   }
 }

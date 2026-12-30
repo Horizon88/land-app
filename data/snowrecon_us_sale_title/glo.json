@@ -1,0 +1,3123 @@
+{
+  "checked_on": "2026-12-30",
+  "portal": "https://glorecords.blm.gov/s/advanced-search",
+  "guide": "https://www.blm.gov/services/land-records/glo",
+  "attempts": [
+    {
+      "url": "https://glorecords.blm.gov/PatentSearch/Default.aspx",
+      "http": 401
+    },
+    {
+      "url": "https://glorecords.blm.gov/Api/Patent/Search",
+      "http": 401
+    },
+    {
+      "url": "https://glorecords.blm.gov/s/search",
+      "http": 404
+    },
+    {
+      "url": "https://glorecords.blm.gov/search/default.aspx",
+      "http": 200
+    }
+  ],
+  "cases": {
+    "IDCDA 0001147": {
+      "status": "record",
+      "id": "2363812485249452627",
+      "acc": "SER-235349",
+      "number": "01147",
+      "date": "11-27-1911",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0570N",
+          "0030W",
+          "2"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 025764": {
+      "status": "record",
+      "id": "2374099363691957487",
+      "acc": "STA-ID0570__.228",
+      "number": "1740",
+      "date": "02-10-1905",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ]
+      ],
+      "total": "4"
+    },
+    "IDIDAA 025769": {
+      "status": "record",
+      "id": "4157832829580525607",
+      "acc": "STA-ID0600__.314",
+      "number": "1879",
+      "date": "10-02-1905",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0020W",
+          "6"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 029027": {
+      "status": "record",
+      "id": "7150421236392339560",
+      "acc": "SER-25028",
+      "number": "3084",
+      "date": "10-26-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0570N",
+          "0030W",
+          "2"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0030W",
+          "2"
+        ],
+        [
+          "Boise",
+          "0570N",
+          "0030W",
+          "2"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 029613": {
+      "status": "record",
+      "id": "4972140942153335553",
+      "acc": "STA-ID0600__.493",
+      "number": "1860",
+      "date": "02-05-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0630N",
+          "0030W",
+          "2"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 029614": {
+      "status": "record",
+      "id": "14949765743026212817",
+      "acc": "SER-170649",
+      "number": "1862",
+      "date": "01-16-1911",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0630N",
+          "0030W",
+          "10"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 029892": {
+      "status": "record",
+      "id": "7844683543793623991",
+      "acc": "STA-ID0540__.416",
+      "number": "1308",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0640N",
+          "0030W",
+          "34"
+        ],
+        [
+          "Boise",
+          "0640N",
+          "0030W",
+          "34"
+        ],
+        [
+          "Boise",
+          "0640N",
+          "0030W",
+          "34"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 035723": {
+      "status": "record",
+      "id": "17762883085983940856",
+      "acc": "STA-ID0260__.447",
+      "number": "3605",
+      "date": "10-12-1903",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "29"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "20"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 035731": {
+      "status": "record",
+      "id": "14118942874103682319",
+      "acc": "STA-ID0100__.492",
+      "number": "3712",
+      "date": "01-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "27"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "27"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 035732": {
+      "status": "record",
+      "id": "10916562418321249163",
+      "acc": "STA-ID0100__.493",
+      "number": "3713",
+      "date": "01-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "21"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "22"
+        ]
+      ],
+      "total": "2"
+    },
+    "IDIDAA 035760": {
+      "status": "record",
+      "id": "7207931567078634603",
+      "acc": "SER-IDIDAA 035760",
+      "number": "5736",
+      "date": "09-12-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 035771": {
+      "status": "record",
+      "id": "17460012148542098464",
+      "acc": "SER-IDIDAA 035771",
+      "number": "6062",
+      "date": "09-19-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "27"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 035773": {
+      "status": "record",
+      "id": "16118640460900684143",
+      "acc": "SER-IDIDAA 035773",
+      "number": "6087",
+      "date": "09-19-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 035775": {
+      "status": "record",
+      "id": "559722107947198015",
+      "acc": "SER-IDIDAA 035775",
+      "number": "6143",
+      "date": "09-19-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ],
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "2"
+    },
+    "IDIDAA 035791": {
+      "status": "record",
+      "id": "16498379792347589062",
+      "acc": "SER-IDIDAA 035791",
+      "number": "6733",
+      "date": "06-18-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0410N",
+          "0020E",
+          "28"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 040956": {
+      "status": "record",
+      "id": "8346333848367460636",
+      "acc": "STA-ID0570__.193",
+      "number": "4830",
+      "date": "12-31-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0060E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0060E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0060E",
+          "6"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042434": {
+      "status": "record",
+      "id": "9210808515431441525",
+      "acc": "STA-ID0310__.402",
+      "number": "3977",
+      "date": "02-25-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042434  01": {
+      "status": "record",
+      "id": "4641677684302006352",
+      "acc": "SER-IDIDAA 042434 01",
+      "number": "3977",
+      "date": "02-25-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042440": {
+      "status": "record",
+      "id": "5030918682127688269",
+      "acc": "STA-ID0310__.419",
+      "number": "4028",
+      "date": "03-14-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042455": {
+      "status": "record",
+      "id": "18134224128622431246",
+      "acc": "STA-ID0310__.453",
+      "number": "4083",
+      "date": "03-14-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "7"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042470": {
+      "status": "record",
+      "id": "3033175361509528110",
+      "acc": "STA-ID0520__.051",
+      "number": "3897",
+      "date": "07-02-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ]
+      ],
+      "total": "2"
+    },
+    "IDIDAA 042488": {
+      "status": "record",
+      "id": "2139601495462447762",
+      "acc": "STA-ID0570__.160",
+      "number": "4788",
+      "date": "12-31-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 042496": {
+      "status": "record",
+      "id": "1576413114097065104",
+      "acc": "SER-IDIDAA 042496",
+      "number": "4795",
+      "date": "08-29-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDIDAA 042506": {
+      "status": "record",
+      "id": "4842418492764308952",
+      "acc": "SER-IDIDAA 042506",
+      "number": "5771",
+      "date": "09-12-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "13"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "13"
+        ]
+      ],
+      "total": "2"
+    },
+    "IDIDAA 042516": {
+      "status": "record",
+      "id": "13049290907898394868",
+      "acc": "SER-IDIDAA 042516",
+      "number": "6025",
+      "date": "09-19-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "11"
+        ]
+      ],
+      "total": "2"
+    },
+    "IDIDAA 042534": {
+      "status": "record",
+      "id": "12818051683094657970",
+      "acc": "SER-IDIDAA 042534",
+      "number": "6843",
+      "date": "06-25-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "12"
+        ]
+      ],
+      "total": "1"
+    },
+    "IDIDAA 044246": {
+      "status": "record",
+      "id": "16323331639038102031",
+      "acc": "STA-ID0310__.441",
+      "number": "4061",
+      "date": "03-14-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0040E",
+          "12"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0040E",
+          "12"
+        ],
+        [
+          "Boise",
+          "0370N",
+          "0040E",
+          "12"
+        ]
+      ],
+      "total": "3"
+    },
+    "IDL   0000760": {
+      "status": "record",
+      "id": "8625808312082620029",
+      "acc": "SER-249444",
+      "number": "0760",
+      "date": "02-23-1912",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Boise",
+          "0370N",
+          "0050E",
+          "14"
+        ]
+      ],
+      "total": "1"
+    },
+    "MTBOZ 0002081": {
+      "status": "record",
+      "id": "14149474013248899131",
+      "acc": "SER-189744",
+      "number": "02081",
+      "date": "04-10-1911",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0070S",
+          "0070E",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0070S",
+          "0070E",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0070S",
+          "0070E",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0070S",
+          "0070E",
+          "18"
+        ]
+      ],
+      "total": "4"
+    },
+    "MTBOZ 0002099": {
+      "status": "record",
+      "id": "10363269604424493794",
+      "acc": "SER-416982",
+      "number": "02099",
+      "date": "06-24-1914",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "4"
+        ],
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "4"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTBOZ 0005712": {
+      "status": "record",
+      "id": "9459997706526643594",
+      "acc": "SER-329631",
+      "number": "05712",
+      "date": "04-30-1913",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ]
+      ],
+      "total": "1"
+    },
+    "MTHEL 0002172": {
+      "status": "record",
+      "id": "6023704588533715007",
+      "acc": "SER-404608",
+      "number": "02172",
+      "date": "05-11-1914",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080N",
+          "0070E",
+          "10"
+        ],
+        [
+          "Montana PM",
+          "0080N",
+          "0070E",
+          "10"
+        ],
+        [
+          "Montana PM",
+          "0080N",
+          "0070E",
+          "10"
+        ],
+        [
+          "Montana PM",
+          "0080N",
+          "0070E",
+          "10"
+        ]
+      ],
+      "total": "4"
+    },
+    "MTHEL 0016271": {
+      "status": "record",
+      "id": "11904511910744038090",
+      "acc": "SER-668047",
+      "number": "016271",
+      "date": "02-28-1919",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0016272": {
+      "status": "record",
+      "id": "6739183258993295051",
+      "acc": "SER-668048",
+      "number": "016272",
+      "date": "02-28-1919",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0020616": {
+      "status": "record",
+      "id": "3319338059971418411",
+      "acc": "SER-793271",
+      "number": "020616",
+      "date": "02-01-1921",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ]
+      ],
+      "total": "3"
+    },
+    "MTHEL 0020616  01": {
+      "status": "record",
+      "id": "2587950783369979334",
+      "acc": "SER-MTHEL 0020616 01",
+      "number": "-----",
+      "date": "02-01-1921",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0020739": {
+      "status": "record",
+      "id": "16784045323886743905",
+      "acc": "SER-784341",
+      "number": "020739",
+      "date": "11-29-1920",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0021754": {
+      "status": "record",
+      "id": "13370567948137937642",
+      "acc": "SER-819145",
+      "number": "021754",
+      "date": "08-15-1921",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ]
+      ],
+      "total": "3"
+    },
+    "MTHEL 0021754  01": {
+      "status": "record",
+      "id": "17107101592879303368",
+      "acc": "SER-MTHEL 0021754 01",
+      "number": "-----",
+      "date": "08-15-1921",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "18"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0022079": {
+      "status": "record",
+      "id": "13787431444221575036",
+      "acc": "SER-881405",
+      "number": "022079",
+      "date": "09-25-1922",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "Yes",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTHEL 0022080": {
+      "status": "record",
+      "id": "4940035590013356118",
+      "acc": "SER-819190",
+      "number": "022080",
+      "date": "08-15-1921",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ],
+        [
+          "Montana PM",
+          "0110N",
+          "0100W",
+          "20"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTMTAA 042380": {
+      "status": "record",
+      "id": "9190529218899431611",
+      "acc": "SER-13355",
+      "number": "1384",
+      "date": "09-14-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0040S",
+          "0030E",
+          "24"
+        ],
+        [
+          "Montana PM",
+          "0040S",
+          "0030E",
+          "24"
+        ]
+      ],
+      "total": "2"
+    },
+    "MTMTAA 042530": {
+      "status": "record",
+      "id": "6905775520073450603",
+      "acc": "SER-MTMTAA 042530",
+      "number": "1198",
+      "date": "03-29-1905",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0040S",
+          "0040E",
+          "8"
+        ]
+      ],
+      "total": "1"
+    },
+    "MTMTAA 043232": {
+      "status": "record",
+      "id": "6834032478663159362",
+      "acc": "SER-MTMTAA 043232",
+      "number": "1250",
+      "date": "10-13-1905",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ],
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ],
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ]
+      ],
+      "total": "3"
+    },
+    "MTMTAA 043244": {
+      "status": "record",
+      "id": "16890078235054147382",
+      "acc": "SER-MTMTAA 043244",
+      "number": "1418",
+      "date": "11-21-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ]
+      ],
+      "total": "1"
+    },
+    "MTMTAA 043246": {
+      "status": "record",
+      "id": "550301935127523117",
+      "acc": "SER-MTMTAA 043246",
+      "number": "896",
+      "date": "12-05-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0080S",
+          "0060E",
+          "8"
+        ]
+      ],
+      "total": "1"
+    },
+    "MTMTAA 043261": {
+      "status": "record",
+      "id": "3185672298355872981",
+      "acc": "SER-MTMTAA 043261",
+      "number": "1455",
+      "date": "03-16-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Montana PM",
+          "0070S",
+          "0070E",
+          "6"
+        ]
+      ],
+      "total": "1"
+    },
+    "NVNVAA 005585": {
+      "status": "record",
+      "id": "233698830497373711",
+      "acc": "SER-NVNVAA 005585",
+      "number": "670",
+      "date": "06-30-1884",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "No",
+      "mineral": "No",
+      "sections": [
+        [
+          "Mount Diablo",
+          "0160N",
+          "0180E",
+          "12"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0180E",
+          "24"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "6"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "18"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "18"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "18"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "18"
+        ],
+        [
+          "Mount Diablo",
+          "0160N",
+          "0190E",
+          "6"
+        ]
+      ],
+      "total": "8"
+    },
+    "NVNVAA 005922": {
+      "status": "record",
+      "id": "10876570249878331226",
+      "acc": "SER-NVNVAA 005922",
+      "number": "463",
+      "date": "07-01-1870",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "No",
+      "mineral": "No",
+      "sections": [
+        [
+          "Mount Diablo",
+          "0140N",
+          "0180E",
+          "1"
+        ],
+        [
+          "Mount Diablo",
+          "0140N",
+          "0180E",
+          "1"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTD  0024849": {
+      "status": "record",
+      "id": "15152449579890441160",
+      "acc": "SER-1004228",
+      "number": "024849",
+      "date": "06-20-1927",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053147": {
+      "status": "record",
+      "id": "7434481834065369868",
+      "acc": "SER-ORTDAA 053147",
+      "number": "6880",
+      "date": "08-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053148": {
+      "status": "record",
+      "id": "11400871627531125554",
+      "acc": "SER-ORTDAA 053148",
+      "number": "6920",
+      "date": "08-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053149": {
+      "status": "record",
+      "id": "11685961389681502774",
+      "acc": "SER-ORTDAA 053149",
+      "number": "6697",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "26"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053150": {
+      "status": "record",
+      "id": "9877467738002839071",
+      "acc": "SER-ORTDAA 053150",
+      "number": "6698",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "14"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053151": {
+      "status": "record",
+      "id": "2089120591379981408",
+      "acc": "SER-ORTDAA 053151",
+      "number": "6700",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "13"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053152": {
+      "status": "record",
+      "id": "6411226381155296555",
+      "acc": "SER-ORTDAA 053152",
+      "number": "6702",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053153": {
+      "status": "record",
+      "id": "8436098742116492567",
+      "acc": "SER-ORTDAA 053153",
+      "number": "6714",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "13"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053154": {
+      "status": "record",
+      "id": "11968255377490113809",
+      "acc": "SER-ORTDAA 053154",
+      "number": "6718",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053155": {
+      "status": "record",
+      "id": "12605879699683393999",
+      "acc": "SER-ORTDAA 053155",
+      "number": "6719",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053158": {
+      "status": "record",
+      "id": "2591772053767079444",
+      "acc": "SER-ORTDAA 053158",
+      "number": "6720",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "26"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "26"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053160": {
+      "status": "record",
+      "id": "7190331214531922140",
+      "acc": "SER-ORTDAA 053160",
+      "number": "6721",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "15"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "15"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053166": {
+      "status": "record",
+      "id": "9161950187138015945",
+      "acc": "SER-ORTDAA 053166",
+      "number": "6885",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "15"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053168": {
+      "status": "record",
+      "id": "2157113261348625944",
+      "acc": "SER-ORTDAA 053168",
+      "number": "6886",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053171": {
+      "status": "record",
+      "id": "937961182610541505",
+      "acc": "SER-ORTDAA 053171",
+      "number": "6993",
+      "date": "10-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053173": {
+      "status": "record",
+      "id": "5224320908214931457",
+      "acc": "SER-ORTDAA 053173",
+      "number": "6994",
+      "date": "10-18-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053181": {
+      "status": "record",
+      "id": "16224971652586477910",
+      "acc": "SER-ORTDAA 053181",
+      "number": "6699",
+      "date": "12-29-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053183": {
+      "status": "record",
+      "id": "11704415179387942322",
+      "acc": "SER-ORTDAA 053183",
+      "number": "7467",
+      "date": "12-29-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053184": {
+      "status": "record",
+      "id": "8535087900284174197",
+      "acc": "SER-ORTDAA 053184",
+      "number": "7550",
+      "date": "12-29-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "15"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053188": {
+      "status": "record",
+      "id": "17094307574173671591",
+      "acc": "SER-ORTDAA 053188",
+      "number": "6701",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053189": {
+      "status": "record",
+      "id": "11209826681182658291",
+      "acc": "SER-ORTDAA 053189",
+      "number": "7547",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "8"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "8"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "8"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053191": {
+      "status": "record",
+      "id": "9429250252602064624",
+      "acc": "SER-ORTDAA 053191",
+      "number": "7672",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "3"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "3"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053193": {
+      "status": "record",
+      "id": "12549143436279640530",
+      "acc": "SER-ORTDAA 053193",
+      "number": "7750",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "4"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053195": {
+      "status": "record",
+      "id": "6656278364758896444",
+      "acc": "SER-ORTDAA 053195",
+      "number": "7752",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "12"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053197": {
+      "status": "record",
+      "id": "16766500463406330790",
+      "acc": "SER-ORTDAA 053197",
+      "number": "7773",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053199": {
+      "status": "record",
+      "id": "17617659028699822018",
+      "acc": "SER-ORTDAA 053199",
+      "number": "7774",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "3"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "3"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053202": {
+      "status": "record",
+      "id": "18189360845948399018",
+      "acc": "SER-ORTDAA 053202",
+      "number": "7816",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053204": {
+      "status": "record",
+      "id": "15924200542573556075",
+      "acc": "SER-ORTDAA 053204",
+      "number": "7837",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ]
+      ],
+      "total": "4"
+    },
+    "ORTDAA 053206": {
+      "status": "record",
+      "id": "794737068519757383",
+      "acc": "SER-ORTDAA 053206",
+      "number": "7911",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "34"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053207": {
+      "status": "record",
+      "id": "11270061651197843774",
+      "acc": "SER-ORTDAA 053207",
+      "number": "8256",
+      "date": "05-23-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053208": {
+      "status": "record",
+      "id": "7579299406555373371",
+      "acc": "SER-ORTDAA 053208",
+      "number": "8728",
+      "date": "12-17-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "12"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053210": {
+      "status": "record",
+      "id": "18434645050464416336",
+      "acc": "SER-ORTDAA 053210",
+      "number": "8835",
+      "date": "04-16-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ]
+      ],
+      "total": "4"
+    },
+    "ORTDAA 053212": {
+      "status": "record",
+      "id": "7978717906498115681",
+      "acc": "SER-ORTDAA 053212",
+      "number": "7811",
+      "date": "08-20-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "12"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053214": {
+      "status": "record",
+      "id": "16841675135389902655",
+      "acc": "SER-ORTDAA 053214",
+      "number": "7815",
+      "date": "08-22-1907",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "11"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053248": {
+      "status": "record",
+      "id": "3592030521653164205",
+      "acc": "SER-ORTDAA 053248",
+      "number": "10053",
+      "date": "01-06-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "2"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053257": {
+      "status": "record",
+      "id": "9903987874777431601",
+      "acc": "SER-ORTDAA 053257",
+      "number": "10403",
+      "date": "04-09-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "22"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "27"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053274": {
+      "status": "record",
+      "id": "9251474772173060819",
+      "acc": "SER-27164",
+      "number": "11330",
+      "date": "11-05-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0100E",
+          "6"
+        ]
+      ],
+      "total": "2"
+    },
+    "ORTDAA 053328": {
+      "status": "record",
+      "id": "11773514060642569125",
+      "acc": "SER-ORTDAA 053328",
+      "number": "7054",
+      "date": "10-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "15"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "15"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "15"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053331": {
+      "status": "record",
+      "id": "3866593793348515643",
+      "acc": "SER-ORTDAA 053331",
+      "number": "7095",
+      "date": "10-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "26"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053337": {
+      "status": "record",
+      "id": "7645798828259392964",
+      "acc": "SER-ORTDAA 053337",
+      "number": "7097",
+      "date": "10-03-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "25"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053421": {
+      "status": "record",
+      "id": "12006271595324849489",
+      "acc": "SER-ORTDAA 053421",
+      "number": "7178",
+      "date": "10-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053422": {
+      "status": "record",
+      "id": "5304090520384470539",
+      "acc": "SER-ORTDAA 053422",
+      "number": "7179",
+      "date": "10-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "22"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053423": {
+      "status": "record",
+      "id": "186862428338219208",
+      "acc": "SER-ORTDAA 053423",
+      "number": "7216",
+      "date": "10-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "23"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053424": {
+      "status": "record",
+      "id": "6110594676133585292",
+      "acc": "SER-ORTDAA 053424",
+      "number": "7234",
+      "date": "10-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "22"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053425": {
+      "status": "record",
+      "id": "10508268135145204473",
+      "acc": "SER-ORTDAA 053425",
+      "number": "7298",
+      "date": "10-28-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "22"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053436": {
+      "status": "record",
+      "id": "2414190413622486219",
+      "acc": "SER-ORTDAA 053436",
+      "number": "7585",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "26"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053437": {
+      "status": "record",
+      "id": "14402661846640004443",
+      "acc": "SER-ORTDAA 053437",
+      "number": "7609",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053438": {
+      "status": "record",
+      "id": "567482045009236135",
+      "acc": "SER-ORTDAA 053438",
+      "number": "7615",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "25"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053439": {
+      "status": "record",
+      "id": "11429350131475596968",
+      "acc": "SER-ORTDAA 053439",
+      "number": "7839",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "33"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053440": {
+      "status": "record",
+      "id": "1732886907161874847",
+      "acc": "SER-ORTDAA 053440",
+      "number": "7857",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "26"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053442": {
+      "status": "record",
+      "id": "9018145492889317391",
+      "acc": "SER-ORTDAA 053442",
+      "number": "7858",
+      "date": "03-19-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "25"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053443": {
+      "status": "record",
+      "id": "3947005662358668796",
+      "acc": "SER-ORTDAA 053443",
+      "number": "7753",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "31"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "31"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "31"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053449": {
+      "status": "record",
+      "id": "9290550326368341078",
+      "acc": "SER-ORTDAA 053449",
+      "number": "8178",
+      "date": "03-28-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "32"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "32"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "32"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 053452": {
+      "status": "record",
+      "id": "8218105223838891101",
+      "acc": "SER-ORTDAA 053452",
+      "number": "8681",
+      "date": "10-18-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "35"
+        ]
+      ],
+      "total": "1"
+    },
+    "ORTDAA 053454": {
+      "status": "record",
+      "id": "3796868240380440097",
+      "acc": "SER-ORTDAA 053454",
+      "number": "8701",
+      "date": "12-17-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ]
+      ],
+      "total": "4"
+    },
+    "ORTDAA 053497": {
+      "status": "record",
+      "id": "5185889300810890006",
+      "acc": "SER-1008",
+      "number": "10662",
+      "date": "07-06-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "31"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0100E",
+          "31"
+        ]
+      ],
+      "total": "4"
+    },
+    "ORTDAA 055728": {
+      "status": "record",
+      "id": "10129703380240870803",
+      "acc": "SER-ORTDAA 055728",
+      "number": "6659",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055738": {
+      "status": "record",
+      "id": "1186431893570556495",
+      "acc": "SER-ORTDAA 055738",
+      "number": "6664",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055742": {
+      "status": "record",
+      "id": "15385002629416403950",
+      "acc": "SER-ORTDAA 055742",
+      "number": "6708",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055743": {
+      "status": "record",
+      "id": "13926905664871404519",
+      "acc": "SER-ORTDAA 055743",
+      "number": "6709",
+      "date": "09-09-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "7"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055774": {
+      "status": "record",
+      "id": "2439880312148431507",
+      "acc": "SER-ORTDAA 055774",
+      "number": "7436",
+      "date": "12-29-1904",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055790": {
+      "status": "record",
+      "id": "4208850487063882225",
+      "acc": "SER-ORTDAA 055790",
+      "number": "6402",
+      "date": "05-16-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "6"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 055820": {
+      "status": "record",
+      "id": "7860381160401822517",
+      "acc": "SER-27162",
+      "number": "11328",
+      "date": "11-05-1908",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ],
+        [
+          "Willamette",
+          "0170S",
+          "0110E",
+          "18"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 056224": {
+      "status": "record",
+      "id": "10452261217352920852",
+      "acc": "SER-ORTDAA 056224",
+      "number": "8190",
+      "date": "04-14-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "30"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "30"
+        ]
+      ],
+      "total": "3"
+    },
+    "ORTDAA 056227": {
+      "status": "record",
+      "id": "17007493513626420707",
+      "acc": "SER-ORTDAA 056227",
+      "number": "8255",
+      "date": "04-14-1906",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "31"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "31"
+        ],
+        [
+          "Willamette",
+          "0160S",
+          "0110E",
+          "31"
+        ]
+      ],
+      "total": "3"
+    },
+    "UTSL  0026128": {
+      "status": "record",
+      "id": "7838453075941338355",
+      "acc": "SER-848894",
+      "number": "026128",
+      "date": "02-13-1922",
+      "cancelled": "No",
+      "authority": "April 24, 1820: Sale-Cash Entry (3 Stat. 566)",
+      "federal": "Yes",
+      "mineral": "No",
+      "sections": [
+        [
+          "Salt Lake",
+          "0010S",
+          "0030E",
+          "24"
+        ]
+      ],
+      "total": "1"
+    }
+  }
+}
