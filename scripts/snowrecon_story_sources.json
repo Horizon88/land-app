@@ -132,6 +132,55 @@
       "sha256": "81729b13e284dc1c0e3270dca7aed2803cfdc28c48612ff7a1a79d4290e66135",
       "retrieved": "2026-12-30",
       "status": 200
+    },
+    "owner-blocks/west/id/lidar-north": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/owner-blocks/west/id/lidar-north.json",
+      "status": 200,
+      "sha256": "7cb3ca9a2c2138f28053baa9e0a655029a39f65874cb9c644bca4b717a93d060",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • owner-blocks/west/id/lidar-north"
+    },
+    "owner-blocks/west/or/layouts": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/owner-blocks/west/or/layouts.json",
+      "status": 200,
+      "sha256": "9ec44501b6e61fdf12061258e6bc8c4d45d102ae29c50d4ec321ed976ce548cf",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • owner-blocks/west/or/layouts"
+    },
+    "lidar-id-south-nv": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/lidar-id-south-nv.json",
+      "status": 200,
+      "sha256": "eef98eee4d6f1a6286581c145d16b3403d7da1cd78c5bc3c3c1563cfddd0cb06",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • lidar-id-south-nv"
+    },
+    "fs-edge/ut": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/ut.json",
+      "status": 200,
+      "sha256": "8c82c1716208e979301839cccb6b21b7749f26c59208e0e515c5f58c35f87e25",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/ut"
+    },
+    "fs-edge/wy": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/wy.json",
+      "status": 200,
+      "sha256": "215c8ecec703b236b213f72d9de0d368adc0af5904c0184aac838cdbf551bb66",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/wy"
+    },
+    "fs-edge/mt": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/mt.json",
+      "status": 200,
+      "sha256": "c5ba33a1e4ef20fb261fc2dfb3e625980f50ff7c15e51274052bfd57b92989d3",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/mt"
+    },
+    "fs-edge/id": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/f99145660c8854458ab93f7a838130f31c14ae16/docs/snowrecon_us/fs-edge/id.json",
+      "status": 200,
+      "sha256": "2ae51e8a556bcaa97acd9f0d5ea9f5d4e9607f18bc3d54bf504b6ac2e0f8e895",
+      "retrieved": "2026-12-30",
+      "title": "Plot Swipe • fs-edge/id"
     }
   },
   "skiresort_info": "unavailable",

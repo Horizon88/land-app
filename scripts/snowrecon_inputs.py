@@ -210,9 +210,18 @@ LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
 STORY = "docs/snowrecon_story.json"
+STORY_US = (
+    "docs/snowrecon_us/owner-blocks/west/id/lidar-north.json",
+    "docs/snowrecon_us/owner-blocks/west/or/layouts.json",
+    "docs/snowrecon_us/lidar-id-south-nv.json",
+    "docs/snowrecon_us/fs-edge/ut.json",
+    "docs/snowrecon_us/fs-edge/wy.json",
+    "docs/snowrecon_us/fs-edge/mt.json",
+    "docs/snowrecon_us/fs-edge/id.json",
+)
 STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
-    STORY: (("scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
+    STORY: ((*STORY_US, "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
              "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
              "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
              "docs/snowrecon_us/lidar-blocks-wywaut.json",

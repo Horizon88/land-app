@@ -50,6 +50,8 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
+        ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /116\.5°/],
+        ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /298\.4°/],
         ["HON-010", "honshu", /286.8°/],
         ["HB-001", "hokkaido-batch", /snow hold/],
         ["MT-4794AFC2C63919B1", "owner-blocks", /steep terrain review/],

@@ -58,3 +58,25 @@ def test_schema():
     ]:
         with pytest.raises(ValueError):
             story.validate(dict(facts, owner_type=bad), src)
+
+
+def test_western_story_and_travel():
+    stories = story.read(STORY)["plots"]
+    access = story.read("docs/snowrecon_access.json")
+    for path in story.inputs.STORY_US:
+        source = path[len("docs/snowrecon_us/") : -5]
+        for row in story.read(path)["rows"]:
+            pid = row["snowrecon_id"]
+            assert source in stories[pid]["sources"]
+            assert stories[pid]["aspect"]["source"] == "3DEP"
+            assert pid in access["plots"]
+
+    # Plot Swipe registers independent destination indexes for these shards.
+    def trips(table, pid):
+        row = table["plots"][pid]
+        return [(table["points"][i], d) for i, d in zip(row[::2], row[1::2])]
+
+    for name in ("access", "ornvut-access", "mt/access"):
+        shard = story.read(f"docs/snowrecon_us/fs-edge/{name}.json")
+        for pid in shard["plots"]:
+            assert trips(shard, pid) == trips(access, pid)

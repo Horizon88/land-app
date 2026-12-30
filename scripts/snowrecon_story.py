@@ -102,6 +102,11 @@ def build():
         raise ValueError("stale research")
     layouts = {x["snowrecon_id"]: x for x in read("docs/snowrecon_us/owner-blocks/layouts.json")["rows"]}
     lidar = {x["snowrecon_id"] for x in read("docs/snowrecon_us/lidar-blocks-wywaut.json")["rows"]}
+    evidence = {
+        row["snowrecon_id"]: path[len("docs/snowrecon_us/") : -5]
+        for path in inputs.STORY_US
+        for row in read(path)["rows"]
+    }
     plots = {}
     variants = {}
     for key, r in snapshot["records"].items():
@@ -115,6 +120,8 @@ def build():
         if weather:
             record["wind"] = weather
             ids.extend([weather["source"], "stations" if jp else "ncei-inventory"])
+        if pid in evidence:
+            ids.append(evidence[pid])
         if pid in lidar:
             ids.append("lidar")
         if pid == SWEET:
