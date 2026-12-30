@@ -1,0 +1,484 @@
+[
+  {
+    "service": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0",
+    "scripts": [
+      "snowrecon_carson",
+      "snowrecon_nevada",
+      "snowrecon_nv_sweep",
+      "snowrecon_snake_schell"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://bonneville.esriemcs.com/arcgis/rest/services/ParcelViewer/MapServer/0",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": null
+  },
+  {
+    "service": "https://bz1uwWPKUInZBK94.svcs5.arcgis.com/bz1uwWPKUInZBK94/arcgis/rest/services/CA_Statewide_Parcels_Public_view/FeatureServer/0",
+    "scripts": [
+      "snowrecon_warners"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Cadastral_Public/MapServer/0",
+    "scripts": [
+      "snowrecon_panhandle"
+    ],
+    "fields": [
+      "owner1",
+      "owner2"
+    ]
+  },
+  {
+    "service": "https://gis.co.josephine.or.us/arcgis/rest/services/Assessor/Assessor_Taxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_pnw_sweep"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://gis.dnrc.mt.gov/arcgis/rest/services/DNRALL/Cadastral/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado",
+      "snowrecon_inholdings",
+      "snowrecon_swan"
+    ],
+    "fields": [
+      "OwnerName"
+    ]
+  },
+  {
+    "service": "https://gisportal.co.jefferson.id.us/archost/rest/services/Assessor/Parcel_Fabric/MapServer/43",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": null
+  },
+  {
+    "service": "https://grant.co.jefferson.id.us/arcgis/rest/services/Cadastre/MapServer/12",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": null
+  },
+  {
+    "service": "https://madison.rexburg.org/mrgis/rest/services/Data/Parcels/MapServer/0",
+    "scripts": [
+      "snowrecon_idwy_newsites"
+    ],
+    "fields": [
+      "OWNER1",
+      "OWNER2"
+    ]
+  },
+  {
+    "service": "https://maps.matsugov.us/map/rest/services/OpenData/Cadastral_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_ak_matsu_land"
+    ],
+    "fields": null
+  },
+  {
+    "service": "https://maps.medfordmaps.org/arcgis/rest/services/Public/Cadastral_Service/MapServer/8",
+    "scripts": [
+      "snowrecon_pnw_sweep"
+    ],
+    "fields": [
+      "FEEOWNER"
+    ]
+  },
+  {
+    "service": "https://maps.pitkincounty.com/arcgis/rest/services/Hosted/Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": [
+      "owner_name"
+    ]
+  },
+  {
+    "service": "https://public.co.wasco.or.us/gisserver/rest/services/Taxlots/MapServer/0",
+    "scripts": [
+      "snowrecon_south_cascades"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://server.boundarycountyid.org/arcgis/rest/services/BC_Pub_LandRecords/FeatureServer/32",
+    "scripts": [
+      "snowrecon_panhandle"
+    ],
+    "fields": [
+      "owner_1"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/7iO9jzKTrQqVrA3p/arcgis/rest/services/Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": [
+      "OWNER"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/H6Mh1bySxR4oHx6x/arcgis/rest/services/KC_TaxlotPolys/FeatureServer/0",
+    "scripts": [
+      "snowrecon_warners"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services.arcgis.com/H6Mh1bySxR4oHx6x/arcgis/rest/services/LakeCoTaxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_warners"
+    ],
+    "fields": [
+      "OwnerLine1",
+      "OwnerLine2",
+      "OwnerLine3"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/aXqye4IXyXsdIpPb/arcgis/rest/services/TaxParcelsPublic/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services.arcgis.com/ba4DH9pIcqkXJVfl/arcgis/rest/services/Redacted_Parcels_view/FeatureServer/0",
+    "scripts": [
+      "snowrecon_ak_kenai"
+    ],
+    "fields": [
+      "OWNER"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/f4rR7WnIfGBdVYFd/arcgis/rest/services/FNSB_Parcels_with_Taxroll_Information/FeatureServer/0",
+    "scripts": [
+      "snowrecon_ak5_land"
+    ],
+    "fields": [
+      "Owner1",
+      "Owner2",
+      "Owner3"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/fX5IGselyy1TirdY/arcgis/rest/services/Parcels_OptOut/FeatureServer/2",
+    "scripts": [
+      "snowrecon_ak_matsu_land"
+    ],
+    "fields": [
+      "OWNER_1"
+    ]
+  },
+  {
+    "service": "https://services.arcgis.com/jsIt88o09Q0r1j8h/arcgis/rest/services/Current_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_south_cascades",
+      "snowrecon_warners"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Benewah_County_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_id_sweep",
+      "snowrecon_mtid_gaps"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7",
+    "scripts": [
+      "snowrecon_id_residual",
+      "snowrecon_inholdings"
+    ],
+    "fields": [
+      "OWNER1",
+      "OWNER2"
+    ]
+  },
+  {
+    "service": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Shoshone_County_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_panhandle"
+    ],
+    "fields": [
+      "OWNER",
+      "Owner_Full"
+    ]
+  },
+  {
+    "service": "https://services1.arcgis.com/Qqv4dYPC8Vv8e3c3/ArcGIS/rest/services/D3_Parcels/FeatureServer/4",
+    "scripts": [
+      "snowrecon_mtidwy_recovery"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services1.arcgis.com/Qqv4dYPC8Vv8e3c3/arcgis/rest/services/D3_Parcels/FeatureServer/6",
+    "scripts": [
+      "snowrecon_idwy_newsites"
+    ],
+    "fields": [
+      "Owner1",
+      "Owner2",
+      "Owner3",
+      "Owner4",
+      "Owner5",
+      "Owner6"
+    ]
+  },
+  {
+    "service": "https://services1.arcgis.com/igNkUJZ7SGoMjDNi/arcgis/rest/services/ParcelsFull_KC/FeatureServer/7",
+    "scripts": [
+      "snowrecon_panhandle"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services1.arcgis.com/mAJPyaZkZWzjRIy7/arcgis/rest/services/Public_Download_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_inholdings"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services1.arcgis.com/qnw9CxcuDG55fwTB/arcgis/rest/services/Caribou_Parcels_Webmap/FeatureServer/5",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": null
+  },
+  {
+    "service": "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Taxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_warners"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services2.arcgis.com/V8IPEyZH8kw6EljL/arcgis/rest/services/694_82_Taxlots/FeatureServer/1",
+    "scripts": [
+      "snowrecon_east_or"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services2.arcgis.com/bkAz0G7Qq4dmkYCg/arcgis/rest/services/ParcelOwnership_view/FeatureServer/3",
+    "scripts": [
+      "snowrecon_clearwater"
+    ],
+    "fields": [
+      "Owner1",
+      "Owner2"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/2lFfYsoBD697ZuE3/arcgis/rest/services/TFCO_Parcels_08_2025/FeatureServer/0",
+    "scripts": [
+      "snowrecon_id_residual"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services3.arcgis.com/8xb9EjXemnmbZ7XM/arcgis/rest/services/GunnCo_TaxParcel_Public/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": [
+      "OwnerName"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/I2eWXOndpF9m8oKC/arcgis/rest/services/Taxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_wa_west"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services3.arcgis.com/NbWCmkRTtvyr63CT/arcgis/rest/services/Taxlot__Public/FeatureServer/0",
+    "scripts": [
+      "snowrecon_central_cascades"
+    ],
+    "fields": [
+      "reference_owner_name"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0",
+    "scripts": [
+      "snowrecon_east_or"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services3.arcgis.com/SXXjryU22GsO8OEC/arcgis/rest/services/Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_central_cascades"
+    ],
+    "fields": [
+      "OWNERNAME"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/e3KSI9Py4B7m3xu6/arcgis/rest/services/02_arcgis_online_Address_and_Tax_Lots_1/FeatureServer/1",
+    "scripts": [
+      "snowrecon_east_or"
+    ],
+    "fields": [
+      "OWNER"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/r0iJ85SKZ4zAzz3P/arcgis/rest/services/Wyoming_Parcels_for_2026/FeatureServer/0",
+    "scripts": [
+      "snowrecon_wave2",
+      "snowrecon_wyoming"
+    ],
+    "fields": [
+      "ownername1",
+      "ownername2"
+    ]
+  },
+  {
+    "service": "https://services3.arcgis.com/tNPgIZWOB0Efvm0g/arcgis/rest/services/Tax_Lots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_pnw_sweep"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services5.arcgis.com/bz1uwWPKUInZBK94/arcgis/rest/services/CA_Statewide_Parcels_Public_view/FeatureServer/0",
+    "scripts": [
+      "snowrecon_carson"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services5.arcgis.com/p5Cexs4wkcaZvTjT/arcgis/rest/services/Franklin_County_Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_idwy_newsites"
+    ],
+    "fields": [
+      "Owner1",
+      "Owner2",
+      "Owner3",
+      "Owner4",
+      "Owner5",
+      "Owner6"
+    ]
+  },
+  {
+    "service": "https://services6.arcgis.com/J5UstI05FoSIiaxY/arcgis/rest/services/Taxlots7_13_26/FeatureServer/0",
+    "scripts": [
+      "snowrecon_east_or"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services6.arcgis.com/MzNRwfxJp71yxjQd/arcgis/rest/services/POL_Parcels/FeatureServer/3",
+    "scripts": [
+      "snowrecon_clearwater"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services6.arcgis.com/jEWFLsriO24ArCMH/arcgis/rest/services/Parcels_GDB/FeatureServer/0",
+    "scripts": [
+      "snowrecon_idwy_newsites"
+    ],
+    "fields": [
+      "OwnerName"
+    ]
+  },
+  {
+    "service": "https://services6.arcgis.com/tNgqqEFlzKrVeDPz/arcgis/rest/services/Parcels/FeatureServer/6",
+    "scripts": [
+      "snowrecon_wave2"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services7.arcgis.com/gqcDdwE7LMrYrEMJ/arcgis/rest/services/Parcels/FeatureServer/0",
+    "scripts": [
+      "snowrecon_id_sweep",
+      "snowrecon_mtid_gaps"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services7.arcgis.com/pehZWDHjiyZAAcRP/arcgis/rest/services/OURAYCOUNTY_JUNE2024_PARCELS/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services8.arcgis.com/IMdJDKFYUN1k5T2P/arcgis/rest/services/Taxlots_Public/FeatureServer/0",
+    "scripts": [
+      "snowrecon_east_or"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services8.arcgis.com/YKIZLV97YLZN6bol/arcgis/rest/services/Parcels_Public_Summit_County_Colorado/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services8.arcgis.com/fRzYA77NIM7odeAM/arcgis/rest/services/CHAFFEE_PARCELS_20260803/FeatureServer/0",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services9.arcgis.com/5rkKDrGuFJxI7V5b/arcgis/rest/services/Blaine_County_Parcel_Data/FeatureServer/0",
+    "scripts": [
+      "snowrecon_bear_river",
+      "snowrecon_wave2"
+    ],
+    "fields": [
+      "Owner1",
+      "Owner2"
+    ]
+  },
+  {
+    "service": "https://services9.arcgis.com/PqtMqei1mqyJiBzd/arcgis/rest/services/taxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_central_cascades"
+    ],
+    "fields": []
+  },
+  {
+    "service": "https://services9.arcgis.com/dIA9AjOhvJOMDUJZ/arcgis/rest/services/Jefferson_County_Taxlots/FeatureServer/0",
+    "scripts": [
+      "snowrecon_central_cascades"
+    ],
+    "fields": [
+      "OWNER"
+    ]
+  },
+  {
+    "service": "https://services9.arcgis.com/wkH46IqOhYntFxVp/arcgis/rest/services/SanJuanCountyParcelData_20260209/FeatureServer/116",
+    "scripts": [
+      "snowrecon_colorado"
+    ],
+    "fields": [
+      "owner",
+      "owner2"
+    ]
+  }
+]

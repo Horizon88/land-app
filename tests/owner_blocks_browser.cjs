@@ -3,8 +3,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
-const {rows} = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us/owner-blocks/layouts.json')));
-const benchmark = rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
+const wide=process.argv.includes('--windows');
+const deck=wide?'owner-windows':'owner-blocks';
+const {rows} = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,'layouts.json')));
+const benchmark = wide ? rows.find(r=>r.cat_line.length && r.descent.length) : rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -19,7 +21,7 @@ const benchmark = rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
         return route.fulfill({path:file});
       });
       const visit=async row=>{
-        await page.goto('https://land.test/index.html?plot='+row.snowrecon_id+'#snowrecon-owner-blocks',{waitUntil:'domcontentloaded'});
+        await page.goto('https://land.test/index.html?plot='+row.snowrecon_id+'#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(id=>document.querySelector('.snow-progress')?.textContent.includes(id),row.snowrecon_id);
         await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
         await page.waitForSelector('#snowMap path.study-return');
@@ -34,10 +36,17 @@ const benchmark = rows.find(r=>r.snowrecon_id==='MT-4794AFC2C63919B1');
         assert.ok(warning.includes('steep terrain review'));
         assert.ok(warning.includes((-row.shortfall.margin)+' m short of 150 m'));
       }
-      await visit(rows.find(r=>r.tier==='discretion'));
-      await visit(rows.find(r=>!r.same_owner&&r.tier==='pass'));
+      if(wide){
+        const linked=await visit(rows.find(r=>r.snowrecon_id==='CW-MT-25033610101010000'));
+        assert.ok(linked.includes('Yellowstone Club'));
+        const near=await visit(rows.find(r=>r.parcel==='25042535101010000 + 25042536101010000'));
+        assert.ok(near.includes('Big Sky Resort')&&near.includes('steep terrain review'));
+      }else{
+        await visit(rows.find(r=>r.tier==='discretion'));
+        await visit(rows.find(r=>!r.same_owner&&r.tier==='pass'));
+      }
       const text=await visit(benchmark);
-      for(const label of ['0.1783 m','70.097 m²','commercial development','sustained steep terrain']) assert.ok(text.includes(label),label);
+      if(!wide) for(const label of ['0.1783 m','70.097 m²','commercial development','sustained steep terrain']) assert.ok(text.includes(label),label);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
       await page.locator('.snow-pin-input').fill('Review approach');

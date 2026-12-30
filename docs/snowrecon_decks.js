@@ -2,6 +2,7 @@
 export const regions = {
   'sweetgrass':'Hokkaido · Adjoining lots',
   alaska:'Alaska',
+  'verified-fringe':'Hokkaido · Audited lots',
   'discretion-sweep':'Hokkaido · Discretion survey',
   'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
@@ -18,7 +19,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
-  'owner-blocks':'Western US · connected parcels',
+  'owner-blocks':'Western US · connected parcels', 'owner-windows':'Montana · extended search',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
   'central-mt':'Central Montana', garnet:'Garnet', 'wy-ranch':'Wyoming ranch',
@@ -33,6 +34,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
 japan.add('sweetgrass');
+japan.add('verified-fringe');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
 japan.add('furano-followup');
@@ -92,6 +94,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
     if(tab==='sweetgrass') return (await import('./snowrecon_sweetgrass_niseko.js')).cards(readJSON);
+    if(tab==='verified-fringe') return (await import('./snowrecon_verified_fringe.js')).cards(readJSON);
     if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
@@ -142,12 +145,15 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
-    if(tab==='owner-blocks'){
-      const shards=await Promise.all(['','west/id/','west/wy/','west/wa/','west/or/','west/nv/','west/ut/','west/ak/']
-        .map(folder=>readJSON('snowrecon_us/owner-blocks/'+folder+'layouts.json')));
+    if(tab==='owner-blocks'||tab==='owner-windows'){
+      const folders=tab==='owner-blocks'?['','west/id/','west/wy/','west/wa/','west/or/','west/nv/','west/ut/','west/ak/']:[''];
+      const [shards,skiAreas]=await Promise.all([
+        Promise.all(folders.map(folder=>readJSON('snowrecon_us/'+tab+'/'+folder+'layouts.json'))),
+        readJSON('snowrecon_us/owner-windows/ski-areas.json')
+      ]);
       const rows=shards.flatMap(s=>s.rows);
       return rows.map(v=>({
-        ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
+        ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
       }));
     }
@@ -239,14 +245,18 @@ export function summary(r){
   if(v.cat_line && v.descent && typeof v.same_owner==='boolean'){
     const lots=v.parcel_shapes.length;
     const lines=[v.area+' · '+v.parcel,v.tier+' · '+lots+(lots===1?' lot':' lots'),
-      v.same_owner?'Matching recorded names · title unverified':'Different recorded names · multiple parties may be involved'];
+      lots===1?'Single parcel · title unverified':v.same_owner?'Matching recorded names · title unverified':'Different recorded names · multiple parties may be involved'];
+    for(const hit of v.skiAreas||[]){
+      const resort=({1254863688:'Big Sky Resort',1461424414:'Yellowstone Club'})[hit.way]||('ski area '+hit.way);
+      lines.push('Existing use warning · '+hit.pct.toFixed(2)+'% overlaps mapped '+resort+' (OpenStreetMap). Verify rights and availability.');
+    }
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
     if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
     lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
       '25–35° terrain '+v.pct_25_35.toFixed(2)+'% · exposure ≥35° '+v.pct_35_plus.toFixed(2)+'%',
       'Longest sustained-slope run '+v.steep_max_run_m+' m · 100 m limit',
-      'Teal return · dashed gold cat route · '+v.days.toFixed(2)+' days without refill',
+      (v.cat_line.length && v.descent.length?'Teal return · dashed gold cat route':'Incomplete route evidence')+' · '+v.days.toFixed(2)+' days without refill',
       'R0 floor '+v.floor_m.toFixed(2)+' m · road '+v.road_m.toFixed(1)+' m · winter access unknown',
       v.lat.toFixed(6)+', '+v.lon.toFixed(6)+' · '+(v.m2/10000).toFixed(2)+' ha'+(v.forest?' · within 10 m of USFS':''));
     if(v.tier==='fail') lines.push('Missed gates · '+Object.entries(v.gates).filter(([,g])=>!g.pass).map(([k])=>k).join(', '));
