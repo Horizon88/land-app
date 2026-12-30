@@ -3,7 +3,7 @@ let evidence;
 const url = new URL('./sweetgrass.json', import.meta.url);
 const title = s => s.charAt(0).toUpperCase()+s.slice(1);
 const label = r => r.lots.length===5 ? 'All five' : r.lots.map(title).join(' + ');
-const verdict = {confirmed:'Clears R0',fails_on_lidar:'Fails R0',boundary_review:'Boundary review',weakened:'Discretion only'};
+const verdict = {confirmed_with_steep_review:'steep terrain review',confirmed:'Clears R0',fails_on_lidar:'Fails R0',boundary_review:'Boundary review',weakened:'Discretion only'};
 const units = {floor:'m',vertical:'m',intermediate:'m',capacity:'days',road:'m'};
 const names = {floor:'Above floor',vertical:'Relief',intermediate:'Return',road:'Road',capacity:'Capacity'};
 const section = id => id.slice(4,7).replace(/^0+/,'')+'N '+id.slice(9,12).replace(/^0+/,'')+'E §'+id.slice(-3,-1);
@@ -33,8 +33,43 @@ export async function reviewRow(){
   ]};
 }
 
+const closeURL=new URL('./close.json',import.meta.url);
+let followup;
+async function closePanel(){
+  followup ||= fetch(closeURL).then(r=>{if(!r.ok) throw Error('Sweet Grass evidence');return r.json();})
+    .catch(()=>{followup=null;return null;});
+  const d=await followup;
+  if(!d)return '<div>Updated road and title evidence unavailable.</div>';
+  const best=d.layouts[d.preferred], patent=d.title.glo['40111708101010000'].rows[0];
+  const north=d.layouts['base-north-east'], south=d.layouts['base-east-south'];
+  const label=key=>key.split('-').map(title).join(' + ');
+  const cases=Object.entries(d.layouts).map(([key,v])=>{
+    const margins=Object.entries(v.failed).filter(([k])=>k!=='steep').map(([k,n])=>k+' margin '+n).join(' · ');
+    return '<p><b>'+key.split('-').map(title).join(' + ')+'</b> · '+(v.connected?verdict[v.status]:'disconnected diagnostic')+'<br>'+v.vertical_m+' m above floor · '+v.return_m+
+      ' m return · '+v.steep_max_run_m+' m steep run · '+v.road_m+' m to road<br>'+v.reason+
+      (margins?'<br>'+margins:'')+'</p>';
+  }).join('');
+  const road=d.route.segments.map(s=>'<li>'+s.length_m.toFixed(1)+' m · '+s.jurisdiction+
+    ' · '+s.land+' · winter '+s.winter+' · legal '+s.legal.replaceAll('_',' ')+'</li>').join('');
+  const lots=Object.entries(d.neighbors).filter(([,v])=>v.basis!=='benchmark').map(([id,v])=>
+    '<li>'+id+' · '+v.acres.toFixed(2)+' acres · '+v.prop_type+' · '+v.basis+'</li>').join('');
+  return `<div data-sg-close><strong>Recommended road layout · ${label(d.preferred)}</strong>
+    <div>Two same-owner lots clear every R0 gate. Road gap ${best.road_m} m · return ${best.return_m} m · capacity ${best.days} days · longest steep run ${best.steep_max_run_m} m.</div>
+    <div>Base + East + South also clears R0. Capacity rises to ${south.days} days with no extra return.</div>
+    <div>Steep terrain review · Base + North + East · road gap ${north.road_m} m · ${north.vertical_m} m above floor · return ${north.return_m} m · capacity ${north.days} days · longest steep run ${north.steep_max_run_m} m. The cat loop and return avoid sustained steep cells. Your selected lots stay unchanged.</div>
+    <div>No verified public approach. The benchmark has a 749.45 m gap. The first mapped winter service starts 22.86 km along that approach, or 22.11 km from the mapped start on East. Winter access remains unknown.</div>
+    <div><a href="${patent.url}" target="_blank" rel="noopener">Forest Service exchange patent ${patent.accession}</a> · signed 16 November 2021 for the base section. Federal reservation flagged, mineral reservation not flagged. Recorded rights unverified.</div>
+    <div>Federal historic or cultural easement · ${d.easements.overlap_m2.toFixed(2)} m² on the base, ${d.easements.easement_pct.toFixed(5)}% of the benchmark. Terms unknown. South has an authorized oil and gas lease overlap. Resort and club check pending.</div>
+    <details><summary>12 neighbours and 28 lidar comparisons</summary><ul>${lots}</ul>${cases}</details>
+    <details><summary>Road segments and unsent requests</summary><ol>${road}</ol>
+      <a href="snowrecon_records_requests/sweet_grass_roads.md">County road draft</a> ·
+      <a href="snowrecon_records_requests/sweet_grass_recorder.md">Recorder draft</a></details>
+    <a href="${closeURL}" download="sweet-grass-evidence.json">Measurements and sources</a></div>`;
+}
+
 export async function attach(map,slot,initial='base') {
-  const data=await load();
+  const [data,close]=await Promise.all([load(),closePanel()]);
+  const audit=await followup;
   if(!slot.isConnected || !map.getContainer().isConnected) return;
   const panel=document.createElement('section');
   panel.id='sweetGrass';
@@ -43,6 +78,7 @@ export async function attach(map,slot,initial='base') {
   panel.innerHTML=`<strong>Sweet Grass · compare neighbouring lots</strong>
     <div>Votes and pins stay with ${label(data.rows[initial])}. Changing the map only compares terrain.</div>
     <div>Owner type · ${data.same_private?'Private · same recorded owner on all five lots per Montana DNRC cadastral':'Unknown'}</div>
+    ${close}
     <div>Land exchange · <a href="${data.sources.exchange}" target="_blank" rel="noopener">USFS South Crazy Mountains Land Exchange, project 56687</a>.
       Reported January 2022 closing and base transfer unverified.</div>
     <div>Deed limits · easement terms unverified. Reported restrictions include a commercial development ban
@@ -98,7 +134,7 @@ export async function attach(map,slot,initial='base') {
         (lot.strips.length?lot.strips.map(s=>'PAD-US strip excluded · '+s.max_depth_m+' m inward · '+s.area_m2+' m² · deepest at '+[...s.deepest_lonlat].reverse().join(', ')).join('<br>'):'No PAD-US overlap')+'</div>';
     });
     panel.querySelector('[data-result]').innerHTML=`
-      <strong>${review?data.card.tier:verdict[row.status]} · ${label(row)}</strong>
+      <strong>${review?data.card.tier:verdict[audit?.layouts[select.value]?.status||row.status]} · ${label(row)}</strong>
       <div>${misses.join('<br>')}</div>
       <div>Teal · best 15–25° return ${row.return_m} m. ${exposure(row.return_exposure)}</div>
       ${review?`<div>Violet dots · cat ascent ${row.loop_cat.length_m.toFixed(2)} m to the return start. Blue dashes · summit cat ascent ${row.cat.length_m.toFixed(2)} m from the foot of the north return. Its upper end differs from the return start. Both cat lines, return and west descent touch no cells in steep runs ≥100 m.</div>`:''}

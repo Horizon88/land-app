@@ -218,6 +218,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       ]);
       const rows=shards.flatMap(s=>s.rows);
       if(tab==='owner-blocks'){
+        const close=await readJSON('snowrecon_us/sweetgrass/close.json');
+        for(const v of rows) if(close.variants[v.snowrecon_id]) v.sweetEvidence=close.variants[v.snowrecon_id];
         const north=await readJSON('snowrecon_us/owner-blocks/west/id/lidar-north.json');
         rows.push(...north.rows);
         for(const v of rows) v.northLidar=north.lines[v.snowrecon_id];
@@ -241,6 +243,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     if(tab==='clearwater'){
       const areas=await readJSON('snowrecon_us/owner-windows/ski-areas.json');
       for(const v of data.rows) v.skiAreas=areas[v.snowrecon_id];
+    }
+    if(tab==='swan-bigbelt'){
+      const blocks=await readJSON('snowrecon_us/broadwater/cards.json');
+      for(const row of data.rows) if(blocks[row.snowrecon_id]) row.broadwater=blocks[row.snowrecon_id];
     }
     if(tab==='central-mt'){
       const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
@@ -323,7 +329,8 @@ export function summary(r){
     const lines=[v.area+' · '+v.parcel,
       ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
-      (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
+      (v.tier==='pending_lidar' && v.lidar_class==='no_lidar' ? 'pending lidar (no 1 m coverage)' :
+       v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
       v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
@@ -397,6 +404,7 @@ export function summary(r){
       const resort=({1254863688:'Big Sky Resort',1461424414:'Yellowstone Club'})[hit.way]||('ski area '+hit.way);
       lines.push('Existing use warning · '+hit.pct.toFixed(2)+'% overlaps mapped '+resort+' (OpenStreetMap). Verify rights and availability.');
     }
+    if(v.sweetEvidence) lines.push('Owner type · '+v.sweetEvidence.owner_type.replaceAll('_',' ')+' · No verified public approach. Winter access and sale status unknown. Resort check pending.');
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
     if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
@@ -434,6 +442,7 @@ export function summary(r){
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.broadwater) lines.push(...v.broadwater);
   if(v.ranchAudit){
     const a=v.ranchAudit;
     lines.push('Absaroka rescreen · report only',

@@ -49,7 +49,7 @@ def test_all_cards_and_separate_lift_status():
         r for r in json.loads((ROOT / deck.DECKS).read_bytes())["cards"] if r["deck"] == "honshu"
     ]
     ids = [r["snowrecon_id"] for r in sorted(inventory, key=lambda r: r["deck_rank"])]
-    assert Counter(r["class"] for r in cards.values()) == {1: 1, 2: 2, 3: 34}
+    assert Counter(r["class"] for r in cards.values()) == {0: 1, 2: 2, 3: 34}
     ordered = ["HON-EDGE-01"] + sorted(ids, key=lambda k: cards[k]["class"])
     assert [cards[k]["order"] for k in ordered] == list(range(1, 38))
     assert ordered[1:4] == ["HON-003", "HON-033", "HON-010"]

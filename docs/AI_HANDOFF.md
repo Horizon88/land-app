@@ -8,6 +8,68 @@
 
 ---
 
+## Honshu · Tsukioka decision pack (HON-EDGE-01)
+
+Terrain pass · registry hold. The two lots have a connected return of 165.6226249382113 m.
+The 622-2 base spans at most 178.47151202795092 m against a 300 m T-bar minimum.
+622-1 is travel-only. No clearing or construction is assumed. The ground supports a
+1.2418813844421341 km climb entirely inside the two lots, but neither endpoint is
+mapped open. Ministry vegetation polygons (map creation year 2000, survey date
+unknown) and the annotated GSI aerial cannot establish winter tree spacing.
+The 981 m return trace on 622-1 is a path through the measured patch, not a surveyed trail.
+
+The road 84.51826718875066 m away is E48, with no confirmed entry. Winter access,
+sale, easements, grouping and ski-through rights remain unknown. Check prefectural forest
+via registry. One unsent inquiry covers both lots. No contact was made.
+
+Excluding protection forest leaves 215865.01544284326 m² of 622-1. The diagnostic
+combined footprint after the national cut returns 132.83108877897473 m, short by
+17.16891122102527 m. Never admit this as a base without a new decision and legal review.
+
+The card joins the decision pack by footprint key. The shared Story inventory and
+Getting there distances are unchanged. See `scripts/snowrecon_tsukioka_sources.json`
+for the search log, including failed requests. Rebuild offline with the pinned
+Honshu Gassan and rule-refresh caches and the named snapshots in `TSUKIOKA_CACHE`
+(default `~/.cache/snowrecon/tsukioka`). Run `python3 scripts/snowrecon_tsukioka.py --roads`
+to derive roads.json from the pinned Tohoku extract, then `python3 scripts/snowrecon_tsukioka.py`.
+Check with `python3 -m pytest tests/test_snowrecon_tsukioka.py` and
+`node tests/honshu_edge_browser.cjs`.
+
+
+## Honshu rule refresh · 30 December 2026
+
+**HON-EDGE-01, 西川町 大字月岡, passes the terrain screen and stays on registry hold.**
+The two lots form one site. Only 622-2 is a base. A12 06 and A13 08/10 each cover
+0 m² there. On 622-1, 18,573.670682340846 m² is protection forest. Keep it
+natural ski-through only, subject to rights. Both lots have zero mapped resort
+overlap and no land-use stop. The 2025 national overlap on 622-1 is
+83.80670527484541 m², at most 2.1149620322425555 m deep. The ≤5 m allowance
+applies only to public boundaries. Protection forest remains excluded from bases.
+
+After removing that overlap the DEM1A low remains on 622-2. Relief is
+281.250395591783 m, return 165.6226249382113 m, median 151.20971710564777 m
+and p25 145.4875212716246 m. Steep run 48 m, maximum 64 m. Both snow tests
+pass at 269 cm (G02-12) and 251 cm (G02-22). Nearest road is 84.51826718875066 m.
+Registry, common ownership, prefectural forest, canopy, winter access, easements,
+sale, cat route and lift feasibility remain open. No title or operating rights inferred.
+Consult [the unsent packet](snowrecon_honshu_rules_packet.csv) base first.
+
+The [replay](snowrecon_honshu_rules.json) keeps old stops by source row and index.
+Over-cap alternatives stay out. Missing footprints cannot establish resort clearance.
+The five alternative bases share 622-1 and are not separate leads. Check the
+[earlier survey](snowrecon_honshu_closed.json) for all original low points.
+The new per-window review supersedes its global stop. Seven numbered lows and
+six road-strip alternatives received whole-lot neighbour checks. Of 44 attempts,
+28 lack full DEM5A coverage, 12 miss relief, two roots are too small and two
+are protected. No new closed-resort lead. District-only numbers for the 38
+arbitrary-coordinate windows are survey requests, never parcel matches.
+The 19 missing windows remain untested. Network retries are pending.
+
+Run python3 scripts/snowrecon_honshu_rules.py --scan with the pinned external
+caches to refresh measurements. Rebuild honshu_edge, honshu_order --offline,
+honshu_closed publish, honshu_rules and story in that order using the
+snowrecon_ scripts. Check the reviewed digests after inspecting the changes.
+
 ## Honshu closed resorts · 30 December 2026
 
 **Provisional survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal

@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs');
+const audit=require('../docs/snowrecon_us/sweetgrass/close.json');
 const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
@@ -26,6 +27,10 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
       await page.waitForSelector('#sweetGrass select');
       assert.equal(await page.locator('#sweetGrass option').count(),9);
       const landChecks=async()=>{
+        const check=await page.innerText('[data-sg-close]');
+        for(const s of ['Recommended road layout · Base + East','442.446533203125 m','5.316185817208832 days',
+          'Base + East + South','5.65356255232333 days','Steep terrain review · Base + North + East',
+          '482.558837890625 m','5.068206391103926 days','212.82337649086293 m','SER-25-2022-0004','22.86 km','0.05228%','12 neighbours and 28 lidar comparisons']) assert.ok(check.includes(s),s);
         const text=await page.innerText('#sweetGrass');
         for(const value of ['Owner type · Private','same recorded owner on all five lots','project 56687',
           'base transfer unverified','easement terms unverified','Recording unverified','no mapped easement overlap',
@@ -38,7 +43,7 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
         await page.selectOption('#sweetGrass select',id);
         const text=await page.textContent('#sweetGrass');
         assert.ok(text.includes(String(row.return_m)));
-        assert.ok(text.includes(id==='base'?'Clears R0':id===data.card.sweetGrass?data.card.tier:'Fails R0'));
+        assert.ok(text.includes(id==='base'?'Clears R0':audit.layouts[id]?.status==='confirmed_with_steep_review'?data.card.tier:'Fails R0'));
         assert.ok((await page.innerText('.snow-progress')).includes(data.base_id));
         assert.ok(await page.locator('.sg-return').count());
         assert.ok(await page.locator('.sg-lot').count()>=5);
