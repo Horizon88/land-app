@@ -8,6 +8,40 @@
 
 ---
 
+## Honshu rule refresh · 30 December 2026
+
+**HON-EDGE-01, 西川町 大字月岡, passes the terrain screen and stays on registry hold.**
+The two lots form one site. Only 622-2 is a base. A12 06 and A13 08/10 each cover
+0 m² there. On 622-1, 18,573.670682340846 m² is protection forest. Keep it
+natural ski-through only, subject to rights. Both lots have zero mapped resort
+overlap and no land-use stop. The 2025 national overlap on 622-1 is
+83.80670527484541 m², at most 2.1149620322425555 m deep. The ≤5 m allowance
+applies only to public boundaries. Protection forest remains excluded from bases.
+
+After removing that overlap the DEM1A low remains on 622-2. Relief is
+281.250395591783 m, return 165.6226249382113 m, median 151.20971710564777 m
+and p25 145.4875212716246 m. Steep run 48 m, maximum 64 m. Both snow tests
+pass at 269 cm (G02-12) and 251 cm (G02-22). Nearest road is 84.51826718875066 m.
+Registry, common ownership, prefectural forest, canopy, winter access, easements,
+sale, cat route and lift feasibility remain open. No title or operating rights inferred.
+Consult [the unsent packet](snowrecon_honshu_rules_packet.csv) base first.
+
+The [replay](snowrecon_honshu_rules.json) keeps old stops by source row and index.
+Over-cap alternatives stay out. Missing footprints cannot establish resort clearance.
+The five alternative bases share 622-1 and are not separate leads. Check the
+[earlier survey](snowrecon_honshu_closed.json) for all original low points.
+The new per-window review supersedes its global stop. Seven numbered lows and
+six road-strip alternatives received whole-lot neighbour checks. Of 44 attempts,
+28 lack full DEM5A coverage, 12 miss relief, two roots are too small and two
+are protected. No new closed-resort lead. District-only numbers for the 38
+arbitrary-coordinate windows are survey requests, never parcel matches.
+The 19 missing windows remain untested. Network retries are pending.
+
+Run python3 scripts/snowrecon_honshu_rules.py --scan with the pinned external
+caches to refresh measurements. Rebuild honshu_edge, honshu_order --offline,
+honshu_closed publish, honshu_rules and story in that order using the
+snowrecon_ scripts. Check the reviewed digests after inspecting the changes.
+
 ## Honshu closed resorts · 30 December 2026
 
 **Provisional survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal
