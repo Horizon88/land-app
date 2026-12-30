@@ -1253,6 +1253,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const reviews=await import('./snowrecon_decks.js');
+  const lidarIdWaNv=await readJSON('snowrecon_us/lidar-idwanv.json').catch(()=>({}));
   for(const id of Object.keys(reviews.regions)) snowHashes['#snowrecon-'+id]=id;
   // Run 102 packet and sheet bookmarks share Top picks, without a second deck.
   snowHashes['#snowrecon-candidates']='top-picks';
@@ -7624,6 +7625,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.edge?edgeEvidence(r.edge):''}
         ${winterAccessLine(r.winterAccess)}
+        ${Object.hasOwn(lidarIdWaNv,pid)?`<div class="snow-metrics" data-lidar-idwanv>${escHtml(lidarIdWaNv[pid])}</div>`:''}
         ${/^(R2-(MT|ID|WA)-|WY-SNOW-|AK-MOA-)/.test(pid)?'<div id="winterApproach"></div>':''}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${r.candidate && !r.review.reduced_from?CandidateBook.evidence(r.candidate,escHtml):details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
