@@ -4,7 +4,6 @@ import gzip
 import hashlib
 import json
 import os
-import subprocess
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -50,38 +49,53 @@ def members(r):
     return {k.split(":")[1] for k in r["lots"]}
 
 
-def claim():
-    data = read(c.shared.CLAIMS)
-    prior = json.loads(
-        subprocess.check_output(
-            ["git", "show", "f9914566:data/snowrecon_us_lidar_claims.json"]
-        )
+def exact_claims(existing, layouts):
+    """Rebuild this lane without reserving fragments of overlapping layouts."""
+    data = {k: v for k, v in existing.items() if v["lane"] != LANE}
+    used = {p for k in data for p in k.split("+")}
+    for key, row, status in layouts:
+        lots = members(row)
+        if not lots or lots & used:
+            continue
+        data["+".join(sorted(lots))] = {
+            "lane": LANE,
+            "id": key,
+            "source": str(OUT.relative_to(e.ROOT)),
+            "status": status,
+        }
+        used.update(lots)
+    return data
+
+
+def reservations(data):
+    return exact_claims(
+        data, ((uid(r), r, "reserved") for r in [BEN, PENDING, *targets()])
     )
-    used = {p for source in (data, prior) for k in source for p in k.split("+")}
-    for r in CARDS + targets():
-        missing = members(r) - used
-        if missing:
-            data["+".join(sorted(missing))] = {
-                "lane": LANE,
-                "id": uid(r),
-                "source": str(OUT.relative_to(e.ROOT)),
-                "status": "reserved",
-            }
-            used.update(missing)
+
+
+def claim():
+    data = reservations(read(c.shared.CLAIMS))
     c.shared.CLAIMS.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def require_claims():
-    claims = read(c.shared.CLAIMS)
-    used = {p for k in claims for p in k.split("+")}
-    # The Shoshone comparison intersects an existing northern claim on main.
-    prior = json.loads(
-        subprocess.check_output(
-            ["git", "show", "f9914566:data/snowrecon_us_lidar_claims.json"]
+    data = read(c.shared.CLAIMS)
+    assert data == reservations(data), "Run claim before measuring complete layouts"
+
+
+def publish_claims(checks):
+    # A pending retry or a 10 m screen is not a completed lidar measurement.
+    layouts = (
+        (key, row, row["route_check"]["status"])
+        for key, row in sorted(
+            checks.items(), key=lambda item: (len(item[1]["lots"]), item[0])
         )
+        if row.get("window")
+        and row["route_check"]["status"]
+        in {"confirmed", "confirmed_with_steep_review", "weakened", "fails_on_lidar"}
     )
-    used.update(p for k in prior for p in k.split("+"))
-    assert all(members(r) <= used for r in CARDS + targets())
+    data = exact_claims(read(c.shared.CLAIMS), layouts)
+    c.shared.CLAIMS.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def parcels(county, ids):
@@ -751,16 +765,7 @@ def publish():
             "meter": dict(meter, limit=e.LIMIT, end=e.guard()),
         },
     )
-    claims = read(c.shared.CLAIMS)
-    for v in claims.values():
-        if v["lane"] == LANE:
-            key = v["id"]
-            v["status"] = (
-                sites[key]["final_class"]
-                if key in sites
-                else checks[key]["route_check"]["status"]
-            )
-    c.shared.CLAIMS.write_text(json.dumps(claims, indent=2) + "\n")
+    publish_claims(checks)
 
 
 if __name__ == "__main__":

@@ -29,7 +29,6 @@ def test_tiers_claims_and_access():
         s = audit["sites"][k]
         assert s["published_tier"] == expected[k] == row["tier"] == s["proposed_tier"]
         assert s["final_class"] and len(access[k]) == 22 and row["lidar_followup"]
-        assert f.members(row) <= set(parcels)
     assert audit["meter"]["used"] <= audit["meter"]["limit"] == 2**31
     assert audit["meter"]["low"] >= 5 * 2**30
     for row in f.ROWS + f.CARDS:
@@ -133,3 +132,30 @@ def test_privacy_and_diligence():
         "properties",
     ]:
         assert '"' + k + '":' not in raw
+
+
+def test_only_exact_measured_claims(tmp_path):
+    path = tmp_path / "claims.json"
+    actual = f.read(f.c.shared.CLAIMS)
+    f.save(path, actual)
+    with patch.object(f.c.shared, "CLAIMS", path):
+        f.claim()
+        f.require_claims()
+        f.publish_claims(checks)
+        assert f.read(path) == actual
+    assert "RP46N01W121200" not in actual
+    assert "44N07E260200+44N07E350200" not in actual
+    for key, v in actual.items():
+        if v["lane"] == f.LANE:
+            layout = checks[v["id"]]
+            assert layout["window"] and f.members(layout) == set(key.split("+"))
+            assert v["status"] == layout["route_check"]["status"]
+    for key in ["FSE-291-ID-EEA5F45EB464AA5C", "FSE-276-ID-EE5B2EC200F412F9"]:
+        row = checks[key]
+        lots = sorted(f.members(row))
+        candidate = [(key, row, row["route_check"]["status"])]
+        prior = {lots[0]: {"lane": "other"}}
+        assert f.exact_claims(prior, candidate) == prior
+        free = f.exact_claims({}, candidate)
+        assert list(free) == ["+".join(lots)]
+        assert free["+".join(lots)]["id"] == key

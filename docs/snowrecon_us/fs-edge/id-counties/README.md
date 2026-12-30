@@ -50,7 +50,7 @@ The published single-lot Benewah result reproduced exactly at 149.01953125 m usi
 
 The five diligence checks found no listing matches and 0% mapped PAD-US easement overlap. Neither establishes availability or clear title. USFS project pages returned HTTP 403. Idaho exchange and deed restrictions remain unverified. Two segments with a populated county plow field intersect the two-lot Boundary site. No full winter approach was verified.
 
-To replay, set ID_FOLLOW_WORK to a fresh scratch directory and run the stages below with the shared GIS dependencies. The shared claims register reserves only previously unclaimed lots. Existing claims from #366 and the northern Idaho audit are reused.
+To replay, set ID_FOLLOW_WORK to a fresh scratch directory and run the stages below with the shared GIS dependencies. The shared register accepts a complete layout only when every lot is free. The claim stage temporarily reserves eligible lidar attempts. Publication removes pending reservations and indexes only measured layouts. All measured layouts here overlap #366 or the northern Idaho audit, so the follow-up retains their evidence without adding registry entries.
 
 ```sh
 for stage in claim geometry acquire retry run regression neighbors diligence boundary publish; do
