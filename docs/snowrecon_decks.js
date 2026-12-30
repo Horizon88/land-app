@@ -1,3 +1,7 @@
+import {screenLand,resortLast} from './snowrecon_us/land-status.js';
+export {screenLand,resortLast};
+export {landNotice,landLabel} from './snowrecon_us/land-status.js';
+
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   'yubari-ring':'Yubari · MOJ lots',
@@ -100,6 +104,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    function listingFor(v){
+      const failed=v.tier==='fail';
+      screenLand(tab,v);
+      const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      listing.rejected=failed;
+      return listing;
+    }
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
     if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
     if(tab==='furano-verified') return (await import('./snowrecon_furano_verified.js')).cards(readJSON);
@@ -186,7 +197,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...south.points);
-      const rows=states.flatMap(s=>s.rows);
+      const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;
       if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
@@ -198,7 +209,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,states.map(state=>state.notice).filter(Boolean).join(' · '));
       return rows.map(row=>deep.lines[row.snowrecon_id]?
         {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
-        ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
+        ...listingFor(v),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
       }));
     }
@@ -220,7 +231,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id] ?? v.blockLidar;
       }
       return rows.map(v=>({
-        ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
+        ...listingFor(v),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
       }));
     }
@@ -263,7 +274,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
-      const listing=westernListing({...v,deck:'west-us',snowrecon_id:v.snowrecon_id||v.id,m2:v.m2??v.acres*4046.856});
+      const listing=listingFor(v);
       if(tab==='mt-assemblies-2'||tab==='mt-assemblies-3'){
         listing.westNeighbors=contexts[v.seed];
         listing.priorSite=extensions[v.snowrecon_id]?.[0];
@@ -275,12 +286,15 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         winterAccess:access?.paths?.find(p=>p.representative===listing.snowrecon_id),
         neighborFile:neighbors?'snowrecon_us/'+tab+'/neighbors/'+encodeURIComponent(listing.snowrecon_id)+'.json':null,
         legacyKeep:legacy.get(tab)?.has(listing.snowrecon_id),
-        rejected:v.tier==='fail'||rejected.includes(v)};
+        rejected:listing.rejected||rejected.includes(v)};
     }).sort((a,b)=>(order[a.review.tier]??2)-(order[b.review.tier]??2));
   }
   function ensure(tab){
     if(!handles(tab)||cache.has(tab)) return;
-    if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>cache.set(tab,rows)).finally(()=>pending.delete(tab)));
+    if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>{
+      if(country(tab)==='USA') rows.sort(resortLast);
+      cache.set(tab,rows);
+    }).finally(()=>pending.delete(tab)));
     return pending.get(tab);
   }
   function plots(tab){ return handles(tab)?(cache.get(tab)||[]):base(tab); }
@@ -438,7 +452,7 @@ export function summary(r){
     lines.push(v.ak_region+' · R0 '+(v.ak_validation==='validated'?'validated':'unverified'));
     if(v.ownership==='native_corporation') lines.push('Includes Native corporation land · eligibility unresolved');
   }
-  if(r.priorSite) lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
+  if(r.priorSite && v.tier!=='Not a lead') lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
   if(miss || v.tier==='discretion'||v.shortfall_m!=null){

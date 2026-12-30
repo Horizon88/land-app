@@ -252,6 +252,7 @@
   }
 
   function northwestBadge(v) {
+    if (v.tier === 'Not a lead' || v.tier === 'Owner not checked') return;
     const verdict = document.getElementById('snowVerdict');
     if (!verdict || verdict.querySelector('[data-northwest]')) return;
     const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
@@ -1158,6 +1159,7 @@
   }
 
   function waveBadge(v) {
+    if (v.tier === 'Owner not checked') return;
     const verdict = document.getElementById('snowVerdict');
     if (!verdict || verdict.querySelector('[data-wave-tier]')) return;
     const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];

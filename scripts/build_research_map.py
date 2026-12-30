@@ -86,7 +86,7 @@ def build(rows, locate):
                 return round(v, 2) if v is not None else None
             plots.append([pid, tab, locate(tab, x, y), round(y, 7), round(x, 7),
                           facts["lots"], measured("area"), measured("vertical"), measured("back"),
-                          facts["tier"], vote, tile, bounds])
+                          facts["tier"], vote, tile, bounds, facts.get("land_status")])
     files = {}
     for tile, data in shards.items():
         raw = packed(data)
