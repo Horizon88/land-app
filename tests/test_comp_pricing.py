@@ -191,7 +191,14 @@ class ThaiTenure(unittest.TestCase):
                        # Selling or transferring the tenant's rights is a lease sale.
                        dict(name="ขายสิทธิ์ผู้เช่า 30 ปี"), dict(name="โอนสิทธิผู้เช่า"),
                        dict(name="โอนสิทธิผู้เช่า", desc="รายได้ค่าเช่า 8% ต่อปี"),
-                       dict(name="มีผู้เช่า", desc="สัญญาเช่าระยะเวลา 30 ปี")):
+                       dict(name="มีผู้เช่า", desc="สัญญาเช่าระยะเวลา 30 ปี"),
+                       # Any "N-year lease" / "on (a) lease" describing the asset is a lease sale.
+                       dict(name="Sea view land on a 10-year lease", desc="Rental income 7%"),
+                       dict(name="Villa on lease", desc="Rental income 7%"),
+                       dict(name="Sea view condo, 10 year lease", desc="Rental pool"),
+                       dict(name="Condo on a long-term lease"),
+                       dict(desc="Rental income 7% under a 10-year lease"),
+                       dict(desc="Sold with tenant on a 30-year lease")):
             with self.subTest(**layout):
                 r = self.samui_condo(title="โฉนด", **layout)
                 self.assertEqual(r["tenure_class"], "leasehold")
@@ -218,6 +225,8 @@ class ThaiTenure(unittest.TestCase):
         for desc in ("ขายพร้อมผู้เช่า สัญญาเช่า 1 ปี", "ขายพร้อมผู้เช่า มีสัญญาเช่า",
                      "ขายพร้อมผู้เช่า ห้องมุม สัญญาเช่า ๑ ปี", "Sold with tenant (10-year contract)",
                      "ขายพร้อมผู้เช่า ห้องมุม สัญญาเช่าระยะเวลา ๑ ปี",
+                     "ขายพร้อมผู้เช่า ห้องมุม สัญญาเช่าระยะสั้น 1 ปี", "ขายพร้อมผู้เช่า สัญญาเช่าระยะสั้น",
+                     "Sold with tenant on a 10-year lease",
                      "Sold with tenant on a 10-year contract",
                      "Rental income 7% under a 10-year contract",
                      "Tenanted, with a 6 month lease agreement"):
