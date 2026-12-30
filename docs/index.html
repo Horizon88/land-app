@@ -1506,9 +1506,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const listings=rows.map((v,i)=>{
         const id='BR-'+v.ids.join('-');
         const rg='Bitterroot, MT';
-        const row={...westernListing({...v,deck:'bitterroot',snowrecon_id:id,deck_rank:i+1}),
+        const facts={...v,deck:'bitterroot',snowrecon_id:id,deck_rank:i+1};
+        const row={...westernListing(facts),
           rg,a:v.ids.join(' + '),name:rg+' · '+v.ids.join(' + ')};
-        snowValues.set(id,{...v,baseReview:dossier?.cards?.[id],siteData:sites[v.site],
+        snowValues.set(id,{...facts,baseReview:dossier?.cards?.[id],siteData:sites[v.site],
           floor_verdict:({true:'pass',false:'fail'})[v.gates.floor]??'unverified',steep_sustained:!v.gates.steep,
           return_15_25_m:v.return_m,osm_road_m:v.road,osm_road_class:'TIGER road',
           cat:{feasible:v.cat,round_trip_m_per_km:v.round_trip},lift:v.tbar});
@@ -1523,7 +1524,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(!westRequest) westRequest=readJSON('snowrecon_v2.json').then(({rows,matches})=>{
       if(!Array.isArray(rows) || !rows.length || !matches) throw new Error('Incomplete western decks');
       const listings=rows.map(westernListing);
-      for(const [id,v] of Object.entries(matches)) snowValues.set(id,v);
+      for(const [id,v] of Object.entries(matches))
+        snowValues.set(id,id.startsWith('MT-')?reviews.screenLand('montana',{...v,snowrecon_id:id}):v);
       for(const v of rows) snowValues.set(v.snowrecon_id,v);
       westRows.push(...listings);
     }).catch(e=>{
@@ -3854,7 +3856,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowBlocker(r,v,gates){
     if(r.tier==='Not a lead') return r.tier;
-    if(r.land_status==='owner not checked') return 'Owner not checked';
+    const terrain=terrainBlocker(r,v,gates);
+    return r.land_status?reviews.landLabel(r.land_status,terrain):terrain;
+  }
+  function terrainBlocker(r,v,gates){
     if(v.snowHold) return 'unverified (snow hold)';
     if(usDiscretion(v)) return usDiscretion(v);
     if(r.cf==='Japan' && v.jp_base===false){
@@ -3918,15 +3923,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const chip=normals?normalChip(normals,useFloorV2(normals.region)?'v2':'v1'):
       normalChip(currency?.sites.find(x=>x.id===r.snowrecon_id));
     const labels={jp_base:'Forest',public:'PAD-US',floor:'Floor',steep:'Steep',return:'Return',cat:'Cat',road:'Road'};
-    const gates=verifiedChecksFor(r).map(([key,,check])=>{
-      return {key,label:labels[key],value:check(v)};
+    const gates=verifiedChecksFor(r).map(([key,label,check])=>{
+      return {key,label:r.land_status==='owner not checked'?label:labels[key],value:check(v)};
     });
     const score=v.score==null?'unscored':(r.deck==='west-us'?'Western screen ':v.scan!=null?'V2 estimate ':'V2 ')+v.score;
     const name=k=>k==='yotei'?'Yōtei':k[0].toUpperCase()+k.slice(1);
     const resort=r.resort && !r.batch?.planner?[name(r.resort),r.view_targets?.length?'views '+r.view_targets.map(name).join(' + '):
       r.view_targets==null?'view unverified':'view blocked']:[];
     return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
-      <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
+      <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${labels[g.key]} ${snowSymbol(g.value)}</span>`).join('')}</span>
       ${iwateReport?.sites[r.snowrecon_id]?'<span style="color:#ffcc80">'+registryHold(r.snowrecon_id)+'</span>':''}
       ${v.snowHold?'':`<span>${r.deck==='west-us'?escHtml(westEdge(v)):r.deck==='bitterroot'?usFloorStatus(v):escHtml(floorPair(v))}</span>`}
       ${chip?'<span class="normal-chip">Snow line '+chip+'</span>':''}
@@ -7448,7 +7453,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowKeepLabel(r){
     const facts=r.review||snowFacts(r);
     const stats=SnowReconMap.plotStats(r,facts);
-    if(r.land_status==='owner not checked') stats.push('Owner not checked');
+    if(r.land_status==='owner not checked') stats.push(reviews.landLabel(r.land_status,r.tier));
     else if(r.tier==='Not a lead') stats.push(r.tier);
     else if(r.edge) stats.push(edgeLabel(r.edge)+' · registry hold');
     else if(r.review) stats.push(r.review.tier);

@@ -283,8 +283,8 @@ export function storyBlock(data, esc) {
           r.sweet.return_m +
           " m on the gentler return. The exchange history comes from the reported project decision and closing. Check the county record for the easement.",
       );
-    if (!notice && m.blocker) more.push(m.blocker);
-    if (!notice && m.tier) more.push("Review category: " + m.tier);
+    if (status !== resort && m.blocker && m.blocker !== "Owner not checked") more.push(m.blocker);
+    if (status !== resort && m.tier && m.tier !== "Owner not checked") more.push("Review category: " + m.tier);
     if (a)
       more.push(a.octant + " facing · " + a.degrees + "° mean · " + a.share + "% of qualifying slopes.");
     if (n)

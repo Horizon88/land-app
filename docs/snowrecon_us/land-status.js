@@ -3,6 +3,7 @@ import cards from './land-screen.js';
 export const resort = 'operating resort or private club land';
 export const unchecked = 'owner not checked';
 const clubLots = new Set(['25033610101010000','25033611101010000','25033614101010000']);
+const confirmedBlock = 'MB-25033613101010000-25033624101010000';
 const index = new Map(Object.entries(cards).map(([tab,rows]) =>
   [tab,new Map(rows.map(([id,land_status,built_on]) => [id,{land_status,built_on}]))]));
 
@@ -26,19 +27,30 @@ export function screenLand(tab,v) {
   if (record) v.built_on = record.built_on;
   if (lots.length) {
     v.parcel_land_status = Object.fromEntries(lots.map(lot => [lot,
-      clubLots.has(lot) ? resort : status===resort && lots.length>1 ? unchecked : status]));
+      clubLots.has(lot) || (tab==='owner-windows' && id===confirmedBlock) ? resort : status===resort && lots.length>1 ? unchecked : status]));
   }
-  const tier = v.tier ?? v.calibration?.tier;
-  if (status===resort || (status===unchecked && (tier==='pass' || v.passed))) {
-    v.tier = status===resort ? 'Not a lead' : 'Owner not checked';
+  if (status===resort || status===unchecked) {
+    const label = status===resort ? 'Not a lead' : 'Owner not checked';
+    if (status===resort || v.tier==='pass' || (!v.tier && (v.calibration?.tier==='pass' || v.passed)))
+      v.tier = label;
     v.passed = false;
-    if (v.calibration) v.calibration = {...v.calibration,tier:v.tier};
+    if (v.calibration && (status===resort || v.calibration.tier==='pass'))
+      v.calibration = {...v.calibration,tier:label};
   }
   return v;
 }
 
+// Keep negative or inconclusive terrain evidence visible beside the ownership note.
+export function landLabel(status, terrain) {
+  if (status===resort) return 'Not a lead';
+  if (status!==unchecked) return terrain;
+  if (!terrain || /^(pass|terrain pass|6 gates verified|owner not checked)$/i.test(terrain))
+    return 'Owner not checked';
+  return terrain+' · Owner not checked';
+}
+
 export function landNotice(status) {
-  if (status===resort) return '<div class="snow-metrics" style="color:#ff8080">Not a lead: this is already private ski-club or resort land</div>';
+  if (status===resort) return '<div class="snow-metrics" style="color:#b00020;background:#ffffff;font-weight:700">Not a lead: this is already private ski-club or resort land</div>';
   if (status===unchecked) return '<div class="snow-metrics">Owner not checked</div>';
   return '';
 }

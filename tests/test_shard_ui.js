@@ -1019,6 +1019,9 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   const snowSection=planner.SNOW_SECTIONS.find(s=>s.key==='snow');
   for(const plot of deck){
     const v=snowValues.get(plot.snowrecon_id);
+    assert.ok(v.land_status);
+    assert.equal(v.land_status,plot.land_status);
+    assert.equal(v.tier??v.calibration.tier,plot.tier);
     planner.snowValues.set(plot.snowrecon_id,v);
     const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
     assert.equal(v.floor_verdict,verdict);

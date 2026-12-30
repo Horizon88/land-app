@@ -1,6 +1,6 @@
 import {screenLand,resortLast} from './snowrecon_us/land-status.js';
 export {screenLand,resortLast};
-export {landNotice} from './snowrecon_us/land-status.js';
+export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {

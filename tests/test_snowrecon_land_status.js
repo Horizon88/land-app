@@ -50,7 +50,10 @@ test('Rule 10 screens the live US loaders, including rejected examples and varia
       assert.match(id,/^[A-Za-z0-9_.-]+$/);
       assert.ok([resort,unchecked,clear].includes(status));
       assert.equal(typeof built,'boolean');
-      if (decks.has(tab)) assert.equal(card(tab,id).land_status,status,id);
+      if (decks.has(tab)) {
+        assert.equal(card(tab,id).land_status,status,id);
+        assert.equal(card(tab,id).built_on,built,id);
+      }
     }
   }
   for (const [tab,rows] of decks) {
@@ -78,6 +81,8 @@ test('Rule 10 screens the live US loaders, including rejected examples and varia
     assert.equal(card('owner-blocks',block).review.parcel_land_status[lot],resort);
     assert.equal(listing({deck:'west-us',parcel:lot,tier:'pass'}).tier,'Not a lead');
   }
+  const pair=card('owner-windows','MB-25033613101010000-25033624101010000');
+  assert.deepEqual(pair.review.parcel_land_status,{'25033613101010000':resort,'25033624101010000':resort});
   for (const tab of ['owner-windows','clearwater'])
     assert.equal(card(tab,'CW-MT-'+lots[0]).land_status,resort);
   for (const id of ['MT-4794AFC2C63919B1','MT-510D28D0A6A517B8'])
@@ -89,6 +94,9 @@ test('Rule 10 screens the live US loaders, including rejected examples and varia
     ['east-or','EOR-41063-203143-3502-203159-4200',unchecked],
     ['west-us','ASM-MT-C1050A5483FD68D8',clear],
     ['west-us','GAP-ID-RPM5N11E110510',unchecked],
+    ['fs-edge','FSE-258-ID-9CF6089ED5318D13',clear],
+    ['fs-edge','FSE-309-WA-180C68A6D254C193',unchecked],
+    ['fs-edge','FSE-34-MT-F4D8C790F82CD27D',clear],
     ['mt-assemblies-2','ASM-MT-97B98B3352248529',clear],
     ['mt-assemblies-2','ASM-MT-FBEBD005C8AD379A',resort],
     ['west-us','WEST-WY-3219-062-00-021',unchecked],
@@ -127,5 +135,51 @@ test('stories never reuse a terrain pass for club land or unchecked owners', asy
       assert.doesNotMatch(story,/passed the terrain screen|Review category: pass|6 gates verified/i,id);
     }
   }
-  assert.deepEqual(counts,{[unchecked]:763,[clear]:2386,[resort]:272});
+  assert.deepEqual(counts,{[unchecked]:764,[clear]:2406,[resort]:272});
+});
+
+test('unchecked ownership retains failed terrain in stored values, cards, story and map', async () => {
+  const reviews = await import('../docs/snowrecon_decks.js');
+  const {register} = await import('../docs/nevada/deck.js');
+  const westernListing = new Function('reviews',section('  function westernListing(', '  let bitterrootRequest;') +
+    'return westernListing;')(reviews);
+  const westRows=[], snowValues=new Map();
+  const [load,,,evidence] = register(async()=>{},()=>westRows,()=>[],()=>'',()=>'',()=>
+    ({readJSON,westernListing,westRows,snowValues}));
+  await load();
+  for (const row of westRows) {
+    const v=snowValues.get(row.snowrecon_id);
+    assert.equal(v.land_status,unchecked);
+    assert.equal(row.nevada,v);
+    assert.notEqual(v.tier,'pass');
+    assert.notEqual(v.calibration.tier,'pass');
+    assert.notEqual(v.passed,true);
+  }
+  const id='NV-ELKO-7410003';
+  const row=westRows.find(r=>r.snowrecon_id===id);
+  assert.equal(row.tier,'fail');
+  assert.match(evidence(row),/FAIL · Owner not checked/);
+  const {storyBlock}=await import('../docs/snowrecon_story.js');
+  const data=await readJSON('snowrecon_story.json');
+  const blocker='Blocked: Return ≥150 m · Owner not checked';
+  assert.equal(data.plots[id].metric.blocker,blocker);
+  assert.ok(storyBlock(data,String).render(id,'nevada','',unchecked).includes(blocker));
+  const map=(await readJSON('research/index.json')).plots.find(r=>r[0]===id);
+  assert.equal(reviews.landLabel(map[13],map[9]),'fail · Owner not checked');
+  assert.equal(reviews.landLabel(unchecked,'6 gates verified'),'Owner not checked');
+  assert.equal(reviews.landLabel(unchecked,'pass'),'Owner not checked');
+});
+
+test('resort notice has at least 7:1 contrast', async () => {
+  const {landNotice} = await import('../docs/snowrecon_us/land-status.js');
+  const notice=landNotice(resort);
+  const luminance=hex=>{
+    const [r,g,b]=hex.match(/../g).map(x=>parseInt(x,16)/255)
+      .map(c=>c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
+    return 0.2126*r+0.7152*g+0.0722*b;
+  };
+  const fg=luminance(notice.match(/color:#([a-f0-9]{6})/i)[1]);
+  const bg=luminance(notice.match(/background:#([a-f0-9]{6})/i)[1]);
+  const ratio=(bg+0.05)/(fg+0.05);
+  assert.ok(ratio>=7,ratio.toFixed(2));
 });

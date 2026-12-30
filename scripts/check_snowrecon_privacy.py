@@ -2059,7 +2059,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "6b5dfb442579c93541785f43d0b22b364099fc361fff0dcf72fecde852fef15c", "registry worklist review")
+    require(digest.hexdigest() == "75075f6ad0fde23e8cf49eeaec3d430873bd89f33f399ceba1bbbe661ca8a7fd", "registry worklist review")
 
 
 def check_day1():

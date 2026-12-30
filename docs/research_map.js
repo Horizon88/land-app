@@ -1,3 +1,4 @@
+import { landLabel } from "./snowrecon_us/land-status.js";
 import { regionTabs } from "./snowrecon_regions.js";
 import { accessTable } from "./snowrecon_access.js";
 import { researchStore } from "./research_store.js";
@@ -20,7 +21,7 @@ const fmt = (v, unit) =>
   v == null ? "—" : Math.round(v).toLocaleString("en-US") + unit;
 const area = (p) =>
   p.area == null ? "—" : (p.area / 10000).toFixed(1) + " ha";
-const label = (p) => p.land_status === "owner not checked" ? "Owner not checked" : p.tier || "review";
+const label = (p) => landLabel(p.land_status, p.tier) || "review";
 const tier = (p) =>
   label(p) === "pass"
     ? "pass"
