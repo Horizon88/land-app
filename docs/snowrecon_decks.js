@@ -291,7 +291,13 @@ export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
   if(v.snowrecon_id?.startsWith('FSE-')){
+    const neighbours={
+      'FSE-MonteCristo-UT-17B604A7DF525E36':'Neighbour review · 7 contiguous candidates, 29 layouts including the original. All retain steep review and the same 173.411376953125 m lidar return on the comparison grid. SR-39 closes seasonally.',
+      'FSE-28-MT-BC5A753D7453A623':'Neighbour review · All 4 adjoining lots are public. No eligible expansion or USGS 1 m coverage.',
+      'FSE-32-MT-4143A39BE946148E':'Neighbour review · 2 same-owner neighbours, 4 layouts including the original. No USGS 1 m coverage to verify improvement.'
+    }[v.snowrecon_id];
     const lines=[v.area+' · '+v.parcel,
+      ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
       (v.tier==='pending_lidar' && v.lidar_class==='no_lidar' ? 'pending lidar (no 1 m coverage)' :
        v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
