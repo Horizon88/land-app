@@ -45,7 +45,7 @@ async function check(browser, viewport) {
     for (const [id, label] of [
       ["triKeep", "Keep"],
       ["triSkip", "Pass"],
-      ["snowPinBtn", "Add comment pin"],
+      ["snowPinBtn", "Add pin"],
       ["snowBack", "Back"],
     ]) {
       const button = card.locator("#" + id);

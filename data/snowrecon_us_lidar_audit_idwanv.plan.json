@@ -1,0 +1,2442 @@
+{
+  "order": "Fewest lots, non-Idaho before Idaho, discretion before pass, then ID string",
+  "per_tier_inventory": [
+    {
+      "id": "PNW-53033-0126089001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "0126089001"
+      ],
+      "members": [
+        "PNA-CBD2282C8894BE56",
+        "PNW-53033-0126089001"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "PNW-53015-EV2401001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV2401001"
+      ],
+      "members": [
+        "PNW-53015-EV2401001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53015-EV2801001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV2801001"
+      ],
+      "members": [
+        "PNW-53015-EV2801001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53015-EV3301004",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV3301004"
+      ],
+      "members": [
+        "PNW-53015-EV3301001-EV3301004",
+        "PNW-53015-EV3301004"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53033-1221099001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "1221099001"
+      ],
+      "members": [
+        "PNW-53033-1221099001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53033-1321099001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "1321099001"
+      ],
+      "members": [
+        "PNW-53033-1321099001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034760000000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034760000000"
+      ],
+      "members": [
+        "PNW-53041-034760000000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034792000000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034792000000"
+      ],
+      "members": [
+        "PNW-53041-034792000000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034866001000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034866001000"
+      ],
+      "members": [
+        "PNW-53041-034866001000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53053-0718291000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "0718291000"
+      ],
+      "members": [
+        "PNW-53053-0718291000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53061-27082500100100",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "27082500100100"
+      ],
+      "members": [
+        "PNW-53061-27082500100100"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E230001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E230001"
+      ],
+      "members": [
+        "ASM-ID-07ADBE262D80C9CF",
+        "ASM-ID-6AB57BC93A9A0EBD",
+        "ASM-ID-806A184FF59D9336",
+        "ASM-ID-9F8C922D6B5952F4",
+        "ASM-ID-A241511C09804EC7",
+        "ASM-ID-B05DEEA24F307176",
+        "ASM-ID-D0BF373CE6C11816",
+        "ASM-ID-F8362A5DFFB25BFC",
+        "IDS-RP39N06E230001"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "CW-ID-RP37N05E070002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP37N05E070002"
+      ],
+      "members": [
+        "CW-ID-RP37N05E070002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP37N05E120001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP37N05E120001"
+      ],
+      "members": [
+        "CW-ID-RP37N05E120001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N03E090001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N03E090001"
+      ],
+      "members": [
+        "CW-ID-RP39N03E090001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N05E253000",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N05E253000"
+      ],
+      "members": [
+        "CW-ID-RP39N05E253000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N05E361200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N05E361200"
+      ],
+      "members": [
+        "CW-ID-RP39N05E361200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP40N03E031200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP40N03E031200"
+      ],
+      "members": [
+        "CW-ID-RP40N03E031200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP40N03E090001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP40N03E090001"
+      ],
+      "members": [
+        "CW-ID-RP40N03E090001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP41N03E320001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP41N03E320001"
+      ],
+      "members": [
+        "CW-ID-RP41N03E320001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "GAP-ID-RP17N02E030800",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtid-gaps/index.json",
+      "parcels": [
+        "RP17N02E030800"
+      ],
+      "members": [
+        "GAP-ID-RP17N02E030800"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "GAP-ID-RP18N02E310001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtid-gaps/index.json",
+      "parcels": [
+        "RP18N02E310001"
+      ],
+      "members": [
+        "GAP-ID-RP18N02E310001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-42N03E330200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "42N03E330200"
+      ],
+      "members": [
+        "IDS-42N03E330200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-42N03E350200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "42N03E350200"
+      ],
+      "members": [
+        "IDS-42N03E350200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N02E060200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N02E060200"
+      ],
+      "members": [
+        "IDS-43N02E060200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E020200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E020200"
+      ],
+      "members": [
+        "IDS-43N07E020200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E030200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E030200"
+      ],
+      "members": [
+        "IDS-43N07E030200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E040200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E040200"
+      ],
+      "members": [
+        "IDS-43N07E040200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E100200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E100200"
+      ],
+      "members": [
+        "IDS-43N07E100200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N01E010200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N01E010200"
+      ],
+      "members": [
+        "IDS-44N01E010200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N01E130200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N01E130200"
+      ],
+      "members": [
+        "IDS-44N01E130200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E190200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E190200"
+      ],
+      "members": [
+        "IDS-44N07E190200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E200200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E200200"
+      ],
+      "members": [
+        "IDS-44N07E200200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E200800",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E200800"
+      ],
+      "members": [
+        "IDS-44N07E200800"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E340200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E340200"
+      ],
+      "members": [
+        "IDS-44N07E340200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-45N03E210200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "45N03E210200"
+      ],
+      "members": [
+        "IDS-45N03E210200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-45N04E310200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "45N04E310200"
+      ],
+      "members": [
+        "IDS-45N04E310200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP13N05E090005",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP13N05E090005"
+      ],
+      "members": [
+        "IDS-RP13N05E090005"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP14N05E170005",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP14N05E170005"
+      ],
+      "members": [
+        "IDS-RP14N05E170005"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E170605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E170605"
+      ],
+      "members": [
+        "IDS-RP15N04E170605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E180605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E180605"
+      ],
+      "members": [
+        "IDS-RP15N04E180004-RP15N04E180605",
+        "IDS-RP15N04E180605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E200605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E200605"
+      ],
+      "members": [
+        "IDS-RP15N04E200605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E280006",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E280006"
+      ],
+      "members": [
+        "IDS-RP15N04E280006"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E330006",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E330006"
+      ],
+      "members": [
+        "IDS-RP15N04E330006",
+        "IDS-RP15N04E330006-RP15N04E331805"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP38N06E110001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP38N06E110001"
+      ],
+      "members": [
+        "IDS-RP38N06E110001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E140001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E140001"
+      ],
+      "members": [
+        "IDS-RP39N06E140001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E206600",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E206600"
+      ],
+      "members": [
+        "IDS-RP39N06E206600"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E220001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E220001"
+      ],
+      "members": [
+        "IDS-RP39N06E220001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N05E120002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E120002"
+      ],
+      "members": [
+        "IDS-RP40N05E120002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N05E130001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E130001"
+      ],
+      "members": [
+        "IDS-RP40N05E130001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N06E180002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N06E180002"
+      ],
+      "members": [
+        "IDS-RP40N06E180002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E020001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E020001"
+      ],
+      "members": [
+        "IDS-RP41N02E020001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E100001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E100001"
+      ],
+      "members": [
+        "IDS-RP41N02E100001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E280001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E280001"
+      ],
+      "members": [
+        "IDS-RP41N02E280001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N03E270001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N03E270001"
+      ],
+      "members": [
+        "IDS-RP41N03E270001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-45N04E260200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "45N04E260200"
+      ],
+      "members": [
+        "NW-ID-45N04E260200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-47N02E290200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N02E290200"
+      ],
+      "members": [
+        "NW-ID-47N02E290200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP57N03W030001A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W030001A"
+      ],
+      "members": [
+        "NW-ID-RP57N03W030001A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP60N01E130000A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP60N01E130000A"
+      ],
+      "members": [
+        "NW-ID-RP60N01E130000A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-CARSONCITY-702111--702112",
+      "state": "NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "702111",
+        "702112"
+      ],
+      "members": [
+        "NV-CARSONCITY-702111--702112"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-ELKO-7070007-7080091",
+      "state": "NV",
+      "source": "docs/nevada/index.json",
+      "parcels": [
+        "7070007",
+        "7080091"
+      ],
+      "members": [
+        "NV-ELKO-7070007-7080091"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-WASHOE-12601060--13001009",
+      "state": "NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "12601060",
+        "13001009"
+      ],
+      "members": [
+        "NV-WASHOE-12601060--13001009"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "OW2-53015-FB1DEF5112DD3BBB",
+      "state": "WA",
+      "source": "docs/snowrecon_us/orwa-assemblies-2/index.json",
+      "parcels": [
+        "EV2701001",
+        "EV3401001"
+      ],
+      "members": [
+        "OW2-53015-FB1DEF5112DD3BBB"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNA-62A42EDE66424BAB",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "027075000000",
+        "027144000000"
+      ],
+      "members": [
+        "PNA-27B363826C252930",
+        "PNA-62A42EDE66424BAB"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNA-7B71067C4DDC5C4E",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "EV1201001",
+        "EV1301002"
+      ],
+      "members": [
+        "PNA-7B71067C4DDC5C4E",
+        "PNA-816C70BEA6211985"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-00DDADFF0F88BE4F",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP17N02E090001",
+        "RP17N02E102400"
+      ],
+      "members": [
+        "ASM-ID-00DDADFF0F88BE4F",
+        "ASM-ID-B64B7BA1A6FFC3E4"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-2044D7BA75D374B8",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP40N03E100001",
+        "RP40N03E110002"
+      ],
+      "members": [
+        "ASM-ID-2044D7BA75D374B8",
+        "ASM-ID-2D694F2BE5F64F8E",
+        "ASM-ID-3BBE9241E1699CEA",
+        "ASM-ID-4BDDFBD1248DA986",
+        "ASM-ID-5ECA5C7A4CDAC89F",
+        "ASM-ID-87B0DC938B131C56",
+        "ASM-ID-9E0991711C106800",
+        "ASM-ID-AB44C6B601F040FB",
+        "ASM-ID-B94D9267BE7176AA",
+        "ASM-ID-BE8F1850815F8266",
+        "ASM-ID-DB3D546065B71EBC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-E48088C01FC85BB6",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E270200",
+        "48N01E340200"
+      ],
+      "members": [
+        "ASM-ID-51AC3379ABBBF05B",
+        "ASM-ID-799497B29AD7CDC1",
+        "ASM-ID-E48088C01FC85BB6",
+        "ASM-ID-F071B3087987C59E",
+        "ASM-ID-FB96F4E71F8D6F34"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-2427C73C3A9216BA",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP40N05E330001",
+        "RP40N05E340001"
+      ],
+      "members": [
+        "IDW-ID-1E28125EBA53F410",
+        "IDW-ID-2427C73C3A9216BA",
+        "IDW-ID-326EBDD04F919AEB",
+        "IDW-ID-B5CE2564F3443E7B",
+        "IDW-ID-E8B82CE351D22C66"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-287DCFD62598D4E8",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP15N04E070004",
+        "RP15N04E080004"
+      ],
+      "members": [
+        "IDW-ID-158927D1D204CFCC",
+        "IDW-ID-1C96AEB771EBFCA6",
+        "IDW-ID-1D8BA8B6DFC81AAA",
+        "IDW-ID-287DCFD62598D4E8",
+        "IDW-ID-5C88CEA3EBF1245B",
+        "IDW-ID-62F304BBD8251187",
+        "IDW-ID-7BF79DFC3465670A",
+        "IDW-ID-A518C411E7E62E10",
+        "IDW-ID-BAB3AE6C02E5B9BB",
+        "IDW-ID-D427AB569F95BD29",
+        "IDW-ID-D80EA4A9E891444E",
+        "IDW-ID-DFCCE15FCE972174",
+        "IDW-ID-F15F02CE33D0861D"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-47N01E260200-47N01E261300",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N01E260200",
+        "47N01E261300"
+      ],
+      "members": [
+        "NW-ID-47N01E260200-47N01E261300"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "OW2-53015-99848D3221191DB9",
+      "state": "WA",
+      "source": "docs/snowrecon_us/orwa-assemblies-2/index.json",
+      "parcels": [
+        "EV2701001",
+        "EV3401001",
+        "EV3501001"
+      ],
+      "members": [
+        "OW2-53015-79990EDBACC4E0F8",
+        "OW2-53015-99848D3221191DB9",
+        "OW2-53015-E9E44F288A6A8221"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-6FE97C31F566E663",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "47N02E302500",
+        "47N02E304400",
+        "47N02E306100"
+      ],
+      "members": [
+        "ASM-ID-6FE97C31F566E663"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-CEC2CAE29915CCE6",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP16N04E040006",
+        "RP16N04E043005",
+        "RP16N04E050006"
+      ],
+      "members": [
+        "ASM-ID-39BFAEB961960CC6",
+        "ASM-ID-CB1B7DD91A37DC18",
+        "ASM-ID-CEC2CAE29915CCE6",
+        "ID3-ID-0B08D9746C98A083",
+        "ID3-ID-82C14D1A134CF8F8",
+        "ID3-ID-AE03DF73A4FE7215",
+        "ID3-ID-B69BCB6094AA6670",
+        "ID3-ID-C504567ED283EAAF",
+        "ID3-ID-D7EC322B63A738E6",
+        "ID3-ID-E0C5F6AD7DD55845",
+        "ID3-ID-E35A08875D09C70F"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-C6A422C533A63781",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E215000",
+        "48N01E217200",
+        "48N01E217800"
+      ],
+      "members": [
+        "ASM-ID-C6A422C533A63781",
+        "ASM-ID-EE6E217113BBA2B7"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-10C478A264E1ADCC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP39N06E090001",
+        "RP39N06E160001",
+        "RP39N06E210001"
+      ],
+      "members": [
+        "IDW-ID-10C478A264E1ADCC",
+        "IDW-ID-7CEB198F6653404E"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-47N02E300200-47N02E304400-47N02E306100",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N02E300200",
+        "47N02E304400",
+        "47N02E306100"
+      ],
+      "members": [
+        "NW-ID-47N02E300200-47N02E304400-47N02E306100"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W011502A",
+        "RP57N03W017200A",
+        "RP57N03W020301A"
+      ],
+      "members": [
+        "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-CBAB8C6B1E4B1211",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP11N03E254805",
+        "RP11N03E260006",
+        "RP11N03E267805",
+        "RP11N03E350605"
+      ],
+      "members": [
+        "ASM-ID-CBAB8C6B1E4B1211",
+        "ASM-ID-FDF25C7BB2AEE567",
+        "ID3-ID-29C6EF2B13A3C25B",
+        "ID3-ID-3F729CE31F7AA8AA",
+        "ID3-ID-622D0086651BBE4E",
+        "ID3-ID-7CD94ACE6D77FF52",
+        "ID3-ID-A4B09CE5A31B8300",
+        "ID3-ID-B88B5C178AD8F219"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "IDW-ID-49807DBB70A2B71D",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP13N05E060008",
+        "RP13N05E070006",
+        "RP13N05E077805",
+        "RP13N05E080005"
+      ],
+      "members": [
+        "ID3-ID-047111A9B763F356",
+        "ID3-ID-0CD2741DE2004748",
+        "ID3-ID-1247763A265091BF",
+        "ID3-ID-83E45FEACF023F0F",
+        "ID3-ID-869B51C5F9651D9B",
+        "ID3-ID-890BE39F607A939A",
+        "ID3-ID-8A7785FE13155D51",
+        "ID3-ID-C7268C7CE1FBD764",
+        "ID3-ID-CD3247680ECEC1FE",
+        "IDW-ID-00AED713FD4DF9F6",
+        "IDW-ID-0C87777D9E6AA0D7",
+        "IDW-ID-2D711A8742B51FF4",
+        "IDW-ID-40CB57CE274A5660",
+        "IDW-ID-49807DBB70A2B71D",
+        "IDW-ID-A2948F890CD655EA",
+        "IDW-ID-EAF64F34ACFB4CE6"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-26CF73958086ADEE",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP11N03E250006",
+        "RP11N03E260006",
+        "RP11N03E350006",
+        "RP11N03E350605"
+      ],
+      "members": [
+        "ASM-ID-179F3632882E3771",
+        "ASM-ID-26CF73958086ADEE",
+        "ASM-ID-2C24B41BDF078B1B",
+        "ASM-ID-75DEA306645871D0",
+        "ASM-ID-A9379232E78D6314",
+        "ASM-ID-D55EB0D6B6C2A7D1",
+        "ASM-ID-E05768AC5C6A6977",
+        "ASM-ID-F69B8E3A59869346",
+        "ASM-ID-FC5A4F96B31FDAAC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-A908F419AA4461EC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "45N03E280200",
+        "45N03E283700",
+        "45N03E292000",
+        "45N03E297300"
+      ],
+      "members": [
+        "ASM-ID-1A879EAD67FA1217",
+        "ASM-ID-A908F419AA4461EC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-FF46A0F1E02EC1CC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "44N02E012500",
+        "44N02E020200",
+        "44N02E020800",
+        "44N02E110200"
+      ],
+      "members": [
+        "IDW-ID-9C1BEF7D28973916",
+        "IDW-ID-FF46A0F1E02EC1CC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    }
+  ],
+  "cap": 40,
+  "limit_bytes": 1073741824,
+  "sites": [
+    {
+      "id": "PNW-53033-0126089001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "0126089001"
+      ],
+      "members": [
+        "PNA-CBD2282C8894BE56",
+        "PNW-53033-0126089001"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "PNW-53015-EV2401001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV2401001"
+      ],
+      "members": [
+        "PNW-53015-EV2401001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53015-EV2801001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV2801001"
+      ],
+      "members": [
+        "PNW-53015-EV2801001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53015-EV3301004",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "EV3301004"
+      ],
+      "members": [
+        "PNW-53015-EV3301001-EV3301004",
+        "PNW-53015-EV3301004"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53033-1221099001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "1221099001"
+      ],
+      "members": [
+        "PNW-53033-1221099001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53033-1321099001",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "1321099001"
+      ],
+      "members": [
+        "PNW-53033-1321099001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034760000000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034760000000"
+      ],
+      "members": [
+        "PNW-53041-034760000000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034792000000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034792000000"
+      ],
+      "members": [
+        "PNW-53041-034792000000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53041-034866001000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "034866001000"
+      ],
+      "members": [
+        "PNW-53041-034866001000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53053-0718291000",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "0718291000"
+      ],
+      "members": [
+        "PNW-53053-0718291000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNW-53061-27082500100100",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-sweep/index.json",
+      "parcels": [
+        "27082500100100"
+      ],
+      "members": [
+        "PNW-53061-27082500100100"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E230001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E230001"
+      ],
+      "members": [
+        "ASM-ID-07ADBE262D80C9CF",
+        "ASM-ID-6AB57BC93A9A0EBD",
+        "ASM-ID-806A184FF59D9336",
+        "ASM-ID-9F8C922D6B5952F4",
+        "ASM-ID-A241511C09804EC7",
+        "ASM-ID-B05DEEA24F307176",
+        "ASM-ID-D0BF373CE6C11816",
+        "ASM-ID-F8362A5DFFB25BFC",
+        "IDS-RP39N06E230001"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "CW-ID-RP37N05E070002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP37N05E070002"
+      ],
+      "members": [
+        "CW-ID-RP37N05E070002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP37N05E120001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP37N05E120001"
+      ],
+      "members": [
+        "CW-ID-RP37N05E120001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N03E090001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N03E090001"
+      ],
+      "members": [
+        "CW-ID-RP39N03E090001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N05E253000",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N05E253000"
+      ],
+      "members": [
+        "CW-ID-RP39N05E253000"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP39N05E361200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP39N05E361200"
+      ],
+      "members": [
+        "CW-ID-RP39N05E361200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP40N03E031200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP40N03E031200"
+      ],
+      "members": [
+        "CW-ID-RP40N03E031200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP40N03E090001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP40N03E090001"
+      ],
+      "members": [
+        "CW-ID-RP40N03E090001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "CW-ID-RP41N03E320001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/clearwater/index.json",
+      "parcels": [
+        "RP41N03E320001"
+      ],
+      "members": [
+        "CW-ID-RP41N03E320001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "GAP-ID-RP17N02E030800",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtid-gaps/index.json",
+      "parcels": [
+        "RP17N02E030800"
+      ],
+      "members": [
+        "GAP-ID-RP17N02E030800"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "GAP-ID-RP18N02E310001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtid-gaps/index.json",
+      "parcels": [
+        "RP18N02E310001"
+      ],
+      "members": [
+        "GAP-ID-RP18N02E310001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-42N03E330200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "42N03E330200"
+      ],
+      "members": [
+        "IDS-42N03E330200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-42N03E350200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "42N03E350200"
+      ],
+      "members": [
+        "IDS-42N03E350200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N02E060200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N02E060200"
+      ],
+      "members": [
+        "IDS-43N02E060200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E020200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E020200"
+      ],
+      "members": [
+        "IDS-43N07E020200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E030200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E030200"
+      ],
+      "members": [
+        "IDS-43N07E030200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E040200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E040200"
+      ],
+      "members": [
+        "IDS-43N07E040200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-43N07E100200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "43N07E100200"
+      ],
+      "members": [
+        "IDS-43N07E100200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N01E010200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N01E010200"
+      ],
+      "members": [
+        "IDS-44N01E010200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N01E130200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N01E130200"
+      ],
+      "members": [
+        "IDS-44N01E130200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E190200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E190200"
+      ],
+      "members": [
+        "IDS-44N07E190200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E200200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E200200"
+      ],
+      "members": [
+        "IDS-44N07E200200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E200800",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E200800"
+      ],
+      "members": [
+        "IDS-44N07E200800"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-44N07E340200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "44N07E340200"
+      ],
+      "members": [
+        "IDS-44N07E340200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-45N03E210200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "45N03E210200"
+      ],
+      "members": [
+        "IDS-45N03E210200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-45N04E310200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "45N04E310200"
+      ],
+      "members": [
+        "IDS-45N04E310200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP13N05E090005",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP13N05E090005"
+      ],
+      "members": [
+        "IDS-RP13N05E090005"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP14N05E170005",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP14N05E170005"
+      ],
+      "members": [
+        "IDS-RP14N05E170005"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E170605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E170605"
+      ],
+      "members": [
+        "IDS-RP15N04E170605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E180605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E180605"
+      ],
+      "members": [
+        "IDS-RP15N04E180004-RP15N04E180605",
+        "IDS-RP15N04E180605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E200605",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E200605"
+      ],
+      "members": [
+        "IDS-RP15N04E200605"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E280006",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E280006"
+      ],
+      "members": [
+        "IDS-RP15N04E280006"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP15N04E330006",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP15N04E330006"
+      ],
+      "members": [
+        "IDS-RP15N04E330006",
+        "IDS-RP15N04E330006-RP15N04E331805"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP38N06E110001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP38N06E110001"
+      ],
+      "members": [
+        "IDS-RP38N06E110001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E140001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E140001"
+      ],
+      "members": [
+        "IDS-RP39N06E140001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E206600",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E206600"
+      ],
+      "members": [
+        "IDS-RP39N06E206600"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP39N06E220001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP39N06E220001"
+      ],
+      "members": [
+        "IDS-RP39N06E220001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N05E120002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E120002"
+      ],
+      "members": [
+        "IDS-RP40N05E120002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N05E130001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N05E130001"
+      ],
+      "members": [
+        "IDS-RP40N05E130001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP40N06E180002",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP40N06E180002"
+      ],
+      "members": [
+        "IDS-RP40N06E180002"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E020001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E020001"
+      ],
+      "members": [
+        "IDS-RP41N02E020001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E100001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E100001"
+      ],
+      "members": [
+        "IDS-RP41N02E100001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N02E280001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N02E280001"
+      ],
+      "members": [
+        "IDS-RP41N02E280001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDS-RP41N03E270001",
+      "state": "ID",
+      "source": "docs/snowrecon_us/id-sweep/index.json",
+      "parcels": [
+        "RP41N03E270001"
+      ],
+      "members": [
+        "IDS-RP41N03E270001"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-45N04E260200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "45N04E260200"
+      ],
+      "members": [
+        "NW-ID-45N04E260200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-47N02E290200",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N02E290200"
+      ],
+      "members": [
+        "NW-ID-47N02E290200"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP57N03W030001A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W030001A"
+      ],
+      "members": [
+        "NW-ID-RP57N03W030001A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP60N01E130000A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP60N01E130000A"
+      ],
+      "members": [
+        "NW-ID-RP60N01E130000A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-CARSONCITY-702111--702112",
+      "state": "NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "702111",
+        "702112"
+      ],
+      "members": [
+        "NV-CARSONCITY-702111--702112"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-ELKO-7070007-7080091",
+      "state": "NV",
+      "source": "docs/nevada/index.json",
+      "parcels": [
+        "7070007",
+        "7080091"
+      ],
+      "members": [
+        "NV-ELKO-7070007-7080091"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NV-WASHOE-12601060--13001009",
+      "state": "NV",
+      "source": "docs/snowrecon_us/carson/index.json",
+      "parcels": [
+        "12601060",
+        "13001009"
+      ],
+      "members": [
+        "NV-WASHOE-12601060--13001009"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "OW2-53015-FB1DEF5112DD3BBB",
+      "state": "WA",
+      "source": "docs/snowrecon_us/orwa-assemblies-2/index.json",
+      "parcels": [
+        "EV2701001",
+        "EV3401001"
+      ],
+      "members": [
+        "OW2-53015-79990EDBACC4E0F8",
+        "OW2-53015-99848D3221191DB9",
+        "OW2-53015-E9E44F288A6A8221",
+        "OW2-53015-FB1DEF5112DD3BBB"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNA-62A42EDE66424BAB",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "027075000000",
+        "027144000000"
+      ],
+      "members": [
+        "PNA-27B363826C252930",
+        "PNA-62A42EDE66424BAB"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "PNA-7B71067C4DDC5C4E",
+      "state": "WA",
+      "source": "docs/snowrecon_us/pnw-assemblies/index.json",
+      "parcels": [
+        "EV1201001",
+        "EV1301002"
+      ],
+      "members": [
+        "PNA-7B71067C4DDC5C4E",
+        "PNA-816C70BEA6211985"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-00DDADFF0F88BE4F",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP17N02E090001",
+        "RP17N02E102400"
+      ],
+      "members": [
+        "ASM-ID-00DDADFF0F88BE4F",
+        "ASM-ID-B64B7BA1A6FFC3E4"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-2044D7BA75D374B8",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP40N03E100001",
+        "RP40N03E110002"
+      ],
+      "members": [
+        "ASM-ID-2044D7BA75D374B8",
+        "ASM-ID-2D694F2BE5F64F8E",
+        "ASM-ID-3BBE9241E1699CEA",
+        "ASM-ID-4BDDFBD1248DA986",
+        "ASM-ID-5ECA5C7A4CDAC89F",
+        "ASM-ID-87B0DC938B131C56",
+        "ASM-ID-9E0991711C106800",
+        "ASM-ID-AB44C6B601F040FB",
+        "ASM-ID-B94D9267BE7176AA",
+        "ASM-ID-BE8F1850815F8266",
+        "ASM-ID-DB3D546065B71EBC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-E48088C01FC85BB6",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E270200",
+        "48N01E340200"
+      ],
+      "members": [
+        "ASM-ID-51AC3379ABBBF05B",
+        "ASM-ID-799497B29AD7CDC1",
+        "ASM-ID-E48088C01FC85BB6",
+        "ASM-ID-F071B3087987C59E",
+        "ASM-ID-FB96F4E71F8D6F34"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-2427C73C3A9216BA",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP40N05E330001",
+        "RP40N05E340001"
+      ],
+      "members": [
+        "IDW-ID-1E28125EBA53F410",
+        "IDW-ID-2427C73C3A9216BA",
+        "IDW-ID-326EBDD04F919AEB",
+        "IDW-ID-B5CE2564F3443E7B",
+        "IDW-ID-E8B82CE351D22C66"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-287DCFD62598D4E8",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP15N04E070004",
+        "RP15N04E080004"
+      ],
+      "members": [
+        "IDW-ID-158927D1D204CFCC",
+        "IDW-ID-1C96AEB771EBFCA6",
+        "IDW-ID-1D8BA8B6DFC81AAA",
+        "IDW-ID-287DCFD62598D4E8",
+        "IDW-ID-5C88CEA3EBF1245B",
+        "IDW-ID-62F304BBD8251187",
+        "IDW-ID-7BF79DFC3465670A",
+        "IDW-ID-A518C411E7E62E10",
+        "IDW-ID-BAB3AE6C02E5B9BB",
+        "IDW-ID-D427AB569F95BD29",
+        "IDW-ID-D80EA4A9E891444E",
+        "IDW-ID-DFCCE15FCE972174",
+        "IDW-ID-F15F02CE33D0861D"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-47N01E260200-47N01E261300",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "47N01E260200",
+        "47N01E261300"
+      ],
+      "members": [
+        "NW-ID-47N01E260200-47N01E261300"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-6FE97C31F566E663",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "47N02E302500",
+        "47N02E304400",
+        "47N02E306100"
+      ],
+      "members": [
+        "ASM-ID-6FE97C31F566E663",
+        "NW-ID-47N02E300200-47N02E304400-47N02E306100"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-CEC2CAE29915CCE6",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP16N04E040006",
+        "RP16N04E043005",
+        "RP16N04E050006"
+      ],
+      "members": [
+        "ASM-ID-39BFAEB961960CC6",
+        "ASM-ID-CB1B7DD91A37DC18",
+        "ASM-ID-CEC2CAE29915CCE6",
+        "ID3-ID-0B08D9746C98A083",
+        "ID3-ID-82C14D1A134CF8F8",
+        "ID3-ID-AE03DF73A4FE7215",
+        "ID3-ID-B69BCB6094AA6670",
+        "ID3-ID-C504567ED283EAAF",
+        "ID3-ID-D7EC322B63A738E6",
+        "ID3-ID-E0C5F6AD7DD55845",
+        "ID3-ID-E35A08875D09C70F"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-C6A422C533A63781",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "48N01E215000",
+        "48N01E217200",
+        "48N01E217800"
+      ],
+      "members": [
+        "ASM-ID-C6A422C533A63781",
+        "ASM-ID-EE6E217113BBA2B7"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-10C478A264E1ADCC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP39N06E090001",
+        "RP39N06E160001",
+        "RP39N06E210001"
+      ],
+      "members": [
+        "IDW-ID-10C478A264E1ADCC",
+        "IDW-ID-7CEB198F6653404E"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+      "state": "ID",
+      "source": "docs/snowrecon_us/panhandle/index.json",
+      "parcels": [
+        "RP57N03W011502A",
+        "RP57N03W017200A",
+        "RP57N03W020301A"
+      ],
+      "members": [
+        "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "ASM-ID-CBAB8C6B1E4B1211",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "RP11N03E254805",
+        "RP11N03E260006",
+        "RP11N03E267805",
+        "RP11N03E350605"
+      ],
+      "members": [
+        "ASM-ID-179F3632882E3771",
+        "ASM-ID-26CF73958086ADEE",
+        "ASM-ID-2C24B41BDF078B1B",
+        "ASM-ID-75DEA306645871D0",
+        "ASM-ID-A9379232E78D6314",
+        "ASM-ID-CBAB8C6B1E4B1211",
+        "ASM-ID-D55EB0D6B6C2A7D1",
+        "ASM-ID-E05768AC5C6A6977",
+        "ASM-ID-F69B8E3A59869346",
+        "ASM-ID-FC5A4F96B31FDAAC",
+        "ASM-ID-FDF25C7BB2AEE567",
+        "ID3-ID-29C6EF2B13A3C25B",
+        "ID3-ID-3F729CE31F7AA8AA",
+        "ID3-ID-622D0086651BBE4E",
+        "ID3-ID-7CD94ACE6D77FF52",
+        "ID3-ID-A4B09CE5A31B8300",
+        "ID3-ID-B88B5C178AD8F219"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "IDW-ID-49807DBB70A2B71D",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "RP13N05E060008",
+        "RP13N05E070006",
+        "RP13N05E077805",
+        "RP13N05E080005"
+      ],
+      "members": [
+        "ID3-ID-047111A9B763F356",
+        "ID3-ID-0CD2741DE2004748",
+        "ID3-ID-1247763A265091BF",
+        "ID3-ID-83E45FEACF023F0F",
+        "ID3-ID-869B51C5F9651D9B",
+        "ID3-ID-890BE39F607A939A",
+        "ID3-ID-8A7785FE13155D51",
+        "ID3-ID-C7268C7CE1FBD764",
+        "ID3-ID-CD3247680ECEC1FE",
+        "IDW-ID-00AED713FD4DF9F6",
+        "IDW-ID-0C87777D9E6AA0D7",
+        "IDW-ID-2D711A8742B51FF4",
+        "IDW-ID-40CB57CE274A5660",
+        "IDW-ID-49807DBB70A2B71D",
+        "IDW-ID-A2948F890CD655EA",
+        "IDW-ID-EAF64F34ACFB4CE6"
+      ],
+      "published": "discretion",
+      "passed_at_source": false
+    },
+    {
+      "id": "ASM-ID-A908F419AA4461EC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "parcels": [
+        "45N03E280200",
+        "45N03E283700",
+        "45N03E292000",
+        "45N03E297300"
+      ],
+      "members": [
+        "ASM-ID-1A879EAD67FA1217",
+        "ASM-ID-A908F419AA4461EC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    },
+    {
+      "id": "IDW-ID-FF46A0F1E02EC1CC",
+      "state": "ID",
+      "source": "docs/snowrecon_us/idwy-assemblies-2/index.json",
+      "parcels": [
+        "44N02E012500",
+        "44N02E020200",
+        "44N02E020800",
+        "44N02E110200"
+      ],
+      "members": [
+        "IDW-ID-9C1BEF7D28973916",
+        "IDW-ID-FF46A0F1E02EC1CC"
+      ],
+      "published": "pass",
+      "passed_at_source": true
+    }
+  ],
+  "deferred": [
+    "IDS-RP15N04E180605",
+    "IDS-RP15N04E200605",
+    "IDS-RP15N04E280006",
+    "IDS-RP15N04E330006",
+    "IDS-RP38N06E110001",
+    "IDS-RP39N06E140001",
+    "IDS-RP39N06E206600",
+    "IDS-RP39N06E220001",
+    "IDS-RP40N05E120002",
+    "IDS-RP40N05E130001",
+    "IDS-RP40N06E180002",
+    "IDS-RP41N02E020001",
+    "IDS-RP41N02E100001",
+    "IDS-RP41N02E280001",
+    "IDS-RP41N03E270001",
+    "NW-ID-45N04E260200",
+    "NW-ID-47N02E290200",
+    "NW-ID-RP57N03W030001A",
+    "NW-ID-RP60N01E130000A",
+    "NV-CARSONCITY-702111--702112",
+    "NV-ELKO-7070007-7080091",
+    "NV-WASHOE-12601060--13001009",
+    "OW2-53015-FB1DEF5112DD3BBB",
+    "PNA-62A42EDE66424BAB",
+    "PNA-7B71067C4DDC5C4E",
+    "ASM-ID-00DDADFF0F88BE4F",
+    "ASM-ID-2044D7BA75D374B8",
+    "ASM-ID-E48088C01FC85BB6",
+    "IDW-ID-2427C73C3A9216BA",
+    "IDW-ID-287DCFD62598D4E8",
+    "NW-ID-47N01E260200-47N01E261300",
+    "ASM-ID-6FE97C31F566E663",
+    "ASM-ID-CEC2CAE29915CCE6",
+    "ASM-ID-C6A422C533A63781",
+    "IDW-ID-10C478A264E1ADCC",
+    "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+    "ASM-ID-CBAB8C6B1E4B1211",
+    "IDW-ID-49807DBB70A2B71D",
+    "ASM-ID-A908F419AA4461EC",
+    "IDW-ID-FF46A0F1E02EC1CC"
+  ],
+  "sierra_replay": {
+    "NV-CARSONCITY-702111--702112": {
+      "floor_m": 2245.8272649625746,
+      "stations": 23,
+      "method": "carson.floor_for"
+    },
+    "NV-WASHOE-12601060--13001009": {
+      "floor_m": 2206.5582754075867,
+      "stations": 18,
+      "method": "carson.floor_for"
+    }
+  }
+}

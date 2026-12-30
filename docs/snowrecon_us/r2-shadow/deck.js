@@ -1,3 +1,4 @@
+import {routeDetails, routeLine} from './route-detail.js';
 // Keep shadow evidence out of the live western deck and qualification checks.
 export function register(base, catalog, metrics, verdict, filters, context) {
   const id = 'r2-shadow', badge = 'R2 shadow — not adopted — not a pass';
@@ -7,6 +8,7 @@ export function register(base, catalog, metrics, verdict, filters, context) {
   const format = number => Number.isFinite(number) ? number.toFixed(2) : 'unknown';
   async function readSites() {
     const {readJSON, westernListing, snowValues} = context();
+    const routes = await routeDetails(readJSON).catch(() => new Map());
     const summary = await readJSON('snowrecon_us/r2-shadow/summary.json');
     const installed = states.filter(state => Object.hasOwn(summary.states, state));
     const shards = await Promise.all(installed.map(async state => {
@@ -16,8 +18,11 @@ export function register(base, catalog, metrics, verdict, filters, context) {
     }));
     shards.flat().sort((a,b)=>a.parcels.length-b.parcels.length).forEach(({geometry,neighbors,...v},i)=>{
       Object.assign(v,{deck:'west-us',deck_rank:i+1,snowHold:true,calibration:{gates:{capacity:{value:null}}}});
-      snowValues.set(v.snowrecon_id,v);
-      listings.push({...westernListing(v),westGeometry:geometry,westNeighbors:neighbors,r2State:v.state});
+      const detail = routes.get(v.snowrecon_id);
+      const studyRoutes = detail?.return_line && detail.cat ?
+        {ski:detail.return_line.polyline,road:detail.cat.polyline} : undefined;
+      snowValues.set(v.snowrecon_id,{...v,routeDetail:detail});
+      listings.push({...westernListing(v),westGeometry:geometry,westNeighbors:neighbors,studyRoutes,r2State:v.state});
     });
   }
   function plots(tab) {
@@ -57,11 +62,12 @@ export function register(base, catalog, metrics, verdict, filters, context) {
     return `<details open id="snow-section-checklist"><summary>Snow and terrain evidence</summary><div class="snow-metrics" id="r2Evidence">
       <strong>${badge}</strong><div>${escHtml(v.parcels.join(' · '))}</div>
       <div>R0 fit ${escHtml(v.r0_status || 'unknown')} · R2 floor ${format(v.floor_m)} m · SE ${format(v.se_m)} m</div>
-      <div>${format(v.vertical_m)} m above R2 floor · ${format(v.return_m)} m intermediate return</div>
+      <div>${v.routeDetail?"Original 10 m screen · ":""}${format(v.vertical_m)} m above R2 floor · ${format(v.return_m)} m intermediate return</div>
       ${miss ? `<div>R2 discretion · ${escHtml(miss.gate)} · ${miss.value} m · ${Math.abs(miss.margin)} m under ${miss.threshold} m</div>` : ''}
       <div>Private tracked · ${format(v.days_without_refill)} days · road ${format(v.road_m)} m</div>
       ${v.bitterroot?'<div>Regional lidar confirmed 0 of 14 other sites. This parcel group was outside that study.</div>':''}
-      <div>Would pass if R2 adopted? ${escHtml(v.would_pass_if_R2)}</div>${evidence}</div></details>`;
+      <div>${v.routeDetail?"Original 10 m R2 result · would pass? ":"Would pass if R2 adopted? "}${escHtml(v.would_pass_if_R2)}</div>
+      ${routeLine(v.routeDetail)}${evidence}</div></details>`;
   }
   return [()=>request ||= readSites().catch(error=>{request=null; throw error;}),plots,tabs,details,status,filter];
 }
