@@ -42,6 +42,10 @@ const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
         assert.ok(text.includes(row.block_id));
         if(row.area.endsWith(', ID')){
           assert.ok(text.includes(row.lidar_followup));
+          if(row.lots[0].startsWith("Boundary:")){
+            assert.ok(row.lidar_audit.length>=3);
+            for(const line of row.lidar_audit) assert.ok(text.includes(line),line);
+          }
           for(const line of row.dd_lines||[]) assert.ok(text.includes(line),line);
         }
         if(deep.lines[row.snowrecon_id]){

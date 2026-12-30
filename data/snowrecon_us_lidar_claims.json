@@ -946,5 +946,29 @@
     "id": "FSE-359-ID-A952B34CAA478377",
     "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
     "status": "fails_on_lidar"
+  },
+  "RP62N02W330000A": {
+    "lane": "NEIGHBOUR-LIDAR-BOUNDARY",
+    "id": "FSE-359-ID-16E8C3775346C2EE",
+    "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
+    "status": "fails_on_lidar"
+  },
+  "RP61N02W030000A": {
+    "lane": "NEIGHBOUR-LIDAR-BOUNDARY",
+    "id": "FSE-359-ID-D5805C2192EB1AF7",
+    "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
+    "status": "fails_on_lidar"
+  },
+  "RP63N03W110000A": {
+    "lane": "NEIGHBOUR-LIDAR-BOUNDARY",
+    "id": "FSE-359-ID-02EE0098734A1C4F",
+    "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
+    "status": "fails_on_lidar"
+  },
+  "RP60N01E110000A": {
+    "lane": "NEIGHBOUR-LIDAR-BOUNDARY",
+    "id": "FSE-360-ID-C92B5E0791ADFE31",
+    "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
+    "status": "fails_on_lidar"
   }
 }
