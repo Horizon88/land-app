@@ -223,7 +223,7 @@ STORY_US = (
 )
 STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
-    STORY: ((*STORY_US, "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
+    STORY: ((*STORY_US, "docs/snowrecon_candidate_book_v2.json", "docs/snowrecon_terrain.json", "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
              "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
              "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
              "docs/snowrecon_us/lidar-blocks-wywaut.json",

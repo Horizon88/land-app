@@ -19,9 +19,11 @@ The generated file contains a shared citation index and a record per inventory I
 
 ## What readers can rely on
 
+The visible summary uses three or four sentences. Whole metres are for reading only. Expand Sources for exact measurements, model labels, nearby resorts and uncertainty. HON-010 distinguishes mapped lift endpoints, survey relief and the full resort. Akaigawa uses the two-lot candidate book entry throughout.
+
 The top block uses the same ID and tab as Getting there. The warning and unscored explanation on Honshu are the existing display-order findings. A disused lift identifies a piece of infrastructure. Its mapped status need not match the surrounding resort. Neither the resort name nor the municipal facility's management history establishes ownership of a particular parcel. Sale, transfer, easement and operating details remain unknown outside the cited evidence.
 
-The core release supplies map context on all cards. HON-010 and Sweet Grass have reviewed background. Detailed research for the other Japan and US priority sites belongs to the regional facts lanes. Until reviewed they stay Tier 2, even when a nearby resort has a name. Unknown on an automatic card means the supplied evidence does not establish the fact. It makes no claim of a title search. The priority research target is still open.
+The Japan research file covers 365 IDs. The [site log](evidence/site_story_jp/README.md) lists the searches and their limits. HON-013 and HON-018 carry conflicting status reports. Sweet Grass has separate reviewed background. An unknown result means the evidence does not establish the fact. No private title records were accessed.
 
 | Card text | Evidence |
 | --- | --- |
@@ -51,10 +53,11 @@ Japan reports the nearest matched JMA AMeDAS station's most frequent wind direct
 ### Reviewed background
 
 - HON-010 uses OSM way 1201230619 and Wikidata Q11386108. Lift ways 453532969 and 453532970 are disused. The facility report (pp. 1 and 3), Matsumoto's strategy (pp. 4–8) and Japanese Wikipedia revision 100336562 document the dates, resort size, west slope, expansion and transfer study. The reported management term has ended. The study is not evidence of a sale. Funding for a later master plan remains unknown.
+- The supplied project history identifies a January 2022 closing and a conservation easement in the 2021 decision for [USFS Custer Gallatin project 56687](https://www.fs.usda.gov/project/?project=56687). The project page returned HTTP 403 on this recheck. The [prior audit](snowrecon_us/sweetgrass/README.md) could not confirm the recorded instrument. The three-lot vertical is measured above the snow line and the single base lot’s pass does not transfer to the block.
 - Sweet Grass uses the Montana due-diligence summary and the separate site audit. A state-layer non-hit cannot clear the PAD-US historic or cultural overlap. Winter access, federal terms and sale availability still require verification.
 
 ### Rebuild
 
-Run `python3 scripts/snowrecon_story.py` and `python3 scripts/check_snowrecon_story.py` offline. The small presentation product is built from the committed gazetteer, station observations, source manifest and any regional files. Each dated source pin records the retrieval response and byte hash. Only the selected facility names, status, representative points and derived measurements are retained. OpenSkiMap uses OpenStreetMap contributors' data (ODbL). The maps and checks are for screening only.
+Run `python3 scripts/snowrecon_story.py` and `python3 scripts/check_snowrecon_story.py` offline. The small presentation product is built from the committed gazetteer, station observations, source manifest and any regional files. For Japan, run `python3 scripts/snowrecon_story_japan.py` first. Document and canonical source hashes are distinct from the dated search summaries described in the [Japan evidence log](evidence/site_story_jp/README.md). Only the selected facility names, status, representative points and derived measurements are retained. OpenSkiMap uses OpenStreetMap contributors' data (ODbL). The maps and checks are for screening only.
 
 For a new inventory, use Playwright with Chrome, the pinned Honshu area file, and the lifts and elevation cache under `~/.cache/snowrecon/story`. Run `python3 scripts/snowrecon_story_snapshot.py`. Terrain filenames encode the source and tile indices for `snowrecon_story_terrain.source`. Null pins indicate unavailable inputs. Run `python3 scripts/snowrecon_story_wind.py --retrieved YYYY-MM-DD` with a cache retrieved on that date. Review all changed hashes and free text before updating the privacy digest. Run `node tests/snowrecon_story_browser.cjs --capture` for six screenshots. The browser test compares the live registry digest including coordinates, score fields and lazy cards.
