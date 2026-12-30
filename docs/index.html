@@ -1284,6 +1284,16 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
+  const saleTitle=await readJSON('snowrecon_us/sale-title.json').catch(()=>({}));
+  function saleTitlePanel(id){
+    if(!Object.hasOwn(saleTitle,id))return '';
+    const path='data/snowrecon_us_due_diligence/'+encodeURIComponent(id)+'.title.json';
+    const href=location.hostname==='rawcdn.githack.com' || location.hostname==='localhost' || location.hostname==='127.0.0.1'
+      ? '../'+path : 'https://github.com/Horizon88/land-app/blob/main/'+path;
+    return `<section class="snow-metrics" data-sale-title style="overflow-wrap:anywhere"><strong>Sale and title</strong>
+      ${saleTitle[id].map(line=>'<div>'+escHtml(line)+'</div>').join('')}
+      <a href="${escHtml(href)}" target="_blank" rel="noopener">Lot records and sources</a></section>`;
+  }
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
   const accessRights=await readJSON('snowrecon_us/access-rights.json').catch(()=>({}));
   const ddNewLeads=await readJSON('snowrecon_us/dd-new-leads.json').catch(()=>({}));
@@ -7800,6 +7810,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </div>`;
     }
     const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
+        ${img.endsWith('-slope.jpg')?'<small>Archived slope image · see Map for the current steepness scale.</small>':''}
         <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
@@ -7812,6 +7823,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
         ${westEvidence(pid,r.review)}
+        ${typeof saleTitlePanel==="function"?saleTitlePanel(pid):""}
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}

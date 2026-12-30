@@ -27,6 +27,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_forest_review.py
       - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
       - run: python3 scripts/snowrecon_day1.py --dry-run
+      - run: python3 scripts/check_snowrecon_registry_worklist.py
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_hb035_tomamu.py
@@ -125,6 +126,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_shadow_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/dd_mt_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/dd_new_leads_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/sale_title_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/sweetgrass_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/owner_blocks_west_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_id_browser.cjs
