@@ -89,3 +89,30 @@ def test_privacy_and_unsent_drafts():
             assert "@" not in text
     code = Path(sg.__file__).read_text()
     assert not re.search(r"\.post\(|\.send\(|smtplib|mailto:", code, re.I)
+
+
+def test_steep_review_requires_both_clear_routes_and_no_other_miss():
+    reviews = {k for k, r in rows.items() if r["status"] == "confirmed_with_steep_review"}
+    assert len(reviews) == 12
+    assert {"base-north-west", d["preferred"], "-".join(sg.sg.IDS)} <= reviews
+    for r in rows.values():
+        assert r["status"] == sg.classify(r)
+        if r["status"] != r["strict_status"]:
+            assert r["strict_status"] == "fails_on_lidar"
+            assert (
+                r["connected"]
+                and set(r["failed"]) == {"steep"}
+                and r["cat_hits"] == r["return_hits"] == 0
+            )
+    r = rows[d["preferred"]]
+    for changes in [
+        dict(cat_hits=1),
+        dict(return_hits=None),
+        dict(connected=False),
+        dict(failed={"road": -1, "steep": -1}),
+    ]:
+        assert sg.classify(dict(r, **changes)) == "fails_on_lidar"
+    assert (
+        sg.route.read(sg.CLAIMS)["+".join(sorted(sg.sg.IDS.values()))]["status"]
+        == rows["-".join(sg.sg.IDS)]["status"]
+    )

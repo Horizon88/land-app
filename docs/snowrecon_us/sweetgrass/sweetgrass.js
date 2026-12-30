@@ -3,7 +3,7 @@ let evidence;
 const url = new URL('./sweetgrass.json', import.meta.url);
 const title = s => s.charAt(0).toUpperCase()+s.slice(1);
 const label = r => r.lots.length===5 ? 'All five' : r.lots.map(title).join(' + ');
-const verdict = {confirmed:'Clears R0',fails_on_lidar:'Fails R0',boundary_review:'Boundary review',weakened:'Discretion only'};
+const verdict = {confirmed_with_steep_review:'steep terrain review',confirmed:'Clears R0',fails_on_lidar:'Fails R0',boundary_review:'Boundary review',weakened:'Discretion only'};
 const units = {floor:'m',vertical:'m',intermediate:'m',capacity:'days',road:'m'};
 const names = {floor:'Above floor',vertical:'Relief',intermediate:'Return',road:'Road',capacity:'Capacity'};
 const section = id => id.slice(4,7).replace(/^0+/,'')+'N '+id.slice(9,12).replace(/^0+/,'')+'E §'+id.slice(-3,-1);
@@ -43,7 +43,7 @@ async function closePanel(){
   const best=d.layouts[d.preferred], patent=d.title.glo['40111708101010000'].rows[0];
   const cases=Object.entries(d.layouts).map(([key,v])=>{
     const margins=Object.entries(v.failed).filter(([k])=>k!=='steep').map(([k,n])=>k+' margin '+n).join(' · ');
-    return '<p><b>'+key.split('-').map(title).join(' + ')+'</b><br>'+v.vertical_m+' m above floor · '+v.return_m+
+    return '<p><b>'+key.split('-').map(title).join(' + ')+'</b> · '+(v.connected?verdict[v.status]:'disconnected diagnostic')+'<br>'+v.vertical_m+' m above floor · '+v.return_m+
       ' m return · '+v.steep_max_run_m+' m steep run · '+v.road_m+' m to road<br>'+v.reason+
       (margins?'<br>'+margins:'')+'</p>';
   }).join('');
@@ -52,7 +52,7 @@ async function closePanel(){
   const lots=Object.entries(d.neighbors).filter(([,v])=>v.basis!=='benchmark').map(([id,v])=>
     '<li>'+id+' · '+v.acres.toFixed(2)+' acres · '+v.prop_type+' · '+v.basis+'</li>').join('');
   return `<div data-sg-close><strong>Road comparison · Base + North + East</strong>
-    <div>East reaches the mapped road and keeps the ${best.return_m} m return. The cat loop and return avoid sustained steep cells. Capacity drops from ${d.layouts['base-north-west'].days.toFixed(2)} to ${best.days.toFixed(2)} days. This comparison does not change your selected lots.</div>
+    <div>Both three-lot alternatives need steep terrain review. East reaches the mapped road and keeps the ${best.return_m} m return. The cat loop and return avoid sustained steep cells. Capacity drops from ${d.layouts['base-north-west'].days.toFixed(2)} to ${best.days.toFixed(2)} days. This comparison does not change your selected lots.</div>
     <div>No verified public approach. The benchmark has a 749.45 m gap. The first mapped winter service starts 22.86 km along that approach, or 22.11 km from the mapped start on East. Winter access remains unknown.</div>
     <div><a href="${patent.url}" target="_blank" rel="noopener">Forest Service exchange patent ${patent.accession}</a> · signed 16 November 2021 for the base section. Federal reservation flagged, mineral reservation not flagged. Recorded rights unverified.</div>
     <div>Federal historic or cultural easement · ${d.easements.overlap_m2.toFixed(2)} m² on the base, ${d.easements.easement_pct.toFixed(5)}% of the benchmark. Terms unknown. South has an authorized oil and gas lease overlap. Resort and club check pending.</div>
@@ -65,6 +65,7 @@ async function closePanel(){
 
 export async function attach(map,slot,initial='base') {
   const [data,close]=await Promise.all([load(),closePanel()]);
+  const audit=await followup;
   if(!slot.isConnected || !map.getContainer().isConnected) return;
   const panel=document.createElement('section');
   panel.id='sweetGrass';
@@ -129,7 +130,7 @@ export async function attach(map,slot,initial='base') {
         (lot.strips.length?lot.strips.map(s=>'PAD-US strip excluded · '+s.max_depth_m+' m inward · '+s.area_m2+' m² · deepest at '+[...s.deepest_lonlat].reverse().join(', ')).join('<br>'):'No PAD-US overlap')+'</div>';
     });
     panel.querySelector('[data-result]').innerHTML=`
-      <strong>${review?data.card.tier:verdict[row.status]} · ${label(row)}</strong>
+      <strong>${review?data.card.tier:verdict[audit?.layouts[select.value]?.status||row.status]} · ${label(row)}</strong>
       <div>${misses.join('<br>')}</div>
       <div>Teal · best 15–25° return ${row.return_m} m. ${exposure(row.return_exposure)}</div>
       ${review?`<div>Violet dots · cat ascent ${row.loop_cat.length_m.toFixed(2)} m to the return start. Blue dashes · summit cat ascent ${row.cat.length_m.toFixed(2)} m from the foot of the north return. Its upper end differs from the return start. Both cat lines, return and west descent touch no cells in steep runs ≥100 m.</div>`:''}

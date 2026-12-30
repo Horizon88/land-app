@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs');
+const audit=require('../docs/snowrecon_us/sweetgrass/close.json');
 const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
@@ -40,7 +41,7 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
         await page.selectOption('#sweetGrass select',id);
         const text=await page.textContent('#sweetGrass');
         assert.ok(text.includes(String(row.return_m)));
-        assert.ok(text.includes(id==='base'?'Clears R0':id===data.card.sweetGrass?data.card.tier:'Fails R0'));
+        assert.ok(text.includes(id==='base'?'Clears R0':audit.layouts[id]?.status==='confirmed_with_steep_review'?data.card.tier:'Fails R0'));
         assert.ok((await page.innerText('.snow-progress')).includes(data.base_id));
         assert.ok(await page.locator('.sg-return').count());
         assert.ok(await page.locator('.sg-lot').count()>=5);

@@ -466,6 +466,12 @@ def close_title(work, data):
     )
 
 
+def classify(r):
+    if r["connected"] and set(r["failed"]) == {"steep"} and r["cat_hits"] == r["return_hits"] == 0:
+        return "confirmed_with_steep_review"
+    return r["strict_status"]
+
+
 def comparison(work):
     results = {}
     for names in groups():
@@ -493,6 +499,8 @@ def comparison(work):
         else:
             reason = "Preferred for road reach among the longest verified returns on up to three lots."
         r["reason"] = reason
+        r["strict_status"] = r["status"]
+        r["status"] = classify(r)
         for item in ("cat", "tracked", "return_line", "cat_loop"):
             obj = r.get(item)
             if obj:
@@ -595,7 +603,7 @@ def publish(work):
         lane="SWEET-GRASS-CLOSE",
         source=str(OUT.relative_to(ROOT)),
         id=FULL,
-        status="confirmed_with_steep_review",
+        status=layouts["-".join(sg.IDS)]["status"],
     )
     CLAIMS.write_text(json.dumps(claims, indent=2, ensure_ascii=False) + "\n")
 
