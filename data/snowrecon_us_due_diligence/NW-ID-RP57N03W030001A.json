@@ -365,7 +365,15 @@
         "drafts": [
           "bonner_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 6535.992118500621,
+          "share": 0.4382009325017387,
+          "source": "LRI",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       },
       {
         "length_m": 4.744768687254783,
@@ -384,7 +392,15 @@
         "drafts": [
           "bonner_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 0,
+          "share": 0.0,
+          "source": null,
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       }
     ],
     "unknown_km": 14.920258711537464,
@@ -3044,7 +3060,10 @@
     },
     "county_sources": [
       "Bonner"
-    ]
+    ],
+    "framework_queries": {
+      "LRI": "NW-ID-RP57N03W030001A.LRI"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",

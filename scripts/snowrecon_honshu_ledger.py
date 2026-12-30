@@ -255,6 +255,11 @@ def record(code, lots, origin, site=None):
     )
 
 
+def closed_holds():
+    """Keep unassembled survey requests separate from ranked parcel hypotheses."""
+    return inputs.cached_payload(inputs.HONSHU_CLOSED)["rows"]
+
+
 def ingest():
     sources = inputs.cached_payload(inputs.HONSHU_RESORTS)["sites"]
     known = set(b.MANIFEST) | {
