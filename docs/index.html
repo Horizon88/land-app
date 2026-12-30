@@ -1296,6 +1296,40 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const neighbourEvidence=Object.assign({},...await Promise.all(['neighbour-evidence','block-retries'].map(file=>readJSON('snowrecon_us/'+file+'.json').catch(()=>({})))));
+  const ownerTravel=await readJSON('snowrecon_us/owner-travel.json').catch(()=>({}));
+  function ownerTravelPanel(pid){
+    const row=ownerTravel[pid];
+    if(!row)return '';
+    function ownership(x){
+      if(!x.owner_type)return '';
+      const label=x.owner_type==='unknown'?'unknown ('+x.source+', '+x.status+')':x.owner_type;
+      const block=x.one_block==null?'':x.one_block?' · one recorded block':' · separate recorded blocks';
+      const classes=x.one_class==null?'':x.one_class?' · same class':' · mixed classes';
+      return '<div>Owner class · '+escHtml(label)+' · recorded owners '+(x.owners_count??'unknown')+classes+block+'</div>';
+    }
+    const summary=ownership(row);
+    return (summary?wrap(summary):'')+comparisons();
+    function wrap(body){return '<div class="snow-metrics" data-owner-class>'+body+'</div>';}
+    function comparisons(){
+      return (row.comparisons||[]).map(key=>{
+        const x=ownerTravel[key], km=x.getting_there, lots=key.split('+');
+        const verdict=x.assessment==='pass'?'Terrain gates met':x.assessment==='discretion'?'Discretion only':'Steep terrain review';
+        const gap=x.shortfall?' · '+(-x.shortfall.margin)+' m short of '+x.shortfall.threshold+' m':'';
+        return `<section class="snow-metrics" data-layout-comparison style="overflow-wrap:anywhere;padding:10px;border:1px solid #56728d;border-radius:8px">
+          <strong>Compare · ${lots.length} lot${lots.length===1?'':'s'}</strong>
+          <div>${escHtml(lots.join(' + '))}</div>
+          <b>${verdict}</b> · ${x.vertical_m} m above floor · return ${x.return_m} m${gap}
+          ${x.assessment==='steep terrain review'?'<div>Review sustained slopes above 35°. The mapped cat and return routes avoid them.</div>':''}
+          ${ownership(x)}
+          <div>Resort check including added lots · ${escHtml(x.resort)}</div>
+          <div><b>Getting there</b> · straight-line km from this layout</div>
+          <div>Airstrip ${km.strip} · public airport ${km.public} · airline airport ${km.airline} · major airport ${km.major}</div>
+          <div>Town ${km.town} · city 50k+ ${km.city50k} · city 100k+ ${km.city100k}</div>
+          <small>Keep, Pass and map pins apply to the parent site. Access, deeds and sale require separate checks.</small>
+        </section>`;
+      }).join('');
+    }
+  }
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const [saleTitle,subsurface]=await Promise.all(['sale-title','subsurface'].map(key=>
     readJSON('snowrecon_us/'+key+'.json').catch(()=>({}))));
@@ -7885,6 +7919,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${typeof ownerTravelPanel==='function'?ownerTravelPanel(pid):''}
         ${typeof neighbourEvidence!=='undefined' && Object.hasOwn(neighbourEvidence,pid)?`<div class="snow-metrics" data-neighbour-evidence style="overflow-wrap:anywhere">${escHtml(neighbourEvidence[pid])}</div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
         ${westEvidence(pid,r.review)}
