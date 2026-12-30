@@ -117,19 +117,24 @@ def test_access_claims_and_dd():
         == {r["id"] for r in e.read(d.DATA / "handoff_dd.json")["sites"]}
     )
     claims = e.read(d.ROOT / "data/snowrecon_us_lidar_claims.json")
-    lots = set()
-    for k, v in claims.items():
-        if v["lane"] == "FS-EDGE-ORNVUT":
-            lots.update(k.split("+"))
-    measured = {uid for s in report["sources"].values() for uid in s["layouts"]}
-    assert lots == {
-        k.split(":")[1]
-        for entries in ledger.values()
-        for a in entries
-        for r in a["layouts"]
-        if r["snowrecon_id"] in measured
-        for k in r["lots"]
-    }
+    plan = e.read(d.DATA / "plan.json")
+    layouts = {r["snowrecon_id"]: r for entries in ledger.values()
+               for a in entries for r in a["layouts"]}
+    assert set(plan["measured"]) == {uid for s in report["sources"].values() for uid in s["layouts"]}
+    for key, claim in claims.items():
+        if claim["lane"] != "FS-EDGE-ORNVUT":
+            continue
+        uid = claim["id"]
+        row = layouts[uid]
+        assert key == "+".join(sorted(k.split(":")[1] for k in row["lots"]))
+        assert plan["measured"][uid]["lots"] == row["lots"]
+        assert claim["status"] == row["lidar_class"] == plan["measured"][uid]["status"]
+    pending = [v for v in plan["pending"] if v["id"].startswith("FSE-BearRiverPlateau-")]
+    assert len(pending) == 10
+    assert any(v["id"] == "FSE-BearRiverPlateau-UT-ABB5F8E5EF30A0E8" for v in pending)
+    for v in plan["pending"]:
+        assert v["status"] == "pending_lidar" and v["reason"]
+        assert v["id"] not in plan["measured"] and not layouts[v["id"]].get("window")
     for v in cards:
         assert not v["known_lots"] and v["passed"] == (v["tier"] == "pass")
         assert v["block_basis"] == d.NO and not v["same_owner"]

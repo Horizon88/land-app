@@ -1,6 +1,6 @@
 """Audit and publication for the OR/NV/UT forest edge shards."""
 
-import re, subprocess, json, sys
+import gzip, re, subprocess, json, sys
 from collections import Counter
 import snowrecon_fs_edge_ornvut as d
 from snowrecon_fs_edge_ornvut import e, W, ROOT, DATA, read, save, guard
@@ -264,42 +264,58 @@ def publish():
         ],
     )
     save(OUT / "ornvut-access.json", access)
+    publish_claims()
+
+
+def publish_claims():
+    """Index exact measured layouts while keeping shared parcel reservations disjoint."""
     claims = ROOT / "data/snowrecon_us_lidar_claims.json"
-    db = read(claims)
-    groups = []
-    for uid in refs:
-        path = W / (uid + ".result")
-        if not path.exists():
+    lane = "FS-EDGE-ORNVUT"
+    db = {k: v for k, v in read(claims).items() if v["lane"] != lane}
+    reserved = {pid for key in db for pid in key.split("+")}
+    layouts = []
+    for st in STATES:
+        with gzip.open(OUT / (st + ".ledger.json.gz")) as stream:
+            layouts.extend(r for a in json.load(stream) for r in a["layouts"])
+    measured = {}
+    for row in layouts:
+        if row["lidar_class"] not in ("confirmed", "confirmed_with_steep_review",
+                                      "weakened", "fails_on_lidar"):
             continue
-        row = read(W / "sites" / (uid + ".json"))
-        result = read(path)
-        lots = {i.split(":")[1] for i in row["lots"]}
-        rows = [(uid, result)]
-        for other in groups.copy():
-            if lots & other[0]:
-                groups.remove(other)
-                lots.update(other[0])
-                rows.extend(other[1])
-        groups.append((lots, rows))
-    for lots, rows in groups:
-        uid, result = min(
-            rows, key=lambda pair: (e.RANK.index(pair[1]["tier"]), pair[0])
-        )
-        k = "+".join(sorted(lots))
-        assert not any(lots & set(i.split("+")) for i in db if i != k)
-        assert k not in db or db[k]["id"] == uid
-        db[k] = dict(
-            lane="FS-EDGE-ORNVUT",
-            id=uid,
-            source=str((DATA / "report.json").relative_to(ROOT)),
-            status=result.get("check", {}).get("status", "fails_on_lidar"),
-        )
+        assert row.get("window")
+        measured[row["snowrecon_id"]] = dict(lots=row["lots"], status=row["lidar_class"],
+                                              window=row["window"])
+    # A measured footprint can overlap a stronger or smaller layout. Keep that
+    # evidence in the plan without reserving a synthetic union in the registry.
+    for row in sorted(layouts, key=lambda r: (e.RANK.index(r["tier"]), len(r["lots"]), r["snowrecon_id"])
+                      if r["snowrecon_id"] in measured else (len(e.RANK),)):
+        uid = row["snowrecon_id"]
+        if uid not in measured:
+            continue
+        lots = {k.split(":", 1)[1] for k in row["lots"]}
+        if reserved & lots:
+            continue
+        reserved.update(lots)
+        db["+".join(sorted(lots))] = dict(lane=lane, id=uid,
+            source=str((DATA / "plan.json").relative_to(ROOT)), status=row["lidar_class"])
     claims.write_text(json.dumps(db, indent=2) + "\n")
+    plan = read(DATA / "plan.json")
+    covered = {lot for v in measured.values() for lot in v["lots"]}
+    plan["measured"] = measured
+    plan["pending"] = [
+        dict(id=r["snowrecon_id"], lots=r["lots"], status="pending_lidar",
+             reason="Exact layout unmeasured. 10 m screen: " + r["tier_10m"] +
+                    " on " + str(r["binding_gate"]))
+        for r in layouts if r["snowrecon_id"] not in measured and set(r["lots"]) <= covered
+    ]
+    save(DATA / "plan.json", plan)
 
 
 if __name__ == "__main__":
     for cmd in sys.argv[1:]:
-        if cmd == "known":
+        if cmd == "claims":
+            publish_claims()
+        elif cmd == "known":
             known()
         elif cmd == "lidar":
             e.lidar(batches)
