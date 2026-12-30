@@ -43,3 +43,10 @@ Nested options share the same elevation grid. An optimum on a superset proves th
 The US profile comparison reconstructs horizontal step lengths from the measured grid, verifies total length and vertical against the audit and samples at complete 10 m intervals. D2 compares successive 30 m chords on those profiles. A stored US route is insufficient to infer a D0 patch. The Sweet Grass benchmark remains all three lots together, with 480.45 m D1 on the surveyed profile. Base + East is the existing recommended layout. Its polyline matches the archived Base profile exactly. The profile supplies 440.54 m D1. This survey makes no new US lead or title finding.
 
 No full DEM1A or DEM5A surface covers 上砂川 or 幌加内. DEM5B and DEM5C also fall short. Only the coarser GSI DEM at zoom 14 covers each footprint completely. Those estimates confer no eligibility. 幌加内's lot number remains unknown. For 枝幸 the matching archive is 01514. The search outline is only a partial intersection with the large lot. It cannot establish the whole lot's eligibility.
+
+### North44 search windows
+
+All 15 north44 outlines are sampling windows. Their strip edges are survey boundaries. No window supplies a cadastral return verdict. The list comparison leaves all 15 pending, including N44-03 and N44-12, which sample the same 歌登大曲 1541-1 lot.
+
+- N44-10 measures the search window only. The whole 歌登毛登別 1548-1 polygon in the archive covers 1,068.2200657145698 ha in this projection. Its separate land screen records 131,114.59532054706 m² of farm overlap (1.227411837024798%, maximum width 90.47599914582057 m). That restriction holds all 46 tested land combinations. Whole-lot return is unmeasured. The window's 179.72 m D1 cannot establish a lot result.
+- N44-04 is a search area, lot boundaries unknown. Its coarse estimate describes only the search window. N44-02 and N44-07 likewise have no mapped lot.

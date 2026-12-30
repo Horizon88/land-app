@@ -3049,21 +3049,21 @@ USA,nevada,NV-LANDER-1332007,none,False,nevada,recompute_pending_lidar • no li
 USA,nevada,NV-ELKO-8100004,none,False,nevada,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending
 USA,nevada,NV-NYE-748104,none,False,nevada,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending
 USA,nevada,NV-LANDER-1329002,none,False,nevada,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-02,none,False,8d23a999d0256751c6aa54a7fae6d4af960ee65bbcd13e2bdf17a96832c86ffa,Missing interior DEM1A tile 17/117293/47630,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-03,none,False,208a547dfe501ca264025d6c47c2e41900cf28037be91994290168b80dacc0fc,Missing interior DEM1A tile 17/117431/47320,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-04,none,False,featured footprint,"no_lidar_coverage • older estimate, return unknown",national forest,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-06,none,False,743906eb18f0980173c94b4cedf44fcdeef99dc5748763fe8cf2c7a9a824f1fa,Missing interior DEM1A tile 17/117444/47613,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-07,none,False,dd061071b3d2396a1be9768e6cc07e44d924cd994da4fe40381063747931ca36,Missing interior DEM1A tile 17/117299/47619,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-08,none,False,69c20ed255730471d651c4572b004913dd626b85e9ee4361fc1a08a31ee75faa,Missing interior DEM1A tile 17/117490/47481,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-09,none,False,2a9147388a230902d5be3d93328ad5db58e0a8e04fc7758222db5d904e388711,Missing interior DEM1A tile 17/117415/47451,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-10,none,False,featured footprint,,blocked,177.37798452713645,163.24660361450145,27.377984527136448,28.246603614501453,pass,179.72124406302615,179.6641800299834,29.72124406302615,44.66418002998341,pass,153.00383272542834,152.5609031762467,3.003832725428339,17.56090317624671,pass
-Japan,north44,N44-11,none,False,6bc8e4e0d46fa1d77e3b327f5610d7a06df630bf275a97b09bc41e82e219a85f,DEM1A coverage 99.6155389908257%,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-12,none,False,f1d203b1bcc9e4fafa61d6121be9f5f2f0b6c757200f28d5e67ed0059c4bb18c,Missing interior DEM1A tile 17/117443/47317,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-14,none,False,104782abaf9f7d80368d82803e505f4fbc5e787a08a758df71c75ae0beee3b24,Missing interior DEM1A tile 17/117360/47533,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-18,none,False,3b28a95121d09e891560e6f729ffd9ff703edd5496bd390c93790f7521576512,,existing status retained,201.439441976638,196.34725462971738,51.439441976637994,61.34725462971738,pass,143.8634092380213,143.7037315615799,-6.1365907619787095,8.7037315615799,fail,111.51215798033361,107.93066232349177,-38.48784201966639,-27.069337676508226,fail
-Japan,north44,N44-19,none,False,e1b3a36bd47d944931717b6ca30cd8f56c84e8c35bd8a2d296edb8f5296b3fb1,DEM1A coverage 99.9982250407236%,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-24,none,False,3dfb0076e25671e2ccf8fae2e0c793ad939da4bee1df24cebf4d4470fb4572f2,DEM1A coverage 91.76489522116673%,existing status retained,,,,,pending,,,,,pending,,,,,pending
-Japan,north44,N44-28,none,False,f1a17f5e1fbf05d9ecf1a6e7e6f0bfc267dc0e0d84e04a72ca5a143fb8575833,Missing interior DEM1A tile 17/117648/47571,existing status retained,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-02,none,False,north44 search inventory,"search area, lot boundaries unknown",no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-03,none,False,north44 search inventory,search window only • whole-lot return unmeasured • shared lot 歌登大曲 1541-1,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-04,none,False,north44 search inventory,"search area, lot boundaries unknown",no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-06,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-07,none,False,north44 search inventory,"search area, lot boundaries unknown",no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-08,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-09,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-10,none,False,c830d18bb05dbce527760b92de5a49557abcfbe1b6aad32268bf94e33f930c83,search window only • whole-lot return unmeasured,whole lot 歌登毛登別 1548-1 • blocked,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-11,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-12,none,False,north44 search inventory,search window only • whole-lot return unmeasured • shared lot 歌登大曲 1541-1,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-14,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-18,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-19,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-24,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
+Japan,north44,N44-28,none,False,north44 search inventory,search window only • whole-lot return unmeasured,no whole-lot verdict,,,,,pending,,,,,pending,,,,,pending
 USA,nvca-assemblies,NVA-ELKO-7550012--7550019--7550032--7550056--7560007,none,False,nvca-assemblies,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending
 USA,nvca-assemblies,NVA-ELKO-7550019--7560002--7560007,none,False,nvca-assemblies,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending
 USA,orid,ORID-005,none,False,orid,recompute_pending_lidar • no linked 1 m grid or signed return profile,existing status retained,,,,,pending,,,,,pending,,,,,pending

@@ -122,6 +122,26 @@ def check():
     rows = list(
         csv.DictReader((r.ROOT / "data/snowrecon_return_definition_effect.csv").open())
     )
+    windows = [row for row in rows if row["list"] == "north44"]
+    assert len(windows) == 15
+    for row in windows:
+        reason, source, land = r.window_effect(row["id"], d["cards"])
+        assert (row["reason"], row["source"], row["land_screen"]) == (
+            reason,
+            source,
+            land,
+        )
+        for k in ("D0", "D1", "D2"):
+            assert row[k] == "pending" and not row[k + "_m"] and not row[k + "_p25"]
+    for i in ("N44-04", "N44-10"):
+        x = d["cards"][i]
+        expected = x.copy()
+        r.window_scope(i, expected)
+        assert x == expected
+    lot = d["cards"]["N44-10"]
+    index = lot["cadastral_index"]
+    assert lot["ring"][index]["area"] > 4 * lot["land"]["area"]
+    assert all(index in trial["held"] for trial in lot["blocks"])
     last = False
     for row in rows:
         assert not last or row["rule10"] == "True"

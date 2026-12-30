@@ -228,6 +228,7 @@
       Road: "#ededed",
       Steep: "#cc88ff",
       Lots: "#e9f3f5",
+      Window: "#ffd36d",
       "Score route": "#96beff",
       Slope: "#82c1ab",
       Views: "#baff80",
@@ -247,6 +248,7 @@
         native = x.status === "DEM1A",
         name = titles[i] || "赤井川 · " + x.lots.length + " lots";
       $("pick").value = i;
+      const parcel = x.ring[x.cadastral_index];
       history.replaceState(null, "", "#" + i);
       $("title").textContent = name + " · " + (titles[i] ? i : "R93");
       $("source").textContent = native
@@ -254,6 +256,11 @@
         : "No lidar · " +
           x.estimate +
           " non-lidar estimate only · no eligibility change";
+      if (x.scope) {
+        $("title").textContent += " · " + x.scope;
+        $("source").textContent =
+          "Search window only · " + $("source").textContent;
+      }
       $("metrics").innerHTML = ["D0", "D1", "D2"]
         .map(
           (k, j) =>
@@ -293,19 +300,23 @@
       for (const g of x.patch) geo("D0", g, { weight: 1, fillOpacity: 0.32 });
       for (const r of x.ring)
         geo("Lots", r.geometry, {
-          weight: r.base ? 2 : 1,
-          color: r.base
-            ? "white"
-            : r.screen.kind === "clearable"
-              ? "#8ca9b2"
-              : "#f29b82",
+          weight: r.base || r === parcel ? 2 : 1,
+          color:
+            r.base || r === parcel
+              ? "white"
+              : r.screen.kind === "clearable"
+                ? "#8ca9b2"
+                : "#f29b82",
           fillOpacity: 0.025,
         }).bindPopup(
           esc(r.ref["所在"] + " " + r.ref["地番"] + " · " + r.screen.kind),
         );
       const outline = L.geoJSON(x.geometry, {
-        style: { color: "white", weight: 2, fill: false },
-      }).addTo(group("Lots"));
+        style: x.scope
+          ? { color: colors.Window, dashArray: "4 5", weight: 1, fill: false }
+          : { color: "white", weight: 2, fill: false },
+        interactive: !x.scope,
+      }).addTo(group(x.scope ? "Window" : "Lots"));
       if (x.road) geo("Road", x.road.geometry, { dashArray: "3 5" });
       if (x.cat) geo("Cat", x.cat, { dashArray: "6 4" });
       for (const g of x.tracks || [])
@@ -366,7 +377,7 @@
           else g.remove();
           btn.setAttribute("aria-pressed", String(on));
         }
-        toggle(!["Views", "Score route", "Graded", "Topo"].includes(k));
+        toggle(!["Views", "Score route", "Graded", "Topo", "Window"].includes(k));
         btn.onclick = () => {
           toggle(!map.hasLayer(g));
           if (k === "Views")
@@ -381,6 +392,11 @@
         $("key").append(btn);
       }
       $("note").innerHTML =
+        (parcel
+          ? "<p>歌登毛登別 1548-1 · " +
+            fmt(parcel.area / 10000) +
+            " ha. Whole-lot return unmeasured. All terrain figures describe the search window only.</p>"
+          : "") +
         '<p class="sub">Toggle layers above. Paths show the 3 m reference grid. Coral connects breaks without credit. Purple marks slopes above 35°.</p>' +
         (x.score_route
           ? "<section><p><b>One route or every route?</b><br>" +
@@ -411,20 +427,35 @@
           .join("");
       const flags = {
         "N44-10":
-          "The published outline clips a much larger lot. The farm overlap holds the whole-lot options.",
-        "N44-04": "Lot number unknown. National and protection forest overlap.",
+          "Toggle Window to see the sampled strips in dashed gold. White shows the whole cadastral lot. The farm overlap holds its whole-lot options.",
+        "N44-04":
+          "Search window only. National and protection forest overlap the search area.",
         "SR-OSA-B01":
           "Abandoned ski-area mapping. Operating status and title remain unverified. Protection forest overlap.",
         "MP-01":
           "Two core lots. Public edge contact is within 5 m. Return falls short on D1 and D2.",
       };
       $("detail").innerHTML =
-        '<h2>One-site evidence</h2><p class="gold">' +
+        (x.scope
+          ? "<h2>Search window evidence</h2>"
+          : "<h2>One-site evidence</h2>") +
+        '<p class="gold">' +
         esc(
           flags[i] ||
             "Original view observer. Confirm title and snow before any decision.",
         ) +
         "</p>" +
+        (x.scope
+          ? line("Sampled window", fmt(x.land.area / 10000) + " ha")
+          : "") +
+        (parcel
+          ? fold(
+              "Whole lot · " + parcel.ref["所在"] + " " + parcel.ref["地番"],
+              line("Cadastral area", parcel.area / 10000 + " ha") +
+                line("Whole-lot return", x.whole_lot_return) +
+                overlap(parcel.screen),
+            )
+          : "") +
         line("Relief", fmt(x.relief ?? x.grid3.relief_m) + " m") +
         line("Road · " + (x.road.kind || "mapped"), fmt(x.road.m) + " m") +
         line(
@@ -471,7 +502,7 @@
           .join("") +
         '<p class="sub">Uphill steep ground is potential avalanche exposure. A terrain check cannot establish avalanche safety, winter access, sale status or title. No lead designation.</p>' +
         fold(
-          "Exact measurements",
+          x.scope ? "Exact window measurements" : "Exact measurements",
           exact +
             overlap(x.land) +
             line("D0 total climbing", x.crossing?.uphill) +
@@ -493,7 +524,8 @@
             )
           : "") +
         fold(
-          "Lots and neighbours · " + x.ring.length,
+          (x.scope ? "Mapped lots near window · " : "Lots and neighbours · ") +
+            x.ring.length,
           x.ring
             .map(
               (r, j) =>

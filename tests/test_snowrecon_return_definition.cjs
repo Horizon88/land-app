@@ -60,6 +60,31 @@ async function check(engine) {
       await d1.click();
       assert.equal(await d1.getAttribute("aria-pressed"), "false");
       await d1.click();
+      if (id.startsWith("N44-")) {
+        assert.match(await page.innerText("#source"), /Search window only/);
+        assert.ok(
+          await page
+            .getByRole("button", { name: "Window", exact: true })
+            .count(),
+        );
+        if (id === "N44-04") {
+          assert.match(
+            await page.innerText("#title"),
+            /search area, lot boundaries unknown/,
+          );
+          assert.equal(
+            await page
+              .getByRole("button", { name: "Lots", exact: true })
+              .count(),
+            0,
+          );
+        } else {
+          assert.match(
+            await page.innerText("#note"),
+            /歌登毛登別 1548-1.*Whole-lot return unmeasured/,
+          );
+        }
+      }
       if (id === ids[4])
         assert.ok((await page.locator("#note").innerText()).includes("56.75"));
       if (id === ids[0] || id === ids[2] || id === ids[4]) await capture(id);

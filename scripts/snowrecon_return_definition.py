@@ -434,7 +434,7 @@ def catalog():
         for opt, row in zip(deck["options"], rows):
             i = opt["id"]
             g = None
-            if opt["country"] == "Japan":
+            if opt["country"] == "Japan" and label != "north44":
                 g = shape(row[3]) if row[3] else fs.get(i)
                 if g is not None:
                     g = sh.union_all(
@@ -1271,6 +1271,39 @@ def exposure(g, row):
         ]
 
 
+def window_scope(i, row):
+    """Keep sampled terrain separate from the archive lot and its restrictions."""
+    if i == "N44-04":
+        assert not row["ring"]
+        row.update(scope="search area, lot boundaries unknown", cadastral_index=None)
+    elif i == "N44-10":
+        (index,) = (
+            j
+            for j, lot in enumerate(row["ring"])
+            if lot["ref"] == {"所在": "歌登毛登別", "地番": "1548-1"}
+        )
+        row.update(scope="search window only", cadastral_index=index)
+    if i.startswith("N44-"):
+        row["whole_lot_return"] = "unmeasured"
+
+
+def window_effect(i, featured):
+    if i == "N44-10":
+        card = featured[i]
+        lot = card["ring"][card["cadastral_index"]]
+        return (
+            "search window only • whole-lot return unmeasured",
+            lot["hash"],
+            "whole lot 歌登毛登別 1548-1 • " + lot["screen"]["kind"],
+        )
+    reason = "search window only • whole-lot return unmeasured"
+    if i in ("N44-02", "N44-04", "N44-07"):
+        reason = "search area, lot boundaries unknown"
+    if i in ("N44-03", "N44-12"):
+        reason += " • shared lot 歌登大曲 1541-1"
+    return reason, "north44 search inventory", "no whole-lot verdict"
+
+
 def cards():
     access = read("access")["plots"]
     out = {}
@@ -1308,6 +1341,7 @@ def cards():
         else:
             row.update(status="DEM1A")
             exposure(g, row)
+        window_scope(i, row)
         out[i] = row
     s = whole()["sites"][AKA]
     book = next(r for r in read("candidate_book")["groups"] if r["id"] == AKA)
@@ -1398,6 +1432,8 @@ def effects(featured):
             else:
                 reason = "recompute_pending_lidar • no linked 1 m grid or signed return profile"
                 source = label
+        elif label == "north44":
+            reason, source, land = window_effect(i, featured)
         elif i in featured:
             card = featured[i]
             if card["status"] == "DEM1A":
@@ -1436,7 +1472,9 @@ def effects(featured):
             source=source,
             reason=reason,
         )
-        if i in TOP:
+        if label == "north44":
+            row["land_screen"] = land
+        elif i in TOP:
             row["land_screen"] = featured[i]["land"]["kind"]
         else:
             row["land_screen"] = "existing status retained"

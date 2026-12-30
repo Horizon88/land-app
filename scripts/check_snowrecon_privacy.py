@@ -2093,7 +2093,7 @@ def check_return_definition():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "2199a47eda087a83e0dd9e0ec28762be777835869c1b1b53ee089eddfe5a7c3f", "Run 135 evidence")
+    require(digest.hexdigest() == "2845afa3cb85316b4e739870b1bbda29698fdf39b0b1a1ac6ecfe59d9ba42b71", "Run 135 evidence")
 
 
 def check_p1_wholesite():
