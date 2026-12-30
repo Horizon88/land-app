@@ -171,6 +171,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+FURANO_RUSUTSU_FRINGE = "docs/snowrecon_furano_rusutsu_fringe.json"
 NISEKO_COAST = "docs/snowrecon_niseko_coast.json"
 SAPPORO_VERIFIED = "docs/snowrecon_sapporo_verified.json"
 SAPPORO_VERIFIED_PACKET = "data/snowrecon_sapporo_verified.csv"
@@ -209,7 +210,28 @@ LOT_MIN = "docs/snowrecon_lot_min.json"
 LOT_POLICY = "scripts/snowrecon_lot_policy.json"
 BOOK_SOURCES = (RESUME, WHOLELOT, DECISIONS, FLOOR_CURRENCY, CURRENT_SEARCH, CURRENT_CARDS,
                 FRONTIER, ROUTE_LAYERS, CAPACITY_SOURCES, LANDUSE, RDCL, "scripts/snowrecon_moj2026.json")
+STORY = "docs/snowrecon_story.json"
+STORY_US = (
+    "docs/snowrecon_us/owner-blocks/west/id/lidar-north.json",
+    "docs/snowrecon_us/owner-blocks/west/or/layouts.json",
+    "docs/snowrecon_us/lidar-id-south-nv.json",
+    "docs/snowrecon_us/fs-edge/ut.json",
+    "docs/snowrecon_us/fs-edge/wy.json",
+    "docs/snowrecon_us/fs-edge/mt.json",
+    "docs/snowrecon_us/fs-edge/id.json",
+    "docs/snowrecon_us/fs-edge/wa-north.json",
+)
+STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
+    STORY: ((*STORY_US, "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
+             "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
+             "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
+             "docs/snowrecon_us/lidar-blocks-wywaut.json",
+             "scripts/snowrecon_story_snapshot.py", "scripts/snowrecon_story_terrain.py",
+             "scripts/snowrecon_story_gazetteer.json", "scripts/snowrecon_access_inventory.cjs",
+             "docs/snowrecon_access.json", "docs/snowrecon_decisions.json",
+             "docs/snowrecon_us/owner-blocks/layouts.json", HONSHU_ORDER, FOREST, PLOTS,
+             "data/snowrecon_decks.json", *(p for p in STORY_FACTS if (ROOT/p).exists())), "story.py"),
     "docs/snowrecon_access.json": ((
         "scripts/snowrecon_access.py", "scripts/snowrecon_access_inventory.cjs",
         "scripts/snowrecon_access_sources.json", "data/snowrecon_outlines.geojson",
@@ -310,6 +332,16 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    FURANO_RUSUTSU_FRINGE: ((RING115, VIEW_FIRST, FLOOR_CURRENCY, LANDUSE, DOYU_TABLE, POLICY,
+                    YUBARI_RING, FEWLOT_FURANO, PERMITS, "data/snowrecon_snowline.json",
+                    "data/snowrecon_furano_rusutsu_fringe_ledger.csv", "data/snowrecon_furano_rusutsu_fringe_pending_moj.csv",
+                    "data/snowrecon_furano_rusutsu_fringe.csv", "scripts/snowrecon_site_rules_v3.json",
+                    "scripts/snowrecon_access_sources.json", "scripts/snowrecon_us_gates.json",
+                    *(f"scripts/snowrecon_{x}.py" for x in ("furano_rusutsu_fringe", "niseko_coast", "access", "verified_fringe",
+                    "fewlot_niseko_ring", "niseko_midlot", "fewlot_furano", "hb_discretion", "batch", "lidar", "core", "tbar",
+                    "bst", "handoff_audit", "sapporo_verified", "yubari_ring", "view_clear_dem1a", "view_first", "fringe_g02_22",
+                    "components", "terrain", "scan", "landuse", "forest"))),
+                    "furano_rusutsu_fringe.py --towns 三笠市,恵庭市,千歳市 --phase auto --max-new-tiles 5000"),
     NISEKO_COAST: ((RING115, SAPPORO_VERIFIED, HB035_TOMAMU, VIEW_FIRST, FLOOR_CURRENCY, LANDUSE, DOYU_TABLE, POLICY,
                     "data/snowrecon_niseko_coast_ledger.csv", "data/snowrecon_niseko_coast_pending_moj.csv",
                     "scripts/snowrecon_access_sources.json", "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
@@ -1076,6 +1108,7 @@ POLICY_READS = {
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
+    FURANO_RUSUTSU_FRINGE: FLOOR | GATES | {"mesh_src"},
     NISEKO_COAST: FLOOR | GATES | {"mesh_src"},
     SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
