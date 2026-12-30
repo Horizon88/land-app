@@ -1,0 +1,758 @@
+{
+  "00-0002-2168": {
+    "assessment": "steep terrain review",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 32.1,
+      "city100k": 42.5,
+      "city50k": 26.0,
+      "major": 43.9,
+      "public": 11.2,
+      "strip": 11.2,
+      "town": 6.5
+    },
+    "one_block": null,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": null,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 166.97265625,
+    "shortfall": null,
+    "source": "UT-Morgan",
+    "status": "category only",
+    "vertical_m": 431.806762709336
+  },
+  "06025613101010000+06025624101010000+49025807301010000": {
+    "assessment": "pass",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 50.8,
+      "city100k": 207.8,
+      "city50k": 60.0,
+      "major": 448.3,
+      "public": 25.8,
+      "strip": 21.4,
+      "town": 53.6
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 176.499267578125,
+    "shortfall": null,
+    "source": "MT",
+    "status": "matched",
+    "vertical_m": 403.012939453125
+  },
+  "43N07E010200+44N07E250200+44N07E360200": {
+    "assessment": "discretion",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 111.1,
+      "city100k": 142.8,
+      "city50k": 116.2,
+      "major": 398.4,
+      "public": 51.1,
+      "strip": 32.7,
+      "town": 44.4
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 149.9532470703125,
+    "shortfall": {
+      "gate": "intermediate",
+      "margin": -0.0467529296875,
+      "threshold": 150,
+      "value": 149.9532470703125
+    },
+    "source": "ID-Shoshone",
+    "status": "matched",
+    "vertical_m": 598.0144405428923
+  },
+  "43N07E090200": {
+    "assessment": "pass",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 115.3,
+      "city100k": 139.9,
+      "city50k": 114.2,
+      "major": 394.5,
+      "public": 56.3,
+      "strip": 26.9,
+      "town": 45.4
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 171.009521484375,
+    "shortfall": null,
+    "source": "ID-Shoshone",
+    "status": "matched",
+    "vertical_m": 330.150146484375
+  },
+  "47169617101010000+47169618101010000": {
+    "assessment": "pass",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 66.8,
+      "city100k": 213.4,
+      "city50k": 86.1,
+      "major": 513.4,
+      "public": 18.3,
+      "strip": 11.2,
+      "town": 20.7
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 192.23193359375,
+    "shortfall": null,
+    "source": "MT",
+    "status": "matched",
+    "vertical_m": 510.2881718030085
+  },
+  "49025807301010000+49025808401010000+49025809301010000": {
+    "assessment": "pass",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 52.0,
+      "city100k": 205.7,
+      "city50k": 59.2,
+      "major": 450.5,
+      "public": 24.4,
+      "strip": 23.6,
+      "town": 54.8
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 176.499267578125,
+    "shortfall": null,
+    "source": "MT",
+    "status": "matched",
+    "vertical_m": 452.49009040534634
+  },
+  "49025820301010000+49025829301010000+49025831301010000": {
+    "assessment": "steep terrain review",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 46.9,
+      "city100k": 207.8,
+      "city50k": 64.3,
+      "major": 448.4,
+      "public": 22.7,
+      "strip": 21.8,
+      "town": 49.7
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 256.675048828125,
+    "shortfall": null,
+    "source": "MT",
+    "status": "matched",
+    "vertical_m": 864.7562255859375
+  },
+  "49034206301010000+49043131301010000": {
+    "assessment": "pass",
+    "cat_clear": true,
+    "getting_there": {
+      "airline": 60.3,
+      "city100k": 193.0,
+      "city50k": 47.9,
+      "major": 463.5,
+      "public": 27.0,
+      "strip": 26.7,
+      "town": 47.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "resort": "pending (owned elsewhere)",
+    "return_clear": true,
+    "return_m": 239.0206298828125,
+    "shortfall": null,
+    "source": "MT",
+    "status": "matched",
+    "vertical_m": 291.0011391469661
+  },
+  "ASM-MT-BC680900DA48F490": {
+    "getting_there": {
+      "airline": 60.3,
+      "city100k": 193.0,
+      "city50k": 47.9,
+      "major": 463.5,
+      "public": 27.0,
+      "strip": 26.7,
+      "town": 47.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "CW-MT-06090614101010000": {
+    "getting_there": {
+      "airline": 25.7,
+      "city100k": 176.9,
+      "city50k": 19.2,
+      "major": 492.0,
+      "public": 25.7,
+      "strip": 17.1,
+      "town": 19.2
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "CW-MT-49025807301010000": {
+    "getting_there": {
+      "airline": 51.8,
+      "city100k": 206.7,
+      "city50k": 59.1,
+      "major": 449.4,
+      "public": 25.4,
+      "strip": 22.5,
+      "town": 54.6
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-12-MT-60E3C205A81184DA": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-13-MT-40F05849CEF88824": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-13-MT-E35FD609B5C6C5D3": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-19-MT-5C0A3CA49977601A": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-34-MT-26204E9DEC3F3986": {
+    "getting_there": {
+      "airline": 34.0,
+      "city100k": 280.7,
+      "city50k": 27.4,
+      "major": 392.9,
+      "public": 14.7,
+      "strip": 9.4,
+      "town": 26.7
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-359-ID-5670D8949325050E": {
+    "one_block": true,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": 1,
+    "source": "ID-Boundary",
+    "status": "inconclusive"
+  },
+  "FSE-359-ID-F3218DECFD50891F": {
+    "getting_there": {
+      "airline": 148.7,
+      "city100k": 136.3,
+      "city50k": 126.4,
+      "major": 444.4,
+      "public": 22.7,
+      "strip": 22.7,
+      "town": 32.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "ID-Boundary",
+    "status": "matched"
+  },
+  "FSE-40-MT-9E932E6F128AC778": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "FSE-MonteCristo-UT-17B604A7DF525E36": {
+    "one_block": null,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": null,
+    "source": "UT-Rich",
+    "status": "category only"
+  },
+  "MB-06025613101010000-49025807301010000": {
+    "comparisons": [
+      "06025613101010000+06025624101010000+49025807301010000"
+    ],
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06025613101010000-49025807301010000-49025818301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090611320010000-06090614101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090611340010000-06090614101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090611420010000-06090614101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090611440010000-06090614101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090613101010000-06090614101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090613101010000-06090614101010000-06090623101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090614101010000-06090615101100000": {
+    "one_block": false,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": 2,
+    "source": "MT",
+    "status": "inconclusive"
+  },
+  "MB-06090614101010000-06090615101200000": {
+    "one_block": false,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": 2,
+    "source": "MT",
+    "status": "inconclusive"
+  },
+  "MB-06090614101010000-06090615401010000": {
+    "one_block": false,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": 2,
+    "source": "MT",
+    "status": "inconclusive"
+  },
+  "MB-06090614101010000-06090622101010000-06090623101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-06090614101010000-06090623101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025805301010000-49025808401010000-49025817101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025807301010000-49025808401010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025807301010000-49025808401010000-49025817101010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025807301010000-49025808401010000-49025817101010000-49025820301010000-49025829301010000": {
+    "comparisons": [
+      "49025820301010000+49025829301010000+49025831301010000"
+    ],
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025807301010000-49025818301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025808401010000-49025817101010000-49025818301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025808401010000-49025817101010000-49025820301010000": {
+    "comparisons": [
+      "49025807301010000+49025808401010000+49025809301010000"
+    ],
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49025808401010000-49025817101010000-49025820301010000-49025829301010000-49025831301010000": {
+    "comparisons": [
+      "49025820301010000+49025829301010000+49025831301010000"
+    ],
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034101301010000-49034206301010000-49043036101010000-49043131301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034101301010000-49034206301010000-49043131301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034205201010000-49034206301010000-49043131301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034205301010000-49034206301010000-49043131301010000": {
+    "one_block": false,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 2,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034206301010000-49034207301010000-49043131301010000": {
+    "comparisons": [
+      "49034206301010000+49043131301010000"
+    ],
+    "one_block": false,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 2,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034206301010000-49043036101010000-49043131301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49034206301010000-49043131301010000-49043132301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MB-49043036101010000-49043131301010000": {
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MT-1390A200499FB8C7": {
+    "getting_there": {
+      "airline": 68.5,
+      "city100k": 210.3,
+      "city50k": 79.3,
+      "major": 510.2,
+      "public": 20.5,
+      "strip": 12.4,
+      "town": 24.0
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MT-24AF4791F228FF97": {
+    "getting_there": {
+      "airline": 68.1,
+      "city100k": 211.9,
+      "city50k": 84.1,
+      "major": 512.9,
+      "public": 18.2,
+      "strip": 12.7,
+      "town": 21.1
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MT-4F0A2806DDCABB41": {
+    "comparisons": [
+      "47169617101010000+47169618101010000"
+    ],
+    "getting_there": {
+      "airline": 67.6,
+      "city100k": 212.5,
+      "city50k": 86.2,
+      "major": 514.2,
+      "public": 17.4,
+      "strip": 10.7,
+      "town": 19.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MT-5DEFCBD7E0C6194D": {
+    "getting_there": {
+      "airline": 68.6,
+      "city100k": 211.3,
+      "city50k": 82.6,
+      "major": 512.0,
+      "public": 18.8,
+      "strip": 13.4,
+      "town": 21.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "MT-924D30CBB728E855": {
+    "getting_there": {
+      "airline": 69.1,
+      "city100k": 210.8,
+      "city50k": 81.0,
+      "major": 511.1,
+      "public": 19.6,
+      "strip": 12.8,
+      "town": 22.9
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  },
+  "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A": {
+    "getting_there": {
+      "airline": 101.8,
+      "city100k": 84.7,
+      "city50k": 69.0,
+      "major": 434.3,
+      "public": 6.7,
+      "strip": 6.7,
+      "town": 6.8
+    },
+    "one_block": false,
+    "one_class": null,
+    "owner_type": "unknown",
+    "owners_count": 2,
+    "source": "ID-Bonner",
+    "status": "inconclusive"
+  },
+  "NW-ID-RP57N03W030001A": {
+    "getting_there": {
+      "airline": 100.3,
+      "city100k": 83.6,
+      "city50k": 69.0,
+      "major": 431.6,
+      "public": 9.6,
+      "strip": 9.6,
+      "town": 8.7
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "ID-Bonner",
+    "status": "matched"
+  },
+  "OBW-ID-57F3A293C906B987": {
+    "getting_there": {
+      "airline": 119.9,
+      "city100k": 133.5,
+      "city50k": 106.9,
+      "major": 402.2,
+      "public": 53.0,
+      "strip": 30.6,
+      "town": 36.7
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "LLC or company",
+    "owners_count": 1,
+    "source": "ID-Shoshone",
+    "status": "matched"
+  },
+  "OBW-ID-D3FC52A63B4DA93F": {
+    "comparisons": [
+      "43N07E010200+44N07E250200+44N07E360200"
+    ]
+  },
+  "OBW-ID-F31914889A127C51": {
+    "comparisons": [
+      "43N07E090200"
+    ]
+  },
+  "OBW-UT-F49704DC1803D56B": {
+    "comparisons": [
+      "00-0002-2168"
+    ]
+  },
+  "W2-MT-06025623101010000": {
+    "getting_there": {
+      "airline": 48.5,
+      "city100k": 210.8,
+      "city50k": 62.2,
+      "major": 445.3,
+      "public": 27.2,
+      "strip": 18.4,
+      "town": 51.3
+    },
+    "one_block": true,
+    "one_class": true,
+    "owner_type": "ranch or agricultural entity",
+    "owners_count": 1,
+    "source": "MT",
+    "status": "matched"
+  }
+}
