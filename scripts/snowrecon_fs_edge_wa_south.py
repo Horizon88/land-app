@@ -249,19 +249,35 @@ def is_known(r, prior):
 
 def claim(rows):
     claims = {k: v for k, v in read(CLAIMS).items() if v["lane"] != LANE}
-    taken = {frozenset(k.split("+")) for k in claims}
+    taken = {lot for k in claims for lot in k.split("+")}
     grouped = {}
     for r in rows:
         if r.get("tier_10m", r["tier"]) not in ("pass", "steep_review") or r.get("known_lots"):
             continue
         lots = frozenset(k.split(":")[1] for k in r["lots"])
-        assert lots not in taken, lots
         key = "+".join(sorted(lots))
         status = r.get("lidar_class", "pending_lidar")
         if status == "pending_lidar":
             status = "pending_retry"
         grouped.setdefault(key, {})[r["snowrecon_id"]] = status
-    for key, results in sorted(grouped.items()):
+    # Keep all comparisons in the ledger. Reserve just one exact footprint
+    # per connected group, preferring the smallest layout before its variants.
+    groups = []
+    for key in sorted(grouped):
+        lots, keys = set(key.split("+")), [key]
+        for group in groups[:]:
+            if lots.intersection(group[0]):
+                lots.update(group[0])
+                keys.extend(group[1])
+                groups.remove(group)
+        groups.append((lots, keys))
+    for _, keys in groups:
+        eligible = [k for k in keys if taken.isdisjoint(k.split("+"))]
+        if not eligible:
+            continue
+        key = min(eligible, key=lambda k: (k.count("+"), k))
+        taken.update(key.split("+"))
+        results = grouped[key]
         statuses = set(results.values())
         assert len(statuses) == 1, results
         claims[key] = dict(

@@ -971,15 +971,6 @@
     "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
     "status": "fails_on_lidar"
   },
-  "034917001000+034918000000+038044002000": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-289-WA-75FA9995502C3C99",
-    "layouts": [
-      "FSE-289-WA-75FA9995502C3C99"
-    ],
-    "status": "pending_retry"
-  },
   "034917001000+038044002000": {
     "lane": "FS-EDGE-WA-SOUTH",
     "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
@@ -988,42 +979,6 @@
       "FSE-289-WA-A5A35121B8C52BC3"
     ],
     "status": "pending_retry"
-  },
-  "034918000000+034933001000+034934000000": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-270-WA-36B83AF3CE979129",
-    "layouts": [
-      "FSE-270-WA-36B83AF3CE979129"
-    ],
-    "status": "pending_retry"
-  },
-  "10050000060000+10050000070000+10050000080100": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-269-WA-F7101664CB5660F6",
-    "layouts": [
-      "FSE-269-WA-F7101664CB5660F6"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "10050000069000+10050000070000+10050000080100": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-269-WA-FEB0EAFBE36893A6",
-    "layouts": [
-      "FSE-269-WA-FEB0EAFBE36893A6"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "10050000070000+10050000070100+10050000080100": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-269-WA-2297AB250A970F42",
-    "layouts": [
-      "FSE-269-WA-2297AB250A970F42"
-    ],
-    "status": "fails_on_lidar"
   },
   "10050000070000+10050000080100": {
     "lane": "FS-EDGE-WA-SOUTH",
@@ -1034,105 +989,12 @@
     ],
     "status": "fails_on_lidar"
   },
-  "10050000070000+10050000080100+10050000210000": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-269-WA-03066F0DBC8E46C6",
-    "layouts": [
-      "FSE-269-WA-03066F0DBC8E46C6"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "10050000210000+10050000220200+10050000220400+10050000350100": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-8173E4DCBDEAC005",
-    "layouts": [
-      "FSE-250-WA-8173E4DCBDEAC005"
-    ],
-    "status": "fails_on_lidar"
-  },
   "EO2201001+EO2301001+EO2401001": {
     "lane": "FS-EDGE-WA-SOUTH",
     "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
     "id": "FSE-250-WA-2439395B7BE4A6C4",
     "layouts": [
       "FSE-250-WA-2439395B7BE4A6C4"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EO2301001+EO2401001+EO2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-0D75BD7F852547F5",
-    "layouts": [
-      "FSE-250-WA-0D75BD7F852547F5"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EO2401001+EO2501001+EO3601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-09A4445456F5C024",
-    "layouts": [
-      "FSE-250-WA-09A4445456F5C024"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2301001+EV2511002+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-AA6404D1975B451D",
-    "layouts": [
-      "FSE-250-WA-AA6404D1975B451D"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2502001+EV2511001+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-C0FFA164FFEEB566",
-    "layouts": [
-      "FSE-250-WA-C0FFA164FFEEB566",
-      "FSE-269-WA-C0FFA164FFEEB566"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2503001+EV2511001+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-6AAF383E770BB861",
-    "layouts": [
-      "FSE-250-WA-6AAF383E770BB861",
-      "FSE-269-WA-6AAF383E770BB861"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2503001+EV2511002+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-EF409515049127FA",
-    "layouts": [
-      "FSE-250-WA-EF409515049127FA",
-      "FSE-269-WA-EF409515049127FA"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2508001+EV2511002+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-673FD85F4D64E89A",
-    "layouts": [
-      "FSE-250-WA-673FD85F4D64E89A"
-    ],
-    "status": "fails_on_lidar"
-  },
-  "EV2511001+EV2511002+EV2601001": {
-    "lane": "FS-EDGE-WA-SOUTH",
-    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
-    "id": "FSE-250-WA-321BAE10969ACECE",
-    "layouts": [
-      "FSE-250-WA-321BAE10969ACECE"
     ],
     "status": "fails_on_lidar"
   },

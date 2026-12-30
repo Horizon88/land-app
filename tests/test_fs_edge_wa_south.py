@@ -85,7 +85,7 @@ def test_prior_and_lidar():
         if not r["known_lots"] and r["tier_10m"] in ("pass", "steep_review")
     }
     assert "FSE-250-WA-2439395B7BE4A6C4" in sources
-    assert sources == {
+    assert sources >= {
         uid for c in wa.read(wa.CLAIMS).values() if c["lane"] == wa.LANE for uid in c["layouts"]
     }
     assert {r["id"] for r in wa.read(out / "plan.json")["retry"]} == {
@@ -171,9 +171,15 @@ def test_exact_claims_and_global_cards():
             key = "+".join(sorted(lot.split(":")[1] for lot in row["lots"]))
             expected.setdefault(key, []).append(row["snowrecon_id"])
             status = row["lidar_class"]
-            assert claims[key]["status"] == ("pending_retry" if status == "pending_lidar" else status)
+            if key in claims:
+                assert claims[key]["status"] == ("pending_retry" if status == "pending_lidar" else status)
     assert len(expected) == 19
-    assert {k: v["layouts"] for k, v in claims.items()} == {k: sorted(v) for k, v in expected.items()}
+    assert 0 < len(claims) < len(expected)
+    for k, v in claims.items():
+        assert v["layouts"] == sorted(expected[k])
+    lots = [lot for k in wa.read(wa.CLAIMS) for lot in k.split("+")]
+    assert len(lots) == len(set(lots))
+    assert "034917001000+038044002000" in claims
     cards = {r["snowrecon_id"] for r in wa.read(out.parent / "wa-south.json")["rows"]}
     for name in ("access", "story"):
         assert cards <= wa.read(f.ROOT / f"docs/snowrecon_{name}.json")["plots"].keys()

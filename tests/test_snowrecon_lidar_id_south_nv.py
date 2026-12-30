@@ -110,8 +110,8 @@ def test_claims_and_sources():
     claims = json.loads(w.CLAIMS.read_text(), object_pairs_hook=unique)
     claimed = set()
     for k in claims:
-        assert frozenset(k.split("+")) not in claimed
-        claimed.add(frozenset(k.split("+")))
+        assert not claimed.intersection(k.split("+"))
+        claimed.update(k.split("+"))
     seen = set()
     for k, s in sites.items():
         assert k == "+".join(s["lots"]) and set(s["measured_lots"]) <= set(s["lots"])

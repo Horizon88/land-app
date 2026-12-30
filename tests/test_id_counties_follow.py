@@ -22,8 +22,7 @@ def test_tiers_claims_and_access():
     assert len(expected) == 10
     access = f.read(f.c.INFO / "access.json")["plots"]
     claims = f.read(f.c.shared.CLAIMS)
-    assert len({frozenset(k.split("+")) for k in claims}) == len(claims)
-    parcels = [p for k, v in claims.items() if v["lane"] == f.LANE for p in k.split("+")]
+    parcels = [p for k in claims for p in k.split("+")]
     assert len(parcels) == len(set(parcels))
     for row in f.CARDS:
         k = f.uid(row)
