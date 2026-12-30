@@ -72,7 +72,7 @@ def test_claims_and_index():
         source = l["source"]
         if l["status"] == "no_lidar":
             assert source["coverage"] is False
-        elif l["status"] == "pending_retry":
+        elif l["status"] in ("pending_retry", "unreachable"):
             assert source["host"] and source["reason"]
         else:
             assert source["tiles"] and all(

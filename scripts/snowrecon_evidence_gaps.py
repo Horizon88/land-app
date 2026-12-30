@@ -872,7 +872,7 @@ def explain_discretion(item):
     g = terrain["gates"][gate]
     label = {"floor": "vertical above floor", "intermediate": "return"}[gate]
     reason = f"10 m grid · {label} {g['value']} m, {-g['margin']} m short of {g['threshold']} m"
-    if item["lidar"]["status"] == "pending_retry":
+    if item["lidar"]["status"] in ("pending_retry", "unreachable"):
         reason += " · " + item["lidar"]["source"]["reason"]
     item["reason"] = reason
 
@@ -915,6 +915,8 @@ def card(s):
             text = f"With {a['lot']} ({a['basis']}) · terrain " + a["lidar"]["status"].replace("_", " ")
             if a["terrain_10m"]["tier"] == "discretion":
                 text += " · " + a["reason"]
+            elif a["lidar"]["status"] == "unreachable":
+                text += " · " + a["lidar"]["source"]["reason"]
             if "metrics" in a["lidar"]:
                 text += f" · return {a['lidar']['metrics']['return_m']} m"
             if "diligence" in a:
@@ -937,6 +939,15 @@ def card(s):
             else "Sale status unknown"
         )
         lines.append(f"Owner type · {kind}. {sale}. Exchange and deed limits need title review.")
+    if "shadow_travel" in s:
+        shadow = s["shadow_travel"]
+        km = shadow["km"]
+        lines.append(
+            f"R2 shadow only · {shadow['id']} · two-lot footprint, straight-line distances (km): "
+            f"airstrip {km[0]}, public airports {km[1]} / {km[2]}, airline airports {km[3]} / {km[4]}, "
+            f"major airport {km[5]}, towns {km[6]} / {km[7]} / {km[8]}, "
+            f"population 50k+ {km[9]}, 100k+ {km[10]}."
+        )
     return lines
 
 
