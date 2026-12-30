@@ -970,5 +970,47 @@
     "id": "FSE-360-ID-C92B5E0791ADFE31",
     "source": "data/snowrecon_us_neighbour_lidar_boundary.json",
     "status": "fails_on_lidar"
+  },
+  "RP57N03W030001A": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "RP57N03W030001A",
+    "status": "measured"
+  },
+  "06025623101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06025623101010000",
+    "status": "measured"
+  },
+  "06090614101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06090614101010000",
+    "status": "measured"
+  },
+  "25033610101010000+25033611101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "25033610101010000+25033611101010000",
+    "status": "measured"
+  },
+  "47169618101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "47169618101010000",
+    "status": "measured"
+  },
+  "43159405101010000+43169532101010000+43169533101010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "43159405101010000+43169532101010000+43169533101010000",
+    "status": "measured"
+  },
+  "06025613101010000+49025807301010000": {
+    "lane": "NEIGHBOUR-EVIDENCE-BLOCKS",
+    "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
+    "id": "06025613101010000+49025807301010000",
+    "status": "measured"
   }
 }

@@ -42,6 +42,8 @@ const benchmark=alternatives[0];
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
         if(row.lidar_class==='no_lidar') assert.ok(text.includes('pending lidar (no 1 m coverage)'));
+        if(row.snowrecon_id==='FSE-12-MT-E0EBF246D0D6F66C') assert.ok(text.includes('No ground outside mapped easements'));
+        if(row.snowrecon_id==='FSE-6-MT-13EA6937E34E8E9D') assert.ok(text.includes('153.733154296875 m'));
         if(row.area.endsWith(', ID')){
           assert.ok(text.includes(row.lidar_followup));
           if(row.lots[0].startsWith("Boundary:")){
