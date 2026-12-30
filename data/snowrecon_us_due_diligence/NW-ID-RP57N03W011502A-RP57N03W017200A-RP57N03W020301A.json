@@ -1,0 +1,342 @@
+{
+  "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+  "parcels": [
+    "RP57N03W011502A",
+    "RP57N03W017200A",
+    "RP57N03W020301A"
+  ],
+  "area": "Bonner, ID",
+  "date": "2026-12-30",
+  "lidar": "confirmed",
+  "steep_review": false,
+  "adjoining": 11,
+  "winter_access": {
+    "status": "unknown",
+    "nearest_published_plowed_m": null,
+    "sources": [
+      {
+        "url": "https://www.arcgis.com/sharing/rest/search",
+        "query": {
+          "f": "json",
+          "num": 100,
+          "q": "ITD winter maintenance AND type:\"Feature Service\""
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "hits": 11,
+        "role": "discovery only"
+      },
+      {
+        "url": "https://www.arcgis.com/sharing/rest/search",
+        "query": {
+          "f": "json",
+          "num": 100,
+          "q": "Bonner County snow plow AND type:\"Feature Service\""
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "hits": 0,
+        "role": "discovery only"
+      }
+    ],
+    "check": "not_checked",
+    "reason": "No verified winter maintenance segment from DOT and county catalog searches"
+  },
+  "owner_type": {
+    "value": "unknown",
+    "owners_count": 2,
+    "rule": "exact distinct record groups and entity keywords in memory",
+    "class_field": "propclsdescr",
+    "source_classes": [
+      "106- Productivity forest land"
+    ],
+    "status": "checked",
+    "sources": [
+      {
+        "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Cadastral_Public/MapServer/0/query",
+        "query": {
+          "f": "json",
+          "where": "pin IN ('RP57N03W011502A','RP57N03W017200A','RP57N03W020301A')",
+          "returnGeometry": "false",
+          "outFields": "pin,propclsdescr,owner1,owner2"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      },
+      {
+        "url": "https://services1.arcgis.com/CNPdEkvnGl65jCX8/arcgis/rest/services/Public_Idaho_Parcels_/FeatureServer/7/query",
+        "query": {
+          "f": "json",
+          "where": "PARCEL_ID IN ('RP57N03W011502A','RP57N03W017200A','RP57N03W020301A') AND County='Bonner'",
+          "returnGeometry": "false",
+          "outFields": "PARCEL_ID,ASR_CATS,PUBLIC_STD"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "hits": 0
+      }
+    ]
+  },
+  "easements": {
+    "status": "not_checked",
+    "reason": "Federal centerline services incomplete. No recorded rights inferred.",
+    "sources": [
+      {
+        "url": "https://conservationeasement.us/downloads/",
+        "query": "national download and update status",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "retired, directs users to PAD-US"
+      },
+      {
+        "url": "https://www.sciencebase.gov/catalog/file/get/652d4f80d34e44db0e2ee45c?f=__disk__c1%2Fb6%2F23%2Fc1b623d4bbfb5653a3ae1e0968cc5176f6a8e322",
+        "query": {
+          "layer": "PADUS4_0Easement_State_ID",
+          "bounds": [
+            -1535133.556336871,
+            2979345.022108401,
+            -1532717.5067671475,
+            2980993.1448639655
+          ],
+          "crs": "ESRI:102039",
+          "operation": "intersect parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor roads",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Trails/FeatureServer/4/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Nonmotorized_Trails/FeatureServer/6/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM nonmotor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/2/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM trails",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-116.66435411366088,48.309250563769716,-116.63169249720973,48.32021160700985",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS trails",
+        "reason": "ConnectTimeout or incomplete response"
+      }
+    ],
+    "features": []
+  },
+  "land_exchange_or_deed_limits": {
+    "status": "not_checked",
+    "reason": "Active exchanges and recorded limits require agency and recorder review",
+    "deed_restrictions": "not_available_public (county recorder search required)",
+    "sources": [
+      {
+        "url": "https://www.fs.usda.gov/sopa/",
+        "query": "Bonner County, ID / Idaho Panhandle / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://www.fs.usda.gov/r01/ipnf/projects",
+        "query": "Bonner County, ID / Idaho Panhandle / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://eplanning.blm.gov/",
+        "query": "Bonner County, ID / Idaho Panhandle / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "landing page only, area-specific project review required"
+      },
+      {
+        "url": "https://www.idl.idaho.gov/land/endowment-lands/land-exchanges/",
+        "query": "Bonner County, ID / Idaho Panhandle / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "ConnectTimeout"
+      },
+      {
+        "url": "https://www.federalregister.gov/api/v1/documents.json",
+        "query": {
+          "conditions[term]": "\"Bonner County\" AND (\"land exchange\" OR \"land acquisition\")",
+          "conditions[publication_date][gte]": "2023-01-01",
+          "conditions[publication_date][lte]": "2026-12-30",
+          "conditions[agencies][]": [
+            "land-management-bureau",
+            "forest-service"
+          ],
+          "fields[]": [
+            "document_number",
+            "publication_date"
+          ],
+          "per_page": 100
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "count": 0,
+        "notices": []
+      }
+    ],
+    "nearby": []
+  },
+  "sale_status": {
+    "status": "checked",
+    "value": "no_listing_found",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "RP57N03W011502A",
+            "RP57N03W017200A",
+            "RP57N03W020301A"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "sha256": "05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a",
+        "rows": 21205,
+        "point_hits": 0,
+        "token_hits": 0
+      },
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/manifest.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "RP57N03W011502A",
+            "RP57N03W017200A",
+            "RP57N03W020301A"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/listings.json",
+        "sha256": "e62929ca3cc623ced134c42940dd23514305d857de2c8fc26b30df9ade55ecea",
+        "rows": 21265,
+        "point_hits": 0,
+        "token_hits": 0
+      }
+    ]
+  },
+  "summary": {
+    "status": "checked",
+    "line": "private or county check unresolved · multiple title groups to verify · No listing match. Verify title, rights, winter access and permits before relying on the site.",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/data/snowrecon_us_lidar_west.json",
+        "query": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+        "date": "2026-12-30",
+        "status": "checked"
+      }
+    ]
+  }
+}

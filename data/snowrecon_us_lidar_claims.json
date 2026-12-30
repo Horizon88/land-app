@@ -1,4 +1,184 @@
 {
+  "RP41N02E280001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDS-RP41N02E280001",
+    "status": "no_lidar"
+  },
+  "RP37N05E120001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "CW-ID-RP37N05E120001",
+    "status": "no_lidar"
+  },
+  "RP37N05E070002": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "CW-ID-RP37N05E070002",
+    "status": "no_lidar"
+  },
+  "48N01E220700+48N01E270200+48N01E340200+48N01E345000+48N01E346700": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-E48088C01FC85BB6",
+    "status": "fails_on_lidar"
+  },
+  "RP15N04E180004+RP15N04E180605": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDS-RP15N04E180605",
+    "status": "fails_on_lidar"
+  },
+  "RP40N03E013600+RP40N03E100001+RP40N03E110002+RP40N03E120001+RP40N03E130001+RP40N03E140001+RP40N04E070001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-2044D7BA75D374B8",
+    "status": "fails_on_lidar"
+  },
+  "RP15N04E330006+RP15N04E331805": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDS-RP15N04E330006",
+    "status": "fails_on_lidar"
+  },
+  "47N02E300200+47N02E304400+47N02E306100": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "NW-ID-47N02E300200-47N02E304400-47N02E306100",
+    "status": "fails_on_lidar"
+  },
+  "RP15N03E120004+RP15N04E050006+RP15N04E057205+RP15N04E060006+RP15N04E067805+RP15N04E070004+RP15N04E070605+RP15N04E080004+RP15N04E081806+RP15N04E087205+RP15N04E087805+RP15N04E092405": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDW-ID-287DCFD62598D4E8",
+    "status": "fails_on_lidar"
+  },
+  "RP17N02E040001+RP17N02E090001+RP17N02E102400": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-00DDADFF0F88BE4F",
+    "status": "fails_on_lidar"
+  },
+  "48N01E211400+48N01E215000+48N01E217200+48N01E217800": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-C6A422C533A63781",
+    "status": "weakened"
+  },
+  "RP11N03E239051+RP11N03E250006+RP11N03E254805+RP11N03E260006+RP11N03E267805+RP11N03E350006+RP11N03E350605+RP11N03E352405": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-CBAB8C6B1E4B1211",
+    "status": "fails_on_lidar"
+  },
+  "RP39N05E030001+RP39N05E040001+RP39N05E090001+RP39N05E100001+RP40N05E330001+RP40N05E340001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDW-ID-1E28125EBA53F410",
+    "status": "fails_on_lidar"
+  },
+  "RP39N06E090001+RP39N06E160001+RP39N06E173000+RP39N06E210001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "IDW-ID-10C478A264E1ADCC",
+    "status": "fails_on_lidar"
+  },
+  "45N03E280200+45N03E281300+45N03E283700+45N03E292000+45N03E297300": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "ASM-ID-A908F419AA4461EC",
+    "status": "fails_on_lidar"
+  },
+  "27082500100100": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNW-53061-27082500100100",
+    "status": "no_lidar"
+  },
+  "034792000000": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNW-53041-034792000000",
+    "status": "no_lidar"
+  },
+  "034760000000": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNW-53041-034760000000",
+    "status": "no_lidar"
+  },
+  "EV3301001+EV3301004": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNW-53015-EV3301004",
+    "status": "no_lidar"
+  },
+  "034866001000": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNW-53041-034866001000",
+    "status": "no_lidar"
+  },
+  "027063000000+027075000000+027144000000": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNA-62A42EDE66424BAB",
+    "status": "no_lidar"
+  },
+  "EV2701001+EV3401001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "OW2-53015-FB1DEF5112DD3BBB",
+    "status": "no_lidar"
+  },
+  "EV1201001+EV1201002+EV1301002": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "PNA-7B71067C4DDC5C4E",
+    "status": "fails_on_lidar"
+  },
+  "1610000001011+1710000000100+1710000000101+1710000000103+1710000000104": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "WEC-41017-1710000000103",
+    "status": "no_lidar"
+  },
+  "12601060+13001009": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "NV-WASHOE-12601060--13001009",
+    "status": "no_lidar"
+  },
+  "702111+702112": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "NV-CARSONCITY-702111--702112",
+    "status": "no_lidar"
+  },
+  "D-0316-0319-0000": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "UT-IRON-D-0316-0319-0000",
+    "status": "no_lidar"
+  },
+  "26-24-000-0001": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "RICH-UT-RICH-26-24-000-0001",
+    "status": "no_lidar"
+  },
+  "230440009+230440010": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "UT-WEBER-230440009--230440010",
+    "status": "no_lidar"
+  },
+  "230120211+231280034": {
+    "lane": "LIDAR-PENDING-WEST",
+    "source": "data/snowrecon_us_lidar_pending_west.json",
+    "id": "UT-WEBER-230120211--231280034",
+    "status": "no_lidar"
+  },
   "25033717101010000+25033717301010000+25033717401010000": {
     "id": "CW-MT-25033717101010000-25033717301010000-25033717401010000",
     "lane": "LIDAR-PENDING-MT",
