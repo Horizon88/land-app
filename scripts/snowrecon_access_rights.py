@@ -735,6 +735,13 @@ def card(key, record):
     elif legal["status"] == "public_road_all_the_way":
         text = "public road throughout"
     labels = {TOP[3]: "SR-39 seasonal closure", BEN: "SH-3 plowing unknown"}
+    classes = sorted(
+        {
+            s["framework"]["jurisdiction"]
+            for s in wtr["segments"]
+            if s.get("framework", {}).get("confidence") == "high"
+        }
+    )
     route = wtr["segments"][-1].get("route", {})
     note = labels.get(key, "")
     if "snow_plow" in route:
@@ -749,6 +756,7 @@ def card(key, record):
         f"Legal access: {text} · Winter: "
         + (note + ", " if note else "")
         + f"{wtr['unknown_km']:.2f} km unknown"
+        + (" · Road inventory: " + ", ".join(classes) if classes else "")
         + (" · Unsent records draft" if "county_review" in wtr["sources"] else "")
     )
 

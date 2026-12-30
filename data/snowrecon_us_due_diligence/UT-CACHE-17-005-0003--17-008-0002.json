@@ -2450,7 +2450,15 @@
         "drafts": [
           "cache_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 13268.684641947859,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 46.96925998791326,
@@ -2553,7 +2561,11 @@
     },
     "county_sources": [
       "Cache"
-    ]
+    ],
+    "framework_queries": {
+      "UGRC": "UT-CACHE-17-005-0003--17-008-0002.UGRC",
+      "UDOT": "UT-CACHE-17-005-0003--17-008-0002.UDOT"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",
