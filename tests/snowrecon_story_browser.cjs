@@ -6,6 +6,7 @@ const { inventory } = require("../scripts/snowrecon_access_inventory.cjs");
 const data = require("../docs/snowrecon_story.json");
 const root = path.resolve("docs");
 async function main() {
+  assert.equal(data.plots["FSE-309-WA-180C68A6D254C193"].aspect.degrees, 247.8);
   const actual = await inventory(false, true);
   const digest = require("node:crypto")
     .createHash("sha256")
@@ -50,6 +51,7 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
+        ["FSE-309-WA-180C68A6D254C193", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /discretionary review/],
         ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /elevation survey/],
         ["HON-010", "honshu", /202 m.*disused lift endpoints/],
