@@ -23,7 +23,7 @@ export async function reviewRow(){
   const width=Math.max(...r.lots.flatMap(k=>lots[k].strips.map(s=>s.max_depth_m)));
   return {...card,summary:[
     card.tier+' · Base + North + West · '+(card.m2/10000).toFixed(2)+' ha',
-    'USFS South Crazy Mountains Land Exchange closed in January 2022. The federal government transferred the base lot to private hands. The decision described a conservation easement barring commercial development except for one recreation cabin and a 1.03-acre no-disturbance reservation. Recording unverified.',
+    'Base lot · deed limits and recording unverified. See the land checks beside the map.',
     r.vertical_m+' m above floor · 15–25° return '+r.return_line.length_m.toFixed(2)+' m long · '+r.return_m+' m drop',
     '25° to below 35° '+card.pct_25_35.toFixed(2)+'% · ≥35° '+card.pct_ge35.toFixed(2)+'% of clipped terrain',
     'Raw steep gate '+r.gates.steep.value+' vs '+r.gates.steep.threshold+' · longest >35° run '+r.steep_max_run_m+' m on north vs 100 m',
@@ -42,6 +42,17 @@ export async function attach(map,slot,initial='base') {
   panel.style.cssText='overflow-wrap:anywhere;line-height:1.5';
   panel.innerHTML=`<strong>Sweet Grass · compare neighbouring lots</strong>
     <div>Votes and pins stay with ${label(data.rows[initial])}. Changing the map only compares terrain.</div>
+    <div>Owner type · ${data.same_private?'Private · same recorded owner on all five lots per Montana DNRC cadastral':'Unknown'}</div>
+    <div>Land exchange · <a href="${data.sources.exchange}" target="_blank" rel="noopener">USFS South Crazy Mountains Land Exchange, project 56687</a>.
+      Reported January 2022 closing and base transfer unverified.</div>
+    <div>Deed limits · easement terms unverified. Reported restrictions include a commercial development ban
+      except for one recreation cabin and a 1.03-acre no-disturbance reservation. Recording unverified.</div>
+    <div>Easement map · <a href="${data.sources.easements.state}" target="_blank" rel="noopener">Montana statewide</a>
+      and <a href="${data.sources.easements.mlr}" target="_blank" rel="noopener">Montana Land Reliance</a> ·
+      ${data.easement_check.counts.state===0 && data.easement_check.counts.mlr===0?'no mapped easement overlap':'unknown'}.
+      A deed restriction may still apply.</div>
+    <div>Winter road access · ${data.winter_access}</div>
+    <div>Sale status · ${data.sale_status}</div>
     <label>Map <select style="max-width:100%;font-size:16px;min-height:44px" aria-label="Sweet Grass configuration"></select></label>
     <div data-result></div>
     <a download="sweetgrass.json" href="${url}">Download all measurements and paths</a>`;

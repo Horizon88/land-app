@@ -25,6 +25,15 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
       await page.goto('https://land.test/index.html?plot='+data.base_id+'#snowrecon-central-mt',{waitUntil:'domcontentloaded'});
       await page.waitForSelector('#sweetGrass select');
       assert.equal(await page.locator('#sweetGrass option').count(),9);
+      const landChecks=async()=>{
+        const text=await page.innerText('#sweetGrass');
+        for(const value of ['Owner type · Private','same recorded owner on all five lots','project 56687',
+          'base transfer unverified','easement terms unverified','Recording unverified','no mapped easement overlap',
+          'Winter road access · unknown','Sale status · unknown']) assert.ok(text.includes(value),value);
+        for(const url of [data.sources.exchange,...Object.values(data.sources.easements)])
+          assert.equal(await page.locator('#sweetGrass a[href="'+url+'"]').count(),1);
+      };
+      await landChecks();
       for(const [id,row] of Object.entries(data.rows)){
         await page.selectOption('#sweetGrass select',id);
         const text=await page.textContent('#sweetGrass');
@@ -49,6 +58,7 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
       await page.waitForSelector('.sg-cat',{state:'attached'});
       assert.equal(await page.inputValue('#sweetGrass select'),data.card.sweetGrass);
       assert.ok((await page.innerText('.snow-progress')).includes(data.card.snowrecon_id));
+      await landChecks();
       const body=await page.innerText('body');
       for(const value of [data.card.tier,'100.97 m','January 2022','Recording unverified','50.33%','11.13%']) assert.ok(body.includes(value),value);
       for(const path of ['sg-loop','sg-return','sg-into-base','sg-overhead']) assert.ok(await page.locator('.'+path).count());

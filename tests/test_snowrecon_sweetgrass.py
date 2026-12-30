@@ -144,6 +144,8 @@ def test_only_expected_strings():
         "published",
         "steep terrain review",
         "unknown",
+        sg.EXCHANGE,
+        *sg.EASEMENTS.values(),
         sg.PLSS,
         sg.co.DNRC,
         sg.co.west.PAD,
@@ -167,3 +169,18 @@ def test_only_expected_strings():
             )
 
     check(data)
+
+
+def test_land_checks():
+    assert data["sources"]["exchange"] == sg.EXCHANGE
+    assert data["sources"]["easements"] == sg.EASEMENTS
+    assert data["sale_status"] == data["winter_access"] == "unknown"
+    assert data["easement_check"]["counts"] == {"state": 0, "mlr": 0}
+    envelope = sh.box(*data["easement_check"]["bounds"])
+    assert all(envelope.covers(shape(lot["geometry"])) for lot in data["lots"].values())
+    with patch.object(sg.requests, "get") as get:
+        get.return_value.json.return_value = {"count": 1}
+        import pytest
+        with pytest.raises(ValueError, match="Recheck"):
+            sg.easement_check(data["lots"])
+        assert get.call_args.kwargs["params"]["returnCountOnly"] == "true"

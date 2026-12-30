@@ -89,6 +89,39 @@ def acquire():
 PLSS = "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2"
 
 
+EXCHANGE = "https://www.fs.usda.gov/project/?project=56687"
+EASEMENTS = {
+    "state": "https://gisservice.mt.gov/arcgis/rest/services/msdi_cadastral_map_v1/MapServer/0",
+    "mlr": "https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_view/FeatureServer/0",
+}
+
+
+def easement_check(by_lot):
+    """A zero envelope count rules out mapped intersections only. Stop on new evidence."""
+    from datetime import datetime, timezone
+
+    bounds = sh.union_all([sh.geometry.shape(lot["geometry"]) for lot in by_lot.values()]).bounds
+    params = dict(
+        geometry=",".join(map(str, bounds)),
+        geometryType="esriGeometryEnvelope",
+        inSR=4326,
+        spatialRel="esriSpatialRelIntersects",
+        where="1=1",
+        f="json",
+        returnCountOnly="true",
+        returnGeometry="false",
+    )
+    counts = {}
+    for layer, url in EASEMENTS.items():
+        result = requests.get(url + "/query", params=params, timeout=30)
+        result.raise_for_status()
+        count = result.json().get("count")
+        if type(count) is not int or count != 0:
+            raise ValueError(f"Recheck {layer} easement geometry before publication")
+        counts[layer] = count
+    return dict(bounds=bounds, counts=counts, checked_utc=int(datetime.now(timezone.utc).timestamp()))
+
+
 def shared_private():
     # One grouped count only. Discard the grouping field in memory.
     where = (
@@ -599,8 +632,12 @@ def publish():
             verify_5m=route.read(WORK / "verify.json"),
             source=route.read(WORK / "source.json"),
             bytes_reserved=int((WORK / "bytes").read_text()),
+            easement_check=easement_check(by_lot),
             winter_access="unknown",
+            sale_status="unknown",
             sources=dict(
+                exchange=EXCHANGE,
+                easements=EASEMENTS,
                 cadastral=co.DNRC,
                 pad=co.west.PAD,
                 plss=PLSS,

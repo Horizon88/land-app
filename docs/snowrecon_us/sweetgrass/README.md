@@ -2,7 +2,14 @@
 
 The original base remains the sole R0 pass here. The new Plot Swipe card MT-4794AFC2C63919B1 is a separate **steep terrain review**. It includes the same base, north and west. It adds zero pass sites. All four combinations clear every gate except sustained steep terrain.
 
-**Land-use constraint** — The USFS South Crazy Mountains Land Exchange closed in January 2022. The federal government transferred the base to private hands. According to the supplied decision summary, a conservation easement bars commercial development except for one recreation cabin. The decision also describes a 1.03-acre no-disturbance reservation. Recording and the reservation footprint remain unverified. The paths model terrain only. Neither access nor development rights have been established.
+## Land checks
+
+* **Owner type** — Private. The Montana DNRC cadastral grouped count shows the same recorded owner across all five lots. Only the boolean result is retained.
+* **Land exchange** — [USFS Custer Gallatin project 56687, South Crazy Mountains Land Exchange](https://www.fs.usda.gov/project/?project=56687). The SnowRecon supervisor supplied the project reference and decision date of 30 April 2021. The project page returned HTTP 403 during this check. The reported January 2022 closing and transfer of the base lot remain unverified.
+* **Deed limits** — The supervisor reported a conservation easement barring commercial development except for one recreation cabin and a 1.03-acre no-disturbance reservation. The easement terms, recording and reservation footprint are unverified. No permission to build or operate is assumed.
+* **Easement map** — On 30 December 2026 the [Montana statewide conservation easement layer](https://gisservice.mt.gov/arcgis/rest/services/msdi_cadastral_map_v1/MapServer/0) and [Montana Land Reliance public layer](https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_view/FeatureServer/0) each returned zero intersections with the five-lot bounding box. No mapped easement overlap was found. Recorded or unmapped restrictions may still apply.
+* **Winter road access** — Unknown.
+* **Sale status** — Unknown.
 
 ## What the routes show
 
