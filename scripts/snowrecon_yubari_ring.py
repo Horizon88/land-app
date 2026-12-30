@@ -609,39 +609,51 @@ def targets():
     return result, nodes
 
 
-@lru_cache(1)
-def access_points():
-    return [p for p in b.read("docs/snowrecon_access.json")["points"] if p[-2] >= 0]
-
-
-def getting_there(g):
-    """Nearest in the published local inventory only, no external requests."""
+def getting_there(g, table, key):
+    """Use #322's selected destinations for this footprint, never a global shortlist."""
     import snowrecon_access as access
 
     xy = access.origin(sh.geometry.mapping(g))
+    row = table["plots"][key]
     result = {}
-    for p in access_points():
-        if len(p) == 10:
-            names = ["strip"]
-            if p[2] == "public":
-                names.append("public")
-            if p[5]:
-                names.append("airline")
-            if p[6]:
-                names.append("major")
-            label = p[1]
-        else:
-            names = ["centre"]
-            if p[1] >= 50000:
-                names.append("50k")
-            if p[1] >= 100000:
-                names.append("100k")
-            label = p[0]
-        distance = access.distance(xy, p[-2:])
-        for name in names:
-            if name not in result or result[name][1] > distance:
-                result[name] = [label, distance]
+    for category, slot in zip(
+        ("strip", "public", "airline", "major", "centre", "50k", "100k"),
+        (0, 1, 3, 5, 6, 9, 10),
+    ):
+        point = table["points"][row[2 * slot]]
+        km = access.distance(xy, point[-2:])
+        require(abs(km - row[2 * slot + 1] / 10) < 0.051, "access origin drift")
+        result[category] = [point[1 if slot < 6 else 0], km]
     return result
+
+
+def refresh_access(d, source_dir):
+    """Rebuild all evidence selections from hash-checked airfield and census pools."""
+    import snowrecon_access as access
+
+    access.sources(source_dir)
+    shapes = {k: v["geometry"] for k, v in d["boundaries"].items()}
+    for t in d["towns"].values():
+        for x in t.get("rows", []):
+            if x["lots"] in t["closest"]:
+                shapes[x["id"]] = sh.geometry.mapping(sh.union_all(
+                    [sh.geometry.shape(d["shapes"][k]) for k in x["lots"]]
+                ))
+    shapes.update({x["id"]: x["geometry"] for x in configurations(d)})
+    rows = [[k, None, None, geom] for k, geom in shapes.items()]
+    full = access.build(source_dir, [("yubari-ring", rows)])
+    d["access_evidence"] = full
+    d["travel"] = {}
+    for k, geom in shapes.items():
+        travel = getting_there(sh.geometry.shape(geom), full, k)
+        if k in d["boundaries"]:
+            d["boundaries"][k]["travel"] = travel
+        elif k not in d["sites"]:
+            d["travel"][k] = travel
+    for x in configurations(d):
+        x["travel"] = getting_there(sh.geometry.shape(x["geometry"]), full, x["id"])
+        if any(x["lots"] in t.get("closest", []) for t in d["towns"].values()):
+            d["travel"][x["id"]] = x["travel"]
 
 
 def rank(x):
@@ -755,7 +767,6 @@ def finish(name, pin, t, env, budget, d, excluded, rays):
             refs=[index[k][1] for k in keys],
             geometry=sh.geometry.mapping(g),
             roles={},
-            travel=getting_there(g),
         )
         for k in keys:
             geom = index[k][0]
@@ -1100,9 +1111,7 @@ def decorate(d):
     """Public lot references and access evidence for the map selections."""
     d["order"] = list(TOWNS)
     d["labels"] = {}
-    d["travel"] = {}
-    for v in d["boundaries"].values():
-        v["travel"] = getting_there(sh.geometry.shape(v["geometry"]))
+    refresh_access(d, Path(os.environ["SNOWRECON_ACCESS_SOURCES"]))
     for name, t in d["towns"].items():
         wanted = {k for lots in t.get("closest", []) for k in lots}
         if not wanted:
@@ -1112,12 +1121,6 @@ def decorate(d):
             if k in wanted:
                 d["labels"][k] = ref
         require(wanted <= d["labels"].keys(), "closest lot references")
-        for x in t["rows"]:
-            if x["lots"] in t["closest"]:
-                geom = sh.union_all(
-                    [sh.geometry.shape(d["shapes"][k]) for k in x["lots"]]
-                )
-                d["travel"][x["id"]] = getting_there(geom)
 
 
 def overlap_groups(rows):
@@ -1164,6 +1167,10 @@ def cards(d):
 
 def publish(d):
     decorate(d)
+    write_products(d)
+
+
+def write_products(d):
     d["overlap_groups"] = overlap_groups(configurations(d))
     base.space()
     for suffix, fn in [("", packet), ("_review", reviews), ("_ledger", ledger)]:

@@ -63,7 +63,6 @@ export function lines(r) {
         r.shares.length +
         " other configurations"
       : "",
-    ...r.access,
   ].filter(Boolean);
 }
 export async function cards(readJSON) {
@@ -95,22 +94,6 @@ export async function cards(readJSON) {
           );
         }),
       );
-      const names = {
-        strip: "Airstrip",
-        public: "Public airport",
-        airline: "Airline airport",
-        major: "Major airport",
-        centre: "Population centre",
-        "50k": "50k+",
-        "100k": "100k+",
-      };
-      r.access = [
-        "Getting there · nearest in the published inventory only · straight line",
-        ...Object.entries(r.travel).map(
-          ([k, [name, km]]) =>
-            names[k] + " · " + name + " · " + km.toFixed(1) + " km",
-        ),
-      ];
       sites.set(r.id, r);
     }
   }

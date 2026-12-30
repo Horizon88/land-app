@@ -2106,7 +2106,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "d9a64c8d9482834c580f01e7b498e97b4f7d6ec3232f1b6ea9f158c0094bf985", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "85ff1602cc8e861f7f0ef5d88683a1a6e78d8c9b6e720bf92a431b939a1fee08", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():

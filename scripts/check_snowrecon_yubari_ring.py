@@ -29,7 +29,8 @@ def parcel(k, v, d):
         c.digest(lot) == k
         and set(e["ref"]) == {"所在", "地番"}
         and set(e["clips"]) == set(v["review"])
-        and set(e["travel"]) == ACCESS,
+        and set(e["travel"]) == ACCESS
+        and e["travel"] == run.getting_there(lot, d["access_evidence"], k),
         "boundary identity",
     )
     for kind, geom in e["clips"].items():
@@ -96,7 +97,7 @@ def site(x, t, d):
     if x.get("steep", 0) >= 100:
         require(x["avoidance"]["verdict"] == "steep_warning", "steep")
     require(
-        x["travel"] == run.getting_there(sh.union_all(parts))
+        x["travel"] == run.getting_there(sh.union_all(parts), b.read("docs/snowrecon_access.json"), x["id"])
         and set(x["travel"]) == ACCESS,
         "distances",
     )
@@ -230,7 +231,7 @@ def validate(data):
                 )
                 lot = sh.union_all([sh.geometry.shape(d["shapes"][k]) for k in keys])
                 require(
-                    d["travel"][x["id"]] == run.getting_there(lot), "closest distances"
+                    d["travel"][x["id"]] == run.getting_there(lot, d["access_evidence"], x["id"]), "closest distances"
                 )
             if x.get("missing"):
                 require(

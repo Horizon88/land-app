@@ -119,6 +119,9 @@ async function check(engine) {
         );
       assert.ok((await progress.innerText()).includes(id));
       assert.ok((await card.innerText()).includes(String(r.median)));
+      const access = await card.locator(".snow-access").textContent();
+      assert.ok(access.includes(r.travel.strip[0]));
+      assert.ok(access.includes("Nearest strip · " + r.travel.strip[1].toFixed(1) + " km"));
       if (await card.locator("#snowHint").isVisible())
         await card.locator("#snowHint").click();
 

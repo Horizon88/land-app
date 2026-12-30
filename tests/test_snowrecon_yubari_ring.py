@@ -119,3 +119,14 @@ def test_lookup_excludes_every_review():
     assert [int(r["lot_count"]) for r in packet] == sorted(
         int(r["lot_count"]) for r in packet
     )
+
+
+def test_airstrip_selection():
+    d = run.b.read(run.inputs.YUBARI_RING_CARDS)
+    access = run.b.read("docs/snowrecon_access.json")
+    sites = [x for t in d["towns"].values() for x in t["rows"]]
+    assert sum(x["travel"]["strip"][0] == "Shinshinotsu Gliderport" for x in sites) == 36
+    for x in sites:
+        row = access["plots"][x["id"]]
+        assert access["points"][row[0]][1] == x["travel"]["strip"][0]
+        assert row[1] == round(x["travel"]["strip"][1] * 10)

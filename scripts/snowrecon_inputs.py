@@ -342,7 +342,7 @@ PRODUCTS = {
                 "hb035_tomamu.py --max-new-tiles 2500"),
     YUBARI_RING_CARDS: ((YUBARI_RING, "scripts/snowrecon_yubari_ring.py"),
                 "yubari_ring.py --towns 夕張市,赤平市,美唄市,岩見沢市 --max-new-tiles 6000"),
-    YUBARI_RING: ((VERIFIED_FRINGE, SWEETGRASS_NISEKO, "docs/snowrecon_access.json",
+    YUBARI_RING: ((VERIFIED_FRINGE, SWEETGRASS_NISEKO, "docs/snowrecon_access.json", "scripts/snowrecon_access_sources.json",
                 "data/snowrecon_yubari_ring.csv", "data/snowrecon_yubari_ring_ledger.csv",
                 "data/snowrecon_yubari_ring_review.csv", "scripts/snowrecon_site_rules_v3.json", POLICY, FLOOR_CURRENCY, VIEW_FIRST,
                 FEWLOT_FURANO, FURANO_FOLLOWUP, NISEKO_MIDLOT, SAPPORO_FEWLOT_OPS, RING115, DISCRETION_SWEEP,
