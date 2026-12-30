@@ -540,7 +540,15 @@ def publish(work):
         assert set(lots) <= set(sg.IDS.values())
         key = row["snowrecon_id"]
         variants[key] = dict(
-            lots=lots, owner_type=SITE["owner_type"]["result"], getting_there=access["plots"].get(key)
+            lots=lots,
+            owner_type=SITE["owner_type"]["result"],
+            getting_there={
+                label: access["plots"][key][2 * i + 1] / 10
+                for label, i in zip(
+                    ("airstrip", "public", "airline", "major", "town", "city_50k", "city_100k"),
+                    (0, 1, 3, 5, 6, 9, 10),
+                )
+            },
         )
     result = dict(
         checked_on=DATE,

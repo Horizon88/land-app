@@ -73,7 +73,9 @@ def test_road_and_title():
     access = sg.route.read(sg.ROOT / "docs/snowrecon_access.json")
     for k, v in d["variants"].items():
         assert v["owner_type"] == "ranch_entity"
-        assert v["getting_there"] == access["plots"][k] and len(v["getting_there"]) == 22
+        assert list(v["getting_there"].values()) == [
+            access["plots"][k][i] / 10 for i in [1, 3, 7, 11, 13, 19, 21]
+        ]
 
 
 def test_privacy_and_unsent_drafts():
