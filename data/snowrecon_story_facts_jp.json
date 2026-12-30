@@ -1027,20 +1027,14 @@
         "opened": 1981
       },
       "current_use": {
-        "value": "suspension reported, reopening unknown",
+        "value": "suspended",
         "as_of": "2026-12-30",
         "sources": [
           {
-            "url": "https://api.openstreetmap.org/api/0.6/way/454331161/history.json",
-            "title": "OSM • mapped feature history",
+            "url": "https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/",
+            "title": "Echo Valley • suspension notice, 14 October 2022",
             "retrieved": "2026-12-30",
-            "kind": "osm"
-          },
-          {
-            "url": "https://ja.wikipedia.org/w/index.php?oldid=103815134",
-            "title": "Japanese Wikipedia • resort history",
-            "retrieved": "2026-12-30",
-            "kind": "wikipedia"
+            "kind": "operator"
           }
         ]
       },
@@ -1070,8 +1064,14 @@
         ]
       },
       "history_note": {
-        "text_en": "OpenSkiMap lists the resort as operating. Published history reports a suspension. Current operation is unverified.",
+        "text_en": "The resort suspended skiing and no reopening is confirmed. The map still shows it as operating.",
         "sources": [
+          {
+            "url": "https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/",
+            "title": "Echo Valley • suspension notice, 14 October 2022",
+            "retrieved": "2026-12-30",
+            "kind": "operator"
+          },
           {
             "url": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
             "title": "OpenSkiMap • ski areas",
@@ -1391,20 +1391,14 @@
         "closed": 2024
       },
       "current_use": {
-        "value": "reported closed despite map status",
+        "value": "closed",
         "as_of": "2026-12-30",
         "sources": [
           {
-            "url": "https://api.openstreetmap.org/api/0.6/way/482859016/history.json",
-            "title": "OSM • mapped feature history",
+            "url": "https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf",
+            "title": "Kawasaki town council • former ski area, 2025, pp. 16–19",
             "retrieved": "2026-12-30",
-            "kind": "osm"
-          },
-          {
-            "url": "https://ja.wikipedia.org/w/index.php?oldid=105050245",
-            "title": "Japanese Wikipedia • resort history",
-            "retrieved": "2026-12-30",
-            "kind": "wikipedia"
+            "kind": "municipal"
           }
         ]
       },
@@ -1434,8 +1428,14 @@
         ]
       },
       "history_note": {
-        "text_en": "OpenSkiMap lists the resort as operating. Published history reports closure after the final winter season. Current operation is unverified.",
+        "text_en": "The town has discussed how to reuse the former ski area. The operating map label is outdated.",
         "sources": [
+          {
+            "url": "https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf",
+            "title": "Kawasaki town council • former ski area, 2025, pp. 16–19",
+            "retrieved": "2026-12-30",
+            "kind": "municipal"
+          },
           {
             "url": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
             "title": "OpenSkiMap • ski areas",

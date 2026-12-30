@@ -87,6 +87,7 @@ MINYURIN_SOURCES = {
 }
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
 HONSHU_GATES = "scripts/snowrecon_honshu_gates.json"
+HONSHU_CLOSED = "docs/snowrecon_honshu_closed.json"
 HONSHU_ORDER = "docs/snowrecon_honshu_order.json"
 HONSHU_LEDGER = "docs/snowrecon_honshu_ledger.json"
 HONSHU_DISPOSALS = "docs/snowrecon_honshu_disposals.json"
@@ -171,6 +172,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
 REGISTRY_WORKLIST = "docs/snowrecon_registry_worklist.json"
 DAY1 = "docs/snowrecon_day1.json"
@@ -335,6 +337,14 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    P1_WHOLESITE: ((VIEW_FIRST, LANDUSE, CAPACITY_SOURCES, G02_22, "data/snowrecon_snowline.json",
+                    "data/snowrecon_p1_wholesite.csv", "scripts/snowrecon_access_sources.json",
+                    "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json",
+                    "scripts/snowrecon_moj2026.json",
+                    *(f"scripts/snowrecon_{n}.py" for n in ("p1_wholesite", "hb035_tomamu", "verified_fringe",
+                      "forest_review", "yubari_ring", "day1", "access", "lidar", "batch", "backlog_105",
+                      "hb_discretion", "snowline", "capacity_frontier", "batch_rank"))),
+                   "p1_wholesite.py --max-new-tiles 5000"),
     FOREST_REVIEW: ((BOOK95, CANDIDATE_BOOK, DECISIONS, HB035_TOMAMU, SWEETGRASS_NISEKO, VERIFIED_FRINGE,
                      SAPPORO_VERIFIED, YUBARI_RING, YUBARI_RING_CARDS, NISEKO_COAST, FURANO_RUSUTSU_FRINGE,
                      "docs/snowrecon_furano_verified_cards.json", "scripts/snowrecon_moj2026.json", POLICY,
@@ -823,8 +833,12 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    HONSHU_CLOSED: (("scripts/snowrecon_honshu_closed.py", "scripts/snowrecon_honshu_closed_sources.json",
+                      "docs/snowrecon_honshu_closed_packet.csv", "scripts/snowrecon_story_japan.json",
+                      "scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_corridors.py",
+                      "data/snowrecon_decks.json", HONSHU_LEDGER, HONSHU_ORDER, HONSHU_GATES, MESH, G02_22), "honshu_closed.py publish"),
     HONSHU_ORDER: (("scripts/snowrecon_honshu_order.py", "data/snowrecon_decks.json", FOREST, PLOTS,
-                    "docs/snowrecon_honshu_edge.json", HONSHU_LEDGER), "honshu_order.py --offline"),
+                    "docs/snowrecon_honshu_edge.json", HONSHU_LEDGER, "data/snowrecon_story_facts_jp.json"), "honshu_order.py --offline"),
     "docs/snowrecon_honshu_edge.json": (("scripts/snowrecon_honshu_edge.py", "scripts/snowrecon_honshu_edge_sources.json", "docs/snowrecon_honshu_gassan.json", HONSHU_LEDGER), "honshu_edge.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",

@@ -1844,7 +1844,19 @@
           "UT260020N0020E0SN030",
           "UT260030N0020E0SN340"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 4181.462893824872,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 3.7780762275366278,
@@ -1859,7 +1871,19 @@
         "sections": [
           "UT260030N0020E0SN340"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 5.820766091346741e-11,
+          "share": 1.5406693091375413e-11,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 1792.4665202867282,
@@ -1882,7 +1906,19 @@
           "UT260030N0020E0SN270",
           "UT260030N0020E0SN340"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 1792.4665202864655,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 3.558679993867892,
@@ -1897,7 +1933,19 @@
         "sections": [
           "UT260030N0020E0SN260"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 3.5586799938670115,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2009.6383557641593,
@@ -1920,7 +1968,19 @@
           "UT260030N0020E0SN240",
           "UT260030N0020E0SN260"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "morgan_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2009.638355763864,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 7.865442597789805,
@@ -2020,6 +2080,13 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
+    },
+    "county_sources": [
+      "Morgan"
+    ],
+    "framework_queries": {
+      "UGRC": "UT-MORGAN-00-0000-0958--00-0082-5430.UGRC",
+      "UDOT": "UT-MORGAN-00-0000-0958--00-0082-5430.UDOT"
     }
   },
   "legal_access": {
@@ -2156,6 +2223,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Morgan"
+    ]
   }
 }

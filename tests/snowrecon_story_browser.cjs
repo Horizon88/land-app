@@ -55,8 +55,8 @@ async function main() {
         ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /discretionary review/],
         ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /elevation survey/],
         ["HON-010", "honshu", /202 m.*disused lift endpoints/],
-        ["HON-013", "honshu", /conflict: map open vs reported suspension/],
-        ["HON-018", "honshu", /conflict: map open vs reported closure/],
+        ["HON-013", "honshu", /skiing suspended/],
+        ["HON-018", "honshu", /ski area closed after 2023–24/],
         ["R93-1a6410910877", "candidates", /Akaigawa.*206 m.*186 m.*154 cm.*168 cm/],
         ["HB-001", "hokkaido-batch", /snow figures fall short/],
         ["MT-4794AFC2C63919B1", "owner-blocks", /January 2022/],
@@ -90,7 +90,8 @@ async function main() {
             await block.locator('a[href*="news.google.com"]').first().innerText(),
             /snapshot only/,
           );
-          assert.match(await block.innerText(), /Current operation is unverified/);
+          assert.match(await block.innerText(), /Outdated OpenSkiMap label/);
+          assert.match(await block.innerText(), id === "HON-013" ? /suspension notice/ : /Kawasaki town council/);
           assert.ok(await block.locator('a[href*="wikipedia.org"]').count());
         }
         if (

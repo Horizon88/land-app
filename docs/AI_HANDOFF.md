@@ -8,6 +8,45 @@
 
 ---
 
+## Honshu closed resorts · 30 December 2026
+
+**Provisional survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal
+archive. 55/65 (84.62%) checked lows had no numbered public-coordinate lot.
+The other 19 windows are untested. If all have lots, the gap rate is 55/84 (65.48%),
+below 70%. If none do, it is 74/84 (88.10%). Retry those 19 windows before
+treating the hold as final. The checked sample alone triggered the provisional stop. Stop before growth,
+routing and return tests. No assemblies, new cards, passes or discretion decisions.
+Keep the registry on hold and prefectural forest and snow unverified. Use
+[survey requests](snowrecon_honshu_closed_packet.csv) for 地積測量図 / 公図.
+Districts locate requests only. Never infer a 地番, move the low or align arbitrary sheets.
+
+The [screen](snowrecon_honshu_closed.json) combines 126 abandoned OpenSkiMap areas,
+36 HON leads and zero in-region Wikidata P576 points. Four merges leave 158 windows.
+70 stopped on snow, one lacked snow, one lacked DEM and two were wholly national
+forest. Northern Tohoku lost 21 of 37 to snow. Morioka Highland reached only 60 cm
+but 国設八幡平 reached 285 cm. Window maxima and observed DEM5A extrema are
+screening evidence only. See valid pixel counts for holes.
+
+29 of 56 municipalities had usable pinned archives. 25 catalogue requests returned
+503 and two downloads were not archives. Of 166,806 parcel-window intersections,
+139,832 were under 1,000 m². Only ten numbered lots covered a measured low, three
+under size. None duplicated a ledger fingerprint. The 55 gaps include six road-strip
+alternatives within 50 m, 38 arbitrary-coordinate district matches, ten public coverage
+gaps and one unresolved. See the exact offsets and losses before any resurvey.
+
+[The operator](https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/)
+reported HON-013 suspended in October 2022. Reopening is unconfirmed.
+[Kawasaki's council minutes, pp. 16–19](https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf)
+confirm HON-018 closed after 2023–24. Both stay class 3 on forest alone.
+Operating polygons in the screen describe map labels only.
+
+With the pinned external cache run `python3 scripts/snowrecon_honshu_closed.py scan`,
+then repeat with `publish` and `check`. Only `fetch` requests fresh source inputs
+and proposes new pins. Review availability and hashes before changing the manifest.
+After retrying the failed archives, recompute the gap rate. At 70% or below,
+resume with whole-lot adjacency
+and at most five lots. Group by common ownership only after registry confirmation.
+
 ## Honshu boundary review · 29 December 2026
 
 [Open HON-EDGE-01 in Plot Swipe](index.html?plot=HON-EDGE-01#snowrecon-honshu) · [Measurements and ledger audit](snowrecon_honshu_edge.json)

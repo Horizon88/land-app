@@ -1,3 +1,4 @@
+import {landLabel} from '../snowrecon_us/land-status.js';
 // Temporary adapter for the Western pilot until the shared deck registry lands.
 // Reuse its listing, planner, map and saved-plot paths. Only the tab is separate.
 export function register(load, base, catalog, metrics, land, context) {
@@ -24,7 +25,7 @@ export function register(load, base, catalog, metrics, land, context) {
         };
         const data = {...v, calibration, deck:'west-us'};
         snowValues.set(v.snowrecon_id, data);
-        westRows.push({...westernListing(data), westGeometry:geometry, nevada:v});
+        westRows.push({...westernListing(data), westGeometry:geometry, nevada:data});
       }
     });
     await Promise.allSettled([load(), nevada]);
@@ -73,7 +74,7 @@ export function register(load, base, catalog, metrics, land, context) {
     const days = v.private_days == null ? 'unverified' : v.private_days.toFixed(2)+' days';
     const edge = [v.usfs_adjacent && 'USFS', v.blm_adjacent && 'BLM'].filter(Boolean).join(' + ');
     const badge = text => `<strong class="snow-flag">${text}</strong>`;
-    const header = `<div class="snow-metrics">${badge(v.passed ? 'TERRAIN PASS' : v.tier.toUpperCase())}
+    const header = `<div class="snow-metrics">${badge(landLabel(row.land_status,v.passed ? 'TERRAIN PASS' : v.tier.toUpperCase()))}
       ${v.binding_gate ? ' · Binding gate '+v.binding_gate : ''}
       <div>${lots} ${lots === 1 ? 'lot' : 'lots'} · ${v.parcel}</div>
       ${shortfallNote(v)}

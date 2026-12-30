@@ -1940,7 +1940,19 @@
           "UT260090N0020E0SN050",
           "UT260100N0020E0SN320"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2.9103830456733704e-10,
+          "share": 2.5264775130358747e-13,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 668.3536418319521,
@@ -1962,7 +1974,19 @@
           "UT260090N0020E0SN050",
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 668.3536418295942,
+          "share": 0.9999999999966905,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 201.50774293334754,
@@ -1977,7 +2001,19 @@
         "sections": [
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 3.4924596548080444e-10,
+          "share": 1.733163998548426e-12,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 328.01431635843034,
@@ -1998,7 +2034,19 @@
         "sections": [
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 328.0143163581145,
+          "share": 0.9999999999985123,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 34.16763188598467,
@@ -2013,7 +2061,19 @@
         "sections": [
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 0,
+          "share": 0.0,
+          "source": null,
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       },
       {
         "length_m": 186.1154585421432,
@@ -2034,7 +2094,19 @@
         "sections": [
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 186.11545854152024,
+          "share": 0.9999999999955859,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 101.11724331503764,
@@ -2049,7 +2121,19 @@
         "sections": [
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 1.3387762010097504e-09,
+          "share": 1.3239840774133545e-11,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2956.836299502887,
@@ -2072,7 +2156,19 @@
           "UT260090N0010E0SN020",
           "UT260090N0020E0SN060"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2956.836299502621,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 1770.8290840243953,
@@ -2088,7 +2184,19 @@
           "UT260090N0010E0SN020",
           "UT260100N0010E0SN350"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 17.420686372332572,
+          "share": 0.009837587675454555,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 2683.646396602429,
@@ -2111,7 +2219,19 @@
           "UT260100N0010E0SN340",
           "UT260100N0010E0SN350"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 2683.646396602129,
+          "share": 0.9999999999999182,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 33.35956509887267,
@@ -2211,6 +2331,13 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
+    },
+    "county_sources": [
+      "Cache"
+    ],
+    "framework_queries": {
+      "UGRC": "UT-CACHE-17-009-0003--17-010-0006.UGRC",
+      "UDOT": "UT-CACHE-17-009-0003--17-010-0006.UDOT"
     }
   },
   "legal_access": {
@@ -2347,6 +2474,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Cache"
+    ]
   }
 }

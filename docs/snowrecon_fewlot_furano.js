@@ -53,7 +53,7 @@ export async function cards(readJSON) {
       m2: r.ha * 10000,
       members,
       plotGeometry: { type: "GeometryCollection", geometries: members },
-      review: { amxLines: lines, area, tier: "unverified", needs: r.needs },
+      review: { measurements: r, amxLines: lines, area, tier: "unverified", needs: r.needs },
     };
   });
 }

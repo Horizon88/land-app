@@ -1,3 +1,4 @@
+import { landLabel } from "./snowrecon_us/land-status.js";
 import { regionTabs } from "./snowrecon_regions.js";
 import { accessTable } from "./snowrecon_access.js";
 import { researchStore } from "./research_store.js";
@@ -20,8 +21,9 @@ const fmt = (v, unit) =>
   v == null ? "—" : Math.round(v).toLocaleString("en-US") + unit;
 const area = (p) =>
   p.area == null ? "—" : (p.area / 10000).toFixed(1) + " ha";
+const label = (p) => landLabel(p.land_status, p.tier) || "review";
 const tier = (p) =>
-  p.tier === "pass"
+  label(p) === "pass"
     ? "pass"
     : ["near", "discretion"].includes(p.tier)
       ? "near"
@@ -41,7 +43,7 @@ const summary = (p) =>
     area(p),
     fmt(p.vertical, " m vertical"),
     fmt(p.back, " m return"),
-    p.tier || "review",
+    label(p),
   ].join(" · ");
 
 // A Pacific-centred overview keeps Japan and western North America on one screen.
@@ -62,6 +64,7 @@ function unpack([
   vote,
   tile,
   bounds,
+  land_status,
 ]) {
   const u =
     "https://www.google.com/maps?q=" +
@@ -79,6 +82,7 @@ function unpack([
     tier,
     tile,
     bounds,
+    land_status,
     u,
   };
 }
@@ -529,7 +533,7 @@ export async function openResearch({
     url.search = "";
     url.searchParams.set("plot", p.id);
     url.hash = cardHash(p.tab);
-    detail.innerHTML = `<div><small>${esc(p.region)} · ${esc(p.tier || "review")} ${marked(p) === "keep" ? "· Kept" : marked(p) === "pass" ? "· Passed" : ""}</small>
+    detail.innerHTML = `<div><small>${esc(p.region)} · ${esc(label(p))} ${marked(p) === "keep" ? "· Kept" : marked(p) === "pass" ? "· Passed" : ""}</small>
       <h3>${esc(p.id)}</h3></div>
       <div class="rm-numbers">${[
         ["Lots", p.lots ?? "—"],
@@ -577,14 +581,14 @@ export async function openResearch({
             : sort === "airline"
               ? airline(a) - airline(b)
               : a.region.localeCompare(b.region);
-        return diff || a.id.localeCompare(b.id);
+        return Number(a.tier==="Not a lead") - Number(b.tier==="Not a lead") || diff || a.id.localeCompare(b.id);
       });
   }
   function entry(p, remove) {
     const row = document.createElement("div");
     row.className = "rm-entry";
     const distance = airline(p);
-    row.innerHTML = `<div class="rm-row"><button>${esc(p.id)}<small>${esc(p.region)} · ${fmt(p.vertical, " m")}${Number.isFinite(distance) ? " · ✈ " + (distance / 10).toFixed(1) + " km" : ""}</small></button></div>`;
+    row.innerHTML = `<div class="rm-row"><button>${esc(p.id)}<small>${esc(p.region)} · ${p.land_status ? esc(label(p))+" · " : ""}${fmt(p.vertical, " m")}${Number.isFinite(distance) ? " · ✈ " + (distance / 10).toFixed(1) + " km" : ""}</small></button></div>`;
     row.querySelector("button").onclick = () => {
       if (!visible.includes(p)) reset();
       select(p, true);

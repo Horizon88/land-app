@@ -1,0 +1,321 @@
+// Each row defines the maximum, unit, explanation and fixed fraction of credit.
+// Round each contribution once, then add integer tenths (including the ceiling).
+const ramp=(low,high)=>x=>(x-low)/(high-low);
+export const criteria=[
+  ['road','Road distance',20,'m','Full through 100 m, zero at 1,500 m. Winter plowing is unverified.',ramp(1500,100)],
+  ['vertical','Vertical above snow floor',15,'m','Zero at 100 m, full at 500 m of usable drop.',ramp(100,500)],
+  ['back','Easy way back',15,'m','Continuous 15–25° return drop, full at 600 m.',ramp(0,600)],
+  ['mix','15–35° terrain',4,'%','Full when at least 60% of the land is in this range.',ramp(0,60)],
+  ['steep','Steep share',4,'%','Full at no terrain above 35°, zero at 30% or more.',ramp(30,0)],
+  ['run','Longest steep section',4,'m','Full through 50 m above 35°, zero at 200 m.',ramp(200,50)],
+  ['depth','Snow depth',8,'cm','Mapped normal depth, full at 150 cm.',ramp(0,150)],
+  ['storm','Storm refill',4,'days','Full at 3 days or sooner, zero at 15 days.',ramp(15,3)],
+  ['cat','Cat route',7,'m/km','Full at 150 m of vertical per round-trip kilometre. Where only one-way length is given, divide relief by twice that length.',ramp(0,150)],
+  ['lift','Surface lift',3,'','Full for a feasible surface lift.',Number],
+  ['days','Days of fresh tracks',6,'days','Four riders × six laps daily without refill. Full at five days. Documented 12-rider estimates scale by 12/4.',ramp(0,5)],
+  ['lots','Lots to buy',4,'lots','Four points for one lot, one less for each additional lot.',ramp(5,1)],
+  ['same','Same recorded owner',2,'','Full for a confirmed match. A single lot needs no match.',Number],
+  ['view','Setting · view',2,'','Full for a reported clear sight line or mountain view.',Number],
+  ['adjacent','Setting · public land',2,'','Full for mapped public land next door.',Number]
+];
+const number=(...xs)=>xs.find(Number.isFinite);
+const flag=(...xs)=>xs.find(x=>typeof x==='boolean');
+export function score(values){
+  let earned=0,missing=0;
+  const parts=criteria.map(([key,label,max,unit,why,fraction])=>{
+    const x=values[key],known=Number.isFinite(x)||typeof x==='boolean';
+    const ticks=known?Math.round(10*max*Math.max(0,Math.min(1,fraction(x)))):0;
+    earned+=ticks;
+    if(!known) missing+=max;
+    const value=!known?'unknown':typeof x==='boolean'?(key==='same'&&values.lots===1?'single lot':x?'yes':'no'):
+      +x.toFixed(2)+' '+(key==='lots'&&x===1?'lot':unit);
+    return {key,label,max,why,value,points:ticks/10,known};
+  });
+  return {parts,total:earned/10,ceiling:(earned+10*missing)/10};
+}
+
+// The private model and the published rider-lap conversion are in
+// snowrecon_us_gates.py and snowrecon_policy_report.py. Never substitute
+// pilot_capacity_days (gross terrain) for above-floor private capacity.
+function privateDays(r,v,tier){
+  const id=r.snowrecon_id||'';
+  const direct=number(v.private_days,v.calibration?.models?.private_tracked?.days_without_refill,
+    v.calibration?.gates?.capacity?.value,v.active_capacity_days,v.days_without_refill,v.days,
+    id.startsWith('WEC-')?v.capacity_days:null,id.startsWith('WY-')?v.capacity:null);
+  if(direct!=null) return direct;
+  if(v.assumptions?.laps_per_day===6 && [4,12].includes(v.assumptions.riders) && Number.isFinite(v.capacity_days))
+    return v.capacity_days*v.assumptions.riders/4;
+  const commercial=v.capacityRiders===12||r.batch||v.hb||
+    ['orid','ruby','japan','montana'].includes(r.deck);
+  const twelve=number(r.cf==='Japan'?tier?.capacity_days:null,commercial?v.capacity_days:null);
+  return twelve==null?undefined:twelve*3;
+}
+
+export function measurements(r,v,count){
+  const snow=v.snow?.['G02-22'], tier=v.capacity?.find?.(x=>x.tier===0);
+  const lift=v.layers?.lift, cat=v.cat, km=number(cat?.km,v.cat_km);
+  const drop=number(v.relief_1a,v.relief,v.drop,v.relief_m);
+  const floorClear=v.floorOK===true || snow?.verdict==='pass' ||
+    (Number.isFinite(v.snow?.required_cm)&&v.snow.current_cm>=v.snow.required_cm) || v.snow_margin>=0 && Number.isFinite(v.snow_margin);
+  const targets=v.view_targets??v.view?.clear??r.view_targets;
+  return {
+    road:number(v.road_m,v.gates?.road_m,v.osm_road_m,v.gates?.road?.value,r.osm_road_m,r.metrics?.road_public_m,r.metrics?.road_m),
+    vertical:number(v.vert_above_snowline_m,v.calibration?.vert_above_floor_m,v.vertical_m,v.above_m,
+      v.activeVertical,floorClear?drop:null),
+    back:number(v.return_15_25_m,v.return_m,v.median,v.gates?.intermediate?.value),
+    mix:number(v.pct_15_35,v.pct_15_25!=null&&v.pct_25_35!=null?v.pct_15_25+v.pct_25_35:null),
+    steep:number(v.pct_35p,v.pct_35_plus,v.pct_ge35,r.deck==='bitterroot'?v.steep:null),
+    run:number(v.steep_max_run_m,v.steep_run_m,
+      r.cf==='Japan'&&r.review?v.steep:null,v.sweep?v.gates?.steep:null),
+    depth:number(snow?.cm,v.snow?.current_cm,v.plot_mesh_cm,r.metrics?.snow_cm,r.cf==='Japan'&&v.snow_point?v.cm:null),
+    storm:number(v.storm,v.storm_days,v.pilot_storm_days,tier?.storm_days),
+    cat:cat?.feasible===false?0:number(cat?.round_trip_m_per_km,v.lap_per_km,km>0&&drop!=null?drop/(2*km):null),
+    lift:flag(v.tbar_ok,v.tbar?.feasible,v.tbar,v.lift,lift?.reason?false:lift?.clear),
+    days:privateDays(r,v,tier),
+    lots:count,same:count===1?true:flag(v.same_owner,v.basis==='same_owner'?true:null),
+    view:flag(r.metrics?.yotei_view==='yes'?true:null,Array.isArray(targets)?targets.length>0:null,v.jp_view,Number.isFinite(v.view_rays)?v.view_rays>0:null),
+    adjacent:flag(v.public_adjacent,v.usfs_adjacent||v.blm_adjacent?true:null)
+  };
+}
+
+// Accept an adjudicated status from the ownership screen. A mapped use
+// warning is a provisional hold, never evidence of the identity of the owner.
+export function resortStatus(r,v){
+  if(r.resort_owned===true||v.resort_owned===true||['resort','club','resort/club'].includes(v.owner_type??r.owner_type))
+    return 'owned';
+  const use=r.land_status??v.land_status;
+  if(use==='operating resort or private club land') return 'operating';
+  if(use==='no resort or club evidence') return 'clear';
+  if(v.operatingInside) return 'overlap';
+  const status=r.resort_status??v.resort_status;
+  if(['owned','clear','overlap'].includes(status)) return status;
+  return v.skiAreas?.some(hit=>hit.pct>0)?'overlap':'unknown';
+}
+
+export function steepReview(v){
+  const hits=v.sustained_cells_touched;
+  const descent=v.return_clear===true||hits?.return===0||hits?.west_descent===0||hits?.descent===0;
+  const avoids=v.cat_clear!==false&&(v.cat_clear===true||hits?.cat===0)&&descent;
+  const raw=v.gates?.steep===false||v.gates?.steep?.pass===false||v.steep_sustained===true||
+    v.failed?.includes?.('steep');
+  return v.avoidance?.verdict==='steep_warning' || (avoids&&raw) ||
+    ((v.tier==='steep terrain review'||v.steep_review===true||v.check?.steep_review===true)&&
+      v.cat_clear!==false&&(v.return_clear!==false||hits?.west_descent===0));
+}
+
+export function forestReview(r,v){
+  if(r.cf!=='Japan') return {};
+  const tier=r.edge?.tier??v.tier??v.gate??r.tier;
+  const width=number(r.edge?.forest?.depth_upper_m,v.overlap_width_m,r.overlap_width_m);
+  const boundary=width!=null?width<=5:['boundary_review','sliver_review'].includes(tier);
+  const natural=v.needs?.includes('allow_skithrough')||r.skithru_parcels?.length>0||
+    v.lane==='base+skithrough'||v.jp_skithru===true||r.skithru===true;
+  const throughOnly=natural&&(v.jp_base===true||r.base_clear===true)&&
+    v.clearing!==true&&r.clearing!==true;
+  const concerns=[];
+
+  for(const [k,label] of [['kokuyu','National'],['hoan','Protection'],['doyu','Prefectural']]){
+    if(!(r[k+'_pct']>0||v[k+'_pct']>0)) continue;
+    const depth=number(v[k+'_width_m'],r[k+'_width_m']);
+    if(k==='hoan'&&throughOnly) concerns.push('Protection forest · natural ski-through only, no clearing');
+    else if(depth!=null?depth<=5:boundary) concerns.push(label+' forest · boundary review');
+    else return {blocked:label+' forest'};
+  }
+  if(!concerns.length&&boundary) concerns.push('Forest boundary review'+(width!=null?' · '+width.toFixed(2)+' m':''));
+  if(v.jp_landuse?.status==='blocked'||(!concerns.length&&v.jp_base===false))
+    return {blocked:'Forest or protected land'};
+  if(!concerns.length&&(v.needs?.includes('allow_skithrough')||r.skithru_parcels?.length))
+    concerns.push('Ski-through only · no clearing');
+  return {concern:concerns.join(' · ')};
+}
+
+export function blockReason(r,v){
+  const status=resortStatus(r,v);
+  if(status==='owned') return 'Resort or club ownership';
+  if(status==='operating') return 'Operating resort or private club land';
+  if(status==='overlap') return 'Mapped ski-area overlap · ownership unverified';
+  const forest=forestReview(r,v);
+  if(forest.blocked) return forest.blocked;
+  const exempt=key=>(key==='steep'&&steepReview(v))||(key==='jp_base'&&forest.concern);
+  if(v.failure) return v.failure;
+  if(v.miss?.metric) return 'Below '+v.miss.metric+' requirement';
+  if(v.snow?.['G02-22']?.verdict==='fail') return 'Snow floor';
+  const failures=Array.isArray(v.failed)?v.failed.filter(k=>!exempt(k)):[];
+  if(failures.length) return 'Failed checks · '+failures.join(', ');
+  const failed=Object.entries(v.gates||{})
+    .filter(([key,g])=>(g===false||g?.pass===false) && !exempt(key))
+    .map(([key])=>key);
+  if(failed.length) return 'Failed '+failed.join(', ').replaceAll('_',' ')+' checks';
+  if(r.rejected||v.tier==='fail'||v.passed===false&&v.tier==='near')
+    return 'Failed screen · '+(v.binding_gate||v.shortfall?.gate||'reason unknown');
+  return '';
+}
+
+// Project locally. The intersection must contain a disk of diameter >5 m.
+// Signed distance is 1-Lipschitz, so a cell can be discarded when even its
+// farthest corner cannot clear both boundaries. Holes use even/odd parity.
+function clearance(rings,x,y){
+  let inside=false, best=Infinity;
+  for(const ring of rings){
+    let [a,b]=ring[ring.length-1];
+    for(const [c,d] of ring){
+      const dx=c-a,dy=d-b;
+      if((b>y)!==(d>y)&&x<a+(y-b)*dx/dy) inside=!inside;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+      best=Math.min(best,(x-a-t*dx)**2+(y-b-t*dy)**2);
+      a=c;b=d;
+    }
+  }
+  return (inside?1:-1)*Math.sqrt(best);
+}
+function polygons(g){
+  if(g?.type==='GeometryCollection') return g.geometries.flatMap(polygons);
+  const shapes=g?.type==='Polygon'?[g.coordinates]:g?.type==='MultiPolygon'?g.coordinates:[];
+  return shapes.map(rings=>{
+    let left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity;
+    for(const [x,y] of rings[0]){
+      left=Math.min(x,left);right=Math.max(x,right);bottom=Math.min(y,bottom);top=Math.max(y,top);
+    }
+    return {rings,left,right,top,bottom};
+  });
+}
+function overlap(a,b){
+  const x=Math.max(a.left,b.left),y=Math.max(a.bottom,b.bottom);
+  const scale=111320*Math.cos(y*Math.PI/180);
+  const w=(Math.min(a.right,b.right)-x)*scale,h=(Math.min(a.top,b.top)-y)*111320;
+  if(w<=5||h<=5) return false;
+  const [A,B]=[a,b].map(p=>p.rings.map(ring=>ring.map(([u,v])=>[(u-x)*scale,(v-y)*111320])));
+  function search(cx,cy,rx,ry){
+    const d=Math.min(clearance(A,cx,cy),clearance(B,cx,cy));
+    if(d>2.5+1e-7) return true;
+    if(d+Math.hypot(rx,ry)<=2.5||Math.max(rx,ry)<0.05) return false;
+    return rx>ry?search(cx-rx/2,cy,rx/2,ry)||search(cx+rx/2,cy,rx/2,ry):
+      search(cx,cy-ry/2,rx,ry/2)||search(cx,cy+ry/2,rx,ry/2);
+  }
+  return search(w/2,h/2,w/2,h/2);
+}
+export function option(r,v,geometry){
+  const parcels=v.map?.parcels||r.edge?.lots||r.parcels||v.refs||
+    (r.base_parcels&&[...r.base_parcels,...(r.skithru_parcels||[])]);
+  const ids=typeof v.parcel==='string'?v.parcel.split('+').map(s=>s.trim()).filter(Boolean):
+    v.ids|| (v.parcels?.every?.(s=>typeof s==='string')?v.parcels:null)||
+    (r.mt_parcel?.parcels===1?[r.mt_parcel.id]:[]);
+  const shapes=r.members||r.parcel_geometries||r.edge?.lots.map(p=>p.geometry)||v.parcel_shapes||v.parcels?.filter?.(g=>g.type)||[];
+  const outlines=shapes.length?shapes:[r.plotGeometry||r.westGeometry||geometry].filter(Boolean);
+  const recorded=r.metrics?.chiban||r.metrics?.chiban_main||[];
+  const count=number(v.lot_count,ids.length||null,r.parcel_count,r.metrics?.parcel_count||null,r.metrics?.parcel_count_main||null,parcels?.length,shapes.length||null,r.mt_parcel?.parcels);
+  const hashes=r.cf==='Japan'&&Array.isArray(v.lots)?v.lots.filter(k=>typeof k==='string'&&/^[0-9a-f]{40,64}$/.test(k)):[];
+  const labels=ids.length?ids:parcels?.map(p=>p.地番||'unknown')||
+    (recorded.length?recorded:hashes.map(h=>'Parcel '+h.slice(0,12)+'… · 地番 unknown'));
+  const keys=new Set();
+  const area=String(v.area||'').replace(/, Alaska$/,', AK');
+  const state=v.state||r.state||area.match(/,\s*([A-Z]{2})$/)?.[1]||
+    (r.mt_parcel||r.deck==='bitterroot'?'MT':r.snowrecon_id?.startsWith('WW-53')?'WA':null);
+  // Montana geocodes already include the county. Other local numbers
+  // require a jurisdiction. Without one, rely on mapped interiors.
+  const county=String(v.county||r.county||area.split(',').at(-2)?.split('·').at(-1)||'')
+    .replace(/ (County|Co\.)+$/i,'').trim().toUpperCase();
+  for(const id of ids){
+    if(state==='MT'&&/^\d{17}$/.test(id)) keys.add('parcel:MT/'+id);
+    else if(state&&county) keys.add('parcel:'+state+'/'+county+'/'+id);
+  }
+  // Bare chiban repeat in different districts of the same municipality.
+  for(const label of recorded){
+    if(r.metrics.municipality && /[一-龥ぁ-んァ-ヶ]/.test(label))
+      keys.add('lot:'+r.metrics.municipality+'/'+label.trim().replace(/\s+/g,'/'));
+  }
+  for(const hash of hashes) keys.add('hash:'+hash);
+  const town=v.town||v.municipality||r.municipality;
+  for(const p of parcels||[]){
+    if(p.hash) keys.add('hash:'+p.hash);
+    if(town&&p.所在&&p.地番) keys.add('lot:'+[town,p.所在,p.地番].join('/'));
+  }
+  const kinds=new Set([...keys].map(k=>k.split(':')[0]));
+  const facts=measurements(r,v,count);
+  return {r,keys,kinds,labels,landStatus:r.land_status??v.land_status,
+    concern:forestReview(r,v).concern||v.skiConcern,outlines,polys:outlines.flatMap(polygons),facts,steepReview:steepReview(v),resort:resortStatus(r,v),blocked:blockReason(r,v),...score(facts)};
+}
+export function sameLand(a,b){
+  if(!a.r.cf||a.r.cf!==b.r.cf) return false;
+  if([...a.keys].some(k=>b.keys.has(k))) return true;
+  if([...b.kinds].some(k=>a.kinds.has(k))) return false;
+  return a.polys.some(p=>b.polys.some(q=>overlap(p,q)));
+}
+const priority=o=>o.resort==='owned'||o.resort==='operating'?2:o.blocked?1:0;
+export function compare(a,b){
+  return priority(a)-priority(b)||b.total-a.total||
+    a.r.snowrecon_id.localeCompare(b.r.snowrecon_id);
+}
+export function lands(options){
+  const result=[];
+  for(const o of [...options].sort(compare)){
+    // Only the fixed leader can attract another option. No transitive joins.
+    const group=result.find(group=>sameLand(group[0],o));
+    if(group) group.push(o);
+    else result.push([o]);
+  }
+  return result;
+}
+
+// Repeated copies of the same ring can occur hundreds of times in assemblies.
+// Deduplicate for display only. Never infer an individual survey from a union.
+export function alternatives(group,current){
+  const seen=new Set(current.outlines.map(g=>JSON.stringify(g)));
+  const context=[];
+  for(const o of group){
+    if(o===current) continue;
+    for(const shape of o.outlines){
+      const key=JSON.stringify(shape);
+      if(seen.has(key)) continue;
+      seen.add(key);
+      context.push(shape);
+    }
+  }
+  return context;
+}
+
+export function panel(group,current,rank,mark,esc){
+  const {r,total,ceiling,parts,blocked}=current;
+  const value=k=>parts.find(p=>p.key===k).value;
+  const strength=parts.filter(p=>p.points>0).sort((a,b)=>b.points-a.points)[0];
+  const concern=parts.filter(p=>p.max>p.points).sort((a,b)=>(b.max-b.points)-(a.max-a.points))[0];
+  const describe=p=>p.label.toLowerCase()+' '+p.value;
+  const thought=(strength?'Best asset is '+describe(strength):'No measured strengths yet')+
+    (blocked?'. '+blocked:current.steepReview?'. Review the '+value('run')+' steep section':concern?'. Check '+describe(concern):'. All criteria met')+'.';
+  const size=r=>Number.isFinite(r.m2??r.area_m2)?+((r.m2??r.area_m2)/10000).toFixed(2)+' ha':'size unknown';
+  const choices=group.length>1?`<details class="land-picker" id="landPick">
+    <summary>${group.length} options · cyan selection, dashed alternatives</summary>
+    <div>${group.map((o,i)=>`<button type="button" data-option="${i}" aria-pressed="${o===current}">
+      <b>${esc(o.labels.join(' + ')||'Lot numbers unknown')}</b><br>
+      ${size(o.r)} · ${o.total}/100 ${o.blocked?' · Not a lead':''} ${mark(o.r)}
+      <br><small>${esc(o.r.snowrecon_id)}</small></button>`).join('')}</div></details>`:'';
+  const price=Number.isFinite(r.lp)&&r.lp>0&&r.cur?esc(r.cur)+' '+r.lp.toLocaleString('en-US'):
+    Number.isFinite(r.usd)&&r.usd>0?'$'+r.usd.toLocaleString('en-US'):'unknown';
+  const type=r.owner_type??r.review?.owner_type??r.review?.own_type??r.review?.ownership;
+  const owner=current.resort==='owned'?'resort/club':
+    ['private','company','resort','club','resort/club','public'].includes(type)?type:'unknown';
+  const available=flag(r.for_sale,r.review?.for_sale);
+  const sale=available==null?'unknown':available?'yes':'no';
+  return `<section class="land-panel">
+    ${choices}
+    <details class="land-score"><summary><strong>${total}<small>/100</small></strong> · Land #${rank}${current!==group[0]?' (best '+group[0].total+')':''} · Breakdown</summary>
+    ${parts.map(p=>`<div><b>${p.label} · ${p.points}/${p.max}</b> · ${p.value}<br>${p.why}</div>`).join('')}
+    </details>
+    ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
+    ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
+    ${current.concern?`<div class="land-review">${esc(current.concern)}</div>`:''}
+    ${current.landStatus==='owner not checked'?'<div>owner not checked</div>':''}
+    ${current.steepReview?`<div class="land-review"><b>Steep terrain review</b> · Mapped cat and ski routes avoid sustained slopes over 35°. The raw steepness gate still fails. Avalanche safety is unknown.</div>`:''}
+    <div><b>What I think</b> · ${esc(thought)}</div>
+    <div>${size(r)} · vertical ${value('vertical')} · return ${value('back')} · road ${value('road')}</div>
+    ${current.outlines.length>1?`<label class="land-picker">
+      <select id="landLot" aria-label="Highlight a lot within this option">
+        <option value="">Show all selected lots</option>
+        ${current.outlines.map((g,i)=>`<option value="${i}">Highlight ${esc(current.labels[i]||'unknown')} · ${i+1} of ${current.outlines.length}</option>`).join('')}
+      </select><small>Map highlight only. Scores and votes apply to the selected option.</small></label>`:''}
+    <small>Owner type ${owner} · For sale ${sale} · Price ${price} · neither scored</small>
+    <details><summary>How scoring works</summary>
+      The best eligible option sets the land rank. Failed sites come last. Each option must share a lot or overlap the lead by more than 5 m. Keep saves this land. Pass applies only to this option. Distances and other numeric scales change linearly between limits. Unknowns add only to the possible ceiling.
+      ${parts.map(p=>`<div><b>${p.label} · ${p.max} points</b><br>${p.why}</div>`).join('')}
+    </details></section>`;
+}

@@ -81,7 +81,7 @@ export async function cards(readJSON) {
         ski: (r.paths.natural || r.paths.return_track).coordinates,
         road: r.paths.cat.coordinates,
       },
-      review: {
+      review: { measurements: r,
         neighbors: Object.keys(r.adjacent).map((k) => d.shapes[k]),
         amxLines: lines(r),
         tier: r.status,

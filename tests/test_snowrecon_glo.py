@@ -64,10 +64,12 @@ def test_replay_every_layout_and_preserve_other_evidence():
                     for r in saved["records"]
                 )
             x.pop("patents")
+        doc.pop("subsurface")
+        doc["title_history"].pop("plss_followup", None)
         stable[key] = doc
     assert (len(lots), len(layouts)) == (31, 33)
     assert seen == set(glo.snapshot()["cases"])
-    # Parent #386, excluding only the patent blocks
+    # Parent #386, excluding patent blocks and subsequent mineral review
     assert (
         hashlib.sha256(json.dumps(stable, sort_keys=True).encode()).hexdigest()
         == "bbeccb3047ef0689e4a441d9f207b38920b2bd6a7939617335fcd87c172704ed"

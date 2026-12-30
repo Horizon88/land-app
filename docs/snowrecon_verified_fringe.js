@@ -68,7 +68,7 @@ export async function cards(readJSON) {
       m2: r.area,
       members: r.lots.map((k) => d.shapes[k]),
       plotGeometry: r.geometry,
-      review: { amxLines: lines(r), tier: r.status },
+      review: { measurements: r, amxLines: lines(r), tier: r.status },
     };
   });
 }
