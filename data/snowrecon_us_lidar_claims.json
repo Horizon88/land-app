@@ -220,5 +220,29 @@
     "lane": "LIDAR-PENDING-MT",
     "source": "data/snowrecon_us_lidar_pending_mt.json",
     "status": "confirmed"
+  },
+  "RP18N02E290001+RP18N02E310001+RP18N02E320001": {
+    "lane": "LIDAR-ID-SOUTH-NV",
+    "id": "GAP-ID-RP18N02E310001",
+    "source": "data/snowrecon_us_lidar_id_south_nv.json",
+    "status": "fails_on_lidar"
+  },
+  "RP13N05E060008+RP13N05E070006+RP13N05E080005+RP13N05E090005+RP13N05E170005+RP13N05E180006+RP13N05E181805": {
+    "lane": "LIDAR-ID-SOUTH-NV",
+    "id": "IDS-RP13N05E090005",
+    "source": "data/snowrecon_us_lidar_id_south_nv.json",
+    "status": "fails_on_lidar"
+  },
+  "RP14N05E070005+RP14N05E080005+RP14N05E170005+RP14N05E180005+RP14N05E202405": {
+    "lane": "LIDAR-ID-SOUTH-NV",
+    "id": "IDS-RP14N05E170005",
+    "source": "data/snowrecon_us_lidar_id_south_nv.json",
+    "status": "fails_on_lidar"
+  },
+  "33002010+7070007+7080091+7080092+70800AC+7080117+7080118": {
+    "lane": "LIDAR-ID-SOUTH-NV",
+    "id": "NV-ELKO-7070007-7080091",
+    "source": "data/snowrecon_us_lidar_id_south_nv.json",
+    "status": "confirmed"
   }
 }
