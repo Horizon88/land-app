@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "../docs");
-async function inventory(testCards = false, extra = null) {
+async function inventory(testCards = false) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage();
@@ -12,9 +12,7 @@ async function inventory(testCards = false, extra = null) {
       .readFileSync(path.join(root, "index.html"), "utf8")
       .replace(
         "function snowCatalog(){",
-        'window.accessInventory=async()=>{await ensureR2();for(const k of ["decisions",...Object.keys(reviews.regions)])await reviewDecks.ensure(k);return JSON.stringify(snowCatalog().map(({id,rows})=>[id,rows.map(r=>[SnowReconMap.plotId(r),r.lat,r.lon,r.plotGeometry||r.westGeometry||r.review?.geometry||snowValues.get(r.snowrecon_id)?.geometry||null' +
-          (extra ? ',(' + extra.toString() + ')(r,snowValues.get(r.snowrecon_id),snowTerrainRows[r.snowrecon_id])' : '') +
-          '])]))}; function snowCatalog(){',
+        'window.accessInventory=async()=>{await ensureR2();for(const k of ["decisions",...Object.keys(reviews.regions)])await reviewDecks.ensure(k);return JSON.stringify(snowCatalog().map(({id,rows})=>[id,rows.map(r=>[SnowReconMap.plotId(r),r.lat,r.lon,r.plotGeometry||r.westGeometry||r.review?.geometry||snowValues.get(r.snowrecon_id)?.geometry||null])]))}; function snowCatalog(){',
       );
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -43,7 +41,7 @@ async function inventory(testCards = false, extra = null) {
           fs.readFileSync(path.join(root, "snowrecon_" + key + ".json")),
         ).cards,
     );
-    if (!extra) rows.push([
+    rows.push([
       "decision-evidence",
       decisions.map((r) => [r.id, null, null, r.map.base]),
     ]);
@@ -102,8 +100,7 @@ async function inventory(testCards = false, extra = null) {
     await browser.close();
   }
 }
-module.exports = inventory;
-if (require.main === module) inventory(!process.argv[2])
+inventory(!process.argv[2])
   .then((rows) => {
     const seen = new Set(rows.flatMap(([, deck]) => deck.map(([id]) => id)));
     assert.ok(seen.size > 3000, "Incomplete plot registry");

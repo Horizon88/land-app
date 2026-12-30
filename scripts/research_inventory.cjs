@@ -1,6 +1,5 @@
 // Executed inside the offline Plot Swipe registry. Only numerical facts, vote
 // identity and source tier accompany geometry. Never export listing text.
-const inventory = require("./snowrecon_access_inventory.cjs");
 function facts(row, values, terrain) {
   const v = row.review || values || row.batch || row;
   const number = (...xs) => xs.find(Number.isFinite) ?? null;
@@ -38,6 +37,70 @@ function facts(row, values, terrain) {
     vote: row.u,
   };
 }
-inventory(false, facts).then((rows) =>
-  process.stdout.write(JSON.stringify(rows)),
-);
+
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+async function inventory() {
+  const docs = path.resolve(__dirname, "../docs");
+  const html = fs.readFileSync(path.join(docs, "index.html"), "utf8").replace(
+    "function snowCatalog(){",
+    `
+    window.researchInventory=async()=>{
+      const facts=${facts.toString()};
+      await ensureR2();
+      for(const tab of ['decisions',...Object.keys(reviews.regions)]) await reviewDecks.ensure(tab);
+      return snowCatalog().map(({id,rows})=>[id,rows.map(row=>{
+        const values=snowValues.get(row.snowrecon_id);
+        return [SnowReconMap.plotId(row),row.lat,row.lon,
+          row.plotGeometry||row.westGeometry||row.review?.geometry||values?.geometry||null,
+          facts(row,values,snowTerrainRows[row.snowrecon_id])];
+      })]);
+    };
+    function snowCatalog(){`,
+  );
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage(),
+      errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== "https://land.test") return route.abort();
+      if (url.pathname === "/index.html")
+        return route.fulfill({ body: html, contentType: "text/html" });
+      if (url.pathname === "/data/snowrecon_us_r2_route_detail.json")
+        return route.fulfill({
+          path: path.resolve(
+            docs,
+            "..",
+            "data/snowrecon_us_r2_route_detail.json",
+          ),
+        });
+      const file = path.resolve(docs, "." + url.pathname);
+      if (!file.startsWith(docs + path.sep) || !fs.existsSync(file)) {
+        errors.push(url.pathname);
+        return route.fulfill({ status: 404 });
+      }
+      return route.fulfill({ path: file });
+    });
+    await page.goto("https://land.test/index.html#snowrecon");
+    await page.waitForSelector("#snowRegionTab");
+    const rows = await page.evaluate(async () =>
+      JSON.stringify(await window.researchInventory()),
+    );
+    assert.deepEqual(errors, []);
+    assert.ok(
+      JSON.parse(rows).flatMap(([, d]) => d).length > 3400,
+      "Incomplete catalog",
+    );
+    process.stdout.write(rows);
+  } finally {
+    await browser.close();
+  }
+}
+inventory().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
