@@ -1826,7 +1826,11 @@
           "UT260100N0020E0SN290",
           "UT260100N0020E0SN300"
         ],
-        "mlrs": "no_case_found"
+        "mlrs": "no_case_found",
+        "drafts": [
+          "cache_roads.md"
+        ],
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
       },
       {
         "length_m": 46.96925998791326,
@@ -1926,7 +1930,10 @@
       "mvum_season": "unknown",
       "easement": "unknown",
       "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
-    }
+    },
+    "county_sources": [
+      "Cache"
+    ]
   },
   "legal_access": {
     "date": "2026-12-30",
@@ -2062,6 +2069,9 @@
       }
     },
     "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
-    "segment_ref": "winter_road_evidence.segments"
+    "segment_ref": "winter_road_evidence.segments",
+    "county_sources": [
+      "Cache"
+    ]
   }
 }

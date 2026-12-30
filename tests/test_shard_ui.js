@@ -9,8 +9,9 @@ const section = (start, end) => {
   assert.ok(a >= 0 && b > a);
   return html.slice(a, b);
 };
+const reviews = require('../docs/snowrecon_decks.js');
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
-const build = new AsyncFunction('readJSON', 'userListings', 'savedPlots', 'DATA', 'updateWatchChip', 'applyXref',
+const build = new AsyncFunction('reviews', 'readJSON', 'userListings', 'savedPlots', 'DATA', 'updateWatchChip', 'applyXref',
   section('  let MANIFEST;', '  const snowHashes =') +
   section('  const snowValues=', '  function mergeListings(') +
   section('  let watchRows=', '  function updateWatchChip()') +
@@ -33,7 +34,7 @@ async function fixture(rows, {snow=v2, user=[], saved=[], xref=()=>{}}={}) {
   files['shards/manifest.json'] = manifestFor(files);
   files['snowrecon_v2.json'] = snow;
   files['snowrecon_inholdings.json'] = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_inholdings.json')));
-  const api = await build(async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, user, saved, [], ()=>{}, xref);
+  const api = await build(reviews,async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, user, saved, [], ()=>{}, xref);
   calls.length = 0;
   return {calls,files,...api};
 }
@@ -213,7 +214,7 @@ test('saved views share the legacy download and preserve local plots and price o
     if(path==='shards/manifest.json') throw Object.assign(new Error('legacy'),{status:404});
     return [{u:'ca',cf:'Canada',usd:100}];
   };
-  const {resolveSaved,resolveWatchlist}=await build(read,[{u:'local',usd:40}],[],[],()=>{},r=>{r.usd=300;});
+  const {resolveSaved,resolveWatchlist}=await build(reviews,read,[{u:'local',usd:40}],[],[],()=>{},r=>{r.usd=300;});
   const [saved,watched]=await Promise.all([
     resolveSaved([['ca',true],['local',true]]),resolveWatchlist([['ca',{}]])
   ]);
@@ -287,7 +288,7 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
 function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse()){
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
   const location=new URL('https://land.test/?plot=ORID-043#snowrecon-or-id?'+query);
-  return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
+  return new Function('reviews','DATA','snowValues','location','localStorage','matchMedia','history',
     section('  function westEdge(', '  const snowFlag=')+
     section('  const compareMetrics=', '  function rowNotes(')+
     'const snowDirect=true,reviewDecks={handles:()=>false};'+section('  const snowFlag=value=>', '  const compareMetrics=')+
@@ -296,7 +297,7 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
      return {snowBaseDeck,returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
-  )(data,values,location,storage,()=>({matches:wide}),
+  )(reviews,data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
 }
 
@@ -751,7 +752,7 @@ const directLink = new AsyncFunction('readJSON', 'location', `
   ${section('  // A view is a subset', '  // A code or import link')}
   ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
   ${section('  const manifestCounts=', '  const snowValues=')}
-  ${section('  let honshuEdge;', '  // ---- cross-references:')}
+  ${section('  let honshuEdge,', '  // ---- cross-references:')}
   ${section('  async function hydrate()', '    DATA.forEach(applyXref);')}
   }
   ${section('  async function ensureFull(', '  // ---- controls wiring')}
@@ -1003,11 +1004,11 @@ function checkCalibratedCard(snow,v){
 
 test('Bitterroot planner rows stay separate from Montana and reload by stable parcel IDs', async ()=>{
   const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/bitterroot/index.json')));
-  const loader=new AsyncFunction('readJSON','DATA','slim',
+  const loader=new AsyncFunction('reviews','readJSON','DATA','slim',
     section('  const snowValues=', '  function mergeListings(')+
     section('  function isExtraSnowDeck(', '  function snowMark(')+
     'await Promise.all([loadBitterroot(),loadBitterroot()]);return {snowBaseDeck,snowValues};');
-  const {snowBaseDeck,snowValues}=await loader(async p=>p==='bitterroot/index.json'?snapshot:v2,[],null);
+  const {snowBaseDeck,snowValues}=await loader(reviews,async p=>p==='bitterroot/index.json'?snapshot:v2,[],null);
   const deck=snowBaseDeck('bitterroot');
   assert.equal(deck.length,snapshot.rows.length);
   assert.equal(snowBaseDeck('montana').length,0);
@@ -1018,6 +1019,9 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   const snowSection=planner.SNOW_SECTIONS.find(s=>s.key==='snow');
   for(const plot of deck){
     const v=snowValues.get(plot.snowrecon_id);
+    assert.ok(v.land_status);
+    assert.equal(v.land_status,plot.land_status);
+    assert.equal(v.tier??v.calibration.tier,plot.tier);
     planner.snowValues.set(plot.snowrecon_id,v);
     const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
     assert.equal(v.floor_verdict,verdict);

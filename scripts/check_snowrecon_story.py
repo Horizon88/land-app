@@ -8,7 +8,7 @@ import snowrecon_story as story
 from snowrecon_inputs import ROOT, STORY, STORY_FACTS
 
 # Review all free text (including resort labels) and evidence before updating.
-REVIEWED = "ee7c5cde69f2ef2c3ad38d79deb97b551287fd284116f526a7ed55d6789c63b0"
+REVIEWED = "9cf2dce4f95cf5365bf6c21d1eae44c18a86a4e2108f83572646113293a0be2e"
 
 
 def reviewed_digest():
@@ -22,7 +22,8 @@ def reviewed_digest():
         ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources", "japan")
     ]
     paths.extend(ROOT / f for f in STORY_FACTS if (ROOT / f).exists())
-    for path in paths + [ROOT / "docs/snowrecon_story.js", *images]:
+    for path in paths + [ROOT / "docs/snowrecon_story.js", ROOT / "docs/snowrecon_us/land-status.js",
+                         ROOT / "docs/snowrecon_us/land-screen.js", *images]:
         h.update(hashlib.sha256(path.read_bytes()).digest())
     return h.hexdigest()
 
