@@ -1,0 +1,1590 @@
+{
+  "enabled": false,
+  "unchanged_outside_scope": 117,
+  "rows": [
+    {
+      "id": "FSE-34-MT-26204E9DEC3F3986",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "04197735101020000"
+      ],
+      "travel_km": {
+        "airline": 34.0,
+        "city100k": 280.7,
+        "city50k": 27.4,
+        "major": 392.9,
+        "public": 14.7,
+        "strip": 9.4,
+        "town": 26.7
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 168.9306640625,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/FSE-34-MT-26204E9DEC3F3986.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/FSE-34-MT-26204E9DEC3F3986.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json"
+          ],
+          "value": "company_or_llc"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/FSE-34-MT-26204E9DEC3F3986.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/FSE-34-MT-26204E9DEC3F3986.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "FSE-359-ID-F3218DECFD50891F",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "RP63N03W030001A",
+        "RP63N03W100010A"
+      ],
+      "travel_km": {
+        "airline": 148.7,
+        "city100k": 136.3,
+        "city50k": 126.4,
+        "major": 444.4,
+        "public": 22.7,
+        "strip": 22.7,
+        "town": 32.9
+      },
+      "lidar": "confirmed_with_steep_review",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 150.2996826171875,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/FSE-359-ID-F3218DECFD50891F.access.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json"
+          ],
+          "value": "company_or_llc"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/FSE-359-ID-F3218DECFD50891F.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/FSE-359-ID-F3218DECFD50891F.access.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "NW-ID-RP57N03W030001A",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "RP57N03W030001A"
+      ],
+      "travel_km": {
+        "airline": 100.3,
+        "city100k": 83.6,
+        "city50k": 69.0,
+        "major": 431.6,
+        "public": 9.6,
+        "strip": 9.6,
+        "town": 8.7
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 261.6080322265625,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json"
+          ],
+          "value": "timber_or_resource_company"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "CW-MT-06090614101010000",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "06090614101010000"
+      ],
+      "travel_km": {
+        "airline": 25.7,
+        "city100k": 176.9,
+        "city50k": 19.2,
+        "major": 492.0,
+        "public": 25.7,
+        "strip": 17.1,
+        "town": 19.2
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 152.513427734375,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-06090614101010000.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "MT-1390A200499FB8C7",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "43159405101010000"
+      ],
+      "travel_km": {
+        "airline": 68.5,
+        "city100k": 210.3,
+        "city50k": 79.3,
+        "major": 510.2,
+        "public": 20.5,
+        "strip": 12.4,
+        "town": 24.0
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 155.915771484375,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-1390A200499FB8C7.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "MT-24AF4791F228FF97",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "43169520101010000"
+      ],
+      "travel_km": {
+        "airline": 68.1,
+        "city100k": 211.9,
+        "city50k": 84.1,
+        "major": 512.9,
+        "public": 18.2,
+        "strip": 12.7,
+        "town": 21.1
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 197.78125,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-24AF4791F228FF97.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "MT-4F0A2806DDCABB41",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "47169617101010000"
+      ],
+      "travel_km": {
+        "airline": 67.6,
+        "city100k": 212.5,
+        "city50k": 86.2,
+        "major": 514.2,
+        "public": 17.4,
+        "strip": 10.7,
+        "town": 19.9
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 170.25537109375,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-4F0A2806DDCABB41.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "MT-5DEFCBD7E0C6194D",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "43169529101010000"
+      ],
+      "travel_km": {
+        "airline": 68.6,
+        "city100k": 211.3,
+        "city50k": 82.6,
+        "major": 512.0,
+        "public": 18.8,
+        "strip": 13.4,
+        "town": 21.9
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 196.107666015625,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-5DEFCBD7E0C6194D.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "MT-924D30CBB728E855",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "43169532101010000"
+      ],
+      "travel_km": {
+        "airline": 69.1,
+        "city100k": 210.8,
+        "city50k": 81.0,
+        "major": 511.1,
+        "public": 19.6,
+        "strip": 12.8,
+        "town": 22.9
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 225.44384765625,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/MT-924D30CBB728E855.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "RP57N03W011502A",
+        "RP57N03W017200A",
+        "RP57N03W020301A"
+      ],
+      "travel_km": {
+        "airline": 101.8,
+        "city100k": 84.7,
+        "city50k": 69.0,
+        "major": 434.3,
+        "public": 6.7,
+        "strip": 6.7,
+        "town": 6.8
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 159.1982421875,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.json"
+          ],
+          "value": "unknown"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "OBW-ID-57F3A293C906B987",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "44N07E180200"
+      ],
+      "travel_km": {
+        "airline": 119.9,
+        "city100k": 133.5,
+        "city50k": 106.9,
+        "major": 402.2,
+        "public": 53.0,
+        "strip": 30.6,
+        "town": 36.7
+      },
+      "lidar": "confirmed_with_steep_review",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 162.488525390625,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.json"
+          ],
+          "value": "timber_or_resource_company"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-57F3A293C906B987.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "OBW-ID-D3FC52A63B4DA93F",
+      "parent": null,
+      "previous": "lead_with_open_items",
+      "current": "lead_with_open_items",
+      "aligned": "lead_with_open_items",
+      "reason": "Discretion only. Return 149.9532470703125 m, 0.0467529296875 m under 150 m",
+      "lots": [
+        "43N07E010200",
+        "44N07E250200",
+        "44N07E360200"
+      ],
+      "travel_km": {
+        "airline": 111.1,
+        "city100k": 142.8,
+        "city50k": 116.2,
+        "major": 398.4,
+        "public": 51.1,
+        "strip": 32.7,
+        "town": 44.4
+      },
+      "lidar": "window_sensitive",
+      "both_clear": true,
+      "shortfall": {
+        "gate": "intermediate",
+        "margin": -0.0467529296875,
+        "threshold": 150,
+        "value": 149.9532470703125
+      },
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 150.3812255859375,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.json"
+          ],
+          "value": "company_or_llc"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/OBW-ID-D3FC52A63B4DA93F.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "W2-MT-06025623101010000",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "06025623101010000"
+      ],
+      "travel_km": {
+        "airline": 48.5,
+        "city100k": 210.8,
+        "city50k": 62.2,
+        "major": 445.3,
+        "public": 27.2,
+        "strip": 18.4,
+        "town": 51.3
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 155.86669921875,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.json"
+          ],
+          "value": "zero mapped overlap"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/W2-MT-06025623101010000.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "ASM-MT-BC680900DA48F490",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Easement review required. Recorded terms unavailable",
+      "lots": [
+        "49034206301010000",
+        "49043131301010000"
+      ],
+      "travel_km": {
+        "airline": 60.3,
+        "city100k": 193.0,
+        "city50k": 47.9,
+        "major": 463.5,
+        "public": 27.0,
+        "strip": 26.7,
+        "town": 47.9
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 239.0206298828125,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.json"
+          ],
+          "value": "unknown",
+          "flag": "easement_review",
+          "terms": "terms_not_public"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/ASM-MT-BC680900DA48F490.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "CW-MT-49025807301010000",
+      "parent": null,
+      "previous": "reportable_with_stated_unknowns",
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "Searches leave current deed rights and sale availability unresolved",
+      "lots": [
+        "49025807301010000"
+      ],
+      "travel_km": {
+        "airline": 51.8,
+        "city100k": 206.7,
+        "city50k": 59.1,
+        "major": 449.4,
+        "public": 25.4,
+        "strip": 22.5,
+        "town": 54.6
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/d475eb9c979cf1d6f9244c597c3d27ae21c8a890/data/snowrecon_us_lead_verdicts.json",
+        "https://github.com/Horizon88/land-app/blob/c2c2aeb48d93c030cd6b7d96979cb0a7cfac9039/docs/snowrecon_us/land-screen.js",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.neighbours.json",
+        "https://github.com/Horizon88/land-app/blob/00babc0ef42e1c71c39a49273fedee172db75f46/data/snowrecon_us_neighbour_evidence/layouts.json"
+      ],
+      "resort": "no resort or club evidence",
+      "return_m": 175.872802734375,
+      "checks": {
+        "conservation easements": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.json"
+          ],
+          "value": "unknown"
+        },
+        "deed and exchange limits": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.json",
+            "https://github.com/Horizon88/land-app/blob/7fd11d350e9e0e9cb3f3c09e8ee9fad9853b0438/data/snowrecon_us_benewah_title.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "legal access": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.json"
+          ],
+          "value": "unknown"
+        },
+        "owner type": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.json"
+          ],
+          "value": "ranch_entity"
+        },
+        "sale status": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.title.json",
+            "https://github.com/Horizon88/land-app/blob/99998c5bfa62ec48fe9b6be29abf7c4b2d9b37c0/data/snowrecon_us_sale_title/sources.json"
+          ],
+          "value": "unknown",
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        },
+        "winter road": {
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/826d6ca01cc3dde7ac47e2e9ea267a09a13543b4/data/snowrecon_us_due_diligence/CW-MT-49025807301010000.json"
+          ],
+          "value": "unknown"
+        }
+      }
+    },
+    {
+      "id": "BW-2E5C626F30582104",
+      "parent": "MT-1390A200499FB8C7",
+      "previous": null,
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "New overlapping alternative, separate lidar and due diligence",
+      "lots": [
+        "43159405101010000",
+        "43169532101010000",
+        "43169533101010000"
+      ],
+      "travel_km": {
+        "strip": 13.2,
+        "public": 19.5,
+        "airline": 69.6,
+        "major": 511.2,
+        "town": 22.9,
+        "city50k": 80.4,
+        "city100k": 210.1
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 235.4324951171875,
+      "checks": {
+        "owner type": {
+          "value": "ranch_entity",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ]
+        },
+        "deed and exchange limits": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "conservation easements": {
+          "value": "zero mapped overlap",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ]
+        },
+        "legal access": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ]
+        },
+        "winter road": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ]
+        },
+        "sale status": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-2E5C626F30582104.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        }
+      }
+    },
+    {
+      "id": "BW-B64E0BEE082D5CC7",
+      "parent": "MT-24AF4791F228FF97",
+      "previous": null,
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "New overlapping alternative, separate lidar and due diligence",
+      "lots": [
+        "43169520101010000",
+        "43169521302010000"
+      ],
+      "travel_km": {
+        "strip": 12.7,
+        "public": 17.9,
+        "airline": 68.5,
+        "major": 513.1,
+        "town": 20.8,
+        "city50k": 84.0,
+        "city100k": 211.5
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 287.39208984375,
+      "checks": {
+        "owner type": {
+          "value": "ranch_entity",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ]
+        },
+        "deed and exchange limits": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "conservation easements": {
+          "value": "zero mapped overlap",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ]
+        },
+        "legal access": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ]
+        },
+        "winter road": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ]
+        },
+        "sale status": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-B64E0BEE082D5CC7.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        }
+      }
+    },
+    {
+      "id": "BW-991387E8D1C5022B",
+      "parent": "MT-5DEFCBD7E0C6194D",
+      "previous": null,
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "New overlapping alternative, separate lidar and due diligence",
+      "lots": [
+        "43169529101010000",
+        "43169532101010000"
+      ],
+      "travel_km": {
+        "strip": 13.1,
+        "public": 19.2,
+        "airline": 68.9,
+        "major": 511.6,
+        "town": 22.4,
+        "city50k": 81.8,
+        "city100k": 211.1
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 224.050048828125,
+      "checks": {
+        "owner type": {
+          "value": "ranch_entity",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ]
+        },
+        "deed and exchange limits": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "conservation easements": {
+          "value": "zero mapped overlap",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ]
+        },
+        "legal access": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ]
+        },
+        "winter road": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ]
+        },
+        "sale status": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-991387E8D1C5022B.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        }
+      }
+    },
+    {
+      "id": "BW-6701B576D5FCD4C6",
+      "parent": "MT-924D30CBB728E855",
+      "previous": null,
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "New overlapping alternative, separate lidar and due diligence",
+      "lots": [
+        "43169532101010000",
+        "43169533101010000"
+      ],
+      "travel_km": {
+        "strip": 13.6,
+        "public": 19.0,
+        "airline": 69.9,
+        "major": 511.7,
+        "town": 22.3,
+        "city50k": 80.9,
+        "city100k": 210.1
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 235.4324951171875,
+      "checks": {
+        "owner type": {
+          "value": "ranch_entity",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ]
+        },
+        "deed and exchange limits": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "conservation easements": {
+          "value": "zero mapped overlap",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ]
+        },
+        "legal access": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ]
+        },
+        "winter road": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ]
+        },
+        "sale status": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/6ec10bfbf5d94dbe41fccc9968850617178e2e90/data/snowrecon_us_due_diligence/BW-6701B576D5FCD4C6.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        }
+      }
+    },
+    {
+      "id": "BLOCK-47169617101010000+47169618101010000",
+      "parent": "MT-4F0A2806DDCABB41",
+      "previous": null,
+      "current": "lead_with_open_items",
+      "aligned": "reportable_with_stated_unknowns",
+      "reason": "New overlapping alternative, separate lidar and due diligence",
+      "lots": [
+        "47169617101010000",
+        "47169618101010000"
+      ],
+      "travel_km": {
+        "strip": 11.2,
+        "public": 18.3,
+        "airline": 66.8,
+        "major": 513.4,
+        "town": 20.7,
+        "city50k": 86.1,
+        "city100k": 213.4
+      },
+      "lidar": "confirmed",
+      "both_clear": true,
+      "shortfall": null,
+      "evidence": [
+        "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+      ],
+      "resort": "pending (owned elsewhere)",
+      "return_m": 192.23193359375,
+      "checks": {
+        "owner type": {
+          "value": "ranch_entity",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ]
+        },
+        "deed and exchange limits": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json"
+        },
+        "conservation easements": {
+          "value": "zero mapped overlap",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ]
+        },
+        "legal access": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ]
+        },
+        "winter road": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ]
+        },
+        "sale status": {
+          "value": "unknown",
+          "checked": true,
+          "sources": [
+            "https://github.com/Horizon88/land-app/blob/225f6e25c0370447c92b7e7c2af2784304c8c9aa/data/snowrecon_us_due_diligence/BLOCK-47169617101010000+47169618101010000.json"
+          ],
+          "evidence_file": "data/snowrecon_us_deed_15.json",
+          "search_result": "not_listed_in_checked_sources"
+        }
+      }
+    }
+  ]
+}

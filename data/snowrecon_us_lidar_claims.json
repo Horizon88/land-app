@@ -261,7 +261,7 @@
     "lane": "LIDAR-ID-NORTH",
     "source": "data/snowrecon_us_lidar_id_north.json",
     "id": "OBW-ID-D3FC52A63B4DA93F",
-    "status": "confirmed"
+    "status": "weakened"
   },
   "45N04E310200": {
     "lane": "LIDAR-ID-NORTH",
@@ -1018,5 +1018,41 @@
     "source": "docs/snowrecon_us/sweetgrass/close.json",
     "id": "MB-40111705101010000-40111707101010000-40111708101010000-40111709101010000-40111717101010000",
     "status": "confirmed_with_steep_review"
+  },
+  "EO2201001+EO2301001+EO2401001": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-250-WA-2439395B7BE4A6C4",
+    "layouts": [
+      "FSE-250-WA-2439395B7BE4A6C4"
+    ],
+    "status": "fails_on_lidar"
+  },
+  "EV2511002+EV2601001": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-250-WA-2614EBABAFA23B24",
+    "layouts": [
+      "FSE-250-WA-2614EBABAFA23B24"
+    ],
+    "status": "fails_on_lidar"
+  },
+  "034917001000+038044002000": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-289-WA-A5A35121B8C52BC3",
+    "layouts": [
+      "FSE-289-WA-A5A35121B8C52BC3"
+    ],
+    "status": "pending_retry"
+  },
+  "10050000070000+10050000080100": {
+    "lane": "FS-EDGE-WA-SOUTH",
+    "source": "docs/snowrecon_us/fs-edge/wa-south.ledger.json.gz",
+    "id": "FSE-269-WA-C141855FE196446D",
+    "layouts": [
+      "FSE-269-WA-C141855FE196446D"
+    ],
+    "status": "fails_on_lidar"
   }
 }

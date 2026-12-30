@@ -1301,8 +1301,41 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
-  const neighbourEvidence=await readJSON('snowrecon_us/neighbour-evidence.json').catch(()=>({}));
-  Object.assign(neighbourEvidence,await readJSON('snowrecon_us/blocks-ut-nv-id.json').catch(()=>({})));
+  const neighbourEvidence=Object.assign({},...await Promise.all(['neighbour-evidence','blocks-ut-nv-id','block-retries'].map(file=>readJSON('snowrecon_us/'+file+'.json').catch(()=>({})))));
+  const ownerTravel=await readJSON('snowrecon_us/owner-travel.json').catch(()=>({}));
+  function ownerTravelPanel(pid){
+    const row=ownerTravel[pid];
+    if(!row)return '';
+    function ownership(x){
+      if(!x.owner_type)return '';
+      const label=x.owner_type==='unknown'?'unknown ('+x.source+', '+x.status+')':x.owner_type;
+      const block=x.one_block==null?'':x.one_block?' · one recorded block':' · separate recorded blocks';
+      const classes=x.one_class==null?'':x.one_class?' · same class':' · mixed classes';
+      return '<div>Owner class · '+escHtml(label)+' · recorded owners '+(x.owners_count??'unknown')+classes+block+'</div>';
+    }
+    const summary=ownership(row);
+    return (summary?wrap(summary):'')+comparisons();
+    function wrap(body){return '<div class="snow-metrics" data-owner-class>'+body+'</div>';}
+    function comparisons(){
+      return (row.comparisons||[]).map(key=>{
+        const x=ownerTravel[key], km=x.getting_there, lots=key.split('+');
+        const verdict=x.assessment==='pass'?'Terrain gates met':x.assessment==='discretion'?'Discretion only':'Steep terrain review';
+        const gap=x.shortfall?' · '+(-x.shortfall.margin)+' m short of '+x.shortfall.threshold+' m':'';
+        return `<section class="snow-metrics" data-layout-comparison style="overflow-wrap:anywhere;padding:10px;border:1px solid #56728d;border-radius:8px">
+          <strong>Compare · ${lots.length} lot${lots.length===1?'':'s'}</strong>
+          <div>${escHtml(lots.join(' + '))}</div>
+          <b>${verdict}</b> · ${x.vertical_m} m above floor · return ${x.return_m} m${gap}
+          ${x.assessment==='steep terrain review'?'<div>Review sustained slopes above 35°. The mapped cat and return routes avoid them.</div>':''}
+          ${ownership(x)}
+          <div>Resort check including added lots · ${escHtml(x.resort)}</div>
+          <div><b>Getting there</b> · straight-line km from this layout</div>
+          <div>Airstrip ${km.strip} · public airport ${km.public} · airline airport ${km.airline} · major airport ${km.major}</div>
+          <div>Town ${km.town} · city 50k+ ${km.city50k} · city 100k+ ${km.city100k}</div>
+          <small>Keep, Pass and map pins apply to the parent site. Access, deeds and sale require separate checks.</small>
+        </section>`;
+      }).join('');
+    }
+  }
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const lidarUpdates=await readJSON('snowrecon_us/lidar-ept.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(lidarUpdates))gapLines[id]=[...lines,...(gapLines[id]||[])];
@@ -1317,7 +1350,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${[...(saleTitle[id]||[]),...(subsurface[id]||[])].map(line=>'<div>'+escHtml(line)+'</div>').join('')}
       <a href="${escHtml(href)}" target="_blank" rel="noopener">Lot records and sources</a></section>`;
   }
+  const deedReview=await readJSON('snowrecon_us/deed-15.json').catch(()=>({}));
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
+  const leadVerdicts=await readJSON('snowrecon_us/lead-verdicts.json').catch(()=>({}));
+  const blockEvidence=await readJSON('snowrecon_us/block-meagher.json').catch(()=>({}));
+  const crossingChains=await readJSON('snowrecon_us/access-chain/cards.json').catch(()=>({}));
   const titleEvidenceURL=location.hostname==='rawcdn.githack.com' || location.hostname==='localhost' || location.hostname==='127.0.0.1'
     ? '../data/snowrecon_us_benewah_title.json' : 'https://github.com/Horizon88/land-app/blob/main/data/snowrecon_us_benewah_title.json';
   const mtForestComparisons=await readJSON('snowrecon_us/fs-edge/mt-corners/cards.json').catch(()=>({}));
@@ -1574,7 +1611,26 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
-  let honshuEdge, honshuOrder={};
+  let honshuEdge, honshuOrder={}, honshuRetry;
+  function closedSearch(id){
+    const w=honshuRetry?.growth.find(g=>g.site===id);
+    if(!w) return '';
+    const c=honshuRetry.coverage;
+    const results=w.attempts.map(a=>{
+      const lots=a.lots.map(i=>escHtml(w.lots[i].地番)).join(' + ');
+      const reason=a.first_stop==='relief'
+        ? a.relief_m+' m relief · '+a.shortfall_m+' m below 150 m'+(a.provisional?' · provisional DEM10B':' · DEM5A')
+        : ({under_size:'Base too small',protected_low:'Low point in protection forest',no_dem:'Incomplete elevation coverage'})[a.first_stop];
+      return '<p>'+lots+' · '+escHtml(reason)+'</p>';
+    });
+    return `<details class="snow-metrics" id="closedSearch" style="overflow-wrap:anywhere">
+      <summary>Parcel search · ${results.length} tested here · none qualify</summary>
+      <p>These measurements cover whole lots around the low point. The lift line covers a different footprint.</p>
+      ${results.join('')}
+      <p>Across Honshu, ${c.no_numbered_low} of ${c.checked} checked windows lacked a numbered lot at the low point. ${c.unavailable} windows remain unchecked.</p>
+      <a href="snowrecon_honshu_retry.json" target="_blank" rel="noopener">Neighbours, measurements and archive history</a>
+    </details>`;
+  }
   function honshuReasons(r){
     if(r.deck!=='honshu') return '';
     const entry=honshuOrder[r.snowrecon_id];
@@ -3895,6 +3951,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         .then(([m,d])=>{snowStory=m.storyBlock(d,escHtml);}).catch(()=>console.warn('Site context unavailable')),
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
+      readJSON('snowrecon_honshu_retry.json').then(d=>{honshuRetry=d;}).catch(e=>console.warn('Honshu retry unavailable',e)),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       SnowReconMap.load(),loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
@@ -8025,14 +8082,17 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${typeof ownerTravelPanel==='function'?ownerTravelPanel(pid):''}
         ${typeof neighbourEvidence!=='undefined' && Object.hasOwn(neighbourEvidence,pid)?`<div class="snow-metrics" data-neighbour-evidence style="overflow-wrap:anywhere">${escHtml(neighbourEvidence[pid])}</div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
+        ${snowTab==='honshu'?closedSearch(pid):''}
         ${westEvidence(pid,r.review)}
         ${typeof saleTitlePanel==="function"?saleTitlePanel(pid):""}
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?tsukiokaEvidence(r.edge.diligence)+edgeEvidence(r.edge):''}
+        ${Object.hasOwn(leadVerdicts,pid)?`<div class="snow-metrics" data-lead-verdict>${escHtml(leadVerdicts[pid])}</div>`:''}
         ${snowAccess?.render(pid,snowTab,null)||''}
         ${Object.hasOwn(mtForestComparisons,pid)?`<details data-mt-corners class="snow-metrics" style="overflow-wrap:anywhere">
           <summary>Forest-edge layouts · ${escHtml(mtForestComparisons[pid].outcome.replaceAll('_',' '))}</summary>
@@ -8041,7 +8101,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </details>`:''}
         ${Object.hasOwn(leadTitleReview,pid)?`<section class="snow-metrics" data-lead-title><strong>Title review</strong> · ${escHtml(leadTitleReview[pid])} <a href="${escHtml(titleEvidenceURL)}" target="_blank" rel="noopener">Title and mineral sources</a></section>`:''}
       ${pid==='NV-ELKO-7070007-7080091' ? '<div class="snow-metrics">Neighbour review · 5 contiguous candidates, 26 layouts including the original. All have a 236.508544921875 m lidar return. Adding 7080117 shortens the mapped highway approach from 5.08 to 4.46 km. Public access and plowing remain unknown.</div>' : ''}
+        ${Object.hasOwn(blockEvidence,pid)?`<details class="snow-metrics" data-block-review><summary>Neighbour lidar review · ${pid.startsWith('OBW-')?'discretion only':'two-lot alternative'}</summary><p>${escHtml(blockEvidence[pid])}</p></details>`:''}
+        ${Object.hasOwn(crossingChains,pid)?`<section class="snow-metrics" data-access-chain><strong>Getting in</strong> · Travel rights unverified${crossingChains[pid].map(row=>`<div>${escHtml(row.line)} · <a href="snowrecon_us/access-chain/${encodeURIComponent(row.id)}.json" target="_blank" rel="noopener">Crossings</a></div>`).join('')}</section>`:''}
         ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
+        ${Object.hasOwn(deedReview,pid)?deedReview[pid].map(line=>`<div class="snow-metrics" data-deed-review>${escHtml(line)}</div>`).join(''):''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(pendingWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-pending-west>${escHtml(pendingWest[pid])}</div>`:''}
         ${Object.hasOwn(lidarWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-west>${escHtml(lidarWest[pid])}</div>`:''}
