@@ -1758,13 +1758,15 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     const [one, two]=await freshTabs(t);
     await two.evaled(`document.getElementById('triSkip').click()`);
     await ready(two);
+    const second=await two.evaled(`(document.querySelector('.snow-progress')?.textContent||'').split('·').pop().trim()`);
+    assert.notEqual(second, 'MP-01');
     await Promise.all([
       one.evaled(`{ const area=document.getElementById('snowNote'); area.value='plot one'; area.dispatchEvent(new Event('input')); }`),
       two.evaled(`{ const area=document.getElementById('snowNote'); area.value='plot two'; area.dispatchEvent(new Event('input')); }`)
     ]);
     const draft=await one.evaled(`(()=>{ const out=JSON.parse(localStorage.getItem('snowrecon_notes_local_v1')||'{}'); for(let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); if(key && key.indexOf('snowrecon_notes_local_v1:')===0) out[key.slice('snowrecon_notes_local_v1:'.length)]=JSON.parse(localStorage.getItem(key)||'null'); } return out; })()`);
     assert.equal(draft['MP-01'] && draft['MP-01'].note, 'plot one');
-    assert.equal(draft['MP-02'] && draft['MP-02'].note, 'plot two');
+    assert.equal(draft[second] && draft[second].note, 'plot two');
   });
   await t.test('a stale tab does not overwrite a newer saved note', async t=>{
     const [one, two]=await freshTabs(t);
@@ -1987,11 +1989,14 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
   await paste(tab3, '');
   await tab2.evaled(`document.getElementById('triSkip').click();`);
   await new Promise(r => setTimeout(r, 200));
+  await ready(tab2);
+  const nextPlot=await tab2.evaled(`(document.querySelector('.snow-progress')?.textContent||'').split('·').pop().trim()`);
+  assert.notEqual(nextPlot, 'MP-01');
   await paste(tab2, 'other plot');
   await tab3.send('Page.reload', {ignoreCache:true}); await ready(tab3);
   const cleared = await tab3.evaled(`JSON.parse(localStorage.getItem('snowrecon_notes_v1')||'{}')`);
   assert.ok(!cleared['MP-01'] || cleared['MP-01'].deleted || !cleared['MP-01'].note, JSON.stringify(cleared['MP-01']));
-  assert.equal(cleared['MP-02'] && cleared['MP-02'].note, 'other plot');
+  assert.equal(cleared[nextPlot] && cleared[nextPlot].note, 'other plot');
 
   await resetPair();
   await tab2.evaled(`window.__fake.data=${JSON.stringify(sharedRoom())};`);

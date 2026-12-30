@@ -69,13 +69,15 @@ test('Rule 10 screens the live US loaders, including rejected examples and varia
         assert.doesNotMatch(reviews.summary(row).slice(0,2).join(' '),/\bpass\b/i,id);
       }
     }
-    // Run the real final ordering after an arbitrary planner/airline ordering.
-    const sort = new Function('reviews','sortedSnowDeck',section('  function snowDeck(', '  function sortedSnowDeck(')+
-      'return snowDeck;')(reviews,()=>rows.slice().reverse());
-    const ordered = sort(tab);
-    assert.equal(ordered.length,rows.length);
-    const first = ordered.findIndex(r=>r.land_status===resort);
-    if (first>=0) assert.ok(ordered.slice(first).every(r=>r.land_status===resort),tab);
+    // The final sort now operates on options, then their fixed leaders.
+    const {lands,option}=await import('../docs/snowrecon_lands.js');
+    const options=rows.slice().reverse().map(r=>option(r,r.review||r));
+    const groups=lands(options);
+    assert.equal(groups.flat().length,rows.length);
+    for(const ordered of [groups.map(g=>g[0]),...groups]){
+      const first=ordered.findIndex(o=>o.r.land_status===resort);
+      if(first>=0) assert.ok(ordered.slice(first).every(o=>o.r.land_status===resort&&o.blocked),tab);
+    }
   }
   for (const lot of lots) {
     assert.equal(card('owner-blocks',block).review.parcel_land_status[lot],resort);
