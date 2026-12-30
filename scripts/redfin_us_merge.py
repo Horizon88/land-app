@@ -9,16 +9,22 @@ only oceanfront and ski-town properties.
 Held rows are replaced only for regions the scrape lists as complete. A region
 with a failed fetch, a region the run skipped, or an old list-only scrape file
 keeps its held rows, updated where the scrape found them again.
+
+A scraped row matches its stored copy by URL, then by Redfin home id (the URL
+slug can change), then by pin and kind. Pins are compared at storage precision
+(the scrape has 7 dp, stored rows 5 dp), so view data and hand-set flags carry
+over. The merge fails without writing if it would drop them for >20% of a
+source's enriched rows (view_fields.enrichment_guard).
 """
-import gzip, json, os, statistics, subprocess, sys
+import gzip, json, os, re, statistics, subprocess, sys
 from collections import Counter, defaultdict
 
 if __package__:
     from . import shards
-    from .view_fields import VIEW_CARRY, carry_verified_view
+    from .view_fields import VIEW_CARRY, carry_verified_view, enrichment_guard, pin_key, same_pin
 else:
     import shards
-    from view_fields import VIEW_CARRY, carry_verified_view
+    from view_fields import VIEW_CARRY, carry_verified_view, enrichment_guard, pin_key, same_pin
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "/tmp/redfin_us.json"
@@ -28,14 +34,38 @@ SRC = "src:redfin-us"
 
 # computed by later pipeline steps; copied from the previous crawl so they needn't be recomputed
 CARRY = VIEW_CARRY + ("first_seen", "price_drops", "total_drop_pct",
-                      "distress", "distress_breakdown", "code", "perks", "warn")
+                      "distress", "distress_breakdown", "code", "perks", "warn",
+                      "owner_pick", "user_added", "added", "restore_until")
 
 def carry_forward(row, previous):
     carry_verified_view(row, previous)
-    same_pin = previous.get("lat") == row["lat"] and previous.get("lon") == row["lon"]
+    moved = not same_pin(row, previous)
     for key in CARRY:
-        if not same_pin and key in VIEW_CARRY: continue
+        if moved and key in VIEW_CARRY: continue
         if key in previous: row.setdefault(key, previous[key])
+
+def home_id(url):
+    """Redfin's listing id, the stable part of a URL whose address slug can change."""
+    m = re.search(r"/home/(\d+)", url or "")
+    return m.group(1) if m else None
+
+def match_previous(rows, prev):
+    """{new url: stored row} by URL, then Redfin home id, then a unique pin + kind."""
+    found = {r["u"]: prev[r["u"]] for r in rows if r["u"] in prev}
+    used = {p["u"] for p in found.values()}
+    by_id, by_pin = {}, {}
+    for u, p in prev.items():
+        if u in used: continue
+        if home_id(u): by_id.setdefault(home_id(u), []).append(p)
+        if p.get("lat") is not None and p.get("lon") is not None:
+            by_pin.setdefault((pin_key(p["lat"], p["lon"]), p.get("tp")), []).append(p)
+    for r in rows:
+        if r["u"] in found: continue
+        for hits in (by_id.get(home_id(r["u"])), by_pin.get((pin_key(r["lat"], r["lon"]), r["tp"]))):
+            hits = [p for p in hits or () if p["u"] not in used]
+            if len(hits) == 1:
+                found[r["u"]] = hits[0]; used.add(hits[0]["u"]); break
+    return found
 
 def SPECIAL(r):
     """Keep oceanfront (≤1.5 km) and ski-town (≤5 km from a lift) rows."""
@@ -67,8 +97,9 @@ def main():
         if not usd or r["url"] in have: continue
         dom = r.get("dom"); rb = [SRC, f"region:{reg}"]; score = 22; rb.append("base+22")
         if dom and dom >= 180: score += 6; rb.append("stale>6mo+6")
+        lat, lon = pin_key(r["lat"], r["lng"])   # storage precision, as clean_listings.py writes it
         base = {"cf": "USA", "rg": reg, "a": (r.get("city") or "")[:40], "usd": usd, "v": "", "el": "",
-                "lat": r["lat"], "lon": r["lng"], "cur": "USD", "lp": str(usd), "imgs": [], "u": r["url"],
+                "lat": lat, "lon": lon, "cur": "USD", "lp": str(usd), "imgs": [], "u": r["url"],
                 "days_on_market": int(dom) if dom else None, "dom_src": int(dom) if dom else None, "state": r.get("state")}
         if r["kind"] == "land":
             ac = r.get("acres")
@@ -104,12 +135,14 @@ def main():
     # Replace the previous US crawl only where this scrape covered the region in
     # full. Elsewhere a held row gives way only to a replacement that was accepted
     # above, so an unusable update never deletes the last good copy.
-    accepted = {r["u"] for r in rows} | have
+    matched = match_previous(rows, prev)
+    accepted = {r["u"] for r in rows} | have | {p["u"] for p in matched.values()}
     held = [e for u, e in prev.items() if e.get("rg") not in complete and u not in accepted]
     existing = [e for e in existing if SRC not in (e.get("rb") or "")] + held
     for r in rows:
-        p = prev.get(r["u"])
+        p = matched.get(r["u"])
         if p: carry_forward(r, p)
+    enrichment_guard([(matched[r["u"]], r) for r in rows if r["u"] in matched], SRC)
     shards.write_json(PATH, existing + rows, separators=(",", ":"))
     print(f"merged {len(rows)} US rows {dict(Counter(r['tp'] for r in rows))}, kept {len(held)} held rows "
           f"from incomplete regions; computing distances...", file=sys.stderr)

@@ -1,7 +1,7 @@
 """Offline checks: a failed or partial Redfin US crawl never deletes held rows.
 
 Run python3 scripts/check_redfin_us.py."""
-import json, subprocess, sys, tempfile, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -230,6 +230,94 @@ class MergeTest(unittest.TestCase):
                 self.assertEqual(len(out), 1, (kind, broken))
                 # Without the column the held copy stays; with it the re-scrape replaces it.
                 self.assertEqual(out[0]["usd"], 500000 if broken else (250000 if kind == "land" else 900000), (kind, broken))
+
+
+    def enriched(self, u, lat, lon, **extra):
+        return dict(held(u, "Park City UT"), lat=lat, lon=lon, view_deg=210, view_near_km=3.2, elev_m=2100,
+                    prom_m=40, pano_deg=180, relief_m=600, view_v=3, view_score=61, **extra)
+
+    def merged_row(self, u):
+        out = [r for r in json.loads(self.listings.read_text()) if r["u"] == u]
+        self.assertEqual(len(out), 1, u)
+        return out[0]
+
+    def test_seven_decimal_scrape_keeps_five_decimal_view_fields(self):
+        # The 2026-12-30 06 ICT refresh: stored pins 5 dp, scraped pins 7 dp, view_deg lost on 95% of rows.
+        u = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/1"
+        rows = [self.enriched(u, 40.65432, -111.50123, view_verified=True, v="sea_view", owner_pick=True,
+                              user_added=True, perks=["ski-in"]), self.other]
+        raw = {"rows": [dict(scraped(u, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.run_merge(raw, rows)
+        out = self.merged_row(u)
+        self.assertEqual((out["lat"], out["lon"]), (40.65432, -111.50123))
+        for key in ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "relief_m", "view_v", "view_score"):
+            self.assertEqual(out.get(key), rows[0][key], key)
+        self.assertEqual((out["view_verified"], out["v"], out["owner_pick"], out["user_added"], out["perks"]),
+                         (True, "sea_view", True, True, ["ski-in"]))
+        self.assertEqual((out["usd"], out["first_seen"]), (300000, "2026-01-01"))
+
+    def test_moved_pin_drops_terrain_but_keeps_flags(self):
+        u = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/1"
+        rows = [self.enriched(u, 40.65432, -111.50123, owner_pick=True), self.other]
+        raw = {"rows": [dict(scraped(u, "Park City UT"), lat=40.6600000, lng=-111.5012347)],   # ~630 m north
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.run_merge(raw, rows)
+        out = self.merged_row(u)
+        self.assertNotIn("view_deg", out)
+        self.assertEqual((out["owner_pick"], out["first_seen"]), (True, "2026-01-01"))
+
+    def test_changed_slug_matches_by_home_id(self):
+        old, new = ("https://www.redfin.com/UT/Park-City/1-Test-Rd/home/77",
+                    "https://www.redfin.com/UT/Park-City/1-Test-Road-Unit-A/home/77")
+        rows = [self.enriched(old, 40.65432, -111.50123), self.other]
+        raw = {"rows": [dict(scraped(new, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": [], "failed_regions": ["Park City UT"]}   # old copy would be held if unmatched
+        self.assertEqual(self.run_merge(raw, rows), {new, self.other["u"]})
+        self.assertEqual(self.merged_row(new)["view_deg"], 210)
+
+    def test_unique_pin_and_kind_match_without_id(self):
+        old, new = "https://example.test/us/old", "https://example.test/us/new"
+        rows = [self.enriched(old, 40.65432, -111.50123), self.other]
+        raw = {"rows": [dict(scraped(new, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.run_merge(raw, rows)
+        self.assertEqual(self.merged_row(new)["view_deg"], 210)
+
+    def test_pin_shared_by_two_stored_rows_is_not_a_match(self):
+        rows = [self.enriched(f"https://example.test/us/old{i}", 40.65432, -111.50123) for i in (1, 2)] + [self.other]
+        raw = {"rows": [dict(scraped("https://example.test/us/new", "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.run_merge(raw, rows)
+        self.assertNotIn("view_deg", self.merged_row("https://example.test/us/new"))
+
+    def test_guard_fails_before_writing_when_most_enriched_rows_lose_views(self):
+        urls = [f"https://www.redfin.com/UT/Park-City/{i}-Test-Rd/home/{i}" for i in range(12)]
+        rows = [self.enriched(u, 40.6 + i / 100, -111.5) for i, u in enumerate(urls)] + [self.other]
+        # Every pin re-geocoded 1 km away: a real move would drop the views, but on this scale it means a bug.
+        raw = {"rows": [dict(scraped(u, "Park City UT"), lat=40.61 + i / 100 + 0.005, lng=-111.5)
+                        for i, u in enumerate(urls)], "complete_regions": ["Park City UT"], "failed_regions": []}
+        before = json.dumps(rows)
+        with patch.dict(os.environ), self.assertRaises(SystemExit) as stop:
+            os.environ.pop("ALLOW_ENRICH_DROP", None)
+            self.run_merge(raw, rows)
+        self.assertIn("view_deg 12/12", str(stop.exception.code))
+        self.assertEqual(self.listings.read_text(), before)
+        with patch.dict("os.environ", {"ALLOW_ENRICH_DROP": "1"}):
+            self.run_merge(raw, rows)   # logged, not fatal
+        self.assertNotIn("view_deg", self.merged_row(urls[0]))
+
+    def test_guard_tolerates_a_few_real_moves(self):
+        pairs = [(dict(view_deg=1, lat=1, lon=1), dict(view_deg=1))] * 9 + [(dict(view_deg=1), {})]
+        self.assertEqual(merge.enrichment_guard(pairs, "src:test")["view_deg"], (1, 10))
+        zero = [(dict(view_deg=0), dict(view_deg=0))] * 10   # a 0° view is a measurement, not a gap
+        self.assertEqual(merge.enrichment_guard(zero, "src:test")["view_deg"], (0, 10))
+
+    def test_same_pin_ignores_precision_only(self):
+        self.assertTrue(merge.same_pin({"lat": 40.6543212, "lon": -111.5012347}, {"lat": 40.65432, "lon": -111.50123}))
+        self.assertTrue(merge.same_pin({"lat": 40.65432, "lon": -111.50123}, {"lat": 40.65440, "lon": -111.50123}))  # 9 m
+        self.assertFalse(merge.same_pin({"lat": 40.65432, "lon": -111.50123}, {"lat": 40.6550, "lon": -111.50123}))
+        self.assertFalse(merge.same_pin({"lat": None, "lon": 1}, {"lat": 1, "lon": 1}))
 
 
 if __name__ == "__main__":

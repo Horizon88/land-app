@@ -1,4 +1,5 @@
 """Viewshed data tied to a listing's coordinates, shared by the daily imports."""
+import math, os, sys
 
 VIEW_FIELDS = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "relief_m", "view_v")
 VIEW_CARRY = VIEW_FIELDS + ("view_score", "view_retry")
@@ -18,3 +19,60 @@ def carry_verified_view(row, previous):
         row["view_verified"] = True
         if previous.get("v"):
             row["v"] = previous["v"]
+
+
+# clean_listings.py stores every pin at 5 dp (~1 m); scrapers hand over 6-7 dp. Two pins this
+# close are one point for any view or distance step (the DEM cells are 30 m).
+PIN_DP = 5
+PIN_TOL_M = 15
+
+
+def pin_key(lat, lon):
+    return round(float(lat), PIN_DP), round(float(lon), PIN_DP)
+
+
+def same_pin(a, b, tol_m=PIN_TOL_M):
+    """True when two rows sit on the same point, whatever precision each pin was stored at."""
+    try:
+        la, oa, lb, ob = (float(x) for x in (a["lat"], a["lon"], b["lat"], b["lon"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+    if pin_key(la, oa) == pin_key(lb, ob):
+        return True
+    dy = (la - lb) * 111_320
+    dx = (oa - ob) * 111_320 * math.cos(math.radians((la + lb) / 2))
+    return math.hypot(dx, dy) <= tol_m
+
+
+# Fields a re-scrape must not lose: measured or hand-set on the stored row, never by the scraper.
+ENRICH_GUARD = ("view_deg", "view_score", "view_verified", "owner_pick", "user_added", "first_seen")
+ENRICH_DROP_MAX = 0.2   # share of previously enriched rows a merge may lose before it fails
+ENRICH_MIN_ROWS = 10    # below this many enriched rows a drop is logged, never fatal
+
+
+def enrichment_guard(pairs, src, fields=ENRICH_GUARD, max_drop=ENRICH_DROP_MAX, min_rows=ENRICH_MIN_ROWS):
+    """Fail when merged rows lost an enrichment field for over max_drop of the stored rows that had it.
+
+    pairs is (stored row, merged row) for every listing the merge matched. Set ALLOW_ENRICH_DROP=1
+    to log instead of failing, e.g. after a deliberate re-pin of a whole source."""
+    def has(row, key):   # 0 is a measurement; `0 in (None, False)` would call it missing
+        v = row.get(key)
+        return v is not None and v is not False and v != ""
+
+    stats, bad = {}, []
+    for key in fields:
+        had = [(p, r) for p, r in pairs if has(p, key)]
+        lost = sum(1 for _, r in had if not has(r, key))
+        if not had: continue
+        stats[key] = (lost, len(had))
+        if lost:
+            print(f"{src}: {key} lost on {lost}/{len(had)} re-scraped rows", file=sys.stderr)
+        if len(had) >= min_rows and lost / len(had) > max_drop:
+            bad.append(f"{key} {lost}/{len(had)}")
+    if bad:
+        msg = f"{src}: merge dropped enrichment for >{max_drop:.0%} of enriched rows: {', '.join(bad)}"
+        if os.environ.get("ALLOW_ENRICH_DROP") == "1":
+            print("WARNING " + msg + " (ALLOW_ENRICH_DROP=1)", file=sys.stderr)
+        else:
+            raise SystemExit(msg + "; nothing written. Fix the match, or set ALLOW_ENRICH_DROP=1.")
+    return stats
