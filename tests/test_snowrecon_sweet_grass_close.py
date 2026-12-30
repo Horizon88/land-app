@@ -45,9 +45,15 @@ def test_unchanged_benchmark_and_exact_claim():
         and r["cat_hits"] == r["return_hits"] == 0
         and not set(r["failed"]) - {"steep"}
     }
-    assert d["preferred"] == min(
-        eligible, key=lambda k: (-eligible[k]["return_m"], eligible[k]["road_m"])
-    )
+    ranked = sg.road_ranking(rows)
+    assert set(ranked) == set(eligible)
+    assert ranked[:4] == ["base-east", "base-east-south", "base", "base-south"]
+    assert d["preferred"] == ranked[0]
+    assert rows["base-east"]["days"] == 5.316185817208832
+    assert rows["base-east-south"]["days"] == 5.65356255232333
+    assert all(rows[key]["status"] == "confirmed_with_steep_review" for key in ranked[4:])
+    for key in ("base-north-east", "base-north-west"):
+        assert rows[key]["cat_loop"]["polyline"][-1] == rows[key]["return_line"]["polyline"][0]
     best = rows[d["preferred"]]
     assert best["road_lot"] == sg.sg.IDS["east"] and best["road_m"] == 0
     assert best["cat_loop"]["polyline"][-1] == best["return_line"]["polyline"][0]
@@ -94,7 +100,7 @@ def test_privacy_and_unsent_drafts():
 def test_steep_review_requires_both_clear_routes_and_no_other_miss():
     reviews = {k for k, r in rows.items() if r["status"] == "confirmed_with_steep_review"}
     assert len(reviews) == 12
-    assert {"base-north-west", d["preferred"], "-".join(sg.sg.IDS)} <= reviews
+    assert {"base-north-west", "base-north-east", "-".join(sg.sg.IDS)} <= reviews
     for r in rows.values():
         assert r["status"] == sg.classify(r)
         if r["status"] != r["strict_status"]:
@@ -104,7 +110,7 @@ def test_steep_review_requires_both_clear_routes_and_no_other_miss():
                 and set(r["failed"]) == {"steep"}
                 and r["cat_hits"] == r["return_hits"] == 0
             )
-    r = rows[d["preferred"]]
+    r = rows["base-north-east"]
     for changes in [
         dict(cat_hits=1),
         dict(return_hits=None),

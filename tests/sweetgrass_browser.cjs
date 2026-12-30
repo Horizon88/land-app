@@ -28,7 +28,9 @@ const data=require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
       assert.equal(await page.locator('#sweetGrass option').count(),9);
       const landChecks=async()=>{
         const check=await page.innerText('[data-sg-close]');
-        for(const s of ['Base + North + East','SER-25-2022-0004','22.86 km','0.05228%','12 neighbours and 28 lidar comparisons']) assert.ok(check.includes(s),s);
+        for(const s of ['Recommended road layout · Base + East','442.446533203125 m','5.316185817208832 days',
+          'Base + East + South','5.65356255232333 days','Steep terrain review · Base + North + East',
+          '482.558837890625 m','5.068206391103926 days','212.82337649086293 m','SER-25-2022-0004','22.86 km','0.05228%','12 neighbours and 28 lidar comparisons']) assert.ok(check.includes(s),s);
         const text=await page.innerText('#sweetGrass');
         for(const value of ['Owner type · Private','same recorded owner on all five lots','project 56687',
           'base transfer unverified','easement terms unverified','Recording unverified','no mapped easement overlap',

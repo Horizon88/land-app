@@ -472,6 +472,30 @@ def classify(r):
     return r["strict_status"]
 
 
+METHOD = (
+    "MT DNRC parcel group equality in memory. Retain contacts and gaps up to 5 m. "
+    "R0 on USGS 1 m lidar sampled on the benchmark 3 m grid. Remove public strips. "
+    "For connected clear loops on up to three lots, prefer all R0 gates clear, then mapped "
+    "road contact, fewer lots, smaller road gap and longer return. Published service follows "
+    "the benchmark road from the same start on East."
+)
+
+
+def road_ranking(layouts):
+    def rank(key):
+        r = layouts[key]
+        return (r["status"] != "confirmed", r["road_m"] > 0, len(r["lots"]),
+                r["road_m"], -r["return_m"], key)
+
+    return sorted(
+        (k for k, r in layouts.items()
+         if len(r["lots"]) <= 3 and r["connected"]
+         and r["cat_hits"] == r["return_hits"] == 0
+         and r["status"] in ("confirmed", "confirmed_with_steep_review")),
+        key=rank,
+    )
+
+
 def comparison(work):
     results = {}
     for names in groups():
@@ -492,12 +516,16 @@ def comparison(work):
             reason = "No verified clear loop."
         elif len(names) > 3:
             reason = "Additional lots do not improve the return or road gap."
+        elif key == "base-east":
+            reason = "Two lots reach the mapped road and clear every R0 gate."
+        elif key == "base-east-south":
+            reason = "South adds capacity but no return or road improvement over Base + East."
         elif "north" not in names:
             reason = "Shorter intermediate return and less vertical than the north alternatives."
         elif "east" not in names:
             reason = "Same return, but 749.45 m short of the road. West adds capacity."
         else:
-            reason = "Preferred for road reach among the longest verified returns on up to three lots."
+            reason = "Longer return with mapped road contact. North requires steep terrain review."
         r["reason"] = reason
         r["strict_status"] = r["status"]
         r["status"] = classify(r)
@@ -505,7 +533,7 @@ def comparison(work):
             obj = r.get(item)
             if obj:
                 obj.pop("grade_deg", None)
-                if key not in ("base-north-east", "base-north-west") or item not in (
+                if key not in ("base-east", "base-north-east", "base-north-west") or item not in (
                     "return_line",
                     "cat_loop",
                 ):
@@ -565,12 +593,12 @@ def publish(work):
         road_draft="sweet_grass_roads.md",
         owner_type=SITE["owner_type"]["result"],
         same_owner=True,
-        method="MT DNRC parcel group equality in memory. Retain contacts and gaps up to 5 m. R0 on USGS 1 m lidar sampled on the benchmark 3 m grid. Remove public strips. Rank clear connected layouts of at most three lots by return drop then road gap. Published service follows the benchmark road from the same start on east.",
+        method=METHOD,
         boundary={
             k: [{a: b for a, b in strip.items() if a != "geometry"} for strip in v["strips"]]
             for k, v in D["lots"].items()
         },
-        preferred="base-north-east",
+        preferred=road_ranking(layouts)[0],
         neighbors=neighbors,
         variants=variants,
         source=route.read(work / "source.json"),

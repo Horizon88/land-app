@@ -41,6 +41,8 @@ async function closePanel(){
   const d=await followup;
   if(!d)return '<div>Updated road and title evidence unavailable.</div>';
   const best=d.layouts[d.preferred], patent=d.title.glo['40111708101010000'].rows[0];
+  const north=d.layouts['base-north-east'], south=d.layouts['base-east-south'];
+  const label=key=>key.split('-').map(title).join(' + ');
   const cases=Object.entries(d.layouts).map(([key,v])=>{
     const margins=Object.entries(v.failed).filter(([k])=>k!=='steep').map(([k,n])=>k+' margin '+n).join(' · ');
     return '<p><b>'+key.split('-').map(title).join(' + ')+'</b> · '+(v.connected?verdict[v.status]:'disconnected diagnostic')+'<br>'+v.vertical_m+' m above floor · '+v.return_m+
@@ -51,8 +53,10 @@ async function closePanel(){
     ' · '+s.land+' · winter '+s.winter+' · legal '+s.legal.replaceAll('_',' ')+'</li>').join('');
   const lots=Object.entries(d.neighbors).filter(([,v])=>v.basis!=='benchmark').map(([id,v])=>
     '<li>'+id+' · '+v.acres.toFixed(2)+' acres · '+v.prop_type+' · '+v.basis+'</li>').join('');
-  return `<div data-sg-close><strong>Road comparison · Base + North + East</strong>
-    <div>Both three-lot alternatives need steep terrain review. East reaches the mapped road and keeps the ${best.return_m} m return. The cat loop and return avoid sustained steep cells. Capacity drops from ${d.layouts['base-north-west'].days.toFixed(2)} to ${best.days.toFixed(2)} days. This comparison does not change your selected lots.</div>
+  return `<div data-sg-close><strong>Recommended road layout · ${label(d.preferred)}</strong>
+    <div>Two same-owner lots clear every R0 gate. Road gap ${best.road_m} m · return ${best.return_m} m · capacity ${best.days} days · longest steep run ${best.steep_max_run_m} m.</div>
+    <div>Base + East + South also clears R0. Capacity rises to ${south.days} days with no extra return.</div>
+    <div>Steep terrain review · Base + North + East · road gap ${north.road_m} m · ${north.vertical_m} m above floor · return ${north.return_m} m · capacity ${north.days} days · longest steep run ${north.steep_max_run_m} m. The cat loop and return avoid sustained steep cells. Your selected lots stay unchanged.</div>
     <div>No verified public approach. The benchmark has a 749.45 m gap. The first mapped winter service starts 22.86 km along that approach, or 22.11 km from the mapped start on East. Winter access remains unknown.</div>
     <div><a href="${patent.url}" target="_blank" rel="noopener">Forest Service exchange patent ${patent.accession}</a> · signed 16 November 2021 for the base section. Federal reservation flagged, mineral reservation not flagged. Recorded rights unverified.</div>
     <div>Federal historic or cultural easement · ${d.easements.overlap_m2.toFixed(2)} m² on the base, ${d.easements.easement_pct.toFixed(5)}% of the benchmark. Terms unknown. South has an authorized oil and gas lease overlap. Resort and club check pending.</div>
