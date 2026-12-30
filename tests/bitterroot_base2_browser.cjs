@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Exercise real Plot Swipe cards in a fresh, local-only browser context.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -30,7 +31,7 @@ async function check(browser,width) {
   async function selected(id) {
     await page.waitForFunction(id => window.testMap?._snowRow?.snowrecon_id === id, id);
     assert.equal(new URL(page.url()).pathname, '/index.html');
-    await page.locator('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]').first().waitFor();
+    await waitForWhiteParcelRings(page);
     for (const selector of ['#triKeep','#triSkip','#snowPinBtn','#snowNotes']) {
       assert.ok(await page.locator(selector).isVisible(), selector);
     }

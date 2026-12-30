@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings, waitForJapanOutlines} = require('../tests/parcel_outlines.cjs');
 // Run from the repo root with Playwright and Chrome installed. Only tiles and
 // third-party scripts use the network. Plot data comes from the actual checkout.
 const { chromium } = require('playwright');
@@ -207,11 +208,10 @@ async function check() {
         assert.match(verdict,/unverified \(snow hold\)/);
         assert.doesNotMatch(verdict,/Floor ✓|6 gates verified/);
       }
-      for(const width of [3,1.35]) {
-        const line = page.locator(`#snowMap path[stroke="#ffffff"][stroke-width="${width}"]`).first();
-        await line.waitFor();
-        assert(await line.evaluate(el=>el.getTotalLength()>0 && el.getAttribute('stroke-opacity')!=='0'));
-      }
+      const plot = page.locator('#snowMap path[stroke="#ffffff"][stroke-width="3"]').first();
+      await plot.waitFor();
+      assert(await plot.evaluate(el=>el.getTotalLength()>0 && el.getAttribute('stroke-opacity')!=='0'));
+      await waitForJapanOutlines(page);
       assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
       await paintedSlope();
       await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -295,7 +295,7 @@ async function check() {
       await page.locator('#snowLayers').tap();
       await page.locator('[data-preset=clean]').tap();
       assert.equal(await page.locator('.snow-layer[aria-pressed=true]').count(),0);
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await waitForJapanOutlines(page);
       await page.locator('[data-preset=custom]').tap();
       assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'),'true');
       await page.locator('[data-preset=planner]').tap();
@@ -388,7 +388,8 @@ async function check() {
     for (const [tab,id] of [['rankoshi','RN-01'],['orid','ORID-005'],['ruby','RUBY-001'],['japan','B3-01']]) {
       if (tab !== 'rankoshi') await selectRegion(page,tab);
       await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      if(tab==='orid'||tab==='ruby') await waitForWhiteParcelRings(page);
+      else await waitForJapanOutlines(page);
       assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'), 'true');
       await paintedSlope();
       const lines = page.locator('#snowLines');
@@ -513,7 +514,7 @@ async function check() {
     // This full lot is within 10% but outside the old 1% fallback.
     await page.goto('https://land.test/index.html?plot=W1-03#snowrecon', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]', {timeout:120000});
-    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await waitForJapanOutlines(page);
     assert.equal(geo.get('/snowrecon_neighbors/W1-03.geojson'),200);
     console.log('Verified W1-03 parcel and neighbor lines');
     await toggleLayer(page.locator('#snowLines'), true);
@@ -654,7 +655,8 @@ async function check() {
         // This deck ships the cadastral plot inline, without neighboring linework.
         await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
         assert.match(await page.locator('.snow-metrics').last().textContent(),/Pilot estimates/);
-      }else await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      }else if(['snowrecon-us','snowrecon-or-id','snowrecon-ruby'].includes(hash)) await waitForWhiteParcelRings(page);
+      else await waitForJapanOutlines(page);
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
@@ -666,7 +668,7 @@ async function check() {
     await page.evaluate(()=>localStorage.setItem('snowrecon_tab_v1','japan'));
     for(const hash of ['snowrecon','snowrecon-rankoshi','snowrecon-furano','snowrecon-north44','snowrecon-multiparcel']){
       await page.goto('https://land.test/index.html?gate='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await waitForJapanOutlines(page);
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
@@ -749,7 +751,7 @@ async function check() {
     }
     await page.setViewportSize({width:1280,height:850});
     await page.goto('https://land.test/index.html?plot=RUBY-001#snowrecon-ruby?sort=rank',{waitUntil:'domcontentloaded'});
-    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await waitForWhiteParcelRings(page);
     assert.match(await page.locator('.snow-floor').innerText(), /Ruby, 11 SNOTEL/);
     assert.ok(await page.locator('.snow-floor').evaluate(el=>el.scrollWidth<=el.clientWidth));
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
@@ -812,7 +814,7 @@ async function check() {
     assert.match(await page.locator('.snow-floor').innerText(),/Snow line ✓ .*mesh normal max depth.*pass/);
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowReset').click();
-    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await waitForJapanOutlines(page);
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
     const hb = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/snowrecon_batch.json'))).plots;
     if(hb['HB-001']){
@@ -972,7 +974,7 @@ async function check() {
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
     assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
     assert.match(await page.locator('.snow-permits').innerText(),/heavy.*農用地区域 5.09%.*MAFF fields 3.13 ha.*92.32 ha/s);
-    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await waitForJapanOutlines(page);
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
       const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
       for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
