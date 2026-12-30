@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
 const deck='fs-edge';
-const rows=['ut','or','nv','id','wy'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
+const rows=['wa-south','ut','or','nv','id','wy'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
 const benchmark=rows[0];
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
@@ -54,6 +54,7 @@ const benchmark=rows[0];
       await page.locator('.snow-pin-input').fill('Review approach');
       await page.locator('.snow-pin-save').click();
       await page.locator('#triKeep').click();
+      await visit(rows[1]);
       await page.locator('#triSkip').click();
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForSelector('#snowKept');

@@ -239,7 +239,8 @@ def gateway(m):
 
     def register(url):
         if not url.startswith(
-            "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/"
+            ("https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/",
+             "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1m/")
         ) or not url.endswith(".tif"):
             raise ValueError(url)
         key = "/" + hashlib.sha256(url.encode()).hexdigest() + ".tif"

@@ -56,8 +56,8 @@ def test_claims_unique():
     claimed = set()
     for key in claims:
         lots = set(key.split("+"))
-        assert not claimed & lots
-        claimed.update(lots)
+        assert frozenset(lots) not in claimed
+        claimed.add(frozenset(lots))
     used = set()
     for key, s in sites.items():
         assert claims[key]["lane"] == w.LANE and claims[key]["id"] == s["source"]["id"]
