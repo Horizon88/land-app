@@ -1,0 +1,433 @@
+// Display only. Never derive eligibility, a score or parcel identity from proximity.
+const sun = {
+  N: "less direct winter sun",
+  NE: "early sun",
+  E: "morning sun",
+  SE: "morning and midday sun",
+  S: "midday sun",
+  SW: "midday and afternoon sun",
+  W: "afternoon sun",
+  NW: "late sun",
+};
+const labels = {
+  jp_base: "base",
+  floor: "snow floor",
+  public: "public land",
+  cat: "cat route",
+  return: "return",
+  steep: "steep terrain",
+  road: "road",
+};
+export function scoreText(m, reason) {
+  const measures = [
+    ["high", "top"],
+    ["drop", "vertical"],
+    ["road", "road"],
+  ]
+    .filter(([k]) => m[k] != null)
+    .map(([k, l]) => l + " " + m[k] + " m");
+  const score =
+    m.score == null ? "Not scored (" + (reason || "gate checks only") + ")" : m.model + " " + m.score;
+  const components = m.components;
+  if (components) return score + " · " + components.map((c) => c.label + " " + c.value).join(", ");
+  const good = m.checks?.find((x) => x[1] === true),
+    bad = m.checks?.find((x) => x[1] === false);
+  if (!measures.length && m.back != null) measures.push("return " + m.back + " m");
+  if (!measures.length && good) measures.push(labels[good[0]] + " passes");
+  if (!measures.length && bad) measures.push(labels[bad[0]] + " fails");
+  return score + (measures.length ? " · from measured checks: " + measures.join(", ") : "");
+}
+const metres = (n) => Math.round(n) + " m";
+function dropText(value) {
+  return value < 150 && Math.round(value) === 150 ? "just under 150 m" : "about " + metres(value);
+}
+
+function assessment(r, snow) {
+  const m = r.metric,
+    reason = m.blocker || "";
+  if (m.tier === "discretion")
+    return "It falls just short and is included for discretionary review only.";
+  if (r.tab === "r2-shadow")
+    return "This snow model has not been adopted, so the site remains unverified.";
+  if (r.tab === "hokkaido-batch" && reason.includes("snow hold"))
+    return "Newer snow figures fall short, so this site remains unverified.";
+  if (/forest|保安林|国有林/.test(reason)) return "Forest overlap rules out a base here.";
+  if (reason.includes("No sustained") || m.tier?.includes("steep"))
+    return "Sustained steep slopes need review to see whether a snowcat and a skier can avoid them.";
+  if (reason.includes("Snowcat")) return "The site fails the snowcat route check.";
+  if (reason.includes("PAD-US")) return "Mapped protected land blocks this site.";
+  if (reason.includes("water")) return "Mapped water blocks the proposed site.";
+  if (reason.includes("Road")) return "The site fails the road access check.";
+  if (reason.includes("Return"))
+    return m.back != null && m.back < 150
+      ? "The gentler return is too short to qualify."
+      : "The return check failed, and the measured drop alone cannot explain why.";
+  if (reason.startsWith("Floor: below") || reason.includes("Base floor"))
+    return "The site falls below the required base elevation.";
+  if (snow) return "The local snow estimate falls short of the required depth.";
+  if (m.blocked || m.tier === "fail") return "The site fails the current checks.";
+  if (m.tier === "pass" || reason === "6 gates verified")
+    return "It passed the terrain screen, but access rights still need checking.";
+  if (m.tier === "pending_lidar") return "A detailed elevation survey is still needed.";
+  if (m.tier === "conditional") return "It depends on proposed changes to the screening rules.";
+  if (m.tier === "near") return "The site narrowly missed the requirements.";
+  if (m.tier === "sliver_review") return "Check the narrow boundary overlap before proceeding.";
+  if (m.tier === "base-usfs") return "Use of national forest land would require a permit.";
+  return "Keep this unverified until the outstanding checks are complete.";
+}
+
+function sentences(r, conflict) {
+  const m = r.metric,
+    f = r.facts || {},
+    h = f.history_note?.text_en || "";
+  const name = f.resort?.name_en || f.resort?.name_ja;
+  const snow =
+    m.blocker?.startsWith("Floor:") || m.checks?.some(([k, v]) => k === "floor" && v === false);
+  const forest = r.forest?.hoan_pct > 0 || r.forest?.kokuyu_pct > 0;
+  if (r.sweet)
+    return [
+      "These three Sweet Grass lots reportedly include former national forest land from an exchange that closed in January " +
+        r.sweet.closed.slice(0, 4) +
+        ".",
+      "The site offers about " +
+        metres(r.sweet.vertical) +
+        " above the snow line, but a " +
+        metres(r.sweet.steepRun) +
+        " stretch over 35° needs steep-terrain review.",
+      "The " +
+        r.sweet.decision_year +
+        " Forest Service decision describes a conservation easement, but its recording is unverified.",
+      "The mapped climb and return avoid those slopes, but check the deed and winter access before proceeding.",
+    ];
+  if (r.nomugi)
+    return [
+      "Nomugitoge opened in December " +
+        r.nomugi.opened.slice(0, 4) +
+        " and the city later considered a private transfer.",
+      "There is no confirmed sale.",
+      "The west-facing slope gets afternoon sun, but the " +
+        metres(m.drop) +
+        " drop is between the disused lift endpoints only.",
+      "Rule out a separate base here because of the forest overlap.",
+    ];
+  const c = r.candidate;
+  if (c && r.tab === "top-picks") {
+    const where = c.town === "赤井川村" ? "Akaigawa" : c.town;
+    const intro =
+      (c.lot_count === 1 ? "One lot" : c.lot_count + " lots") +
+      " in " +
+      where +
+      (c.lot_count === 1 ? " sits" : " sit") +
+      " about " +
+      metres(m.road) +
+      " from a mapped road.";
+    const terrain =
+      "The terrain drops " +
+      metres(c.relief) +
+      (c.natural
+        ? ", with " + dropText(c.median) + " on the gentler natural return."
+        : ", but the return needs grading.");
+    if (c.town === "赤井川村" && c.needs.length === 1 && c.needs.includes("mesh_src=G02-22"))
+      return [
+        intro,
+        terrain,
+        "The older snow estimate was marginal at " +
+          c.snow["G02-12"].cm +
+          " cm, while the newer estimate passes at " +
+          c.snow["G02-22"].cm +
+          " cm.",
+        "Keep it conditional until the newer snow figures are accepted.",
+      ];
+    return [
+      intro,
+      terrain,
+      "Past use and sale history are unconfirmed.",
+      c.lot_count > 5
+        ? "Set it aside because it needs too many lots."
+        : c.miss
+          ? "The return falls short, so this needs a discretionary review."
+          : c.needs.includes("verify-doyu")
+            ? "Check state forest boundaries before proceeding."
+            : c.needs.includes("tbar_flag")
+              ? "It remains conditional because the planned surface lift does not fit."
+              : "The snow assessment still depends on proposed rule changes.",
+    ];
+  }
+  if (r.unscored && !r.ways.length)
+    return [
+      "The Tsukioka parcel has a mapped road about " + metres(m.road) + " away.",
+      "The gentler return drops " + dropText(m.back) + ".",
+      "Keep it under review until a survey resolves the forest boundary.",
+    ];
+  if (r.unscored) {
+    const intro = name
+      ? name +
+        (f.resort.opened ? " dates to " + f.resort.opened : " is the ski area linked to these lifts") +
+        "."
+      : "The mapped lifts have no confirmed resort identity.";
+    const past = conflict
+      ? "Current operation is unverified."
+      : h.startsWith("The resort opening year")
+        ? "When the mapped lift stopped running is unknown."
+        : h
+          ? h.split(". ")[0].replace(/\.$/, "") + "."
+          : "The site's operating history is unclear.";
+    const terrain =
+      m.drop != null
+        ? "The mapped lift endpoints differ by about " + metres(m.drop) + "."
+        : "The lift’s vertical drop is unknown.";
+    return [
+      intro,
+      past,
+      terrain,
+      forest
+        ? "Forest overlap rules out a separate base."
+        : snow
+          ? "The local snow estimate is too low to qualify."
+          : r.operating.inside
+            ? "Do not assume the resort land is available."
+            : "Check the parcel boundaries before proceeding.",
+    ];
+  }
+  const place = h.match(/^(?:A (?:single|multi)-lot assessment in )?([^ ·.]+[町市村])(?: ·|\.)/);
+  const use = h.startsWith("Conditional terrain")
+    ? "The return would need grading."
+    : h.startsWith("The Tomamu")
+      ? "A forest lease may affect this Tomamu site."
+      : h.includes("land-use screen")
+        ? "A land-use notice needs checking."
+        : "Previous use and sale history are unconfirmed.";
+  const verdict = assessment(r, snow);
+  const road =
+    m.road != null
+      ? m.road === 0
+        ? " touches a mapped road."
+        : m.road < 1
+          ? " is less than a metre from a mapped road."
+          : " is about " + metres(m.road) + " from a mapped road."
+      : null;
+  const intro =
+    "This site" +
+    (place ? " in " + place[1] : "") +
+    (road ||
+      (r.operating.inside ? " lies within a mapped ski area." : " has no confirmed road distance."));
+  const terrain =
+    m.back != null
+      ? "The gentler return drops " + dropText(m.back) + "."
+      : m.drop != null
+        ? "The measured vertical is " + dropText(m.drop) + "."
+        : r.aspect
+          ? "The slope gets " + sun[r.aspect.octant] + "."
+          : "";
+  return [intro, terrain, use, verdict].filter(Boolean);
+}
+export function storyBlock(data, esc) {
+  const refs = new Map(Object.entries(data.sources).map(([k, s]) => [s.url, k]));
+  function conflict(id) {
+    const row = data.plots[id];
+    if (!row?.operating.inside) return "";
+    const use = row.facts?.current_use?.value;
+    if (use === "suspension reported, reopening unknown") return "suspension";
+    if (use === "reported closed despite map status") return "closure";
+    return "";
+  }
+  function render(id, tab, reasons = "") {
+    const r = data.variants[id]?.[tab] || data.plots[id];
+    if (!r) return reasons;
+    const m = r.metric,
+      a = r.aspect,
+      n = r.nomugi,
+      f = r.facts || {},
+      forest = r.forest || {},
+      hon = !!r.unscored;
+    const cite = new Set(r.sources);
+
+    for (const v of Object.values(f))
+      for (const s of Array.isArray(v) ? v : v.sources || v.searched || [])
+        cite.add(refs.get(s.url || s));
+    const land = [
+      forest.kokuyu_pct != null && !hon ? forest.kokuyu_pct + "% national forest" : "",
+      forest.hoan_pct != null && !hon ? forest.hoan_pct + "% protection forest" : "",
+      n
+        ? "Municipal resort · company operator"
+        : r.sweet
+          ? "Ranch entity · PAD-US overlap " + r.sweet.pad_m2 + " m²"
+          : "Owner type " + (f.owner_type?.value || "unknown"),
+      "sale " +
+        (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
+      "easements " + (f.easements?.value || "unknown"),
+    ].filter(Boolean);
+    const lines = sentences(r, conflict(id)).map(
+      (line, i, all) =>
+        '<span class="story-line' +
+        (i === all.length - 1 ? " story-risk" : "") +
+        '">' +
+        esc(line) +
+        "</span>",
+    );
+    const more = [land.join(" · ")];
+    if (!n && !r.sweet) more.push(scoreText(m, r.unscored));
+    if (r.sweet && m.road != null) more.push("Road distance " + m.road + " m.");
+    if (r.sweet)
+      more.push(
+        "Three-lot survey: " +
+          r.sweet.vertical +
+          " m above the snow line, " +
+          r.sweet.return_m +
+          " m on the gentler return. The exchange history comes from the reported project decision and closing. Check the county record for the easement.",
+      );
+    if (m.blocker) more.push(m.blocker);
+    if (m.tier) more.push("Review category: " + m.tier);
+    if (a)
+      more.push(a.octant + " facing · " + a.degrees + "° mean · " + a.share + "% of qualifying slopes.");
+    if (n)
+      more.push(
+        "Mapped lift endpoints " +
+          r.lift_span.join("–") +
+          " m give " +
+          m.drop +
+          " m of lift vertical. The wider terrain survey spans " +
+          r.terrain_relief +
+          " m. Neither measures the entire resort.",
+      );
+    if (r.candidate)
+      more.push(
+        "Natural return median " +
+          r.candidate.median +
+          " m. Required changes: " +
+          r.candidate.needs.join(", "),
+      );
+    for (const hit of [r.operating, r.former]) {
+      const a = data.areas[hit.id];
+      more.push(
+        "OpenSkiMap · " +
+          a.status +
+          " · " +
+          (a.name || "name unknown") +
+          " · " +
+          (hit.inside ? "contains " + hit.inside : hit.km + " km"),
+      );
+    }
+    if (n)
+      more.push(
+        n.name_ja +
+          " · village resort from " +
+          n.opened +
+          ". Municipal operation followed the " +
+          n.merger +
+          " merger. The pass is about " +
+          n.pass_km +
+          " km west. [History]",
+        "Sky Liner quad " + n.quad + " · Sky Rabbit pair " + n.pair + ". [History]",
+        "Resort-wide: " +
+          n.lifts +
+          " lifts, " +
+          n.courses +
+          " courses, about " +
+          n.slope_m2 +
+          " m². West slope, " +
+          n.low +
+          "–" +
+          n.high +
+          " m, about " +
+          n.vertical +
+          " m vertical, longest run " +
+          n.longest +
+          " m. [City reports]",
+        "Designated management since FY" +
+          n.management +
+          ". Documented term " +
+          n.term.join(" to ") +
+          ". " +
+          n.season +
+          " opening delayed by low snow until " +
+          n.start +
+          ". [City reports]",
+        n.study + " strategy. " + n.history_note + " Master plan funding unknown.",
+      );
+    else if (!r.sweet) {
+      const name = f.resort?.name_en || f.resort?.name_ja;
+      more.push(
+        (name || "Resort identity unknown") +
+          " · opened " +
+          (f.resort?.opened || "unknown") +
+          (conflict(id) === "suspension"
+            ? " · reopening unverified"
+            : (conflict(id) ? " · reported closure " : " · closed ") + (f.resort?.closed || "unknown")),
+      );
+      if (f.history_note?.text_en) more.push(f.history_note.text_en);
+    }
+    if (r.ways?.length) more.push("Inventory OSM ways " + r.ways.join(", "));
+    more.push(
+      "Mapped lift status: " +
+        (r.lifts.join(", ") || "unknown") +
+        ". Other current use: " +
+        (f.current_use?.value || "unknown") +
+        ".",
+    );
+    if (r.sweet)
+      more.push(
+        "Partly plowed • " +
+          r.sweet.winter_km +
+          " km to published service. Local winter approach unknown. Historic or cultural easement overlap needs review. The reported exchange does not establish recorded deed terms. Sale availability unknown.",
+      );
+    if (r.wind)
+      more.push(
+        (r.wind.source.startsWith("wind") ? "JMA monthly prevailing wind" : "NOAA monthly vector mean") +
+          " at " +
+          r.wind.station +
+          " (Dec / Jan / Feb): " +
+          r.wind.modes.join(" / ") +
+          ". Local wind unknown.",
+      );
+    if (r.restrictions?.sweet_restriction)
+      more.push("Restriction flagged. Verify deed and access before proceeding.");
+    if (m.back != null && !r.sweet && (m.drop != null || m.high != null || m.road != null))
+      more.push("Measured return " + m.back + " m.");
+    if (
+      r.restrictions?.cat_clear &&
+      r.restrictions.return_clear &&
+      r.restrictions.steep_max_run_m != null
+    )
+      more.push(
+        "Longest steep run " +
+          r.restrictions.steep_max_run_m +
+          " m. Mapped cat and return paths avoid it.",
+      );
+    if (a) more.push(a.source + " · " + a.cells + " cells at 15–35° · " + a.dx + " × " + a.dy + " m.");
+    more.push(
+      "Distances from Getting there to mapped ski-area points. Proximity does not establish identity or title.",
+    );
+    return (
+      '<section class="snow-story" data-story="' +
+      esc(id) +
+      '">' +
+      reasons +
+      lines.join(" ") +
+      "<details><summary>Sources (" +
+      (cite.size + Number(!!r.sweet)) +
+      ") &amp; history</summary>" +
+      (r.sweet
+        ? '<a href="' +
+          esc(r.sweet.project) +
+          '" target="_blank" rel="noopener noreferrer">USFS Custer Gallatin project 56687 · South Crazy Mountains Land Exchange</a>'
+        : "") +
+      more.map((s) => "<p>" + esc(s) + "</p>").join("") +
+      Array.from(cite, (k) => {
+        const s = data.sources[k];
+        return (
+          '<a href="' +
+          esc(s.url) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          esc(s.title) +
+          (s.snapshot ? " · search snapshot only" : "") +
+          " · " +
+          esc(s.retrieved) +
+          "</a>"
+        );
+      }).join("") +
+      "</details></section>"
+    );
+  }
+  return { render, conflict };
+}

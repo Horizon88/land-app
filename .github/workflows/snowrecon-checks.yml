@@ -24,6 +24,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
       - run: python3 scripts/check_snowrecon_sapporo_verified.py
       - run: python3 scripts/check_snowrecon_niseko_coast.py
+      - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_hb035_tomamu.py
@@ -54,6 +55,7 @@ jobs:
       - run: python scripts/check_snowrecon_g02_22_resume.py
       - run: python scripts/check_snowrecon_ashibetsu_g02_22.py
       - run: python scripts/check_snowrecon_furano_roads.py --offline
+      - run: python scripts/check_snowrecon_story.py
       - run: python scripts/check_snowrecon_privacy.py
       - run: python scripts/check_snowrecon_polygons.py
       - run: python scripts/check_snowrecon_fresh.py
@@ -96,6 +98,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hb035_tomamu.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lot_min.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/snowrecon_story_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/research_inventory.cjs --tabs && git diff --exit-code -- docs/snowrecon_tabs.json
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/research_map_browser.cjs

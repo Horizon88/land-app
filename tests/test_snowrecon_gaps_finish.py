@@ -64,3 +64,13 @@ def test_idaho_uses_own_geometry():
     ]
     assert site["shadow_travel"]["km"] == [n / 10 for n in data[1::2]]
     assert any(key in line and "shadow only" in line for line in gaps.card(site))
+
+
+def test_shadow_story_matches_registered_footprint():
+    key = finish.VARIANT
+    snapshot = gaps.read(gaps.ROOT / "scripts/snowrecon_story_gazetteer.json")["records"][key]
+    record = gaps.read(gaps.ROOT / "docs/snowrecon_story.json")["plots"][key]
+    row = next(r for r in gaps.read(gaps.US / "r2-shadow/id.json")["rows"] if r["snowrecon_id"] == key)
+    assert snapshot["origin"] == pytest.approx(access.origin(row["geometry"]), abs=1e-7, rel=0)
+    assert record["tab"] == "r2-shadow-evidence"
+    assert record["aspect"] == snapshot["aspect"]
