@@ -418,6 +418,10 @@ def resolve(uid, b, refs, prior):
                 )
             }
     row = original_resolve(uid, b, refs, prior)
+    if row["lidar_class"] == "no_lidar" and row["tier"] == "pass":
+        row.update(tier="pending_lidar", check=dict(row["check"], status="pending_lidar"))
+        if not row["known_lots"]:
+            row["outcome"] = "pending_lidar"
     if "regression" in row:
         # #291 hashes its original route before #315 can reroute the cat.
         import numpy as np

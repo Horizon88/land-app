@@ -126,7 +126,7 @@ def build(features):
             point = sh.Point(r["cut"]["low"])
             g = sh.union_all([shape(p["geometry"]) for p in r["lots"]])
             tier = r["tier"]
-            reason = "MOJ boundary review · Honshu uses gates only, no score model"
+            reason = "Terrain pass on registry hold · Honshu uses gates only, no score model"
             lift = None
         else:
             pid = r["snowrecon_id"]

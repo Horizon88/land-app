@@ -37,8 +37,10 @@ async function main() {
   for (const id of priority) assert.equal(data.plots[id].tier, 1);
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [390, 1280]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width === 390 });
+    const context = await browser.newContext({hasTouch:true});
+    for (const width of process.argv.includes("--phone") ? [390] : [390, 1280]) {
+      const page = await context.newPage();
+      await page.setViewportSize({width,height:844});
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.route("**/*", (route) => {
@@ -51,22 +53,28 @@ async function main() {
         return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
       });
       for (const [id, tab, match] of [
+        ["FSE-28-MT-BC5A753D7453A623", "fs-edge", /detailed elevation survey is still needed/],
+        ["FSE-32-MT-4143A39BE946148E", "fs-edge", /detailed elevation survey is still needed/],
         ["FSE-309-WA-180C68A6D254C193", "fs-edge", /detailed elevation survey is still needed/],
-        ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /discretionary review/],
+        ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /56\.25 m.*Failed lidar check · return/],
         ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /elevation survey/],
         ["HON-010", "honshu", /202 m.*disused lift endpoints/],
         ["HON-013", "honshu", /skiing suspended/],
         ["HON-018", "honshu", /ski area closed after 2023–24/],
-        ["R93-1a6410910877", "candidates", /Akaigawa.*206 m.*186 m.*154 cm.*168 cm/],
+        ["R93-1a6410910877", "candidates", /Akaigawa.*205\.89 m.*56\.75 m.*154 cm.*168 cm/],
         ["HB-001", "hokkaido-batch", /snow figures fall short/],
         ["MT-4794AFC2C63919B1", "owner-blocks", /January 2022/],
       ]) {
         await page.goto("https://land.test/index.html?plot=" + id + "#snowrecon-" + tab, {
           waitUntil: "domcontentloaded",
         });
-        const block = page.locator('.snow-body > .snow-story:first-child[data-story="' + id + '"]');
+        const block = page.locator('.snow-body > .land-panel + .snow-story[data-story="' + id + '"]');
         await block.waitFor({ timeout: 15000 });
         const visible = await block.innerText();
+        if (id.startsWith("FSE-") && match.source.includes("survey")) {
+          assert.equal(data.plots[id].metric.tier, "pending_lidar");
+          assert.doesNotMatch(visible, /passed the terrain screen/);
+        }
         assert.match(visible.replace(/\s+/g, " "), match);
         assert.doesNotMatch(visible, /PAD-US|from measured checks|\d+\.\d{3,}|gate checks only/);
         if (id.startsWith("MT-")) assert.match(visible, /2021.*easement.*unverified/);

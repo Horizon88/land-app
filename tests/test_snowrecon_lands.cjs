@@ -136,3 +136,124 @@ test('mapped cat and west descent suffice for steep review even with a steep ret
   assert.match(blockReason({},{...v,failed:['steep','floor']}),/floor/);
   assert.match(blockReason({},{...v,cat_clear:false}),/steep/);
 });
+
+test('prefer exact measurements in either direction, including zero',()=>{
+  const {resolveMeasurements}=require('../docs/snowrecon_lands.js');
+  const v={activeVertical:110,floorOK:true,return_15_25_m:299,patchReturn:299,
+    v2Route:{drop:195.2,return_m:0},pct_35p:2.51,steep_max_run_m:45,
+    scoreEvidence:{share:1.11}};
+  const jp={cf:'Japan'};
+  const {facts,sources}=resolveMeasurements(jp,v);
+  assert.deepEqual([facts.vertical,facts.back,facts.steep,facts.run],[195.2,0,1.11,45]);
+  assert.match(sources.back,/V2/);
+  assert.equal(score(facts).parts.find(p=>p.key==='back').known,true);
+  const unknown=resolveMeasurements(jp,{...v,v2Route:null});
+  assert.equal(unknown.facts.back,undefined);
+  assert.match(unknown.sources.vertical,/older estimate/);
+  const exact=resolveMeasurements(jp,{...v,scoreEvidence:{natural:56.75}});
+  assert.equal(exact.facts.back,56.75);
+  const lidar={vertical:200,back:160,run:0,steep:0,failed:['intermediate']};
+  const audit={...v,scoreEvidence:{lidar}};
+  const measured=resolveMeasurements({cf:'USA'},audit);
+  assert.deepEqual(Object.keys(lidar).slice(0,4).map(k=>measured.facts[k]),[200,160,0,0]);
+  assert.match(blockReason({},audit),/lidar.*return/);
+});
+
+test('highlight labels require a geometry match, independent of parcel order',()=>{
+  const a={type:'Point',coordinates:[1,1]}, b={type:'Point',coordinates:[2,2]};
+  const v={parcel:'A + B',parcel_shapes:[b,a]};
+  const r={cf:'USA'};
+  const neutral=option(r,v);
+  assert.deepEqual(neutral.outlineLabels,[null,null]);
+  const matched=option(r,{...v,outlineRecords:[{parcel:'B',geometry:b},{parcel:'A',geometry:a}]});
+  assert.deepEqual(matched.highlights,[a,b]);
+  assert.deepEqual(matched.outlineLabels,['A','B']);
+});
+
+test('published evidence is specific to the same option and measurement type',()=>{
+  const data=require('../docs/snowrecon_score_sources.json');
+  const v2=require('../docs/snowrecon_v2.json');
+  assert.deepEqual(Object.keys(data.v2Steep).sort(),Object.keys(v2.matches).sort());
+  assert.equal(data.v2Steep['B3-01'],1.11);
+  assert.equal(data.v2Steep['B3-06'],0.88);
+  assert.equal(data.continuous['R93-1a6410910877'],56.75);
+  assert.equal(data.lidar['HON-012'].back,133);
+  assert.equal(data.lidar['HON-012'].vertical,undefined);
+  for(const id of ['SR-OSA-B01','MP-01','N44-04']){
+    assert.equal(v2.matches[id],undefined);
+    assert.equal(v2.rows.some(r=>r.snowrecon_id===id),false);
+    assert.equal(data.continuous[id],undefined);
+  }
+  assert.equal(data.lidar['WEC-41017-1710000000103'],undefined);
+  for(const id of ['IDS-43N07E020200','IDS-43N07E100200','NW-MT-56439508101010000']){
+    assert.ok(data.lidar[id].back<150);
+    assert.ok(data.lidar[id].failed.includes('intermediate'));
+  }
+});
+
+test('same-layout lidar replaces the four-rider values, displays shortfalls and sorts failures last',()=>{
+  const {panel,compare}=require('../docs/snowrecon_lands.js');
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  const cards=[];
+  for(const [id,height,back,run,days,status,warning] of [
+    ['NW-MT-56439508101010000',550.37,120.39,15,3.279,'failed',/29\.6 m short/],
+    ['IDS-43N07E020200',579.65,141.13,69,4.149,'failed',/8\.9 m short/],
+    ['IDS-43N07E100200',500.98,118.03,101.82,4.145,'failed',/32\.0 m short.*1\.8 m over/],
+    ['NW-ID-RP57N03W030001A',467.8,261.61,58.15,5.243,'passed',/Passed lidar check/]
+  ]){
+    const o=option({cf:'USA',snowrecon_id:id,deck:'west-us'},
+      {private_days:10,return_15_25_m:425,steep_max_run_m:28,scoreEvidence:{lidar:lidar[id]}});
+    const f=o.facts;
+    assert.deepEqual([f.vertical,f.back,f.run].map(x=>+x.toFixed(2)),[height,back,run]);
+    assert.equal(+f.days.toFixed(3),days);
+    assert.equal(o.sources.days,'lidar measurement');
+    assert.equal(o.survey.status,status);
+    assert.equal(!!o.blocked,status==='failed');
+    assert.match(panel([o],o,1,()=>'',String),warning);
+    cards.push(o);
+  }
+  assert.equal(cards.sort(compare)[0].survey.status,'passed');
+});
+
+test('V2 links render measured zeros and keep unverified snow-floor drop separate',()=>{
+  const {panel}=require('../docs/snowrecon_lands.js');
+  const {matches}=require('../docs/snowrecon_v2.json');
+  for(const [id,drop,back] of [['MT-O101',246.1,228.7],['B3-06',56.9,34.7],['B3-01',195.2,0]]){
+    const us=id==='MT-O101';
+    const o=option({cf:us?'USA':'Japan',snowrecon_id:id},
+      {floorOK:us?null:true,v2Route:matches[id],patchReturn:299});
+    assert.equal(o.facts.vertical,us?undefined:drop);
+    assert.equal(o.routeDrop??o.facts.vertical,drop);
+    assert.equal(o.facts.back,back);
+    assert.equal(o.survey.status,'none');
+    const html=panel([o],o,1,()=>'',String);
+    assert.match(html,/No lidar check/);
+    assert.ok(html.includes('return '+back+' m'));
+    assert.ok(html.includes(drop+' m'));
+  }
+});
+
+test('a mapped road is never attributed to a lidar terrain survey',()=>{
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  for(const id of ['MT-4794AFC2C63919B1','WEC-41017-1710000000103','R93-1a6410910877']){
+    const o=option({snowrecon_id:id,review:{},cf:id.startsWith('R93')?'Japan':'USA'},
+      {road_m:120,vertical_m:200,scoreEvidence:{lidar:lidar[id]}});
+    assert.match(o.sources.road,/current mapped measurement · not lidar/);
+    if(id.startsWith('WEC')) assert.match(o.sources.vertical,/3DEP.*not lidar/);
+  }
+});
+
+test('Sweet Grass recommendation belongs only to the connected Base + East layout',()=>{
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  const id='MB-40111708101010000-40111709101010000';
+  const o=option({snowrecon_id:id,cf:'USA'},{scoreEvidence:{lidar:lidar[id]}});
+  assert.equal(o.preferred,true);
+  assert.equal(o.survey.status,'passed');
+  assert.deepEqual(['vertical','back','days','road','cat'].map(k=>+o.facts[k].toFixed(2)),
+    [417.23,442.45,5.32,0,192.86]);
+  assert.equal(lidar['MB-40111709101010000'],undefined);
+  assert.equal(lidar['MB-40111717101010000'],undefined);
+  assert.equal(lidar['MT-4794AFC2C63919B1'].preferred,false);
+  const west=option({cf:'USA'},{scoreEvidence:{lidar:lidar['MB-40111707101010000']}});
+  assert.match(west.survey.label,/1357.4 m over 1000 m/);
+});

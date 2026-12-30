@@ -78,7 +78,7 @@ function assessment(r, snow) {
   return "Keep this unverified until the outstanding checks are complete.";
 }
 
-function sentences(r, conflict) {
+function sentences(r, conflict, diligence) {
   const m = r.metric,
     f = r.facts || {},
     h = f.history_note?.text_en || "";
@@ -155,11 +155,18 @@ function sentences(r, conflict) {
               : "The snow assessment still depends on proposed rule changes.",
     ];
   }
+  if (diligence?.id === "HON-EDGE-01" && diligence.registry === "hold")
+    return [
+      "The connected slope band on these two Tsukioka forest lots spans " + dropText(diligence.transport.return_m) + ". A continuous descent is unverified.",
+      "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
+      "The road about " + metres(diligence.winter.road_m) + " away is an expressway with no confirmed entry here.",
+      "Winter access, ski-through rights and prefectural forest status remain unconfirmed.",
+    ];
   if (r.unscored && !r.ways.length)
     return [
-      "The Tsukioka parcel has a mapped road about " + metres(m.road) + " away.",
-      "The gentler return drops " + dropText(m.back) + ".",
-      "Keep it under review until a survey resolves the forest boundary.",
+      "The two Tsukioka forest lots have a mapped road about " + metres(m.road) + " away.",
+      m.back==null?"Continuous return unknown.":"The gentler return drops " + dropText(m.back) + ".",
+      "The narrow national forest overlap is within the limit. Registry rights, prefectural forest and canopy still need checking.",
     ];
   if (r.unscored) {
     const intro = name
@@ -200,13 +207,14 @@ function sentences(r, conflict) {
         ? "A land-use notice needs checking."
         : "Previous use and sale history are unconfirmed.";
   const verdict = assessment(r, snow);
+  const access=m.roadKind==="track"?"mapped track":"mapped road";
   const road =
     m.road != null
       ? m.road === 0
-        ? " touches a mapped road."
+        ? " touches a "+access+"."
         : m.road < 1
-          ? " is less than a metre from a mapped road."
-          : " is about " + metres(m.road) + " from a mapped road."
+          ? " is less than a metre from a "+access+"."
+          : " is about " + metres(m.road) + " from a "+access+"."
       : null;
   const intro =
     "This site" +
@@ -229,14 +237,23 @@ export function storyBlock(data, esc) {
     const row = data.plots[id];
     if (!row?.operating.inside) return "";
     const use = row.facts?.current_use?.value;
-    if (use === "suspension reported, reopening unknown") return "suspension";
-    if (use === "reported closed despite map status") return "closure";
+    if (use === "suspended" || use === "suspension reported, reopening unknown") return "suspension";
+    if (use === "closed" || use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "", status, resortHold = false) {
+  function render(id, tab, reasons = "", status, resortHold = false, diligence, active) {
     const notice = landNotice(status);
-    const r = data.variants[id]?.[tab] || data.plots[id];
+    let r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
+    if(active){
+      const {road,vertical,back}=active.facts;
+      const metric={...r.metric,road,back,roadKind:active.roadKind,drop:r.unscored?r.metric.drop:vertical};
+      if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
+        metric.blocker=active.blocked||'Continuous return unknown';
+        metric.tier=active.blocked?'fail':'unverified';
+      }
+      r={...r,metric};
+    }
     const m = r.metric,
       a = r.aspect,
       n = r.nomugi,
@@ -260,7 +277,15 @@ export function storyBlock(data, esc) {
         (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
-    const story = sentences(r, conflict(id));
+    const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
+    if(active && !r.sweet && !r.nomugi && !r.unscored){
+      const back=active.facts.back;
+      const line=back==null?'A continuous 15–25° descent is unverified.':
+        'The continuous 15–25° return drops '+(+back.toFixed(2))+' m.';
+      const vertical=active.facts.vertical;
+      story[1]=Number.isFinite(vertical)?'Usable vertical '+(+vertical.toFixed(2))+' m. '+line:line;
+      if(active.blocked && status!==resort) story[story.length-1]=active.blocked+'.';
+    }
     if (status === resort) story.splice(2);
     if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
       story[story.length-1] = "Check ownership before treating this site as a lead.";
@@ -301,7 +326,7 @@ export function storyBlock(data, esc) {
       );
     if (r.candidate)
       more.push(
-        "Natural return median " +
+        "Connected slope span median " +
           r.candidate.median +
           " m. Required changes: " +
           r.candidate.needs.join(", "),
@@ -402,7 +427,7 @@ export function storyBlock(data, esc) {
     )
       more.push(
         "Longest steep run " +
-          r.restrictions.steep_max_run_m +
+          (active?.facts.run ?? r.restrictions.steep_max_run_m) +
           " m. Mapped cat and return paths avoid it.",
       );
     if (a) more.push(a.source + " · " + a.cells + " cells at 15–35° · " + a.dx + " × " + a.dy + " m.");
@@ -451,5 +476,5 @@ export function storyBlock(data, esc) {
       formerStatus:data.areas[row?.former?.id]?.status
     };
   }
-  return { render, conflict, skiArea };
+  return { render, conflict, skiArea, listFor:id=>data.plots[id]?.tab };
 }

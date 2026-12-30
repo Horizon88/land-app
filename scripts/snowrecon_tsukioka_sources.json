@@ -1,0 +1,583 @@
+{
+  "checked": "2026-12-30",
+  "sources": {
+    "17-116520-50351.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116520/50351.jpg",
+      "status": 200,
+      "sha256": "bdf671bb719f761ac45036ab3dd287b3f7f1c5e4091208f096f150dd3334f226",
+      "bytes": 12939,
+      "modified": "Wed, 13 Aug 2025 02:01:57 GMT"
+    },
+    "17-116520-50352.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116520/50352.jpg",
+      "status": 200,
+      "sha256": "3fa69bd785aae82e3f206d6bb8b12ed6e9b3e7ab7936af541dec6b55cf2d083f",
+      "bytes": 13530,
+      "modified": "Wed, 13 Aug 2025 02:01:58 GMT"
+    },
+    "17-116520-50353.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116520/50353.jpg",
+      "status": 200,
+      "sha256": "8b770e458286e53af2642bc291c9d5d98b96db9983443a9a0a908704cc90dcf3",
+      "bytes": 13457,
+      "modified": "Wed, 13 Aug 2025 02:01:58 GMT"
+    },
+    "17-116520-50354.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116520/50354.jpg",
+      "status": 200,
+      "sha256": "e2e51d4a1311a0e4882c20e465db9c8e7a2d189f88dd37bc577510ad85939363",
+      "bytes": 13273,
+      "modified": "Wed, 13 Aug 2025 02:01:58 GMT"
+    },
+    "17-116521-50351.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116521/50351.jpg",
+      "status": 200,
+      "sha256": "9210767097aeaaad1d7822ffdc9e1ecfcc8ffb1f45499c301a0b6e09acf66214",
+      "bytes": 12156,
+      "modified": "Wed, 13 Aug 2025 02:02:41 GMT"
+    },
+    "17-116521-50352.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116521/50352.jpg",
+      "status": 200,
+      "sha256": "1351c3eac6fae2733d021e8b6aec76086f1c77859c9d7746374d58fcf77e6da9",
+      "bytes": 12524,
+      "modified": "Wed, 13 Aug 2025 02:02:41 GMT"
+    },
+    "17-116521-50353.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116521/50353.jpg",
+      "status": 200,
+      "sha256": "daac8569ea5af6ff9570ac42c06d48e8ba2c95fb8875acf43dda27a9d3a51d7c",
+      "bytes": 12577,
+      "modified": "Wed, 13 Aug 2025 02:02:38 GMT"
+    },
+    "17-116521-50354.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116521/50354.jpg",
+      "status": 200,
+      "sha256": "67c22fc07be62b4bb751c075b86c661a06ed655c070f6f9b7c5d3177c57ddc40",
+      "bytes": 13375,
+      "modified": "Wed, 13 Aug 2025 02:02:38 GMT"
+    },
+    "17-116522-50351.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116522/50351.jpg",
+      "status": 200,
+      "sha256": "a83b644db2dbab578f0c645bead9091db31313bb0d3c2f89fefe5716e91d32b3",
+      "bytes": 12415,
+      "modified": "Wed, 13 Aug 2025 02:03:22 GMT"
+    },
+    "17-116522-50352.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116522/50352.jpg",
+      "status": 200,
+      "sha256": "b4ca92bd75d1511e9ea0278776693c823847455ee7184a534368977eb18c841d",
+      "bytes": 12343,
+      "modified": "Wed, 13 Aug 2025 02:03:22 GMT"
+    },
+    "17-116522-50353.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116522/50353.jpg",
+      "status": 200,
+      "sha256": "14c360d470d41919d4f2ac1a251a40d3f75bf38f9514091a5c95684d4a6046ed",
+      "bytes": 12876,
+      "modified": "Wed, 13 Aug 2025 02:03:22 GMT"
+    },
+    "17-116522-50354.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116522/50354.jpg",
+      "status": 200,
+      "sha256": "fb45bc263ff26763d3e10ab63c10b6c96c0c1bea99b3d783cab80620a37457da",
+      "bytes": 13477,
+      "modified": "Wed, 13 Aug 2025 02:03:23 GMT"
+    },
+    "17-116523-50351.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116523/50351.jpg",
+      "status": 200,
+      "sha256": "4e9905d90fc55acc8d35a1727ad2929d84c3034e220dc1cd6510a7d7e7d50f25",
+      "bytes": 12805,
+      "modified": "Wed, 13 Aug 2025 02:04:08 GMT"
+    },
+    "17-116523-50352.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116523/50352.jpg",
+      "status": 200,
+      "sha256": "c23f76022e94bde02c2d9c0fa04ad36e300223820248c20f4de159f21e71d3d9",
+      "bytes": 12518,
+      "modified": "Wed, 13 Aug 2025 02:04:08 GMT"
+    },
+    "17-116523-50353.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116523/50353.jpg",
+      "status": 200,
+      "sha256": "773227b8724b1b7e5e7c3d2e17076f49ed1045373d5f4d81b5411ee381cd236b",
+      "bytes": 12848,
+      "modified": "Wed, 13 Aug 2025 02:04:08 GMT"
+    },
+    "17-116523-50354.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116523/50354.jpg",
+      "status": 200,
+      "sha256": "8eb5ce468eac6e0d317b99db09ab57ecc293332b6fa17b1765a69d9b1435959b",
+      "bytes": 12918,
+      "modified": "Wed, 13 Aug 2025 02:04:08 GMT"
+    },
+    "17-116524-50351.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116524/50351.jpg",
+      "status": 200,
+      "sha256": "da03b5db30ce957062f51a790762a42d24d34c80d0e04727cc854f7c24ba8c13",
+      "bytes": 12626,
+      "modified": "Wed, 13 Aug 2025 02:04:52 GMT"
+    },
+    "17-116524-50352.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116524/50352.jpg",
+      "status": 200,
+      "sha256": "8176ed8a9fd99f6d488aeeafe0edff3e45b97345cd187cfc64816f09251c9c08",
+      "bytes": 12146,
+      "modified": "Wed, 13 Aug 2025 02:04:52 GMT"
+    },
+    "17-116524-50353.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116524/50353.jpg",
+      "status": 200,
+      "sha256": "f92727850b698bddb2ce1a1b326ae5afdc766a8732a73046aeff2a0110a150ca",
+      "bytes": 12044,
+      "modified": "Wed, 13 Aug 2025 02:04:52 GMT"
+    },
+    "17-116524-50354.jpg": {
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116524/50354.jpg",
+      "status": 200,
+      "sha256": "42ccb36921529fa73841c8db16994718c63c685be7cad2c0a1c0c33dcb204456",
+      "bytes": 12914,
+      "modified": "Wed, 13 Aug 2025 02:04:52 GMT"
+    },
+    "auctionsearch": {
+      "url": "https://kankocho.jp/search/real-estate/?keyword=西川町",
+      "final": "https://kankocho.jp/search/real-estate/?keyword=%E8%A5%BF%E5%B7%9D%E7%94%BA",
+      "status": 200,
+      "sha256": "9498bf2c46f15c342aee9dad960c4fb7b582ecc741c8781fa0e911f594fe3c6a",
+      "bytes": 75764,
+      "modified": null
+    },
+    "bit": {
+      "url": "https://www.bit.courts.go.jp/",
+      "final": "https://www.bit.courts.go.jp/app/top/pt001/h01",
+      "status": 200,
+      "sha256": "4133476e20cfbf79df78f5f44469fc1b85b5c3db58eb26228067c42a65080a55",
+      "bytes": 357821,
+      "modified": null
+    },
+    "court": {
+      "url": "https://www.bit.courts.go.jp/app/schedule/pr005/h01?courtId=37311",
+      "status": 200,
+      "sha256": "40faddfc4646a558d4834bd7d6df5761a150cd034c3e5d1083243f87932cd52f",
+      "bytes": 35217,
+      "modified": null
+    },
+    "dataset": {
+      "url": "https://www.pref.yamagata.jp/documents/1571/20261016_dataset.xlsx",
+      "status": 200,
+      "sha256": "e9e2f5a266e9626a015c7f1871c1bab348209ecb5e468f735b6dfe736918057c",
+      "bytes": 26345,
+      "modified": "Fri, 16 Oct 2026 06:15:04 GMT"
+    },
+    "forest0": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/r6mogamimurayamapart1.pdf",
+      "status": 200,
+      "sha256": "46a3354a33461389f9b0c876b2f11e484aefc78d5bdc02e560381a921415468a",
+      "bytes": 3032230,
+      "modified": "Tue, 25 Mar 2025 07:00:05 GMT"
+    },
+    "forest1": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/r6mogamimurayamapart2.pdf",
+      "status": 200,
+      "sha256": "785f246323db8af54eb1268facffd9caae896d466a0439ea15e11063d014f288",
+      "bytes": 922852,
+      "modified": "Tue, 25 Mar 2025 07:00:05 GMT"
+    },
+    "forest2": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/r6mogamimurayamapart3.pdf",
+      "status": 200,
+      "sha256": "e4435e2baa69d9e4fd0f0eeaec67bb30797dd1a3c8117fac2e33ddedae91eeba",
+      "bytes": 195006,
+      "modified": "Tue, 25 Mar 2025 07:00:05 GMT"
+    },
+    "forest3": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/reiwa6nennjuritumogamimurayamapart4.pdf",
+      "status": 200,
+      "sha256": "7d126e9f7d44ff6dd4b78aa52862cbd71bc1b05bcd35bbe3321935ac9f5f50c0",
+      "bytes": 1187585,
+      "modified": "Wed, 18 Mar 2026 01:30:02 GMT"
+    },
+    "forest4": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/r6mogamimurayamapart5.pdf",
+      "status": 200,
+      "sha256": "3146b3fb04d0a5e06bfcac4c9ecf33b14dc5526544535c46ae8043616d533006",
+      "bytes": 606607,
+      "modified": "Tue, 25 Mar 2025 07:00:05 GMT"
+    },
+    "forest5": {
+      "url": "https://www.pref.yamagata.jp/documents/3838/reiwa7nennhennkoumogamimurayama.pdf",
+      "status": 200,
+      "sha256": "e3cb84b90a3f587401e04b0f1790201f466ce8890d55a3b81060f7480e7d12d8",
+      "bytes": 427383,
+      "modified": "Wed, 18 Mar 2026 01:30:02 GMT"
+    },
+    "geo": {
+      "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=山形県+森林簿",
+      "final": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=%E5%B1%B1%E5%BD%A2%E7%9C%8C+%E6%A3%AE%E6%9E%97%E7%B0%BF",
+      "status": 503,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "modified": null
+    },
+    "geo2": {
+      "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=山形県+県有林",
+      "final": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=%E5%B1%B1%E5%BD%A2%E7%9C%8C+%E7%9C%8C%E6%9C%89%E6%9E%97",
+      "status": 503,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "modified": null
+    },
+    "kanko": {
+      "url": "https://kankocho.jp/",
+      "status": 200,
+      "sha256": "a29bb59d387bc25a4593e70ad7bec9eff972385fa9e36ae9b90cd0f0006cda0d",
+      "bytes": 56957,
+      "modified": null
+    },
+    "kreal": {
+      "url": "https://kankocho.jp/search/real-estate/",
+      "status": 200,
+      "sha256": "2f84eaf76685966408b5263a6da69449dbd0f2f9c0236413b05367c5941d712e",
+      "bytes": 75692,
+      "modified": null
+    },
+    "law": {
+      "url": "https://www.rinya.maff.go.jp/j/tisan/tisan/con_4.html",
+      "status": 200,
+      "sha256": "12db37a263e3a22c9c3750e43ae2a380761b137d8e4f3f8a94026d07301d273e",
+      "bytes": 21235,
+      "modified": "Mon, 26 Oct 2026 05:31:57 GMT"
+    },
+    "legal": {
+      "url": "https://laws.e-gov.go.jp/law/326AC1000000249",
+      "status": 200,
+      "sha256": "7ea386518e45a8c68a28e80762c00e2a8c076a56c7f78c58a819206af1bd8403",
+      "bytes": 800,
+      "modified": null
+    },
+    "mportal": {
+      "url": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/content/items/8ba29c091ba04870a8c7e5265fb9fb6c/data?f=json",
+      "status": 200,
+      "sha256": "2d1dbe2a83614f3ab1edb7fc274420453336134bc3cc1e35c69dd725b2d08508",
+      "bytes": 817898,
+      "modified": null
+    },
+    "msearch": {
+      "url": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/search?f=json&q=植生&num=100",
+      "final": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/search?f=json&q=%E6%A4%8D%E7%94%9F&num=100",
+      "status": 200,
+      "sha256": "8b837058929b00df94b2d5a42304aa610df256630c624e53c453183bfcd00a93",
+      "bytes": 375388,
+      "modified": null
+    },
+    "mstory": {
+      "url": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/content/items/a366ce0b9e674e46872baac1ab34eb13/data?f=json",
+      "status": 200,
+      "sha256": "12b79b0cec6ea4a5a9036368173053d0c92edf9dfcd51efac83461ea635d0e5b",
+      "bytes": 21866,
+      "modified": null
+    },
+    "mv": {
+      "url": "https://svr-moej.gisservice.jp/arcgis/rest/services/Hosted/veg2024bk2gdb/FeatureServer?f=json",
+      "status": 200,
+      "sha256": "cd2b1c341acc2f73fb2141a5648b5c0f386813e5c057d7d8fd8f7619d4d72c0b",
+      "bytes": 1862,
+      "modified": null
+    },
+    "mv0": {
+      "url": "https://svr-moej.gisservice.jp/arcgis/rest/services/Hosted/veg2024bk2gdb/FeatureServer/0?f=json",
+      "status": 200,
+      "sha256": "41b6d3051dfe26586e3b7232e370bb04971cda809bff3c2dcc51283ba7336325",
+      "bytes": 8838,
+      "modified": null
+    },
+    "news": {
+      "url": "https://news.google.com/rss/search?q=西川町+月岡+公売+土地&hl=ja&gl=JP&ceid=JP:ja",
+      "final": "https://news.google.com/rss/search?q=%E8%A5%BF%E5%B7%9D%E7%94%BA+%E6%9C%88%E5%B2%A1+%E5%85%AC%E5%A3%B2+%E5%9C%9F%E5%9C%B0&hl=ja&gl=JP&ceid=JP:ja",
+      "status": 200,
+      "sha256": "58705f9f4e634a177da5c16903d3293c7680ed8d69ff9bb5877ebbaa5f28ebcd",
+      "bytes": 1227,
+      "modified": null
+    },
+    "news2": {
+      "url": "https://news.google.com/rss/search?q=西川町+月岡+売却+競売&hl=ja&gl=JP&ceid=JP:ja",
+      "final": "https://news.google.com/rss/search?q=%E8%A5%BF%E5%B7%9D%E7%94%BA+%E6%9C%88%E5%B2%A1+%E5%A3%B2%E5%8D%B4+%E7%AB%B6%E5%A3%B2&hl=ja&gl=JP&ceid=JP:ja",
+      "status": 200,
+      "sha256": "0c3f8a0bafa8362d00ca53f6f0586c49272c730b383ea02c8fad137b13a485c3",
+      "bytes": 1227,
+      "modified": null
+    },
+    "open": {
+      "url": "https://data.bodik.jp/api/3/action/package_search?q=山形県+森林",
+      "final": "https://data.bodik.jp/api/3/action/package_search?q=%E5%B1%B1%E5%BD%A2%E7%9C%8C+%E6%A3%AE%E6%9E%97",
+      "status": 200,
+      "sha256": "8c562ff3d5ed1e56b8122a86c810b75eee3636b300ff0d2b58b23a4729839c46",
+      "bytes": 127714,
+      "modified": null
+    },
+    "p1": {
+      "url": "https://www.pref.yamagata.jp/140023/sangyo/nourinsuisangyou/ringyo/shinrinkeikaku/toriatsukai.html",
+      "status": 200,
+      "sha256": "e86db5a28bf26e2903f93161aa3c8333d5c21f757666ff3572d78981ee1dd070",
+      "bytes": 16637,
+      "modified": "Wed, 11 Nov 2026 15:31:08 GMT"
+    },
+    "p2": {
+      "url": "https://www.pref.yamagata.jp/sangyo/nourinsuisangyou/ringyo/shinrinkeikaku/index.html",
+      "status": 200,
+      "sha256": "96e82ead5be52e626163eae1a9408f78b8a6505d267da0b184240d5961440578",
+      "bytes": 12572,
+      "modified": "Mon, 21 Dec 2026 05:15:04 GMT"
+    },
+    "p3": {
+      "url": "https://www.pref.yamagata.jp/sangyo/nourinsuisangyou/ringyo/index.html",
+      "status": 200,
+      "sha256": "59a17ef48ab7579d002a2d0a680ea6e86ac9ec1f508b567d31fc917fa3322faf",
+      "bytes": 12607,
+      "modified": "Mon, 21 Dec 2026 05:15:04 GMT"
+    },
+    "pcat": {
+      "url": "https://www.pref.yamagata.jp/020051/kensei/shoukai/toukeijouhou/tokeijoho-opendate/opendata/index.html",
+      "status": 200,
+      "sha256": "043bfbf76ad4ee3af11af0543c7eec03b7e7755f96a590d8b6ca00bc68fe8d54",
+      "bytes": 22958,
+      "modified": "Fri, 13 Nov 2026 02:45:03 GMT"
+    },
+    "pland": {
+      "url": "https://www.pref.yamagata.jp/140023/sangyo/nourinsuisangyou/ringyo/rinchikaihatu.html",
+      "status": 200,
+      "sha256": "7f45c7c7a1607c1c156624743d07bd8f9df313aa7be3f1ee929ff42ed341b350",
+      "bytes": 19949,
+      "modified": "Thu, 23 Jul 2026 22:05:12 GMT"
+    },
+    "plow": {
+      "url": "https://www.town.nishikawa.yamagata.jp/soshiki/kensetsu/5113.html",
+      "status": 200,
+      "sha256": "b0dda429fdb3282fa3ceb03ca08088889d3b08855b825d9abc509facbee0f0e6",
+      "bytes": 21115,
+      "modified": "Wed, 30 Dec 2026 12:00:14 GMT"
+    },
+    "plowmap": {
+      "url": "https://www.town.nishikawa.yamagata.jp/uploaded/attachment/3331.pdf",
+      "status": 200,
+      "sha256": "ccd731d6e5378288ff67e2aebedad0e3b2a2deca3ec110025bfd09890b5d6c5b",
+      "bytes": 1303071,
+      "modified": "Fri, 12 Dec 2025 08:00:05 GMT"
+    },
+    "plowplan": {
+      "url": "https://www.town.nishikawa.yamagata.jp/uploaded/attachment/3326.pdf",
+      "status": 200,
+      "sha256": "7f203023fbecfe7cbbeac9d10d69639bca07d2efddbbf33ab9ad1741742bba00",
+      "bytes": 253931,
+      "modified": "Fri, 12 Dec 2025 08:00:05 GMT"
+    },
+    "pmap": {
+      "url": "https://www.pref.yamagata.jp/sitemap.xml",
+      "status": 200,
+      "sha256": "0e65404b23493d3c82ed20ca5d9299ceebbcd41ef86fe156e3402242c5f90fc8",
+      "bytes": 1388123,
+      "modified": "Mon, 12 Oct 2020 09:27:34 GMT"
+    },
+    "po": {
+      "url": "https://www.pref.yamagata.jp/kensei/shoukai/toukeijouhou/index.html",
+      "status": 200,
+      "sha256": "ed659a94893b5817cf918e567a4b4b01af14b17457f6664b58d8e6a1685ef844",
+      "bytes": 13005,
+      "modified": "Tue, 01 Dec 2026 00:58:15 GMT"
+    },
+    "pref": {
+      "url": "https://www.pref.yamagata.jp/",
+      "status": 200,
+      "sha256": "8f52fc319108cafd60941e6930ff9ec6e80f34e8be7e0ba00448b5f7f1a5381a",
+      "bytes": 35080,
+      "modified": "Tue, 29 Dec 2026 15:30:03 GMT"
+    },
+    "pstat": {
+      "url": "https://www.pref.yamagata.jp/140023/sangyo/nourinsuisangyou/ringyo/h26toukei.html",
+      "status": 200,
+      "sha256": "ddefcea135fb58079bb6b1d9441a136452cc108be4e23d2e9e10e13f10e4ab18",
+      "bytes": 25638,
+      "modified": "Wed, 05 Aug 2026 00:30:04 GMT"
+    },
+    "sale": {
+      "url": "https://www.town.nishikawa.yamagata.jp/site/iju/4008.html",
+      "status": 200,
+      "sha256": "138ec5766378444682a0034be9332dadef642d83a19df7f30923dde2c506b62b",
+      "bytes": 25183,
+      "modified": "Wed, 30 Dec 2026 12:00:16 GMT"
+    },
+    "stat": {
+      "url": "https://www.pref.yamagata.jp/documents/3819/r5.pdf",
+      "status": 200,
+      "sha256": "8decf7787ee63aee0a14ccd9f705bb4aab62a409634e37d138f9f460b77ca837",
+      "bytes": 6069123,
+      "modified": "Fri, 04 Apr 2025 06:15:18 GMT"
+    },
+    "statforest": {
+      "url": "https://www.pref.yamagata.jp/140023/sangyo/nourinsuisangyou/ringyo/shinrinkeikaku/shinrinkeikaku.html",
+      "status": 200,
+      "sha256": "828355b414c8d1f7846d3a2ed125fd47469eaa4019a94d688d35620e47949e92",
+      "bytes": 18572,
+      "modified": "Wed, 11 Nov 2026 15:31:08 GMT"
+    },
+    "tb": {
+      "url": "https://www.town.nishikawa.yamagata.jp/life/4/15/",
+      "status": 200,
+      "sha256": "564b74abab74ea6cfabcd77a4c71662068d19585860ec45fea2cc0766c18ffc3",
+      "bytes": 19526,
+      "modified": "Wed, 30 Dec 2026 12:15:09 GMT"
+    },
+    "tk": {
+      "url": "https://www.town.nishikawa.yamagata.jp/soshiki/kensetsu/",
+      "status": 200,
+      "sha256": "ae16a976a93a87468d335b6aea82fbe5035620eac355e67cf23a818f263aa549",
+      "bytes": 29136,
+      "modified": "Wed, 30 Dec 2026 12:15:06 GMT"
+    },
+    "tl": {
+      "url": "https://www.town.nishikawa.yamagata.jp/life/1/3/",
+      "status": 200,
+      "sha256": "df76af6b82a3c49b4eb948cb2c2738bfffc33b9f97e05bbc6e2dc7883c89496d",
+      "bytes": 21481,
+      "modified": "Wed, 30 Dec 2026 12:15:08 GMT"
+    },
+    "tmap": {
+      "url": "https://www.town.nishikawa.yamagata.jp/sitemap.xml",
+      "status": 404,
+      "sha256": "22e3f468750ec58100bb4de16e3c371c4e6da400ab51acf49f83e7866841eaec",
+      "bytes": 12548,
+      "modified": "Wed, 30 Dec 2026 06:06:08 GMT"
+    },
+    "town": {
+      "url": "https://www.town.nishikawa.yamagata.jp/",
+      "status": 200,
+      "sha256": "308607c5b10124984e5c4ed263eab62a64de077b7bbdd8095a06a53b048348d5",
+      "bytes": 49969,
+      "modified": "Wed, 30 Dec 2026 12:15:22 GMT"
+    },
+    "tr": {
+      "url": "https://www.town.nishikawa.yamagata.jp/life/1/4/",
+      "status": 200,
+      "sha256": "d0d49966d237d4452f52fc56169b76191dda1a89aaca9239bdb5a2b43c14744f",
+      "bytes": 18235,
+      "modified": "Wed, 30 Dec 2026 12:15:08 GMT"
+    },
+    "ts": {
+      "url": "https://www.town.nishikawa.yamagata.jp/soshiki/",
+      "status": 200,
+      "sha256": "0513339071df4e3551545dd9bc58cfdbea05e1bb2db130bd3a3ac002a81b20c8",
+      "bytes": 14848,
+      "modified": "Wed, 30 Dec 2026 12:15:07 GMT"
+    },
+    "v25000": {
+      "url": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/search?f=json&q=植生%2025000&num=100",
+      "final": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/search?f=json&q=%E6%A4%8D%E7%94%9F%2025000&num=100",
+      "status": 200,
+      "sha256": "3c184fc00570de7e47ad41a95a13f74e042b3c9991168d4bc76770988b155f67",
+      "bytes": 59,
+      "modified": null
+    },
+    "vega": {
+      "url": "https://www.biodic.go.jp/vegetation/",
+      "status": 404,
+      "sha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+      "bytes": 196,
+      "modified": null
+    },
+    "vegb": {
+      "url": "https://www.biodic.go.jp/kiso/vg/",
+      "status": 403,
+      "sha256": "5b13fb5957b84ef7bb9d0b6cd509c947ff6a37d67efdac2b896ddd3b908aad10",
+      "bytes": 199,
+      "modified": null
+    },
+    "vegc": {
+      "url": "https://www.biodic.go.jp/biodiversity/activity/policy/map/map15/index.html",
+      "final": "https://policies.env.go.jp/nature/nature-positive/",
+      "status": 200,
+      "sha256": "6f5d019a8f23dffe33f5dc25ce81371f4fe7059104891946529709ec121c1552",
+      "bytes": 31926,
+      "modified": "Thu, 10 Dec 2026 00:40:39 GMT"
+    },
+    "vegd": {
+      "url": "https://www.biodic.go.jp/trialSystem/EN/Map.html",
+      "status": 404,
+      "sha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+      "bytes": 196,
+      "modified": null
+    },
+    "vege": {
+      "url": "https://www.biodic.go.jp/",
+      "status": 200,
+      "sha256": "da2af943746f42d0cd0ee50bc9bb3f5b7fddd83a0431237141e233ee5af5a030",
+      "bytes": 22616,
+      "modified": null
+    },
+    "vegetation": {
+      "url": "https://svr-moej.gisservice.jp/arcgis/rest/services/Hosted/veg2024bk2gdb/FeatureServer/0/query?geometry=140.0322754475525%2C38.438756050099826%2C140.04340206261602%2C38.446949442470576&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson",
+      "status": 200,
+      "sha256": "870ee031cfa16bd50b7f992157d424994ffb3e86ed5c612a416bffe72696f6d1",
+      "bytes": 151115,
+      "modified": null
+    },
+    "vg": {
+      "url": "https://www.biodic.go.jp/kiso/vg/vg_kiso.html",
+      "status": 200,
+      "sha256": "c53d583983f7a97c4abade440253b06d715ae396aff90e01fd6c45d6d5ecef57",
+      "bytes": 22252,
+      "modified": null
+    },
+    "vinfo": {
+      "url": "https://pl-moej.gisservice.jp/arcgis/sharing/rest/content/items/bc367787e89d42ba93b96c1535047ba0?f=json",
+      "status": 200,
+      "sha256": "c4f9ede240791705192f41f6c4798a03314bb4462990e9021ba6f9ff6cf195c0",
+      "bytes": 5472,
+      "modified": null
+    },
+    "vr": {
+      "url": "https://www.biodic.go.jp/ne_research.html",
+      "status": 200,
+      "sha256": "f7882909febd9675277c16299770b92d4795f1d56f95293eaf1a538404a4bf0c",
+      "bytes": 23130,
+      "modified": null
+    },
+    "yama": {
+      "url": "https://www.bit.courts.go.jp/schedule/index.html",
+      "status": 200,
+      "sha256": "6f904f68a24139b1bad23f2715f86e54058dcc420c23da7f26ef7189504965a2",
+      "bytes": 85944,
+      "modified": "Mon, 28 Dec 2026 08:16:38 GMT"
+    },
+    "vegf": {
+      "url": "https://gis.biodic.go.jp/",
+      "status": "unreachable"
+    },
+    "plant": {
+      "url": "https://www.vegetation.biodic.go.jp",
+      "status": "unreachable"
+    },
+    "veg": {
+      "url": "https://gis.biodic.go.jp/webgis/sc-023.html",
+      "status": "unreachable"
+    },
+    "veg2": {
+      "url": "https://gis.biodic.go.jp/webgis/sc-025.html",
+      "status": "unreachable"
+    },
+    "veg3": {
+      "url": "https://www.biodic.go.jp/trialSystem/shpddl.html",
+      "status": "unreachable"
+    },
+    "veg4": {
+      "url": "https://www.vegetation.biodic.go.jp/",
+      "status": "unreachable"
+    }
+  },
+  "road_result_sha256": "d87b285f8e296c37fa38c8246340187f248b9a08ca3b6b25f06f775f21fceae9",
+  "roads": {
+    "107407284": "https://www.openstreetmap.org/way/107407284",
+    "107406991": "https://www.openstreetmap.org/way/107406991"
+  }
+}

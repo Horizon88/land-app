@@ -1012,5 +1012,11 @@
     "source": "data/snowrecon_us_neighbour_evidence/layouts.json",
     "id": "06025613101010000+49025807301010000",
     "status": "measured"
+  },
+  "40111705101010000+40111707101010000+40111708101010000+40111709101010000+40111717101010000": {
+    "lane": "SWEET-GRASS-CLOSE",
+    "source": "docs/snowrecon_us/sweetgrass/close.json",
+    "id": "MB-40111705101010000-40111707101010000-40111708101010000-40111709101010000-40111717101010000",
+    "status": "confirmed_with_steep_review"
   }
 }

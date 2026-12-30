@@ -190,6 +190,8 @@ def build():
             record["lift_status"] = row["lift_status"]
             record["ways"] = decks.get(pid, {}).get("osm_ids", [])
             ids.append("decks")
+        if pid == "HON-EDGE-01":
+            record["metric"] = dict(record["metric"], tier="registry_hold", blocker="Registry hold")
         if pid == "HON-010":
             lift = decks[pid]
             assert lift["top_m"] - lift["base_m"] == r["metric"]["drop"]
