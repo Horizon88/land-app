@@ -24,13 +24,23 @@ BOUNDARY = {f.uid(r): r for r in f.CARDS if r["tier"] == "steep_review"}
 
 
 def query(g, url, lots=None):
-    p = transform(utm, sh.geometry.shape(g))
+    # Use cadastral footprints for legal-description overlaps. The ski
+    # footprint excludes disputed strips and is used only for travel/terrain.
+    cadastral = url == MLRS and lots is not None
+    project = f.e.xy if cadastral else utm
+    p = (
+        sh.union_all(list(lots.values()))
+        if cadastral
+        else transform(project, sh.geometry.shape(g))
+    )
     road = url in (ROAD, ITD)
     box = (
         transform(ll, p.envelope.buffer(30000).envelope).bounds
         if road
         else sh.geometry.shape(g).bounds
     )
+    if cadastral:
+        box = transform(f.e.ll, p).bounds
     fields = {
         NCED: "OBJECTID",
         ROAD: "OBJECTID,snow_plow",
@@ -62,7 +72,7 @@ def query(g, url, lots=None):
         features = data["features"]
         items = [
             (
-                transform(utm, sh.geometry.shape(v["geometry"])),
+                transform(project, sh.geometry.shape(v["geometry"])),
                 {field: v["properties"][field] for field in fields[url].split(",")},
             )
             for v in features
@@ -70,12 +80,19 @@ def query(g, url, lots=None):
     except (requests.RequestException, KeyError, ValueError) as ex:
         return dict(src, status="not_checked", reason=type(ex).__name__)
     src.update(status="checked", features=len(items))
+    if cadastral:
+        src.update(
+            crs="EPSG:5070", footprint="county parcels before terrain exclusions"
+        )
     if not road:
         hits = [v for v, _ in items if v.intersects(p)]
         src["records"] = [
             dict(
                 meta,
                 overlap_m2=v.intersection(p).area,
+                per_lot_m2={
+                    k: lot.intersection(v).area for k, lot in (lots or {}).items()
+                },
                 lots=[
                     key
                     for key, lot in (lots or {}).items()
@@ -116,7 +133,8 @@ def assembly():
     union = sh.union_all(list(parts.values()))
     assert abs(union.area / 4046.8564224 - row["acres"]) < 0.01
     return sh.geometry.mapping(transform(f.e.ll, sh.set_precision(union, 0.0001))), {
-        k: transform(utm, transform(f.e.ll, v)) for k, v in parts.items()
+        k: transform(f.e.xy, sh.geometry.shape(parcels[k][0]["geometry"]))
+        for k in parts
     }
 
 
@@ -168,9 +186,14 @@ def lines(key, s):
     a = s["getting_there"]
     if key == BEN:
         h = s["winter"]["reporting"]
+        row = next(v for v in s["acquisitions"]["records"] if v["OBJECTID"] == 52895)
+        areas = row["per_lot_m2"]
+        main = areas["RP46N01E044800"]
+        sliver = areas["RP46N01E051800"]
+        assert main > 1_000_000 and 0 < sliver < 0.02
         result = [
             "Five-lot alternative · " + " + ".join(s["owner_type"]["query"]),
-            "BLM reciprocal road right-of-way · check recorded agreement on 044800 and 051800. Public use unknown.",
+            f"BLM reciprocal road right-of-way 52895 · RP46N01E044800 {main:,.2f} m² · RP46N01E051800 boundary sliver only ({sliver} m²). Obtain the agreement. Public use unknown.",
             f"Plowed road unknown · ITD {h['segment']['Route']} winter reporting {h['distance_m'] / 1000:.2f} km straight-line. Verify with the road district.",
             "Five-lot Getting there · "
             + " · ".join(

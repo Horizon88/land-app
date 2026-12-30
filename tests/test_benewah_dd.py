@@ -69,6 +69,7 @@ def test_public_fields_and_right_of_way():
                 "CSE_DISP",
                 "lots",
                 "overlap_m2",
+                "per_lot_m2",
             }
     hits = sites[b.BEN]["acquisitions"]["records"]
     assert len(hits) == 2
@@ -76,3 +77,14 @@ def test_public_fields_and_right_of_way():
     assert road["CSE_DISP"] == "Authorized"
     assert road["lots"] == ["RP46N01E044800", "RP46N01E051800"]
     assert "Public use unknown" in sites[b.BEN]["resolve"][1]
+
+    for rec in hits:
+        assert set(rec["per_lot_m2"]) == set(sites[b.BEN]["owner_type"]["query"])
+        assert sum(rec["per_lot_m2"].values()) == pytest.approx(
+            rec["overlap_m2"], abs=1e-5
+        )
+    assert road["OBJECTID"] == 52895
+    assert road["per_lot_m2"]["RP46N01E044800"] == pytest.approx(1001657.72, abs=0.01)
+    sliver = road["per_lot_m2"]["RP46N01E051800"]
+    assert sliver == pytest.approx(0.007163175, abs=1e-8)
+    assert f"boundary sliver only ({sliver} m²)" in sites[b.BEN]["resolve"][1]
