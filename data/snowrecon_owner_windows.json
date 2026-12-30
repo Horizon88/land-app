@@ -1,0 +1,6227 @@
+{
+  "windows": {
+    "swmt/flint-creek-north": {
+      "bounds": [
+        -113.3,
+        46.4,
+        -113.1,
+        46.56
+      ],
+      "floor_m": 2042.5414722172177,
+      "records": 361,
+      "usable_geometry": 343,
+      "pairs": 615,
+      "matching": 130,
+      "cap": 158,
+      "matching_cap": 56,
+      "edge": 88,
+      "matching_edge": 21
+    },
+    "swmt/flint-creek-west": {
+      "bounds": [
+        -113.55,
+        46.24,
+        -113.35,
+        46.4
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 381,
+      "usable_geometry": 337,
+      "pairs": 781,
+      "matching": 163,
+      "cap": 239,
+      "matching_cap": 95,
+      "edge": 58,
+      "matching_edge": 18
+    },
+    "swmt/anaconda-west": {
+      "bounds": [
+        -113.13,
+        46.12,
+        -112.93,
+        46.28
+      ],
+      "floor_m": 2127.0350917383917,
+      "records": 4144,
+      "usable_geometry": 4082,
+      "pairs": 4953,
+      "matching": 405,
+      "cap": 148,
+      "matching_cap": 68,
+      "edge": 129,
+      "matching_edge": 37
+    },
+    "swmt/pintler-south": {
+      "bounds": [
+        -113.48,
+        45.79,
+        -113.28,
+        45.95
+      ],
+      "floor_m": 2003.424146362845,
+      "records": 96,
+      "usable_geometry": 82,
+      "pairs": 141,
+      "matching": 78,
+      "cap": 102,
+      "matching_cap": 62,
+      "edge": 33,
+      "matching_edge": 19
+    },
+    "swmt/big-hole-north": {
+      "bounds": [
+        -113.68,
+        45.76,
+        -113.48,
+        45.92
+      ],
+      "floor_m": 2003.424146362845,
+      "records": 27,
+      "usable_geometry": 22,
+      "pairs": 58,
+      "matching": 47,
+      "cap": 50,
+      "matching_cap": 42,
+      "edge": 34,
+      "matching_edge": 25
+    },
+    "swmt/wise-river": {
+      "bounds": [
+        -113.17,
+        45.7,
+        -112.97,
+        45.86
+      ],
+      "floor_m": 2142.4040726863705,
+      "records": 184,
+      "usable_geometry": 175,
+      "pairs": 274,
+      "matching": 59,
+      "cap": 24,
+      "matching_cap": 10,
+      "edge": 4,
+      "matching_edge": 4
+    },
+    "swmt/tobacco-root-south": {
+      "bounds": [
+        -112.13,
+        45.22,
+        -111.93,
+        45.38
+      ],
+      "floor_m": 2338.83647300427,
+      "records": 1240,
+      "usable_geometry": 1046,
+      "pairs": 1548,
+      "matching": 380,
+      "cap": 183,
+      "matching_cap": 79,
+      "edge": 160,
+      "matching_edge": 46
+    },
+    "swmt/deer-lodge-west": {
+      "bounds": [
+        -113.1,
+        46.3,
+        -112.9,
+        46.46
+      ],
+      "floor_m": 2092.8058654929996,
+      "records": 31,
+      "usable_geometry": 29,
+      "pairs": 32,
+      "matching": 24,
+      "cap": 7,
+      "matching_cap": 3,
+      "edge": 5,
+      "matching_edge": 3
+    },
+    "swmt/flint-creek-southwest": {
+      "bounds": [
+        -113.55,
+        46.08,
+        -113.35,
+        46.24
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 289,
+      "usable_geometry": 273,
+      "pairs": 640,
+      "matching": 191,
+      "cap": 210,
+      "matching_cap": 87,
+      "edge": 54,
+      "matching_edge": 23
+    },
+    "swmt/tobacco-root-sheridan": {
+      "bounds": [
+        -112.13,
+        45.38,
+        -111.93,
+        45.54
+      ],
+      "floor_m": 2296.204190834066,
+      "records": 173,
+      "usable_geometry": 139,
+      "pairs": 272,
+      "matching": 74,
+      "cap": 51,
+      "matching_cap": 23,
+      "edge": 82,
+      "matching_edge": 17
+    },
+    "swmt/flint-creek-philipsburg": {
+      "bounds": [
+        -113.3,
+        46.24,
+        -113.1,
+        46.4
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 1174,
+      "usable_geometry": 912,
+      "pairs": 1012,
+      "matching": 214,
+      "cap": 46,
+      "matching_cap": 4,
+      "edge": 77,
+      "matching_edge": 6
+    },
+    "swmt/flint-creek-georgetown": {
+      "bounds": [
+        -113.34,
+        46.1,
+        -113.14,
+        46.26
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 1637,
+      "usable_geometry": 1595,
+      "pairs": 2697,
+      "matching": 296,
+      "cap": 25,
+      "matching_cap": 6,
+      "edge": 66,
+      "matching_edge": 7
+    },
+    "swmt/big-hole": {
+      "bounds": [
+        -113.82,
+        45.58,
+        -113.62,
+        45.74
+      ],
+      "floor_m": 1929.7564278459417,
+      "records": 67,
+      "usable_geometry": 49,
+      "pairs": 96,
+      "matching": 58,
+      "cap": 60,
+      "matching_cap": 39,
+      "edge": 37,
+      "matching_edge": 28
+    },
+    "swmt/pintler-east": {
+      "bounds": [
+        -113.24,
+        45.95,
+        -113.04,
+        46.11
+      ],
+      "floor_m": 2090.9795265309,
+      "records": 59,
+      "usable_geometry": 55,
+      "pairs": 135,
+      "matching": 103,
+      "cap": 127,
+      "matching_cap": 96,
+      "edge": 77,
+      "matching_edge": 54
+    },
+    "central/neihart": {
+      "bounds": [
+        -110.785,
+        46.905,
+        -110.695,
+        46.975
+      ],
+      "floor_m": 2049.9575065819927,
+      "records": 397,
+      "usable_geometry": 320,
+      "pairs": 196,
+      "matching": 29,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 1,
+      "matching_edge": 1
+    },
+    "central/kings-hill": {
+      "bounds": [
+        -110.745,
+        46.815,
+        -110.655,
+        46.885
+      ],
+      "floor_m": 2049.9575065819927,
+      "records": 2,
+      "usable_geometry": 1,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "central/castle-town": {
+      "bounds": [
+        -110.705,
+        46.425,
+        -110.615,
+        46.495
+      ],
+      "floor_m": 2130.1652553944823,
+      "records": 357,
+      "usable_geometry": 352,
+      "pairs": 296,
+      "matching": 82,
+      "cap": 35,
+      "matching_cap": 21,
+      "edge": 27,
+      "matching_edge": 17
+    },
+    "central/castle-north": {
+      "bounds": [
+        -110.665,
+        46.525,
+        -110.575,
+        46.595
+      ],
+      "floor_m": 2130.1652553944823,
+      "records": 41,
+      "usable_geometry": 37,
+      "pairs": 57,
+      "matching": 36,
+      "cap": 28,
+      "matching_cap": 16,
+      "edge": 31,
+      "matching_edge": 20
+    },
+    "central/castle-east": {
+      "bounds": [
+        -110.505,
+        46.445,
+        -110.415,
+        46.515
+      ],
+      "floor_m": 2199.73487136788,
+      "records": 16,
+      "usable_geometry": 15,
+      "pairs": 31,
+      "matching": 18,
+      "cap": 26,
+      "matching_cap": 15,
+      "edge": 24,
+      "matching_edge": 16
+    },
+    "central/castle-west": {
+      "bounds": [
+        -110.815,
+        46.435,
+        -110.725,
+        46.505
+      ],
+      "floor_m": 2130.1652553944823,
+      "records": 3,
+      "usable_geometry": 2,
+      "pairs": 3,
+      "matching": 2,
+      "cap": 2,
+      "matching_cap": 2,
+      "edge": 3,
+      "matching_edge": 2
+    },
+    "central/crazy-south": {
+      "bounds": [
+        -110.305,
+        45.875,
+        -110.215,
+        45.945
+      ],
+      "floor_m": 2236.420707153126,
+      "records": 28,
+      "usable_geometry": 28,
+      "pairs": 64,
+      "matching": 49,
+      "cap": 62,
+      "matching_cap": 49,
+      "edge": 25,
+      "matching_edge": 22
+    },
+    "swan-bigbelt/swan": {
+      "bounds": [
+        -113.8,
+        47.27,
+        -113.6,
+        47.43
+      ],
+      "floor_m": 1653.8039070523798,
+      "records": 277,
+      "usable_geometry": 248,
+      "pairs": 398,
+      "matching": 97,
+      "cap": 48,
+      "matching_cap": 38,
+      "edge": 22,
+      "matching_edge": 10
+    },
+    "swan-bigbelt/swan-west": {
+      "bounds": [
+        -114.0,
+        47.27,
+        -113.8,
+        47.43
+      ],
+      "floor_m": 1579.584287826342,
+      "records": 57,
+      "usable_geometry": 0,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "swan-bigbelt/mission": {
+      "bounds": [
+        -114.0,
+        47.43,
+        -113.8,
+        47.59
+      ],
+      "floor_m": 1579.584287826342,
+      "records": 17,
+      "usable_geometry": 6,
+      "pairs": 9,
+      "matching": 3,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 8,
+      "matching_edge": 3
+    },
+    "swan-bigbelt/seeley": {
+      "bounds": [
+        -113.6,
+        47.11,
+        -113.4,
+        47.27
+      ],
+      "floor_m": 1759.460686033759,
+      "records": 2347,
+      "usable_geometry": 2231,
+      "pairs": 4089,
+      "matching": 344,
+      "cap": 61,
+      "matching_cap": 38,
+      "edge": 95,
+      "matching_edge": 25
+    },
+    "swan-bigbelt/seeley-west": {
+      "bounds": [
+        -113.8,
+        47.11,
+        -113.6,
+        47.27
+      ],
+      "floor_m": 1683.8646910188947,
+      "records": 33,
+      "usable_geometry": 31,
+      "pairs": 57,
+      "matching": 51,
+      "cap": 57,
+      "matching_cap": 51,
+      "edge": 17,
+      "matching_edge": 16
+    },
+    "swan-bigbelt/clearwater": {
+      "bounds": [
+        -113.6,
+        46.95,
+        -113.4,
+        47.11
+      ],
+      "floor_m": 1723.8236139750288,
+      "records": 249,
+      "usable_geometry": 167,
+      "pairs": 312,
+      "matching": 136,
+      "cap": 142,
+      "matching_cap": 117,
+      "edge": 83,
+      "matching_edge": 19
+    },
+    "swan-bigbelt/clearwater-west": {
+      "bounds": [
+        -113.8,
+        46.95,
+        -113.6,
+        47.11
+      ],
+      "floor_m": 1715.2600637495977,
+      "records": 32,
+      "usable_geometry": 30,
+      "pairs": 63,
+      "matching": 41,
+      "cap": 45,
+      "matching_cap": 35,
+      "edge": 27,
+      "matching_edge": 9
+    },
+    "swan-bigbelt/big-belt": {
+      "bounds": [
+        -111.35,
+        46.52,
+        -111.15,
+        46.68
+      ],
+      "floor_m": 2076.8768672594915,
+      "records": 134,
+      "usable_geometry": 129,
+      "pairs": 282,
+      "matching": 151,
+      "cap": 193,
+      "matching_cap": 107,
+      "edge": 83,
+      "matching_edge": 37
+    },
+    "swan-bigbelt/big-belt-west": {
+      "bounds": [
+        -111.55,
+        46.52,
+        -111.35,
+        46.68
+      ],
+      "floor_m": 2100.091193611522,
+      "records": 123,
+      "usable_geometry": 116,
+      "pairs": 205,
+      "matching": 91,
+      "cap": 76,
+      "matching_cap": 53,
+      "edge": 37,
+      "matching_edge": 20
+    },
+    "swan-bigbelt/big-belt-north": {
+      "bounds": [
+        -111.55,
+        46.68,
+        -111.35,
+        46.84
+      ],
+      "floor_m": 2078.018621353865,
+      "records": 110,
+      "usable_geometry": 104,
+      "pairs": 214,
+      "matching": 145,
+      "cap": 185,
+      "matching_cap": 125,
+      "edge": 71,
+      "matching_edge": 53
+    },
+    "swan-bigbelt/big-belt-southeast": {
+      "bounds": [
+        -111.15,
+        46.36,
+        -110.95,
+        46.52
+      ],
+      "floor_m": 2095.048592404654,
+      "records": 206,
+      "usable_geometry": 198,
+      "pairs": 455,
+      "matching": 221,
+      "cap": 316,
+      "matching_cap": 185,
+      "edge": 135,
+      "matching_edge": 58
+    },
+    "swan-bigbelt/madison-west": {
+      "bounds": [
+        -111.72,
+        45.17,
+        -111.52,
+        45.33
+      ],
+      "floor_m": 2212.47996235042,
+      "records": 426,
+      "usable_geometry": 391,
+      "pairs": 879,
+      "matching": 170,
+      "cap": 207,
+      "matching_cap": 93,
+      "edge": 145,
+      "matching_edge": 33
+    },
+    "swan-bigbelt/madison-north": {
+      "bounds": [
+        -111.72,
+        45.33,
+        -111.52,
+        45.49
+      ],
+      "floor_m": 2200.692145732171,
+      "records": 514,
+      "usable_geometry": 449,
+      "pairs": 976,
+      "matching": 236,
+      "cap": 219,
+      "matching_cap": 102,
+      "edge": 120,
+      "matching_edge": 30
+    },
+    "swan-bigbelt/madison-south": {
+      "bounds": [
+        -111.72,
+        45.01,
+        -111.52,
+        45.17
+      ],
+      "floor_m": 2342.6531884728784,
+      "records": 366,
+      "usable_geometry": 354,
+      "pairs": 778,
+      "matching": 259,
+      "cap": 227,
+      "matching_cap": 117,
+      "edge": 95,
+      "matching_edge": 35
+    },
+    "swan-bigbelt/madison-lake": {
+      "bounds": [
+        -111.72,
+        44.85,
+        -111.52,
+        45.01
+      ],
+      "floor_m": 2145.503850315315,
+      "records": 310,
+      "usable_geometry": 298,
+      "pairs": 519,
+      "matching": 209,
+      "cap": 138,
+      "matching_cap": 82,
+      "edge": 75,
+      "matching_edge": 10
+    },
+    "swan-bigbelt/sapphires": {
+      "bounds": [
+        -113.9,
+        46.17,
+        -113.7,
+        46.33
+      ],
+      "floor_m": 1943.823157745706,
+      "records": 0,
+      "usable_geometry": 0,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "swan-bigbelt/skalkaho": {
+      "bounds": [
+        -113.9,
+        46.01,
+        -113.7,
+        46.17
+      ],
+      "floor_m": 1940.8632609158738,
+      "records": 5,
+      "usable_geometry": 2,
+      "pairs": 1,
+      "matching": 1,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 1,
+      "matching_edge": 1
+    },
+    "swan-bigbelt/sapphires-north": {
+      "bounds": [
+        -113.9,
+        46.33,
+        -113.7,
+        46.49
+      ],
+      "floor_m": 1971.2538474776245,
+      "records": 83,
+      "usable_geometry": 50,
+      "pairs": 55,
+      "matching": 13,
+      "cap": 8,
+      "matching_cap": 8,
+      "edge": 8,
+      "matching_edge": 8
+    },
+    "swan-bigbelt/garnet": {
+      "bounds": [
+        -113.4,
+        46.82,
+        -113.2,
+        46.98
+      ],
+      "floor_m": 1894.0796480890842,
+      "records": 76,
+      "usable_geometry": 65,
+      "pairs": 106,
+      "matching": 42,
+      "cap": 35,
+      "matching_cap": 22,
+      "edge": 25,
+      "matching_edge": 9
+    },
+    "swan-bigbelt/garnet-west": {
+      "bounds": [
+        -113.6,
+        46.79,
+        -113.4,
+        46.95
+      ],
+      "floor_m": 1907.6667747987942,
+      "records": 599,
+      "usable_geometry": 535,
+      "pairs": 1162,
+      "matching": 227,
+      "cap": 107,
+      "matching_cap": 55,
+      "edge": 145,
+      "matching_edge": 29
+    },
+    "swan-bigbelt/garnet-south": {
+      "bounds": [
+        -113.4,
+        46.66,
+        -113.2,
+        46.82
+      ],
+      "floor_m": 1964.1153304380564,
+      "records": 361,
+      "usable_geometry": 336,
+      "pairs": 656,
+      "matching": 169,
+      "cap": 228,
+      "matching_cap": 82,
+      "edge": 103,
+      "matching_edge": 52
+    },
+    "swan-bigbelt/garnet-east": {
+      "bounds": [
+        -113.2,
+        46.82,
+        -113.0,
+        46.98
+      ],
+      "floor_m": 1999.1909649745148,
+      "records": 221,
+      "usable_geometry": 201,
+      "pairs": 428,
+      "matching": 185,
+      "cap": 239,
+      "matching_cap": 113,
+      "edge": 107,
+      "matching_edge": 30
+    },
+    "bigbelt-seam/big-belt-east": {
+      "bounds": [
+        -111.15,
+        46.52,
+        -110.95,
+        46.68
+      ],
+      "floor_m": 2049.9575065819927,
+      "records": 213,
+      "usable_geometry": 188,
+      "pairs": 429,
+      "matching": 175,
+      "cap": 315,
+      "matching_cap": 140,
+      "edge": 102,
+      "matching_edge": 37
+    },
+    "bigbelt-seam/big-belt-southeast-south": {
+      "bounds": [
+        -111.15,
+        46.24,
+        -110.95,
+        46.36
+      ],
+      "floor_m": 2142.0922692290865,
+      "records": 239,
+      "usable_geometry": 237,
+      "pairs": 562,
+      "matching": 114,
+      "cap": 202,
+      "matching_cap": 93,
+      "edge": 118,
+      "matching_edge": 51
+    },
+    "bigbelt-seam/big-belt-far-southeast": {
+      "bounds": [
+        -110.95,
+        46.2,
+        -110.75,
+        46.36
+      ],
+      "floor_m": 2129.408102921758,
+      "records": 284,
+      "usable_geometry": 258,
+      "pairs": 473,
+      "matching": 227,
+      "cap": 296,
+      "matching_cap": 180,
+      "edge": 107,
+      "matching_edge": 50
+    },
+    "bigbelt-seam/bangtail": {
+      "bounds": [
+        -110.82,
+        45.77,
+        -110.62,
+        45.93
+      ],
+      "floor_m": 2131.275427925931,
+      "records": 383,
+      "usable_geometry": 364,
+      "pairs": 899,
+      "matching": 286,
+      "cap": 331,
+      "matching_cap": 171,
+      "edge": 275,
+      "matching_edge": 82
+    },
+    "bigbelt-seam/centennial-mt-east": {
+      "bounds": [
+        -111.85,
+        44.54,
+        -111.65,
+        44.7
+      ],
+      "floor_m": 2123.611792295802,
+      "records": 42,
+      "usable_geometry": 40,
+      "pairs": 63,
+      "matching": 22,
+      "cap": 12,
+      "matching_cap": 8,
+      "edge": 15,
+      "matching_edge": 11
+    },
+    "garnet/blackfoot-west": {
+      "bounds": [
+        -114.0,
+        46.79,
+        -113.8,
+        46.95
+      ],
+      "floor_m": 1768.011244728986,
+      "records": 9753,
+      "usable_geometry": 7709,
+      "pairs": 9672,
+      "matching": 681,
+      "cap": 75,
+      "matching_cap": 23,
+      "edge": 248,
+      "matching_edge": 33
+    },
+    "garnet/blackfoot": {
+      "bounds": [
+        -113.8,
+        46.79,
+        -113.6,
+        46.95
+      ],
+      "floor_m": 1883.5247166244976,
+      "records": 919,
+      "usable_geometry": 796,
+      "pairs": 1567,
+      "matching": 197,
+      "cap": 112,
+      "matching_cap": 55,
+      "edge": 215,
+      "matching_edge": 26
+    },
+    "garnet/clinton": {
+      "bounds": [
+        -114.0,
+        46.63,
+        -113.8,
+        46.79
+      ],
+      "floor_m": 1907.3879356581638,
+      "records": 852,
+      "usable_geometry": 714,
+      "pairs": 1793,
+      "matching": 287,
+      "cap": 154,
+      "matching_cap": 90,
+      "edge": 257,
+      "matching_edge": 57
+    },
+    "garnet/rock-creek": {
+      "bounds": [
+        -113.8,
+        46.63,
+        -113.6,
+        46.79
+      ],
+      "floor_m": 1974.931058527992,
+      "records": 766,
+      "usable_geometry": 734,
+      "pairs": 1207,
+      "matching": 169,
+      "cap": 66,
+      "matching_cap": 16,
+      "edge": 92,
+      "matching_edge": 16
+    },
+    "garnet/drummond-west": {
+      "bounds": [
+        -113.6,
+        46.63,
+        -113.4,
+        46.79
+      ],
+      "floor_m": 1978.8382848091392,
+      "records": 288,
+      "usable_geometry": 250,
+      "pairs": 462,
+      "matching": 128,
+      "cap": 122,
+      "matching_cap": 41,
+      "edge": 46,
+      "matching_edge": 18
+    },
+    "garnet/drummond-east": {
+      "bounds": [
+        -113.2,
+        46.66,
+        -113.0,
+        46.82
+      ],
+      "floor_m": 1972.4577218918037,
+      "records": 597,
+      "usable_geometry": 520,
+      "pairs": 868,
+      "matching": 282,
+      "cap": 308,
+      "matching_cap": 155,
+      "edge": 134,
+      "matching_edge": 58
+    },
+    "garnet/avon": {
+      "bounds": [
+        -113.0,
+        46.66,
+        -112.8,
+        46.82
+      ],
+      "floor_m": 1972.4577218918037,
+      "records": 499,
+      "usable_geometry": 464,
+      "pairs": 1096,
+      "matching": 193,
+      "cap": 225,
+      "matching_cap": 97,
+      "edge": 205,
+      "matching_edge": 56
+    },
+    "garnet/gravelly": {
+      "bounds": [
+        -112.05,
+        44.87,
+        -111.85,
+        45.03
+      ],
+      "floor_m": 2311.1325681546737,
+      "records": 16,
+      "usable_geometry": 15,
+      "pairs": 24,
+      "matching": 11,
+      "cap": 5,
+      "matching_cap": 5,
+      "edge": 14,
+      "matching_edge": 9
+    },
+    "garnet/gravelly-north": {
+      "bounds": [
+        -112.05,
+        45.03,
+        -111.85,
+        45.19
+      ],
+      "floor_m": 2336.7516208090647,
+      "records": 86,
+      "usable_geometry": 68,
+      "pairs": 150,
+      "matching": 53,
+      "cap": 27,
+      "matching_cap": 23,
+      "edge": 65,
+      "matching_edge": 29
+    },
+    "garnet/gravelly-south": {
+      "bounds": [
+        -112.05,
+        44.71,
+        -111.85,
+        44.87
+      ],
+      "floor_m": 2277.3457504374646,
+      "records": 8,
+      "usable_geometry": 7,
+      "pairs": 8,
+      "matching": 6,
+      "cap": 5,
+      "matching_cap": 3,
+      "edge": 6,
+      "matching_edge": 4
+    },
+    "garnet/snowcrest": {
+      "bounds": [
+        -112.25,
+        44.87,
+        -112.05,
+        45.03
+      ],
+      "floor_m": 2337.7842899152165,
+      "records": 87,
+      "usable_geometry": 81,
+      "pairs": 114,
+      "matching": 93,
+      "cap": 92,
+      "matching_cap": 76,
+      "edge": 50,
+      "matching_edge": 45
+    },
+    "garnet/snowcrest-north": {
+      "bounds": [
+        -112.25,
+        45.03,
+        -112.05,
+        45.19
+      ],
+      "floor_m": 2339.7244927632155,
+      "records": 173,
+      "usable_geometry": 150,
+      "pairs": 271,
+      "matching": 196,
+      "cap": 188,
+      "matching_cap": 141,
+      "edge": 49,
+      "matching_edge": 40
+    },
+    "garnet/snowcrest-south": {
+      "bounds": [
+        -112.25,
+        44.71,
+        -112.05,
+        44.87
+      ],
+      "floor_m": 2337.7842899152165,
+      "records": 38,
+      "usable_geometry": 33,
+      "pairs": 70,
+      "matching": 57,
+      "cap": 64,
+      "matching_cap": 53,
+      "edge": 50,
+      "matching_edge": 40
+    },
+    "clearwater/mt-fits/26": {
+      "bounds": [
+        -112.6,
+        44.56,
+        -112.2,
+        44.88
+      ],
+      "floor_m": 2383.8108124419905,
+      "records": 731,
+      "usable_geometry": 683,
+      "pairs": 937,
+      "matching": 528,
+      "cap": 355,
+      "matching_cap": 281,
+      "edge": 93,
+      "matching_edge": 72
+    },
+    "clearwater/mt-fits/28": {
+      "bounds": [
+        -111.8,
+        44.56,
+        -111.4,
+        44.88
+      ],
+      "floor_m": 2123.611792295802,
+      "records": 794,
+      "usable_geometry": 767,
+      "pairs": 1681,
+      "matching": 336,
+      "cap": 85,
+      "matching_cap": 68,
+      "edge": 25,
+      "matching_edge": 16
+    },
+    "clearwater/mt-fits/29": {
+      "bounds": [
+        -111.4,
+        44.56,
+        -111.0,
+        44.88
+      ],
+      "floor_m": 2028.134942331375,
+      "records": 1643,
+      "usable_geometry": 1630,
+      "pairs": 2206,
+      "matching": 279,
+      "cap": 7,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/44": {
+      "bounds": [
+        -112.2,
+        44.88,
+        -111.8,
+        45.2
+      ],
+      "floor_m": 2342.6531884728784,
+      "records": 339,
+      "usable_geometry": 293,
+      "pairs": 578,
+      "matching": 248,
+      "cap": 229,
+      "matching_cap": 159,
+      "edge": 88,
+      "matching_edge": 42
+    },
+    "clearwater/mt-fits/45": {
+      "bounds": [
+        -111.8,
+        44.88,
+        -111.4,
+        45.2
+      ],
+      "floor_m": 2209.599608353711,
+      "records": 749,
+      "usable_geometry": 729,
+      "pairs": 1422,
+      "matching": 503,
+      "cap": 427,
+      "matching_cap": 225,
+      "edge": 64,
+      "matching_edge": 34
+    },
+    "clearwater/mt-fits/46": {
+      "bounds": [
+        -111.4,
+        44.88,
+        -111.0,
+        45.2
+      ],
+      "floor_m": 2101.4771514820804,
+      "records": 245,
+      "usable_geometry": 242,
+      "pairs": 358,
+      "matching": 104,
+      "cap": 34,
+      "matching_cap": 27,
+      "edge": 93,
+      "matching_edge": 15
+    },
+    "clearwater/mt-fits/47": {
+      "bounds": [
+        -111.0,
+        44.88,
+        -110.6,
+        45.2
+      ],
+      "floor_m": 2048.263213818437,
+      "records": 754,
+      "usable_geometry": 740,
+      "pairs": 1117,
+      "matching": 188,
+      "cap": 92,
+      "matching_cap": 53,
+      "edge": 70,
+      "matching_edge": 12
+    },
+    "clearwater/mt-fits/48": {
+      "bounds": [
+        -110.6,
+        44.88,
+        -110.2,
+        45.2
+      ],
+      "floor_m": 2252.343594637782,
+      "records": 1,
+      "usable_geometry": 0,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/49": {
+      "bounds": [
+        -110.2,
+        44.88,
+        -109.8,
+        45.2
+      ],
+      "floor_m": 2269.793441498345,
+      "records": 497,
+      "usable_geometry": 482,
+      "pairs": 721,
+      "matching": 93,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/50": {
+      "bounds": [
+        -109.8,
+        44.88,
+        -109.4,
+        45.2
+      ],
+      "floor_m": 2252.4514719102017,
+      "records": 1,
+      "usable_geometry": 1,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/60": {
+      "bounds": [
+        -112.6,
+        45.2,
+        -112.2,
+        45.52
+      ],
+      "floor_m": 2294.0366136415087,
+      "records": 2057,
+      "usable_geometry": 1827,
+      "pairs": 4146,
+      "matching": 1182,
+      "cap": 853,
+      "matching_cap": 366,
+      "edge": 388,
+      "matching_edge": 119
+    },
+    "clearwater/mt-fits/62": {
+      "bounds": [
+        -111.8,
+        45.2,
+        -111.4,
+        45.52
+      ],
+      "floor_m": 2200.692145732171,
+      "records": 4663,
+      "usable_geometry": 4345,
+      "pairs": 7758,
+      "matching": 1178,
+      "cap": 763,
+      "matching_cap": 368,
+      "edge": 404,
+      "matching_edge": 77
+    },
+    "clearwater/mt-fits/63": {
+      "bounds": [
+        -111.4,
+        45.2,
+        -111.0,
+        45.52
+      ],
+      "floor_m": 1926.5589281057412,
+      "records": 2834,
+      "usable_geometry": 2711,
+      "pairs": 4049,
+      "matching": 573,
+      "cap": 149,
+      "matching_cap": 101,
+      "edge": 262,
+      "matching_edge": 71
+    },
+    "clearwater/mt-fits/64": {
+      "bounds": [
+        -111.0,
+        45.2,
+        -110.6,
+        45.52
+      ],
+      "floor_m": 2182.043907871801,
+      "records": 2153,
+      "usable_geometry": 2106,
+      "pairs": 4619,
+      "matching": 718,
+      "cap": 494,
+      "matching_cap": 241,
+      "edge": 205,
+      "matching_edge": 51
+    },
+    "clearwater/mt-fits/65": {
+      "bounds": [
+        -110.6,
+        45.2,
+        -110.2,
+        45.52
+      ],
+      "floor_m": 2223.3718180220394,
+      "records": 415,
+      "usable_geometry": 386,
+      "pairs": 784,
+      "matching": 145,
+      "cap": 99,
+      "matching_cap": 29,
+      "edge": 183,
+      "matching_edge": 30
+    },
+    "clearwater/mt-fits/66": {
+      "bounds": [
+        -110.2,
+        45.2,
+        -109.8,
+        45.52
+      ],
+      "floor_m": 2254.5723286767548,
+      "records": 629,
+      "usable_geometry": 615,
+      "pairs": 977,
+      "matching": 210,
+      "cap": 60,
+      "matching_cap": 29,
+      "edge": 87,
+      "matching_edge": 21
+    },
+    "clearwater/mt-fits/67": {
+      "bounds": [
+        -109.8,
+        45.2,
+        -109.4,
+        45.52
+      ],
+      "floor_m": 2254.5723286767548,
+      "records": 2589,
+      "usable_geometry": 2500,
+      "pairs": 5270,
+      "matching": 1325,
+      "cap": 633,
+      "matching_cap": 305,
+      "edge": 300,
+      "matching_edge": 71
+    },
+    "clearwater/mt-fits/74": {
+      "bounds": [
+        -113.8,
+        45.52,
+        -113.4,
+        45.84
+      ],
+      "floor_m": 2066.1675537673614,
+      "records": 653,
+      "usable_geometry": 614,
+      "pairs": 1154,
+      "matching": 554,
+      "cap": 643,
+      "matching_cap": 369,
+      "edge": 136,
+      "matching_edge": 75
+    },
+    "clearwater/mt-fits/75": {
+      "bounds": [
+        -113.4,
+        45.52,
+        -113.0,
+        45.84
+      ],
+      "floor_m": 2160.861036899211,
+      "records": 296,
+      "usable_geometry": 253,
+      "pairs": 432,
+      "matching": 132,
+      "cap": 150,
+      "matching_cap": 76,
+      "edge": 99,
+      "matching_edge": 42
+    },
+    "clearwater/mt-fits/79": {
+      "bounds": [
+        -111.8,
+        45.52,
+        -111.4,
+        45.84
+      ],
+      "floor_m": 1946.9524480597918,
+      "records": 1577,
+      "usable_geometry": 1462,
+      "pairs": 2668,
+      "matching": 936,
+      "cap": 795,
+      "matching_cap": 452,
+      "edge": 223,
+      "matching_edge": 109
+    },
+    "clearwater/mt-fits/80": {
+      "bounds": [
+        -111.4,
+        45.52,
+        -111.0,
+        45.84
+      ],
+      "floor_m": 1946.9524480597918,
+      "records": 32027,
+      "usable_geometry": 31711,
+      "pairs": 44549,
+      "matching": 3283,
+      "cap": 514,
+      "matching_cap": 168,
+      "edge": 555,
+      "matching_edge": 165
+    },
+    "clearwater/mt-fits/81": {
+      "bounds": [
+        -111.0,
+        45.52,
+        -110.6,
+        45.84
+      ],
+      "floor_m": 2168.6086651714036,
+      "records": 3898,
+      "usable_geometry": 3622,
+      "pairs": 7968,
+      "matching": 1455,
+      "cap": 819,
+      "matching_cap": 395,
+      "edge": 512,
+      "matching_edge": 139
+    },
+    "clearwater/mt-fits/82": {
+      "bounds": [
+        -110.6,
+        45.52,
+        -110.2,
+        45.84
+      ],
+      "floor_m": 2189.1775137133463,
+      "records": 6192,
+      "usable_geometry": 6083,
+      "pairs": 8970,
+      "matching": 1480,
+      "cap": 882,
+      "matching_cap": 397,
+      "edge": 293,
+      "matching_edge": 84
+    },
+    "clearwater/mt-fits/89": {
+      "bounds": [
+        -114.6,
+        45.84,
+        -114.2,
+        46.16
+      ],
+      "floor_m": 1524.8918374133364,
+      "records": 896,
+      "usable_geometry": 623,
+      "pairs": 1362,
+      "matching": 324,
+      "cap": 1,
+      "matching_cap": 1,
+      "edge": 270,
+      "matching_edge": 43
+    },
+    "clearwater/mt-fits/91": {
+      "bounds": [
+        -113.8,
+        45.84,
+        -113.4,
+        46.16
+      ],
+      "floor_m": 2071.576614488547,
+      "records": 362,
+      "usable_geometry": 319,
+      "pairs": 695,
+      "matching": 120,
+      "cap": 33,
+      "matching_cap": 14,
+      "edge": 109,
+      "matching_edge": 24
+    },
+    "clearwater/mt-fits/92": {
+      "bounds": [
+        -113.4,
+        45.84,
+        -113.0,
+        46.16
+      ],
+      "floor_m": 2090.9795265309,
+      "records": 1343,
+      "usable_geometry": 978,
+      "pairs": 1782,
+      "matching": 455,
+      "cap": 406,
+      "matching_cap": 247,
+      "edge": 364,
+      "matching_edge": 82
+    },
+    "clearwater/mt-fits/93": {
+      "bounds": [
+        -113.0,
+        45.84,
+        -112.6,
+        46.16
+      ],
+      "floor_m": 2138.7822516277392,
+      "records": 6059,
+      "usable_geometry": 5602,
+      "pairs": 7884,
+      "matching": 1173,
+      "cap": 460,
+      "matching_cap": 236,
+      "edge": 324,
+      "matching_edge": 52
+    },
+    "clearwater/mt-fits/94": {
+      "bounds": [
+        -112.6,
+        45.84,
+        -112.2,
+        46.16
+      ],
+      "floor_m": 2193.094304524899,
+      "records": 17497,
+      "usable_geometry": 17100,
+      "pairs": 18953,
+      "matching": 1941,
+      "cap": 114,
+      "matching_cap": 30,
+      "edge": 313,
+      "matching_edge": 53
+    },
+    "clearwater/mt-fits/95": {
+      "bounds": [
+        -112.2,
+        45.84,
+        -111.8,
+        46.16
+      ],
+      "floor_m": 2180.2125741302875,
+      "records": 2339,
+      "usable_geometry": 2196,
+      "pairs": 3768,
+      "matching": 836,
+      "cap": 644,
+      "matching_cap": 303,
+      "edge": 219,
+      "matching_edge": 92
+    },
+    "clearwater/mt-fits/108": {
+      "bounds": [
+        -113.8,
+        46.16,
+        -113.4,
+        46.48
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 614,
+      "usable_geometry": 559,
+      "pairs": 1126,
+      "matching": 301,
+      "cap": 343,
+      "matching_cap": 136,
+      "edge": 145,
+      "matching_edge": 42
+    },
+    "clearwater/mt-fits/109": {
+      "bounds": [
+        -113.4,
+        46.16,
+        -113.0,
+        46.48
+      ],
+      "floor_m": 2075.97889377409,
+      "records": 3610,
+      "usable_geometry": 3408,
+      "pairs": 5278,
+      "matching": 745,
+      "cap": 294,
+      "matching_cap": 85,
+      "edge": 342,
+      "matching_edge": 82
+    },
+    "clearwater/mt-fits/110": {
+      "bounds": [
+        -113.0,
+        46.16,
+        -112.6,
+        46.48
+      ],
+      "floor_m": 2133.4663945979464,
+      "records": 3422,
+      "usable_geometry": 3301,
+      "pairs": 4705,
+      "matching": 1015,
+      "cap": 583,
+      "matching_cap": 235,
+      "edge": 159,
+      "matching_edge": 41
+    },
+    "clearwater/mt-fits/111": {
+      "bounds": [
+        -112.6,
+        46.16,
+        -112.2,
+        46.48
+      ],
+      "floor_m": 2127.0568838050417,
+      "records": 1049,
+      "usable_geometry": 939,
+      "pairs": 1215,
+      "matching": 437,
+      "cap": 65,
+      "matching_cap": 29,
+      "edge": 190,
+      "matching_edge": 58
+    },
+    "clearwater/mt-fits/115": {
+      "bounds": [
+        -111.0,
+        46.16,
+        -110.6,
+        46.48
+      ],
+      "floor_m": 2129.408102921758,
+      "records": 1099,
+      "usable_geometry": 1057,
+      "pairs": 1677,
+      "matching": 720,
+      "cap": 1061,
+      "matching_cap": 557,
+      "edge": 187,
+      "matching_edge": 108
+    },
+    "clearwater/mt-fits/124": {
+      "bounds": [
+        -114.2,
+        46.48,
+        -113.8,
+        46.8
+      ],
+      "floor_m": 1838.8687273500948,
+      "records": 13193,
+      "usable_geometry": 12067,
+      "pairs": 24296,
+      "matching": 2709,
+      "cap": 320,
+      "matching_cap": 170,
+      "edge": 364,
+      "matching_edge": 48
+    },
+    "clearwater/mt-fits/125": {
+      "bounds": [
+        -113.8,
+        46.48,
+        -113.4,
+        46.8
+      ],
+      "floor_m": 1963.9382876154095,
+      "records": 1364,
+      "usable_geometry": 1241,
+      "pairs": 1977,
+      "matching": 351,
+      "cap": 197,
+      "matching_cap": 63,
+      "edge": 84,
+      "matching_edge": 28
+    },
+    "clearwater/mt-fits/126": {
+      "bounds": [
+        -113.4,
+        46.48,
+        -113.0,
+        46.8
+      ],
+      "floor_m": 2027.1757624024222,
+      "records": 1736,
+      "usable_geometry": 1577,
+      "pairs": 3010,
+      "matching": 794,
+      "cap": 1014,
+      "matching_cap": 401,
+      "edge": 187,
+      "matching_edge": 67
+    },
+    "clearwater/mt-fits/127": {
+      "bounds": [
+        -113.0,
+        46.48,
+        -112.6,
+        46.8
+      ],
+      "floor_m": 2000.9459401598258,
+      "records": 1676,
+      "usable_geometry": 1421,
+      "pairs": 2951,
+      "matching": 743,
+      "cap": 905,
+      "matching_cap": 389,
+      "edge": 343,
+      "matching_edge": 107
+    },
+    "clearwater/mt-fits/128": {
+      "bounds": [
+        -112.6,
+        46.48,
+        -112.2,
+        46.8
+      ],
+      "floor_m": 2019.113930357893,
+      "records": 2031,
+      "usable_geometry": 1901,
+      "pairs": 3558,
+      "matching": 955,
+      "cap": 458,
+      "matching_cap": 196,
+      "edge": 269,
+      "matching_edge": 77
+    },
+    "clearwater/mt-fits/129": {
+      "bounds": [
+        -112.2,
+        46.48,
+        -111.8,
+        46.8
+      ],
+      "floor_m": 2113.537437823702,
+      "records": 27460,
+      "usable_geometry": 27169,
+      "pairs": 43203,
+      "matching": 2305,
+      "cap": 295,
+      "matching_cap": 93,
+      "edge": 366,
+      "matching_edge": 84
+    },
+    "clearwater/mt-fits/131": {
+      "bounds": [
+        -111.4,
+        46.48,
+        -111.0,
+        46.8
+      ],
+      "floor_m": 2076.8768672594915,
+      "records": 579,
+      "usable_geometry": 563,
+      "pairs": 1178,
+      "matching": 577,
+      "cap": 815,
+      "matching_cap": 447,
+      "edge": 173,
+      "matching_edge": 95
+    },
+    "clearwater/mt-fits/132": {
+      "bounds": [
+        -111.0,
+        46.48,
+        -110.6,
+        46.8
+      ],
+      "floor_m": 2049.9575065819927,
+      "records": 1684,
+      "usable_geometry": 1644,
+      "pairs": 2177,
+      "matching": 732,
+      "cap": 663,
+      "matching_cap": 361,
+      "edge": 116,
+      "matching_edge": 58
+    },
+    "clearwater/mt-fits/133": {
+      "bounds": [
+        -110.6,
+        46.48,
+        -110.2,
+        46.8
+      ],
+      "floor_m": 2118.213398664924,
+      "records": 577,
+      "usable_geometry": 540,
+      "pairs": 949,
+      "matching": 527,
+      "cap": 324,
+      "matching_cap": 193,
+      "edge": 98,
+      "matching_edge": 60
+    },
+    "clearwater/mt-fits/141": {
+      "bounds": [
+        -114.2,
+        46.8,
+        -113.8,
+        47.12
+      ],
+      "floor_m": 1653.8924087622488,
+      "records": 31812,
+      "usable_geometry": 30849,
+      "pairs": 41301,
+      "matching": 2599,
+      "cap": 121,
+      "matching_cap": 34,
+      "edge": 307,
+      "matching_edge": 34
+    },
+    "clearwater/mt-fits/142": {
+      "bounds": [
+        -113.8,
+        46.8,
+        -113.4,
+        47.12
+      ],
+      "floor_m": 1796.4690994747662,
+      "records": 1710,
+      "usable_geometry": 1436,
+      "pairs": 2828,
+      "matching": 551,
+      "cap": 376,
+      "matching_cap": 250,
+      "edge": 176,
+      "matching_edge": 38
+    },
+    "clearwater/mt-fits/143": {
+      "bounds": [
+        -113.4,
+        46.8,
+        -113.0,
+        47.12
+      ],
+      "floor_m": 1863.7358383955602,
+      "records": 1088,
+      "usable_geometry": 992,
+      "pairs": 1763,
+      "matching": 549,
+      "cap": 595,
+      "matching_cap": 288,
+      "edge": 171,
+      "matching_edge": 55
+    },
+    "clearwater/mt-fits/144": {
+      "bounds": [
+        -113.0,
+        46.8,
+        -112.6,
+        47.12
+      ],
+      "floor_m": 1904.2370034999237,
+      "records": 1963,
+      "usable_geometry": 1818,
+      "pairs": 3366,
+      "matching": 562,
+      "cap": 327,
+      "matching_cap": 132,
+      "edge": 170,
+      "matching_edge": 48
+    },
+    "clearwater/mt-fits/148": {
+      "bounds": [
+        -111.4,
+        46.8,
+        -111.0,
+        47.12
+      ],
+      "floor_m": 2033.7022308421963,
+      "records": 551,
+      "usable_geometry": 533,
+      "pairs": 1108,
+      "matching": 508,
+      "cap": 695,
+      "matching_cap": 400,
+      "edge": 200,
+      "matching_edge": 105
+    },
+    "clearwater/mt-fits/149": {
+      "bounds": [
+        -111.0,
+        46.8,
+        -110.6,
+        47.12
+      ],
+      "floor_m": 2049.9575065819927,
+      "records": 970,
+      "usable_geometry": 825,
+      "pairs": 993,
+      "matching": 202,
+      "cap": 47,
+      "matching_cap": 24,
+      "edge": 65,
+      "matching_edge": 17
+    },
+    "clearwater/mt-fits/157": {
+      "bounds": [
+        -114.6,
+        47.12,
+        -114.2,
+        47.44
+      ],
+      "floor_m": 1536.777437350932,
+      "records": 964,
+      "usable_geometry": 117,
+      "pairs": 209,
+      "matching": 59,
+      "cap": 9,
+      "matching_cap": 1,
+      "edge": 22,
+      "matching_edge": 3
+    },
+    "clearwater/mt-fits/158": {
+      "bounds": [
+        -114.2,
+        47.12,
+        -113.8,
+        47.44
+      ],
+      "floor_m": 1579.584287826342,
+      "records": 2783,
+      "usable_geometry": 18,
+      "pairs": 25,
+      "matching": 3,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 14,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/159": {
+      "bounds": [
+        -113.8,
+        47.12,
+        -113.4,
+        47.44
+      ],
+      "floor_m": 1683.8646910188947,
+      "records": 2619,
+      "usable_geometry": 2567,
+      "pairs": 4582,
+      "matching": 476,
+      "cap": 135,
+      "matching_cap": 97,
+      "edge": 59,
+      "matching_edge": 12
+    },
+    "clearwater/mt-fits/160": {
+      "bounds": [
+        -113.4,
+        47.12,
+        -113.0,
+        47.44
+      ],
+      "floor_m": 1780.6096506674182,
+      "records": 134,
+      "usable_geometry": 27,
+      "pairs": 55,
+      "matching": 4,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 39,
+      "matching_edge": 3
+    },
+    "clearwater/mt-fits/161": {
+      "bounds": [
+        -113.0,
+        47.12,
+        -112.6,
+        47.44
+      ],
+      "floor_m": 1904.2370034999237,
+      "records": 46,
+      "usable_geometry": 37,
+      "pairs": 69,
+      "matching": 43,
+      "cap": 60,
+      "matching_cap": 39,
+      "edge": 19,
+      "matching_edge": 15
+    },
+    "clearwater/mt-fits/175": {
+      "bounds": [
+        -114.2,
+        47.44,
+        -113.8,
+        47.76
+      ],
+      "floor_m": 1631.498395472274,
+      "records": 8614,
+      "usable_geometry": 191,
+      "pairs": 368,
+      "matching": 80,
+      "cap": 6,
+      "matching_cap": 1,
+      "edge": 30,
+      "matching_edge": 10
+    },
+    "clearwater/mt-fits/177": {
+      "bounds": [
+        -113.4,
+        47.44,
+        -113.0,
+        47.76
+      ],
+      "floor_m": 1669.5131031760716,
+      "records": 0,
+      "usable_geometry": 0,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/188": {
+      "bounds": [
+        -115.8,
+        47.76,
+        -115.4,
+        48.08
+      ],
+      "floor_m": 1288.3595222811523,
+      "records": 2178,
+      "usable_geometry": 1987,
+      "pairs": 3634,
+      "matching": 357,
+      "cap": 14,
+      "matching_cap": 2,
+      "edge": 70,
+      "matching_edge": 6
+    },
+    "clearwater/mt-fits/192": {
+      "bounds": [
+        -114.2,
+        47.76,
+        -113.8,
+        48.08
+      ],
+      "floor_m": 1517.9167144017215,
+      "records": 7934,
+      "usable_geometry": 5494,
+      "pairs": 8644,
+      "matching": 909,
+      "cap": 2,
+      "matching_cap": 1,
+      "edge": 275,
+      "matching_edge": 25
+    },
+    "clearwater/mt-fits/193": {
+      "bounds": [
+        -113.8,
+        47.76,
+        -113.4,
+        48.08
+      ],
+      "floor_m": 1685.4544328037061,
+      "records": 8,
+      "usable_geometry": 5,
+      "pairs": 1,
+      "matching": 1,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/194": {
+      "bounds": [
+        -113.4,
+        47.76,
+        -113.0,
+        48.08
+      ],
+      "floor_m": 1890.245727060212,
+      "records": 0,
+      "usable_geometry": 0,
+      "pairs": 0,
+      "matching": 0,
+      "cap": 0,
+      "matching_cap": 0,
+      "edge": 0,
+      "matching_edge": 0
+    },
+    "clearwater/mt-fits/195": {
+      "bounds": [
+        -113.0,
+        47.76,
+        -112.6,
+        48.08
+      ],
+      "floor_m": 1890.245727060212,
+      "records": 355,
+      "usable_geometry": 328,
+      "pairs": 730,
+      "matching": 288,
+      "cap": 268,
+      "matching_cap": 136,
+      "edge": 132,
+      "matching_edge": 51
+    },
+    "clearwater/mt-fits/221": {
+      "bounds": [
+        -116.2,
+        48.4,
+        -115.8,
+        48.72
+      ],
+      "floor_m": 1385.899459851954,
+      "records": 2228,
+      "usable_geometry": 2171,
+      "pairs": 3446,
+      "matching": 452,
+      "cap": 94,
+      "matching_cap": 46,
+      "edge": 31,
+      "matching_edge": 3
+    },
+    "clearwater/mt-fits/225": {
+      "bounds": [
+        -114.6,
+        48.4,
+        -114.2,
+        48.72
+      ],
+      "floor_m": 1418.369823836155,
+      "records": 6820,
+      "usable_geometry": 6230,
+      "pairs": 9268,
+      "matching": 956,
+      "cap": 41,
+      "matching_cap": 22,
+      "edge": 95,
+      "matching_edge": 14
+    },
+    "mtid-gaps/fits/0": {
+      "bounds": [
+        -109.4,
+        44.88,
+        -109.0,
+        45.2
+      ],
+      "floor_m": 2232.333854144045,
+      "records": 3632,
+      "usable_geometry": 3534,
+      "pairs": 5634,
+      "matching": 849,
+      "cap": 154,
+      "matching_cap": 102,
+      "edge": 169,
+      "matching_edge": 46
+    },
+    "wave2/North Bridger": {
+      "bounds": [
+        -111.17,
+        46.02,
+        -110.87,
+        46.24
+      ],
+      "floor_m": 2142.0922692290865,
+      "records": 391,
+      "usable_geometry": 371,
+      "pairs": 795,
+      "matching": 462,
+      "cap": 581,
+      "matching_cap": 357,
+      "edge": 165,
+      "matching_edge": 61
+    },
+    "wave2/Paradise Valley": {
+      "bounds": [
+        -110.79,
+        45.04,
+        -110.43,
+        45.25
+      ],
+      "floor_m": 2226.6822769587816,
+      "records": 177,
+      "usable_geometry": 144,
+      "pairs": 217,
+      "matching": 33,
+      "cap": 12,
+      "matching_cap": 10,
+      "edge": 23,
+      "matching_edge": 13
+    },
+    "wave2/Upper Gallatin": {
+      "bounds": [
+        -111.25,
+        44.93,
+        -111.04,
+        45.14
+      ],
+      "floor_m": 1953.126099609893,
+      "records": 66,
+      "usable_geometry": 65,
+      "pairs": 53,
+      "matching": 25,
+      "cap": 9,
+      "matching_cap": 9,
+      "edge": 8,
+      "matching_edge": 7
+    },
+    "wave2/Gallatin": {
+      "bounds": [
+        -111.49,
+        45.14,
+        -111.23,
+        45.38
+      ],
+      "floor_m": 2212.47996235042,
+      "records": 3342,
+      "usable_geometry": 3318,
+      "pairs": 4819,
+      "matching": 492,
+      "cap": 125,
+      "matching_cap": 34,
+      "edge": 8,
+      "matching_edge": 4
+    },
+    "wave2/Bridger": {
+      "bounds": [
+        -111.09,
+        45.78,
+        -110.83,
+        46.02
+      ],
+      "floor_m": 2131.275427925931,
+      "records": 1246,
+      "usable_geometry": 1185,
+      "pairs": 2567,
+      "matching": 555,
+      "cap": 364,
+      "matching_cap": 119,
+      "edge": 427,
+      "matching_edge": 98
+    },
+    "wave2/Absaroka": {
+      "bounds": [
+        -110.73,
+        45.25,
+        -110.44,
+        45.5
+      ],
+      "floor_m": 2199.494899615516,
+      "records": 1195,
+      "usable_geometry": 1161,
+      "pairs": 2455,
+      "matching": 346,
+      "cap": 257,
+      "matching_cap": 107,
+      "edge": 138,
+      "matching_edge": 36
+    },
+    "wave2/Boulder River": {
+      "bounds": [
+        -110.24,
+        45.39,
+        -109.94,
+        45.62
+      ],
+      "floor_m": 2256.2744762196007,
+      "records": 394,
+      "usable_geometry": 383,
+      "pairs": 645,
+      "matching": 244,
+      "cap": 110,
+      "matching_cap": 50,
+      "edge": 54,
+      "matching_edge": 22
+    },
+    "wave2/Beartooth": {
+      "bounds": [
+        -109.5,
+        45.01,
+        -109.22,
+        45.25
+      ],
+      "floor_m": 2259.581661528815,
+      "records": 3529,
+      "usable_geometry": 3499,
+      "pairs": 5884,
+      "matching": 662,
+      "cap": 51,
+      "matching_cap": 29,
+      "edge": 131,
+      "matching_edge": 36
+    },
+    "panhandle/Purcell": {
+      "bounds": [
+        -115.66,
+        48.48,
+        -115.19,
+        48.75
+      ],
+      "floor_m": 1293.0463638617825,
+      "records": 379,
+      "usable_geometry": 242,
+      "pairs": 333,
+      "matching": 61,
+      "cap": 16,
+      "matching_cap": 12,
+      "edge": 46,
+      "matching_edge": 3
+    },
+    "panhandle/Troy": {
+      "bounds": [
+        -116.05,
+        48.39,
+        -115.66,
+        48.63
+      ],
+      "floor_m": 1385.899459851954,
+      "records": 2125,
+      "usable_geometry": 1982,
+      "pairs": 3186,
+      "matching": 419,
+      "cap": 97,
+      "matching_cap": 47,
+      "edge": 73,
+      "matching_edge": 6
+    },
+    "panhandle/Noxon": {
+      "bounds": [
+        -116.05,
+        47.81,
+        -115.61,
+        48.07
+      ],
+      "floor_m": 1288.3595222811523,
+      "records": 2080,
+      "usable_geometry": 1707,
+      "pairs": 3243,
+      "matching": 325,
+      "cap": 13,
+      "matching_cap": 0,
+      "edge": 190,
+      "matching_edge": 19
+    },
+    "panhandle/Whitefish": {
+      "bounds": [
+        -114.42,
+        48.4,
+        -114.15,
+        48.67
+      ],
+      "floor_m": 1418.369823836155,
+      "records": 6127,
+      "usable_geometry": 5417,
+      "pairs": 7774,
+      "matching": 748,
+      "cap": 20,
+      "matching_cap": 15,
+      "edge": 127,
+      "matching_edge": 21
+    },
+    "bitterroot": {
+      "bounds": [
+        -114.45,
+        45.7,
+        -114.0,
+        46.68
+      ],
+      "floor_m": 1608.4,
+      "records": 25834,
+      "usable_geometry": 24696,
+      "pairs": 48955,
+      "matching": 5975,
+      "cap": 232,
+      "matching_cap": 140,
+      "edge": 582,
+      "matching_edge": 125
+    },
+    "inholdings": {
+      "bounds": [
+        -112.65,
+        45.9,
+        -112.43,
+        46.06
+      ],
+      "floor_m": 2138.0018195170646,
+      "records": 16736,
+      "usable_geometry": 16497,
+      "pairs": 17744,
+      "matching": 1706,
+      "cap": 82,
+      "matching_cap": 30,
+      "edge": 124,
+      "matching_edge": 22
+    }
+  },
+  "matching": {
+    "pairs": 47881,
+    "cap": 10100,
+    "edge": 1700,
+    "either": 10919
+  },
+  "mixed": {
+    "pairs": 311654,
+    "cap": 10357,
+    "edge": 4095,
+    "either": 13608
+  },
+  "extended_lots": 2068,
+  "root_lots": 231973,
+  "block_sizes": {
+    "4": 1108,
+    "6": 338,
+    "2": 12053,
+    "3": 2660,
+    "5": 511,
+    "15": 28,
+    "9": 117,
+    "11": 74,
+    "10": 100,
+    "7": 220,
+    "16": 35,
+    "43": 1,
+    "54": 3,
+    "21": 16,
+    "13": 54,
+    "29": 5,
+    "8": 160,
+    "22": 13,
+    "23": 16,
+    "38": 7,
+    "35": 7,
+    "19": 15,
+    "20": 21,
+    "210": 1,
+    "14": 43,
+    "12": 52,
+    "24": 12,
+    "32": 6,
+    "69": 1,
+    "18": 19,
+    "39": 5,
+    "17": 26,
+    "25": 17,
+    "31": 1,
+    "28": 7,
+    "51": 2,
+    "82": 1,
+    "26": 11,
+    "113": 1,
+    "41": 2,
+    "81": 1,
+    "30": 6,
+    "70": 2,
+    "53": 2,
+    "63": 1,
+    "56": 1,
+    "205": 1,
+    "36": 4,
+    "94": 1,
+    "92": 1,
+    "33": 3,
+    "44": 2,
+    "61": 1,
+    "50": 2,
+    "37": 3,
+    "27": 3,
+    "67": 2,
+    "45": 2,
+    "132": 1,
+    "96": 1,
+    "46": 1,
+    "62": 1,
+    "40": 2,
+    "128": 1,
+    "42": 2,
+    "52": 1,
+    "72": 2,
+    "57": 1,
+    "71": 1,
+    "97": 1,
+    "49": 1,
+    "48": 1,
+    "34": 1,
+    "60": 1
+  },
+  "removed": {
+    "geometry": 2198,
+    "tribal": 12646,
+    "unknown": 1
+  },
+  "batch_counts": [
+    {
+      "records": 228288,
+      "removed": {
+        "geometry": 2044,
+        "invalid ID": 147,
+        "tribal": 12646,
+        "unknown": 1
+      }
+    },
+    {
+      "records": 36540,
+      "removed": {
+        "geometry": 397
+      }
+    },
+    {
+      "records": 16736,
+      "removed": {
+        "geometry": 129,
+        "invalid ID": 70
+      }
+    }
+  ],
+  "ordered": {
+    "single": {
+      "vertical": 232811,
+      "ordered": 641,
+      "grid incomplete": 386,
+      "road": 199,
+      "upper slope": 3,
+      "return slope": 1
+    },
+    "matching": {
+      "vertical": 59454,
+      "ordered": 31965,
+      "grid incomplete": 242,
+      "road": 2124,
+      "upper slope": 518,
+      "return slope": 1
+    },
+    "mixed": {
+      "vertical": 318140,
+      "grid incomplete": 533,
+      "ordered": 1292,
+      "road": 91,
+      "upper slope": 3
+    }
+  },
+  "evaluated": {
+    "single": 234041,
+    "matching": 94304,
+    "mixed": 320059
+  },
+  "eligible_geometry": 236573,
+  "outcomes": {
+    "ordering only": 236091,
+    "grid incomplete": 387,
+    "fail": 27,
+    "boundary review": 39,
+    "pass": 6,
+    "steep terrain review": 2,
+    "excluded": 10,
+    "unverified": 11,
+    "geometry": 2198,
+    "tribal": 12646,
+    "unknown": 1
+  },
+  "reserved_bytes": 929712264,
+  "shortlist": [
+    {
+      "parcels": [
+        "25042523101100000",
+        "25042524304016500",
+        "25042526101020000"
+      ],
+      "category": "matching",
+      "vertical_10m": 1200.826653095954,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25042526101020000",
+          "layer": "pad",
+          "area_m2": 1042.6025722828483,
+          "max_depth_m": 10.08464164348768,
+          "fraction": 0.000833154050203677,
+          "bounds_utm12": [
+            464349.65725938854,
+            5013926.846335718,
+            464650.821959918,
+            5015255.224512139
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "25042523101100000",
+          "layer": "state",
+          "area_m2": 6.835605841866107e-06,
+          "max_depth_m": 0.0012584078542759807,
+          "fraction": 1.8760913295599037e-12,
+          "bounds_utm12": [
+            464355.2327670917,
+            5015255.410908311,
+            464355.2340524538,
+            5015255.41636642
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042526101020000",
+          "layer": "state",
+          "area_m2": 3.2872240873102783,
+          "max_depth_m": 0.005603962341839557,
+          "fraction": 2.626853352445636e-06,
+          "bounds_utm12": [
+            464349.65725938854,
+            5013944.924956087,
+            464634.0863460273,
+            5015255.410922006
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "30128422101010000",
+        "30128427101010000",
+        "30128434101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 1114.66552734375,
+      "road_10m": 312.688910388336,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "30128422101010000",
+          "layer": "pad",
+          "area_m2": 0.001722463681257174,
+          "max_depth_m": 0.034865143084721224,
+          "fraction": 6.653852214877585e-10,
+          "bounds_utm12": [
+            338495.47316358733,
+            5106154.900991047,
+            338495.5092025694,
+            5106154.951240348
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "30128422101010000",
+          "layer": "state",
+          "area_m2": 0.002554118196399968,
+          "max_depth_m": 0.0218697580478162,
+          "fraction": 9.866521543009334e-10,
+          "bounds_utm12": [
+            338495.47383776895,
+            5106154.926607924,
+            338495.5914446358,
+            5106154.951240348
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "30128434101010000",
+          "layer": "state",
+          "area_m2": 8.856812634158874,
+          "max_depth_m": 0.0055586442848575696,
+          "fraction": 3.41896828108882e-06,
+          "bounds_utm12": [
+            338379.0401951509,
+            5101287.758825753,
+            339988.9724968279,
+            5101327.187032336
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "unverified",
+      "reason": "no TNM products",
+      "floor_m": 2127.0350917383917,
+      "window": "window-OB-001",
+      "same_owner": true,
+      "state_easement_m2": 0.0,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "30128423201010000",
+        "30128426101010000",
+        "30128435101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 950.8634910472251,
+      "road_10m": 158.19522130306487,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "30128423201010000",
+          "layer": "pad",
+          "area_m2": 1711.5654500313747,
+          "max_depth_m": 3.7232841589011176,
+          "fraction": 0.0013223956927176292,
+          "bounds_utm12": [
+            340892.5891631751,
+            5105468.51590832,
+            340907.2287973778,
+            5106094.180202423
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "30128426101010000",
+          "layer": "pad",
+          "area_m2": 86.03252318211707,
+          "max_depth_m": 0.6441589833488528,
+          "fraction": 3.316490918587105e-05,
+          "bounds_utm12": [
+            340870.5490409398,
+            5104479.971007256,
+            341137.59739652206,
+            5104486.667934736
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "30128426101010000",
+          "layer": "state",
+          "area_m2": 31.613563512668634,
+          "max_depth_m": 0.041512932315283864,
+          "fraction": 1.2186797784833043e-05,
+          "bounds_utm12": [
+            340869.7069665987,
+            5104466.507039078,
+            341673.979843498,
+            5104486.689450606
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "30128435101010000",
+          "layer": "state",
+          "area_m2": 8.815409372703812,
+          "max_depth_m": 0.005553823129656658,
+          "fraction": 3.395349137918599e-06,
+          "bounds_utm12": [
+            339988.9723667041,
+            5101248.181594271,
+            341603.56968261104,
+            5101287.7642719215
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "unverified",
+      "reason": "no TNM products",
+      "floor_m": 2127.0350917383917,
+      "window": "window-OB-001",
+      "same_owner": true,
+      "state_easement_m2": 0.0,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49025819301010000",
+        "49025820301010000",
+        "49025829301010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 864.109619140625,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49025819301010000",
+          "layer": "pad",
+          "area_m2": 5547.240137404573,
+          "max_depth_m": 8.65032226103381,
+          "fraction": 0.002202381770022292,
+          "bounds_utm12": [
+            496627.3627930274,
+            4995725.196412034,
+            497906.3716234854,
+            4995737.032527507
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025820301010000",
+          "layer": "pad",
+          "area_m2": 2254.569465381575,
+          "max_depth_m": 3.0877958655041304,
+          "fraction": 0.0017141057517124877,
+          "bounds_utm12": [
+            498712.5206863576,
+            4995879.73327598,
+            498715.6084659108,
+            4997337.847239385
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025829301010000",
+          "layer": "pad",
+          "area_m2": 2972.2172460776997,
+          "max_depth_m": 2.323616467265798,
+          "fraction": 0.0011634991165252197,
+          "bounds_utm12": [
+            497907.4897494806,
+            4994129.409165459,
+            499525.83654310484,
+            4995483.307103245
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025819301010000",
+          "layer": "state",
+          "area_m2": 9.597202818224332,
+          "max_depth_m": 0.005566286267283804,
+          "fraction": 3.8103099931695424e-06,
+          "bounds_utm12": [
+            496341.77673762373,
+            4995725.191607003,
+            497906.8695148063,
+            4996660.604203097
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025820301010000",
+          "layer": "state",
+          "area_m2": 7.498069154003719e-06,
+          "max_depth_m": 0.001349773106959014,
+          "fraction": 5.700637598868812e-12,
+          "bounds_utm12": [
+            497906.8695145161,
+            4995725.191589001,
+            497906.87086809817,
+            4995725.197173966
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025829301010000",
+          "layer": "state",
+          "area_m2": 10.715985013794153,
+          "max_depth_m": 0.005550894061737735,
+          "fraction": 4.194861298480283e-06,
+          "bounds_utm12": [
+            497906.8695148063,
+            4994129.40734575,
+            499525.83654310484,
+            4995725.191607003
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "49016715301010000",
+        "49016722201010000",
+        "49016723201010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 742.726806640625,
+      "road_10m": 699.5850593366268,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49016715301010000",
+          "layer": "pad",
+          "area_m2": 4192.932119447129,
+          "max_depth_m": 6.3285347686833,
+          "fraction": 0.0016550232046853397,
+          "bounds_utm12": [
+            512390.4884631835,
+            4987782.930496137,
+            512411.32845159946,
+            4989349.372113577
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49016722201010000",
+          "layer": "pad",
+          "area_m2": 11.244658315791293,
+          "max_depth_m": 0.22529132232335547,
+          "fraction": 8.86650311656333e-06,
+          "bounds_utm12": [
+            512411.10293582693,
+            4987715.027521525,
+            512411.96699414635,
+            4987782.931024006
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49016723201010000",
+          "layer": "pad",
+          "area_m2": 20804.287603714176,
+          "max_depth_m": 51.40491357442054,
+          "fraction": 0.059685697178622675,
+          "bounds_utm12": [
+            512409.8764873252,
+            4986247.72436232,
+            512767.47379913647,
+            4987731.259438145
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49016715301010000",
+          "layer": "state",
+          "area_m2": 2.0455531482009026,
+          "max_depth_m": 0.0012989790513806849,
+          "fraction": 8.074153910071028e-07,
+          "bounds_utm12": [
+            510831.75458028854,
+            4987782.094128597,
+            510836.8707505933,
+            4989394.697175184
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49016722201010000",
+          "layer": "state",
+          "area_m2": 9.640178698662977,
+          "max_depth_m": 0.005439865616375895,
+          "fraction": 7.601358091591582e-06,
+          "bounds_utm12": [
+            510827.10436241596,
+            4986976.258927761,
+            512410.0116818201,
+            4987782.094130088
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49016723201010000",
+          "layer": "state",
+          "area_m2": 430.3610535276761,
+          "max_depth_m": 3.112760763750688,
+          "fraction": 0.0012346685456194196,
+          "bounds_utm12": [
+            512409.8764873252,
+            4986247.72436232,
+            512767.47379913647,
+            4987731.259438145
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25012701101010000",
+        "25012702101010000",
+        "25015535301010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 737.56328835656,
+      "road_10m": 861.8997300661584,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25012701101010000",
+          "layer": "pad",
+          "area_m2": 5229.254650234634,
+          "max_depth_m": 6.68661414503298,
+          "fraction": 0.0019662828521690174,
+          "bounds_utm12": [
+            456186.5173413427,
+            4981403.694562424,
+            457818.20020040096,
+            4983047.590842673
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "25012701101010000",
+          "layer": "state",
+          "area_m2": 10.40681359731333,
+          "max_depth_m": 0.010354158878121234,
+          "fraction": 3.913127298399671e-06,
+          "bounds_utm12": [
+            456183.63475504395,
+            4981403.691235884,
+            457818.20020040096,
+            4983044.170203784
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25015535301010000",
+          "layer": "state",
+          "area_m2": 0.3585837999201612,
+          "max_depth_m": 0.0017922040791855248,
+          "fraction": 2.011729598767313e-07,
+          "bounds_utm12": [
+            456202.8924717101,
+            4983752.788083643,
+            456203.97770523303,
+            4984152.8224567035
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25033611101010000",
+        "25033614101010000",
+        "25033615101020000"
+      ],
+      "category": "matching",
+      "vertical_10m": 705.248046875,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25033615101020000",
+          "layer": "pad",
+          "area_m2": 522.7053759575548,
+          "max_depth_m": 0.3261883291525117,
+          "fraction": 0.0002015745461531449,
+          "bounds_utm12": [
+            462731.3402340376,
+            5007157.068703436,
+            462735.2211372672,
+            5008766.482827428
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25033615101020000",
+          "layer": "state",
+          "area_m2": 151963.4128783556,
+          "max_depth_m": 201.38258345567988,
+          "fraction": 0.058602718456304735,
+          "bounds_utm12": [
+            462731.3402340376,
+            5007152.66641974,
+            463939.6566527154,
+            5008766.656798939
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25042526303010000",
+        "25042526401010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 691.954345703125,
+      "road_10m": 452.5752363457866,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25042526303010000",
+          "layer": "pad",
+          "area_m2": 157.89042500828123,
+          "max_depth_m": 0.3771740644218663,
+          "fraction": 0.002525957034964551,
+          "bounds_utm12": [
+            464348.1931060548,
+            5013616.971041515,
+            464650.7152209354,
+            5013927.303488954
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042526401010000",
+          "layer": "pad",
+          "area_m2": 9.300517848116682,
+          "max_depth_m": 0.32138054857756093,
+          "fraction": 7.442278654969036e-06,
+          "bounds_utm12": [
+            464650.7145703826,
+            5013927.110047869,
+            464651.1433845446,
+            5013956.195550983
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042526303010000",
+          "layer": "state",
+          "area_m2": 0.11773344465438851,
+          "max_depth_m": 0.0013566580678156526,
+          "fraction": 1.883519046577805e-06,
+          "bounds_utm12": [
+            464348.1931060548,
+            5013616.971041515,
+            464348.568503291,
+            5013704.765332246
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-007",
+      "road_m": 452.57523622344087,
+      "gates": {
+        "floor": {
+          "value": 697.98974609375,
+          "threshold": 150,
+          "margin": 547.98974609375,
+          "pass": true,
+          "ski_ac": 144.6923090127172
+        },
+        "road": {
+          "value": 452.57523622344087,
+          "threshold": 1000,
+          "margin": 547.4247637765591,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 91.399169921875,
+          "threshold": 150,
+          "margin": -58.600830078125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.8826581452139932,
+          "threshold": 3,
+          "margin": -2.117341854786007,
+          "pass": false
+        },
+        "vertical": {
+          "value": 697.98974609375,
+          "threshold": 150,
+          "margin": 547.98974609375,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 697.98974609375,
+      "return_m": 91.399169921875,
+      "cat_clear": false,
+      "return_clear": true,
+      "steep_max_run_m": 344.13203435596404,
+      "pct_35_plus": 45.71971620304931,
+      "state_easement_m2": 62372.9588675611,
+      "land_trust_m2": 62321.16630977746,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "30128403101010000",
+        "30128410101010000",
+        "30137634101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 623.8656883128501,
+      "road_10m": 846.5890573129595,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "30128403101010000",
+          "layer": "pad",
+          "area_m2": 2584189.9363410883,
+          "max_depth_m": 677.7335315701266,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            338593.00840248313,
+            5109329.0773690585,
+            340224.3704232194,
+            5111281.861950629
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30128410101010000",
+          "layer": "pad",
+          "area_m2": 1937383.1815347204,
+          "max_depth_m": 471.14437951710846,
+          "fraction": 0.9994055128158005,
+          "bounds_utm12": [
+            338534.03724308487,
+            5107722.783109965,
+            340178.9013522372,
+            5109351.263474823
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30137634101010000",
+          "layer": "pad",
+          "area_m2": 2570417.227618902,
+          "max_depth_m": 798.0239500684344,
+          "fraction": 1.0000000000000002,
+          "bounds_utm12": [
+            337862.1146804715,
+            5111260.843212039,
+            339526.2479286962,
+            5112883.394444929
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30128403101010000",
+          "layer": "state",
+          "area_m2": 2584189.9363410883,
+          "max_depth_m": 677.7335315701266,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            338593.00840248313,
+            5109329.0773690585,
+            340224.3704232194,
+            5111281.861950629
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30128410101010000",
+          "layer": "state",
+          "area_m2": 1938535.6161146155,
+          "max_depth_m": 471.14437951710846,
+          "fraction": 1.0000000000000004,
+          "bounds_utm12": [
+            338534.03724308487,
+            5107722.295611179,
+            340178.9013522372,
+            5109351.263474823
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30137634101010000",
+          "layer": "state",
+          "area_m2": 2570417.227618902,
+          "max_depth_m": 798.0239500684344,
+          "fraction": 1.0000000000000002,
+          "bounds_utm12": [
+            337862.1146804715,
+            5111260.843212039,
+            339526.2479286962,
+            5112883.394444929
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "excluded",
+      "reason": "public exclusion",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "49025805301010000",
+        "49025808401010000",
+        "49034131101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 620.7101043772946,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49025805301010000",
+          "layer": "pad",
+          "area_m2": 701.4995263042538,
+          "max_depth_m": 0.9149658792582993,
+          "fraction": 0.0002289485942470789,
+          "bounds_utm12": [
+            498525.85516000784,
+            5002544.064913989,
+            499333.2216313227,
+            5002545.681516776
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49034131101010000",
+          "layer": "pad",
+          "area_m2": 14434.585558103074,
+          "max_depth_m": 10.860367394026639,
+          "fraction": 0.005733629922737257,
+          "bounds_utm12": [
+            496967.8100768746,
+            5002542.734109454,
+            498537.62925637106,
+            5004150.654904632
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025805301010000",
+          "layer": "state",
+          "area_m2": 2.613820902481905,
+          "max_depth_m": 0.0013216746393010601,
+          "fraction": 8.530734502268393e-07,
+          "bounds_utm12": [
+            497922.88643127173,
+            5000555.782029297,
+            497931.8124311865,
+            5002546.151537923
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49034131101010000",
+          "layer": "state",
+          "area_m2": 7.36185455993927,
+          "max_depth_m": 0.005548539051887743,
+          "fraction": 2.924237029307171e-06,
+          "bounds_utm12": [
+            496967.13257139025,
+            5002542.734109454,
+            497931.8124640375,
+            5004150.7498833025
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25051219401010000",
+        "25051229201010000",
+        "25051230101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 608.007073017829,
+      "road_10m": 771.3870710085333,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25051219401010000",
+          "layer": "pad",
+          "area_m2": 76.15598404723583,
+          "max_depth_m": 0.18972075813875497,
+          "fraction": 0.00023542964225070035,
+          "bounds_utm12": [
+            459254.49442846124,
+            5026042.454810279,
+            459656.22999772883,
+            5026045.110268687
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25051229201010000",
+          "layer": "pad",
+          "area_m2": 225.7456940425149,
+          "max_depth_m": 0.19279922879076733,
+          "fraction": 0.00011606578593468556,
+          "bounds_utm12": [
+            459651.942107498,
+            5025232.495125889,
+            460859.8305341762,
+            5025237.881505808
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2200.692145732171,
+      "window": "window-OB-010",
+      "road_m": 771.3870712645704,
+      "gates": {
+        "floor": {
+          "value": 611.589104267829,
+          "threshold": 150,
+          "margin": 461.589104267829,
+          "pass": true,
+          "ski_ac": 377.277284054109
+        },
+        "road": {
+          "value": 771.3870712645704,
+          "threshold": 1000,
+          "margin": 228.6129287354296,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 120.639404296875,
+          "threshold": 150,
+          "margin": -29.360595703125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 2.626618785661015,
+          "threshold": 3,
+          "margin": -0.373381214338985,
+          "pass": false
+        },
+        "vertical": {
+          "value": 731.781982421875,
+          "threshold": 150,
+          "margin": 581.781982421875,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 611.589104267829,
+      "return_m": 120.639404296875,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 144.94112549695427,
+      "pct_35_plus": 12.063003988688425,
+      "state_easement_m2": 2914709.1346057924,
+      "land_trust_m2": 2915158.1379321124,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "56368901101010000",
+        "56368902101010000",
+        "56368902101020000"
+      ],
+      "category": "matching",
+      "vertical_10m": 603.5510001797852,
+      "road_10m": 315.72508536550026,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "56368901101010000",
+          "layer": "pad",
+          "area_m2": 203.9033740736353,
+          "max_depth_m": 0.4342809922038845,
+          "fraction": 0.0014097612579013418,
+          "bounds_utm12": [
+            161253.0310292861,
+            5331304.606229337,
+            161701.15002451267,
+            5331645.034199649
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56368902101010000",
+          "layer": "pad",
+          "area_m2": 293.4999771388484,
+          "max_depth_m": 0.45807782561510024,
+          "fraction": 0.0011295975046945496,
+          "bounds_utm12": [
+            160408.94856570882,
+            5330446.241274906,
+            161090.1477820361,
+            5331183.459102519
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56368902101020000",
+          "layer": "pad",
+          "area_m2": 1041.1463447154886,
+          "max_depth_m": 12.609570349791099,
+          "fraction": 0.001572514382637331,
+          "bounds_utm12": [
+            159955.05792255414,
+            5330426.144924385,
+            161253.24106215936,
+            5331879.7262964
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "56368901101010000",
+          "layer": "state",
+          "area_m2": 4.707949597979143,
+          "max_depth_m": 0.010575884385116967,
+          "fraction": 3.255014772333465e-05,
+          "bounds_utm12": [
+            161253.23594635792,
+            5331304.606229337,
+            161701.15002451267,
+            5331344.9298791615
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56368902101010000",
+          "layer": "state",
+          "area_m2": 6.665483318543883,
+          "max_depth_m": 0.00909998256720125,
+          "fraction": 2.5653539729743703e-05,
+          "bounds_utm12": [
+            160560.0262378716,
+            5330446.241274906,
+            161090.1477820361,
+            5331014.846695405
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56368902101020000",
+          "layer": "state",
+          "area_m2": 25.88976321300142,
+          "max_depth_m": 0.011134736478643631,
+          "fraction": 3.9103076356326144e-05,
+          "bounds_utm12": [
+            159955.05792255414,
+            5330426.144924385,
+            161253.24106215936,
+            5331966.844957418
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25051219301010000",
+        "25051230201010000",
+        "25051231101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 602.859612080329,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25051219301010000",
+          "layer": "pad",
+          "area_m2": 233.97403446459802,
+          "max_depth_m": 0.30276374320035226,
+          "fraction": 0.00025727397706486746,
+          "bounds_utm12": [
+            458125.9107897453,
+            5025992.832245566,
+            459254.4955518559,
+            5026052.031861406
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25051219301010000",
+          "layer": "state",
+          "area_m2": 0.07617896410932445,
+          "max_depth_m": 0.00133000077700093,
+          "fraction": 8.376512851067306e-08,
+          "bounds_utm12": [
+            458125.9122649236,
+            5025993.02833071,
+            458126.31261806615,
+            5026052.031861406
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2200.692145732171,
+      "window": "window-OB-010",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 607.618889424079,
+          "threshold": 150,
+          "margin": 457.618889424079,
+          "pass": true,
+          "ski_ac": 250.01405891241532
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 163.4755859375,
+          "threshold": 150,
+          "margin": 13.4755859375,
+          "pass": true
+        },
+        "transport": {
+          "value": 0,
+          "threshold": 1,
+          "margin": -1.0,
+          "pass": false
+        },
+        "capacity": {
+          "value": 1.7747120826081864,
+          "threshold": 3,
+          "margin": -1.2252879173918136,
+          "pass": false
+        },
+        "vertical": {
+          "value": 1012.976806640625,
+          "threshold": 150,
+          "margin": 862.976806640625,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 607.618889424079,
+      "return_m": 163.4755859375,
+      "cat_clear": false,
+      "return_clear": true,
+      "steep_max_run_m": 139.2426406871193,
+      "pct_35_plus": 4.124509306509622,
+      "state_easement_m2": 4083456.6205000696,
+      "land_trust_m2": 4082215.331540837,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49034109101010000",
+        "49034116101010000",
+        "49034117301010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 595.0361328125,
+      "road_10m": 55.4557598574637,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49034109101010000",
+          "layer": "pad",
+          "area_m2": 17235.53062542957,
+          "max_depth_m": 10.166229540381346,
+          "fraction": 0.006700500753406445,
+          "bounds_utm12": [
+            500137.78202197293,
+            5008962.551078401,
+            501755.85668409907,
+            5010572.578605252
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49034116101010000",
+          "layer": "pad",
+          "area_m2": 5574.052305630063,
+          "max_depth_m": 3.2094183650801353,
+          "fraction": 0.008646312935628338,
+          "bounds_utm12": [
+            500144.25668310997,
+            5007753.673637673,
+            501139.30662457464,
+            5008961.790169645
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49034117301010000",
+          "layer": "pad",
+          "area_m2": 11701.897495570269,
+          "max_depth_m": 5.411356560173523,
+          "fraction": 0.0045241228541202504,
+          "bounds_utm12": [
+            498535.9550124195,
+            5007351.227540647,
+            500145.92848551174,
+            5008963.5119279325
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49034109101010000",
+          "layer": "state",
+          "area_m2": 8.620729758031292,
+          "max_depth_m": 0.0055543057990081,
+          "fraction": 3.3514028371936112e-06,
+          "bounds_utm12": [
+            500137.78207493847,
+            5008962.3469223855,
+            501736.1390315715,
+            5010568.959176804
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49034116101010000",
+          "layer": "state",
+          "area_m2": 7.650923662926521,
+          "max_depth_m": 0.00560437906196342,
+          "fraction": 1.1867897287122608e-05,
+          "bounds_utm12": [
+            500144.27120473655,
+            5007753.673637673,
+            501139.30662457464,
+            5008962.888185323
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49034117301010000",
+          "layer": "state",
+          "area_m2": 10.928143088657048,
+          "max_depth_m": 0.0055593383082576785,
+          "fraction": 4.224978207098903e-06,
+          "bounds_utm12": [
+            498535.9111880907,
+            5007351.210902617,
+            500145.9478753285,
+            5008966.498158832
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "06042722448010000",
+        "06042722448100000",
+        "06042722448200000"
+      ],
+      "category": "matching",
+      "vertical_10m": 590.664794921875,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "06042722448010000",
+          "layer": "pad",
+          "area_m2": 90.54131756675646,
+          "max_depth_m": 0.7726814023507262,
+          "fraction": 0.0007987562599164125,
+          "bounds_utm12": [
+            473780.01349319343,
+            5016810.592916846,
+            473978.34562811034,
+            5016814.974170656
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 1916.7833759416365,
+      "window": "window-OB-014",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 591.42578125,
+          "threshold": 150,
+          "margin": 441.42578125,
+          "pass": true,
+          "ski_ac": 24.917118245623083
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 33.1513671875,
+          "threshold": 150,
+          "margin": -116.8486328125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.17938812460316753,
+          "threshold": 3,
+          "margin": -2.8206118753968323,
+          "pass": false
+        },
+        "vertical": {
+          "value": 591.42578125,
+          "threshold": 150,
+          "margin": 441.42578125,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 591.42578125,
+      "return_m": 33.1513671875,
+      "cat_clear": false,
+      "return_clear": true,
+      "steep_max_run_m": 201.55129855222083,
+      "pct_35_plus": 49.255109186986694,
+      "state_easement_m2": 0.0,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "30109002201010000",
+        "30109003101010000",
+        "30109004101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 573.6867425128858,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "30109002201010000",
+          "layer": "pad",
+          "area_m2": 1330281.03128149,
+          "max_depth_m": 425.8914332351744,
+          "fraction": 0.9999817726521149,
+          "bounds_utm12": [
+            349367.34641227056,
+            5089800.271675184,
+            350346.4629491118,
+            5091388.814340961
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109003101010000",
+          "layer": "pad",
+          "area_m2": 2519174.229145434,
+          "max_depth_m": 783.3668546740594,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            347760.07698220114,
+            5089820.3704182,
+            349405.1391115028,
+            5091426.736050127
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109004101010000",
+          "layer": "pad",
+          "area_m2": 2505297.3373690653,
+          "max_depth_m": 766.6200011954113,
+          "fraction": 0.9999999999999998,
+          "bounds_utm12": [
+            346154.26102578954,
+            5089862.730305201,
+            347797.4729222633,
+            5091465.754685395
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109002201010000",
+          "layer": "state",
+          "area_m2": 1330305.27921862,
+          "max_depth_m": 425.8914332351744,
+          "fraction": 1.000000000000009,
+          "bounds_utm12": [
+            349367.34641227056,
+            5089800.271675184,
+            350346.4886057287,
+            5091388.814340961
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109003101010000",
+          "layer": "state",
+          "area_m2": 2519174.229145434,
+          "max_depth_m": 783.3668546740594,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            347760.07698220114,
+            5089820.3704182,
+            349405.1391115028,
+            5091426.736050127
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109004101010000",
+          "layer": "state",
+          "area_m2": 2505297.3373690653,
+          "max_depth_m": 766.6200011954113,
+          "fraction": 0.9999999999999998,
+          "bounds_utm12": [
+            346154.26102578954,
+            5089862.730305201,
+            347797.4729222633,
+            5091465.754685395
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "excluded",
+      "reason": "public exclusion",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "56439507101010000",
+        "56439508101010000",
+        "56439517101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 560.48842617728,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "56439508101010000",
+          "layer": "pad",
+          "area_m2": 364.18429613102904,
+          "max_depth_m": 0.23427432287265437,
+          "fraction": 0.00014023701309466536,
+          "bounds_utm12": [
+            171256.43226103223,
+            5386330.111065251,
+            171657.2185829311,
+            5387962.831850224
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56439517101010000",
+          "layer": "pad",
+          "area_m2": 1399.5365902841518,
+          "max_depth_m": 0.6585582470525857,
+          "fraction": 0.0005380128754091303,
+          "bounds_utm12": [
+            169872.48653198231,
+            5384720.399659158,
+            171572.20671832183,
+            5386330.12392191
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56439507101010000",
+          "layer": "state",
+          "area_m2": 3.621825918277556,
+          "max_depth_m": 0.0022690222781229694,
+          "fraction": 1.502455599815591e-06,
+          "bounds_utm12": [
+            168475.1273543742,
+            5386511.3619332425,
+            168565.19750806087,
+            5388124.99315228
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56439517101010000",
+          "layer": "state",
+          "area_m2": 17.539185834942383,
+          "max_depth_m": 0.010904124971815182,
+          "fraction": 6.742451657856663e-06,
+          "bounds_utm12": [
+            169872.48868030778,
+            5384720.399659158,
+            171484.48120317847,
+            5384812.234674884
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 1303.6368320685715,
+      "window": "window-OB-016",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 550.3675624626785,
+          "threshold": 150,
+          "margin": 400.3675624626785,
+          "pass": true,
+          "ski_ac": 864.6889424173705
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 126.784423828125,
+          "threshold": 150,
+          "margin": -23.215576171875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.689647044905335,
+          "threshold": 3,
+          "margin": 3.689647044905335,
+          "pass": true
+        },
+        "vertical": {
+          "value": 742.2872314453125,
+          "threshold": 150,
+          "margin": 592.2872314453125,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 550.3675624626785,
+      "return_m": 126.784423828125,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 222.0,
+      "pct_35_plus": 10.222277038092946,
+      "state_easement_m2": 7608093.635534504,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49016705301010000",
+        "49025931301010000",
+        "49025932201010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 552.1484072753128,
+      "road_10m": 156.10963564222345,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49016705301010000",
+          "layer": "pad",
+          "area_m2": 11254.893912965257,
+          "max_depth_m": 14.470830727529632,
+          "fraction": 0.004408910493202663,
+          "bounds_utm12": [
+            507624.572504469,
+            4990950.40240388,
+            507639.1909896059,
+            4992548.943239187
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025931301010000",
+          "layer": "pad",
+          "area_m2": 21067.02951777474,
+          "max_depth_m": 12.169969613312006,
+          "fraction": 0.008104975828363512,
+          "bounds_utm12": [
+            506011.72458663187,
+            4992542.809955042,
+            507632.0181770996,
+            4994144.467110283
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025932201010000",
+          "layer": "pad",
+          "area_m2": 8.438091302140618,
+          "max_depth_m": 2.077092794427014,
+          "fraction": 4.412973225273899e-06,
+          "bounds_utm12": [
+            507632.01269477507,
+            4992548.909589124,
+            507634.0992525001,
+            4992552.993157972
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49016705301010000",
+          "layer": "state",
+          "area_m2": 46.93926065012117,
+          "max_depth_m": 0.09556790088914432,
+          "fraction": 1.8387645447736608e-05,
+          "bounds_utm12": [
+            507624.572504469,
+            4990950.40240388,
+            509228.6427546698,
+            4992157.569104184
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025931301010000",
+          "layer": "state",
+          "area_m2": 35.908242466715244,
+          "max_depth_m": 0.12774456717168287,
+          "fraction": 1.3814735342075156e-05,
+          "bounds_utm12": [
+            506011.72458663187,
+            4992542.809955042,
+            507631.8881482507,
+            4994144.434492628
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "30109005301010000",
+        "30109009101010000",
+        "30109016101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 536.7126121409751,
+      "road_10m": 852.9354627054914,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "30109005301010000",
+          "layer": "pad",
+          "area_m2": 1941558.1408203414,
+          "max_depth_m": 387.745749432091,
+          "fraction": 0.9769165064443751,
+          "bounds_utm12": [
+            344072.1050141576,
+            5088299.580766541,
+            346446.36095898994,
+            5090618.304166137
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109009101010000",
+          "layer": "pad",
+          "area_m2": 2531640.478099097,
+          "max_depth_m": 731.4443964591771,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            346116.39497799514,
+            5088252.85013373,
+            347760.07698220114,
+            5089903.14900858
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109016101010000",
+          "layer": "pad",
+          "area_m2": 2559134.9365449417,
+          "max_depth_m": 805.2055822894667,
+          "fraction": 1.0000000000000024,
+          "bounds_utm12": [
+            346079.0005130576,
+            5086648.118617335,
+            347726.162181452,
+            5088293.5355909355
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109005301010000",
+          "layer": "state",
+          "area_m2": 1987435.085816018,
+          "max_depth_m": 387.745749432091,
+          "fraction": 1.0000000000000102,
+          "bounds_utm12": [
+            344072.1050141576,
+            5088299.580766541,
+            346446.36095898994,
+            5090618.304166137
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109009101010000",
+          "layer": "state",
+          "area_m2": 2531640.478099097,
+          "max_depth_m": 731.4443964591771,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            346116.39497799514,
+            5088252.85013373,
+            347760.07698220114,
+            5089903.14900858
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "30109016101010000",
+          "layer": "state",
+          "area_m2": 2559134.936544935,
+          "max_depth_m": 805.2055822894667,
+          "fraction": 1.0,
+          "bounds_utm12": [
+            346079.0005130576,
+            5086648.118617335,
+            347726.162181452,
+            5088293.5355909355
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "excluded",
+      "reason": "public exclusion",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "49060501101010000",
+        "49060502101010000",
+        "49060503101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 514.0431902973464,
+      "road_10m": 496.4965038661575,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49060501101010000",
+          "layer": "pad",
+          "area_m2": 18996.115252578966,
+          "max_depth_m": 13.173700318462231,
+          "fraction": 0.007463839205469146,
+          "bounds_utm12": [
+            514397.2957492297,
+            5039756.193586136,
+            515995.2993381334,
+            5041312.0541825155
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49060503101010000",
+          "layer": "pad",
+          "area_m2": 4577.192347134332,
+          "max_depth_m": 6.962833446831676,
+          "fraction": 0.0018601142819990775,
+          "bounds_utm12": [
+            511138.97816922533,
+            5039735.658270748,
+            512559.10877513496,
+            5039745.4507812895
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49060501101010000",
+          "layer": "state",
+          "area_m2": 8.934748913781284,
+          "max_depth_m": 0.005556628967948533,
+          "fraction": 3.5105877358082426e-06,
+          "bounds_utm12": [
+            514361.5752318465,
+            5039754.112689865,
+            515994.2190318734,
+            5039756.2193175
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49060502101010000",
+          "layer": "state",
+          "area_m2": 8.774307767471871,
+          "max_depth_m": 0.005442638656056435,
+          "fraction": 3.53512946865319e-06,
+          "bounds_utm12": [
+            512748.85315195523,
+            5039746.603328555,
+            514361.57528158097,
+            5039754.118132474
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49060503101010000",
+          "layer": "state",
+          "area_m2": 10.860109940276756,
+          "max_depth_m": 0.005548569837357072,
+          "fraction": 4.413414178811236e-06,
+          "bounds_utm12": [
+            511130.5640295851,
+            5039735.658270748,
+            512748.8531774203,
+            5041265.188262268
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25033601101010000",
+        "25033602101010000",
+        "25033603101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 511.41455078125,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25033603101010000",
+          "layer": "pad",
+          "area_m2": 426.95214539246774,
+          "max_depth_m": 0.32695429618796,
+          "fraction": 0.00020539431535211234,
+          "bounds_utm12": [
+            462737.4195817131,
+            5011180.43819629,
+            463544.0287476448,
+            5012045.662208425
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25033603101010000",
+          "layer": "state",
+          "area_m2": 2.147283557024849,
+          "max_depth_m": 0.0013513677585795325,
+          "fraction": 1.0329959477227824e-06,
+          "bounds_utm12": [
+            462735.8217992188,
+            5010376.130423757,
+            462739.64201862726,
+            5012045.662208425
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-020",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 509.490496633955,
+          "threshold": 150,
+          "margin": 359.490496633955,
+          "pass": true,
+          "ski_ac": 551.8572360606613
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 103.908935546875,
+          "threshold": 150,
+          "margin": -46.091064453125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.611973279852096,
+          "threshold": 3,
+          "margin": 1.611973279852096,
+          "pass": true
+        },
+        "vertical": {
+          "value": 512.201416015625,
+          "threshold": 150,
+          "margin": 362.201416015625,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 509.490496633955,
+      "return_m": 103.908935546875,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 86.48528137423857,
+      "pct_35_plus": 6.750225504496423,
+      "state_easement_m2": 186165.73180471582,
+      "land_trust_m2": 185806.22639859692,
+      "exchange_m2": 262.9903324860772
+    },
+    {
+      "parcels": [
+        "47169401101010000",
+        "47169607101010000",
+        "47169618101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 510.2203007092585,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "47169401101010000",
+          "layer": "pad",
+          "area_m2": 249.8929286135569,
+          "max_depth_m": 0.164839856628912,
+          "fraction": 8.65673270386563e-05,
+          "bounds_utm12": [
+            486226.4120268192,
+            5148376.91438083,
+            487757.3331340071,
+            5148377.6507235095
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "47169607101010000",
+          "layer": "pad",
+          "area_m2": 258.5759267697091,
+          "max_depth_m": 0.2732049983652047,
+          "fraction": 0.00010383473490439226,
+          "bounds_utm12": [
+            487757.169127855,
+            5145211.6796899205,
+            487759.2808355063,
+            5146161.91898463
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "47169618101010000",
+          "layer": "pad",
+          "area_m2": 327.7520742669555,
+          "max_depth_m": 0.2753654963807662,
+          "fraction": 0.00018143372134364882,
+          "bounds_utm12": [
+            487755.20555056183,
+            5144016.829122402,
+            487757.4423227237,
+            5145211.685579689
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "47169607101010000",
+          "layer": "state",
+          "area_m2": 1.068900820311744,
+          "max_depth_m": 0.0013822477801438797,
+          "fraction": 4.2923188829950736e-07,
+          "bounds_utm12": [
+            487757.4494325386,
+            5145352.396762712,
+            487759.01171904703,
+            5146162.097553234
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "47169618101010000",
+          "layer": "state",
+          "area_m2": 9.21439355510186,
+          "max_depth_m": 0.12577411451720483,
+          "fraction": 5.1008119975020345e-06,
+          "bounds_utm12": [
+            487755.20555056183,
+            5144016.829122402,
+            487756.8041390427,
+            5144966.598553347
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "pass",
+      "floor_m": 2076.8768672594915,
+      "window": "window-OB-021",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 510.2837772717585,
+          "threshold": 150,
+          "margin": 360.2837772717585,
+          "pass": true,
+          "ski_ac": 575.8669833455369
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 192.2021484375,
+          "threshold": 150,
+          "margin": 42.2021484375,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.805145542505436,
+          "threshold": 3,
+          "margin": 1.805145542505436,
+          "pass": true
+        },
+        "vertical": {
+          "value": 739.192626953125,
+          "threshold": 150,
+          "margin": 589.192626953125,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 510.2837772717585,
+      "return_m": 192.2021484375,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 62.91168824543141,
+      "pct_35_plus": 0.3076117628934544,
+      "state_easement_m2": 9.200404357982762,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49111602101010000",
+        "49111611101010000",
+        "49111612101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 499.48944909687407,
+      "road_10m": 12.911436889939283,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49111602101010000",
+          "layer": "pad",
+          "area_m2": 282.0521035167179,
+          "max_depth_m": 0.1798811514718187,
+          "fraction": 0.00010888511463529797,
+          "bounds_utm12": [
+            551574.0055810414,
+            5089609.651303844,
+            553179.1888800855,
+            5089622.978248413
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49111612101010000",
+          "layer": "pad",
+          "area_m2": 282.9323437135589,
+          "max_depth_m": 0.18227748349262626,
+          "fraction": 0.0001091451628948799,
+          "bounds_utm12": [
+            553198.2491286641,
+            5088012.024874177,
+            554809.2230933047,
+            5088025.758541105
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "unverified",
+      "reason": "unverified R0 floor",
+      "floor_m": null,
+      "same_owner": true,
+      "state_easement_m2": 0.0,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49025811201010000",
+        "49025812101010000",
+        "49025814101010000"
+      ],
+      "category": "matching",
+      "vertical_10m": 496.1823428221878,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49025812101010000",
+          "layer": "pad",
+          "area_m2": 54.77156655204473,
+          "max_depth_m": 5.550754078698622,
+          "fraction": 2.1121055088569374e-05,
+          "bounds_utm12": [
+            505970.45807673095,
+            5000578.501910177,
+            505980.3253049034,
+            5000584.120284627
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025814101010000",
+          "layer": "pad",
+          "area_m2": 7513.092910079802,
+          "max_depth_m": 11.601190518937212,
+          "fraction": 0.011644976773060483,
+          "bounds_utm12": [
+            504352.9078639871,
+            4998162.6309244605,
+            504364.5632849124,
+            4998951.723795302
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025811201010000",
+          "layer": "state",
+          "area_m2": 4.4236010734939875,
+          "max_depth_m": 0.005557956346563585,
+          "fraction": 2.2852839946165495e-06,
+          "bounds_utm12": [
+            502749.9082406123,
+            4998960.656979394,
+            503557.84473180684,
+            4998962.717284009
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025812101010000",
+          "layer": "state",
+          "area_m2": 8.74596987443845,
+          "max_depth_m": 0.005441641170810387,
+          "fraction": 3.3726278642305242e-06,
+          "bounds_utm12": [
+            504361.8515397895,
+            4998966.294955004,
+            505970.15637555893,
+            4998974.144478152
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "49025814101010000",
+          "layer": "state",
+          "area_m2": 5.485212340788105,
+          "max_depth_m": 0.005550725461021828,
+          "fraction": 8.501847517163705e-06,
+          "bounds_utm12": [
+            503557.8434580254,
+            4998160.28608803,
+            504364.5632849124,
+            4998960.656988291
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25042535101010000",
+        "25042536101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 825.65966796875,
+      "road_10m": 38.29606127673043,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25042535101010000",
+          "layer": "pad",
+          "area_m2": 126.54880704831211,
+          "max_depth_m": 0.3205181981086135,
+          "fraction": 5.0864291444523984e-05,
+          "bounds_utm12": [
+            464348.0851679968,
+            5013221.705792977,
+            464348.51368903153,
+            5013616.97564145
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042535101010000",
+          "layer": "state",
+          "area_m2": 0.538347994491378,
+          "max_depth_m": 0.0013626403334973743,
+          "fraction": 2.1638046165010982e-07,
+          "bounds_utm12": [
+            464348.08522047504,
+            5013221.902453974,
+            464348.19446869055,
+            5013616.971061067
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "steep terrain review",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-007",
+      "road_m": 38.29606082474026,
+      "gates": {
+        "floor": {
+          "value": 829.679931640625,
+          "threshold": 150,
+          "margin": 679.679931640625,
+          "pass": true,
+          "ski_ac": 625.7390269601476
+        },
+        "road": {
+          "value": 38.29606082474026,
+          "threshold": 1000,
+          "margin": 961.7039391752597,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 195.72607421875,
+          "threshold": 150,
+          "margin": 45.72607421875,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.2112845192987503,
+          "threshold": 3,
+          "margin": 0.2112845192987503,
+          "pass": true
+        },
+        "vertical": {
+          "value": 829.679931640625,
+          "threshold": 150,
+          "margin": 679.679931640625,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 829.679931640625,
+      "return_m": 195.72607421875,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 155.73506473629436,
+      "pct_35_plus": 8.782435623858161,
+      "state_easement_m2": 5658.845753527,
+      "land_trust_m2": 5839.460694743331,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "06042723401010000",
+        "06042725101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 779.1927490234375,
+      "road_10m": 60.37734042208016,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "06042723401010000",
+          "layer": "pad",
+          "area_m2": 84.51007881360358,
+          "max_depth_m": 0.1070936213980686,
+          "fraction": 8.411536262535375e-05,
+          "bounds_utm12": [
+            474768.52718671045,
+            5015994.663764055,
+            475568.33879170613,
+            5016000.201675243
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "06042725101010000",
+          "layer": "pad",
+          "area_m2": 117.36640149210865,
+          "max_depth_m": 0.07335725412430862,
+          "fraction": 6.713481531166234e-05,
+          "bounds_utm12": [
+            475561.12048790074,
+            5015181.883133216,
+            477176.0345179665,
+            5015190.992848413
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 1916.328813381069,
+      "window": "window-OB-025",
+      "road_m": 60.377340822498205,
+      "gates": {
+        "floor": {
+          "value": 781.673583984375,
+          "threshold": 150,
+          "margin": 631.673583984375,
+          "pass": true,
+          "ski_ac": 549.4664914949665
+        },
+        "road": {
+          "value": 60.377340822498205,
+          "threshold": 1000,
+          "margin": 939.6226591775018,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 139.822509765625,
+          "threshold": 150,
+          "margin": -10.177490234375,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 2.9930357603628943,
+          "threshold": 3,
+          "margin": -0.0069642396371057,
+          "pass": false
+        },
+        "vertical": {
+          "value": 781.673583984375,
+          "threshold": 150,
+          "margin": 631.673583984375,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 781.673583984375,
+      "return_m": 139.822509765625,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 145.88225099390857,
+      "pct_35_plus": 15.54597400559638,
+      "state_easement_m2": 624.4249909847232,
+      "land_trust_m2": 74.7651598840821,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "25033613101010000",
+        "25033624101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 700.745849609375,
+      "road_10m": 446.87764588024413,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25033624101010000",
+          "layer": "state",
+          "area_m2": 7.716274986798788,
+          "max_depth_m": 0.005950577128795825,
+          "fraction": 2.9965352582003464e-06,
+          "bounds_utm12": [
+            466147.41999562044,
+            5005523.7793927025,
+            467547.8158749372,
+            5005529.3639726145
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-026",
+      "road_m": 446.87764584919853,
+      "gates": {
+        "floor": {
+          "value": 702.95361328125,
+          "threshold": 150,
+          "margin": 552.95361328125,
+          "pass": true,
+          "ski_ac": 578.7203091853382
+        },
+        "road": {
+          "value": 446.87764584919853,
+          "threshold": 1000,
+          "margin": 553.1223541508015,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 100.335205078125,
+          "threshold": 150,
+          "margin": -49.664794921875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.505404860410597,
+          "threshold": 3,
+          "margin": 0.505404860410597,
+          "pass": true
+        },
+        "vertical": {
+          "value": 702.95361328125,
+          "threshold": 150,
+          "margin": 552.95361328125,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 702.95361328125,
+      "return_m": 100.335205078125,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 254.00714267493652,
+      "pct_35_plus": 10.511626769006002,
+      "state_easement_m2": 159.80917003016464,
+      "land_trust_m2": 766.3472983247515,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "32052722401010000",
+        "32052831301010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 594.9923685888702,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "32052722401010000",
+          "layer": "pad",
+          "area_m2": 142238.2342946245,
+          "max_depth_m": 39.35775909905071,
+          "fraction": 0.0863368836859458,
+          "bounds_utm12": [
+            588405.9535159814,
+            5023435.347293114,
+            593017.491652316,
+            5026158.35910018
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "32052831301010000",
+          "layer": "pad",
+          "area_m2": 35707.93738477758,
+          "max_depth_m": 26.060340319769352,
+          "fraction": 0.09529541101710795,
+          "bounds_utm12": [
+            593064.7577716701,
+            5022849.536034387,
+            594721.0718138318,
+            5023529.392716877
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "32052722401010000",
+          "layer": "state",
+          "area_m2": 33.3399201972088,
+          "max_depth_m": 0.22119761312555491,
+          "fraction": 2.0236927338417577e-05,
+          "bounds_utm12": [
+            588410.3356621584,
+            5023435.347293114,
+            593050.675505546,
+            5026158.35910018
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "32052831301010000",
+          "layer": "state",
+          "area_m2": 65.69748890271293,
+          "max_depth_m": 0.7135026379718981,
+          "fraction": 0.00017532990327368678,
+          "bounds_utm12": [
+            592773.4185545581,
+            5022849.536034387,
+            594803.7637252379,
+            5023961.6264435295
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": false
+    },
+    {
+      "parcels": [
+        "06042722418050000",
+        "06042723302010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 576.71142578125,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "06042723302010000",
+          "layer": "pad",
+          "area_m2": 83.28550895511853,
+          "max_depth_m": 0.10457401403682498,
+          "fraction": 0.0001043334381136412,
+          "bounds_utm12": [
+            473968.4492128556,
+            5016000.097678039,
+            474768.52828235296,
+            5016005.635972335
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 1916.7833759416365,
+      "window": "window-OB-014",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 577.71923828125,
+          "threshold": 150,
+          "margin": 427.71923828125,
+          "pass": true,
+          "ski_ac": 134.3331572108507
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 70.70068359375,
+          "threshold": 150,
+          "margin": -79.29931640625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.9900622934828472,
+          "threshold": 3,
+          "margin": -2.0099377065171526,
+          "pass": false
+        },
+        "vertical": {
+          "value": 577.71923828125,
+          "threshold": 150,
+          "margin": 427.71923828125,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 577.71923828125,
+      "return_m": 70.70068359375,
+      "cat_clear": false,
+      "return_clear": true,
+      "steep_max_run_m": 214.58073580374364,
+      "pct_35_plus": 33.39008363201912,
+      "state_easement_m2": 798218.9200580793,
+      "land_trust_m2": 797820.1065366542,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "25042501301010000",
+        "25042607101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 535.623291015625,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25042501301010000",
+          "layer": "pad",
+          "area_m2": 121.94622746065025,
+          "max_depth_m": 0.19137861302944353,
+          "fraction": 0.00019050509439966912,
+          "bounds_utm12": [
+            466160.8710670313,
+            5020879.596720671,
+            466801.5694853938,
+            5020881.625786935
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042607101010000",
+          "layer": "pad",
+          "area_m2": 464.1594504022588,
+          "max_depth_m": 0.35617394566967453,
+          "fraction": 0.0002835305649541109,
+          "bounds_utm12": [
+            466795.110060644,
+            5020072.127047575,
+            469153.8490646195,
+            5020098.062100019
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042607101010000",
+          "layer": "state",
+          "area_m2": 0.033268394249264865,
+          "max_depth_m": 0.0013312662934635766,
+          "fraction": 2.032191008593166e-08,
+          "bounds_utm12": [
+            467612.41075496824,
+            5020072.325330065,
+            467612.5453903732,
+            5020098.062100019
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2200.692145732171,
+      "window": "window-OB-029",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 539.728515625,
+          "threshold": 150,
+          "margin": 389.728515625,
+          "pass": true,
+          "ski_ac": 281.84988073373756
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 258.732177734375,
+          "threshold": 150,
+          "margin": 108.732177734375,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 2.223507610017743,
+          "threshold": 3,
+          "margin": -0.776492389982257,
+          "pass": false
+        },
+        "vertical": {
+          "value": 539.728515625,
+          "threshold": 150,
+          "margin": 389.728515625,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 539.728515625,
+      "return_m": 258.732177734375,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 42.426406871192846,
+      "pct_35_plus": 1.5804058140592079,
+      "state_easement_m2": 114.80722150168637,
+      "land_trust_m2": 412.1097046231364,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "13117709101010000",
+        "13117710101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 515.698486328125,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "13117710101010000",
+          "layer": "pad",
+          "area_m2": 9090.177043121052,
+          "max_depth_m": 7.646751188606199,
+          "fraction": 0.003446427946666616,
+          "bounds_utm12": [
+            263087.2299990119,
+            5100524.097702982,
+            263152.0089927091,
+            5102149.898510124
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": false
+    },
+    {
+      "parcels": [
+        "43169518301010000",
+        "43169519101010000"
+      ],
+      "category": "mixed",
+      "vertical_10m": 492.16869275159615,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "43169518301010000",
+          "layer": "pad",
+          "area_m2": 122.73230189301417,
+          "max_depth_m": 0.311372652406762,
+          "fraction": 0.0001776472193256464,
+          "bounds_utm12": [
+            487754.39855755575,
+            5143599.34217245,
+            487755.4808902754,
+            5144016.874100796
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "43169519101010000",
+          "layer": "pad",
+          "area_m2": 500.2661602884156,
+          "max_depth_m": 0.3111234880738274,
+          "fraction": 0.0002000020189378844,
+          "bounds_utm12": [
+            487750.01918123686,
+            5141987.011398932,
+            487754.70993022184,
+            5143599.342712638
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "43169518301010000",
+          "layer": "state",
+          "area_m2": 15.598310228205293,
+          "max_depth_m": 0.10663639968870738,
+          "fraction": 2.257756430442361e-05,
+          "bounds_utm12": [
+            487754.39855755575,
+            5143599.342708609,
+            487755.3314666909,
+            5144016.847709606
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "43169519101010000",
+          "layer": "state",
+          "area_m2": 3.0196240588986107,
+          "max_depth_m": 0.004509428183230822,
+          "fraction": 1.207219188811313e-06,
+          "bounds_utm12": [
+            487750.01918123686,
+            5141987.011859494,
+            487754.4008798437,
+            5143599.342712638
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "pass",
+      "floor_m": 2076.8768672594915,
+      "window": "window-OB-021",
+      "road_m": 0.0,
+      "gates": {
+        "floor": {
+          "value": 495.89990234375,
+          "threshold": 150,
+          "margin": 345.89990234375,
+          "pass": true,
+          "ski_ac": 417.9399572068198
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 279.1904296875,
+          "threshold": 150,
+          "margin": 129.1904296875,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.5885251954170365,
+          "threshold": 3,
+          "margin": 0.5885251954170365,
+          "pass": true
+        },
+        "vertical": {
+          "value": 495.89990234375,
+          "threshold": 150,
+          "margin": 345.89990234375,
+          "pass": true
+        }
+      },
+      "same_owner": false,
+      "vertical_m": 495.89990234375,
+      "return_m": 279.1904296875,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 84.85281374238572,
+      "pct_35_plus": 1.2101219426235286,
+      "state_easement_m2": 0.0,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "35382126301010000"
+      ],
+      "category": "single",
+      "vertical_10m": 702.00341796875,
+      "road_10m": 284.6244753758022,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "35382126301010000",
+          "layer": "pad",
+          "area_m2": 4947288.346026018,
+          "max_depth_m": 820.7039939403492,
+          "fraction": 0.9084885310686169,
+          "bounds_utm12": [
+            149761.1509559183,
+            5332802.676935804,
+            151992.54986998148,
+            5337159.640546356
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "35382126301010000",
+          "layer": "state",
+          "area_m2": 5445625.538284704,
+          "max_depth_m": 820.7039939403492,
+          "fraction": 0.9999999999999998,
+          "bounds_utm12": [
+            149761.1509559183,
+            5332802.676935804,
+            151992.54986998148,
+            5337159.640546356
+          ],
+          "status": "boundary_review"
+        }
+      ],
+      "tier": "excluded",
+      "reason": "public exclusion",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "56439529101010000"
+      ],
+      "category": "single",
+      "vertical_10m": 515.8132552788425,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "56439529101010000",
+          "layer": "pad",
+          "area_m2": 1429.4179694739296,
+          "max_depth_m": 0.6901317854039153,
+          "fraction": 0.0005518838419326652,
+          "bounds_utm12": [
+            169677.99233942002,
+            5381512.287981915,
+            171393.92397770094,
+            5383108.786389508
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56439529101010000",
+          "layer": "state",
+          "area_m2": 21.049924061254824,
+          "max_depth_m": 0.010904538942323861,
+          "fraction": 8.127163091136752e-06,
+          "bounds_utm12": [
+            169677.99233942002,
+            5381512.287981915,
+            171289.4410364307,
+            5383203.257239919
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "unverified",
+      "reason": "unverified R0 floor",
+      "floor_m": null,
+      "same_owner": true,
+      "state_easement_m2": 2589375.7492938926,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "25042534401010000"
+      ],
+      "category": "single",
+      "vertical_10m": 499.0498046875,
+      "road_10m": 673.1630427103202,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25042534401010000",
+          "layer": "pad",
+          "area_m2": 536.2162088352629,
+          "max_depth_m": 0.37985833745992936,
+          "fraction": 0.000676369297342874,
+          "bounds_utm12": [
+            463543.6979319637,
+            5012041.114916626,
+            464348.0852189857,
+            5013227.16916592
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "25042534401010000",
+          "layer": "state",
+          "area_m2": 1.5504374615440348,
+          "max_depth_m": 0.0013572591471478043,
+          "fraction": 1.9556818297538286e-06,
+          "bounds_utm12": [
+            463543.697943974,
+            5012041.122195157,
+            463947.2030925199,
+            5013227.16916592
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-007",
+      "road_m": 673.1630427225249,
+      "gates": {
+        "floor": {
+          "value": 507.385498046875,
+          "threshold": 150,
+          "margin": 357.385498046875,
+          "pass": true,
+          "ski_ac": 148.9133631389393
+        },
+        "road": {
+          "value": 673.1630427225249,
+          "threshold": 1000,
+          "margin": 326.8369572774751,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 210.91455078125,
+          "threshold": 150,
+          "margin": 60.91455078125,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 1.2496596596594163,
+          "threshold": 3,
+          "margin": -1.7503403403405837,
+          "pass": false
+        },
+        "vertical": {
+          "value": 507.385498046875,
+          "threshold": 150,
+          "margin": 357.385498046875,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 507.385498046875,
+      "return_m": 210.91455078125,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 119.09545442950505,
+      "pct_35_plus": 8.696934965899935,
+      "state_easement_m2": 789358.6310118514,
+      "land_trust_m2": 789517.6788289493,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "25051229101010000"
+      ],
+      "category": "single",
+      "vertical_10m": 498.62645778345404,
+      "road_10m": 533.3008500897337,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25051229101010000",
+          "layer": "pad",
+          "area_m2": 75.47908984422875,
+          "max_depth_m": 0.1892420652967055,
+          "fraction": 0.0001164066282505252,
+          "bounds_utm12": [
+            460859.8296267711,
+            5025230.813516548,
+            461262.5587053213,
+            5025232.68069573
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "fail",
+      "floor_m": 2200.692145732171,
+      "window": "window-OB-010",
+      "road_m": 533.3008497354683,
+      "gates": {
+        "floor": {
+          "value": 500.83470973657904,
+          "threshold": 150,
+          "margin": 350.83470973657904,
+          "pass": true,
+          "ski_ac": 114.84024919381335
+        },
+        "road": {
+          "value": 533.3008497354683,
+          "threshold": 1000,
+          "margin": 466.6991502645317,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 48.812744140625,
+          "threshold": 150,
+          "margin": -101.187255859375,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.976328204137374,
+          "threshold": 3,
+          "margin": -2.023671795862626,
+          "pass": false
+        },
+        "vertical": {
+          "value": 574.08447265625,
+          "threshold": 150,
+          "margin": 424.08447265625,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 500.83470973657904,
+      "return_m": 48.812744140625,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 66.72792206135786,
+      "pct_35_plus": 5.092586161390251,
+      "state_easement_m2": 648293.1802761075,
+      "land_trust_m2": 648408.8662183443,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49051803101010000"
+      ],
+      "category": "single",
+      "vertical_10m": 494.7910530656991,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49051803101010000",
+          "layer": "pad",
+          "area_m2": 48779.17108683765,
+          "max_depth_m": 36.470498415026654,
+          "fraction": 0.020165391303007877,
+          "bounds_utm12": [
+            512764.40438809694,
+            5030084.966279491,
+            512846.8636810053,
+            5031682.177984513
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49051803101010000",
+          "layer": "state",
+          "area_m2": 12.163258389329428,
+          "max_depth_m": 0.008435155826613177,
+          "fraction": 5.02831145908106e-06,
+          "bounds_utm12": [
+            511281.121546009,
+            5030084.966279491,
+            512846.8636810053,
+            5031685.88180808
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    },
+    {
+      "parcels": [
+        "25033610101010000"
+      ],
+      "category": "single",
+      "vertical_10m": 479.909912109375,
+      "road_10m": 646.969819026474,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "25033610101010000",
+          "layer": "state",
+          "area_m2": 7.111586397894889e-06,
+          "max_depth_m": 0.001285378627449419,
+          "fraction": 2.750549369850088e-12,
+          "bounds_utm12": [
+            462734.8982765165,
+            5008766.656794304,
+            462734.89956514863,
+            5008766.662351056
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "pass",
+      "floor_m": 2212.47996235042,
+      "window": "window-OB-020",
+      "road_m": 646.969818622948,
+      "gates": {
+        "floor": {
+          "value": 480.870849609375,
+          "threshold": 150,
+          "margin": 330.870849609375,
+          "pass": true,
+          "ski_ac": 403.5198755659219
+        },
+        "road": {
+          "value": 646.969818622948,
+          "threshold": 1000,
+          "margin": 353.030181377052,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 348.553466796875,
+          "threshold": 150,
+          "margin": 198.553466796875,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.5729966473403616,
+          "threshold": 3,
+          "margin": 0.5729966473403616,
+          "pass": true
+        },
+        "vertical": {
+          "value": 480.870849609375,
+          "threshold": 150,
+          "margin": 330.870849609375,
+          "pass": true
+        }
+      },
+      "same_owner": true,
+      "vertical_m": 480.870849609375,
+      "return_m": 348.553466796875,
+      "cat_clear": true,
+      "return_clear": true,
+      "steep_max_run_m": 73.24264068711929,
+      "pct_35_plus": 2.8281133612257827,
+      "state_easement_m2": 0.034638915717675335,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.05891526461248107
+    },
+    {
+      "parcels": [
+        "56460731101010000"
+      ],
+      "category": "single",
+      "vertical_10m": 479.19326016165496,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "56460731101010000",
+          "layer": "pad",
+          "area_m2": 962.3134630495413,
+          "max_depth_m": 0.6046336184989218,
+          "fraction": 0.0003709312979084978,
+          "bounds_utm12": [
+            156330.62960544293,
+            5399997.778740895,
+            158037.4559189211,
+            5401604.085921943
+          ],
+          "status": "strip"
+        },
+        {
+          "parcel": "56460731101010000",
+          "layer": "state",
+          "area_m2": 21.0206325307403,
+          "max_depth_m": 0.01090469631409298,
+          "fraction": 8.102568245045615e-06,
+          "bounds_utm12": [
+            156330.62960544293,
+            5399997.7758773,
+            157937.85212472038,
+            5401701.546970128
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "unverified",
+      "reason": "unverified R0 floor",
+      "floor_m": null,
+      "same_owner": true,
+      "state_easement_m2": 2593787.608246609,
+      "land_trust_m2": 0.0,
+      "exchange_m2": 0.0
+    },
+    {
+      "parcels": [
+        "49025917401010000"
+      ],
+      "category": "single",
+      "vertical_10m": 478.0807803221878,
+      "road_10m": 0.0,
+      "forest": true,
+      "strips": [
+        {
+          "parcel": "49025917401010000",
+          "layer": "pad",
+          "area_m2": 10647.694936215828,
+          "max_depth_m": 5.749518403845104,
+          "fraction": 0.004122718670463643,
+          "bounds_utm12": [
+            507584.4620978459,
+            4997377.595783695,
+            509196.4165318201,
+            4998975.550967762
+          ],
+          "status": "boundary_review"
+        },
+        {
+          "parcel": "49025917401010000",
+          "layer": "state",
+          "area_m2": 29.636908024308923,
+          "max_depth_m": 0.09722518138482467,
+          "fraction": 1.1475219263753283e-05,
+          "bounds_utm12": [
+            507580.43635181076,
+            4997372.592446849,
+            509196.4165318201,
+            4998975.550967762
+          ],
+          "status": "strip"
+        }
+      ],
+      "tier": "boundary review",
+      "reason": "boundary review",
+      "same_owner": true
+    }
+  ],
+  "sources": {
+    "window-OB-001": {
+      "epsg": 32612,
+      "bounds": [
+        337878,
+        5100747,
+        342174,
+        5106657
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [],
+      "windows": [],
+      "reason": "no TNM products"
+    },
+    "window-OB-007": {
+      "epsg": 32612,
+      "bounds": [
+        463044,
+        5011515,
+        468072,
+        5015751
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            3049,
+            4255,
+            5029,
+            4237
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-010": {
+      "epsg": 32612,
+      "bounds": [
+        457398,
+        5021523,
+        461763,
+        5026554
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x45y503_MT_Statewide_Phase4_B22.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y503_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y503_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            0,
+            3452,
+            1769,
+            5032
+          ],
+          "crs": "EPSG:26912"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x45y503_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            7403,
+            3452,
+            2609,
+            5032
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-014": {
+      "epsg": 32612,
+      "bounds": [
+        472761,
+        5014125,
+        475455,
+        5017317
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_RavalliGraniteCusterPowder_2019_B19/TIFF/USGS_1M_12_x47y502_MT_RavalliGraniteCusterPowder_2019_B19.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase3_2021_B21/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase3_2021_B21.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            2767,
+            2689,
+            2695,
+            3193
+          ],
+          "crs": "EPSG:26912"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase3_2021_B21/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase3_2021_B21.tif",
+          "cog": true,
+          "window": [
+            2767,
+            2689,
+            2695,
+            3193
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-016": {
+      "epsg": 32611,
+      "bounds": [
+        610740,
+        5375775,
+        614916,
+        5380032
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Lincoln_D24/TIFF/USGS_1M_11_x61y538_MT_Lincoln_D24.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Lincoln_D24/TIFF/USGS_1M_11_x61y539_MT_Lincoln_D24.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Lincoln_D24/TIFF/USGS_1M_11_x61y539_MT_Lincoln_D24.tif",
+          "cog": true,
+          "window": [
+            746,
+            9974,
+            4177,
+            38
+          ],
+          "crs": "EPSG:26911"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Lincoln_D24/TIFF/USGS_1M_11_x61y538_MT_Lincoln_D24.tif",
+          "cog": true,
+          "window": [
+            746,
+            0,
+            4177,
+            4232
+          ],
+          "crs": "EPSG:26911"
+        }
+      ]
+    },
+    "window-OB-020": {
+      "epsg": 32612,
+      "bounds": [
+        462234,
+        5008260,
+        467550,
+        5012547
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y501_MT_Statewide_Phase4_B22.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            2239,
+            7459,
+            5317,
+            2553
+          ],
+          "crs": "EPSG:26912"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y501_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            2240,
+            0,
+            5317,
+            1747
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-021": {
+      "epsg": 32612,
+      "bounds": [
+        485652,
+        5141484,
+        489807,
+        5148879
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase5_D23/TIFF/USGS_1M_12_x48y515_MT_Statewide_Phase5_D23.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase5_D23/TIFF/USGS_1M_12_x48y515_MT_Statewide_Phase5_D23.tif",
+          "cog": true,
+          "window": [
+            5658,
+            1127,
+            4156,
+            7396
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-025": {
+      "epsg": 32612,
+      "bounds": [
+        474258,
+        5013075,
+        477678,
+        5016501
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_RavalliGraniteCusterPowder_2019_B19/TIFF/USGS_1M_12_x47y502_MT_RavalliGraniteCusterPowder_2019_B19.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase3_2021_B21/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase3_2021_B21.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            4264,
+            3505,
+            3421,
+            3427
+          ],
+          "crs": "EPSG:26912"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase3_2021_B21/TIFF/USGS_1M_12_x47y502_MT_Statewide_Phase3_2021_B21.tif",
+          "cog": true,
+          "window": [
+            4264,
+            3505,
+            3421,
+            3427
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-026": {
+      "epsg": 32612,
+      "bounds": [
+        465447,
+        5005023,
+        468057,
+        5009250
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y501_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y501_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            5453,
+            756,
+            2611,
+            4228
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    },
+    "window-OB-029": {
+      "epsg": 32612,
+      "bounds": [
+        465660,
+        5018805,
+        469656,
+        5021382
+      ],
+      "grid_m": 3,
+      "source_m": 1,
+      "products": [
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif",
+        "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y503_MT_Statewide_Phase4_B22.tif"
+      ],
+      "windows": [
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y503_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            5665,
+            8624,
+            3997,
+            1388
+          ],
+          "crs": "EPSG:26912"
+        },
+        {
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_Statewide_Phase4_B22/TIFF/USGS_1M_12_x46y502_MT_Statewide_Phase4_B22.tif",
+          "cog": true,
+          "window": [
+            5665,
+            0,
+            3997,
+            1202
+          ],
+          "crs": "EPSG:26912"
+        }
+      ]
+    }
+  },
+  "tiers": {
+    "matching": {
+      "boundary review": 11,
+      "unverified": 3,
+      "fail": 6,
+      "excluded": 3,
+      "pass": 1
+    },
+    "mixed": {
+      "steep terrain review": 1,
+      "fail": 4,
+      "boundary review": 2,
+      "pass": 1
+    },
+    "single": {
+      "excluded": 1,
+      "unverified": 2,
+      "fail": 2,
+      "boundary review": 2,
+      "pass": 1
+    }
+  }
+}

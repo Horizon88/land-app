@@ -3076,6 +3076,8 @@ def check_wy_rescreen():
 def main():
     from check_owner_blocks import check as check_owner_blocks
     check_owner_blocks()
+    from check_owner_windows import check as check_owner_windows
+    check_owner_windows()
     from check_snowrecon_access import check as check_access
     check_access()
     from check_r2_id import check as check_r2_id
