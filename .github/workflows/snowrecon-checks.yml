@@ -26,6 +26,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_verified_fringe.py
       - run: python3 scripts/check_snowrecon_furano_midlot.py
+      - run: python3 scripts/check_snowrecon_furano_verified.py
       - run: python3 scripts/check_snowrecon_niseko_midlot.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
@@ -99,6 +100,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_sweetgrass_niseko.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_followup.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_midlot.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_verified.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_matsu_browser.cjs

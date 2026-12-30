@@ -2126,6 +2126,28 @@ def check_discretion_sweep():
     require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
 
 
+def check_furano_verified():
+    import hashlib
+    import snowrecon_inputs as inputs
+
+    product = inputs.ROOT / inputs.FURANO_VERIFIED
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 inputs.ROOT / inputs.FURANO_VERIFIED_CARDS, inputs.ROOT / inputs.FURANO_VERIFIED_PACKET,
+                 inputs.ROOT / inputs.FURANO_VERIFIED_LEDGER):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run123").iterdir())
+    require(0 < len(shots) <= 6, "Run 123 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 123 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "342fa6669ecbd7fa509a4ceef5d65d503c727d6643d70ea58090b5fa4b766e72",
+            "unreviewed Run 123 evidence")
+
+
 def check_furano_midlot():
     import hashlib
     from snowrecon_inputs import FURANO_MIDLOT, FURANO_MIDLOT_PACKET, ROOT
@@ -3133,6 +3155,7 @@ def main():
     check_niseko_midlot()
     check_verified_fringe()
     check_discretion_sweep()
+    check_furano_verified()
     check_furano_midlot()
     check_furano_followup()
     check_fewlot_niseko_ring()
