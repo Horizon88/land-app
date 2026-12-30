@@ -78,7 +78,7 @@ function assessment(r, snow) {
   return "Keep this unverified until the outstanding checks are complete.";
 }
 
-function sentences(r, conflict) {
+function sentences(r, conflict, diligence) {
   const m = r.metric,
     f = r.facts || {},
     h = f.history_note?.text_en || "";
@@ -155,6 +155,13 @@ function sentences(r, conflict) {
               : "The snow assessment still depends on proposed rule changes.",
     ];
   }
+  if (diligence?.id === "HON-EDGE-01" && diligence.registry === "hold")
+    return [
+      "The gentler return on these two Tsukioka forest lots drops " + dropText(diligence.transport.return_m) + ".",
+      "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
+      "The road about " + metres(diligence.winter.road_m) + " away is an expressway with no confirmed entry here.",
+      "Winter access, ski-through rights and prefectural forest status remain unconfirmed.",
+    ];
   if (r.unscored && !r.ways.length)
     return [
       "The two Tsukioka forest lots have a mapped road about " + metres(m.road) + " away.",
@@ -233,7 +240,7 @@ export function storyBlock(data, esc) {
     if (use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "", status, resortHold = false) {
+  function render(id, tab, reasons = "", status, resortHold = false, diligence) {
     const notice = landNotice(status);
     const r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
@@ -260,7 +267,7 @@ export function storyBlock(data, esc) {
         (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
-    const story = sentences(r, conflict(id));
+    const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
     if (status === resort) story.splice(2);
     if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
       story[story.length-1] = "Check ownership before treating this site as a lead.";

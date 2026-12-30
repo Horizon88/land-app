@@ -270,6 +270,12 @@
   #honshuEdge #snowVerdict strong{color:#ffc774}
   #honshuEdge .edge-stats{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;margin:6px 0;max-width:460px}
   #honshuEdge .edge-stats b{display:block;font-size:15px;color:#fff}
+  .tsukioka{overflow-wrap:anywhere}
+  .tsukioka figure{margin:8px 0}
+  .tsukioka img{display:block;width:100%;max-width:640px;border-radius:8px}
+  .tsukioka figcaption{font-size:12px;margin-top:6px;color:#ccd6df}
+  .tsukioka summary,.tsukioka a{color:#9fd4ff;cursor:pointer;padding:6px 0}
+  .tsukioka-risk{color:#ffcd83;border-left:3px solid #ffb744;padding:5px 9px;margin-bottom:6px;background:#33291f;font-weight:700}
   #edgeEvidence{border-left:3px solid #ffc774;padding-left:10px}
   #edgeEvidence details{margin-top:8px;overflow-wrap:anywhere}
   #edgeEvidence summary{cursor:pointer;color:#9fd4ff}
@@ -1582,11 +1588,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         (resort.status==='operating'?'inside operating ':'inside mapped ski area ')+name);
     }
     const warning=entry.class===3?`<div class="honshu-reason honshu-fail" title="${escHtml(resort?.name_ja||'')}">Fails: ${escHtml(parts.join('; '))}</div>`:'';
-    return warning;
+    const decision=r.edge?.diligence?'<div class="tsukioka-risk">Decisive unknown · Is there room for a snowcat under the trees on 622-1?</div>':'';
+    return decision+warning;
   }
   async function loadHonshuEdge(){
     const {card:e}=await readJSON('snowrecon_honshu_edge.json');
     if(e?.tier!=='pass' || e.first_stop!=='registry_hold' || e.rule_refresh?.registry!=='hold' || e.registry!=='hold' || e.lots.length!==2) return;
+    const d=await readJSON('snowrecon_tsukioka.json').catch(()=>null);
+    if(d?.key===e.key && d.registry==='hold' && d.partial?.verdict==='requires_subdivision_or_partial_clearing_review') e.diligence=d;
     const [lon,lat]=e.cut.low;
     const name='西川町 大字月岡 '+e.lots.map(p=>p.地番).join(' + ');
     honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:'registry_hold',cf:'Japan',rg:'Honshu',
@@ -3927,11 +3936,42 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <span><b>${n(m.relief_m,2)} m</b>Relief</span><span><b>${n(m.return_m,2)} m</b>Return</span>
         <span><b>${n(m.robustness.median_m,2)} m</b>Median</span><span><b>${n(m.robustness.p25_m,2)} m</b>Lower quartile</span>
       </div>
-      <div>Road ${m.road_m} m away · G02-22 ${m.snow_g02_22_cm} cm and G02-12 ${review.snow_12_cm} cm, both pass v1 and v2</div>
+      <div>${e.diligence?'E48 expressway · no confirmed entry ·':'Road'} ${m.road_m} m away · G02-22 ${m.snow_g02_22_cm} cm and G02-12 ${review.snow_12_cm} cm, both pass v1 and v2</div>
       <div>Steep run ${m.steep_m} m (maximum ${m.robustness.max_steep_m} m). Canopy unconfirmed.</div>
       <div>From Morioka Station · ${review.morioka.great_circle_km} km direct · ${review.morioka.road_km==null?'road route unavailable':review.morioka.road_km+' km by road (road distance, not winter driving time)'}</div>
       <div>From the base low to operating resort centres · ${review.centroid_resorts.map(([km,id,name])=>escHtml(name.split(',')[0])+' '+km+' km').join(' · ')}</div>
-      <div>Winter access, sale status, ownership, easements, cat route and T-bar unknown.</div>
+      ${e.diligence?'<div>Lift · no T-bar fit on the 0.73 ha base. Snowcat access needs an existing opening.</div>':'<div>Winter access, sale status, ownership, easements, cat route and T-bar unknown.</div>'}
+    </section>`;
+  }
+  function tsukiokaEvidence(d){
+    if(!d) return '';
+    const {canopy:c,transport:t,partial:p,winter:w}=d;
+    const cat=t.cat_terrain_only, road=w.roads[0], local=w.roads[1];
+    const link=(k,title)=>`<a href="${escHtml(d.evidence[k])}" target="_blank" rel="noopener">${escHtml(title)}</a>`;
+    const way=r=>`<a href="${escHtml(d.osm[r.way])}" target="_blank" rel="noopener">OSM ${r.way}</a>`;
+    const route=r=>`${r.km} km one way · ${r.vertical_m} m gain · ${r.max_deg}° maximum · ${r.round_trip_m_per_km} vertical m per round-trip km · ${r.outside_m} m outside the lots`;
+    return `<section class="snow-metrics tsukioka" id="tsukiokaEvidence">
+      <strong>Can a snowcat climb without clearing?</strong>
+      <p>The ground is gentle enough for a route. Neither end is mapped as open, and the aerial shows no continuous opening. Check tree spacing and winter clearance on foot before relying on this climb.</p>
+      <figure><a href="evidence/tsukioka-z17.jpg" target="_blank" rel="noopener"><img src="evidence/tsukioka-z17.jpg" alt="Two outlined forest lots. The uphill model and return cross trees." loading="lazy"></a>
+      <figcaption>White · lots &nbsp; <span style="color:#ffbf60">Amber · terrain-only climb</span> &nbsp; <span style="color:#51ffff">Cyan · return trace</span><br>GSI seamlessphoto z17, annotated. Tiles updated 13 August 2025. Capture date unknown.</figcaption></figure>
+      <details><summary>Canopy, route and lift measurements</summary>
+      <p>Mapped grassland on 622-1 covers 0 of ${c.lines.return.inside_m} m on the return trace, 0 of ${c.lines.fall_transect.inside_m} m on the direct fall-line transect inside the lot and 0 of ${c.lines.cat_terrain_only.inside_m} m on the climb. The trace joins the highest and lowest cells in the measured return patch. No trail was surveyed.</p>
+      <p>${link('mstory','Ministry of the Environment vegetation map')} · ${link('vegetation','1:25,000 polygons')} · local mapping year 2000. Survey date and current canopy gaps unknown.</p>
+      ${c.cover.map(l=>`<p><b>${escHtml(l.地番)}</b> · ${l.classes.map(v=>escHtml(v.label)+' ('+escHtml(v.code)+') '+v.m2+' m²').join(' · ')}</p>`).join('')}
+      <p>DEM1A, 3 m grid, ≤25° · ${route(cat)}. No mapped open-ground route. No lift, building, cut or cleared track on 622-1.</p>
+      <p>622-2 spans at most ${t.tbar.max_span_m} m against a 300 m minimum. The best sampled pair was ${t.tbar.length_m} m long with ${t.tbar.gain_m} m gain.</p></details>
+      <details><summary>What if only the unprotected area were used?</summary>
+      <p><strong>Diagnostic only · subdivision or partial clearing review required</strong></p>
+      <p>${p.remaining_m2} m² (${p.remaining_pct}%) of 622-1 lies outside protection forest. Together with 622-2 that is ${p.combined_before_national_cut_m2} m² before the national cut. Both lots are in the regional forest plan. Development above 1 ha generally needs ${link('pland','Yamagata forest development permission')} under Forest Act Art. 10-2. This grants no clearing rights.</p>
+      <p>Relief ${p.relief_m} m · connected return ${p.return_m} m, ${p.shortfall_m} m short of 150 m. No lift fit (clearance). No open cat route. Terrain only · ${route(p.cat_terrain_only)}.</p></details>
+      <details><summary>Road access, land checks and sources</summary>
+      <p>${escHtml(road.name)} (${escHtml(road.ref)}, ${way(road)}) is a motorway. Proximity does not give entry. The nearest mapped residential road (${way(local)}) is unnamed and ${local.offset_m} m away. No confirmed driveway or right of way.</p>
+      <p>The ${link('plowplan','town winter plan')} names 月岡入間線 and 月岡山岸線. The ${link('plowmap','clearing map')} does not establish winter access here.</p>
+      <p>Prefectural forest · verify via registry. ${link('dataset','Yamagata catalogue')} · ${link('forest5','regional plan changes')} · ${link('p1','forest records')}. Both G空間 searches returned 503.</p>
+      <p>Sale and easements unknown. ${link('sale','Town disposals')} · ${link('auctionsearch','KSI auctions')} · ${link('court','Yamagata court schedule')} · ${link('news','news search')}. Public searches are incomplete.</p>
+      <p>One unsent inquiry for 622-2 and 622-1 · 甲区 class only · 乙区 地上権 / 分収. No registry search or contact.</p>
+      <a href="snowrecon_tsukioka.json" target="_blank" rel="noopener">Measurements and sources</a></details>
     </section>`;
   }
   function edgeEvidence(e){
@@ -7488,7 +7528,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const stats=SnowReconMap.plotStats(r,facts);
     if(rankedOption(r).blocked) stats.push('Not a lead');
     else if(r.land_status==='owner not checked') stats.push(reviews.landLabel(r.land_status,r.tier));
-    else if(r.edge) stats.push(edgeLabel(r.edge)+' · registry hold');
+    else if(r.edge) stats.push(edgeLabel(r.edge));
     else if(r.review) stats.push(r.review.tier);
     else if((!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
     const place=[r.rg,r.metrics?.municipality||r.a||r.name].filter(Boolean).join(' · ');
@@ -7883,7 +7923,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${landRank.panel(groupOptions,active,snowIdx+1,snowMark,escHtml)}
-        ${snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold)||reviews.landNotice(r.land_status)||honshuReasons(r)}
+        ${snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold,r.edge?.diligence)||reviews.landNotice(r.land_status)||honshuReasons(r)}
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
@@ -7894,7 +7934,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
-        ${r.edge?edgeEvidence(r.edge):''}
+        ${r.edge?tsukiokaEvidence(r.edge.diligence)+edgeEvidence(r.edge):''}
         ${snowAccess?.render(pid,snowTab,null)||''}
         ${Object.hasOwn(leadTitleReview,pid)?`<section class="snow-metrics" data-lead-title><strong>Title review</strong> · ${escHtml(leadTitleReview[pid])} <a href="${escHtml(titleEvidenceURL)}" target="_blank" rel="noopener">Title and mineral sources</a></section>`:''}
       ${pid==='NV-ELKO-7070007-7080091' ? '<div class="snow-metrics">Neighbour review · 5 contiguous candidates, 26 layouts including the original. All have a 236.508544921875 m lidar return. Adding 7080117 shortens the mapped highway approach from 5.08 to 4.46 km. Public access and plowing remain unknown.</div>' : ''}

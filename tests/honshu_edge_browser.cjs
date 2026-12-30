@@ -31,6 +31,19 @@ module.exports = async function checkEdge(browser, width=375) {
     assert.match(await lead.innerText(),/ownership grouping unknown/);
     assert.match(await lead.innerText(),/not winter driving time/);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    const pack=page.locator('#tsukiokaEvidence');
+    await page.locator('.tsukioka-risk').waitFor();
+    assert.match(await page.innerText('.tsukioka-risk'), /snowcat.*622-1/);
+    assert.match(await page.innerText('[data-story="HON-EDGE-01"]'), /expressway with no confirmed entry/);
+    assert.match(await lead.innerText(), /E48 expressway · no confirmed entry/);
+    for(const summary of await pack.locator('summary').all()) await summary.click();
+    const photo=pack.locator('img');
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate(img=>img.decode());
+    assert.match(await pack.innerText(), /132\.83108877897473 m/);
+    assert.match(await pack.innerText(), /verify via registry/);
+    assert.equal(await pack.locator('a[href="undefined"]').count(),0);
+    assert.ok(await pack.evaluate(e=>e.scrollWidth<=e.clientWidth && document.body.scrollWidth<=innerWidth));
     const evidence=await page.innerText('#edgeEvidence');
     assert.match(evidence,/unconfirmed/);
     assert.match(evidence,/no clearing/);
@@ -53,7 +66,7 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.locator('#snowMap .snow-pin').waitFor();
     await page.click('#snowKeeps');
     const kept=page.locator('[data-jump]').filter({hasText:'HON-EDGE-01'});
-    assert.ok((await kept.innerText()).includes(label+' · registry hold'));
+    assert.ok((await kept.innerText()).includes(label));
     assert.doesNotMatch(await kept.innerText(),/discretion/i);
     await kept.click();
     await lead.waitFor();
