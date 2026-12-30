@@ -91,6 +91,7 @@ test('a persistent shard 404 is bounded and does not mark the country loaded', a
 const buildViews = new Function('resolveSaved','loadComps','compsFor','DATA','document','window','pkg','shortlist', `
   const fmtUsd=n=>'$'+n, haversine=()=>0, alert=()=>{};
   const findSimilar=()=>[], slCard=r=>r.snowrecon_id||r.cf, escHtml=String;
+  ${section('  function requiresRadius(r)', '  function hasView(r)')}
   ${section('  // ---- fair value + opening-bid model ----', '  window.__draftOffer')}
   ${section('  let pickedRows=', '  // ---- cross-reference a plot with')}
   ${section('  async function openShortlistView()', "  document.getElementById('shortlistClose')")}
@@ -525,7 +526,7 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
     'return {topFeed,sortRows,compNote,fairValue};'
   )(true, {}, state);
   const basic={rank_tier:'top',u:'other',cf:'Thailand',rank_score:90,v:'sea_view'};
-  const comp={scope:'area',n:7,usd_m2:100,usd_rai:160000,fair_usd:160000,discount_pct:25,value:82,priority:true};
+  const comp={scope:'radius',radius_km:3,view_matched:true,confidence:'local',n:7,usd_m2:100,usd_rai:160000,fair_usd:160000,discount_pct:25,value:82,priority:true};
   const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
   const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
   assert.equal(api.topFeed([basic,premium,deal])[0],deal);
@@ -537,7 +538,7 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
     assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
   }
   state.sortKey='discount_pct';
-  const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
+  const benched={...basic,cf:'Canada',u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
   assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
   // Flagged asks never supply a discount, from the fallback or a priority comp, and show the warning.
   const fallback={...basic,u:'fallback',bench:{lvl:'region',n:40,usd_m2:300,disc:99.9,conf:'medium',flag:'verify price'}};
@@ -550,7 +551,24 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);
   assert.match(api.compNote(premium),/12% above local median/);
-  assert.match(api.compNote(deal,true),/7 asking prices · area/);
+  assert.match(api.compNote(deal,true),/7 asking prices · within 3 km · similar views/);
+  const thin={...deal,comp_thin_n:4,comp:{...comp,confidence:'low',scope:'region',radius_km:null},bench:{disc:90}};
+  const badPin={...deal,pin_flag:'at sea',view_score:99};
+  const legacy={...deal,comp:{...comp,confidence:undefined,scope:'region',radius_km:null}};
+  const verified={...thin,view_verified:true};
+  const approx={...deal,loc_approx:true,view_verified:true};
+  assert.deepEqual(api.topFeed([badPin,deal,verified]),[verified,deal]);
+  assert.deepEqual(api.topFeed([approx]),[approx]);
+  assert.deepEqual(api.topFeed([legacy]),[legacy]);
+  for(const row of [thin,badPin,legacy,approx,{...benched,cf:'Thailand',m2:100,usd:2000}]){
+    assert.equal(api.sortRows([row,deal])[0],deal);
+    assert.doesNotMatch(api.compNote(row),/below local median/);
+    assert.equal(api.fairValue(row),null);
+  }
+  assert.match(api.compNote(thin),/Low confidence · 4 comparable asks within 10 km/);
+  assert.match(api.compNote(badPin),/Verify map pin/);
+  state.sortKey='view_score';
+  assert.equal(api.sortRows([badPin,{view_score:1}])[0].view_score,1);
   assert.match(api.compNote(deal,true),/\/rai/);
   const fv=api.fairValue(deal);
   assert.equal(fv.fair,comp.fair_usd);
@@ -563,23 +581,28 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
 test('family swipe filter and card show supported deals and tolerate legacy rows', ()=>{
   const family=fs.readFileSync(path.join(__dirname,'../docs/family/index.html'),'utf8');
   const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
-    comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
+    comp:{scope:'radius',radius_km:5,confidence:'local',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
   const old={...card,code:'2',comp:undefined};
   const flagged={...card,code:'3',bench:{flag:'verify price'}};
+  const approx={...card,code:'4',approx:true};
+  const soft={...card,code:'5',pin_flag:'at sea',view:99};
   const filters={};
   const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
     const mine={},FOCUS=null;
     let country='Views at or below comps';
     ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
     return {queue,cardHtml};
-  `)([old,card,flagged],()=>filters,String,String);
+  `)([old,card,flagged,approx,soft],()=>filters,String,String);
   // A flagged card with a stale priority bit is neither counted nor queued as a deal.
   assert.match(filters.innerHTML,/Views at or below comps · 1/);
   assert.deepEqual(queue(),[card]);
   assert.match(cardHtml(flagged),/Verify price/);
+  assert.doesNotMatch(cardHtml(approx),/local median/);
+  assert.match(cardHtml(soft),/Verify map pin/);
+  assert.doesNotMatch(cardHtml(soft),/Verified view|local median|view 99/);
   assert.doesNotMatch(cardHtml(flagged),/local median/);
   assert.match(cardHtml(card),/25% below local median/);
-  assert.match(cardHtml(card),/7 area asks/);
+  assert.match(cardHtml(card),/7 asks within 5 km/);
   assert.doesNotMatch(cardHtml(old),/local median/);
 });
 

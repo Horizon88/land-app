@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Use LIVE_TILES=1 to check the painted slope overlay against the tile server.
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
@@ -24,7 +25,7 @@ module.exports=async function check(deck){
       await page.goto(link,{waitUntil:'domcontentloaded'});
       if(rows.every(r=>r.tier==='fail')) await page.check('#snowRejected');
       const map=page.locator('#snowMap');
-      await map.locator('.review-neighbors').first().waitFor({state:'attached'});
+      await waitForWhiteParcelRings(page);
       await map.locator('.snow-steepness').waitFor({state:'attached'});
       if(process.env.LIVE_TILES) await page.waitForFunction(()=>
         [...document.querySelectorAll('#snowMap canvas')].some(c=>{
