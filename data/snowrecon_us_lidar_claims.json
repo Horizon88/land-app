@@ -347,12 +347,6 @@
     "source": "data/snowrecon_fs_edge_ornvut/plan.json",
     "status": "confirmed_with_steep_review"
   },
-  "17-050-0002+17-050-0004": {
-    "lane": "FS-EDGE-ORNVUT",
-    "id": "FSE-BearRiverPlateau-UT-113FC60BF649F032",
-    "source": "data/snowrecon_fs_edge_ornvut/plan.json",
-    "status": "fails_on_lidar"
-  },
   "16-106-0005+16-108-0001+16-108-0009": {
     "lane": "FS-EDGE-ORNVUT",
     "id": "FSE-CacheEast-UT-51BC77BF5948B39D",
@@ -363,6 +357,18 @@
     "lane": "FS-EDGE-ORNVUT",
     "id": "FSE-HeberEast-UT-6EF9B44E9A6C6307",
     "source": "data/snowrecon_fs_edge_ornvut/plan.json",
+    "status": "fails_on_lidar"
+  },
+  "00-0009-9973": {
+    "lane": "LIDAR-FSEDGE-UT",
+    "id": "FSE-HeberEast-UT-FAC968395B7C95B1",
+    "source": "data/snowrecon_us_lidar_fsedge_ut.json",
+    "status": "fails_on_lidar"
+  },
+  "17-050-0003+17-050-0004+17-050-0012": {
+    "lane": "LIDAR-FSEDGE-UT",
+    "id": "FSE-BearRiverPlateau-UT-ABB5F8E5EF30A0E8",
+    "source": "data/snowrecon_us_lidar_fsedge_ut.json",
     "status": "fails_on_lidar"
   }
 }
