@@ -409,20 +409,22 @@ def adjacency(rows, paths, env, docs, replay=None):
 
 
 def avoid(mask, paths):
-    """Use exact metric distance for contact, even at rounded buffer corners."""
-    radius = RULES["steep_avoid_buffer_m"]
-    zone = mask.buffer(radius, quad_segs=32)
-    tests = {}
-    for name, line in paths.items():
-        distance = line.distance(mask)
-        tests[name] = dict(
-            distance_m=distance, crossing_m=line.intersection(zone).length, touches=distance <= radius
+    """The cat and at least one mapped descent must avoid the sustained cells."""
+    tests = {
+        name: dict(
+            distance_m=line.distance(mask),
+            crossing_m=line.intersection(mask).length,
+            touches=line.intersects(mask),
         )
-    return dict(
-        area_m2=mask.area,
-        paths=tests,
-        verdict="fail" if any(v["touches"] for v in tests.values()) else "steep_warning",
+        for name, line in paths.items()
+        if not line.is_empty
+    }
+    clear = (
+        "cat" in tests
+        and not tests["cat"]["touches"]
+        and any(not path["touches"] for name, path in tests.items() if name != "cat")
     )
+    return dict(area_m2=mask.area, paths=tests, verdict="steep_warning" if clear else "fail")
 
 
 def steep_geometry(g, src):
@@ -671,11 +673,7 @@ def evaluate(r, g, base, tile, roads, registry, cat):
     if mask is not None:
         require(not mask.is_empty, "empty steep mask")
         r["avoidance"] = avoid(mask, {k: core.to_metres(v, crs) for k, v in paths.items()})
-        for key, z in (
-            ("steep_mask", mask),
-            ("buffer", mask.buffer(RULES["steep_avoid_buffer_m"], quad_segs=32)),
-        ):
-            r[key] = sh.geometry.mapping(core.from_metres(z, crs))
+        r["steep_mask"] = sh.geometry.mapping(core.from_metres(mask, crs))
         if r["avoidance"]["verdict"] == "fail":
             return "steep"
     return "eligible"
@@ -841,21 +839,22 @@ def extend_groups(extra, pp, gg, parcels, groups, trials, tile):
     heights(parcels, groups, tile)
 
 
-def shortlist(trials, groups, ranked):
+def selections(trials, groups, ranked):
     # Base-only additions and overlapping alternatives stay in the report.
     by_id = {r["outline"]: r for r in trials if r["gate"] == "eligible"}
     used = set()
-    chosen = []
+    reasons = {}
     for key in ranked:
         r = by_id[key]
         useful = {k for k, v in r["roles"].items() if set(v) & {"upper", "access", "return"}}
         if not any(set(r["lots"]) - set(groups[t]["lots"]) <= useful for t in r["parents"]):
-            continue
-        if used.intersection(r["lots"]):
-            continue
-        chosen.append(key)
-        used.update(r["lots"])
-    return chosen
+            reasons[key] = "base_only_addition"
+        elif used.intersection(r["lots"]):
+            reasons[key] = "shared_lot"
+        else:
+            reasons[key] = "shortlisted"
+            used.update(r["lots"])
+    return reasons
 
 
 def largest_overlap(parts, crs):
@@ -868,7 +867,7 @@ def packet(d, all_rows=False):
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     if all_rows:
-        fields = "source path id town live sweet status seam_m2 relief_1a median p25 graded_3m graded_5m steep road_m floor coverage_ratio".split()
+        fields = "source path id town live sweet status selection seam_m2 relief_1a median p25 graded_3m graded_5m steep road_m floor coverage_ratio".split()
         writer.writerow(fields + ["metric", "measured_m", "shortfall_m", "road_over_m", "needs", "lots"])
         for i, row in enumerate(d["rows"] + d["trials"]):
             r = (
@@ -892,7 +891,7 @@ def packet(d, all_rows=False):
         writer.writerow("lot_count town site status needs 所在 地番 roles".split())
         for key in d["sites"]:
             r = next(r for r in d["trials"] if r.get("outline") == key)
-            if r.get("miss"):
+            if r.get("miss") or r.get("avoidance"):
                 continue
             for k in r["lots"]:
                 p = d["parcels"][k]
@@ -914,13 +913,17 @@ def packet(d, all_rows=False):
 def publish(rows, parcels, groups, trials, ranked, tile, coarse, pins):
     for row in rows:
         row.setdefault("sweet", row["live"])
+    reasons = selections(trials, groups, ranked)
+    for trial in trials:
+        if trial["gate"] == "eligible":
+            trial["selection"] = reasons[trial["outline"]]
     data = dict(
         rows=rows,
         parcels=parcels,
         groups=groups,
         trials=trials,
         ranked=ranked,
-        sites=shortlist(trials, groups, ranked),
+        sites=[k for k in ranked if reasons[k] == "shortlisted"],
         rules=RULES,
         pins=PINS,
         discretion="88efbb6ce31b072419df468edd888d1bf31fdc3a",

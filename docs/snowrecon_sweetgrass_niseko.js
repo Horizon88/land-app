@@ -32,11 +32,17 @@ export async function cards(readJSON) {
     if (r.gate !== "eligible" || r.audit !== "ok" || r.lots.length > 5) throw Error("Invalid assembly");
     const parts = r.lots.map((k) => d.parcels[k]),
       members = parts.map((p) => p.geometry);
-    const area = r.lots.length + " lots · " + r.town,
+    const area = r.lots.length + (r.lots.length === 1 ? " lot · " : " lots · ") + r.town,
       id = "SG-" + key.slice(0, 12),
       [lon, lat] = r.low;
     const lines = [
-      area + " · " + (r.status === "discretion" ? "Discretion" : "Conditional"),
+      area +
+        " · " +
+        (r.avoidance
+          ? "Steep-terrain review"
+          : r.status === "discretion"
+            ? "Discretion"
+            : "Conditional"),
       parts.map((p) => p.所在 + " " + p.地番).join(" · "),
       shortfall(r.miss),
       "Needs " + decisions(r),
@@ -48,7 +54,9 @@ export async function cards(readJSON) {
         (r.tbar ? "fits" : "does not fit") +
         " · views " +
         (r.view.clear.join(", ") || "none confirmed"),
-      "Existing area · expanded footprint · MOJ 2026",
+      r.replay
+        ? "Builder classification · live steep gate still fails · MOJ 2026"
+        : "Existing area · expanded footprint · MOJ 2026",
     ].filter(Boolean);
     return {
       snowrecon_id: id,

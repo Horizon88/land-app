@@ -106,11 +106,15 @@ def check(d):
                 # Round trip through geographic coordinates is for evidence only.
                 require(
                     abs(v["distance_m"] - actual["distance_m"]) < 1e-6
-                    and actual["touches"] == (actual["distance_m"] <= 10),
-                    "buffer distance",
+                    and abs(v["crossing_m"] - actual["crossing_m"]) < 1e-6
+                    and actual["touches"] == v["touches"] == (actual["distance_m"] == 0),
+                    "steep cell contact",
                 )
             require(
-                (r["gate"] == "steep") == any(v["touches"] for v in r["avoidance"]["paths"].values()),
+                "buffer" not in r
+                and test["verdict"] == r["avoidance"]["verdict"]
+                and (r["gate"] == "steep") == (test["verdict"] == "fail")
+                and ("replay" not in r or replay[r["replay"]]["status"] == r["status"]),
                 "crossing",
             )
         if r["gate"] == "seam":
@@ -160,7 +164,9 @@ def check(d):
             )
         winners.append(r)
     require(d["ranked"] == [r["outline"] for r in sorted(winners, key=run.rank)], "rank")
-    require(d["sites"] == run.shortlist(d["trials"], d["groups"], d["ranked"]), "selection")
+    reasons = run.selections(d["trials"], d["groups"], d["ranked"])
+    require(all(r.get("selection") == reasons[r["outline"]] for r in winners), "selection reason")
+    require(d["sites"] == [key for key in d["ranked"] if reasons[key] == "shortlisted"], "selection")
     for suffix in ("", "_all"):
         require(
             (ROOT / f"data/snowrecon_sweetgrass_niseko{suffix}.csv").read_text()

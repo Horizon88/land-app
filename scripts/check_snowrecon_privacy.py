@@ -2045,7 +2045,7 @@ def check_sweetgrass_niseko():
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, shot)
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "bf5123e29b8279eccd0c7c83f2077914134ca36a0cb25dfa6fc851a8d634dd22",
+    require(digest.hexdigest() == "ae114a7edd56a25d5ca902cb4ae748737dc4a213f714885bcad8dff1e2b7d617",
             "unreviewed Run 121 survey or screenshots")
 
 

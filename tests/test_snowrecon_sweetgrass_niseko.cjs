@@ -41,7 +41,11 @@ const { chromium } = require("playwright");
         await frame.locator("#neighbors article").count(),
         Object.keys(data.groups[r.group].adjoining).length,
       );
-      assert.ok((await frame.locator("#title").innerText()).startsWith(r.lots.length + " lots"));
+      assert.ok(
+        (await frame.locator("#title").innerText()).startsWith(
+          r.lots.length + (r.lots.length === 1 ? " lot ·" : " lots ·"),
+        ),
+      );
       assert.ok(await frame.locator("html").evaluate((el) => el.scrollWidth <= el.clientWidth));
       await frame.locator(".leaflet-control-zoom-in").click();
       await frame.getByText("Fit lots", { exact: true }).click();
@@ -54,16 +58,51 @@ const { chromium } = require("playwright");
         }
       };
       if (i < 3 || r.miss) await screenshot(id);
-      if (!i)
-        for (const index of [1, 2]) {
-          await frame.locator("#choice").selectOption({ index });
-          assert.ok((await frame.locator("#state").innerText()).includes("Steep fail"));
-          assert.ok(await frame.locator("path.steep_mask").count());
-          assert.ok(await frame.locator("path.buffer").count());
-          assert.ok(await frame.locator("path.cat").count());
-          assert.ok(await frame.locator("path.graded_5m_track").count());
-          await screenshot("steep-" + index);
+      if (r.avoidance) {
+        assert.ok(
+          (await card.locator(".snow-metrics").first().innerText()).includes("Steep-terrain review"),
+        );
+        assert.ok(
+          (await frame.locator("#state").innerText()).includes(
+            "Builder classification · Steep-terrain review",
+          ),
+        );
+        assert.ok(
+          (await frame.locator("#checks").innerText()).includes(
+            String(r.avoidance.paths.graded_5m_track.distance_m),
+          ),
+        );
+        assert.ok(await frame.locator("path.steep_mask").count());
+        assert.equal(await frame.locator("path.buffer").count(), 0);
+        await frame.locator("#choice").selectOption({ index: 1 });
+        assert.ok((await frame.locator("#state").innerText()).includes("Steep fail"));
+        assert.ok(await frame.locator("path.steep_mask").count());
+        assert.ok(await frame.locator("path.cat").count());
+        assert.ok(await frame.locator("path.graded_5m_track").count());
+        await screenshot("steep-fail");
+      }
+      if (r.miss) {
+        const alternatives = frame.locator("#skipped article");
+        const expected = data.trials
+          .filter(
+            (t) => t.town === r.town && t.miss && t.gate === "eligible" && t.selection !== "shortlisted",
+          )
+          .sort((a, b) => Number(a.miss.shortfall_m) - Number(b.miss.shortfall_m));
+        assert.equal(await alternatives.count(), expected.length);
+        for (const t of expected.slice(0, 2)) {
+          const item = alternatives.filter({ hasText: t.outline.slice(0, 12) });
+          const note = await item.innerText();
+          assert.ok(
+            note.includes(t.miss.measured_m) &&
+              note.includes(t.miss.shortfall_m) &&
+              note.includes("only as base"),
+          );
+          await item.locator("button").click();
+          assert.ok((await frame.locator("#state").innerText()).includes("Not shortlisted"));
+          assert.equal(await frame.locator("path.member").count(), t.lots.length);
+          if (t === expected[0]) await screenshot("closest-skipped");
         }
+      }
       i++;
       await summary.click();
       await card.locator("#snowPinBtn").click();
@@ -79,13 +118,20 @@ const { chromium } = require("playwright");
         await page.reload({ waitUntil: "domcontentloaded" });
         await card.locator(".snow-pin").waitFor();
         assert.match(await progress.innerText(), mark);
-        await page.waitForFunction(id => window.SnowReconMap.exportObject().plots[id]?.pins?.[0]?.text==="Check road",id);
+        await page.waitForFunction(
+          (id) => window.SnowReconMap.exportObject().plots[id]?.pins?.[0]?.text === "Check road",
+          id,
+        );
       }
-      console.log("Reloaded pin and votes",id);
+      console.log("Reloaded pin and votes", id);
     }
     console.log("Plot Swipe leads checked", i);
     assert.deepEqual(errors, []);
-    console.log("375px · lot counts, labels, maps, steep buffers, zoom and reload passed ·", i, "sets");
+    console.log(
+      "375px · lot counts, labels, maps, steep cells, skipped alternatives, zoom and reload passed ·",
+      i,
+      "sets",
+    );
   } finally {
     await browser.close();
   }

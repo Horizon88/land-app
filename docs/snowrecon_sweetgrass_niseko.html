@@ -102,6 +102,11 @@
       <div id="legend"></div>
       <nav></nav>
       <div id="checks"></div>
+      <section id="alternatives" hidden>
+        <h2>Other near misses in this town</h2>
+        <p>Compare outlines below. Keep, Pass and pins apply to the original card.</p>
+        <div id="skipped"></div>
+      </section>
       <h2>Whole lots · MOJ 2026</h2>
       <div id="lots"></div>
       <h2 id="around"></h2>
@@ -143,14 +148,58 @@
         span.style.color = color;
         $("legend").append(span);
       }
+      const current = d.trials.find((t) => t.outline === key);
+      const skipped = d.trials
+        .filter(
+          (r) =>
+            r.town === current.town && r.gate === "eligible" && r.miss && r.selection !== "shortlisted",
+        )
+        .sort((a, b) => Number(a.miss.shortfall_m) - Number(b.miss.shortfall_m));
+      function why(r) {
+        if (r.selection === "shared_lot") return "Shares a lot with a higher-ranked selection.";
+        const extra = r.lots.filter(
+          (k) =>
+            !d.groups[r.parents[0]].lots.includes(k) &&
+            !r.roles[k].some((role) => ["upper", "return", "access"].includes(role)),
+        );
+        const names = extra.map((k) => d.parcels[k].所在 + " " + d.parcels[k].地番);
+        return names.join(" · ") + " serves only as base, with no upper, return or access role.";
+      }
       const choices = [
-        d.trials.find((t) => t.outline === key),
+        current,
         ...d.trials.filter((r) => r.replay && r.avoidance && r.outline !== key),
+        ...skipped,
       ];
+      $("alternatives").hidden = !skipped.length;
+      for (const r of skipped) {
+        const article = document.createElement("article"),
+          button = document.createElement("button");
+        button.textContent = "Compare " + r.outline.slice(0, 12);
+        button.onclick = () => {
+          $("choice").selectedIndex = choices.indexOf(r);
+          draw();
+          $("choice").scrollIntoView();
+        };
+        const note = document.createElement("p");
+        note.textContent =
+          r.lots.length +
+          " lots · " +
+          r.miss.metric +
+          " " +
+          r.miss.measured_m +
+          " m · " +
+          r.miss.shortfall_m +
+          " m under " +
+          r.miss.cutoff_m +
+          " m. " +
+          why(r);
+        article.append(button, note);
+        $("skipped").append(article);
+      }
       choices.forEach((r, i) =>
         $("choice").add(
           new Option(
-            (i ? "Steep replay · " : "This plot · ") +
+            (i ? (r.replay ? "Steep replay · " : r.outline.slice(0, 12) + " · ") : "This plot · ") +
               r.town +
               " · " +
               r.lots.length +
@@ -171,16 +220,21 @@
         $("title").textContent =
           r.lots.length + " lot" + (r.lots.length === 1 ? "" : "s") + " · " + r.town;
         $("state").textContent = r.avoidance
-          ? (r.avoidance.verdict === "fail" ? "Steep fail" : "Steep warning") +
+          ? "Builder classification · " +
+            (r.avoidance.verdict === "fail" ? "Steep fail" : "Steep-terrain review") +
             " · " +
             r.steep +
             " m sustained"
-          : shortfall(r.miss) || "Conditional · " + decisions(r);
+          : skipped.includes(r)
+            ? "Not shortlisted · " + r.miss.measured_m + " m · " + r.miss.shortfall_m + " m short"
+            : shortfall(r.miss) || "Conditional · " + decisions(r);
         $("reason").textContent = r.avoidance
-          ? "10 m exclusion around sustained slopes over 35°"
-          : r.mode === "natural"
-            ? "Natural return"
-            : "Graded return · both grids";
+          ? "The cat route and at least one return must avoid sustained steep cells. Live steep gate fails."
+          : skipped.includes(r)
+            ? why(r)
+            : r.mode === "natural"
+              ? "Natural return"
+              : "Graded return · both grids";
         function layer(label, on = true) {
           const g = L.featureGroup();
           layers.push(g);
@@ -260,15 +314,14 @@
         r.lots.forEach((k) => describe(k, false));
         if (r.avoidance) {
           const zone = layer("Steep");
-          for (const field of ["buffer", "steep_mask"])
-            L.geoJSON(r[field], {
-              style: {
-                color: colors.steep,
-                weight: 1,
-                fillOpacity: field === "buffer" ? 0.15 : 0.65,
-                className: field,
-              },
-            }).addTo(zone);
+          L.geoJSON(r.steep_mask, {
+            style: {
+              color: colors.steep,
+              weight: 1,
+              fillOpacity: 0.65,
+              className: "steep_mask",
+            },
+          }).addTo(zone);
           $("checks").textContent = "Sustained area " + r.avoidance.area_m2 + " m²";
         }
         for (const [n, line] of Object.entries(r.paths)) {
@@ -287,7 +340,7 @@
               natural: "Natural",
             }[n] +
             (test
-              ? " · clearance " + test.distance_m + " m · buffered crossing " + test.crossing_m + " m"
+              ? " · clearance " + test.distance_m + " m · steep crossing " + test.crossing_m + " m"
               : "");
           $("checks").append(p);
         }
