@@ -159,7 +159,7 @@
     if(!target) return;
     const controls=document.createElement('div');
     controls.className='rl-tools';
-    container.after(controls);
+    (panel.querySelector(".map-sheet") || container.parentElement).append(controls);
     let previous=controls;
     for(const [key,label] of specs) {
       const slot=box(key);

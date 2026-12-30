@@ -12,9 +12,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 if __package__:
-    from . import rank_listings, shards
+    from . import rank_listings, shards, th_local_comps
 else:
-    import rank_listings, shards
+    import rank_listings, shards, th_local_comps
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12, "Georgia": 40, "Italy": 40}
@@ -26,13 +26,23 @@ def aerial(lat, lon, w_km=0.5, h_km=0.36):
     return ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?"
             f"bbox={lon-dx:.5f},{lat-dy:.5f},{lon+dx:.5f},{lat+dy:.5f}&bboxSR=4326&imageSR=3857&size=900,640&format=jpg&f=image")
 
+def distances(r):
+    if th_local_comps.applies(r) and r.get("loc_approx"):
+        return None, None
+    return r.get("coast_km"), r.get("ski_km")
+
 def score(r):
+    if th_local_comps.invalid_pin(r):
+        return 0
+    photo = 8 if r.get("imgs") else 0
+    if r.get("pin_flag"):
+        # Keep non-location evidence when the shoreline is uncertain.
+        return photo
     v = r.get("view_score") or 0
-    c, s = r.get("coast_km"), r.get("ski_km")
+    c, s = distances(r)
     sea = 22 if (c is not None and c <= 0.1) else 14 if (c is not None and c <= 0.3) else 6 if (c is not None and c <= 1) else 0
     ski = 22 if (s is not None and s <= 0.3) else 14 if (s is not None and s <= 1) else 0
     tag = 10 if r.get("v") in ("beachfront", "waterfront") else 5 if r.get("v") == "sea_view" else 0
-    photo = 8 if r.get("imgs") else 0
     cat = max(r.get("cat_score") or 0, r.get("mt_score") or 0) * 0.8   # Alaska cat-ski / Montana parcel vertical (catski_ak.py, mt_parcels.py)
     bonus = 0
     if rank_listings.acquisition(r):
@@ -46,7 +56,11 @@ def bench_pick(r):
     return rank_listings.bench_deal(r) and r.get("rank_tier") != "weak"
 
 def special(r):
-    c, s = r.get("coast_km"), r.get("ski_km")
+    if th_local_comps.invalid_pin(r):
+        return False
+    if th_local_comps.applies(r) and rank_listings.confirmed_open_view(r):
+        return True
+    c, s = distances(r)
     big_wild = (r.get("state") in ("AK", "MT") and (r.get("ac") or 0) >= 5 and (r.get("view_score") or 0) >= 40) or \
                (r.get("state") == "AK" and (((r.get("ac") or 0) >= 5 and bool(r.get("imgs"))) or (c is not None and c <= 0.5)
                                              or (r.get("cat_score") or 0) >= 40)) or (r.get("mt_score") or 0) >= 55
@@ -76,8 +90,9 @@ def main(out, n_cards):
     # Build against the entire market before quotas, skips or personal saves.
     rank_listings.rank_listings(d)
     for saved in read_docs("saved_plots.json"):
-        saved.pop("comp", None)  # local copies can have stale asks or annotations
-        saved.pop("bench", None)
+        # Local copies can have stale asks, coordinates or annotations.
+        for field in ("comp", "bench", "pin_flag", "comp_thin_n"):
+            saved.pop(field, None)
         d.append(saved)
     tier = shards.STORE.tiers()
     arch = set(read_docs("archived.json").get("archives", {}))
@@ -93,7 +108,7 @@ def main(out, n_cards):
         if r.get("user_added") or r.get("owner_pick") or r.get("code") in must:
             if r["code"] not in [x["code"] for x in first]: first.append(r)
             continue
-        if not r.get("usd"): continue
+        if not r.get("usd") or th_local_comps.invalid_pin(r): continue
         # Keep verified Thai company villas outside the general country quota
         # so the whole collection survives a refresh without displacing land.
         if (r.get("cf") == "Thailand" and r.get("tp") == "villa" and r.get("company_owned")
@@ -146,7 +161,7 @@ def write_cards(out, picks):
         if not jpg: return None
         with open(os.path.join(out, "img", f"{r['code']}.jpg"), "wb") as f:
             f.write(jpg)
-        c, s = r.get("coast_km"), r.get("ski_km")
+        c, s = distances(r)
         return {"code": r["code"], "u": r["u"], "cf": r["cf"], "rg": r.get("rg") or "", "a": r.get("a") or "",
                 "tp": r.get("tp") or "land", "name": (r.get("name") or "")[:140], "usd": r.get("usd"),
                 **({"company_owned": True, "land_ownership": r.get("land_ownership"),
@@ -161,7 +176,8 @@ def write_cards(out, picks):
                 "pick": bool(r.get("user_added") or r.get("owner_pick")), "lat": round(r["lat"], 5), "lon": round(r["lon"], 5), "cat": r.get("cat_score"), "cat_vert": r.get("cat_vert"), "cat_vert3": r.get("cat_vert3"), "mt": r.get("mt_score"), "mt_vert": r.get("mt_vert"), "mt_ski": r.get("mt_ski"),
                 "ac": r.get("ac"), "m2": r.get("m2"), "living_m2": r.get("living_m2"), "beds": r.get("beds"),
                 "year": r.get("year_built"), "coast_km": c, "ski_km": s, "ski_r": r.get("ski_r") or "",
-                "view": r.get("view_score"), "view_deg": r.get("view_deg"), "v": r.get("v") or "",
+                **({"pin_flag": r["pin_flag"]} if r.get("pin_flag") else {}),
+                "view": None if r.get("pin_flag") else r.get("view_score"), "view_deg": r.get("view_deg"), "v": r.get("v") or "",
                 "approx": bool(r.get("loc_approx")), "sat": sat, "perks": (r.get("perks") or [])[:3],
                 "warn": (r.get("warn") or [])[:2], "img": f"img/{r['code']}.jpg",
                 # more photos for the public family page (it can load them straight from the listing site)

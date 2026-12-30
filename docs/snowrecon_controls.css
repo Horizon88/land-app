@@ -1,0 +1,122 @@
+/* Apply the same palette to late-arriving paths, legend symbols and canvas tiles. */
+.map-deck {
+  --line:#fff; --halo:#061223; --plot:#20ecff; --route:#ffdf38; --return:#31ff98;
+  --edge:drop-shadow(1px 0 0 var(--halo)) drop-shadow(-1px 0 0 var(--halo))
+         drop-shadow(0 1px 0 var(--halo)) drop-shadow(0 -1px 0 var(--halo));
+  --canvas:invert(0);
+  display:flex; flex-direction:column; gap:6px; isolation:isolate;
+}
+.map-deck[data-background=topo] {
+  --line:#102139; --halo:white; --plot:#b00037; --route:#9b3400; --return:#005341;
+  --canvas:invert(1);
+}
+.map-deck .leaflet-pane svg {filter:url(#map-dark-edge)}
+.map-deck[data-background=topo] .leaflet-pane svg {filter:url(#map-light-edge)}
+.map-deck .leaflet-parcelContext-pane canvas {filter:var(--canvas) var(--edge)}
+.map-deck path:is([stroke="#fff"],[stroke="#ffffff"],[stroke="#f8fafc"],[stroke="white"]) {stroke:var(--line)}
+.map-deck path:is([stroke="#facc15"],[stroke="#ffcf55"]) {stroke:var(--route)}
+.map-deck path:is([stroke="#16d766"],[stroke="#00e5c0"],[stroke="#00f2d0"],[stroke="#35ed89"]) {stroke:var(--return)}
+.map-deck path.map-outline, .map-deck path[stroke="#22d3ee"] {stroke:var(--plot);stroke-width:4.5}
+.map-deck .snow-symbol svg {filter:var(--edge)}
+.map-deck .leaflet-tooltip {background:var(--halo);color:var(--line);font-size:14px;border-color:var(--line)}
+.map-deck.hide-parcels :is(.leaflet-parcelContext-pane,.map-neighbor,.mt-neighbors,.review-neighbors,.decision-neighbors) {display:none}
+.map-deck.hide-parcels :is(.review-member,.nevada-member) {stroke:none}
+.map-deck .leaflet-control-zoom a {width:44px;height:44px;line-height:44px;font-size:24px}
+.map-deck .leaflet-control-attribution {max-width:100%;line-height:1.2}
+.map-deck .leaflet-bottom {max-width:100%}
+.map-deck .map-quick,.map-deck .map-bases,.map-deck .snow-toolbar,.map-sheet header {
+  display:flex; align-items:stretch; gap:5px;
+}
+.map-deck .map-bases {gap:0; flex:1.7}
+.map-deck .map-bases input {position:absolute;opacity:0;width:1px;height:1px}
+.map-deck .map-bases label:focus-within {outline:2px solid white}
+#triageBg.snow .map-deck :is(.map-quick,.snow-toolbar,.map-sheet) :is(button,label),
+#snowrecon-discretion .map-deck button {
+  display:flex;align-items:center;justify-content:center;gap:4px;flex:1 0 auto;
+  min-height:44px;min-width:44px;padding:5px 7px;margin:0;cursor:pointer;
+  font:600 14px/1.2 system-ui;letter-spacing:0;white-space:normal;
+  border:1px solid #405469;border-radius:9px;color:#e9f3fa;background:#1a2838;
+}
+#triageBg.snow .map-deck .map-bases > :first-child, #snowrecon-discretion .map-bases > :first-child {border-radius:9px 0 0 9px}
+#triageBg.snow .map-deck .map-bases > :last-child, #snowrecon-discretion .map-bases > :last-child {border-radius:0 9px 9px 0}
+#triageBg.snow .map-deck :is(.map-quick,.snow-toolbar,.map-sheet) :is([aria-pressed=true],label:has(:checked),[aria-expanded=true]),
+#snowrecon-discretion .map-deck :is([aria-pressed=true],[aria-expanded=true]) {
+  background:#124053;border-color:#51d5eb;color:#edfcff;
+}
+.map-deck .map-quick > button::before {
+  content:'';width:15px;height:15px;flex:none;border:1px solid #90a8bc;border-radius:4px;
+  font:bold 14px/15px system-ui;text-align:center;
+}
+.map-deck .map-quick > button[aria-pressed=true]::before {content:'✓';background:#78e8fa;color:#082834;border-color:#78e8fa}
+#triageBg.snow .map-deck .snow-toolbar #snowPinBtn {color:#ffe9ae;border-color:#b38633;background:#382b13}
+#triageBg.snow .map-deck .snow-toolbar #snowPinBtn.on {background:#ffda74;color:#162232}
+.map-deck .snow-toolbar [aria-expanded]::after {content:'▾'}
+.map-deck .snow-toolbar [aria-expanded=true]::after {content:'▴'}
+.map-deck .map-sheet[hidden] {display:none}
+.map-deck .map-sheet, #snowLayerPanel.map-sheet {
+  background:#101b27;border:1px solid #3e5368;border-radius:12px;width:100%;margin:0;
+  max-height:min(26dvh,235px);overflow:auto;scroll-padding-top:56px;overscroll-behavior:contain;padding:0 9px 9px;box-shadow:none;
+}
+.map-deck .map-sheet header {position:sticky;top:0;z-index:2;align-items:center;padding:5px 0;background:#101b27}
+.map-sheet header strong {flex:1 0 auto}
+#snowLayerPanel.map-sheet header {margin:0 0 3px;font-size:16px}
+#snowLayerPanel.map-sheet legend {font-size:14px;letter-spacing:0;text-transform:capitalize}
+#snowLayerPanel.map-sheet fieldset {margin-top:9px}
+#snowLayerPanel.map-sheet .snow-layer {justify-content:flex-start;gap:10px}
+.map-deck #snowLegend,.map-deck .snow-key {font-size:14px}
+#triageBg.snow .map-deck #snowMapWrap, #decisionPanel .map-review .lift-map, #snowrecon-discretion .map-deck .dr-map {
+  margin:0;height:clamp(260px,46dvh,620px);min-height:0;
+}
+#triageBg.snow .map-deck:has(.map-sheet:not([hidden])) #snowMapWrap,
+#decisionPanel .map-review:has(.map-sheet:not([hidden])) .lift-map,
+#snowrecon-discretion .map-deck:has(.map-sheet:not([hidden])) .dr-map {height:clamp(190px,25dvh,370px)}
+#triageBg.snow .map-deck.full, #snowrecon-discretion .map-deck.full {
+  position:fixed;inset:0;z-index:4000;background:#0c141f;
+  padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+}
+.map-deck.full :is(.lift-map,.dr-map,.snow-mapwrap) {flex:1}
+.map-deck.full .map-sheet {flex-shrink:0}
+.map-deck.full #snowLegend {overflow:auto;max-height:10dvh}
+#triageBg.snow .map-deck.full #snowFullMap,#triageBg.snow .map-deck.full .map-expand,#snowrecon-discretion .map-deck.full .map-expand {
+  background:#ffdc84;border-color:#ffdc84;color:#152332;
+}
+#triageBg.snow .snow-top:has(.review-options[open]) {overflow:auto;max-height:40dvh}
+#triageBg.snow :is(.review-options,#snowFilters)>summary, #triageBg.snow .rejection-choice {min-height:44px;line-height:44px;font-size:14px}
+#triageBg.snow .snow-top :is(button,label,select) {min-height:44px;font-size:14px}
+#triageBg.snow .snow-top select {appearance:none;padding-right:18px;background-image:linear-gradient(45deg,transparent 50%,#ccd8e5 50%),linear-gradient(135deg,#ccd8e5 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:right 10px center,right 5px center}
+@media(max-width:600px) {
+  #triageBg.snow .snow-top {padding:6px 10px 0}
+  #triageBg.snow .snow-body {padding:6px 10px 12px}
+  #triageBg.snow .snow-progress {margin-top:4px;font-size:14px}
+  #triageBg.snow .snow-top .snow-planner {padding:0}
+  #triageBg.snow .map-deck :is(.map-quick,.snow-toolbar) :is(button,label),#snowrecon-discretion .map-deck button {padding:4px;flex:1 1 auto}
+  #triageBg.snow .snow-actions:has(.snow-go) {padding:6px 10px max(6px,env(safe-area-inset-bottom))}
+  #triageBg.snow .snow-side {margin-bottom:5px}
+  #triageBg.snow .snow-go .btn {min-height:48px}
+}
+@media(min-width:1000px) {
+  #triageBg.snow .map-deck #snowMapWrap,#decisionPanel .map-review .lift-map {height:62dvh}
+  #triageBg.snow .map-deck:has(.map-sheet:not([hidden])) #snowMapWrap {height:40dvh}
+  .map-deck :is(.map-quick,.snow-toolbar) {width:min(620px,100%);align-self:center}
+  #snowLayerGroups {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+}
+
+.map-deck .map-quick .snow-layer::after {display:none}
+#triageBg.snow .map-deck .map-bases label:has(:checked),
+#triageBg.snow .map-review .map-bases button[aria-pressed=true],
+#snowrecon-discretion .map-deck .map-bases button[aria-pressed=true] {background:#b7f2fc;color:#062535}
+#triageBg.snow .map-deck .map-bases label:focus-within:not(:has(:focus-visible)) {outline:none}
+#triageBg.snow .map-deck .leaflet-control-zoom a {color:#132839}
+@media(max-width:999px) { #decisionPanel .map-review .lift-map {height:clamp(235px,38dvh,520px)} }
+#snowrecon-discretion .dr-card select {appearance:none;min-height:44px}
+.map-deck.full .rl-readout:not([hidden]) {max-height:12dvh;overflow:auto}
+
+.map-deck .lift-keys button::before {filter:var(--edge)}
+.map-deck .lift-keys [data-layer=base]::before {border-color:var(--plot)}
+.map-deck .lift-keys [data-layer=route]::before {border-color:var(--route)}
+.map-deck .lift-keys [data-layer=return_track]::before {border-color:var(--return)}
+.map-deck .lift-keys :is([data-layer=envelopeT1],[data-layer=tbar][style*="#fff"])::before {border-color:var(--line)}
+.map-deck .lift-keys button[aria-pressed=false] {opacity:1}
+.map-deck .lift-keys button[aria-pressed=true]::after {content:'✓'}
+.map-deck path:is(.map-neighbor,.decision-neighbors,.dr-neighbor) {stroke-width:1.5;stroke-opacity:1}
+#triageBg.snow .snow-top > a {color:#91e4ff;display:inline-flex;align-items:center;min-height:44px}
