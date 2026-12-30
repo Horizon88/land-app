@@ -90,7 +90,7 @@ async function test(browser, width) {
       await page.locator('#snowEvidence').click();
       const canvas=page.locator('.lift-map .leaflet-parcelContext-pane canvas');
       await canvas.waitFor({timeout:12000});
-      const lots=page.locator('.lift-keys [data-layer="parcels"]');
+      const lots=page.locator('.map-review .map-quick [data-layer="parcels"]');
       await lots.click();
       await canvas.waitFor({state:'hidden'});
       await lots.click();

@@ -77,11 +77,11 @@ export async function attach(map, region, id, fallback, host = map) {
     const keys = visible ? tiles.filter(([,x,y,X,Y]) =>
       bounds.intersects([[y/1e6,x/1e6],[Y/1e6,X/1e6]])).map(t => t[0]) : [];
     for (const [key, layer] of active) {
-      if (!keys.includes(key)) { host.removeLayer(layer); active.delete(key); }
+      if (!keys.includes(key)) { layer.remove(); active.delete(key); }
     }
     // Outside the packed coverage (e.g. Alaska), keep the local outlines.
     if (visible && !keys.length) {
-      fallback.addTo(map);
+      fallback.addTo(host);
       message(notes[id]);
       return;
     }
@@ -90,7 +90,7 @@ export async function attach(map, region, id, fallback, host = map) {
         const rings = await decode(region, key, signal);
         if (signal.aborted || token !== revision) return;
         const layer = L.polyline(rings, {renderer, interactive:false, smoothFactor:0,
-          color:'#fff', weight:1.1, opacity:0.8}).addTo(host);
+          color:'#fff', weight:1.6, opacity:1}).addTo(map);
         active.set(key, layer);
       }));
       if (signal.aborted || token !== revision) return;

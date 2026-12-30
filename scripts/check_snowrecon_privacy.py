@@ -1858,7 +1858,7 @@ def check_sapporo_fewlot_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "0ec2e6d25191864fafb06f477949ed1cae8315c6c367393eff95c8f09b7e0c5f",
+    require(digest.hexdigest() == "ce30e431e194a28f8949e1a95c4af2034a1c7cd1fd9cc43565c706805ecf6171",
             "unreviewed operating evidence")
 
 
@@ -2029,6 +2029,26 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_furano_followup():
+    import hashlib
+    from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
+
+    product = ROOT / FURANO_FOLLOWUP
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FURANO_FOLLOWUP_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run118").iterdir())
+    require(0 < len(shots) <= 5, "Run 118 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 118 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3cb5bfc580d77587d91d6714d55636d703a5a353be3adaa0108357d9c6a4e24a",
+            "unreviewed Run 118 survey or screenshots")
+
+
 def check_fewlot_niseko_ring():
     """Run 115 permits only geometry and derived evidence, never lot labels."""
     import hashlib
@@ -2070,7 +2090,7 @@ def check_fewlot_niseko_ring():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 115 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "f741f037971c58f4306b8bd5b5261139f858320bd262a3e7688c2f2f8ee6446b", "unreviewed Run 115 survey or screenshots")
+    require(digest.hexdigest() == "ed8367c52af00cff54ae5d373e1e189b4fdb5ea7697ac93de91e780899eb6238", "unreviewed Run 115 survey or screenshots")
 
 
 def check_view_clear():
@@ -2102,6 +2122,26 @@ def check_view_clear():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
             "unreviewed Run 110 survey or screenshots")
+
+
+def check_fewlot_furano():
+    import hashlib
+    from snowrecon_inputs import FEWLOT_FURANO, FEWLOT_FURANO_PACKET, ROOT
+
+    product = ROOT / FEWLOT_FURANO
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FEWLOT_FURANO_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run114").iterdir())
+    require(0 < len(shots) <= 5, "Run 114 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 114 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "18dd4998726898ebecf562dffc7d7b184db9a485be381c6d258c2892e9f42beb",
+            "unreviewed Run 114 survey or screenshots")
 
 
 def check_backlog_105():
@@ -2900,7 +2940,19 @@ def check_base_usfs_study():
         require(hashlib.sha256((DOCS.parent / name).read_bytes()).hexdigest() == digest, "USFS study evidence")
 
 
+def check_wy_rescreen():
+    import hashlib
+    for name, digest in {
+        "rescreen/report.json": "72d54cf2ba4bca73f078c17756872d7ab43c312cf536c9bffe058eefd8e30bff",
+        "rescreen.json": "d54594f571f93d9d073e50361e3ea1a1a4c737551fd432e155b51e3f5d555ec7",
+    }.items():
+        require(hashlib.sha256((DOCS / "snowrecon_us/wy-sweep" / name).read_bytes()).hexdigest() == digest,
+                "Wyoming lowered-floor evidence " + name)
+
+
 def main():
+    from check_r2_id import check as check_r2_id
+    check_r2_id()
     from check_wy_snow_evidence import check as check_wy_snow
     check_wy_snow()
     check_base_usfs_study()
@@ -2926,8 +2978,10 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()
+    check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
     check_capacity_new_sites()
@@ -2968,6 +3022,7 @@ def main():
     check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     from snowrecon_wy_sweep import check_privacy
     check_privacy(DOCS / "snowrecon_us/wy-sweep", check_us_metrics)
+    check_wy_rescreen()
     check_swan(DOCS/"snowrecon_us/swan-bigbelt")
     check_swan(DOCS/"snowrecon_us/bigbelt-seam", seam=True)
     check_swan(DOCS/"snowrecon_us/clearwater", clearwater=True)

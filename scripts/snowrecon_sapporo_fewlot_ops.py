@@ -34,9 +34,10 @@ from snowrecon_view_first import b, c, fringe, resorts
 
 ROOT = inputs.ROOT
 SOURCE = "26d8dcba94d749b412757703dd2e65c0e99de858"
+# Run 115 evidence is unchanged. The file pin includes the refreshed candidate-book stamp.
 PINS = {
     "scripts/snowrecon_fewlot_niseko_ring.py": "5d2e44030056e480743ff042f89707c50fac3fdc6b31899a33b986a59f7ed0f5",
-    "docs/snowrecon_fewlot_niseko_ring.json": "77b7d9a5e47490d46bd216aac0b46bcc5bf4899eed50b5bbf88d422f07830d68",
+    "docs/snowrecon_fewlot_niseko_ring.json": "d0181d0c820c784189e32fbbcfef7f04da993742ae9c167743e5a34cf0ec454f",
 }
 TOWN = "札幌市"
 LIMIT = 1024**3

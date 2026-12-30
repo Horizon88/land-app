@@ -1,7 +1,9 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   alaska:'Alaska',
+  'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
+  'furano-followup':'Biei · operating review',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
@@ -26,8 +28,10 @@ export const regions = {
 const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
+japan.add('furano-amx');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
+japan.add('furano-followup');
 function candidate(site, existing) {
   const {id,map,needs}=site;
   const [lon,lat]=site.low || site.center || map.base.coordinates.flat(Infinity);
@@ -83,6 +87,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
       window.CandidateBook.setBook(book);
@@ -93,6 +98,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       await ensure('top-picks');
       return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
     }
+    if(tab==='furano-followup') return (await import('./snowrecon_furano_followup.js')).cards(readJSON);
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
       return byLots(await cards(readJSON,candidate),await readJSON("snowrecon_lot_min.json"));
@@ -124,6 +130,12 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='wy-ranch'){
+      const delta=await readJSON('snowrecon_us/wy-ranch/rescreen.json');
+      const windows=new Map(delta.windows.map(w=>[w.name,w]));
+      data={...data,rows:[...delta.rows,...data.rows.map(v=>({...v,ranchAudit:windows.get(v.zone)}))]};
+      notices.set(tab,'Absaroka rescreen · '+delta.rows.length+' new layouts · '+delta.tier_changes+' changes to existing results');
+    }
     if(tab==='wyoming'){
       const snow=await readJSON('snowrecon_us/wyoming/snow-evidence.json');
       data={...data,rows:[...snow.rows,...data.rows]};
@@ -176,12 +188,20 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 }
 
 export function summary(r){
+  if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v?.furanoLines)return v.furanoLines;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.ranchAudit){
+    const a=v.ranchAudit;
+    lines.push('Absaroka rescreen · report only',
+      'Window snow floor '+a.old_floor_m.toFixed(2)+' → '+a.new_floor_m.toFixed(2)+' m',
+      (a.band_m2/1e6).toFixed(2)+' km² in the new band · '+a.eligible_band_parcels.length+' eligible parcels · published tier unchanged');
+  }
   if(v.wy_snow){
     const s=v.wy_snow, n=s.nearest, f=s.nearest_fit;
     lines[1]='Terrain-ready · snow unverified';

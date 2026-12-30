@@ -321,8 +321,6 @@
   #triageBg.snow .snow-toolbar .btn.on{background:#164e63;border-color:#22d3ee;color:#cffafe}
   #triageBg.snow .snow-toolbar .pinbtn{background:#3b2a08;border-color:#facc15;color:#fef3c7}
   #triageBg.snow .snow-toolbar .pinbtn.on{background:#854d0e;border-color:#fde047;color:#fff}
-  #snowLayerPanel{width:min(390px,100%);max-width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#101b27;color:#edf5ff;border:1px solid #33475b;border-radius:16px;padding:14px;box-shadow:0 12px 42px #0007}
-  #snowLayerPanel::backdrop{background:#02081280}
   #snowLayerPanel header,#snowPresets,#snowLayerPanel fieldset{display:flex;align-items:center;gap:6px}
   #snowLayerPanel header{justify-content:space-between;font-size:18px;margin-bottom:10px}
   #snowLayerPanel .btn,#snowLayerPanel label{min-height:44px;font-size:14px;padding:7px 9px}
@@ -341,11 +339,7 @@
   .snow-layer[aria-pressed=true]::after{content:"✓";color:#082633;background:#67e8f9;border-color:#67e8f9}
   #snowLegend,.snow-key{display:flex;flex-wrap:wrap;gap:4px 12px;font:12px/1.4 system-ui;color:#c5d6e6}
   .snow-symbol{display:inline-flex;align-items:center;gap:5px}
-  @media(min-width:600px){
-    #snowLayerPanel{margin:0;inset:var(--layer-top,8px) auto auto var(--layer-left,8px);max-height:min(88dvh,100dvh - var(--layer-top,8px) - 8px)}
-  }
   @media(max-width:599px){
-    #snowLayerPanel{margin:auto auto 0;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
     #triageBg.snow .snow-toolbar .btn{min-width:0;flex:1 1 auto;min-height:44px;padding:4px 5px;font-size:12px;white-space:normal;line-height:1.2}
   }
   #triageBg.snow .snow-stage{display:flex;flex-direction:column;gap:8px}
@@ -1047,6 +1041,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="vendor/leaflet.markercluster.js"></script>
 <script src="tax_tiers.js"></script>
 <script src="decision_buttons.js"></script>
+<link rel="stylesheet" href="snowrecon_controls.css">
+<!-- Only opaque strokes cast a halo. Translucent plot and forest fills stay transparent. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="map-dark-edge">
+    <feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="4" intercept="-1.6"/></feComponentTransfer>
+    <feMorphology operator="dilate" radius="1" result="mask"/>
+    <feFlood flood-color="#061223"/><feComposite in2="mask" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="map-light-edge">
+    <feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="4" intercept="-1.6"/></feComponentTransfer>
+    <feMorphology operator="dilate" radius="1" result="mask"/>
+    <feFlood flood-color="#fff"/><feComposite in2="mask" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs></svg>
+<script src="snowrecon_controls.js"></script>
 <script src="snowrecon_map.js"></script>
 <script src="snowrecon_route_layers.js"></script>
 <div id="snowrecon-discretion" role="dialog" aria-modal="true" aria-label="Discretion review" hidden></div>
@@ -1255,6 +1266,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const reviews=await import('./snowrecon_decks.js');
+  const lidarIdWaNv=await readJSON('snowrecon_us/lidar-idwanv.json').catch(()=>({}));
   for(const id of Object.keys(reviews.regions)) snowHashes['#snowrecon-'+id]=id;
   // Run 102 packet and sheet bookmarks share Top picks, without a second deck.
   snowHashes['#snowrecon-candidates']='top-picks';
@@ -3511,6 +3523,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(reviewDecks.handles(snowTab)) return '';
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
+      <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
       ${snowTab==='hokkaido-batch'?`<div class="snow-handoff">${snowSummary()} · <a href="snowrecon_handoff_note.md">Lookup holds</a> · <a href="snowrecon_g02_22_search.json">Search results</a></div>`:''}
       ${policyPanel()}
       ${snowTab==='hokkaido-batch'?'<details id="capAreas"><summary>Capacity search areas</summary><div>Loading…</div></details>':''}
@@ -3525,7 +3538,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <p>GSI DEM1A · 305.11 m relief · natural median 91.97 m (p25 90.17 m) · steep median 59 m. Base-only graded option 198.27 m at 3 m and 197.69 m at 5 m. Natural return fails. Excluded from verified plots and hand-off.</p></details>`:''}
       ${snowTab==='hokkaido-batch'?'<a class="btn" id="snowTrim" href="evidence/run74/index.html">Trim review · 42 parents · aerials</a>':''}
       ${['hokkaido-batch','verify-doyu'].includes(snowTab)?'<a class="btn" href="evidence/run75/index.html">A13 forest review · registry packet</a>':''}
-      <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
+
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
       <div class="snow-chips">${snowFilters.map(([key,label])=>`<button class="btn" data-check="${key}" data-mode="${planner.modes[key]||0}">${['','✓ ','✓? '][planner.modes[key]||0]}${label}</button>`).join('')}</div>
@@ -3935,7 +3948,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const rows=Object.values(iwateReport.towns).map(r=>
       `<div>${escHtml(r.name)} · ${r.joined.toLocaleString('en')} / ${r.plan.toLocaleString('en')} · ${percent(r)}</div>`).join('');
     return `<details class="iwate-hold"><summary>${registryHold(id)}</summary>
-      <p>${town ? 'Numbered MOJ lots touching this outline: '+lots+'. Open Layers → Forest check for A13 and available lot labels.' :
+      <p>${town ? 'Numbered MOJ lots touching this outline: '+lots+'. Open More layers → Forest check for A13 and available lot labels.' :
         'Iwate’s register cannot establish forest status here.'}</p>
       <b>Iwate register matches</b> · public-coordinate lots intersecting A13 09
       ${rows}
@@ -7341,8 +7354,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       return `<div class="eyebrow">Conditional · ${i+1} / ${allCards.length} · ${c.id} · Audit ${c.audit} · ${escHtml(lotText(c))}</div>
         <h2>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</h2>
         <b>${needs(c)}</b> · ${names[c.resort]} boundary ${n(c.resort_km,2)} km
-        ${c.floor_src?`<div class="snow-notice ${v2Only(c)?'v2-only':'passes'}">G02-22 · ${v2Only(c)?'v2 only · ':''}${c.cm} cm vs ${(c[c.floor_src].threshold+c[c.floor_src].se).toFixed(1)} cm required · ${c.natural?'Natural return':'Grading required'} · Conditional only</div>`:snowNotice(c.id)}${badges(c)}${distances(c)}
+        ${c.floor_src?`<div class="snow-notice ${v2Only(c)?'v2-only':'passes'}">G02-22 · ${v2Only(c)?'v2 only · ':''}${c.cm} cm vs ${(c[c.floor_src].threshold+c[c.floor_src].se).toFixed(1)} cm required · ${c.natural?'Natural return':'Grading required'} · Conditional only</div>`:snowNotice(c.id)}
         <div class="lift-map" aria-label="Conditional site map"></div><div class="lift-keys"></div>
+        ${badges(c)}${distances(c)}
         ${capacityStrip(c.id,c)}
         <small>Tap parcels for 地番 · GSI aerial · OSM lift nodes</small>
         <dl>${field('T-bar',(c.flag?'Failed · '+c.reason:'Fits')+' · '+n(c.length,0,' m')+' length · '+n(c.gain,0,' m')+' gain')}
@@ -7427,8 +7441,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       </div>
       ${snowTab==='honshu' && !deck[snowIdx]?.edge?'<a href="snowrecon_honshu_swarm_b.html">Parcel map ↗</a>':''}
       ${snowTab==='decisions'?'<button class="btn" id="snowEvidence">'+(decisionEvidence?'Return to swipe':'Decision evidence')+'</button>':''}
-      ${snowBaseDeck(snowTab).some(r=>r.rejected)?'<label><input id="snowRejected" type="checkbox" '+(rejectedOnly?'checked':'')+'> Rejected examples only</label>':''}`;
+      ${snowBaseDeck(snowTab).some(r=>r.rejected)?'<label class="rejection-choice"><input id="snowRejected" type="checkbox" '+(rejectedOnly?'checked':'')+'> Rejected examples only</label>':''}`;
     const bindTabs=()=>{
+      const rejected=triageCard.querySelector('.rejection-choice');
+      const filters=triageCard.querySelector('#snowFilters');
+      if (rejected && filters) filters.querySelector('summary').after(rejected);
+      else if (rejected && triageCard.querySelector('#snowMapStage')) {
+        const more=document.createElement('details');
+        more.className='review-options';
+        more.innerHTML='<summary>Review options</summary>';
+        rejected.replaceWith(more);
+        more.append(rejected);
+      }
       document.getElementById('snowHome').onclick=closeTriage;
       const copy=document.getElementById('snowCopy');
       if(copy) copy.onclick=async()=>{
@@ -7582,7 +7606,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const keptN=deck.filter(x=>snowMark(x)==='keep').length, passedN=deck.filter(x=>snowMark(x)==='pass').length;
     const mark=snowMark(r);
     let hinted=false; try{ hinted=localStorage.getItem(SNOW_HINT_KEY)==='1'; }catch(e){}
-    const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, tap Region for towns and ski hills, and use Add comment pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
+    const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, choose More layers → Region for towns and ski hills, and use Add pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
     const details=r.review?reviews.summary(r).map(escHtml):null;
     const evidence=snowTab==='capacity-new-sites'?'capacity_new_sites':null;
@@ -7592,24 +7616,26 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const mapPane=snowMapPane(r,imgs);
     function snowMapPane(r,imgs){
       return `<div class="snow-view"${imgs.length?'':' style="display:none"'}><button type="button" class="btn on" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
-        <div class="snow-stage" id="snowMapStage">
-        <div class="snow-toolbar">
-          <button type="button" class="btn" id="snowLayers" aria-haspopup="dialog" aria-controls="snowLayerPanel" aria-expanded="false">Layers</button>
-          <button type="button" class="btn" id="snowFit" aria-label="Fit plot">Fit</button>
-          <button type="button" class="btn" id="snowRegion">Region</button>
-          <button type="button" class="btn" id="snowFullMap">Full screen</button>
-          <button type="button" class="btn pinbtn" id="snowPinBtn" aria-pressed="false">Add comment pin</button>
+        <div class="snow-stage map-deck" id="snowMapStage">
+        <div class="map-quick"><div class="map-bases" role="group" aria-label="Map background"></div>
+          <button type="button" class="btn" id="snowParcels">Parcels</button>
         </div>
         <div class="snow-mapwrap" id="snowMapWrap"><div id="snowMap" role="application" aria-label="Interactive plot map"></div></div>
-        <dialog id="snowLayerPanel" aria-labelledby="snowLayerTitle">
-          <header><strong id="snowLayerTitle">Map layers</strong><button type="button" class="btn" id="snowLayerDone" autofocus>Done</button></header>
+        <div class="snow-toolbar">
+          <button type="button" class="btn" id="snowLayers" aria-controls="snowLayerPanel" aria-expanded="false">More layers</button>
+          <button type="button" class="btn" id="snowFit" aria-label="Fit plot">Fit</button>
+          <button type="button" class="btn pinbtn" id="snowPinBtn" aria-label="Add comment pin" aria-pressed="false">Add pin</button>
+          <button type="button" class="btn" id="snowFullMap">Full screen</button>
+        </div>
+        <section hidden class="map-sheet" id="snowLayerPanel" aria-labelledby="snowLayerTitle">
+          <header><strong id="snowLayerTitle">Map layers</strong><button type="button" class="btn" id="snowRegion">Region</button><button type="button" class="btn" id="snowLayerDone">Close</button></header>
           <div id="snowPresets" role="group" aria-label="Layer presets">
             <button type="button" class="btn" data-preset="planner">Planner view</button>
             <button type="button" class="btn" data-preset="clean">Clean</button>
             <button type="button" class="btn" data-preset="custom">Custom</button>
           </div>
           <div id="snowLayerGroups"></div>
-        </dialog>
+        </section>
         <small id="snowLegend" aria-live="polite"></small>
         <small>${r.deck==='resort-belt'&&!r.resolution?'Terrain marker · parcel outline pending. ':r.deck==='honshu'?escHtml(r.t)+' · ':''}Boundaries do not confirm ownership or clearing rights.</small>
         </div>`;
@@ -7621,12 +7647,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
+        ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
-        ${slides?slidesPane:mapPane}
         ${r.edge?edgeEvidence(r.edge):''}
         ${winterAccessLine(r.winterAccess)}
+        ${Object.hasOwn(lidarIdWaNv,pid)?`<div class="snow-metrics" data-lidar-idwanv>${escHtml(lidarIdWaNv[pid])}</div>`:''}
         ${/^(R2-(MT|ID|WA)-|WY-SNOW-|AK-MOA-)/.test(pid)?'<div id="winterApproach"></div>':''}
         ${r.site?assemblyProfile(snowFacts(r)):''}
         ${r.candidate && !r.review.reduced_from?CandidateBook.evidence(r.candidate,escHtml):details?`<div class="snow-metrics">${details.slice(2).join('<br>')}</div>`:capacityStrip(pid)+snowSections(r,deck)}
@@ -7636,6 +7663,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <p>${escHtml(r.originalReview.area)}</p>
           <a href="snowrecon_backlog_105.html#${encodeURIComponent(r.originalReview.parent)}" target="_blank" rel="noopener">View audited parent map ↗</a>
         </details>`:''}
+        ${r.review?.furanoEvidence?`<details><summary class="btn">Return, lift, access and view evidence</summary><iframe title="Biei operating evidence" src="snowrecon_furano_followup.html#${encodeURIComponent(r.review.furanoEvidence)}" loading="lazy" style="width:100%;height:70vh;border:0"></iframe></details>`:''}
         ${snowTab==='pnw-assemblies'?'<a href="snowrecon_us/pnw-assemblies/index.html?evidence=1">Snow evidence</a>':''}
         ${evidence?`<a href="snowrecon_${evidence}.html?evidence=1#${encodeURIComponent(pid)}" target="_blank" rel="noopener">${r.review?.reduced_from?"Original assembly evidence":"Site evidence"} ↗</a>`:''}
         <div class="snow-notes">
