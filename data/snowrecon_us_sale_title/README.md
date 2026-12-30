@@ -4,7 +4,19 @@
 
 **No direct listing match.** The Washoe County layout `NV-WASHOE-12601060--13001009` had seven nearby residential listings. The closest point was 44.92 m outside. No listing was found for the other 140 layouts in these sources. No layout met both the listing and zero mapped easement criteria. Availability remains unknown.
 
-**Request the recorded instruments before relying on any layout.** The BLM historical sales map includes cash-entry references that intersect individual lots. Those cases are leads for a patent search. The public GLO patent search returned HTTP 401. Patent type, date, accession, mineral rights, ditch and canal rights, and access reservations could not be verified. No county deed was obtained.
+**Request the recorded instruments before relying on any layout.** The public [GLO advanced search](https://glorecords.blm.gov/s/advanced-search) returned historic cash-entry records. These describe federal dispositions, and do not establish the current parcel boundary or chain of title. Mineral ownership, ditch and canal rights, access rights and present restrictions remain unknown. No county deed was obtained.
+
+## Cash-entry follow-up
+
+The search returned 115 distinct documents for 115 BLM serials across 31 lots in 33 layouts. Of 141 distinct lot and serial pairs, 131 matched at section level, five had different sections and five lacked a matching patent reference. Two Montana lots had no qualifying match, `49025805301010000` and `49034101301010000`. The remaining 29 lots had at least one lead.
+
+Of the 111 serials matching at least one lot, 109 have the US reservation flag. Four have the mineral reservation flag. Prioritize the five Montana lots tied to SER-819145, SER-881405 and SER-793271, and Idaho lot `RP37N05E120001` tied to SER-249444, for instrument review. See the individual rows in the [layout table](sites.md) for links to each lot’s evidence.
+
+To reproduce a lookup, open the [BLM portal](https://www.blm.gov/services/land-records/glo), choose Advanced Search, select Patents and search by BLM serial number under Document Identifier. Open View Details and compare the serial in Details, ignoring spaces only. Each checked lot links directly to the public document page. The [metadata extract](glo.json) contains dates of signature, authority, identifiers, cancellation and reservation flags, and survey sections. The original search and API returned HTTP 401, and the short search path returned 404. These failed paths are logged in the extract. The legacy failure in the first review is retained for provenance.
+
+A section lead requires a matching MLRS patent reference in the document number or numeric accession, no cancellation, complete survey rows and at least one matching state, principal meridian, township, range and section. Repeated sections represent separate description rows. The comparison stops at section level. A small boundary sliver may match, and even a matching section does not establish that the legal description includes the lot. The reservation counts on cards count distinct matching serials within that layout. “No” is a historical index flag only. Other lots were outside this cash-entry search.
+
+Run `python scripts/snowrecon_glo.py` to replay this follow-up offline.
 
 ## Coverage
 
