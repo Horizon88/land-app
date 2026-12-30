@@ -1,7 +1,12 @@
 // Each row holds alternating POI indexes and WGS84 distances in tenths of a km.
+const supplements = new Map();
+export function registerAccess(tab, table) {
+  supplements.set(tab, table);
+}
+
 export function accessTable(data, esc) {
   const row = (id, tab) => data.variants[id]?.[tab] ?? data.plots[id];
-  const airline = (id, tab) => row(id, tab)?.[7] ?? Infinity;
+  const airline = (id, tab) => supplements.get(tab)?.plots[id]?.[7] ?? row(id, tab)?.[7] ?? Infinity;
   const surface = (value) =>
     value
       .toUpperCase()
@@ -21,9 +26,11 @@ export function accessTable(data, esc) {
       )
       .join(" / ");
   function render(id, tab, sort) {
-    const v = row(id, tab);
+    const extra = supplements.get(tab);
+    const v = extra?.plots[id] ?? row(id, tab);
     if (!v) return "<small>Getting there · distances unavailable</small>";
-    const point = (i) => data.points[v[i * 2]],
+    const points = extra?.plots[id] ? extra.points : data.points;
+    const point = (i) => points[v[i * 2]],
       km = (i) => (v[i * 2 + 1] / 10).toFixed(1) + " km";
     const air = (i, label) => {
       const [code, name, use, length, material] = point(i);

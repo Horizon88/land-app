@@ -20,6 +20,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
+  'fs-edge':'Forest edges · ID and WY',
   'owner-blocks':'Montana · connected parcels', 'owner-windows':'Montana · extended search',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -148,6 +149,17 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const {totals}=await readJSON('snowrecon_us/orwa-assemblies-3/report.json');
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
+    if(tab==='fs-edge'){
+      const [{registerAccess},access,...states]=await Promise.all([
+        import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
+        ...['id','wy'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+      ]);
+      registerAccess(tab,access);
+      return states.flatMap(s=>s.rows).map(v=>({
+        ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
+        studyRoutes:{ski:v.descent,road:v.cat_line}
+      }));
+    }
     if(tab==='owner-blocks'||tab==='owner-windows'){
       const [{rows},skiAreas]=await Promise.all([
         readJSON('snowrecon_us/'+tab+'/layouts.json'),
@@ -229,6 +241,26 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v.snowrecon_id?.startsWith('FSE-')){
+    const lines=[v.area+' · '+v.parcel,
+      v.tier.replaceAll('_',' ')+' · lidar '+v.lidar_class.replaceAll('_',' ')+' · block '+v.block_id,
+      v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
+    if(v.check?.steep_review) lines.push('Steep terrain review · mapped cat and return avoid >35° cells. Avalanche safety unknown.');
+    if(v.shortfall){
+      const s=v.shortfall;
+      lines.push((s.gate==='intermediate'?'Return':s.gate)+' '+s.value+' m · '+(-s.margin)+' m short of '+s.threshold+' m · discretion only');
+    }
+    if(v.tier==='near') lines.push('Capacity '+(-v.margin)+' days short of '+v.gates.capacity.threshold+' days');
+    if(v.reason) lines.push('Lidar pending · '+v.reason+' · 10 m measurements shown');
+    lines.push('Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
+      'Above floor '+v.vertical_m+' m · R0 floor '+v.floor_m+' m',
+      '15–25° return '+v.return_m+' m · '+v.days.toFixed(2)+' days without refill',
+      'Road '+v.road_m+' m · '+v.road_status,
+      'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
+      'Owner type, exchange and deed limits, easements, winter access and sale status unknown.');
+    for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
+    return lines;
+  }
   if(v.terrain_class && v.snowrecon_id?.startsWith('AKB-')){
     const lines=[v.area+' · '+v.parcel,
       'Unverified · Terrain: '+v.terrain_class+' (return '+v.return_m+' m, '+v.dem+') · snow floor not validated (AK-0)',
