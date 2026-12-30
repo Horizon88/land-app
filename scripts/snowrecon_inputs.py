@@ -171,6 +171,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
 REGISTRY_WORKLIST = "docs/snowrecon_registry_worklist.json"
 DAY1 = "docs/snowrecon_day1.json"
@@ -335,6 +336,14 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    P1_WHOLESITE: ((VIEW_FIRST, LANDUSE, CAPACITY_SOURCES, G02_22, "data/snowrecon_snowline.json",
+                    "data/snowrecon_p1_wholesite.csv", "scripts/snowrecon_access_sources.json",
+                    "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json",
+                    "scripts/snowrecon_moj2026.json",
+                    *(f"scripts/snowrecon_{n}.py" for n in ("p1_wholesite", "hb035_tomamu", "verified_fringe",
+                      "forest_review", "yubari_ring", "day1", "access", "lidar", "batch", "backlog_105",
+                      "hb_discretion", "snowline", "capacity_frontier", "batch_rank"))),
+                   "p1_wholesite.py --max-new-tiles 5000"),
     FOREST_REVIEW: ((BOOK95, CANDIDATE_BOOK, DECISIONS, HB035_TOMAMU, SWEETGRASS_NISEKO, VERIFIED_FRINGE,
                      SAPPORO_VERIFIED, YUBARI_RING, YUBARI_RING_CARDS, NISEKO_COAST, FURANO_RUSUTSU_FRINGE,
                      "docs/snowrecon_furano_verified_cards.json", "scripts/snowrecon_moj2026.json", POLICY,
