@@ -7708,6 +7708,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       </div>`;
     const winterSlot=triageCard.querySelector('#winterApproach');
     if(winterSlot) showWinterApproach(pid,winterSlot);
+    showMtwyAudit(r);
     bindTabs();
     if(!details) bindSnowSections();
     if(r.candidate){
@@ -7723,7 +7724,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     // Both views show the live note and pin badge.
-    showMtwyAudit(r);
     SnowReconMap.bindNotes(r);
     if(document.getElementById('snowMap')){
       // Reuse the planner's loaded summaries when available.
