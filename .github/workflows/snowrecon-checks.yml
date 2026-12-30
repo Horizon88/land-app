@@ -21,8 +21,10 @@ jobs:
       - run: python3 scripts/check_snowrecon_core_usage.py
       - run: python scripts/check_snowrecon_candidate_book.py
       - run: python3 scripts/check_snowrecon_candidate_ops.py
+      - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
+      - run: python scripts/check_snowrecon_lot_min.py
       - run: python scripts/check_snowrecon_backlog_106.py
       - run: python scripts/check_snowrecon_lift_growth.py
       - run: python scripts/check_snowrecon_capacity_new_sites.py
@@ -78,6 +80,7 @@ jobs:
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lot_min.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_106.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs
@@ -87,6 +90,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/orwa_assemblies3_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/wy_snow_evidence_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nvca_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/base_usfs_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
