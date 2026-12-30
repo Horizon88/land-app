@@ -34,11 +34,13 @@ def test_published_inventory():
                     )
                 )
     assert expected == [(r["deck"], r["id"], r["tier"], r["lots"]) for r in rows]
-    assert Counter(r["reason"] for r in rows) == dict(block=496, claimed=9, gap=3)
+    assert Counter(r["reason"] for r in rows) == dict(block=496, claimed=6, gap=6)
     assert {s["id"] for s in sites} == {r["id"] for r in rows if r["reason"] == "gap"}
     for r in rows:
-        assert r["reason"] == ("block" if r["block_hits"] else "claimed" if r["claim_hits"] else "gap")
-        assert set(r["block_hits"] + r["claim_hits"]) <= set(r["lots"])
+        assert r["reason"] == ("block" if r["block_hits"] else "claimed" if r["claim_key"] else "gap")
+        assert set(r["block_hits"]) <= set(r["lots"])
+        if r["claim_key"]:
+            assert sorted(r["claim_key"].split("+")) == sorted(r["lots"])
         if r["reason"] == "claimed":
             assert r["claim_refs"]
     assert [(s["priority"], len(s["lots"])) for s in sites] == sorted(
@@ -51,10 +53,10 @@ def test_builder_and_exclusions():
     assert gaps.west.ob is gaps.e.ob
     assert gaps.west.BASIS == "contiguity (no owner field)"
     claims = {
-        i for k in gaps.read(gaps.ROOT / "data/snowrecon_us_lidar_claims.json") for i in k.split("+")
+        frozenset(k.split("+")) for k in gaps.read(gaps.ROOT / "data/snowrecon_us_lidar_claims.json")
     }
     for s in sites:
-        assert claims.isdisjoint(s["lots"]) and not s["claim_hits"]
+        assert frozenset(s["lots"]) not in claims and not s["claim_key"]
         assert s["prior_gap"] and s["comparison"]
         assert set(s["neighbors"]) == set(s["lots"])
         if s["state"] == "MT":
@@ -63,13 +65,15 @@ def test_builder_and_exclusions():
             assert sorted(r["lots"] for r in s["layouts"]) == sorted(s["blocks"])
             for r in s["layouts"]:
                 assert r["tier"] == "fail" and r["margin"] < 0
-                assert r["lot_count_delta"] == -1 and r["road_delta_m"] == 0
+                assert r["lot_count_delta"] == 1 - len(s["lots"])
+                assert r["road_delta_m"] == r["road_m"] - s["original"]["road_m"]
                 assert "check" not in r
         else:
             assert s["state"] == "ID" and s["outcome"] == "block_no_better"
             assert s["previous_lidar"]["status"] == "fails_on_lidar"
             assert not s["layouts"] and not s["blocks"]
-            assert len(s["neighbors"][s["lots"][0]]) == 5
+            assert all(len(v) == (5 if len(s["lots"]) == 1 else 3) for v in s["neighbors"].values())
+            assert s["exclusions"] == dict.fromkeys(s["lots"], s["prior_gap"])
             if s["boundary"]:
                 assert s["boundary"]["width_m"] > 5
                 assert s["boundary"]["over_limit_m"] == s["boundary"]["width_m"] - 5
@@ -96,3 +100,15 @@ def test_no_promotion_or_personal_data():
         '"owner2"',
     ]:
         assert token not in raw
+
+
+def test_subset_of_failed_claim_still_screened():
+    reopened = {
+        "CW-MT-25033717101010000-25033717301010000",
+        "ASM-ID-6FE97C31F566E663",
+        "ASM-MT-4CF0BBCC482EF48E",
+    }
+    assert reopened <= {s["id"] for s in sites}
+    for s in sites:
+        if s["id"] in reopened and s["state"] == "MT":
+            assert {r["binding_gate"] for r in s["layouts"]} == {"floor", "intermediate"}

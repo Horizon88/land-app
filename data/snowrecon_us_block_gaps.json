@@ -2,7 +2,7 @@
   "base": "f199d60378cf13d9f690e889b0956f40ac4e34b7",
   "forest_edge": {
     "wa-south": [
-      "8aaf098e178a628a758c86131c462f43803da360",
+      "906dce7554a4f396c8ce5a6ac4b9f161fad2b5f4",
       "wa-south.ledger"
     ],
     "wa-north": [
@@ -19,17 +19,17 @@
     "a3854d51b01383113575f7cc8c6ae17f9a5672aa"
   ],
   "evidence": "4ef4603c26e702070dfe953f1617853fd72856d9",
-  "scope": "Published R0 rows screened by parcel ID. A nonzero component is required in the Montana window ledger. A prior claim excludes the layout. No R2 or California expansion.",
-  "verdict": "No eligible improvement. One Idaho root exceeds the 5 m overlap limit, one has a public or tribal classification, and the two separate Montana lots fail R0 individually.",
+  "scope": "Published R0 rows screened by parcel ID. A nonzero component is required in the Montana window ledger. Only an exact lot-set claim excludes the layout. No R2 or California expansion.",
+  "verdict": "No eligible improvement. One Idaho root exceeds the 5 m overlap limit, four have a public or tribal classification, and all separate Montana lots fail R0 individually.",
   "states": {
     "ID": {
       "reported": {
-        "claimed": 3,
+        "claimed": 2,
         "block": 162,
-        "gap": 2
+        "gap": 3
       },
       "outcomes": {
-        "block_no_better": 2
+        "block_no_better": 3
       },
       "block_improvement": 0,
       "new_site": 0
@@ -37,11 +37,11 @@
     "MT": {
       "reported": {
         "block": 233,
-        "claimed": 3,
-        "gap": 1
+        "claimed": 1,
+        "gap": 3
       },
       "outcomes": {
-        "no_same_owner_neighbours": 1
+        "no_same_owner_neighbours": 3
       },
       "block_improvement": 0,
       "new_site": 0
@@ -104,10 +104,7 @@
         "7070007",
         "7080091"
       ],
-      "claim_hits": [
-        "7070007",
-        "7080091"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -121,9 +118,7 @@
       ],
       "area": "Valley, ID",
       "block_hits": [],
-      "claim_hits": [
-        "RP17N02E150005"
-      ],
+      "claim_key": "RP17N02E150005",
       "claim_refs": [
         "4ef4603c26e702070dfe953f1617853fd72856d9"
       ]
@@ -142,10 +137,7 @@
       "block_hits": [
         "702111"
       ],
-      "claim_hits": [
-        "702111",
-        "702112"
-      ],
+      "claim_key": "702111+702112",
       "claim_refs": []
     },
     {
@@ -163,10 +155,7 @@
         "12601060",
         "13001009"
       ],
-      "claim_hits": [
-        "12601060",
-        "13001009"
-      ],
+      "claim_key": "12601060+13001009",
       "claim_refs": []
     },
     {
@@ -182,9 +171,7 @@
       "block_hits": [
         "RP39N05E253000"
       ],
-      "claim_hits": [
-        "RP39N05E253000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -200,9 +187,7 @@
       "block_hits": [
         "RP39N05E361200"
       ],
-      "claim_hits": [
-        "RP39N05E361200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -218,9 +203,7 @@
       "block_hits": [
         "RP40N03E031200"
       ],
-      "claim_hits": [
-        "RP40N03E031200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -236,7 +219,7 @@
       "block_hits": [
         "RP39N03E090001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -252,9 +235,7 @@
       "block_hits": [
         "RP41N03E320001"
       ],
-      "claim_hits": [
-        "RP41N03E320001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -270,9 +251,7 @@
       "block_hits": [
         "RP37N05E120001"
       ],
-      "claim_hits": [
-        "RP37N05E120001"
-      ],
+      "claim_key": "RP37N05E120001",
       "claim_refs": []
     },
     {
@@ -288,9 +267,7 @@
       "block_hits": [
         "RP37N05E070002"
       ],
-      "claim_hits": [
-        "RP37N05E070002"
-      ],
+      "claim_key": "RP37N05E070002",
       "claim_refs": []
     },
     {
@@ -306,9 +283,7 @@
       "block_hits": [
         "RP40N03E090001"
       ],
-      "claim_hits": [
-        "RP40N03E090001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -327,10 +302,7 @@
         "25042620101010000",
         "25042629101010000"
       ],
-      "claim_hits": [
-        "25042620101010000",
-        "25042620102100000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -347,10 +319,7 @@
       "block_hits": [
         "25042620101010000"
       ],
-      "claim_hits": [
-        "25042620101010000",
-        "25042620102100000"
-      ],
+      "claim_key": "25042620101010000+25042620102100000",
       "claim_refs": []
     },
     {
@@ -366,16 +335,12 @@
       ],
       "area": "Madison, MT",
       "block_hits": [],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000",
-        "25033717401010000"
-      ],
+      "claim_key": "25033717101010000+25033717301010000+25033717401010000",
       "claim_refs": [
         "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
         "4ef4603c26e702070dfe953f1617853fd72856d9",
         "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
+        "906dce7554a4f396c8ce5a6ac4b9f161fad2b5f4",
         "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
         "f199d60378cf13d9f690e889b0956f40ac4e34b7",
         "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
@@ -394,7 +359,7 @@
       "block_hits": [
         "49025807301010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -410,7 +375,7 @@
       "block_hits": [
         "25033610101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -426,7 +391,7 @@
       "block_hits": [
         "06060103101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -442,7 +407,7 @@
       "block_hits": [
         "06090623101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -458,7 +423,7 @@
       "block_hits": [
         "06090614101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -474,7 +439,7 @@
       "block_hits": [
         "49070216101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -492,9 +457,7 @@
         "25042620101010000",
         "25042629101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -512,9 +475,7 @@
         "25042617301110000",
         "25042620101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -532,9 +493,7 @@
         "25042620101010000",
         "25042620401100000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -551,9 +510,7 @@
       "block_hits": [
         "25042620101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -570,9 +527,7 @@
       "block_hits": [
         "25042620101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -590,9 +545,7 @@
         "25042620101010000",
         "25042620201800000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -610,9 +563,7 @@
         "25042620101010000",
         "25042620201830000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -630,9 +581,7 @@
         "25042620101010000",
         "25042620401200000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -648,9 +597,7 @@
       "block_hits": [
         "RP40N03E013600"
       ],
-      "claim_hits": [
-        "RP40N03E013600"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -666,9 +613,7 @@
       "block_hits": [
         "49025808401010000"
       ],
-      "claim_hits": [
-        "49025808401010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -684,9 +629,7 @@
       "block_hits": [
         "49043131301010000"
       ],
-      "claim_hits": [
-        "49043131301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -703,7 +646,7 @@
       "block_hits": [
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -722,7 +665,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -740,7 +683,7 @@
       "block_hits": [
         "25042629203050000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -758,7 +701,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -773,7 +716,7 @@
       ],
       "area": "Madison, MT",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -781,26 +724,15 @@
       "deck": "docs/snowrecon_us/clearwater/index.json",
       "id": "CW-MT-25033717101010000-25033717301010000",
       "tier": "near",
-      "reason": "claimed",
+      "reason": "gap",
       "lots": [
         "25033717101010000",
         "25033717301010000"
       ],
       "area": "Madison, MT",
       "block_hits": [],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
-      "claim_refs": [
-        "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
-        "4ef4603c26e702070dfe953f1617853fd72856d9",
-        "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
-        "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
-        "f199d60378cf13d9f690e889b0956f40ac4e34b7",
-        "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
-      ]
+      "claim_key": null,
+      "claim_refs": []
     },
     {
       "state": "MT",
@@ -816,7 +748,7 @@
       "block_hits": [
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -833,7 +765,7 @@
       "block_hits": [
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -849,9 +781,7 @@
       "block_hits": [
         "25042521101010000"
       ],
-      "claim_hits": [
-        "25042521101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -867,7 +797,7 @@
       "block_hits": [
         "40111708101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -887,7 +817,7 @@
         "28198717301010000",
         "28198718401010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -903,7 +833,7 @@
       "block_hits": [
         "RP41N02E100001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -919,7 +849,7 @@
       "block_hits": [
         "44N07E190200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -935,7 +865,7 @@
       "block_hits": [
         "RP41N02E020001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -951,7 +881,7 @@
       "block_hits": [
         "RP40N05E120002"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -967,9 +897,7 @@
       "block_hits": [
         "45N04E310200"
       ],
-      "claim_hits": [
-        "45N04E310200"
-      ],
+      "claim_key": "45N04E310200",
       "claim_refs": []
     },
     {
@@ -985,9 +913,7 @@
       "block_hits": [
         "43N07E100200"
       ],
-      "claim_hits": [
-        "43N07E100200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1003,7 +929,7 @@
       "block_hits": [
         "43N07E040200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1019,9 +945,7 @@
       "block_hits": [
         "RP41N02E280001"
       ],
-      "claim_hits": [
-        "RP41N02E280001"
-      ],
+      "claim_key": "RP41N02E280001",
       "claim_refs": []
     },
     {
@@ -1037,7 +961,7 @@
       "block_hits": [
         "RP39N06E220001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1053,9 +977,7 @@
       "block_hits": [
         "42N03E330200"
       ],
-      "claim_hits": [
-        "42N03E330200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1071,9 +993,7 @@
       "block_hits": [
         "RP13N05E090005"
       ],
-      "claim_hits": [
-        "RP13N05E090005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1089,7 +1009,7 @@
       "block_hits": [
         "RP39N06E140001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1105,9 +1025,7 @@
       "block_hits": [
         "RP41N03E270001"
       ],
-      "claim_hits": [
-        "RP41N03E270001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1123,7 +1041,7 @@
       "block_hits": [
         "RP38N06E110001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1139,7 +1057,7 @@
       "block_hits": [
         "43N02E060200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1155,9 +1073,7 @@
       "block_hits": [
         "44N01E010200"
       ],
-      "claim_hits": [
-        "44N01E010200"
-      ],
+      "claim_key": "44N01E010200",
       "claim_refs": []
     },
     {
@@ -1173,7 +1089,7 @@
       "block_hits": [
         "RP39N06E206600"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1189,7 +1105,7 @@
       "block_hits": [
         "44N07E340200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1205,9 +1121,7 @@
       "block_hits": [
         "RP15N04E330006"
       ],
-      "claim_hits": [
-        "RP15N04E330006"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1225,10 +1139,7 @@
         "RP15N04E330006",
         "RP15N04E331805"
       ],
-      "claim_hits": [
-        "RP15N04E330006",
-        "RP15N04E331805"
-      ],
+      "claim_key": "RP15N04E330006+RP15N04E331805",
       "claim_refs": []
     },
     {
@@ -1244,7 +1155,7 @@
       "block_hits": [
         "42N03E350200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1260,7 +1171,7 @@
       "block_hits": [
         "RP40N05E130001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1276,9 +1187,7 @@
       "block_hits": [
         "44N07E200200"
       ],
-      "claim_hits": [
-        "44N07E200200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1294,7 +1203,7 @@
       "block_hits": [
         "RP40N06E180002"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1310,9 +1219,7 @@
       "block_hits": [
         "44N01E130200"
       ],
-      "claim_hits": [
-        "44N01E130200"
-      ],
+      "claim_key": "44N01E130200",
       "claim_refs": []
     },
     {
@@ -1328,7 +1235,7 @@
       "block_hits": [
         "RP15N04E170605"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1344,9 +1251,7 @@
       "block_hits": [
         "45N03E210200"
       ],
-      "claim_hits": [
-        "45N03E210200"
-      ],
+      "claim_key": "45N03E210200",
       "claim_refs": []
     },
     {
@@ -1364,10 +1269,7 @@
         "RP15N04E180004",
         "RP15N04E180605"
       ],
-      "claim_hits": [
-        "RP15N04E180004",
-        "RP15N04E180605"
-      ],
+      "claim_key": "RP15N04E180004+RP15N04E180605",
       "claim_refs": []
     },
     {
@@ -1383,7 +1285,7 @@
       "block_hits": [
         "RP15N04E200605"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1399,9 +1301,7 @@
       "block_hits": [
         "RP15N04E180605"
       ],
-      "claim_hits": [
-        "RP15N04E180605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1417,7 +1317,7 @@
       "block_hits": [
         "43N07E020200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1433,9 +1333,7 @@
       "block_hits": [
         "RP14N05E170005"
       ],
-      "claim_hits": [
-        "RP14N05E170005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1451,9 +1349,7 @@
       "block_hits": [
         "44N07E200800"
       ],
-      "claim_hits": [
-        "44N07E200800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1469,7 +1365,7 @@
       "block_hits": [
         "RP15N04E280006"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1485,9 +1381,7 @@
       "block_hits": [
         "43N07E030200"
       ],
-      "claim_hits": [
-        "43N07E030200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1503,7 +1397,7 @@
       "block_hits": [
         "RP39N06E230001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1521,10 +1415,7 @@
         "48N01E215000",
         "48N01E217800"
       ],
-      "claim_hits": [
-        "48N01E215000",
-        "48N01E217800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1540,9 +1431,7 @@
       "block_hits": [
         "48N01E338600"
       ],
-      "claim_hits": [
-        "48N01E338600"
-      ],
+      "claim_key": "48N01E338600",
       "claim_refs": []
     },
     {
@@ -1562,11 +1451,7 @@
         "45N03E281300",
         "45N03E283700"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E281300",
-        "45N03E283700"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1582,9 +1467,7 @@
       "block_hits": [
         "48N01E340200"
       ],
-      "claim_hits": [
-        "48N01E340200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1602,10 +1485,7 @@
         "45N03E280200",
         "45N03E281300"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E281300"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1625,11 +1505,7 @@
         "RP40N05E330001",
         "RP40N05E340001"
       ],
-      "claim_hits": [
-        "RP39N05E030001",
-        "RP40N05E330001",
-        "RP40N05E340001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1647,10 +1523,7 @@
         "RP40N05E330001",
         "RP40N05E340001"
       ],
-      "claim_hits": [
-        "RP40N05E330001",
-        "RP40N05E340001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1668,10 +1541,7 @@
         "RP15N04E070004",
         "RP15N04E080004"
       ],
-      "claim_hits": [
-        "RP15N04E070004",
-        "RP15N04E080004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1695,13 +1565,7 @@
         "RP15N04E087205",
         "RP15N04E087805"
       ],
-      "claim_hits": [
-        "RP15N04E070004",
-        "RP15N04E070605",
-        "RP15N04E080004",
-        "RP15N04E087205",
-        "RP15N04E087805"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1723,12 +1587,7 @@
         "RP40N05E330001",
         "RP40N05E340001"
       ],
-      "claim_hits": [
-        "RP39N05E030001",
-        "RP39N05E040001",
-        "RP40N05E330001",
-        "RP40N05E340001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1750,12 +1609,7 @@
         "RP15N04E087205",
         "RP15N04E087805"
       ],
-      "claim_hits": [
-        "RP15N04E070004",
-        "RP15N04E080004",
-        "RP15N04E087205",
-        "RP15N04E087805"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1777,12 +1631,7 @@
         "RP15N04E080004",
         "RP15N04E087805"
       ],
-      "claim_hits": [
-        "RP15N04E070004",
-        "RP15N04E070605",
-        "RP15N04E080004",
-        "RP15N04E087805"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1806,13 +1655,7 @@
         "RP15N04E080004",
         "RP15N04E081806"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E057205",
-        "RP15N04E060006",
-        "RP15N04E080004",
-        "RP15N04E081806"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1836,13 +1679,7 @@
         "RP15N04E080004",
         "RP15N04E092405"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E057205",
-        "RP15N04E060006",
-        "RP15N04E080004",
-        "RP15N04E092405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1864,12 +1701,7 @@
         "RP15N04E060006",
         "RP15N04E080004"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E057205",
-        "RP15N04E060006",
-        "RP15N04E080004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1893,13 +1725,7 @@
         "RP15N04E067805",
         "RP15N04E080004"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E057205",
-        "RP15N04E060006",
-        "RP15N04E067805",
-        "RP15N04E080004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1923,13 +1749,7 @@
         "RP40N05E330001",
         "RP40N05E340001"
       ],
-      "claim_hits": [
-        "RP39N05E030001",
-        "RP39N05E040001",
-        "RP39N05E090001",
-        "RP40N05E330001",
-        "RP40N05E340001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1949,11 +1769,7 @@
         "RP39N06E160001",
         "RP39N06E210001"
       ],
-      "claim_hits": [
-        "RP39N06E090001",
-        "RP39N06E160001",
-        "RP39N06E210001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -1975,12 +1791,7 @@
         "RP39N06E173000",
         "RP39N06E210001"
       ],
-      "claim_hits": [
-        "RP39N06E090001",
-        "RP39N06E160001",
-        "RP39N06E173000",
-        "RP39N06E210001"
-      ],
+      "claim_key": "RP39N06E090001+RP39N06E160001+RP39N06E173000+RP39N06E210001",
       "claim_refs": []
     },
     {
@@ -2002,12 +1813,7 @@
         "RP15N04E080004",
         "RP15N04E081806"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E060006",
-        "RP15N04E080004",
-        "RP15N04E081806"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2029,12 +1835,7 @@
         "RP15N04E080004",
         "RP15N04E092405"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E060006",
-        "RP15N04E080004",
-        "RP15N04E092405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2058,13 +1859,7 @@
         "RP15N04E080004",
         "RP15N04E087805"
       ],
-      "claim_hits": [
-        "RP15N03E120004",
-        "RP15N04E070004",
-        "RP15N04E070605",
-        "RP15N04E080004",
-        "RP15N04E087805"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2084,11 +1879,7 @@
         "RP15N04E080004",
         "RP15N04E087805"
       ],
-      "claim_hits": [
-        "RP15N04E070004",
-        "RP15N04E080004",
-        "RP15N04E087805"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2108,11 +1899,7 @@
         "RP15N04E060006",
         "RP15N04E080004"
       ],
-      "claim_hits": [
-        "RP15N04E050006",
-        "RP15N04E060006",
-        "RP15N04E080004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2136,11 +1923,7 @@
         "44N02E026100",
         "44N02E110200"
       ],
-      "claim_hits": [
-        "44N02E012500",
-        "44N02E020200",
-        "44N02E110200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2162,11 +1945,7 @@
         "44N02E020800",
         "44N02E110200"
       ],
-      "claim_hits": [
-        "44N02E012500",
-        "44N02E020200",
-        "44N02E110200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2190,13 +1969,7 @@
         "RP39N05E100001",
         "RP40N05E340001"
       ],
-      "claim_hits": [
-        "RP39N05E030001",
-        "RP39N05E040001",
-        "RP39N05E090001",
-        "RP39N05E100001",
-        "RP40N05E340001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2220,11 +1993,7 @@
         "RP13N05E077805",
         "RP13N05E080005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2248,11 +2017,7 @@
         "RP13N05E077805",
         "RP13N05E080005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2276,11 +2041,7 @@
         "RP13N05E080005",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2304,11 +2065,7 @@
         "RP13N05E080005",
         "RP14N04E369215"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2330,11 +2087,7 @@
         "RP13N05E077805",
         "RP13N05E080005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2358,11 +2111,7 @@
         "RP13N05E077805",
         "RP13N05E080005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2386,11 +2135,7 @@
         "RP13N05E077805",
         "RP13N05E080005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2410,10 +2155,7 @@
         "44N02E020200",
         "44N02E020800"
       ],
-      "claim_hits": [
-        "44N02E012500",
-        "44N02E020200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2437,7 +2179,7 @@
         "31193420013200",
         "31193420032200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2467,7 +2209,7 @@
         "31193510009500",
         "31193520009600"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2493,7 +2235,7 @@
         "31193420013200",
         "31193420032200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2521,7 +2263,7 @@
         "31193420032200",
         "31193520009600"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2543,7 +2285,7 @@
         "31193420013200",
         "31193420032200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2573,11 +2315,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2603,11 +2341,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2635,11 +2369,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2667,11 +2397,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2701,11 +2427,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2735,11 +2457,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2767,11 +2485,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2801,11 +2515,7 @@
         "RP14N05E315860",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2833,11 +2543,7 @@
         "RP14N04E369215",
         "RP14N05E316005"
       ],
-      "claim_hits": [
-        "RP13N05E060008",
-        "RP13N05E070006",
-        "RP13N05E080005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2861,7 +2567,7 @@
         "RP16N04E057355",
         "RP16N04E060005"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2889,7 +2595,7 @@
         "RP16N04E080006",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2919,7 +2625,7 @@
         "RP16N04E080006",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2945,7 +2651,7 @@
         "RP16N04E060005",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2971,7 +2677,7 @@
         "RP16N04E060005",
         "RP16N04E080006"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -2997,7 +2703,7 @@
         "RP16N04E080006",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3021,7 +2727,7 @@
         "RP16N04E057355",
         "RP16N04E080006"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3049,7 +2755,7 @@
         "RP16N04E080006",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3073,13 +2779,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E254805",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3105,14 +2805,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E239051",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3136,13 +2829,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3166,13 +2853,7 @@
         "RP11N03E350006",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E254805",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3192,11 +2873,7 @@
         "30143330002400",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30143330002400",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3224,14 +2901,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E239051",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3261,14 +2931,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E239051",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3290,10 +2953,7 @@
         "25033720101010000",
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717301010000",
-        "25033717401010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3316,7 +2976,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3339,7 +2999,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3362,7 +3022,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3385,7 +3045,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3408,7 +3068,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3430,7 +3090,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3453,7 +3113,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3476,7 +3136,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3499,7 +3159,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3522,7 +3182,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3545,7 +3205,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3568,7 +3228,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3591,7 +3251,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3614,7 +3274,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3637,7 +3297,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3660,7 +3320,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3683,7 +3343,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3706,7 +3366,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3730,7 +3390,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3750,7 +3410,7 @@
         "25033601101010000",
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3769,7 +3429,7 @@
         "25033601101010000",
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3787,7 +3447,7 @@
       "block_hits": [
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3805,7 +3465,7 @@
       "block_hits": [
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3823,7 +3483,7 @@
       "block_hits": [
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3840,7 +3500,7 @@
       "block_hits": [
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3861,7 +3521,7 @@
         "25033601204016500",
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3881,7 +3541,7 @@
         "25033601204016500",
         "25033602101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3905,13 +3565,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042617301200000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3935,13 +3589,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3964,13 +3612,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201200000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -3993,13 +3635,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4022,13 +3658,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4051,13 +3681,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4080,13 +3704,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4108,12 +3726,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4136,13 +3749,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4165,13 +3772,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4194,13 +3795,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4223,13 +3818,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201750000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4251,13 +3840,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4279,13 +3862,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512404010000",
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4307,13 +3884,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4335,13 +3906,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4364,13 +3929,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4392,13 +3951,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4421,13 +3974,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4449,13 +3996,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4478,13 +4019,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4506,13 +4041,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4534,13 +4063,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4563,13 +4086,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4591,13 +4108,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4620,13 +4131,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000",
-        "25042618201150000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4647,12 +4152,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4674,13 +4174,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000",
-        "25042618202010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4702,13 +4196,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000",
-        "25042618401600000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4730,12 +4218,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4757,13 +4240,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000",
-        "25042618401700000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4785,13 +4262,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000",
-        "25042618401800000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4813,13 +4284,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201150000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4841,13 +4306,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4868,12 +4327,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301050000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4895,13 +4349,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4923,13 +4371,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042617201700000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4950,12 +4392,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042512102010000",
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -4977,13 +4414,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201030000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5005,13 +4436,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5033,13 +4458,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201100000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5061,13 +4480,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000",
-        "25042618301300000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5088,12 +4501,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201250000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5114,12 +4522,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5140,12 +4543,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201150000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5167,13 +4565,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000",
-        "25042618201150000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5194,12 +4586,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042607301010000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5220,12 +4607,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000",
-        "25042618201050000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5245,11 +4627,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042607201010000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5272,13 +4650,7 @@
         "25042618101100000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042617201750000",
-        "25042618101010000",
-        "25042618101020000",
-        "25042618101100000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5301,13 +4673,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042617201750000",
-        "25042617301200000",
-        "25042617301250000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5329,12 +4695,7 @@
         "25042618101020000",
         "25042618101200000"
       ],
-      "claim_hits": [
-        "25042617201750000",
-        "25042617301200000",
-        "25042618101020000",
-        "25042618101200000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5362,13 +4723,7 @@
         "30147834101010000",
         "30147835101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000",
-        "30147835101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5394,13 +4749,7 @@
         "30147833101010000",
         "30147835101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000",
-        "30147835101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5426,13 +4775,7 @@
         "30147834101010000",
         "30147835101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000",
-        "30147835101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5456,13 +4799,7 @@
         "30147833101010000",
         "30147835101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000",
-        "30147835101010000"
-      ],
+      "claim_key": "30147826101010000+30147827101010000+30147828101010000+30147833101010000+30147835101010000",
       "claim_refs": []
     },
     {
@@ -5488,12 +4825,7 @@
         "30147833101010000",
         "30147834101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5517,12 +4849,7 @@
         "30147828101010000",
         "30147833101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5546,12 +4873,7 @@
         "30147833101010000",
         "30147834101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5573,12 +4895,7 @@
         "30147828101010000",
         "30147833101010000"
       ],
-      "claim_hits": [
-        "30147826101010000",
-        "30147827101010000",
-        "30147828101010000",
-        "30147833101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5594,7 +4911,7 @@
       "block_hits": [
         "RP17N02E030800"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5610,9 +4927,7 @@
       "block_hits": [
         "RP18N02E310001"
       ],
-      "claim_hits": [
-        "RP18N02E310001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5628,9 +4943,7 @@
       "block_hits": [
         "RP17N02E090001"
       ],
-      "claim_hits": [
-        "RP17N02E090001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5646,9 +4959,7 @@
       "block_hits": [
         "RP17N02E102400"
       ],
-      "claim_hits": [
-        "RP17N02E102400"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5666,10 +4977,7 @@
         "RP17N02E090001",
         "RP17N02E102400"
       ],
-      "claim_hits": [
-        "RP17N02E090001",
-        "RP17N02E102400"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5691,9 +4999,7 @@
         "25042620101010000",
         "25042629101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5715,9 +5021,7 @@
         "25042629101010000",
         "25042629203050000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5737,9 +5041,7 @@
         "25042620101010000",
         "25042629101010000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5761,10 +5063,7 @@
         "25033720101010000",
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5782,10 +5081,7 @@
         "49025808401010000",
         "49025817101010000"
       ],
-      "claim_hits": [
-        "49025808401010000",
-        "49025817101010000"
-      ],
+      "claim_key": "49025808401010000+49025817101010000",
       "claim_refs": []
     },
     {
@@ -5805,11 +5101,7 @@
         "RP17N02E090001",
         "RP17N02E102400"
       ],
-      "claim_hits": [
-        "RP17N02E040001",
-        "RP17N02E090001",
-        "RP17N02E102400"
-      ],
+      "claim_key": "RP17N02E040001+RP17N02E090001+RP17N02E102400",
       "claim_refs": []
     },
     {
@@ -5829,10 +5121,7 @@
         "49025809301010000",
         "49025817101010000"
       ],
-      "claim_hits": [
-        "49025808401010000",
-        "49025817101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5854,9 +5143,7 @@
         "25042620101010000",
         "25042629201010001"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5878,9 +5165,7 @@
         "25042629201010001",
         "25042629203050000"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5900,9 +5185,7 @@
         "25042620101010000",
         "25042629201010001"
       ],
-      "claim_hits": [
-        "25042620101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5926,13 +5209,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E350006",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5956,13 +5233,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -5986,13 +5257,7 @@
         "RP11N03E350006",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E254805",
-        "RP11N03E260006",
-        "RP11N03E350006",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6016,13 +5281,7 @@
         "RP11N03E267805",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E254805",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6044,12 +5303,7 @@
         "RP11N03E350006",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E350006",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6073,13 +5327,7 @@
         "45N03E292000",
         "45N03E297300"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E281300",
-        "45N03E283700",
-        "45N03E292000",
-        "45N03E297300"
-      ],
+      "claim_key": "45N03E280200+45N03E281300+45N03E283700+45N03E292000+45N03E297300",
       "claim_refs": []
     },
     {
@@ -6103,13 +5351,7 @@
         "RP11N03E350006",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350006",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6133,10 +5375,7 @@
         "25042523101100000",
         "25042524304016500"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6159,10 +5398,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6182,10 +5418,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6208,10 +5441,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6234,10 +5464,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6260,10 +5487,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6286,10 +5510,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6313,10 +5534,7 @@
         "25042523101100000",
         "25042524201456500"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6339,10 +5557,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6366,10 +5581,7 @@
         "25042523101100000",
         "25042524101010000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6392,10 +5604,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6417,10 +5626,7 @@
         "25042523101100000",
         "25042524304016500"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6442,10 +5648,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6468,10 +5671,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6492,10 +5692,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6516,10 +5713,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6540,10 +5734,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6564,10 +5755,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6591,10 +5779,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6615,10 +5800,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6640,10 +5822,7 @@
         "25042523101100000",
         "25042524101010000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6664,10 +5843,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6688,10 +5864,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6712,10 +5885,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6737,10 +5907,7 @@
         "25042523101100000",
         "25042524201456500"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6764,13 +5931,7 @@
         "RP11N03E267805",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E239051",
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6792,12 +5953,7 @@
         "RP11N03E267805",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6820,10 +5976,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6846,10 +5999,7 @@
         "25042523101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6870,10 +6020,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6897,13 +6044,7 @@
         "RP11N03E350006",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E239051",
-        "RP11N03E250006",
-        "RP11N03E260006",
-        "RP11N03E350006",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6925,10 +6066,7 @@
         "25042522101010000",
         "25042523101100000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6952,7 +6090,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6974,7 +6112,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -6996,12 +6134,7 @@
         "45N03E292000",
         "45N03E297300"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E283700",
-        "45N03E292000",
-        "45N03E297300"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7025,7 +6158,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7049,7 +6182,7 @@
         "31193430016400",
         "31193520009600"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7071,10 +6204,7 @@
         "25042521101010000",
         "25042522101010000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7094,10 +6224,7 @@
         "25042521101010000",
         "25042522101010000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7115,10 +6242,7 @@
         "25042521101010000",
         "25042522101010000"
       ],
-      "claim_hits": [
-        "25042521101010000",
-        "25042522101010000"
-      ],
+      "claim_key": "25042521101010000+25042522101010000",
       "claim_refs": []
     },
     {
@@ -7136,9 +6260,7 @@
         "25042516401100000",
         "25042521101010000"
       ],
-      "claim_hits": [
-        "25042521101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7158,11 +6280,7 @@
         "RP40N03E110002",
         "RP40N03E120001"
       ],
-      "claim_hits": [
-        "RP40N03E100001",
-        "RP40N03E110002",
-        "RP40N03E120001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7186,13 +6304,7 @@
         "RP40N03E120001",
         "RP40N04E070001"
       ],
-      "claim_hits": [
-        "RP40N03E013600",
-        "RP40N03E100001",
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N04E070001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7214,12 +6326,7 @@
         "RP40N03E120001",
         "RP40N04E070001"
       ],
-      "claim_hits": [
-        "RP40N03E100001",
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N04E070001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7239,11 +6346,7 @@
         "RP40N03E110002",
         "RP40N03E120001"
       ],
-      "claim_hits": [
-        "RP40N03E013600",
-        "RP40N03E110002",
-        "RP40N03E120001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7265,12 +6368,7 @@
         "RP40N03E120001",
         "RP40N04E070001"
       ],
-      "claim_hits": [
-        "RP40N03E013600",
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N04E070001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7288,10 +6386,7 @@
         "RP40N03E100001",
         "RP40N03E110002"
       ],
-      "claim_hits": [
-        "RP40N03E100001",
-        "RP40N03E110002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7315,13 +6410,7 @@
         "48N01E345000",
         "48N01E346700"
       ],
-      "claim_hits": [
-        "48N01E220700",
-        "48N01E270200",
-        "48N01E340200",
-        "48N01E345000",
-        "48N01E346700"
-      ],
+      "claim_key": "48N01E220700+48N01E270200+48N01E340200+48N01E345000+48N01E346700",
       "claim_refs": []
     },
     {
@@ -7344,7 +6433,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7366,7 +6455,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7389,7 +6478,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7412,7 +6501,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7431,7 +6520,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7454,7 +6543,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7474,7 +6563,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7497,7 +6586,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7519,7 +6608,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7542,7 +6631,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7562,11 +6651,7 @@
         "48N01E340200",
         "48N01E345000"
       ],
-      "claim_hits": [
-        "48N01E270200",
-        "48N01E340200",
-        "48N01E345000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7588,12 +6673,7 @@
         "48N01E345000",
         "48N01E346700"
       ],
-      "claim_hits": [
-        "48N01E270200",
-        "48N01E340200",
-        "48N01E345000",
-        "48N01E346700"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7615,7 +6695,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7636,7 +6716,7 @@
         "25042632101010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7656,11 +6736,7 @@
         "48N01E217200",
         "48N01E217800"
       ],
-      "claim_hits": [
-        "48N01E215000",
-        "48N01E217200",
-        "48N01E217800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7684,13 +6760,7 @@
         "RP40N03E140001",
         "RP40N04E070001"
       ],
-      "claim_hits": [
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N03E130001",
-        "RP40N03E140001",
-        "RP40N04E070001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7708,10 +6778,7 @@
         "48N01E270200",
         "48N01E340200"
       ],
-      "claim_hits": [
-        "48N01E270200",
-        "48N01E340200"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7729,10 +6796,7 @@
         "RP40N03E013600",
         "RP40N03E120001"
       ],
-      "claim_hits": [
-        "RP40N03E013600",
-        "RP40N03E120001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7754,12 +6818,7 @@
         "48N01E217200",
         "48N01E217800"
       ],
-      "claim_hits": [
-        "48N01E211400",
-        "48N01E215000",
-        "48N01E217200",
-        "48N01E217800"
-      ],
+      "claim_key": "48N01E211400+48N01E215000+48N01E217200+48N01E217800",
       "claim_refs": []
     },
     {
@@ -7781,12 +6840,7 @@
         "RP40N03E130001",
         "RP40N03E140001"
       ],
-      "claim_hits": [
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N03E130001",
-        "RP40N03E140001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7806,11 +6860,7 @@
         "RP40N03E120001",
         "RP40N03E140001"
       ],
-      "claim_hits": [
-        "RP40N03E110002",
-        "RP40N03E120001",
-        "RP40N03E140001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7830,10 +6880,7 @@
         "49043131301010000",
         "49043132301010000"
       ],
-      "claim_hits": [
-        "49034206301010000",
-        "49043131301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7851,10 +6898,7 @@
         "48N01E340200",
         "48N01E345000"
       ],
-      "claim_hits": [
-        "48N01E340200",
-        "48N01E345000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7874,7 +6918,7 @@
         "25042629203050000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7895,7 +6939,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7917,7 +6961,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7939,7 +6983,7 @@
         "25042630104650000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7961,7 +7005,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -7983,7 +7027,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8005,7 +7049,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8029,10 +7073,7 @@
         "49043131301010000",
         "49043132301010000"
       ],
-      "claim_hits": [
-        "49034206301010000",
-        "49043131301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8054,10 +7095,7 @@
         "49043131301010000",
         "49043132301010000"
       ],
-      "claim_hits": [
-        "49034206301010000",
-        "49043131301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8078,7 +7116,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8099,7 +7137,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8120,7 +7158,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8138,7 +7176,7 @@
       "block_hits": [
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8158,7 +7196,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8179,7 +7217,7 @@
         "25042631201010000",
         "25042632201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8199,7 +7237,7 @@
         "25042629101010000",
         "25042629203050000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8217,10 +7255,7 @@
         "49034206301010000",
         "49043131301010000"
       ],
-      "claim_hits": [
-        "49034206301010000",
-        "49043131301010000"
-      ],
+      "claim_key": "49034206301010000+49043131301010000",
       "claim_refs": []
     },
     {
@@ -8239,7 +7274,7 @@
         "25042629203050000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8258,7 +7293,7 @@
         "25042631101010000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8279,7 +7314,7 @@
         "25042631201010000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8297,10 +7332,7 @@
         "RP40N03E110002",
         "RP40N03E140001"
       ],
-      "claim_hits": [
-        "RP40N03E110002",
-        "RP40N03E140001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8320,7 +7352,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8340,7 +7372,7 @@
         "25042631201010000",
         "25042632101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8362,7 +7394,7 @@
         "28198718401010000",
         "28198720101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8386,7 +7418,7 @@
         "RP39N06E250001",
         "RP39N06E360001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8410,7 +7442,7 @@
         "RP39N06E260001",
         "RP39N06E360001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8432,7 +7464,7 @@
         "RP39N06E250001",
         "RP39N06E260001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8454,7 +7486,7 @@
         "RP39N06E250001",
         "RP39N06E360001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8474,7 +7506,7 @@
         "RP39N06E240001",
         "RP39N06E250001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8492,7 +7524,7 @@
         "RP39N06E230001",
         "RP39N06E240001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8512,7 +7544,7 @@
         "RP39N06E250001",
         "RP39N06E260001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8532,7 +7564,7 @@
         "31193420013200",
         "31193420032200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8540,7 +7572,7 @@
       "deck": "docs/snowrecon_us/mtidwy-assemblies/index.json",
       "id": "ASM-ID-6FE97C31F566E663",
       "tier": "discretion",
-      "reason": "claimed",
+      "reason": "gap",
       "lots": [
         "47N02E302500",
         "47N02E304400",
@@ -8548,19 +7580,8 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [
-        "47N02E304400",
-        "47N02E306100"
-      ],
-      "claim_refs": [
-        "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
-        "4ef4603c26e702070dfe953f1617853fd72856d9",
-        "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
-        "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
-        "f199d60378cf13d9f690e889b0956f40ac4e34b7",
-        "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
-      ]
+      "claim_key": null,
+      "claim_refs": []
     },
     {
       "state": "ID",
@@ -8577,7 +7598,7 @@
         "RP39N06E230001",
         "RP39N06E260001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8599,7 +7620,7 @@
         "RP16N04E050006",
         "RP16N04E057355"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8619,7 +7640,7 @@
         "RP16N04E043005",
         "RP16N04E050006"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8643,7 +7664,7 @@
         "RP16N04E057355",
         "RP16N04E080760"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8665,12 +7686,7 @@
         "RP11N03E350605",
         "RP11N03E352405"
       ],
-      "claim_hits": [
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605",
-        "RP11N03E352405"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8690,11 +7706,7 @@
         "30142240002800",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240002800",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8718,13 +7730,7 @@
         "30142240002800",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240001600",
-        "30142240002800",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8748,13 +7754,7 @@
         "30143330002400",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240002800",
-        "30143330002400",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8776,12 +7776,7 @@
         "30142240002800",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240002800",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8799,10 +7794,7 @@
         "30142030001000",
         "30143440002500"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30143440002500"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8824,12 +7816,7 @@
         "RP11N03E267805",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E254805",
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8851,12 +7838,7 @@
         "30142240001600",
         "30142240002800"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240001600",
-        "30142240002800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8876,11 +7858,7 @@
         "30142240001200",
         "30142240002800"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240002800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8902,12 +7880,7 @@
         "30142240002800",
         "30143330002400"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240001200",
-        "30142240002800",
-        "30143330002400"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8927,11 +7900,7 @@
         "30142240002800",
         "30143330002400"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240002800",
-        "30143330002400"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8949,10 +7918,7 @@
         "30142030001000",
         "30142240002800"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30142240002800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8970,10 +7936,7 @@
         "30142030001000",
         "30143330002400"
       ],
-      "claim_hits": [
-        "30142030001000",
-        "30143330002400"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -8995,7 +7958,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9015,7 +7978,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9033,10 +7996,7 @@
         "RP17N02E040001",
         "RP17N02E090001"
       ],
-      "claim_hits": [
-        "RP17N02E040001",
-        "RP17N02E090001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9058,7 +8018,7 @@
         "31193420032200",
         "31193430016400"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9076,9 +8036,7 @@
         "49025808401010000",
         "49025809301010000"
       ],
-      "claim_hits": [
-        "49025808401010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9099,10 +8057,7 @@
         "25033720101010000",
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9122,10 +8077,7 @@
         "25033720101010000",
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9143,10 +8095,7 @@
       "block_hits": [
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9165,10 +8114,7 @@
       "block_hits": [
         "25033720201100000"
       ],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9190,7 +8136,7 @@
         "31193430016400",
         "31193520009600"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9210,7 +8156,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9230,7 +8176,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9250,11 +8196,7 @@
         "48N01E215000",
         "48N01E217800"
       ],
-      "claim_hits": [
-        "48N01E211400",
-        "48N01E215000",
-        "48N01E217800"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9274,7 +8216,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9294,7 +8236,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9313,7 +8255,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9332,7 +8274,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9351,7 +8293,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9370,7 +8312,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9388,7 +8330,7 @@
       "block_hits": [
         "25042629101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9408,7 +8350,7 @@
         "25042629201010001",
         "25042629203050000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9428,7 +8370,7 @@
         "25042629203050000",
         "25042630104650000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9446,7 +8388,7 @@
       "block_hits": [
         "25042629201010001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9465,7 +8407,7 @@
         "25042536204156500",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9487,12 +8429,7 @@
         "45N03E283700",
         "45N03E292000"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E281300",
-        "45N03E283700",
-        "45N03E292000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9510,7 +8447,7 @@
       "block_hits": [
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9529,7 +8466,7 @@
         "25042536301216500",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9547,7 +8484,7 @@
       "block_hits": [
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9566,7 +8503,7 @@
         "25042631101010000",
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9584,9 +8521,7 @@
         "49043131301010000",
         "49043132301010000"
       ],
-      "claim_hits": [
-        "49043131301010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9606,11 +8541,7 @@
         "45N03E283700",
         "45N03E292000"
       ],
-      "claim_hits": [
-        "45N03E280200",
-        "45N03E283700",
-        "45N03E292000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9618,7 +8549,7 @@
       "deck": "docs/snowrecon_us/mtidwy-assemblies/index.json",
       "id": "ASM-MT-4CF0BBCC482EF48E",
       "tier": "near",
-      "reason": "claimed",
+      "reason": "gap",
       "lots": [
         "25033708401010000",
         "25033717101010000",
@@ -9626,19 +8557,8 @@
       ],
       "area": "Madison, MT",
       "block_hits": [],
-      "claim_hits": [
-        "25033717101010000",
-        "25033717301010000"
-      ],
-      "claim_refs": [
-        "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
-        "4ef4603c26e702070dfe953f1617853fd72856d9",
-        "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
-        "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
-        "f199d60378cf13d9f690e889b0956f40ac4e34b7",
-        "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
-      ]
+      "claim_key": null,
+      "claim_refs": []
     },
     {
       "state": "MT",
@@ -9655,7 +8575,7 @@
       "block_hits": [
         "25042631201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9677,7 +8597,7 @@
         "28198718302010000",
         "28198718401010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9699,7 +8619,7 @@
         "28198718401010000",
         "28198719101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9717,10 +8637,7 @@
         "EV2701001",
         "EV3401001"
       ],
-      "claim_hits": [
-        "EV2701001",
-        "EV3401001"
-      ],
+      "claim_key": "EV2701001+EV3401001",
       "claim_refs": []
     },
     {
@@ -9744,10 +8661,7 @@
         "EV3501004",
         "EV3501005"
       ],
-      "claim_hits": [
-        "EV2701001",
-        "EV3401001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9769,10 +8683,7 @@
         "EV3501001",
         "EV3501005"
       ],
-      "claim_hits": [
-        "EV2701001",
-        "EV3401001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9792,10 +8703,7 @@
         "EV3401001",
         "EV3501001"
       ],
-      "claim_hits": [
-        "EV2701001",
-        "EV3401001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9815,11 +8723,7 @@
         "EV1701001",
         "EV2001001"
       ],
-      "claim_hits": [
-        "EV1601001",
-        "EV1701001",
-        "EV2001001"
-      ],
+      "claim_key": "EV1601001+EV1701001+EV2001001",
       "claim_refs": []
     },
     {
@@ -9833,7 +8737,7 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9849,16 +8753,12 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [
-        "47N02E300200",
-        "47N02E304400",
-        "47N02E306100"
-      ],
+      "claim_key": "47N02E300200+47N02E304400+47N02E306100",
       "claim_refs": [
         "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
         "4ef4603c26e702070dfe953f1617853fd72856d9",
         "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
+        "906dce7554a4f396c8ce5a6ac4b9f161fad2b5f4",
         "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
         "f199d60378cf13d9f690e889b0956f40ac4e34b7",
         "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
@@ -9877,7 +8777,7 @@
       "block_hits": [
         "RP60N01E130000A"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9894,7 +8794,7 @@
       "block_hits": [
         "47N01E260200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9910,7 +8810,7 @@
       "block_hits": [
         "RP57N03W030001A"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9926,7 +8826,7 @@
       "block_hits": [
         "56439508101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9940,7 +8840,7 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9960,7 +8860,7 @@
         "RP57N03W017200A",
         "RP57N03W020301A"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9978,7 +8878,7 @@
       "block_hits": [
         "07440328201010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -9996,10 +8896,7 @@
         "07429302101070000",
         "07440435301010000"
       ],
-      "claim_hits": [
-        "07429302101070000",
-        "07440435301010000"
-      ],
+      "claim_key": "07429302101070000+07440435301010000",
       "claim_refs": []
     },
     {
@@ -10015,9 +8912,7 @@
       "block_hits": [
         "47N01E250200"
       ],
-      "claim_hits": [
-        "47N01E250200"
-      ],
+      "claim_key": "47N01E250200",
       "claim_refs": []
     },
     {
@@ -10037,11 +8932,7 @@
         "RP11N03E267805",
         "RP11N03E350605"
       ],
-      "claim_hits": [
-        "RP11N03E260006",
-        "RP11N03E267805",
-        "RP11N03E350605"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10057,9 +8948,7 @@
       "block_hits": [
         "D-0316-0319-0000"
       ],
-      "claim_hits": [
-        "D-0316-0319-0000"
-      ],
+      "claim_key": "D-0316-0319-0000",
       "claim_refs": []
     },
     {
@@ -10075,9 +8964,7 @@
       "block_hits": [
         "U3-0014-0012"
       ],
-      "claim_hits": [
-        "U3-0014-0012"
-      ],
+      "claim_key": "U3-0014-0012",
       "claim_refs": []
     },
     {
@@ -10091,9 +8978,7 @@
       ],
       "area": "Wasatch East · Emery, UT",
       "block_hits": [],
-      "claim_hits": [
-        "U3-0013-0002"
-      ],
+      "claim_key": "U3-0013-0002",
       "claim_refs": [
         "4ef4603c26e702070dfe953f1617853fd72856d9"
       ]
@@ -10115,11 +9000,7 @@
         "027075000000",
         "027144000000"
       ],
-      "claim_hits": [
-        "027063000000",
-        "027075000000",
-        "027144000000"
-      ],
+      "claim_key": "027063000000+027075000000+027144000000",
       "claim_refs": []
     },
     {
@@ -10137,10 +9018,7 @@
         "027075000000",
         "027144000000"
       ],
-      "claim_hits": [
-        "027075000000",
-        "027144000000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10160,11 +9038,7 @@
         "EV1201002",
         "EV1301002"
       ],
-      "claim_hits": [
-        "EV1201001",
-        "EV1201002",
-        "EV1301002"
-      ],
+      "claim_key": "EV1201001+EV1201002+EV1301002",
       "claim_refs": []
     },
     {
@@ -10182,10 +9056,7 @@
         "EV1201001",
         "EV1301002"
       ],
-      "claim_hits": [
-        "EV1201001",
-        "EV1301002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10203,10 +9074,7 @@
         "0126089001",
         "0226089001"
       ],
-      "claim_hits": [
-        "0126089001",
-        "0226089001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10222,9 +9090,7 @@
       "block_hits": [
         "034866001000"
       ],
-      "claim_hits": [
-        "034866001000"
-      ],
+      "claim_key": "034866001000",
       "claim_refs": []
     },
     {
@@ -10240,9 +9106,7 @@
       "block_hits": [
         "1221099001"
       ],
-      "claim_hits": [
-        "1221099001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10258,9 +9122,7 @@
       "block_hits": [
         "034760000000"
       ],
-      "claim_hits": [
-        "034760000000"
-      ],
+      "claim_key": "034760000000",
       "claim_refs": []
     },
     {
@@ -10276,7 +9138,7 @@
       "block_hits": [
         "EV2801001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10292,9 +9154,7 @@
       "block_hits": [
         "1321099001"
       ],
-      "claim_hits": [
-        "1321099001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10310,9 +9170,7 @@
       "block_hits": [
         "034792000000"
       ],
-      "claim_hits": [
-        "034792000000"
-      ],
+      "claim_key": "034792000000",
       "claim_refs": []
     },
     {
@@ -10328,9 +9186,7 @@
       "block_hits": [
         "27082500100100"
       ],
-      "claim_hits": [
-        "27082500100100"
-      ],
+      "claim_key": "27082500100100",
       "claim_refs": []
     },
     {
@@ -10346,7 +9202,7 @@
       "block_hits": [
         "EV2401001"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10362,9 +9218,7 @@
       "block_hits": [
         "0718291000"
       ],
-      "claim_hits": [
-        "0718291000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10382,10 +9236,7 @@
         "EV3301001",
         "EV3301004"
       ],
-      "claim_hits": [
-        "EV3301001",
-        "EV3301004"
-      ],
+      "claim_key": "EV3301001+EV3301004",
       "claim_refs": []
     },
     {
@@ -10401,9 +9252,7 @@
       "block_hits": [
         "EV3301004"
       ],
-      "claim_hits": [
-        "EV3301004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10419,9 +9268,7 @@
       "block_hits": [
         "0126089001"
       ],
-      "claim_hits": [
-        "0126089001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10437,9 +9284,7 @@
       "block_hits": [
         "027144000000"
       ],
-      "claim_hits": [
-        "027144000000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10455,9 +9300,7 @@
       "block_hits": [
         "0616231000"
       ],
-      "claim_hits": [
-        "0616231000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10473,9 +9316,7 @@
       "block_hits": [
         "12-17-000-0002"
       ],
-      "claim_hits": [
-        "12-17-000-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10493,10 +9334,7 @@
         "12-30-000-0001",
         "12-30-000-0002"
       ],
-      "claim_hits": [
-        "12-30-000-0001",
-        "12-30-000-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10512,9 +9350,7 @@
       "block_hits": [
         "12-29-000-0001"
       ],
-      "claim_hits": [
-        "12-29-000-0001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10530,9 +9366,7 @@
       "block_hits": [
         "12-16-000-0002"
       ],
-      "claim_hits": [
-        "12-16-000-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10548,9 +9382,7 @@
       "block_hits": [
         "17-22-000-0001"
       ],
-      "claim_hits": [
-        "17-22-000-0001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10568,10 +9400,7 @@
         "12-11-000-0002",
         "12-11-000-0007"
       ],
-      "claim_hits": [
-        "12-11-000-0002",
-        "12-11-000-0007"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10585,14 +9414,12 @@
       ],
       "area": "Rich, UT",
       "block_hits": [],
-      "claim_hits": [
-        "26-24-000-0001"
-      ],
+      "claim_key": "26-24-000-0001",
       "claim_refs": [
         "27f0b7d91784f6f39cf2e94f04da9c5471159b13",
         "4ef4603c26e702070dfe953f1617853fd72856d9",
         "700aeb16beb0d1a4f10f6b60dd971c9938a58f0f",
-        "8aaf098e178a628a758c86131c462f43803da360",
+        "906dce7554a4f396c8ce5a6ac4b9f161fad2b5f4",
         "a3854d51b01383113575f7cc8c6ae17f9a5672aa",
         "f199d60378cf13d9f690e889b0956f40ac4e34b7",
         "f7fbdeeed088d137eff4a9786da1d30778d65c9d"
@@ -10612,7 +9439,7 @@
       "block_hits": [
         "17-20-000-0003"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10628,9 +9455,7 @@
       "block_hits": [
         "07-05-000-0002"
       ],
-      "claim_hits": [
-        "07-05-000-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10646,9 +9471,7 @@
       "block_hits": [
         "12-27-000-0001"
       ],
-      "claim_hits": [
-        "12-27-000-0001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10664,9 +9487,7 @@
       "block_hits": [
         "12-28-000-0001"
       ],
-      "claim_hits": [
-        "12-28-000-0001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10682,9 +9503,7 @@
       "block_hits": [
         "12-21-000-0003"
       ],
-      "claim_hits": [
-        "12-21-000-0003"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10700,7 +9519,7 @@
       "block_hits": [
         "43169532101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10716,7 +9535,7 @@
       "block_hits": [
         "43169529101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10732,7 +9551,7 @@
       "block_hits": [
         "43169520101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10748,7 +9567,7 @@
       "block_hits": [
         "43159405101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10764,9 +9583,7 @@
       "block_hits": [
         "47169617101010000"
       ],
-      "claim_hits": [
-        "47169617101010000"
-      ],
+      "claim_key": "47169617101010000",
       "claim_refs": []
     },
     {
@@ -10784,9 +9601,7 @@
         "47169617101010000",
         "47169617401010000"
       ],
-      "claim_hits": [
-        "47169617101010000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10804,10 +9619,7 @@
         "230070012",
         "230070039"
       ],
-      "claim_hits": [
-        "230070012",
-        "230070039"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10825,10 +9637,7 @@
         "17-005-0003",
         "17-008-0002"
       ],
-      "claim_hits": [
-        "17-005-0003",
-        "17-008-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10846,10 +9655,7 @@
         "17-009-0001",
         "17-009-0002"
       ],
-      "claim_hits": [
-        "17-009-0001",
-        "17-009-0002"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10867,10 +9673,7 @@
         "230070021",
         "230070023"
       ],
-      "claim_hits": [
-        "230070021",
-        "230070023"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10888,10 +9691,7 @@
         "00-0000-1113",
         "00-0000-1121"
       ],
-      "claim_hits": [
-        "00-0000-1113",
-        "00-0000-1121"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10909,10 +9709,7 @@
         "00-0000-1253",
         "00-0082-5682"
       ],
-      "claim_hits": [
-        "00-0000-1253",
-        "00-0082-5682"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10930,10 +9727,7 @@
         "17-008-0003",
         "17-009-0004"
       ],
-      "claim_hits": [
-        "17-008-0003",
-        "17-009-0004"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10949,9 +9743,7 @@
       "block_hits": [
         "17-006-0005"
       ],
-      "claim_hits": [
-        "17-006-0005"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10968,9 +9760,7 @@
       "block_hits": [
         "00-0002-2176"
       ],
-      "claim_hits": [
-        "00-0002-2176"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -10988,10 +9778,7 @@
         "00-0000-0958",
         "00-0082-5430"
       ],
-      "claim_hits": [
-        "00-0000-0958",
-        "00-0082-5430"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11009,10 +9796,7 @@
         "230440009",
         "230440010"
       ],
-      "claim_hits": [
-        "230440009",
-        "230440010"
-      ],
+      "claim_key": "230440009+230440010",
       "claim_refs": []
     },
     {
@@ -11030,10 +9814,7 @@
         "230640002",
         "230790001"
       ],
-      "claim_hits": [
-        "230640002",
-        "230790001"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11049,9 +9830,7 @@
       "block_hits": [
         "00-0000-1238"
       ],
-      "claim_hits": [
-        "00-0000-1238"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11069,10 +9848,7 @@
         "CWPC-4ELK-5-C",
         "PP-S-MC-1"
       ],
-      "claim_hits": [
-        "CWPC-4ELK-5-C",
-        "PP-S-MC-1"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11089,7 +9865,7 @@
       "block_hits": [
         "PP-67-A-X"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11107,10 +9883,7 @@
         "17-009-0003",
         "17-010-0006"
       ],
-      "claim_hits": [
-        "17-009-0003",
-        "17-010-0006"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11128,10 +9901,7 @@
         "230460044",
         "230460076"
       ],
-      "claim_hits": [
-        "230460044",
-        "230460076"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11149,10 +9919,7 @@
         "230120211",
         "231280034"
       ],
-      "claim_hits": [
-        "230120211",
-        "231280034"
-      ],
+      "claim_key": "230120211+231280034",
       "claim_refs": []
     },
     {
@@ -11170,10 +9937,7 @@
         "16-086-0001",
         "16-086-0009"
       ],
-      "claim_hits": [
-        "16-086-0001",
-        "16-086-0009"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11191,10 +9955,7 @@
         "00-0000-2053",
         "00-0000-2111"
       ],
-      "claim_hits": [
-        "00-0000-2053",
-        "00-0000-2111"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11212,10 +9973,7 @@
         "PP-61",
         "PP-65-A"
       ],
-      "claim_hits": [
-        "PP-61",
-        "PP-65-A"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11232,7 +9990,7 @@
       "block_hits": [
         "00-0001-0825"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11250,9 +10008,7 @@
         "00-0009-9692",
         "00-0013-5405"
       ],
-      "claim_hits": [
-        "00-0009-9692"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11268,9 +10024,7 @@
       "block_hits": [
         "00-0001-1302"
       ],
-      "claim_hits": [
-        "00-0001-1302"
-      ],
+      "claim_key": "00-0001-1302",
       "claim_refs": []
     },
     {
@@ -11286,9 +10040,7 @@
       "block_hits": [
         "00-0020-8427"
       ],
-      "claim_hits": [
-        "00-0020-8427"
-      ],
+      "claim_key": "00-0020-8427",
       "claim_refs": []
     },
     {
@@ -11302,9 +10054,7 @@
       ],
       "area": "Heber East · Wasatch, UT",
       "block_hits": [],
-      "claim_hits": [
-        "00-0010-4575"
-      ],
+      "claim_key": "00-0010-4575",
       "claim_refs": [
         "4ef4603c26e702070dfe953f1617853fd72856d9"
       ]
@@ -11324,10 +10074,7 @@
         "00-0010-1449",
         "00-0010-2181"
       ],
-      "claim_hits": [
-        "00-0010-1449",
-        "00-0010-2181"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11345,10 +10092,7 @@
         "16-089-0003",
         "16-089-0004"
       ],
-      "claim_hits": [
-        "16-089-0003",
-        "16-089-0004"
-      ],
+      "claim_key": "16-089-0003+16-089-0004",
       "claim_refs": []
     },
     {
@@ -11366,10 +10110,7 @@
         "1710000000101",
         "1710000000103"
       ],
-      "claim_hits": [
-        "1710000000101",
-        "1710000000103"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11385,9 +10126,7 @@
       "block_hits": [
         "1710000000103"
       ],
-      "claim_hits": [
-        "1710000000103"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11405,10 +10144,7 @@
         "1610000001011",
         "1710000000101"
       ],
-      "claim_hits": [
-        "1610000001011",
-        "1710000000101"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11425,10 +10161,7 @@
       "block_hits": [
         "1710000000101"
       ],
-      "claim_hits": [
-        "1710000000100",
-        "1710000000101"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11446,10 +10179,7 @@
         "1710000000101",
         "1710000000104"
       ],
-      "claim_hits": [
-        "1710000000101",
-        "1710000000104"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11465,9 +10195,7 @@
       "block_hits": [
         "1710000000101"
       ],
-      "claim_hits": [
-        "1710000000101"
-      ],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11486,7 +10214,7 @@
         "06111228101010000",
         "06111233101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11502,7 +10230,7 @@
       "block_hits": [
         "06025613101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11520,7 +10248,7 @@
       "block_hits": [
         "06042722301010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11540,7 +10268,7 @@
         "49052034301010000",
         "49052035301010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11556,7 +10284,7 @@
       "block_hits": [
         "06025623101010000"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11572,9 +10300,7 @@
       "block_hits": [
         "RP1M000000177A"
       ],
-      "claim_hits": [
-        "RP1M000000177A"
-      ],
+      "claim_key": "RP1M000000177A",
       "claim_refs": []
     },
     {
@@ -11592,7 +10318,7 @@
         "31193410013300",
         "31193420032200"
       ],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": []
     },
     {
@@ -11608,13 +10334,103 @@
       "block_hits": [
         "30142030001000"
       ],
-      "claim_hits": [
-        "30142030001000"
-      ],
+      "claim_key": null,
       "claim_refs": []
     }
   ],
   "candidates": [
+    {
+      "state": "MT",
+      "deck": "docs/snowrecon_us/clearwater/index.json",
+      "id": "CW-MT-25033717101010000-25033717301010000",
+      "tier": "near",
+      "reason": "gap",
+      "lots": [
+        "25033717101010000",
+        "25033717301010000"
+      ],
+      "area": "Madison, MT",
+      "block_hits": [],
+      "claim_key": null,
+      "claim_refs": [],
+      "original": {
+        "road_m": 0.0,
+        "return_15_25_m": 166.73285232337503,
+        "floor_m": 2214.7865831784284,
+        "vert_above_snowline_m": 259.9990613528216,
+        "steep_sustained": false
+      },
+      "previous_lidar": null,
+      "priority": 2,
+      "blocks": [
+        [
+          "25033717101010000"
+        ],
+        [
+          "25033717301010000"
+        ]
+      ],
+      "neighbors": {
+        "25033717101010000": [
+          "25033708401010000",
+          "25033717301010000",
+          "25033717401010000"
+        ],
+        "25033717301010000": [
+          "25033717101010000",
+          "25033717401010000",
+          "25033720101010000",
+          "25033720201100000"
+        ]
+      },
+      "layouts": [
+        {
+          "lots": [
+            "25033717101010000"
+          ],
+          "road_lot": "25033717101010000",
+          "road_m": 0.0,
+          "floor_m": 2214.7865831784284,
+          "acres": 159.47426200694295,
+          "vertical_m": 137.87291863608698,
+          "relief_m": 208.02611061797825,
+          "tier": "fail",
+          "binding_gate": "floor",
+          "value": 137.87291863608698,
+          "margin": -12.127081363913021,
+          "resolution_m": 10,
+          "lot_count_delta": -1,
+          "road_delta_m": 0.0,
+          "return_delta_m": null
+        },
+        {
+          "lots": [
+            "25033717301010000"
+          ],
+          "road_lot": "25033717301010000",
+          "road_m": 106.72246833972528,
+          "floor_m": 2214.7865831784284,
+          "acres": 160.59243136036687,
+          "vertical_m": 184.35914319595622,
+          "relief_m": 184.35914319595622,
+          "return_m": 92.80915699530033,
+          "tier": "fail",
+          "binding_gate": "intermediate",
+          "value": 92.80915699530033,
+          "margin": -57.19084300469967,
+          "resolution_m": 10,
+          "lot_count_delta": -1,
+          "road_delta_m": 106.72246833972528,
+          "return_delta_m": -73.9236953280747
+        }
+      ],
+      "conflicts": {},
+      "adapter": "MT DNRC",
+      "basis": "same_owner",
+      "prior_gap": "No shared component in the Montana ledgers. The seed lots have different comparison values.",
+      "outcome": "no_same_owner_neighbours",
+      "comparison": "All single-lot alternatives failed R0. No eligible improvement."
+    },
     {
       "state": "MT",
       "deck": "docs/snowrecon_us/clearwater/index.json",
@@ -11627,7 +10443,7 @@
       ],
       "area": "Madison, MT",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": [],
       "original": {
         "road_m": 0.0,
@@ -11762,9 +10578,223 @@
       },
       "adapter": "MT DNRC",
       "basis": "same_owner",
-      "prior_gap": "No shared component in the Montana ledgers. The two seed lots have different comparison values.",
+      "prior_gap": "No shared component in the Montana ledgers. The seed lots have different comparison values.",
       "outcome": "no_same_owner_neighbours",
-      "comparison": "Both single-lot alternatives failed R0. No eligible improvement."
+      "comparison": "All single-lot alternatives failed R0. No eligible improvement."
+    },
+    {
+      "state": "ID",
+      "deck": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "id": "ASM-ID-6FE97C31F566E663",
+      "tier": "discretion",
+      "reason": "gap",
+      "lots": [
+        "47N02E302500",
+        "47N02E304400",
+        "47N02E306100"
+      ],
+      "area": "Shoshone, ID",
+      "block_hits": [],
+      "claim_key": null,
+      "claim_refs": [],
+      "original": {
+        "road_m": 0.0,
+        "return_15_25_m": 148.1435173109212,
+        "floor_m": 1319.7895291099082,
+        "vert_above_snowline_m": 287.27138397602926,
+        "steep_sustained": false
+      },
+      "previous_lidar": {
+        "source": "data/snowrecon_us_lidar_west.json",
+        "status": "fails_on_lidar",
+        "return_m": 97.5931396484375
+      },
+      "priority": 2,
+      "adapter": "ID-Shoshone",
+      "basis": "same_owner",
+      "prior_gap": "public or tribal class",
+      "neighbors": {
+        "47N02E302500": [
+          {
+            "parcel": "47N02E190200",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E300200",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E304400",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          }
+        ],
+        "47N02E304400": [
+          {
+            "parcel": "47N02E300200",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E302500",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E306100",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          }
+        ],
+        "47N02E306100": [
+          {
+            "parcel": "47N02E290200",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E300200",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          },
+          {
+            "parcel": "47N02E304400",
+            "same_owner": true,
+            "exclusion": "public or tribal class"
+          }
+        ]
+      },
+      "exclusions": {
+        "47N02E302500": "public or tribal class",
+        "47N02E304400": "public or tribal class",
+        "47N02E306100": "public or tribal class"
+      },
+      "boundary": null,
+      "blocks": [],
+      "layouts": [],
+      "outcome": "block_no_better",
+      "comparison": "Source exclusion before terrain. No eligible layout containing these roots."
+    },
+    {
+      "state": "MT",
+      "deck": "docs/snowrecon_us/mtidwy-assemblies/index.json",
+      "id": "ASM-MT-4CF0BBCC482EF48E",
+      "tier": "near",
+      "reason": "gap",
+      "lots": [
+        "25033708401010000",
+        "25033717101010000",
+        "25033717301010000"
+      ],
+      "area": "Madison, MT",
+      "block_hits": [],
+      "claim_key": null,
+      "claim_refs": [],
+      "original": {
+        "road_m": 0.0,
+        "return_15_25_m": 166.42393025938782,
+        "floor_m": 2214.7865831784284,
+        "vert_above_snowline_m": 260.9685437746966,
+        "steep_sustained": false
+      },
+      "previous_lidar": null,
+      "priority": 2,
+      "blocks": [
+        [
+          "25033708401010000"
+        ],
+        [
+          "25033717101010000"
+        ],
+        [
+          "25033717301010000"
+        ]
+      ],
+      "neighbors": {
+        "25033708401010000": [
+          "25033717101010000",
+          "25033717401010000"
+        ],
+        "25033717101010000": [
+          "25033708401010000",
+          "25033717301010000",
+          "25033717401010000"
+        ],
+        "25033717301010000": [
+          "25033717101010000",
+          "25033717401010000",
+          "25033720101010000",
+          "25033720201100000"
+        ]
+      },
+      "layouts": [
+        {
+          "lots": [
+            "25033708401010000"
+          ],
+          "road_lot": "25033708401010000",
+          "road_m": 0.0,
+          "floor_m": 2214.7865831784284,
+          "acres": 160.0213688693224,
+          "vertical_m": 103.95925193106814,
+          "relief_m": 255.28086131040163,
+          "tier": "fail",
+          "binding_gate": "floor",
+          "value": 103.95925193106814,
+          "margin": -46.04074806893186,
+          "resolution_m": 10,
+          "lot_count_delta": -2,
+          "road_delta_m": 0.0,
+          "return_delta_m": null
+        },
+        {
+          "lots": [
+            "25033717101010000"
+          ],
+          "road_lot": "25033717101010000",
+          "road_m": 0.0,
+          "floor_m": 2214.7865831784284,
+          "acres": 159.47426200694295,
+          "vertical_m": 137.87291863608698,
+          "relief_m": 208.02611061797825,
+          "tier": "fail",
+          "binding_gate": "floor",
+          "value": 137.87291863608698,
+          "margin": -12.127081363913021,
+          "resolution_m": 10,
+          "lot_count_delta": -2,
+          "road_delta_m": 0.0,
+          "return_delta_m": null
+        },
+        {
+          "lots": [
+            "25033717301010000"
+          ],
+          "road_lot": "25033717301010000",
+          "road_m": 106.72246833972528,
+          "floor_m": 2214.7865831784284,
+          "acres": 160.59243136036687,
+          "vertical_m": 184.35914319595622,
+          "relief_m": 184.35914319595622,
+          "return_m": 92.80915699530033,
+          "tier": "fail",
+          "binding_gate": "intermediate",
+          "value": 92.80915699530033,
+          "margin": -57.19084300469967,
+          "resolution_m": 10,
+          "lot_count_delta": -2,
+          "road_delta_m": 106.72246833972528,
+          "return_delta_m": -73.61477326408749
+        }
+      ],
+      "conflicts": {},
+      "adapter": "MT DNRC",
+      "basis": "same_owner",
+      "prior_gap": "No shared component in the Montana ledgers. The seed lots have different comparison values.",
+      "outcome": "no_same_owner_neighbours",
+      "comparison": "All single-lot alternatives failed R0. No eligible improvement."
     },
     {
       "state": "ID",
@@ -11777,7 +10807,7 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": [],
       "original": {
         "road_m": 0,
@@ -11824,6 +10854,9 @@
           }
         ]
       },
+      "exclusions": {
+        "45N04E260200": "boundary review"
+      },
       "boundary": {
         "area_m2": 1949.0341046905605,
         "max_depth_m": 43.207862503016145,
@@ -11841,7 +10874,7 @@
       "blocks": [],
       "layouts": [],
       "outcome": "block_no_better",
-      "comparison": "Source exclusion before terrain. No eligible layout containing this root."
+      "comparison": "Source exclusion before terrain. No eligible layout containing these roots."
     },
     {
       "state": "ID",
@@ -11854,7 +10887,7 @@
       ],
       "area": "Shoshone, ID",
       "block_hits": [],
-      "claim_hits": [],
+      "claim_key": null,
       "claim_refs": [],
       "original": {
         "road_m": 0,
@@ -11901,11 +10934,14 @@
           }
         ]
       },
+      "exclusions": {
+        "47N02E290200": "public or tribal class"
+      },
       "boundary": null,
       "blocks": [],
       "layouts": [],
       "outcome": "block_no_better",
-      "comparison": "Source exclusion before terrain. No eligible layout containing this root."
+      "comparison": "Source exclusion before terrain. No eligible layout containing these roots."
     }
   ],
   "benchmark": [
@@ -11914,8 +10950,8 @@
     "40111708101010000"
   ],
   "disk": {
-    "before": 13105434624,
-    "after": 13107900416
+    "before": 11792932864,
+    "after": 11497652224
   },
   "lidar": {
     "used": 0,

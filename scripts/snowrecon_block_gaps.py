@@ -10,7 +10,7 @@ W = ROOT / ".west/gaps"
 DOC = ROOT / "docs/snowrecon_us"
 read = e.read
 EXTRA = {
-    "wa-south": ("8aaf098e178a628a758c86131c462f43803da360", "wa-south.ledger"),
+    "wa-south": ("906dce7554a4f396c8ce5a6ac4b9f161fad2b5f4", "wa-south.ledger"),
     "wa-north": ("27f0b7d91784f6f39cf2e94f04da9c5471159b13", "wa-north.ledger"),
     "id-counties": ("700aeb16beb0d1a4f10f6b60dd971c9938a58f0f", "id-counties/ledger"),
 }
@@ -52,8 +52,7 @@ def previous():
     claims = defaultdict(list)
     for ref in [BASE, *CLAIMS, FINISH, *(ref for ref, _ in EXTRA.values())]:
         for key in json.loads(pinned(ref, "data/snowrecon_us_lidar_claims.json")):
-            for lot in key.split("+"):
-                claims[lot].append(ref)
+            claims[frozenset(key.split("+"))].append((ref, key))
     return blocks, claims
 
 
@@ -77,7 +76,7 @@ def inventory():
             reason = (
                 "block"
                 if blocks[st].intersection(ids)
-                else "claimed" if claims.intersection(ids) else "gap"
+                else "claimed" if frozenset(ids) in claims else "gap"
             )
             result.append(
                 dict(
@@ -89,9 +88,9 @@ def inventory():
                     lots=ids,
                     area=r["area"],
                     block_hits=sorted(blocks[st].intersection(ids)),
-                    claim_hits=sorted(claims.intersection(ids)),
+                    claim_key=next((key for _, key in sources.get(frozenset(ids), [])), None),
                     claim_refs=(
-                        sorted({ref for pid in ids for ref in sources.get(pid, [])})
+                        sorted({ref for ref, _ in sources.get(frozenset(ids), [])})
                         if reason == "claimed"
                         else []
                     ),
@@ -177,13 +176,14 @@ def screen_mt(r):
     e.W = W
     e.save(W / "mt/roots.land", [dict(shape=prop[k][0].wkb_hex) for block in blocks for k in block])
     e.ground()
+    e.mosaics.cache_clear()
     original = base(r)
     rows = []
     graph = o.edges(geoms)
     for block in blocks:
         local = {k: graph[k].intersection(block) for k in block}
         for ids in o.groups(local, set(local) & set(r["lots"])):
-            d = e.site("mt", dict(cell="gaps", floor_m=original["floor_m"]), ids, prop)
+            d = e.site("mt", dict(cell=r["id"], floor_m=original["floor_m"]), ids, prop)
             if d["tier"] != "fail":
                 raise RuntimeError(
                     "New eligible layout needs claim, lidar and travel review before publication"
@@ -233,26 +233,29 @@ def prior_lidar():
     return prior
 
 
-def diagnose_west(job):
+def diagnose_west(job, roots):
     key = west.keyname(job)
-    root = job[2][0]
     parcels, land, lots, graph, blocks = west.dataset(job)
     allow = read(west.OUT / "sources.json")[job[0]]["allow_in_memory"]
-    neighbors = []
-    for pid, same in sorted(parcels[root]["adjacency"].items()):
-        neighbors.append(
+    neighbors = {}
+    exclusions = {}
+    for root in roots:
+        neighbors[root] = [
             dict(
                 parcel=pid,
                 same_owner=same if allow else None,
                 exclusion=parcels[pid]["reason"] or land.get(pid, {}).get("reason"),
             )
-        )
-    reason = parcels[root]["reason"] or land.get(root, {}).get("reason")
-    if blocks or not reason:
+            for pid, same in sorted(parcels[root]["adjacency"].items())
+        ]
+        exclusions[root] = parcels[root]["reason"] or land.get(root, {}).get("reason")
+    if blocks or len(set(exclusions.values())) != 1 or not all(exclusions.values()):
         raise RuntimeError("Eligibility changed, route new blocks before publishing")
+    reason = exclusions[roots[0]]
     boundary = None
     if reason == "boundary review":
-        strip = land[root]["strip"]
+        assert roots == job[2] and len(roots) == 1
+        strip = land[roots[0]]["strip"]
         measurement = read(W / (key + ".width"))
         width = measurement["max_width_m"]
         if width <= 5:
@@ -262,12 +265,13 @@ def diagnose_west(job):
         adapter=job[0],
         basis="same_owner" if allow else west.BASIS,
         prior_gap=reason,
-        neighbors={root: neighbors},
+        neighbors=neighbors,
+        exclusions=exclusions,
         boundary=boundary,
         blocks=blocks,
         layouts=[],
         outcome="block_no_better",
-        comparison="Source exclusion before terrain. No eligible layout containing this root.",
+        comparison="Source exclusion before terrain. No eligible layout containing these roots.",
     )
 
 
@@ -275,7 +279,7 @@ def publish():
     west.WORK = W
     inventory_rows = read(W / "inventory")
     prior = prior_lidar()
-    jobs = {j[2][0]: j for j in west.clusters()}
+    jobs = {pid: j for j in west.clusters() for pid in j[2]}
     results = []
     for r in inventory_rows:
         if r["reason"] != "gap":
@@ -287,13 +291,14 @@ def publish():
             details.update(
                 adapter="MT DNRC",
                 basis="same_owner",
-                prior_gap="No shared component in the Montana ledgers. The two seed lots have different comparison values.",
+                prior_gap="No shared component in the Montana ledgers. The seed lots have different comparison values.",
                 outcome="no_same_owner_neighbours",
-                comparison="Both single-lot alternatives failed R0. No eligible improvement.",
+                comparison="All single-lot alternatives failed R0. No eligible improvement.",
             )
         else:
-            assert len(r["lots"]) == 1
-            details = diagnose_west(jobs[r["lots"][0]])
+            job = jobs[r["lots"][0]]
+            assert all(jobs[k] == job for k in r["lots"])
+            details = diagnose_west(job, r["lots"])
         original_metrics = {
             k: original[k]
             for k in ("road_m", "return_15_25_m", "floor_m", "vert_above_snowline_m", "steep_sustained")
@@ -323,8 +328,8 @@ def publish():
         forest_edge=EXTRA,
         follow_claims=CLAIMS,
         evidence=FINISH,
-        scope="Published R0 rows screened by parcel ID. A nonzero component is required in the Montana window ledger. A prior claim excludes the layout. No R2 or California expansion.",
-        verdict="No eligible improvement. One Idaho root exceeds the 5 m overlap limit, one has a public or tribal classification, and the two separate Montana lots fail R0 individually.",
+        scope="Published R0 rows screened by parcel ID. A nonzero component is required in the Montana window ledger. Only an exact lot-set claim excludes the layout. No R2 or California expansion.",
+        verdict="No eligible improvement. One Idaho root exceeds the 5 m overlap limit, four have a public or tribal classification, and all separate Montana lots fail R0 individually.",
         states=states,
         inventory=inventory_rows,
         candidates=results,
