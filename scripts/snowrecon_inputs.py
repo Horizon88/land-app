@@ -171,6 +171,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+FOREST_REVIEW = "docs/snowrecon_forest_review.json"
 FURANO_RUSUTSU_FRINGE = "docs/snowrecon_furano_rusutsu_fringe.json"
 NISEKO_COAST = "docs/snowrecon_niseko_coast.json"
 SAPPORO_VERIFIED = "docs/snowrecon_sapporo_verified.json"
@@ -331,6 +332,15 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    FOREST_REVIEW: ((BOOK95, CANDIDATE_BOOK, DECISIONS, HB035_TOMAMU, SWEETGRASS_NISEKO, VERIFIED_FRINGE,
+                     SAPPORO_VERIFIED, YUBARI_RING, YUBARI_RING_CARDS, NISEKO_COAST, FURANO_RUSUTSU_FRINGE,
+                     "docs/snowrecon_furano_verified_cards.json", "scripts/snowrecon_moj2026.json", POLICY,
+                     "scripts/snowrecon_access_sources.json", "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json",
+                     *(f"data/snowrecon_{n}.csv" for n in ("forest_review", "sweetgrass_niseko", "verified_fringe",
+                         "furano_verified", "sapporo_verified", "hb035_tomamu_blocks", "yubari_ring", "yubari_ring_review")),
+                     *(f"scripts/snowrecon_{n}.py" for n in ("forest_review", "minyurin", "verified_fringe", "yubari_ring",
+                         "access", "core", "forest", "lidar", "hb_discretion", "furano_rusutsu_fringe"))),
+                    "forest_review.py --offline"),
     FURANO_RUSUTSU_FRINGE: ((RING115, VIEW_FIRST, FLOOR_CURRENCY, LANDUSE, DOYU_TABLE, POLICY,
                     YUBARI_RING, FEWLOT_FURANO, PERMITS, "data/snowrecon_snowline.json",
                     "data/snowrecon_furano_rusutsu_fringe_ledger.csv", "data/snowrecon_furano_rusutsu_fringe_pending_moj.csv",
@@ -1107,6 +1117,7 @@ POLICY_READS = {
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
+    FOREST_REVIEW: FLOOR | GATES | {"mesh_src"},
     FURANO_RUSUTSU_FRINGE: FLOOR | GATES | {"mesh_src"},
     NISEKO_COAST: FLOOR | GATES | {"mesh_src"},
     SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},

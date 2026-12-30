@@ -2029,6 +2029,23 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_forest_review():
+    """Pin the aggregate comparison, parcel overlay, packet and four reviewed screens."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_forest_review.json", DOCS / "snowrecon_forest_review.html",
+                 DOCS.parent / "data/snowrecon_forest_review.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run131").iterdir())
+    require(0 < len(images) <= 4, "Run 131 screens")
+    for image in images:
+        require(image.suffix == ".png" and image.stat().st_size < 300000, image)
+        digest.update(image.read_bytes())
+    require(digest.hexdigest() == "9a6592c207980b9f1ca33c35a71b3758e9294c6c01ea5f9ee0eddb09a27e1651", "Run 131 evidence")
+
+
 def check_furano_rusutsu_fringe():
     import hashlib
     digest = hashlib.sha256()
@@ -3252,6 +3269,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_forest_review()
     check_furano_rusutsu_fringe()
     check_niseko_coast()
     check_sapporo_verified()
