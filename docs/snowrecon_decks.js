@@ -231,6 +231,7 @@ export function summary(r){
     const lines=[v.area+' · '+v.parcel,
       v.tier+' · '+(v.known_site_variant?'known site variant':'new site')+' · '+v.lidar_class,
       v.same_owner?'Same-owner block · title unverified':v.block_basis==='same_owner'?'Single parcel · same-owner search':v.block_basis+' · common ownership unknown'];
+    if(v.audit_line) lines.push(v.audit_line);
     if(!v.gates.steep.pass) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
     lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
