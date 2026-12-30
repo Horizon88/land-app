@@ -145,7 +145,7 @@ def decision(r):
     if r.get("error"):
         return "pending_retry", "pending_lidar"
     if not r["primary"]["total"] and not r["seamless"]["total"]:
-        return "no_lidar", r["tier_10m"]
+        return "no_lidar", "pending_lidar"
     if r.get("coverage", {}).get("required", {}).get("missing") == 0:
         raise RuntimeError(
             "Coverage changed: run the shared route and capacity checks before publication"
