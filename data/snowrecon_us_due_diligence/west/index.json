@@ -1,0 +1,211 @@
+[
+  {
+    "id": "NW-ID-RP57N03W030001A",
+    "items": {
+      "winter_access": "not_checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A",
+    "items": {
+      "winter_access": "not_checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "NV-ELKO-7070007-7080091",
+    "items": {
+      "winter_access": "not_checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-MORGAN-00-0001-1302",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-CACHE-17-006-0005",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-MORGAN-00-0000-1238",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-SUMMIT-PP-59--PP-67-A-X",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-CACHE-16-086-0001--16-086-0009",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-MORGAN-00-0000-2053--00-0000-2111",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-MORGAN-00-0000-0958--00-0082-5430",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-WEBER-230640002--230790001",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-CACHE-17-005-0003--17-008-0002",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-CACHE-17-009-0003--17-010-0006",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-WEBER-230070021--230070023",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-WEBER-230070012--230070039",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-MORGAN-00-0002-2176--00-0002-2325",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-SUMMIT-PP-61--PP-65-A",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-WASATCH-00-0009-9692--00-0013-5405",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  },
+  {
+    "id": "UT-CACHE-17-009-0001--17-009-0002",
+    "items": {
+      "winter_access": "checked",
+      "owner_type": "checked",
+      "easements": "not_checked",
+      "land_exchange_or_deed_limits": "not_checked",
+      "sale_status": "checked",
+      "summary": "checked"
+    }
+  }
+]
