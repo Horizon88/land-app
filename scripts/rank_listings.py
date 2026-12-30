@@ -150,6 +150,27 @@ def thai_tenure(r):
                          r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
         return "company_share"
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
+    # Tenant and management marketing (rental income, a sitting tenant, a
+    # rental pool) describes how a home earns, not the interest being sold.
+    # Drop it first, with any contract term it carries, so it neither reads
+    # as a lease nor overrides a deed or freehold claim.
+    term = r"(?:\s*(?:under|with|on|for)\s*(?:a|an)?\s*\d+\s*(?:years?|yrs?|y)\s*(?:contract|term|agreement|guarantee|lease)?)?"
+    text = re.sub(r"\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool|programs?|programmes?"
+                  r"|management|services?|guarantee[ds]?|history|potential|business)" + term + r"\b"
+                  r"|\bready\s*to\s*(?:rent|lease|let)\b|\b(?:sold\s*)?with\s*(?:a\s*|an\s*|the\s*)?(?:sitting\s*|existing\s*)?tenants?\b"
+                  r"|\btenant(?:ed|s)?\b", " ", text)
+    text = re.sub(r"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่))?(?:\s*\d+\s*(?:ปี|เดือน))?"
+                  r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
+    # Explicit lease rights and contracts win before any sale-or-rent option
+    # is removed: stripping "เช่า ขาย" must never erase "ขายสิทธิการเช่า".
+    # สิทธิ(์)การเช่า lease rights, สัญญาเช่า lease contract, เซ้ง lease
+    # transfer, ลีสโฮลด์ leasehold, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
+    lease_rights = (r"สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*เช่า|สัญญา\s*เช่า|เซ้ง|ลีส\s*โฮลด์"
+                    r"|เช่า\s*(?:ระยะ\s*เวลา|\d{2}\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า"
+                    r"|\blease\s*(?:hold\s*)?(?:rights?|contract|agreement|transfer|term)\b|\bleasing\s*rights?\b")
+    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
+            or re.search(lease_rights, text)):
+        return "leasehold"
     # A lease option does not make the sale price a lease premium. Remove
     # only the option wording so separate evidence of a lease still wins.
     # Freehold is read from the same text: a dual offer alone stays unknown,
@@ -162,16 +183,12 @@ def thai_tenure(r):
     th_or = r"\s*(?:หรือ|และ|/|&)?\s*"
     offer = re.sub(rf"ขาย{th_or}(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?|(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะยาว)?{th_or}ขาย",
                    "", offer)
-    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(r"\bleas(?:e|ed|es|ing|e\s*hold)\b|\bless(?:ee|or)s?\b"
-                         r"|\b\d{2}\s*(?:years?|yrs?|y)\s*(?:term|contract|tenure)\b|\b\d{2}\s*\+\s*\d{2}(?:\s*\+\s*\d{2})?\s*(?:years?\b|yrs?\b|y\b|ปี)"
-                         # สิทธิ(์)การเช่า lease rights, สัญญาเช่า lease contract, เซ้ง lease
-                         # transfer, ลีสโฮลด์ leasehold, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
-                         r"|สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*เช่า|สัญญา\s*เช่า|เซ้ง|ลีส\s*โฮลด์"
-                         r"|เช่า\s*(?:ระยะ\s*ยาว|ระยะ\s*เวลา|\d+\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า", offer)):
+    if (re.search(r"\bleas(?:e|ed|es|ing|e\s*hold)\b|\bless(?:ee|or)s?\b"
+                  r"|\b\d{2}\s*(?:years?|yrs?|y)\s*(?:term|contract|tenure)\b|\b\d{2}\s*\+\s*\d{2}(?:\s*\+\s*\d{2})?\s*(?:years?\b|yrs?\b|y\b|ปี)"
+                  r"|เช่า\s*(?:ระยะ\s*ยาว|\d+\s*ปี)", offer)):
         return "leasehold"
-    # Any other rent or lease wording (rental income, for rent) leaves the
-    # offered interest unclear. It never counts as freehold.
+    # Any other rent or lease wording (for rent) leaves the offered
+    # interest unclear. It never counts as freehold.
     if (title_quality in ("ns3", "ns3g", "other") or "เช่า" in offer
             or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text)):
         return "unknown"
@@ -499,6 +516,9 @@ def bench_keys(r, basis, size):
     """Finest first. Each level is (level, banded key, all-size key)."""
     cf = r.get("cf")
     region, district = market_area(r)
+    if cf == "Thailand" and region in THAI_ISLANDS:
+        # As in comparison(): the island is one market, whatever the locality.
+        district = ""
     limits = BENCH_BANDS.get(basis[:4])
     band = bisect_right(limits, size) if limits else None
     basis = (basis, tenure_pool(r))
@@ -703,10 +723,12 @@ def bench_deal(r):
     # still checks suspect areas/prices, but never awards another deal bonus.
     if th_local_comps.applies(r):
         return False
-    # Nor may it promote a Thai condo whose selected comp is regional or
-    # indicative: that comp already declined to award a price signal.
+    # Nor may it promote a Thai condo without a supported local comp: a
+    # regional, indicative or thin comp already declined the price signal,
+    # and a missing one means no local pool was deep enough to judge it.
     comp = r.get("comp") or {}
-    if r.get("cf") == "Thailand" and (comp.get("scope") == "region" or comp.get("confidence") == "low"):
+    if r.get("cf") == "Thailand" and (comp.get("scope") not in ("area", "radius") or comp.get("confidence") == "low"
+                                      or number(comp.get("n")) < MIN_LOCAL_PEERS):
         return False
     b = r.get("bench") or {}
     disc = number(b.get("disc"))
@@ -1048,8 +1070,11 @@ def prepare_feeds(rows):
         # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
             # A benchmark flag needs no reason line: the app reads bench.flag.
+            # The regional price warning has no flag, so it keeps its line.
             if row.get("price_suspect"):
                 row["rank_reasons"] = row["rank_reasons"][:1]
+            elif VERIFY_REGIONAL in row.get("rank_reasons", ()) and not bench_flag(row):
+                row["rank_reasons"] = [VERIFY_REGIONAL]
             else:
                 row.pop("rank_reasons", None)
             # Thai plots and homes always carry their computed basis. Other
