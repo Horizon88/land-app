@@ -2162,6 +2162,26 @@ def check_view_clear():
             "unreviewed Run 110 survey or screenshots")
 
 
+def check_fewlot():
+    import hashlib
+    from snowrecon_inputs import FEWLOT, FEWLOT_PACKET, ROOT
+
+    product = ROOT / FEWLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / FEWLOT_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run112").iterdir())
+    require(0 < len(shots) <= 5, "Run 112 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 112 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "156252b9affbd3ccd044df8e6d716b1398b2a4978f071396878040ca24649e0a",
+            "unreviewed Run 112 survey or screenshots")
+
+
 def check_fewlot_furano():
     import hashlib
     from snowrecon_inputs import FEWLOT_FURANO, FEWLOT_FURANO_PACKET, ROOT
@@ -3031,6 +3051,7 @@ def main():
     check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
+    check_fewlot()
     check_capacity_new_sites()
     check_honshu_pairs()
     check_decisions()
@@ -3078,6 +3099,8 @@ def main():
     from check_or_gaps import check as check_or_gaps
     check_or_gaps(DOCS/"snowrecon_us/or-gaps")
     check_id_sweep(DOCS/"snowrecon_us/id-sweep")
+    from check_ak_matsu import check as check_matsu
+    check_matsu(DOCS/"snowrecon_us/alaska")
     from snowrecon_winter_access import check as check_winter_access
     check_winter_access(DOCS/"snowrecon_us")
     import hashlib

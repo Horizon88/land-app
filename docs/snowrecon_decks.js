@@ -148,6 +148,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     const file=tab==='central-mt'?'colorado/montana-index':tab==='wyoming'?'wyoming/screen':tab+'/index';
     let data=await readJSON('snowrecon_us/'+file+'.json');
+    if(tab==='central-mt'){
+      const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
+      data={...data,rows:[...data.rows,await reviewRow()]};
+    }
     if(tab==='wy-ranch'){
       const delta=await readJSON('snowrecon_us/wy-ranch/rescreen.json');
       const windows=new Map(delta.windows.map(w=>[w.name,w]));
@@ -231,6 +235,7 @@ export function summary(r){
     if(!v.sweet_restriction) lines.push('Exchange history unverified');
     return lines;
   }
+  if(v.sweetGrass) return v.summary;
   if(v.sweep){
     const m=v.vertical, g=v.gates;
     const labels={'mesh_src=G02-22':'G02-22 normals',return_graded:'graded return',tbar_flag:'T-bar exception',

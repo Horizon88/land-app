@@ -36,6 +36,7 @@ jobs:
       - run: python scripts/check_snowrecon_fewlot_niseko_ring.py
       - run: python scripts/check_snowrecon_backlog_105.py
       - run: python scripts/check_snowrecon_skithrough_preview.py
+      - run: python scripts/check_snowrecon_fewlot.py
       - name: Run SnowRecon tests including test_snowrecon_niseko_g02_22.py
         run: python -m pytest tests/test_snowrecon_*.py tests/test_shards.py
       - run: python scripts/check_snowrecon_rankoshi_finish.py
@@ -90,6 +91,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_followup.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_matsu_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/orwa_assemblies3_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
@@ -97,6 +99,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nvca_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/base_usfs_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_shadow_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/sweetgrass_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_id_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
@@ -110,5 +113,6 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_view_clear_dem1a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_105.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_skithrough_preview.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fewlot.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_roads.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_terrain_first_browser.cjs
