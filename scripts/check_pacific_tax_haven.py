@@ -1,4 +1,4 @@
-"""Offline checks with synthetic agency HTML (no network). Run python3 scripts/check_pacific_tax_haven.py."""
+"""Offline checks with synthetic and trimmed public HTML. Run python3 scripts/check_pacific_tax_haven.py."""
 import io, json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +9,7 @@ import italy_homes as it
 
 soup = lambda h: pt.BeautifulSoup(h, "html.parser")
 ld = lambda j: f'<script type="application/ld+json">{json.dumps(j)}</script>'
+PANAMARE_FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "panamare"
 
 def casa(types, title="4.74 Hectares Flat Land for Sale in San Pablo Viejo, David, Chiriqui", price="711000",
          addr="San Pablo Viejo, David, Chiriqui"):
@@ -319,6 +320,33 @@ class MergeTest(HeldRows):
         self.assertEqual(d[0], self.other)
         self.assertEqual([r["u"] for r in d[1:]], ["https://f/0", "https://f/1", "https://f/2"])
         self.assertEqual((d[1]["first_seen"], d[1]["view_score"]), ("2026-01-01", 61))   # pin unchanged
+
+    def test_zero_after_sitemap_pruning_keeps_source(self):
+        empty = fresh([], complete=False, listed={"new1", "new2"})
+        self.assertEqual(pt.merge(str(self.path), {"fn-vanuatu": empty}, TODAY), {})
+        self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
+
+    def test_panama_sitemap_collapse_with_new_listings_is_per_source(self):
+        held = [dict(self.old[0], u=f"p{i}", rb="src:pacific-panamare") for i in range(62)]
+        self.path.write_text(json.dumps(held + self.old))
+        # 23 absent from the sitemap, 39 retained, 7 new. The sitemap itself is large.
+        rows = held[:39] + [dict(held[0], u=f"new{i}") for i in range(7)]
+        listed = {r["u"] for r in rows} | {"rejected"}
+        panama = fresh(rows, complete=False, listed=listed, parse_rejections=1)
+        other = fresh(self.old[:3])
+        with patch.object(pt, "log") as log:
+            merged = pt.merge(str(self.path), {"panamare": panama, "fn-vanuatu": other}, TODAY)
+        self.assertEqual(merged, {"fn-vanuatu": (3, 4)})
+        self.assertIn("PanamaRE", str(log.call_args))
+        self.assertEqual(json.loads(self.path.read_text()), held + self.old[:3])
+
+    def test_exactly_twenty_percent_loss_and_small_partial_fetch(self):
+        held = self.old + [dict(self.old[0], u="fifth")]
+        self.path.write_text(json.dumps(held))
+        one = dict(held[0], name="updated")
+        status = fresh([one], complete=False, listed=set(FN_URLS), parse_rejections=1)
+        self.assertEqual(pt.merge(str(self.path), {"fn-vanuatu": status}, TODAY), {"fn-vanuatu": (4, 5)})
+        self.assertEqual(json.loads(self.path.read_text()), [one] + self.old[1:])
 
     def test_main_dry_run_and_blocked_source(self):
         def blocked(f): raise pt.Blocked("HTTP 403 on https://x/sitemap.xml")
@@ -806,7 +834,7 @@ class EstateTest(HeldRows):
         self.assertEqual(pages.seen, [url])
 
     def test_panama_live_layout_fixture(self):
-        fixture = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "panamare" / "land_farm.html"
+        fixture = PANAMARE_FIXTURES / "land_farm.html"
         page = soup(fixture.read_text(encoding="utf-8"))
         url = pt.PANAMARE + "/property/172-ha-for-sale-in-palmira-arriba-boquete-panama-76958/"
         row = pt.to_row("panamare", pt.panamare_page(page, url), TODAY)
@@ -829,6 +857,38 @@ class EstateTest(HeldRows):
         self.assertNotEqual((row["lat"], row["lon"]), (0, 0))
         page.select_one(".lx-stat-label").string = "Rental Price"
         self.assertEqual(pt.panamare_page(page, url), "missing plot or price")
+
+    def test_panama_unavailable_page_still_advertises_sale_price(self):
+        page = soup((PANAMARE_FIXTURES / "unavailable_finca.html").read_text(encoding="utf-8"))
+        url = pt.PANAMARE + "/property/finca-for-sale-in-la-chorrera-panama-west-38165/"
+        self.assertEqual(pt.panamare_page(page, url), "not for sale")
+
+    def test_panama_missing_stats_area_confirmed_by_listing_copy(self):
+        for name, slug, area, usd in [
+            ("las_yayas", "lot-for-sale-in-herrera-74183", 75000, 250000),
+            ("cerro_azul", "lot-for-sale-in-cerro-azul-74184", 230000, 3450000),
+        ]:
+            with self.subTest(name=name):
+                page = soup((PANAMARE_FIXTURES / (name + ".html")).read_text(encoding="utf-8"))
+                url = pt.PANAMARE + "/property/" + slug + "/"
+                row = pt.to_row("panamare", pt.panamare_page(page, url), TODAY)
+                self.assertEqual((row["plot_m2"], row["usd"], row["tp"]), (area, usd, "land"))
+                page.select_one(".lx-stat-label").string = "Rental Price"
+                self.assertEqual(pt.panamare_page(page, url), "missing plot or price")
+
+    def test_panama_copy_cannot_override_ambiguous_or_built_area(self):
+        for kind, title, desc, fields in [
+            ("Houses", "House on 5 ha", "5-hectare property", []),
+            ("Building Lots", "Land 5 ha", "Near a farm.", []),
+            ("Building Lots", "Land 5 ha", "5 hectares with a separate 2 ha lot.", []),
+            ("Building Lots", "Land 5 ha", "5 hectares", [("Total Area", "5 ha (500 m²)")]),
+            ("Building Lots", "Land 5 ha", "5 hectares", [("Built Area", "300 m²")]),
+            ("Building Lots", "Lots from 2 to 5 ha", "Lots from 2 to 5 hectares", []),
+        ]:
+            with self.subTest(kind=kind, title=title, desc=desc, fields=fields):
+                page = self.panama_lx(kind, title, [("Sale Price", "$750,000")] + fields)
+                page.select_one(".description-body").string = desc
+                self.assertEqual(pt.panamare_page(page, pt.PANAMARE + "/property/example/"), "missing plot or price")
 
     def test_panama_v4_neighbouring_lots_pending_refresh_and_reuse(self):
         url = pt.PANAMARE + "/property/beach/"
@@ -1191,20 +1251,37 @@ class DetailRefreshTest(HeldRows):
         self.assertEqual((report["complete"], report["skipped"]), (False, {"unknown availability": 4}))
         self.check_preserved()
 
-    def test_unknown_type_and_missing_location_are_retried_but_sold_and_commercial_leave(self):
+    def test_parse_collapse_defers_sold_and_commercial_until_retry_succeeds(self):
         self.cache.write_text("{}")
         unknown = soup(str(remax(kind="Other")).replace("Lot for Sale", "For Sale"))
         unplaced = remax()
         unplaced.iframe.decompose()
         unplaced = soup(str(unplaced).replace("Tola", "Unknown").replace("Rivas", "Unknown"))
         urls = [u.replace("/tola/", "/unknown/") for u in RX_URLS]
-        self.path.write_text(json.dumps([dict(r, u=u) for r, u in zip(self.held, urls)]))
+        held = [dict(r, u=u) for r, u in zip(self.held, urls)]
+        self.path.write_text(json.dumps(held))
         pages = dict(zip(urls, [unknown, unplaced, remax("Sold"), remax(kind="Commercial")]))
         xml = RX_SITEMAP.replace("/tola/", "/unknown/")
         report, _ = self.refresh(pages, xml)
         self.assertFalse(report["complete"])
+        self.assertEqual(report["parse_rejections"], 2)
+        self.assertEqual(json.loads(self.path.read_text()), held)
+        # Only uncertain pages are retried. Once they parse, the two confirmed
+        # removals can be published even though this source shrinks by half.
+        report, seen = self.refresh({u: remax(ref=str(i)) for i, u in enumerate(urls[:2])}, xml)
+        self.assertEqual((report["parse_rejections"], seen), (0, urls[:2]))
         self.assertEqual([r["u"] for r in json.loads(self.path.read_text())], urls[:2])
-        self.assertEqual(self.refresh(pages, xml)[1], urls[:2])
+
+    def test_partial_sitemap_loss_with_bad_detail_keeps_source(self):
+        xml = RX_SITEMAP.replace(f"<url><loc>{RX_URLS[-1]}</loc></url>", "")
+        missing_price = soup(str(remax()).replace("155,000.00", ""))
+        for page, errors in [(soup("<p>broken</p>"), 1), (missing_price, 0)]:
+            with self.subTest(errors=errors):
+                self.cache.write_text(self.original_cache)
+                report, _ = self.refresh({RX_URLS[0]: page, RX_URLS[1]: remax(ref="1"),
+                                          RX_URLS[2]: remax(ref="2")}, xml)
+                self.assertEqual((report["parse_rejections"], report["errors"], report["rows"]), (1, errors, 3))
+                self.assertEqual(json.loads(self.path.read_text()), self.held)
 
     def test_truncated_sitemap_cannot_prune(self):
         partial = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in RX_URLS[:2])
