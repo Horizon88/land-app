@@ -40,6 +40,10 @@ const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
         console.log(width,row.snowrecon_id);
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.area.endsWith(', ID')){
+          assert.ok(text.includes(row.lidar_followup));
+          for(const line of row.dd_lines||[]) assert.ok(text.includes(line),line);
+        }
         if(deep.lines[row.snowrecon_id]){
           for(const line of deep.lines[row.snowrecon_id]) assert.ok(text.includes(line),line);
           if(row.snowrecon_id===deep.monte_cristo.snowrecon_id)assert.ok(text.includes('SR-39 seasonal closure'));

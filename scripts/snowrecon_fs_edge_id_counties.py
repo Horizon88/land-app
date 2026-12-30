@@ -471,6 +471,12 @@ def gaps():
 LANE = "FS-EDGE-ID-COUNTIES"
 
 
+def label_coarse(row):
+    # evaluate_site also runs on 10 m grids. Its internal status names refer to lidar.
+    if row["lidar_class"].startswith("not checked") and "check" in row:
+        row["check"]["status"] = "not_checked_10m"
+
+
 def publish():
     e.SRC = {"id": e.SRC["id"]}
     sources = {p.stem: read(p) for p in sorted(W.glob("*.source"))}
@@ -516,11 +522,13 @@ def publish():
     )
     for entry in ledger:
         for row in entry["layouts"]:
+            label_coarse(row)
             if row["outcome"] in ("known_site_variant", "duplicate_id"):
                 row["tier"] = row["outcome"]
     report["totals"] = e.stats(ledger)
     report["cells"] = {v["fit"]["cell"]: e.stats([v]) for v in ledger}
     for v in cards:
+        label_coarse(v)
         v["block_basis"] = (
             "same recorded name" if v["same_owner"] else "contiguity only"
         )
