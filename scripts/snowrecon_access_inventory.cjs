@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "../docs");
-async function inventory(testCards = false) {
+async function inventory(testCards = false, story = false) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage();
@@ -12,7 +12,17 @@ async function inventory(testCards = false) {
       .readFileSync(path.join(root, "index.html"), "utf8")
       .replace(
         "function snowCatalog(){",
-        'window.accessInventory=async()=>{await ensureR2();for(const k of ["decisions",...Object.keys(reviews.regions)])await reviewDecks.ensure(k);return JSON.stringify(snowCatalog().map(({id,rows})=>[id,rows.map(r=>[SnowReconMap.plotId(r),r.lat,r.lon,r.plotGeometry||r.westGeometry||r.review?.geometry||snowValues.get(r.snowrecon_id)?.geometry||null])]))}; function snowCatalog(){',
+        (story ? `window.storyFields=r=>{
+          const v=r.review || snowFacts(r);
+          const num=x=>Number.isFinite(x)?x:null;
+          const gates=verifiedChecksFor(r).map(([key,label,fn])=>({key,label,value:fn(v)}));
+          return {score:r.review?null:num(v.score),model:r.deck==='west-us'?'Western screen':v.scan!=null?'V2 estimate':'V2',
+            drop:num(v.vertical_m??v.drop),road:num(v.osm_road_m??v.road_m),high:num(v.high),
+            back:num(v.return_m??v.return_15_25_m),rank:r.cf==='Japan'?num(r.deck_rank):null,
+            tier:v.tier??r.tier??null,blocked:!!r.rejected,
+            blocker:r.review?null:snowBlocker(r,v,gates),
+            checks:r.review?[]:gates.map(g=>[g.key,g.value])};
+        };` : '') + 'window.accessInventory=async()=>{await ensureR2();for(const k of ["decisions",...Object.keys(reviews.regions)])await reviewDecks.ensure(k);return JSON.stringify(snowCatalog().map(({id,rows})=>[id,rows.map(r=>[SnowReconMap.plotId(r),r.lat,r.lon,r.plotGeometry||r.westGeometry||r.review?.geometry||snowValues.get(r.snowrecon_id)?.geometry||null,...(window.storyFields?[window.storyFields(r)]:[])])]))}; function snowCatalog(){',
       );
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -100,7 +110,8 @@ async function inventory(testCards = false) {
     await browser.close();
   }
 }
-inventory(!process.argv[2])
+module.exports = { inventory };
+if (require.main === module) inventory(!process.argv[2])
   .then((rows) => {
     const seen = new Set(rows.flatMap(([, deck]) => deck.map(([id]) => id)));
     assert.ok(seen.size > 3000, "Incomplete plot registry");
