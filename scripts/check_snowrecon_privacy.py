@@ -2046,6 +2046,22 @@ def check_forest_review():
     require(digest.hexdigest() == "9a6592c207980b9f1ca33c35a71b3758e9294c6c01ea5f9ee0eddb09a27e1651", "Run 131 evidence")
 
 
+def check_registry_worklist():
+    import hashlib
+    files = [DOCS / "snowrecon_registry_worklist.json", DOCS / "snowrecon_registry_worklist.html",
+             DOCS.parent / "data/snowrecon_registry_worklist.csv"]
+    digest = hashlib.sha256()
+    for path in files:
+        raw = path.read_bytes()
+        public = raw.decode().replace("Q-SAME-OWNER", "")
+        require(not re.search(r'所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|answer|["_,]name["_,]', public, re.I), path)
+        digest.update(raw)
+    for path in sorted((DOCS / "evidence/run132").iterdir()):
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "b3bd4168c9927e82869a2c4da28a2e555869e0f97f03bbcd2b0e80aca23ff59d", "registry worklist review")
+
+
 def check_day1():
     if __package__:
         from .check_snowrecon_day1 import forest_fields
@@ -3294,6 +3310,7 @@ def main():
     check_frontier()
     check_cache_complete()
     check_forest_review()
+    check_registry_worklist()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()
