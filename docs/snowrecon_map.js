@@ -1342,12 +1342,45 @@
     });
   }
 
+  let singlesRecords;
+  function showSinglesRecords(id) {
+    if (!/^(UT-CACHE-|FSE-MonteCristo-|NV-ELKO-|OBW-UT-)/.test(id)) return;
+    const target=document.querySelector?.('#triageCard [data-lead-title], #triageCard [data-sale-title]');
+    if (!target) return;
+    singlesRecords ??= fetch('snowrecon_us/singles-dd/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    singlesRecords.then(rows=>{
+      const card=target.closest('#triageCard');
+      if (!card || !target.isConnected || id!==currentId || !Object.hasOwn(rows,id) || card.querySelector('[data-singles-dd]')) return;
+      for (const option of rows[id]) {
+        const panel=document.createElement('section');
+        panel.className='snow-metrics';
+        panel.dataset.singlesDd=option.key;
+        panel.style.overflowWrap='anywhere';
+        const heading=document.createElement('strong');
+        heading.textContent=option.heading;
+        panel.append(heading);
+        for (const text of option.lines) {
+          const line=document.createElement('div');
+          line.textContent=text;
+          panel.append(line);
+        }
+        const link=document.createElement('a');
+        link.href='snowrecon_us/singles-dd/'+encodeURIComponent(option.key)+'.json';
+        link.textContent='Option evidence and sources';
+        panel.append(link);
+        target.before(panel);
+      }
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
     showTopLead(id);
     showEasementLabel(id);
     showComparisonRecords(id);
+    showSinglesRecords(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
