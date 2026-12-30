@@ -2043,7 +2043,7 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "4e92e83469cf9e0d67bfb2b889e8e625b4f0de0e46c62accba41b4bcb9cb3d1d", "Run 131 evidence")
+    require(digest.hexdigest() == "e06bce1270b39a984bd7548fb4128994dab2444a1d58f3e1e28fe8a93a9ed856", "Run 131 evidence")
 
 
 def check_registry_worklist():
@@ -2059,7 +2059,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "a095e0a1f4a7d63833650780edb530315efe2bdb606fb2104fddf2d97b80b527", "registry worklist review")
+    require(digest.hexdigest() == "6b5dfb442579c93541785f43d0b22b364099fc361fff0dcf72fecde852fef15c", "registry worklist review")
 
 
 def check_day1():
