@@ -13,9 +13,12 @@ def town_pin(row):
     return row.get("loc_src") == TOWN_PIN
 
 
-def carry_verified_view(row, previous):
-    """Manual evidence follows a matching listing, even if its map pin moves."""
-    if previous.get("view_verified") is True and previous.get("tp") == row.get("tp"):
+def carry_verified_view(row, previous, same_listing=False):
+    """Manual evidence follows a matching listing, even if its map pin moves.
+
+    same_listing: the caller matched by a stable listing id, so the evidence follows a
+    corrected property kind too; a looser match needs the kind to agree."""
+    if previous.get("view_verified") is True and (same_listing or previous.get("tp") == row.get("tp")):
         row["view_verified"] = True
         if previous.get("v"):
             row["v"] = previous["v"]
@@ -47,11 +50,13 @@ def same_pin(a, b, tol_m=PIN_TOL_M):
 # Fields a re-scrape must not lose: measured or hand-set on the stored row, never by the scraper.
 ENRICH_GUARD = ("view_deg", "view_score", "view_verified", "owner_pick", "user_added", "first_seen")
 ENRICH_DROP_MAX = 0.2   # share of previously enriched rows a merge may lose before it fails
-ENRICH_MIN_ROWS = 10    # below this many enriched rows a drop is logged, never fatal
+ENRICH_MIN_ROWS = 10    # below this many enriched rows a share-based drop is only logged
+MANUAL_FLAGS = ("view_verified", "owner_pick", "user_added")   # hand-set: losing any one is fatal
 
 
 def enrichment_guard(pairs, src, fields=ENRICH_GUARD, max_drop=ENRICH_DROP_MAX, min_rows=ENRICH_MIN_ROWS):
-    """Fail when merged rows lost an enrichment field for over max_drop of the stored rows that had it.
+    """Fail when merged rows lost an enrichment field for over max_drop of the stored rows that had it,
+    or lost a hand-set flag (MANUAL_FLAGS) on any row.
 
     pairs is (stored row, merged row) for every listing the merge matched. Set ALLOW_ENRICH_DROP=1
     to log instead of failing, e.g. after a deliberate re-pin of a whole source."""
@@ -67,10 +72,10 @@ def enrichment_guard(pairs, src, fields=ENRICH_GUARD, max_drop=ENRICH_DROP_MAX, 
         stats[key] = (lost, len(had))
         if lost:
             print(f"{src}: {key} lost on {lost}/{len(had)} re-scraped rows", file=sys.stderr)
-        if len(had) >= min_rows and lost / len(had) > max_drop:
+        if (key in MANUAL_FLAGS and lost) or (len(had) >= min_rows and lost / len(had) > max_drop):
             bad.append(f"{key} {lost}/{len(had)}")
     if bad:
-        msg = f"{src}: merge dropped enrichment for >{max_drop:.0%} of enriched rows: {', '.join(bad)}"
+        msg = f"{src}: merge dropped enrichment (>{max_drop:.0%} of enriched rows, or a hand-set flag): {', '.join(bad)}"
         if os.environ.get("ALLOW_ENRICH_DROP") == "1":
             print("WARNING " + msg + " (ALLOW_ENRICH_DROP=1)", file=sys.stderr)
         else:

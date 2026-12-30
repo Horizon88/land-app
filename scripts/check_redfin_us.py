@@ -320,5 +320,87 @@ class MergeTest(unittest.TestCase):
         self.assertFalse(merge.same_pin({"lat": None, "lon": 1}, {"lat": 1, "lon": 1}))
 
 
+    # Review of PR #301. P1: units sharing a pin are separate listings.
+    def unit(self, i):
+        return f"https://www.redfin.com/UT/Park-City/1-Test-Rd-Unit-{i}/home/{i}"
+
+    def test_shared_pin_with_different_home_ids_never_matches_either_order(self):
+        a, b, c = self.unit(144764780), self.unit(173382811), self.unit(200000001)
+        stored = [dict(self.enriched(a, 40.65432, -111.50123), tp="house"),
+                  dict(self.enriched(b, 40.65432, -111.50123, owner_pick=True, user_added=True,
+                                     view_verified=True, v="sea_view"), tp="house"), self.other]
+        for order in ((a, c), (c, a)):
+            raw = {"rows": [dict(scraped(u, "Park City UT"), kind="house", sqft_living=2000, price_usd=900000,
+                                 lat=40.6543212, lng=-111.5012347) for u in order],
+                   "complete_regions": [], "failed_regions": ["Park City UT"]}
+            self.assertEqual(self.run_merge(raw, json.loads(json.dumps(stored))), {a, b, c, self.other["u"]}, order)
+            new = self.merged_row(c)
+            for key in ("owner_pick", "user_added", "view_verified", "view_deg", "first_seen"):
+                self.assertNotIn(key, new, (order, key))
+            self.assertEqual(self.merged_row(b)["owner_pick"], True)   # held, untouched
+            self.assertEqual(self.merged_row(a)["view_deg"], 210)
+
+    def test_lone_stored_unit_is_not_matched_by_another_home_id(self):
+        b, c = self.unit(205995772), self.unit(207142127)
+        stored = [self.enriched(b, 40.65432, -111.50123, owner_pick=True), self.other]
+        raw = {"rows": [dict(scraped(c, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": [], "failed_regions": ["Park City UT"]}
+        self.assertEqual(self.run_merge(raw, stored), {b, c, self.other["u"]})
+        self.assertNotIn("owner_pick", self.merged_row(c))
+
+    def test_pin_fallback_cannot_take_a_row_an_id_match_needs(self):
+        old, new, idless = self.unit(77), self.unit(77).replace("Unit-77", "Unit-77A"), "https://example.test/us/x"
+        stored = [self.enriched(old, 40.65432, -111.50123), self.other]
+        raw = {"rows": [dict(scraped(u, "Park City UT"), lat=40.6543212, lng=-111.5012347) for u in (idless, new)],
+               "complete_regions": [], "failed_regions": ["Park City UT"]}
+        self.assertEqual(self.run_merge(raw, stored), {idless, new, self.other["u"]})
+        self.assertEqual(self.merged_row(new)["view_deg"], 210)
+        self.assertNotIn("view_deg", self.merged_row(idless))
+
+    def test_pin_fallback_needs_a_unique_pin_among_scraped_rows(self):
+        stored = [self.enriched("https://example.test/us/old", 40.65432, -111.50123), self.other]
+        raw = {"rows": [dict(scraped(f"https://example.test/us/new{i}", "Park City UT"), lat=40.6543212, lng=-111.5012347)
+                        for i in (1, 2)], "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.run_merge(raw, stored)
+        for i in (1, 2):
+            self.assertNotIn("view_deg", self.merged_row(f"https://example.test/us/new{i}"))
+
+    # P2: an unusable re-scrape keeps the last good copy, even in a complete region.
+    def test_rejected_updates_in_complete_region_keep_enriched_rows(self):
+        urls = [self.unit(i) for i in range(1, 13)]
+        stored = [self.enriched(u, 40.6 + i / 100, -111.5, owner_pick=i == 0) for i, u in enumerate(urls)]
+        stored += [held("https://example.test/us/delisted", "Park City UT"), self.other]
+        raw = {"rows": [dict(scraped(u, "Park City UT"), acres=None, lat=40.6 + i / 100, lng=-111.5)
+                        for i, u in enumerate(urls)], "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.assertEqual(self.run_merge(raw, stored), set(urls) | {self.other["u"]})   # delisted row still goes
+        for u in urls:
+            self.assertEqual((self.merged_row(u)["view_deg"], self.merged_row(u)["usd"]), (210, 500000))
+        self.assertIs(self.merged_row(urls[0])["owner_pick"], True)
+
+    # P2: a home-id match carries manual verification across a kind correction.
+    def test_slug_and_kind_change_keeps_verification_in_incomplete_region(self):
+        old = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/88"
+        new = "https://www.redfin.com/UT/Park-City/1-Test-Road/home/88"
+        stored = [self.enriched(old, 40.65432, -111.50123, view_verified=True, v="sea_view"), self.other]
+        raw = {"rows": [dict(scraped(new, "Park City UT"), kind="house", sqft_living=2000, price_usd=900000,
+                             lat=40.6543212, lng=-111.5012347)], "complete_regions": [], "failed_regions": ["Park City UT"]}
+        self.assertEqual(self.run_merge(raw, stored), {new, self.other["u"]})
+        out = self.merged_row(new)
+        self.assertEqual((out["tp"], out["view_verified"], out["v"], out["view_deg"]), ("house", True, "sea_view", 210))
+
+    def test_pin_only_match_still_needs_the_same_kind_for_verification(self):
+        row = dict(tp="house", v="", lat=1, lon=2)
+        merge.carry_forward(row, dict(row, tp="land", v="sea_view", view_verified=True))
+        self.assertNotIn("view_verified", row)
+
+    def test_guard_fails_on_any_lost_hand_set_flag(self):
+        for key in ("view_verified", "owner_pick", "user_added"):
+            pairs = [({key: True}, {key: True})] * 20 + [({key: True}, {})]
+            with patch.dict(os.environ), self.assertRaises(SystemExit) as stop:
+                os.environ.pop("ALLOW_ENRICH_DROP", None)
+                merge.enrichment_guard(pairs, "src:test")
+            self.assertIn(f"{key} 1/21", str(stop.exception.code))
+
+
 if __name__ == "__main__":
     unittest.main()
