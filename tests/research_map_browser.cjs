@@ -123,6 +123,52 @@ async function check(browser, width, height) {
     shards.size,
     "local shards",
   );
+  if (!phone) {
+    await page.addInitScript(() => {
+      const url = "https://test.firebaseio.com";
+      localStorage.setItem("fb_config", JSON.stringify({ databaseURL: url }));
+      localStorage.setItem("fb_room", "room-a");
+      const listeners = {},
+        snap = (v) => ({ val: () => v });
+      window.writes = [];
+      const ref = (path) => ({
+        child: (k) => ref(path + "/" + k),
+        once: async () => snap(null),
+        on: (_, cb) => (listeners[path] = cb),
+        off: () => delete listeners[path],
+        set: async (v) => {
+          window.writes.push([path, v]);
+          listeners["rooms/room-a/picks"](
+            snap({ research: { [path.split("/").pop()]: v } }),
+          );
+        },
+      });
+      window.firebase = {
+        apps: [{ options: { databaseURL: url }, database: () => ({ ref }) }],
+      };
+    });
+    await page.route("https://test.firebaseio.com/**", (r) =>
+      r.fulfill({ status: 401, json: { error: "Permission denied" } }),
+    );
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#rmRead");
+    await page.click("#rmRead");
+    await page.waitForSelector('#rmReadResult:has-text("denied")');
+    await page.fill("#rmSearch", id);
+    await page.click("#rmResults button");
+    await page.click("#researchToggle");
+    await page.fill(".rm-detail input", "room note");
+    await page.waitForFunction(() => window.writes.length >= 2);
+    const writes = await page.evaluate(() => window.writes);
+
+    assert.equal(writes.at(-1)[1].note, "room note");
+    assert.ok(
+      writes.every(
+        (w) => w[0] === "rooms/room-a/picks/research/pnw-sweep:" + id,
+      ),
+    );
+    assert.deepEqual(errors, []);
+  }
   await page.close();
 }
 (async () => {

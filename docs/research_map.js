@@ -707,13 +707,18 @@ export async function openResearch({
       out.textContent = "Could not confirm read access";
     }
   };
+  let displayedScope;
   store = researchStore(subscribe, () => {
     const current = ++version;
     queueMicrotask(() => {
       if (version !== current) return;
       $("#rmStatus").textContent = store.message;
       $("#rmRead").hidden = !store.scope;
+      const switched = displayedScope !== store.scope;
+      displayedScope = store.scope;
+      if (switched) $("#rmReadResult").textContent = "";
       if (
+        !switched &&
         document.activeElement?.matches(
           '#research input[aria-label^="Research note"]',
         )

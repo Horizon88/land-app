@@ -1361,7 +1361,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let snowRequest=0;
   const researchHash='#snowrecon-research-map';
   const researchDirect=location.hash===researchHash;
-  let researchChanged;
   let snowDirect=researchDirect || location.hash.split('?')[0] in snowHashes;
   // A code or import link can point to any row in the catalogue.
   if(!location.hash && !location.search){
@@ -1492,7 +1491,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors,site:v.site,winterAccess:v.winterAccess});
     }
   }
-  if(!researchDirect){
+  if(globalThis.location?.hash!=='#snowrecon-research-map'){
     await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
@@ -1559,6 +1558,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // Unscoped lists may contain private data from older Sync sessions.
   // Keep them on this device and never use them to seed a new destination.
   let bookScope = '';
+  let researchChanged;
   function bookKey(key){ return bookScope ? key + ':' + bookScope : key; }
   let repoArchives = {};
   const LS_KEY = 'archives_v1';
@@ -4821,8 +4821,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function switchBooks(scope){
     if (scope === bookScope) return;
     bookScope = scope;
-    queueMicrotask(()=>researchChanged?.());
     roomDeals = {}; roomArchives = {}; roomPicks = {};
+    researchChanged?.();
     dealConflict = false;
     swipes = scope ? loadSwipes(scope) : {};
     document.getElementById('watchSaveWarning').hidden = true;
