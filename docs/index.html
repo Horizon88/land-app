@@ -380,6 +380,10 @@
     #triageBg.snow{align-items:stretch;justify-content:stretch}
     #triageBg.snow .triage-card{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
   }
+  .plot-links{display:flex;gap:6px}
+  .plot-links button{min-height:44px;padding:0 14px;border:1px solid #63d9ee;border-radius:9px;background:#123744;color:#bdf5ff;font:700 14px system-ui;cursor:pointer}
+  #plotSwipe{background:#83e7f6;color:#082431}
+  @media(max-width:600px){.plot-links{width:100%;margin-top:6px}.plot-links button{flex:1}}
   .feed-switch{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;flex:none}
   .feed-switch button{border:0;background:var(--panel2);color:var(--txt-dim);font:600 13px system-ui;padding:7px 12px;cursor:pointer}
   .feed-switch button[aria-pressed=true]{background:#493916;color:#ffdf83}
@@ -567,6 +571,10 @@
 <button id="topToggle" type="button" aria-pressed="false" title="Hide or show the top of the page (title, chips, filters, winners)">▴ Hide top</button>
 <header>
   <h1>🌊 Coastal Land & 🏙 BKK Penthouses</h1>
+  <nav class="plot-links" aria-label="Plot tools">
+    <button type="button" id="plotSwipe">Plot Swipe</button>
+    <button type="button" id="researchEntry">Research map</button>
+  </nav>
   <div class="feed-switch" role="group" aria-label="Listing feed">
     <button id="topPicks" aria-pressed="true">⭐ Top Picks · views</button>
     <button id="allListings" title="Show all listings, including those without a known view" aria-pressed="false">All listings</button>
@@ -6862,9 +6870,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(at<0) return false;
     snowIdx=at; return true;
   }
-  function loadSnowTab(){
+  function loadSnowTab(fallback='japan'){
     try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t && Object.values(snowHashes).includes(t)) return t; }catch(e){}
-    return 'japan';
+    return fallback;
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
   const CLEARABLE = [
@@ -7517,7 +7525,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const deck=snowDeck(snowTab);
     const catalog=snowCatalog(), keeps=snowKeeps(catalog);
     const nav=`<nav class="snow-nav" aria-label="SnowRecon">
-      <button type="button" class="btn" id="snowHome">← Plot Swipe</button>
+      <button type="button" class="btn" id="snowHome">← Listings</button>
       ${!snowList && deck[snowIdx] && !decisionEvidence?'<button type="button" class="btn" id="snowCopy" aria-live="polite">Copy link</button>':''}
       <button type="button" class="btn" id="snowResearch">Research map</button>
       <button type="button" class="btn" id="snowKeeps" aria-pressed="${snowList==='all'}">★ Keeps (<span id="snowKeepsCount">${keeps.size}</span>)</button>
@@ -7548,7 +7556,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         rejected.replaceWith(more);
         more.append(rejected);
       }
-      document.getElementById('snowHome').onclick=closeTriage;
+      document.getElementById('snowHome').onclick=()=>{
+        // Return to the fast listings feed without loading every country first.
+        SnowReconMap.unmount();
+        location.replace(location.pathname);
+      };
       document.getElementById('snowResearch').onclick=()=>{
         const url=new URL(location.href);
         url.search=''; url.hash=researchHash;
@@ -7970,10 +7982,22 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     button.onclick=async e=>{ if(await ensureFull()) action.call(button,e); };
   }
   document.getElementById('map').addEventListener('pointerdown',ensureFull);
+  document.getElementById('plotSwipe').onclick=()=>{
+    const tab=loadSnowTab('top-picks');
+    const hash=Object.keys(snowHashes).find(h=>snowHashes[h]===tab);
+    location.assign(location.pathname+hash);
+  };
+  document.getElementById('researchEntry').onclick=()=>location.assign(location.pathname+researchHash);
   window.addEventListener('hashchange',()=>{
     if(researchDirect || location.hash===researchHash){location.reload();return;}
     const hash=location.hash.split('?')[0];
-    if(hash in snowHashes) openSnowDeck(snowHashes[hash]||loadSnowTab());
+    // The slim listings feed lacks the deck rows. Load the dedicated view.
+    if(slim && hash in snowHashes) location.reload();
+    else if(hash in snowHashes) openSnowDeck(snowHashes[hash]||loadSnowTab());
+    else if(!hash && (snowDirect || snowMode)){
+      SnowReconMap.unmount();
+      location.reload();
+    }
   });
   if(researchDirect){
     const css=document.createElement('link');
