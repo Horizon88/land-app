@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Return paths · Hokkaido</title>
+  <link href="vendor/leaflet.css" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101f26;
+      color: #f4f8f7;
+      font: 15px/1.45 system-ui;
+    }
+    main {
+      max-width: 860px;
+      margin: auto;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      color: #85dccc;
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      font-weight: 750;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      margin: 16px 0 5px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 20px 0 6px;
+    }
+    p {
+      margin: 6px 0 12px;
+    }
+    select,
+    button,
+    summary {
+      background: #213943;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #45606a;
+      border-radius: 9px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button {
+      min-width: 42px;
+    }
+    select {
+      min-width: 0;
+      flex: 1;
+    }
+    summary {
+      margin: 10px 0;
+    }
+    a {
+      color: #83e3d7;
+    }
+    small,
+    .sub {
+      color: #b1c5cb;
+      font-size: 13px;
+    }
+    .gold {
+      color: #ffd476;
+    }
+    .key {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .key button {
+      font-size: 12px;
+      padding: 7px 9px;
+      border-color: var(--color);
+      color: var(--color);
+    }
+    button[aria-pressed="false"] {
+      color: #93a9b4;
+      border-color: #45606a;
+      text-decoration: line-through;
+    }
+    #map {
+      height: clamp(285px, 39vh, 455px);
+      background: #263b45;
+      border-radius: 12px;
+    }
+    .leaflet-popup-content {
+      color: #14272e;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 13px 0;
+    }
+    .metrics div {
+      background: #1b323c;
+      padding: 10px;
+      border-radius: 9px;
+      border-top: 2px solid var(--color);
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    .metrics b {
+      display: block;
+      font-size: 19px;
+    }
+    .line {
+      align-items: baseline;
+      border-bottom: 1px solid #304750;
+      padding: 6px 0;
+    }
+    .line b {
+      text-align: right;
+    }
+    section {
+      border-left: 3px solid #e3af63;
+      padding: 1px 12px;
+      background: #1a3139;
+      margin: 14px 0;
+    }
+    article {
+      padding: 10px 0;
+      border-bottom: 1px solid #425861;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      text-align: right;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      padding: 6px 2px;
+      border-bottom: 1px solid #36505a;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+  </style>
+  <main>
+    <header>HOKKAIDO / 135 <span>SURVEY ONLY</span></header>
+    <nav>
+      <button id="prev" aria-label="Previous">←</button
+      ><select id="pick" aria-label="Choose footprint"></select
+      ><button id="next" aria-label="Next">→</button>
+    </nav>
+    <h1 id="title">Measuring returns</h1>
+    <div class="sub" id="source">Loading survey…</div>
+    <div id="metrics" class="metrics"></div>
+    <div id="map"></div>
+    <div class="key" id="key"></div>
+    <div id="note"></div>
+    <div id="detail"></div>
+    <h2>Getting there</h2>
+    <div id="travel"></div>
+    <h2>Calibration · 104 controls</h2>
+    <div id="cal"></div>
+    <h2>List effects · return only</h2>
+    <p class="sub">
+      No live changes. Pass here means return alone clears the cutoffs. Other
+      holds remain. A profile cannot establish a connected patch.
+    </p>
+    <select id="lists" aria-label="Choose list" style="width: 100%"></select>
+    <div id="counts"></div>
+    <p>
+      <a href="snowrecon_return_definition.md">Decision note</a> ·
+      <a href="snowrecon_return_definition.json">Measurements</a> ·
+      <a href="../data/snowrecon_return_definition_effect.csv">All list rows</a>
+    </p>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (s) => document.getElementById(s),
+      esc = (s) =>
+        String(s ?? "unknown").replace(
+          /[&<>"']/g,
+          (x) => "&#" + x.charCodeAt(0) + ";",
+        ),
+      fmt = (x) => (Number.isFinite(x) ? x.toFixed(2) : "—"),
+      line = (k, v) =>
+        '<div class="line"><span>' +
+        esc(k) +
+        "</span><b>" +
+        esc(v) +
+        "</b></div>",
+      fold = (k, v) =>
+        "<details><summary>" + esc(k) + "</summary>" + v + "</details>";
+    const map = L.map("map", {
+      preferCanvas: true,
+      zoomControl: false,
+      attributionControl: true,
+    });
+    L.control.zoom({ position: "topright" }).addTo(map);
+    const colors = {
+      D0: "#bda3ff",
+      D1: "#68f4cc",
+      D2: "#ffcb57",
+      Breaks: "#ff7f68",
+      Climb: "#ff6d99",
+      Graded: "#ff99e6",
+      Cat: "#5cc6ff",
+      Road: "#ededed",
+      Steep: "#cc88ff",
+      Lots: "#e9f3f5",
+      "Score route": "#96beff",
+      Slope: "#82c1ab",
+      Views: "#baff80",
+      Topo: "#b4c9cb",
+    };
+    let data,
+      ids,
+      groups = {};
+    const titles = {
+      "N44-10": "枝幸",
+      "SR-OSA-B01": "上砂川",
+      "MP-01": "伊達",
+      "N44-04": "幌加内",
+    };
+    function draw(i) {
+      const x = data.cards[i],
+        native = x.status === "DEM1A",
+        name = titles[i] || "赤井川 · " + x.lots.length + " lots";
+      $("pick").value = i;
+      history.replaceState(null, "", "#" + i);
+      $("title").textContent = name + " · " + (titles[i] ? i : "R93");
+      $("source").textContent = native
+        ? "DEM1A · median / p25 in metres · 16 grids"
+        : "No lidar · " +
+          x.estimate +
+          " non-lidar estimate only · no eligibility change";
+      $("metrics").innerHTML = ["D0", "D1", "D2"]
+        .map(
+          (k, j) =>
+            '<div style="--color:' +
+            colors[k] +
+            '"><small>' +
+            ["D0 Patch", "D1 Strict", "D2 Breaks"][j] +
+            "</small><b>" +
+            fmt(x.scores[k]?.median) +
+            "</b><small>p25 " +
+            fmt(x.scores[k]?.p25) +
+            "</small></div>",
+        )
+        .join("");
+      Object.values(groups).forEach((g) => g.remove());
+      groups = {};
+      function group(k) {
+        return (groups[k] ??= L.layerGroup());
+      }
+      function geo(k, g, style = {}) {
+        return L.geoJSON(g, {
+          style: { color: colors[k], weight: 3, ...style },
+          pointToLayer: (_, pt) =>
+            L.circleMarker(pt, { radius: 5, color: colors[k] }),
+        }).addTo(group(k));
+      }
+      function path(k, coords, style) {
+        return geo(k, { type: "LineString", coordinates: coords }, style);
+      }
+      SnowReconMap.topoLayer(true).addTo(group("Topo"));
+      if (x.slope)
+        L.imageOverlay(x.slope.url, x.slope.bounds, { opacity: 0.65 }).addTo(
+          group("Slope"),
+        );
+      for (const g of x.steep)
+        geo("Steep", g, { color: "#a558ff", weight: 0, fillOpacity: 0.7 });
+      for (const g of x.patch) geo("D0", g, { weight: 1, fillOpacity: 0.32 });
+      for (const r of x.ring)
+        geo("Lots", r.geometry, {
+          weight: r.base ? 2 : 1,
+          color: r.base
+            ? "white"
+            : r.screen.kind === "clearable"
+              ? "#8ca9b2"
+              : "#f29b82",
+          fillOpacity: 0.025,
+        }).bindPopup(
+          esc(r.ref["所在"] + " " + r.ref["地番"] + " · " + r.screen.kind),
+        );
+      const outline = L.geoJSON(x.geometry, {
+        style: { color: "white", weight: 2, fill: false },
+      }).addTo(group("Lots"));
+      if (x.road) geo("Road", x.road.geometry, { dashArray: "3 5" });
+      if (x.cat) geo("Cat", x.cat, { dashArray: "6 4" });
+      for (const g of x.tracks || [])
+        geo("Graded", g, { weight: 3, dashArray: "8 5" });
+      for (const f of x.strips || [])
+        geo("Score route", f.geometry, {
+          weight: 4,
+          opacity: f.properties.band === 2 ? 1 : 0.45,
+        });
+      if (x.crossing) {
+        const c = x.crossing;
+        path("Climb", c.points, { weight: 1, dashArray: "2 3" });
+        for (const r of c.rises)
+          path("Climb", c.points.slice(r.start, r.end + 1), { weight: 4 });
+        const rise = c.rises.slice().sort((a, b) => b.rise - a.rise)[0];
+        if (rise) {
+          const p = c.points[rise.start];
+          L.circleMarker([p[1], p[0]], {
+            color: "white",
+            fillColor: colors.Climb,
+            fillOpacity: 1,
+            radius: 6,
+          })
+            .bindPopup("Uphill " + fmt(rise.rise) + " m")
+            .addTo(group("Climb"));
+        }
+      }
+      for (const [k, r] of Object.entries(x.paths)) {
+        if (k === "D1") path(k, r.points, { weight: 5 });
+        else
+          for (let j = 1; j < r.points.length; j++)
+            path(
+              r.breaks.includes(j - 1) ? "Breaks" : k,
+              r.points.slice(j - 1, j + 1),
+              { weight: 3 },
+            );
+      }
+      for (const [k, ray] of Object.entries(x.rays || {}))
+        path("Views", ray, {
+          dashArray: x.source_view.dsm[k]?.clear ? null : "5 6",
+        }).bindPopup(
+          esc(
+            k +
+              " · bare " +
+              x.source_view.bare[k] +
+              " · DSM " +
+              x.source_view.dsm[k]?.clear,
+          ),
+        );
+      map.fitBounds(outline.getBounds(), { padding: [12, 12], animate: false });
+      $("key").replaceChildren();
+      for (const [k, g] of Object.entries(groups)) {
+        const btn = document.createElement("button");
+        btn.textContent = k;
+        btn.style.setProperty("--color", colors[k]);
+        function toggle(on) {
+          if (on) g.addTo(map);
+          else g.remove();
+          btn.setAttribute("aria-pressed", String(on));
+        }
+        toggle(!["Views", "Score route", "Graded", "Topo"].includes(k));
+        btn.onclick = () => {
+          toggle(!map.hasLayer(g));
+          if (k === "Views")
+            map.fitBounds(
+              map.hasLayer(g)
+                ? Object.values(x.rays)
+                    .flat()
+                    .map(([lng, lat]) => [lat, lng])
+                : outline.getBounds(),
+            );
+        };
+        $("key").append(btn);
+      }
+      $("note").innerHTML =
+        '<p class="sub">Toggle layers above. Paths show the 3 m reference grid. Coral connects breaks without credit. Purple marks slopes above 35°.</p>' +
+        (x.score_route
+          ? "<section><p><b>One route or every route?</b><br>" +
+            fmt(x.score_route.longest) +
+            " m uninterrupted on the patch route. The D1 search can take another line. Crossing D0 end to end requires " +
+            fmt(x.crossing.uphill) +
+            " m total climbing.</p></section>"
+          : "") +
+        (!native
+          ? "<section><p>DEM5A covers " +
+            fmt(100 * x.logs[0].coverage) +
+            "%. The coarser estimate cannot establish a return.</p></section>"
+          : "");
+      const exact = ["D0", "D1", "D2"]
+        .map(
+          (k) =>
+            line(k + " median", x.scores[k]?.median) +
+            line(k + " p25", x.scores[k]?.p25) +
+            line(k + " margin vs 150 m", x.scores[k].median - 150) +
+            line(k + " p25 margin vs 135 m", x.scores[k].p25 - 135),
+        )
+        .join("");
+      const overlap = (r) =>
+        Object.entries(r?.overlaps || {})
+          .map(([k, v]) =>
+            line(k, v[0] + " m² · " + v[1] + "% · " + v[2] + " m wide"),
+          )
+          .join("");
+      const flags = {
+        "N44-10":
+          "The published outline clips a much larger lot. The farm overlap holds the whole-lot options.",
+        "N44-04": "Lot number unknown. National and protection forest overlap.",
+        "SR-OSA-B01":
+          "Abandoned ski-area mapping. Operating status and title remain unverified. Protection forest overlap.",
+        "MP-01":
+          "Two core lots. Public edge contact is within 5 m. Return falls short on D1 and D2.",
+      };
+      $("detail").innerHTML =
+        '<h2>One-site evidence</h2><p class="gold">' +
+        esc(
+          flags[i] ||
+            "Original view observer. Confirm title and snow before any decision.",
+        ) +
+        "</p>" +
+        line("Relief", fmt(x.relief ?? x.grid3.relief_m) + " m") +
+        line("Road · " + (x.road.kind || "mapped"), fmt(x.road.m) + " m") +
+        line(
+          "Cat route",
+          x.cat_test?.feasible
+            ? x.cat_test.cat_route_km +
+                " km · " +
+                x.cat_test.max_grade +
+                "° max"
+            : x.cat
+              ? "mapped"
+              : "unknown",
+        ) +
+        line("Above 35°", fmt(x.grid3.pct_35p) + "%") +
+        line("Longest steep run · MSR", x.scores.steep.max + " m") +
+        line(
+          "Snow · G02-12 / 22",
+          ["G02-12", "G02-22"]
+            .map((k) => x.snow[k]?.cm ?? x.snow[k] ?? "unknown")
+            .join(" / ") + " cm",
+        ) +
+        (native
+          ? line(
+              "D3 graded · 3 / 5 m",
+              fmt(x.D3.graded_3m) + " / " + fmt(x.D3.graded_5m) + " m",
+            )
+          : "") +
+        Object.entries(x.paths)
+          .map(
+            ([k, r]) =>
+              line(
+                k + " · credit / length",
+                fmt(r.m) + " / " + r.length + " m",
+              ) +
+              line(
+                k + " · uphill >35° within 100 m",
+                r.steep_above_m2 == null ? "unknown" : r.steep_above_m2 + " m²",
+              ) +
+              line(
+                k + " · touches >35°",
+                r.touch_35 == null ? "unknown" : r.touch_35 ? "yes" : "no",
+              ),
+          )
+          .join("") +
+        '<p class="sub">Uphill steep ground is potential avalanche exposure. A terrain check cannot establish avalanche safety, winter access, sale status or title. No lead designation.</p>' +
+        fold(
+          "Exact measurements",
+          exact +
+            overlap(x.land) +
+            line("D0 total climbing", x.crossing?.uphill) +
+            line("D0 crossing length", x.crossing?.length),
+        ) +
+        (x.source_view
+          ? fold(
+              "Views · original observer",
+              Object.entries(x.source_view.dsm)
+                .map(([k, t]) =>
+                  line(
+                    k + " · bare / DSM",
+                    (x.source_view.bare[k] ? "clear" : "blocked") +
+                      " / " +
+                      (t.clear ? "clear" : "blocked"),
+                  ),
+                )
+                .join(""),
+            )
+          : "") +
+        fold(
+          "Lots and neighbours · " + x.ring.length,
+          x.ring
+            .map(
+              (r, j) =>
+                "<article>" +
+                line(
+                  j + 1 + " · " + r.ref["所在"] + " " + r.ref["地番"],
+                  r.screen.kind,
+                ) +
+                line("Gap", r.gap + " m") +
+                overlap(r.screen) +
+                "</article>",
+            )
+            .join("") ||
+            "Unknown lot number. No mapped numbered lots within 30 m.",
+        ) +
+        (x.blocks.length
+          ? fold(
+              "Whole-lot checks · " + x.blocks.length,
+              x.blocks
+                .map((b) =>
+                  line(
+                    b.indices.map((n) => n + 1).join(" + "),
+                    b.D1 != null
+                      ? "D1 " + b.D1 + " m · D2 " + b.D2 + " m · 3 m grid"
+                      : b.reason +
+                          (b.coverage == null
+                            ? ""
+                            : " · " + 100 * b.coverage + "%"),
+                  ),
+                )
+                .join(""),
+            )
+          : "");
+      $("travel").innerHTML = Object.values(x.travel)
+        .map((d, j) =>
+          line(
+            [
+              "Airstrip",
+              "Public airport",
+              "Airline airport",
+              "Major airport",
+              "Population centre",
+              "50,000+",
+              "100,000+",
+            ][j],
+            fmt(d) + " km",
+          ),
+        )
+        .join("");
+    }
+    function counts() {
+      const row = data.effects[$("lists").value];
+      $("counts").innerHTML = Object.entries(row)
+        .map(
+          ([k, v]) =>
+            "<h2>" +
+            k +
+            "</h2>" +
+            Object.entries(v)
+              .map(([t, n]) => line(t, n))
+              .join(""),
+        )
+        .join("");
+    }
+    fetch("snowrecon_return_definition.json")
+      .then((r) => r.json())
+      .then((d) => {
+        data = d;
+        ids = Object.keys(d.cards);
+        for (const i of ids) $("pick").add(new Option(i, i));
+        $("pick").onchange = () => draw($("pick").value);
+        $("prev").onclick = () =>
+          draw(ids[($("pick").selectedIndex + ids.length - 1) % ids.length]);
+        $("next").onclick = () =>
+          draw(ids[($("pick").selectedIndex + 1) % ids.length]);
+        window.onhashchange = () =>
+          draw(
+            ids.includes(location.hash.slice(1))
+              ? location.hash.slice(1)
+              : ids[0],
+          );
+        $("cal").innerHTML =
+          "<table><tr><th>Rule</th><th>Easy / intermediate</th><th>Negative</th></tr>" +
+          ["D0", "D1", "D2"]
+            .map(
+              (k) =>
+                "<tr><td>" +
+                k +
+                "</td><td>" +
+                d.calibration.table[k].positive +
+                " / 48</td><td>" +
+                d.calibration.table[k].negative +
+                " / 56</td></tr>",
+            )
+            .join("") +
+          "</table><p>Proposed " +
+          esc(d.recommendation) +
+          " under-counts real pistes. No change to live policy.</p>";
+        for (const k of Object.keys(d.effects))
+          $("lists").add(new Option(k, k));
+        counts();
+        window.onhashchange();
+      })
+      .catch((e) => {
+        $("source").textContent = e.message;
+        throw e;
+      });
+  </script>
+</html>
