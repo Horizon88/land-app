@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Run with Playwright from the repository root. No remote tiles or services.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'), path=require('node:path'), fs=require('node:fs');
@@ -24,7 +25,7 @@ async function check(browser,width){
   try{
     await open(first);
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
-    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await waitForWhiteParcelRings(page);
     await page.waitForSelector('.snow-steepness canvas',{state:'attached'});
     if(first.tier==='discretion'){
       const note=first.calibration.shortfall;

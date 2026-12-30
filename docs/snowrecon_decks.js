@@ -130,6 +130,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       data={...data,rows:[...delta.rows,...data.rows.map(v=>({...v,ranchAudit:windows.get(v.zone)}))]};
       notices.set(tab,'Absaroka rescreen · '+delta.rows.length+' new layouts · '+delta.tier_changes+' changes to existing results');
     }
+    if(tab==='wyoming'){
+      const snow=await readJSON('snowrecon_us/wyoming/snow-evidence.json');
+      data={...data,rows:[...snow.rows,...data.rows]};
+    }
     if(tab==='alaska'){
       const parts=await Promise.all(data.shards.map(id=>readJSON('snowrecon_us/alaska/'+id+'.json')));
       for(const part of parts) if(part.lines){
@@ -189,6 +193,15 @@ export function summary(r){
     lines.push('Absaroka rescreen · report only',
       'Window snow floor '+a.old_floor_m.toFixed(2)+' → '+a.new_floor_m.toFixed(2)+' m',
       (a.band_m2/1e6).toFixed(2)+' km² in the new band · '+a.eligible_band_parcels.length+' eligible parcels · published tier unchanged');
+  }
+  if(v.wy_snow){
+    const s=v.wy_snow, n=s.nearest, f=s.nearest_fit;
+    lines[1]='Terrain-ready · snow unverified';
+    lines.push('Snow evidence: no qualifying fit (R0 n='+s.n0+', R2 n='+s.n2+')',
+      'Nearest SNTL/COOP with complete winters within 25 km and ±300 m: '+
+        (n?n.id+' · '+n.snow_days.toFixed(1)+' vs 113 days ('+n.complete_seasons+' of 10 winters)':'none'));
+    if(f) lines.push('Nearest with ten complete seasons · '+f.id+' · '+f.fit_snow_days.toFixed(1)+' vs 113 days');
+    lines.push('Highest floor allowing 150 m vertical · '+s.floor_needed_m.toFixed(2)+' m');
   }
   if(v.ak_region){
     if(v.terrain_ready && v.ak_validation!=='validated') lines.push('terrain passes, snow floor not validated (AK-0)');

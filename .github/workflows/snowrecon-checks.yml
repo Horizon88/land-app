@@ -21,6 +21,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_core_usage.py
       - run: python scripts/check_snowrecon_candidate_book.py
       - run: python3 scripts/check_snowrecon_candidate_ops.py
+      - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
       - run: python scripts/check_snowrecon_lot_min.py
@@ -88,8 +89,10 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/orwa_assemblies3_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/clearwater_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nv_sweep_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/wy_snow_evidence_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/nvca_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/base_usfs_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_shadow_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies3_browser.cjs

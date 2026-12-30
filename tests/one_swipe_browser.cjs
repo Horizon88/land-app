@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings, waitForJapanOutlines} = require('./parcel_outlines.cjs');
 // Run from the repo root with Playwright installed. No live services or tile requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -89,9 +90,9 @@ async function check(browser,viewport){
       assert.ok((await progress.innerText()).includes(id),url);
       if(id===jp) assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
       if(id===jp || id.startsWith('R96-')){
-        await card.locator('#snowMap .review-neighbors').first().waitFor({state:'attached'});
+        await waitForJapanOutlines(page, 'path.review-neighbors[stroke="#ffffff"]');
         assert.ok(!requests.includes('/snowrecon_neighbors/'+id+'.geojson'));
-      }
+      }else if(id===pnw || id.startsWith('REC-')) await waitForWhiteParcelRings(page);
       if(url.includes('capacity_new_sites')){
         assert.equal(await card.locator('#snowRegionTab').inputValue(),'capacity-new-sites');
         assert.match(await progress.innerText(),/1 of 13/);

@@ -1,3 +1,4 @@
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -34,7 +35,7 @@ const root = path.resolve("docs");
         assert.ok(text.includes('fail') && text.includes(row.binding_gate));
         assert.ok(text.includes(String(row.vert_above_snowline_m)) && text.includes(String(row.return_15_25_m)));
         await page.waitForSelector('#snowMap .review-member[stroke="#ffffff"]');
-        await page.waitForSelector('#snowMap .review-neighbors[stroke="#ffffff"]');
+        await waitForWhiteParcelRings(page);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       };
       await verify(rejected[0]);
