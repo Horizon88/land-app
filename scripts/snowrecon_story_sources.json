@@ -182,6 +182,27 @@
       "retrieved": "2026-12-30",
       "title": "Plot Swipe • fs-edge/id"
     },
+    "bookFacts": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/8e789c817c3d90b3a35164b247afb6f468000208/docs/snowrecon_candidate_book_v2.json",
+      "status": 200,
+      "retrieved": "2026-12-30",
+      "title": "Hokkaido • measured candidate footprints",
+      "sha256": "5a132fd4db38d4dbbdd0d13dd9ed8acf4a1e78ecd08fc062bbbb18bae0cdae42"
+    },
+    "honTerrain": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/8e789c817c3d90b3a35164b247afb6f468000208/docs/snowrecon_terrain.json",
+      "status": 200,
+      "retrieved": "2026-12-30",
+      "title": "Honshu • terrain survey",
+      "sha256": "dcab6068b46807d67e3e41016099551548768bdfced0a22055ddefcd2aa00012"
+    },
+    "exchangeReport": {
+      "url": "https://raw.githubusercontent.com/Horizon88/land-app/8e789c817c3d90b3a35164b247afb6f468000208/docs/snowrecon_us/sweetgrass/README.md",
+      "status": 200,
+      "retrieved": "2026-12-30",
+      "title": "Sweet Grass • exchange report and recording limits",
+      "sha256": "e76172ea34302be87db610a82ef851c35300a46876dcf56746b5edcd140c4538"
+    },
     "jp_rev100336562": {
       "url": "https://ja.wikipedia.org/w/index.php?oldid=100336562",
       "status": 200,
