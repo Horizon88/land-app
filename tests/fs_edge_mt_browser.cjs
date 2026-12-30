@@ -38,6 +38,12 @@ const benchmark=rows.find(v=>v.lidar_class==='confirmed');
         console.log(width,row.snowrecon_id);
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.tier==='pass' && row.lidar_class==='confirmed'){
+          assert.equal(row.dd_lines.length,6);
+          for(const line of row.dd_lines) assert.ok(text.includes(line),line);
+          assert.ok(text.includes(row.dd_date));
+          assert.ok(!text.includes('winter access and sale status unknown.'));
+        }
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);

@@ -14,6 +14,7 @@ with patch.object(
     sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]
 ):
     import snowrecon_fs_edge_mt as mt
+    import snowrecon_fs_edge_mt_dd as diligence
 
 f = mt.edge
 report = f.read(mt.INFO / "report.json")
@@ -208,7 +209,43 @@ def test_handoff():
     assert {r["id"] for r in handoff} == {
         r["snowrecon_id"] for r in cards if r["tier"] in ("pass", "steep_review")
     }
+    packet = f.read(diligence.OUT)
+    indexed = {v["snowrecon_id"]: v for v in cards}
+    assert set(packet["sites"]) == {
+        uid for uid, v in indexed.items() if v["tier"] == "pass" and v["lidar_class"] == "confirmed"
+    }
+    assert len(packet["sites"]) == 4
     for r in handoff:
+        card = indexed[r["id"]]
+        if r["id"] in packet["sites"]:
+            site = packet["sites"][r["id"]]
+            assert card["lots"] == site["lots"] == r["lots"]
+            assert card["dd_date"] == packet["as_of"]
+            assert site["neighbors"] == diligence.neighbors(dict(card, key=r["id"]), ledger)
+            assert site["neighbors"]["smaller_new_passes"] == 0
+            assert site["type"] in diligence.dd.CLASSES
+            fields = diligence.fields(site)
+            assert fields == {k: r[k] for k in fields}
+            assert card["dd_lines"] == [label + " · " + text for label, text in zip(diligence.LABELS, fields.values())]
+            assert len(card["dd_lines"]) == 6
+            for field in ("sale_status", "winter_road", "land_swap", "deed_limits"):
+                assert fields[field].startswith("unknown")
+            p = site["easements"]["pad_4_0"]
+            assert 0 <= p["nced_linked"]["percent"] <= p["pad"]["percent"] <= 100
+            assert p["sha256"] == mt.belt.PAD_SHA
+            for layer in (p["pad"], p["nced_linked"]):
+                assert abs(layer["overlap_m2"] / p["area_m2"] * 100 - layer["percent"]) < 1e-9
+            w = site["winter"]
+            assert w["result"] == "partly_plowed"
+            approach = w["path"]["boundary_gap_m"] + sum(
+                seg["length_m"] for seg in w["path"]["segments"] if not seg["source"]
+            )
+            assert abs(approach - w["nearest_published_plowed_m"]) < 1e-6
+            assert any(seg["source"] == "MDT" for seg in w["path"]["segments"])
+            assert site["listing_search"]["records"] > 0
+            assert not site["listing_search"]["id_or_point_hits"]
+            continue
+        assert "dd_lines" not in card
         assert all(
             r[k] == "unknown"
             for k in (
@@ -269,3 +306,18 @@ def test_prior_shards_keep_their_tiers():
         }.items()
     )
     assert old.keys().isdisjoint(layouts)
+
+
+def test_diligence_union_and_privacy():
+    import os
+    import pytest
+
+    p = sh.box(0, 0, 10, 10)
+    assert diligence.coverage(p, [p, p])["percent"] == 100
+    assert diligence.coverage(p, [])["percent"] == 0
+    with pytest.raises(ValueError):
+        diligence.dd.privacy([{"type": "opaque comparison sentinel"}], {"opaque comparison sentinel"})
+    if os.getenv("DD_MT_LIVE") == "1":
+        classes, raw = diligence.dd.ownership(diligence.sites())
+        assert len(classes) == 4 and raw
+        diligence.dd.privacy([f.read(diligence.OUT), cards, f.read(mt.INFO / "handoff_dd.json")], raw)

@@ -611,6 +611,10 @@ def publish():
         ),
     )
     claims(sources)
+    if (INFO / "diligence.json").exists():
+        from snowrecon_fs_edge_mt_dd import attach
+
+        attach()
 
 
 def measure(name):
