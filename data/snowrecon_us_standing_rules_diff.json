@@ -4,7 +4,7 @@
     "docs/snowrecon_us/sweetgrass/sweetgrass.json": "e04c7c277358eaf0eb900728ea96b4b69ebd4e98"
   },
   "benchmark": {
-    "after": "pending_lidar",
+    "after": "confirmed_with_steep_review",
     "before": "fail",
     "cat_max_deg": 24.982590819348758,
     "commit": "e04c7c277358eaf0eb900728ea96b4b69ebd4e98",
@@ -32,43 +32,57 @@
     "ID": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
-      "pass_to_pending_lidar": 103,
+      "pass_to_discretion_on_lidar": 1,
+      "pass_to_fails_on_lidar": 54,
+      "pass_to_pending_lidar": 48,
       "unchanged": 441
     },
     "MT": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
-      "pass_to_pending_lidar": 113,
+      "pass_to_discretion_on_lidar": 2,
+      "pass_to_fails_on_lidar": 11,
+      "pass_to_pending_lidar": 100,
       "unchanged": 1038
     },
     "NV": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
+      "pass_to_discretion_on_lidar": 0,
+      "pass_to_fails_on_lidar": 0,
       "pass_to_pending_lidar": 2,
       "unchanged": 115
     },
     "OR": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
+      "pass_to_discretion_on_lidar": 0,
+      "pass_to_fails_on_lidar": 0,
       "pass_to_pending_lidar": 6,
       "unchanged": 180
     },
     "UT": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
-      "pass_to_pending_lidar": 21,
+      "pass_to_discretion_on_lidar": 0,
+      "pass_to_fails_on_lidar": 17,
+      "pass_to_pending_lidar": 4,
       "unchanged": 60
     },
     "WA": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
-      "pass_to_pending_lidar": 15,
+      "pass_to_discretion_on_lidar": 0,
+      "pass_to_fails_on_lidar": 5,
+      "pass_to_pending_lidar": 10,
       "unchanged": 116
     },
     "WY": {
       "fail_to_pass_steep": 0,
       "overlap_rescreen": 0,
-      "pass_to_pending_lidar": 8,
+      "pass_to_discretion_on_lidar": 0,
+      "pass_to_fails_on_lidar": 8,
+      "pass_to_pending_lidar": 0,
       "unchanged": 175
     }
   },
@@ -83,7 +97,7 @@
     "Main snapshot applies to all source paths except the separately pinned inputs.",
     "Rows include published rejected examples and unrated historical listings. Duplicate Montana listings in the USA shard count once.",
     "Only existing passes need a TNM query. Positive tile footprint intersection does not prove complete usable DEM coverage.",
-    "A recorded no_lidar result is not confirmation, including for partial coverage.",
+    "Pending means no usable check. Completed failures and discretion-only results retain separate outcomes.",
     "No #314 conflict established both a private source class and width at most 5 m. No re-screen performed."
   ],
   "penalty": {
@@ -112,7 +126,7 @@
   },
   "rows": {
     "ASM-ID-00DDADFF0F88BE4F": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -141,7 +155,7 @@
       "state": "ID"
     },
     "ASM-ID-2044D7BA75D374B8": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -326,7 +340,7 @@
       "state": "ID"
     },
     "ASM-ID-A908F419AA4461EC": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -394,10 +408,16 @@
       "state": "ID"
     },
     "ASM-ID-C6A422C533A63781": {
-      "after": "pending_lidar",
+      "after": "discretion_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "weakened",
+      "lidar_shortfall": {
+        "gate": "intermediate",
+        "margin": -0.9837646484375,
+        "threshold": 150,
+        "value": 149.0162353515625
+      },
       "lidar_source": "data/snowrecon_us_lidar_west.json",
       "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
       "state": "ID"
@@ -464,7 +484,7 @@
       "state": "ID"
     },
     "ASM-ID-E48088C01FC85BB6": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -603,7 +623,7 @@
       "state": "MT"
     },
     "ASM-MT-063EE09ADAA0A844": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -1097,10 +1117,16 @@
       "state": "MT"
     },
     "ASM-MT-302289B37FFCA2B2": {
-      "after": "pending_lidar",
+      "after": "discretion_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "weakened",
+      "lidar_shortfall": {
+        "gate": "intermediate",
+        "margin": -0.115966796875,
+        "threshold": 150,
+        "value": 149.884033203125
+      },
       "lidar_source": "data/snowrecon_us_lidar_audit_mtwy.json",
       "source": "docs/snowrecon_us/mtidwy-assemblies/index.json",
       "state": "MT"
@@ -4303,7 +4329,7 @@
       "state": "WY"
     },
     "ASM-WY-2732D76EACF09CFB": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -4326,7 +4352,7 @@
       "state": "WY"
     },
     "ASM-WY-4A9D2FDFBC9CFD49": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -4349,7 +4375,7 @@
       "state": "WY"
     },
     "ASM-WY-53CD08E0F95F9FB3": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -4436,7 +4462,7 @@
       "state": "WY"
     },
     "ASM-WY-B7BB7BCD562886B4": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5263,7 +5289,7 @@
       "state": "ID"
     },
     "CW-ID-RP39N03E090001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5272,7 +5298,7 @@
       "state": "ID"
     },
     "CW-ID-RP39N05E253000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5281,7 +5307,7 @@
       "state": "ID"
     },
     "CW-ID-RP39N05E361200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5302,7 +5328,7 @@
       "state": "ID"
     },
     "CW-ID-RP40N03E031200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5317,7 +5343,7 @@
       "state": "ID"
     },
     "CW-ID-RP40N03E090001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5332,7 +5358,7 @@
       "state": "ID"
     },
     "CW-ID-RP41N03E320001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5341,7 +5367,7 @@
       "state": "ID"
     },
     "CW-MT-06060103101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5377,7 +5403,7 @@
       "state": "MT"
     },
     "CW-MT-06090623101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5401,7 +5427,7 @@
       "state": "MT"
     },
     "CW-MT-25033717101010000-25033717301010000-25033717401010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5448,7 +5474,7 @@
       "state": "MT"
     },
     "CW-MT-25042620101010000-25042620102100000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -5551,7 +5577,7 @@
       "state": "MT"
     },
     "CW-MT-49070216101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -6395,7 +6421,7 @@
       "state": "OR"
     },
     "GAP-ID-RP17N02E030800": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -6416,7 +6442,7 @@
       "state": "ID"
     },
     "GAP-ID-RP18N02E310001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -6919,7 +6945,7 @@
       "steep_review": "needs_route_geometry"
     },
     "ID3-WY-0B96BCF0329026AD": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -6972,7 +6998,7 @@
       "state": "WY"
     },
     "ID3-WY-5595BD4DC5FE5FC5": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7035,7 +7061,7 @@
       "state": "WY"
     },
     "ID3-WY-CDAEC05A9AA0923B": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7052,7 +7078,7 @@
       "state": "WY"
     },
     "ID3-WY-FA3B410D24AED792": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7061,7 +7087,7 @@
       "state": "WY"
     },
     "IDS-42N03E330200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7070,7 +7096,7 @@
       "state": "ID"
     },
     "IDS-42N03E350200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7079,7 +7105,7 @@
       "state": "ID"
     },
     "IDS-43N02E060200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7088,7 +7114,7 @@
       "state": "ID"
     },
     "IDS-43N07E020200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7097,7 +7123,7 @@
       "state": "ID"
     },
     "IDS-43N07E030200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7106,7 +7132,7 @@
       "state": "ID"
     },
     "IDS-43N07E040200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7115,7 +7141,7 @@
       "state": "ID"
     },
     "IDS-43N07E100200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7124,7 +7150,7 @@
       "state": "ID"
     },
     "IDS-44N01E010200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7133,7 +7159,7 @@
       "state": "ID"
     },
     "IDS-44N01E130200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7149,7 +7175,7 @@
       "steep_review": "needs_route_geometry"
     },
     "IDS-44N07E190200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7158,7 +7184,7 @@
       "state": "ID"
     },
     "IDS-44N07E200200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7167,7 +7193,7 @@
       "state": "ID"
     },
     "IDS-44N07E200800": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7176,7 +7202,7 @@
       "state": "ID"
     },
     "IDS-44N07E340200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7185,7 +7211,7 @@
       "state": "ID"
     },
     "IDS-45N03E210200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7212,7 +7238,7 @@
       "state": "ID"
     },
     "IDS-45N04E310200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7257,7 +7283,7 @@
       "state": "ID"
     },
     "IDS-RP13N05E090005": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7266,7 +7292,7 @@
       "state": "ID"
     },
     "IDS-RP14N05E170005": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7281,7 +7307,7 @@
       "state": "ID"
     },
     "IDS-RP15N04E170605": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7297,7 +7323,7 @@
       "state": "ID"
     },
     "IDS-RP15N04E180605": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7306,7 +7332,7 @@
       "state": "ID"
     },
     "IDS-RP15N04E200605": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7315,7 +7341,7 @@
       "state": "ID"
     },
     "IDS-RP15N04E280006": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7324,7 +7350,7 @@
       "state": "ID"
     },
     "IDS-RP15N04E330006": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7352,7 +7378,7 @@
       "state": "ID"
     },
     "IDS-RP38N06E110001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7373,7 +7399,7 @@
       "state": "ID"
     },
     "IDS-RP39N06E140001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7382,7 +7408,7 @@
       "state": "ID"
     },
     "IDS-RP39N06E206600": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7391,7 +7417,7 @@
       "state": "ID"
     },
     "IDS-RP39N06E220001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7408,7 +7434,7 @@
       "state": "ID"
     },
     "IDS-RP40N05E120002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7417,7 +7443,7 @@
       "state": "ID"
     },
     "IDS-RP40N05E130001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7426,7 +7452,7 @@
       "state": "ID"
     },
     "IDS-RP40N06E180002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7435,7 +7461,7 @@
       "state": "ID"
     },
     "IDS-RP41N02E020001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7450,7 +7476,7 @@
       "state": "ID"
     },
     "IDS-RP41N02E100001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7468,7 +7494,7 @@
       "state": "ID"
     },
     "IDS-RP41N03E270001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7495,7 +7521,7 @@
       "state": "ID"
     },
     "IDW-ID-10C478A264E1ADCC": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7537,7 +7563,7 @@
       "state": "ID"
     },
     "IDW-ID-1E28125EBA53F410": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7546,7 +7572,7 @@
       "state": "ID"
     },
     "IDW-ID-2427C73C3A9216BA": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7555,7 +7581,7 @@
       "state": "ID"
     },
     "IDW-ID-287DCFD62598D4E8": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7638,7 +7664,7 @@
       "steep_review": "needs_route_geometry"
     },
     "IDW-ID-9C1BEF7D28973916": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -7745,7 +7771,7 @@
       "state": "ID"
     },
     "IDW-ID-FF46A0F1E02EC1CC": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -9887,7 +9913,7 @@
       "state": "NV"
     },
     "NW-ID-45N04E260200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -9902,7 +9928,7 @@
       "state": "ID"
     },
     "NW-ID-47N01E260200-47N01E261300": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -9911,7 +9937,7 @@
       "state": "ID"
     },
     "NW-ID-47N02E290200": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -10275,7 +10301,7 @@
       "state": "ID"
     },
     "NW-ID-RP60N01E130000A": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -10860,7 +10886,7 @@
       "state": "MT"
     },
     "NW-MT-07440328201010000-07440328403010000-07440333101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -11169,7 +11195,7 @@
       "state": "MT"
     },
     "NW-MT-56439508101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -12687,7 +12713,7 @@
       "state": "WA"
     },
     "PNA-7B71067C4DDC5C4E": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -12753,7 +12779,7 @@
       "state": "WA"
     },
     "PNW-53015-EV2401001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -12762,7 +12788,7 @@
       "state": "WA"
     },
     "PNW-53015-EV2801001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -12813,7 +12839,7 @@
       "state": "WA"
     },
     "PNW-53033-1221099001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -12822,7 +12848,7 @@
       "state": "WA"
     },
     "PNW-53033-1321099001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13076,7 +13102,7 @@
       "state": "ID"
     },
     "RICH-UT-RICH-07-05-000-0002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13085,7 +13111,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-11-000-0002--12-11-000-0007": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13094,7 +13120,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-16-000-0002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13103,7 +13129,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-17-000-0002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13118,7 +13144,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-27-000-0001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13133,7 +13159,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-29-000-0001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13142,7 +13168,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-12-30-000-0001--12-30-000-0002": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13151,7 +13177,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-17-20-000-0001--17-20-000-0003": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13160,7 +13186,7 @@
       "state": "UT"
     },
     "RICH-UT-RICH-17-22-000-0001": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13739,7 +13765,7 @@
       "state": "UT"
     },
     "UT-CACHE-17-008-0003--17-009-0004": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13772,7 +13798,7 @@
       "state": "UT"
     },
     "UT-EMERY-U3-0014-0012": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13805,7 +13831,7 @@
       "state": "UT"
     },
     "UT-MORGAN-00-0000-1113--00-0000-1121": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13823,7 +13849,7 @@
       "state": "UT"
     },
     "UT-MORGAN-00-0000-1253--00-0082-5682": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -13841,7 +13867,7 @@
       "state": "UT"
     },
     "UT-MORGAN-00-0001-0825--00-0001-0833": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14006,7 +14032,7 @@
       "state": "UT"
     },
     "UT-SUMMIT-CWPC-4ELK-5-C--PP-S-MC-1": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14102,7 +14128,7 @@
       "state": "UT"
     },
     "UT-WASATCH-00-0020-8427": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14153,7 +14179,7 @@
       "state": "UT"
     },
     "UT-WEBER-230460044--230460076": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14177,10 +14203,16 @@
       "state": "ID"
     },
     "W2-MT-06025613101010000": {
-      "after": "pending_lidar",
+      "after": "discretion_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "weakened",
+      "lidar_shortfall": {
+        "gate": "intermediate",
+        "margin": -1.363525390625,
+        "threshold": 150,
+        "value": 148.636474609375
+      },
       "lidar_source": "data/snowrecon_us_lidar_audit_mtwy.json",
       "source": "docs/snowrecon_us/wave2/plots.json",
       "state": "MT"
@@ -14195,7 +14227,7 @@
       "state": "MT"
     },
     "W2-MT-06042721301010000-06042721401010000-06042722301010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14204,7 +14236,7 @@
       "state": "MT"
     },
     "W2-MT-06111228101010000-06111229101010000-06111233101010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -14267,7 +14299,7 @@
       "state": "MT"
     },
     "W2-MT-49052034201010000-49052034301010000-49052035301010000": {
-      "after": "pending_lidar",
+      "after": "fails_on_lidar",
       "before": "pass",
       "coverage_1m": true,
       "lidar_check": "fails_on_lidar",
@@ -15250,14 +15282,15 @@
     "ID": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
-      "pass_to_pending_lidar": [
+      "pass_to_discretion_on_lidar": [
+        "ASM-ID-C6A422C533A63781"
+      ],
+      "pass_to_fails_on_lidar": [
         "CW-ID-RP39N05E253000",
         "CW-ID-RP39N05E361200",
         "CW-ID-RP40N03E031200",
         "CW-ID-RP39N03E090001",
         "CW-ID-RP41N03E320001",
-        "CW-ID-RP37N05E120001",
-        "CW-ID-RP37N05E070002",
         "CW-ID-RP40N03E090001",
         "IDS-RP41N02E100001",
         "IDS-44N07E190200",
@@ -15266,7 +15299,6 @@
         "IDS-45N04E310200",
         "IDS-43N07E100200",
         "IDS-43N07E040200",
-        "IDS-RP41N02E280001",
         "IDS-RP39N06E220001",
         "IDS-42N03E330200",
         "IDS-RP13N05E090005",
@@ -15278,7 +15310,6 @@
         "IDS-RP39N06E206600",
         "IDS-44N07E340200",
         "IDS-RP15N04E330006",
-        "IDS-RP15N04E330006-RP15N04E331805",
         "IDS-42N03E350200",
         "IDS-RP40N05E130001",
         "IDS-44N07E200200",
@@ -15286,7 +15317,6 @@
         "IDS-44N01E130200",
         "IDS-RP15N04E170605",
         "IDS-45N03E210200",
-        "IDS-RP15N04E180004-RP15N04E180605",
         "IDS-RP15N04E200605",
         "IDS-RP15N04E180605",
         "IDS-43N07E020200",
@@ -15297,6 +15327,26 @@
         "IDW-ID-1E28125EBA53F410",
         "IDW-ID-2427C73C3A9216BA",
         "IDW-ID-287DCFD62598D4E8",
+        "IDW-ID-10C478A264E1ADCC",
+        "IDW-ID-9C1BEF7D28973916",
+        "IDW-ID-FF46A0F1E02EC1CC",
+        "GAP-ID-RP17N02E030800",
+        "GAP-ID-RP18N02E310001",
+        "ASM-ID-00DDADFF0F88BE4F",
+        "ASM-ID-A908F419AA4461EC",
+        "ASM-ID-2044D7BA75D374B8",
+        "ASM-ID-E48088C01FC85BB6",
+        "NW-ID-45N04E260200",
+        "NW-ID-RP60N01E130000A",
+        "NW-ID-47N01E260200-47N01E261300",
+        "NW-ID-47N02E290200"
+      ],
+      "pass_to_pending_lidar": [
+        "CW-ID-RP37N05E120001",
+        "CW-ID-RP37N05E070002",
+        "IDS-RP41N02E280001",
+        "IDS-RP15N04E330006-RP15N04E331805",
+        "IDS-RP15N04E180004-RP15N04E180605",
         "IDW-ID-158927D1D204CFCC",
         "IDW-ID-326EBDD04F919AEB",
         "IDW-ID-D427AB569F95BD29",
@@ -15306,19 +15356,13 @@
         "IDW-ID-5C88CEA3EBF1245B",
         "IDW-ID-7BF79DFC3465670A",
         "IDW-ID-B5CE2564F3443E7B",
-        "IDW-ID-10C478A264E1ADCC",
         "IDW-ID-7CEB198F6653404E",
         "IDW-ID-BAB3AE6C02E5B9BB",
         "IDW-ID-DFCCE15FCE972174",
         "IDW-ID-1D8BA8B6DFC81AAA",
         "IDW-ID-A518C411E7E62E10",
         "IDW-ID-1C96AEB771EBFCA6",
-        "IDW-ID-9C1BEF7D28973916",
-        "IDW-ID-FF46A0F1E02EC1CC",
         "IDW-ID-E8B82CE351D22C66",
-        "GAP-ID-RP17N02E030800",
-        "GAP-ID-RP18N02E310001",
-        "ASM-ID-00DDADFF0F88BE4F",
         "ASM-ID-B64B7BA1A6FFC3E4",
         "ASM-ID-2C24B41BDF078B1B",
         "ASM-ID-E05768AC5C6A6977",
@@ -15330,30 +15374,22 @@
         "ASM-ID-D55EB0D6B6C2A7D1",
         "ASM-ID-FC5A4F96B31FDAAC",
         "ASM-ID-F69B8E3A59869346",
-        "ASM-ID-A908F419AA4461EC",
         "ASM-ID-9E0991711C106800",
         "ASM-ID-87B0DC938B131C56",
         "ASM-ID-5ECA5C7A4CDAC89F",
         "ASM-ID-B94D9267BE7176AA",
         "ASM-ID-AB44C6B601F040FB",
-        "ASM-ID-2044D7BA75D374B8",
         "ASM-ID-51AC3379ABBBF05B",
         "ASM-ID-799497B29AD7CDC1",
         "ASM-ID-F071B3087987C59E",
-        "ASM-ID-C6A422C533A63781",
         "ASM-ID-2D694F2BE5F64F8E",
-        "ASM-ID-E48088C01FC85BB6",
         "ASM-ID-3BBE9241E1699CEA",
         "ASM-ID-EE6E217113BBA2B7",
         "ASM-ID-4BDDFBD1248DA986",
         "ASM-ID-BE8F1850815F8266",
         "ASM-ID-FB96F4E71F8D6F34",
         "ASM-ID-DB3D546065B71EBC",
-        "NW-ID-45N04E260200",
-        "NW-ID-47N02E300200-47N02E304400-47N02E306100",
-        "NW-ID-RP60N01E130000A",
-        "NW-ID-47N01E260200-47N01E261300",
-        "NW-ID-47N02E290200"
+        "NW-ID-47N02E300200-47N02E304400-47N02E306100"
       ],
       "unchanged": [
         "CW-ID-RP40N03E013600",
@@ -15802,13 +15838,25 @@
     "MT": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
-      "pass_to_pending_lidar": [
-        "CW-MT-25042620101010000-25042620102100000-25042629101010000",
+      "pass_to_discretion_on_lidar": [
+        "ASM-MT-302289B37FFCA2B2",
+        "W2-MT-06025613101010000"
+      ],
+      "pass_to_fails_on_lidar": [
         "CW-MT-25042620101010000-25042620102100000",
         "CW-MT-25033717101010000-25033717301010000-25033717401010000",
         "CW-MT-06060103101010000",
         "CW-MT-06090623101010000",
         "CW-MT-49070216101010000",
+        "ASM-MT-063EE09ADAA0A844",
+        "NW-MT-56439508101010000",
+        "NW-MT-07440328201010000-07440328403010000-07440333101010000",
+        "W2-MT-06111228101010000-06111229101010000-06111233101010000",
+        "W2-MT-06042721301010000-06042721401010000-06042722301010000",
+        "W2-MT-49052034201010000-49052034301010000-49052035301010000"
+      ],
+      "pass_to_pending_lidar": [
+        "CW-MT-25042620101010000-25042620102100000-25042629101010000",
         "ASM-MT-3FFC3E889881C72E",
         "ASM-MT-34A574E086F9C55A",
         "ASM-MT-B0D9106F9501369D",
@@ -15837,7 +15885,6 @@
         "ASM-MT-BEB7C6E0A6EB9D5B",
         "ASM-MT-11620BC65AB9EA3D",
         "ASM-MT-D69DA6EA1AD53120",
-        "ASM-MT-302289B37FFCA2B2",
         "ASM-MT-924CAD5D502BB1AE",
         "ASM-MT-1CFE575F1803B98C",
         "ASM-MT-550251119CCEA448",
@@ -15873,7 +15920,6 @@
         "ASM-MT-2A693CE35B23EF16",
         "ASM-MT-5A49B42B7EDC884A",
         "ASM-MT-FD59133772C1E9F4",
-        "ASM-MT-063EE09ADAA0A844",
         "ASM-MT-886F07125F174434",
         "ASM-MT-F49697ECAA1490BB",
         "ASM-MT-A50EDEE5110F85CE",
@@ -15909,13 +15955,7 @@
         "ASM-MT-13D5D845B1E530A6",
         "ASM-MT-4673041574AC3B50",
         "ASM-MT-943F288F1A951B1A",
-        "NW-MT-56439508101010000",
-        "NW-MT-07440328201010000-07440328403010000-07440333101010000",
-        "MT-B842A80578D11B16",
-        "W2-MT-06111228101010000-06111229101010000-06111233101010000",
-        "W2-MT-06025613101010000",
-        "W2-MT-06042721301010000-06042721401010000-06042722301010000",
-        "W2-MT-49052034201010000-49052034301010000-49052035301010000"
+        "MT-B842A80578D11B16"
       ],
       "unchanged": [
         "D2-06033825110010000",
@@ -16961,6 +17001,8 @@
     "NV": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
+      "pass_to_discretion_on_lidar": [],
+      "pass_to_fails_on_lidar": [],
       "pass_to_pending_lidar": [
         "NV-CARSONCITY-702111--702112",
         "NV-WASHOE-12601060--13001009"
@@ -17086,6 +17128,8 @@
     "OR": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
+      "pass_to_discretion_on_lidar": [],
+      "pass_to_fails_on_lidar": [],
       "pass_to_pending_lidar": [
         "WEC-41017-1710000000101-1710000000103",
         "WEC-41017-1710000000103",
@@ -17280,16 +17324,14 @@
     "UT": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
-      "pass_to_pending_lidar": [
-        "UT-IRON-D-0316-0319-0000",
+      "pass_to_discretion_on_lidar": [],
+      "pass_to_fails_on_lidar": [
         "UT-EMERY-U3-0014-0012",
         "UT-MORGAN-00-0000-1113--00-0000-1121",
         "UT-MORGAN-00-0000-1253--00-0082-5682",
         "UT-CACHE-17-008-0003--17-009-0004",
-        "UT-WEBER-230440009--230440010",
         "UT-SUMMIT-CWPC-4ELK-5-C--PP-S-MC-1",
         "UT-WEBER-230460044--230460076",
-        "UT-WEBER-230120211--231280034",
         "UT-MORGAN-00-0001-0825--00-0001-0833",
         "UT-WASATCH-00-0020-8427",
         "RICH-UT-RICH-12-17-000-0002",
@@ -17298,10 +17340,15 @@
         "RICH-UT-RICH-12-16-000-0002",
         "RICH-UT-RICH-17-22-000-0001",
         "RICH-UT-RICH-12-11-000-0002--12-11-000-0007",
-        "RICH-UT-RICH-26-24-000-0001",
         "RICH-UT-RICH-17-20-000-0001--17-20-000-0003",
         "RICH-UT-RICH-07-05-000-0002",
         "RICH-UT-RICH-12-27-000-0001"
+      ],
+      "pass_to_pending_lidar": [
+        "UT-IRON-D-0316-0319-0000",
+        "UT-WEBER-230440009--230440010",
+        "UT-WEBER-230120211--231280034",
+        "RICH-UT-RICH-26-24-000-0001"
       ],
       "unchanged": [
         "UT-EMERY-U3-0013-0002",
@@ -17369,20 +17416,23 @@
     "WA": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
+      "pass_to_discretion_on_lidar": [],
+      "pass_to_fails_on_lidar": [
+        "PNA-7B71067C4DDC5C4E",
+        "PNW-53033-1221099001",
+        "PNW-53015-EV2801001",
+        "PNW-53033-1321099001",
+        "PNW-53015-EV2401001"
+      ],
       "pass_to_pending_lidar": [
         "OW2-53015-FB1DEF5112DD3BBB",
         "PNA-27B363826C252930",
         "PNA-62A42EDE66424BAB",
         "PNA-816C70BEA6211985",
-        "PNA-7B71067C4DDC5C4E",
         "PNW-53041-034866001000",
-        "PNW-53033-1221099001",
         "PNW-53041-034760000000",
-        "PNW-53015-EV2801001",
-        "PNW-53033-1321099001",
         "PNW-53041-034792000000",
         "PNW-53061-27082500100100",
-        "PNW-53015-EV2401001",
         "PNW-53015-EV3301001-EV3301004",
         "PNW-53015-EV3301004"
       ],
@@ -17508,7 +17558,8 @@
     "WY": {
       "fail_to_pass_steep": [],
       "overlap_rescreen": [],
-      "pass_to_pending_lidar": [
+      "pass_to_discretion_on_lidar": [],
+      "pass_to_fails_on_lidar": [
         "ID3-WY-0B96BCF0329026AD",
         "ID3-WY-CDAEC05A9AA0923B",
         "ID3-WY-5595BD4DC5FE5FC5",
@@ -17518,6 +17569,7 @@
         "ASM-WY-4A9D2FDFBC9CFD49",
         "ASM-WY-53CD08E0F95F9FB3"
       ],
+      "pass_to_pending_lidar": [],
       "unchanged": [
         "IDW-WY-0CD0C169D4A671EE",
         "IDW-WY-0D291C8C059597F7",

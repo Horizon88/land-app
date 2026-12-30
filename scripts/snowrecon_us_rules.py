@@ -324,18 +324,54 @@ def coverage(footprint, names):
     return False if known else None
 
 
-def apply_lidar(result, covered, check):
-    if isinstance(check, dict):
-        check = check.get("status")
+def lidar_status(check, *, steep_review=False):
+    """Only lidar's own summit and return evidence can clear a lidar failure."""
+    if not isinstance(check, dict):
+        return check
+    status = check.get("status")
+    if not steep_review or status != "fails_on_lidar":
+        return status
+    failed = check.get("failed") or check.get("misses") or {}
+    tests = check.get("gates") or {}
+    required = {"floor", "road", "intermediate", "transport", "capacity", "steep"}
     if (
-        result["tier"] == "pass"
-        and covered is True
-        and check not in ("confirmed", "confirmed_with_steep_review")
+        set(failed) != {"steep"}
+        or not required.issubset(tests)
+        or tests["steep"].get("pass") is not False
+        or not all(g.get("pass") is True for k, g in tests.items() if k != "steep")
     ):
-        return dict(
-            result, tier="pending_lidar", binding_gate="lidar", lidar_label=PENDING
-        )
-    return result
+        return status
+    hits = check.get("sustained_cells_touched") or {}
+    cat, ret = check.get("cat") or {}, check.get("return_line") or {}
+    if (
+        not cat.get("polyline")
+        or not ret.get("polyline")
+        or ret["polyline"][-1] != cat["polyline"][0]
+    ):
+        return status
+    for key, line in (("cat", cat), ("return", ret)):
+        if not line_ok(
+            line["polyline"],
+            line.get("grade_deg"),
+            line.get("vertical_m", 0),
+            hits.get(key),
+            descent=key == "return",
+        ):
+            return status
+    return "confirmed_with_steep_review"
+
+
+def apply_lidar(result, covered, check, *, steep_review=False):
+    if result["tier"] != "pass" or covered is not True:
+        return result
+    status = lidar_status(check, steep_review=steep_review)
+    if status in ("confirmed", "confirmed_with_steep_review"):
+        return result
+    tier, label = {
+        "fails_on_lidar": ("fails_on_lidar", "Fails on lidar"),
+        "weakened": ("discretion_on_lidar", "Discretion only on lidar"),
+    }.get(status, ("pending_lidar", PENDING))
+    return dict(result, tier=tier, binding_gate="lidar", lidar_label=label)
 
 
 def evaluate(row, *, flags=None, sustained_mask=None, grid=None, tiles=None):
@@ -360,7 +396,9 @@ def evaluate(row, *, flags=None, sustained_mask=None, grid=None, tiles=None):
     if flags["lidar_required"] and result["tier"] == "pass":
         geom = row.get("geometry")
         covered = coverage(shape(geom) if geom else None, tiles)
-        result = apply_lidar(result, covered, row.get("lidar_check"))
+        result = apply_lidar(
+            result, covered, row.get("lidar_check"), steep_review=flags["steep_review"]
+        )
     return result
 
 
@@ -411,21 +449,10 @@ def benchmark(data):
     assert set(r["parcels"]) == set(card["parcel"].split("+")) == TRIO
     hits = card["sustained_cells_touched"]
     cat, ret = r["cat"], r["return_line"]
-    assert set(r["failed"]) == {"steep"} and all(
-        g["pass"] for k, g in r["gates"].items() if k != "steep"
+    status = lidar_status(
+        dict(r, sustained_cells_touched=hits), steep_review=ON["steep_review"]
     )
-    assert ret["polyline"][-1] == cat["polyline"][0]
-    review = all(
-        line_ok(
-            line["polyline"],
-            line["grade_deg"],
-            line["vertical_m"],
-            hits[key],
-            descent=key == "return",
-        )
-        for key, line in (("cat", cat), ("return", ret))
-    )
-    result = apply_lidar({"tier": "pass" if review else "fail"}, True, r["status"])
+    review = status == "confirmed_with_steep_review"
     return dict(
         name="Sweet Grass",
         id=card["snowrecon_id"],
@@ -439,7 +466,7 @@ def benchmark(data):
         cat_max_deg=cat["max_deg"],
         return_m=ret["vertical_m"],
         before="fail",
-        after=result["tier"],
+        after=status,
         included_in_main_counts=False,
     )
 
@@ -460,7 +487,7 @@ def report(cache):
         )
         for item in data["rows"]:
             assert item["id"] not in checks
-            checks[item["id"]] = (file, item["lidar_check"]["status"])
+            checks[item["id"]] = (file, item["lidar_check"])
     loss = json.loads((ROOT / AUDIT).read_bytes())
     refs = dict(
         loss["source_prs"],
@@ -482,6 +509,8 @@ def report(cache):
             unchanged=[],
             fail_to_pass_steep=[],
             pass_to_pending_lidar=[],
+            pass_to_fails_on_lidar=[],
+            pass_to_discretion_on_lidar=[],
             overlap_rescreen=[],
         )
         for s in gates.CFG["states"]
@@ -505,8 +534,12 @@ def report(cache):
             record["steep_review"] = "needs_route_geometry"
             deck = file.stem if file.parent.name == "docs" else file.parent.name
             reruns[deck] = refs.get(deck, "not_recorded")
+        check = None
         if key in checks:
-            record["lidar_source"], record["lidar_check"] = checks[key]
+            record["lidar_source"], check = checks[key]
+            record["lidar_check"] = check["status"]
+            if check["status"] == "weakened":
+                record["lidar_shortfall"] = check["shortfall"]
         if before == "pass":
             geom = r.get("geometry")
             covered = coverage(shape(geom) if geom else None, names.get(key))
@@ -516,7 +549,7 @@ def report(cache):
             v = dict(
                 inputs(r),
                 geometry=r.get("geometry"),
-                lidar_check=record.get("lidar_check"),
+                lidar_check=check,
             )
             assert evaluate(v)["tier"] == before
             after = evaluate(v, flags=ON, tiles=names.get(key))["tier"]
@@ -524,13 +557,20 @@ def report(cache):
             # Legacy decks may lack raw R0 inputs. Only apply changes supported
             # by retained evidence. Never convert an unrated listing to a pass.
             after = apply_lidar(
-                {"tier": before}, record.get("coverage_1m"), record.get("lidar_check")
+                {"tier": before},
+                record.get("coverage_1m"),
+                check,
+                steep_review=ON["steep_review"],
             )["tier"]
         record["after"] = after
         if before == after:
             bucket = "unchanged"
-        elif before == "pass" and after == "pending_lidar":
-            bucket = "pass_to_pending_lidar"
+        elif before == "pass" and after in (
+            "pending_lidar",
+            "fails_on_lidar",
+            "discretion_on_lidar",
+        ):
+            bucket = "pass_to_" + after
         elif before == "fail" and after == "pass" and steep:
             bucket = "fail_to_pass_steep"
         else:
@@ -552,7 +592,7 @@ def report(cache):
             "Main snapshot applies to all source paths except the separately pinned inputs.",
             "Rows include published rejected examples and unrated historical listings. Duplicate Montana listings in the USA shard count once.",
             "Only existing passes need a TNM query. Positive tile footprint intersection does not prove complete usable DEM coverage.",
-            "A recorded no_lidar result is not confirmation, including for partial coverage.",
+            "Pending means no usable check. Completed failures and discretion-only results retain separate outcomes.",
             "No #314 conflict established both a private source class and width at most 5 m. No re-screen performed.",
         ],
         counts={s: {k: len(v) for k, v in group.items()} for s, group in stats.items()},

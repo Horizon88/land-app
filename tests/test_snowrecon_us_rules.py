@@ -120,16 +120,19 @@ def test_union_and_lidar():
     lonlat = rules.Transformer.from_crs(32612, 4326, always_xy=True).transform
     poly = rules.transform(lonlat, sh.box(431000, 4521000, 432000, 4522000))
     r = dict(row(), steep_sustained=False, geometry=sh.geometry.mapping(poly))
-    for status in (
-        None,
-        "fails_on_lidar",
-        "weakened",
-        "confirmed",
-        "confirmed_with_steep_review",
-    ):
+    for status, expected in {
+        None: "pending_lidar",
+        "no_lidar": "pending_lidar",
+        "fails_on_lidar": "fails_on_lidar",
+        "weakened": "discretion_on_lidar",
+        "confirmed": "pass",
+        "confirmed_with_steep_review": "pass",
+    }.items():
         v = rules.evaluate(dict(r, lidar_check=status), flags=ON, tiles=[name])
-        assert v["tier"] == (
-            "pass" if status and status.startswith("confirmed") else "pending_lidar"
+        assert v["tier"] == expected
+        assert (
+            rules.apply_lidar({"tier": "pass"}, True, {"status": status})["tier"]
+            == expected
         )
     for names in ([], None, ["unknown"]):
         assert rules.evaluate(r, flags=ON, tiles=names) == rules.gates.evaluate(r)
@@ -161,7 +164,7 @@ def test_report_and_sweet_grass():
         == 0
     )
     assert (
-        card["after"] == "pending_lidar"
+        card["after"] == "confirmed_with_steep_review"
         and card["original_lidar_check"] == "fails_on_lidar"
     )
     assert d["defaults"] == rules.FLAGS and d["simulation"] == ON
@@ -176,13 +179,25 @@ def test_report_and_sweet_grass():
                 if bucket == "pass_to_pending_lidar":
                     assert item["before"] == "pass" and item["after"] == "pending_lidar"
                     assert item["coverage_1m"] is True and d["tnm"]["tiles_by_id"][key]
-                    assert item.get("lidar_check") not in (
-                        "confirmed",
-                        "confirmed_with_steep_review",
+                    assert item.get("lidar_check") in (None, "no_lidar")
+                if bucket == "pass_to_fails_on_lidar":
+                    assert item["lidar_check"] == item["after"] == "fails_on_lidar"
+                if bucket == "pass_to_discretion_on_lidar":
+                    assert (
+                        item["lidar_check"] == "weakened"
+                        and item["after"] == "discretion_on_lidar"
                     )
+                    miss = item["lidar_shortfall"]
+                    assert -5 <= miss["margin"] == miss["value"] - miss["threshold"] < 0
                 if bucket == "unchanged":
                     assert item["before"] == item["after"]
     assert seen == set(d["rows"])
+    for bucket, n in {
+        "pass_to_pending_lidar": 170,
+        "pass_to_fails_on_lidar": 95,
+        "pass_to_discretion_on_lidar": 3,
+    }.items():
+        assert sum(state[bucket] for state in d["counts"].values()) == n
     assert set(d["tnm"]["tiles_by_id"]) == {
         k for k, v in d["rows"].items() if v["before"] == "pass"
     }
@@ -203,4 +218,33 @@ def test_offline_coverage_replay():
                 {"tier": item["before"]}, actual, item.get("lidar_check")
             )["tier"]
             == item["after"]
+        )
+
+
+def test_steep_only_requires_lidar_routes_and_all_other_gates():
+    gates = {
+        key: {"pass": key != "steep"}
+        for key in ("steep", "floor", "road", "transport", "capacity", "intermediate")
+    }
+    check = dict(
+        status="fails_on_lidar",
+        failed={"steep": -1},
+        gates=gates,
+        cat=dict(polyline=CAT, grade_deg=[20], vertical_m=160),
+        return_line=dict(polyline=list(reversed(CAT)), grade_deg=[-20], vertical_m=160),
+        sustained_cells_touched={"cat": 0, "return": 0},
+    )
+    assert rules.lidar_status(check) == "fails_on_lidar"
+    assert rules.lidar_status(check, steep_review=True) == "confirmed_with_steep_review"
+    for patch in (
+        dict(cat=None),
+        dict(return_line=None),
+        dict(failed={"steep": -1, "road": -1}),
+        dict(gates=dict(gates, capacity={"pass": None})),
+        dict(sustained_cells_touched={"cat": 1, "return": 0}),
+        dict(sustained_cells_touched={"cat": 0}),
+    ):
+        assert (
+            rules.lidar_status(dict(check, **patch), steep_review=True)
+            == "fails_on_lidar"
         )
