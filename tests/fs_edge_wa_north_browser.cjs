@@ -43,6 +43,18 @@ const benchmark=rows[0];
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);
       }
+      // #328 alternatives still open in Plot Swipe under their original IDs.
+      for (const site of require('../data/snowrecon_us_finish_pierce_ut.json').utah.sites) {
+        const tab=site.id.startsWith('UT-IRON-')?'plateaus':'utah';
+        await page.goto('https://land.test/index.html?plot='+site.id+'#snowrecon-'+tab,{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(id=>document.querySelector('.snow-progress')?.textContent.includes(id),site.id,{timeout:10000});
+        await page.waitForSelector('#triKeep');
+        await page.waitForSelector('#triSkip');
+        await page.waitForSelector('#snowPinBtn');
+        const travel=await page.locator('.snow-access').textContent({timeout:5000});
+        for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),site.id+' '+label);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
       await visit(benchmark);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
