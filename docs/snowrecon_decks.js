@@ -153,6 +153,11 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         ...states.map(state=>readJSON('snowrecon_us/owner-blocks/west/'+state+'/layouts.json'))
       ]);
       const rows=shards.flatMap(s=>s.rows);
+      if(tab==='owner-blocks'){
+        const audit=await readJSON('snowrecon_us/lidar-blocks-wywaut.json').catch(()=>({rows:[],lines:{}}));
+        rows.push(...audit.rows);
+        for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id];
+      }
       return rows.map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
@@ -231,6 +236,7 @@ export function summary(r){
     const lines=[v.area+' · '+v.parcel,
       v.tier+' · '+(v.known_site_variant?'known site variant':'new site')+' · '+v.lidar_class,
       v.same_owner?'Same-owner block · title unverified':v.block_basis==='same_owner'?'Single parcel · same-owner search':v.block_basis+' · common ownership unknown'];
+    if(v.blockLidar) lines.push(v.blockLidar);
     if(!v.gates.steep.pass) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
     lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
