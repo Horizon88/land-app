@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Furano & Rusutsu · parcel survey</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eff3f0;
+        color: #123b3e;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 880px;
+        margin: auto;
+        padding: 16px;
+      }
+      header {
+        border-top: 4px solid #186d62;
+        padding-top: 12px;
+      }
+      small,
+      label {
+        font-size: 12px;
+        font-weight: 720;
+        letter-spacing: 1px;
+        color: #27675d;
+      }
+      h1,
+      h2,
+      p {
+        margin: 4px 0 10px;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      article,
+      details {
+        padding: 14px;
+        background: white;
+        border-radius: 12px;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      #map {
+        height: clamp(268px, 36vh, 460px);
+        background: #243e49;
+        border-radius: 8px;
+      }
+      select {
+        width: 100%;
+        padding: 9px;
+        font: inherit;
+        border: 1px solid #96b5ac;
+        border-radius: 7px;
+        background: white;
+        color: inherit;
+      }
+      a {
+        color: #126856;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .badge {
+        background: #fff0d6;
+        color: #7a4215;
+        padding: 4px 7px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      #metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 10px 0;
+      }
+      #metrics div {
+        padding: 7px;
+        background: #edf4f1;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      #metrics b {
+        font-size: 18px;
+        display: block;
+      }
+      .row {
+        border-top: 1px solid #e5eae7;
+        padding: 9px 0;
+      }
+      .legend {
+        font-size: 12px;
+        margin: 6px 0;
+        color: #435958;
+      }
+      .key {
+        font-weight: 600;
+      }
+      #source {
+        font-size: 13px;
+      }
+      .leaflet-tooltip {
+        padding: 2px;
+        font-size: 10px;
+      }
+      #fail {
+        color: #923717;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>HOKKAIDO · PARCEL SURVEY 129</small>
+        <h1>Furano &amp; Rusutsu fringe</h1>
+        <p id="result">Loading the survey…</p>
+      </header>
+      <p id="fail"></p>
+      <section id="evidence">
+        <label for="picker">ASSEMBLY EVIDENCE</label
+        ><select id="picker"></select>
+        <article>
+          <span class="badge" id="badge"></span>
+          <h2 id="title"></h2>
+          <div id="map"></div>
+          <p class="legend">
+            Teal site · gold addition · grey neighbour · red block · pink
+            overlap · purple steep · cyan cat · white return
+          </p>
+          <div id="metrics"></div>
+          <div id="reason"></div>
+        </article>
+        <details open>
+          <summary>Getting there</summary>
+          <p>
+            Straight line from the centroid · SnowRecon access inventory. Local
+            services may be missing.
+          </p>
+          <div id="travel"></div>
+        </details>
+        <details open>
+          <summary>Lots and adjoining land</summary>
+          <div id="lots"></div>
+        </details>
+      </section>
+      <article>
+        <h2>Survey coverage</h2>
+        <div id="source"></div>
+        <div id="towns"></div>
+      </article>
+      <p>
+        AMX outlines are provisional. Grouping requires a registry check. Gaps
+        mean the parcel map could not settle a cell. A coarse stop receives no
+        native terrain verdict.
+      </p>
+      <a href="snowrecon_furano_rusutsu_fringe.json"
+        >Measurements, exclusions and tile hashes</a
+      >
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const el = (id) => document.getElementById(id),
+        num = (v) => (v == null ? "—" : v.toFixed(2)),
+        esc = (s) =>
+          String(s)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;"),
+        entries = (o) => Object.entries(o || {}),
+        pretty = (k) => k.replaceAll("_", " ");
+      function figure([a, p, w]) {
+        return num(a) + " m² · " + num(p) + "% · " + num(w) + " m wide";
+      }
+      async function main() {
+        const d = await (
+            await fetch("snowrecon_furano_rusutsu_fringe.json")
+          ).json(),
+          towns = entries(d.towns),
+          idList = [
+            ...new Set([
+              ...towns.flatMap(([, t]) => t.closest),
+              ...Object.keys(d.cards),
+            ]),
+          ];
+        el("result").textContent =
+          towns
+            .reduce((a, [, t]) => a + t.rows.length, 0)
+            .toLocaleString("en-US") +
+          " sets · " +
+          d.sites.length +
+          " finds · " +
+          Object.values(d.queue).reduce((a, t) => a + t.amx_gap.length, 0) +
+          " AMX cell gaps. Screening evidence only.";
+        el("source").textContent =
+          "Phase " +
+          d.phase +
+          " · CKAN " +
+          (d.ckan.status ?? "unavailable") +
+          " · " +
+          d.ckan.utc;
+        el("towns").innerHTML = towns
+          .map(([name, t]) => {
+            const q = d.queue[name],
+              count = Object.keys(t.records).length;
+            return `<div class="row"><b>${name} · ${t.lane}</b><br>${q.cells.length} snow cells · ${q.amx_gap.length} AMX gaps · ${count} whole parcels · ${t.rows.length} sets<br>${entries(
+              t.counts,
+            )
+              .map(
+                ([k, v]) =>
+                  k + " lot × " + Object.values(v).reduce((s, x) => s + x, 0),
+              )
+              .join(" · ")}
+${
+  t.closest.length
+    ? "<p>Closest five</p>" +
+      t.closest
+        .map((k) => {
+          const r = d.cards[k];
+          return (
+            '<a href="#' +
+            k +
+            '">' +
+            k.slice(0, 12) +
+            " · " +
+            r.lots.length +
+            " lots</a> · " +
+            num(r.relief) +
+            " m relief · gap " +
+            num(r.gap_m) +
+            " m"
+          );
+        })
+        .join("<br>")
+    : "<p>No assemblies available for ranking.</p>"
+}
+<details><summary>AMX gaps · ${q.amx_gap.length}</summary>${q.amx_gap.join(" · ")}</details></div>`;
+          })
+          .join("");
+        if (!idList.length) {
+          el("evidence").hidden = true;
+          return;
+        }
+        const map = L.map("map", { scrollWheelZoom: false });
+        SnowReconMap.topoLayer(true).addTo(map);
+        const layer = L.featureGroup().addTo(map);
+        for (const k of idList) {
+          const r = d.cards[k];
+          el("picker").add(
+            new Option(
+              r.lots.length +
+                " lots · " +
+                r.town +
+                " · " +
+                num(r.relief) +
+                " m · " +
+                k.slice(0, 10),
+              k,
+            ),
+          );
+        }
+        function draw() {
+          const id =
+              idList.find((k) => k.startsWith(location.hash.slice(1))) ||
+              idList[0],
+            r = d.cards[id],
+            t = d.towns[r.town];
+          el("picker").value = id;
+          el("badge").textContent =
+            d.phase === "A"
+              ? "Pending MOJ · AMX 2024"
+              : r.audit
+                ? "Verified MOJ"
+                : "MOJ 2026 · screen only";
+          el("title").textContent =
+            r.lots.length +
+            " lots · " +
+            r.town +
+            " · " +
+            num(r.area / 10000) +
+            " ha";
+          layer.clearLayers();
+          const bounds = L.latLngBounds([]),
+            near = [
+              ...new Set(r.lots.flatMap((k) => Object.keys(t.adjacent[k]))),
+            ].filter((k) => !r.lots.includes(k));
+          function plot(g, color, weight = 2, fillOpacity = 0.25) {
+            return L.geoJSON(g, {
+              style: { color, weight, fillOpacity },
+            }).addTo(layer);
+          }
+          function lot(k) {
+            const v = t.records[k] || t.outside[k],
+              adj = near.includes(k),
+              added = r.growth?.added === k;
+            const outline = plot(
+              d.shapes[k],
+              adj
+                ? v.blocks.length
+                  ? "#ff6842"
+                  : "#a7b3c2"
+                : added
+                  ? "#ffbc36"
+                  : "#00bea6",
+              adj ? 1 : 3,
+              adj ? 0.13 : 0.38,
+            );
+            const label = v.ref ? esc(v.ref.地番) : k.slice(0, 6);
+            if (!adj) {
+              outline.bindTooltip(label, {
+                permanent: true,
+                direction: "center",
+              });
+              bounds.extend(outline.getBounds());
+            }
+            for (const g of Object.values(v.clips || {})) plot(g, "#ff4bba", 4);
+            return `<div class="row"><b>${label} · ${adj ? "Adjoining" : added ? r.growth.roles.join(" / ") : "Assembly"}</b><br>${num(v.area)} m² · relief ${num(v.relief)} m · road contact ${v.road ? "yes" : "no"} · ${v.blocks.join(", ") || v.land}
+${v.relief_reason ? "<br>" + v.relief_reason : ""}${v.edge ? "<br>Outside cell cover · " + figure(v.edge) : ""}
+${entries(v.overlaps)
+  .map(
+    ([kind, fig]) =>
+      "<br>" +
+      esc(kind) +
+      (v.review.includes(kind) ? " · sliver review" : "") +
+      " · " +
+      figure(fig),
+  )
+  .join("")}</div>`;
+          }
+          const neighbours = near.map(lot).join("");
+          el("lots").innerHTML = r.lots.map(lot).join("") + neighbours;
+          if (r.steep_mask) plot(r.steep_mask, "#8020dc");
+          for (const [k, g] of entries(r.paths))
+            plot(g, k === "cat" ? "cyan" : "white", 3);
+          map.fitBounds(bounds, { padding: [18, 18], animate: false });
+          el("metrics").innerHTML = entries({
+            "Coarse relief": num(r.relief) + " m",
+            "Vertical gap": num(r.gap_m) + " m",
+            "Nearest mapped road": num(r.near) + " m",
+            [r.town === "三笠市" ? "Furano lift" : "Rusutsu lift"]:
+              num(r.km) + " km",
+          })
+            .map(([label, x]) => "<div>" + label + "<b>" + x + "</b></div>")
+            .join("");
+          el("reason").textContent =
+            (r.gate === "coarse_relief"
+              ? "Below 150 m. Stopped before DEM1A."
+              : pretty(r.gate)) +
+            " " +
+            t.lane +
+            " lane." +
+            (r.review.length ? " Sliver review required." : "") +
+            (r.edge.length ? " Crosses the snow-cell boundary." : "");
+          el("travel").innerHTML = entries(r.travel)
+            .map(
+              ([k, [name, km]]) =>
+                '<div class="row"><b>' +
+                {
+                  strip: "Airstrip",
+                  public: "Public airport",
+                  airline: "Airline airport",
+                  major: "Major airport",
+                  centre: "Town",
+                  "50k": "City 50k+",
+                  "100k": "City 100k+",
+                }[k] +
+                " · " +
+                num(km) +
+                " km</b><br>" +
+                esc(name) +
+                "</div>",
+            )
+            .join("");
+        }
+        el("picker").onchange = () => (location.hash = el("picker").value);
+        window.onhashchange = () => {
+          draw();
+          window.scrollTo(0, 0);
+        };
+        draw();
+      }
+      main().catch((e) => {
+        el("fail").textContent = e.message;
+        throw e;
+      });
+    </script>
+  </body>
+</html>
