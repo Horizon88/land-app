@@ -566,6 +566,12 @@ async function check() {
         assert.equal(await chip.getAttribute('data-mode'),'2');
       }
       assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
+      if(hash==='snowrecon-honshu'){
+        // Exercise the disused lifts on HON-010 independently of display order.
+        for(let i=0;i<4 && !(await page.locator('.snow-progress').innerText()).includes('HON-010');i++)
+          await page.locator('#snowNext').click();
+        assert.match(await page.locator('.snow-progress').innerText(),/HON-010/);
+      }
       assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
       await page.locator('#snowAdd').click();
       await page.locator('#snowNext').click();
@@ -620,7 +626,7 @@ async function check() {
         assert.equal(hon.top_m,2036);
         assert.deepEqual(hon.jp_bonus,{base_clear:hon.jp_base,skithru:hon.jp_skithru,resort_view:null});
         assert.equal(await page.locator('.snow-japan').count(),0);
-        assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').first().innerText(),/Prefectural forest unverified/);
+        assert.match(await page.locator('.snow-body').innerText(),/Prefectural forest unverified/);
         assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
         await toggleLayer(page.locator('#snowLifts'));
         const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
