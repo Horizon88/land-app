@@ -1,3 +1,4 @@
+import { regionTabs } from "./snowrecon_regions.js";
 import { accessTable } from "./snowrecon_access.js";
 import { researchStore } from "./research_store.js";
 import { decode } from "./parcel_context/layer.js";
@@ -6,6 +7,7 @@ const jumps = [
   "All",
   "Hokkaido",
   "Honshu",
+  "USA",
   "Montana",
   "Idaho",
   "Utah",
@@ -25,7 +27,8 @@ const tier = (p) =>
       ? "near"
       : "review";
 const regionMatch = (p, name) =>
-  name === "All" || name.split("/").includes(p.region);
+  name === "All" || (name === "USA" ? p.lon < 0 :
+    name === p.tab || name.split("/").includes(p.region));
 const line = (s) =>
   String(s || "")
     .replace(/[\r\n\t]+/g, " ")
@@ -95,7 +98,7 @@ export async function openResearch({
       <h1>Research map</h1><small id="rmCount"></small>
       <a class="rm-link" style="margin-left:auto" href="index.html#snowrecon">Plot Swipe ↗</a>
     </header>
-    <nav aria-label="Jump to region">${jumps.map((r) => `<button>${r}</button>`).join("")}</nav>
+    <nav class="plot-tabs" aria-label="Jump to region"></nav>
     <div class="rm-main">
       <div class="rm-stage map-deck">
         <div id="researchMap" aria-label="SnowRecon plots"></div>
@@ -129,8 +132,9 @@ export async function openResearch({
     </div>`;
   document.body.append(root);
   const $ = (selector) => root.querySelector(selector);
-  const [index, travel] = await Promise.all([
+  const [index, tabs, travel] = await Promise.all([
     readJSON("research/index.json"),
+    readJSON("snowrecon_tabs.json").catch(() => ({ lists: {} })),
     readJSON("snowrecon_access.json").catch(() => null),
   ]);
   const access = travel && accessTable(travel, esc);
@@ -192,6 +196,12 @@ export async function openResearch({
     sheet = $("aside");
   for (const name of new Set([...jumps, ...plots.map((p) => p.region).sort()]))
     region.add(new Option(name, name));
+  const count = name => plots.filter(p => regionMatch(p, name)).length;
+  const totals = Object.fromEntries(jumps.slice(0,4).map(name => [name,count(name)]));
+  const decks = [...new Set(plots.map(p => p.tab))].map(id =>
+    [id, tabs.lists[id]?.[1] || id, count(id)]);
+  for (const [id,label] of decks) region.add(new Option("List · "+label,id));
+  const states = jumps.slice(4).map(name => [name,"State · "+name,count(name)]);
   const map = L.map("researchMap", {
     preferCanvas: true,
     zoomControl: false,
@@ -647,8 +657,6 @@ export async function openResearch({
       selected = null;
       renderDetail();
     }
-    for (const b of root.querySelectorAll("nav button"))
-      b.setAttribute("aria-pressed", region.value === b.textContent);
     search.oninput();
     draw();
   }
@@ -663,6 +671,11 @@ export async function openResearch({
   };
   function jump(name) {
     region.value = name;
+    const group = tabs.lists[name]?.[0] || (name in totals ? name : "USA");
+    const lists = decks.filter(([id]) => tabs.lists[id]?.[0] === group);
+    if (group === "USA" || group === "All") lists.push(...states);
+    regionTabs($("nav"), totals, group, lists, name, jump);
+    map.invalidateSize({animate:false});
     selected = null;
     renderDetail();
     filter();
@@ -677,8 +690,6 @@ export async function openResearch({
   }
   $("#rmReset").onclick = reset;
   region.onchange = () => jump(region.value);
-  for (const b of root.querySelectorAll("nav button"))
-    b.onclick = () => jump(b.textContent);
   for (const id of ["#rmVotes", "#rmTier", "#rmVertical"])
     $(id).oninput = filter;
   map.on("moveend", draw);

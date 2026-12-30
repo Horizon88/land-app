@@ -52,6 +52,12 @@ async function check(browser, width, height) {
     await page.locator("#rmTotal").textContent(),
     data.plots.length + " shown",
   );
+  for (const label of ["Hokkaido", "Honshu", "USA", "Clearwater", "All"]) {
+    const button = page.locator("#research nav button").filter({hasText:new RegExp("^"+label+" [0-9,]+$")});
+    const count = await button.locator("span").textContent();
+    await button.click();
+    assert.equal(await page.innerText("#rmCount"),count+" footprints");
+  }
   if (phone) await page.click(".rm-sheet");
   await page.fill("#rmSearch", id);
   await page.click("#rmResults button");
