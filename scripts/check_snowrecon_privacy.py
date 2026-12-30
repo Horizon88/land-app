@@ -2029,6 +2029,26 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_furano_followup():
+    import hashlib
+    from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
+
+    product = ROOT / FURANO_FOLLOWUP
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FURANO_FOLLOWUP_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run118").iterdir())
+    require(0 < len(shots) <= 5, "Run 118 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 118 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3cb5bfc580d77587d91d6714d55636d703a5a353be3adaa0108357d9c6a4e24a",
+            "unreviewed Run 118 survey or screenshots")
+
+
 def check_fewlot_niseko_ring():
     """Run 115 permits only geometry and derived evidence, never lot labels."""
     import hashlib
@@ -2958,6 +2978,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()
     check_fewlot_furano()

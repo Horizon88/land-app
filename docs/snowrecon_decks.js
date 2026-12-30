@@ -3,6 +3,7 @@ export const regions = {
   alaska:'Alaska',
   'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
+  'furano-followup':'Biei · operating review',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
@@ -30,6 +31,7 @@ const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankosh
 japan.add('furano-amx');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
+japan.add('furano-followup');
 function candidate(site, existing) {
   const {id,map,needs}=site;
   const [lon,lat]=site.low || site.center || map.base.coordinates.flat(Infinity);
@@ -96,6 +98,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       await ensure('top-picks');
       return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
     }
+    if(tab==='furano-followup') return (await import('./snowrecon_furano_followup.js')).cards(readJSON);
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
       return byLots(await cards(readJSON,candidate),await readJSON("snowrecon_lot_min.json"));
@@ -187,6 +190,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v?.furanoLines)return v.furanoLines;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
