@@ -23,7 +23,19 @@ seen = set()
 sources = collections.defaultdict(list)
 errors = collections.defaultdict(set)
 if jp:
-    jobs = {"jp" + k: [k, None, v] for k, v in json.load(open(D / "jpjobs")).items()}
+    jobs = {}
+    # Prefer whole MOJ XML polygons. A secondary AMX extract may cover a
+    # municipality for which the XML archive was absent or unreadable.
+    for code, affected in json.load(open(D / "jpjobs")).items():
+        name = "jp" + code
+        if not (D / (name + ".gz")).exists() and (D / ("am" + code + ".gz")).exists():
+            name = "am" + code
+            code = "AMX:" + code
+        jobs[name] = (code, None, affected)
+    for code, affected in json.load(open(D / "partial.json")).items():
+        if "am" + code in jobs:
+            for i in affected:
+                errors[i].add("AMX:" + code)
 else:
     jobs = {**json.load(open(D / "jobs")), **json.load(open(D / "extra"))}
 
@@ -45,7 +57,9 @@ def ingest(name):
             continue
         seen.add(key)
         x, y, X, Y = ring.bounds
-        tile = (int((x + X) * 4), int((y + Y) * 5))
+        # Dense urban areas need smaller batches than western ranches.
+        scale = 4 if jp else 1
+        tile = (int((x + X) * 4 * scale), int((y + Y) * 5 * scale))
         tiles[tile][key] = coords
 
 

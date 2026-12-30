@@ -22,14 +22,14 @@ async function test(browser, width) {
     const url = new URL(route.request().url());
     if (url.host !== 'land.test') {
       if (url.pathname.endsWith('.js')) return route.fulfill({contentType:'text/javascript',body:''});
-      if (process.env.PHOTOS && url.host==='server.arcgisonline.com') return route.continue();
+      if (process.env.PHOTOS && ['server.arcgisonline.com','cyberjapandata.gsi.go.jp'].includes(url.host)) return route.continue();
       return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'});
     }
     const file = path.resolve(root,'.'+decodeURIComponent(url.pathname));
     assert(file.startsWith(root+path.sep));
     if (file===path.join(root,'index.html')) {
       const body = fs.readFileSync(file,'utf8').replace('snowBaseDeck=reviewDecks.plots;',
-        'snowBaseDeck=reviewDecks.plots;window.openTab=openSnowDeck;L.Map.addInitHook(function(){if(this.getContainer().id==="snowMap")window.live=this});');
+        'snowBaseDeck=reviewDecks.plots;window.openTab=openSnowDeck;window.catalog=()=>({snowCatalog,snowBaseDeck,reviews,reviewDecks});L.Map.addInitHook(function(){if(this.getContainer().id==="snowMap")window.live=this});');
       return route.fulfill({body,contentType:'text/html'});
     }
     if (process.env.BEFORE && file.endsWith('/snowrecon_map.js')) return route.fulfill({path:process.env.BEFORE});
@@ -38,6 +38,25 @@ async function test(browser, width) {
   });
   await page.goto('https://land.test/index.html#snowrecon-colorado');
   await page.waitForSelector('#snowRegionTab');
+  if (width===390 && !process.env.PHOTOS) {
+    // Use the actual lazy catalog, including assembly alternatives and rejected cards.
+    const ids = await page.evaluate(async region=>{
+      const {snowCatalog,snowBaseDeck,reviews,reviewDecks}=window.catalog();
+      const result={};
+      for(const {id:tab} of snowCatalog()) {
+        if (reviews.country(tab)!==(region==='jp'?'Japan':'USA')) continue;
+        await reviewDecks.ensure(tab);
+        const rows=snowBaseDeck(tab);
+        if(rows.length) result[tab]=rows.map(row=>SnowReconMap.plotId(row)).sort();
+      }
+      return result;
+    },region);
+    const expected={};
+    for (const tab of samples.keys()) {
+      expected[tab]=Object.keys(report).filter(id=>report[id].decks.includes(tab)).sort();
+    }
+    assert.deepEqual(ids,expected);
+  }
   for (const [tab,id] of samples) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(tab)) continue;
     console.log(width, tab, id);
@@ -66,6 +85,16 @@ async function test(browser, width) {
         await page.waitForTimeout(1000);
         await page.screenshot({path:path.join(process.env.PHOTOS,tab+(process.env.BEFORE?'-before':'-after')+'.png')});
       }
+    }
+    if (tab==='decisions' && !process.env.PHOTOS) {
+      await page.locator('#snowEvidence').click();
+      const canvas=page.locator('.lift-map .leaflet-parcelContext-pane canvas');
+      await canvas.waitFor({timeout:12000});
+      const lots=page.locator('.map-review .map-quick [data-layer="parcels"]');
+      await lots.click();
+      await canvas.waitFor({state:'hidden'});
+      await lots.click();
+      await canvas.waitFor();
     }
   }
   assert.deepEqual(errors,[]);

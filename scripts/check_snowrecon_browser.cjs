@@ -444,8 +444,8 @@ async function check() {
       if (tab==='orid' || tab==='ruby') {
         assert.match(await page.locator('.snow-capacity').innerText(), /Terrain capacity [0-9.]+ days [✓✗]/);
       }
-      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate 82\.49/);
-      if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
+      if (tab==='orid') assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 estimate 82\.49/);
+      if (tab==='ruby') assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
       await page.locator('#snowNotes').fill('note '+id);
       const neighbor = page.locator('#snowMap path.map-neighbor.leaflet-interactive').first();
@@ -497,7 +497,7 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
-    assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
     assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: McCall .*mapped lift bases/);
     assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
@@ -588,7 +588,7 @@ async function check() {
         assert.equal(await page.locator('[data-check="road"]').getAttribute('data-mode'),'2');
         for(const width of [1280,375]){
           await page.setViewportSize({width,height:850});
-          for(const parent of ['.snow-metrics','#snowCompare']){
+          for(const parent of ['.snow-metrics:not(#mtwyAudit)','#snowCompare']){
             const assumptions=page.locator(parent+' .snow-assumptions');
             await assumptions.waitFor();
             assert.deepEqual(await assumptions.locator('span').allTextContents(),
@@ -623,7 +623,7 @@ async function check() {
         assert.equal(hon.top_m,2036);
         assert.deepEqual(hon.jp_bonus,{base_clear:hon.jp_base,skithru:hon.jp_skithru,resort_view:null});
         assert.equal(await page.locator('.snow-japan').count(),0);
-        assert.match(await page.locator('.snow-metrics').first().innerText(),/Prefectural forest unverified/);
+        assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').first().innerText(),/Prefectural forest unverified/);
         assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
         await toggleLayer(page.locator('#snowLifts'));
         const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
@@ -657,7 +657,7 @@ async function check() {
       }else if(hash==='snowrecon-west-us'){
         // This deck ships the cadastral plot inline, without neighboring linework.
         await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
-        assert.match(await page.locator('.snow-metrics').last().textContent(),/Pilot estimates/);
+        assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').last().textContent(),/Pilot estimates/);
       }else if(['snowrecon-us','snowrecon-or-id','snowrecon-ruby'].includes(hash)) await waitForWhiteParcelRings(page);
       else await waitForJapanOutlines(page);
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
@@ -977,7 +977,7 @@ async function check() {
     }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
-    assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(),/Mapped parcel assembly, \d+ parcels/);
     assert.match(await page.locator('.snow-permits').innerText(),/heavy.*農用地区域 5.09%.*MAFF fields 3.13 ha.*92.32 ha/s);
     await waitForJapanOutlines(page);
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
@@ -992,7 +992,7 @@ async function check() {
     await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
     assert.match(await page.locator('.snow-permits').innerText(),/run corridor only.*standard.*林地開発許可/s);
-    assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
+    assert.match(await page.locator('.snow-metrics:not(#mtwyAudit)').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
     assert.match(await page.locator('#snowRegionTab option:checked').textContent(),/✓ 1/);
     await page.locator('#snowFilters > summary').click();
     assert.equal(await page.locator('#snowSort').inputValue(),'planner');
@@ -1175,12 +1175,15 @@ async function check() {
         assert.match(await review.locator('.snow-notice.v2-only').innerText(),/v2 only/);
         assert.ok((await review.locator('.normal-chip.v2-only').innerText()).includes(row.cm+' cm'));
       }
-      const neighbors=review.locator('path.decision-neighbors[stroke="#ffffff"][stroke-width="0.8"]');
+      const neighbors=review.locator('.leaflet-parcelContext-pane canvas');
       await neighbors.waitFor();
-      assert.ok((await neighbors.getAttribute('d')).split('M').length>2);
+      await review.page().waitForFunction(() => {
+        const c=document.querySelector('.lift-map .leaflet-parcelContext-pane canvas');
+        return c && c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v);
+      });
       const lotsToggle=review.locator('[data-layer="parcels"]');
       await lotsToggle.click();
-      assert.equal(await neighbors.count(),0);
+      await neighbors.waitFor({state:"hidden"});
       await lotsToggle.click();
       await neighbors.waitFor();
       assert.equal(await review.locator('.cap-line:not(.cap-label)').count(),4);

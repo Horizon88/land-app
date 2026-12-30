@@ -64,7 +64,10 @@ def check(folder):
         assert re.fullmatch(r"[A-Za-z0-9_.-]+", i), i
         assert all(re.fullmatch("[a-z0-9-]+", t) for t in d["decks"])
         assert all(
-            re.fullmatch(r"(?:[0-9]{2,5}|ID)(?::[A-Za-z ]+)?|cached:stevens-pass-w", k)
+            re.fullmatch(
+                r"AMX:(?:[0-9]{5}|Honshu)|(?:[0-9]{2,5}|ID)(?::[A-Za-z ]+)?|cached:stevens-pass-w",
+                k,
+            )
             for k in d["sources"] + d["missing"]
         )
         assert d["oldExtentM"] is None or isinstance(d["oldExtentM"], int)
