@@ -353,6 +353,8 @@
                 words(m.steep_result?.verdict || "path not tested") +
                 "<br>" +
                 summary(m.snow)) +
+            pairs(m.snow_figures).map(([src, x]) =>
+              `<article><strong>${src} · mesh ${x.mesh}</strong><br>${fmt(x.depth_cm)} cm vs ${fmt(x.floor_cm)} cm floor · ${fmt(x.shortfall_cm)} cm short<br>Pass at ${fmt(x.pass_cm)} cm · gap ${fmt(x.pass_gap_cm)} cm</article>`).join("") +
             "<br>Needs · " +
             (m.needs?.join(", ") || "none recorded") +
             (m.mode === "graded" ? "<br>Terrain requires graded return." : "") +
@@ -415,7 +417,7 @@
               .join("") +
             "</article>";
         }
-        el("sources").innerHTML = pairs(d.sources)
+        el("sources").innerHTML = `<p>${d.out_of_scope.length} records outside the belt. Links show geographic coverage only. Individual assemblies may differ.</p>` + pairs(d.sources)
           .map(
             ([pr, s]) =>
               "<article><strong>#" +
@@ -424,6 +426,10 @@
               s.records +
               "</strong><br>" +
               summary(s.towns) +
+              pairs(s.out_of_scope).map(([town, count]) => {
+                const path = d.out_of_scope.find(r => r.town === town).covered_by;
+                return `<br>Out of scope · ${town} · ${count} · <a href="${path.split("/").pop()}">Town coverage (${path.split("snowrecon_").pop()})</a>`;
+              }).join("") +
               "</article>",
           )
           .join("");

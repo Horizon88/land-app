@@ -100,3 +100,16 @@ def test_access():
 
 def test_reconcile():
     check.check()
+
+
+def test_scope_and_snow():
+    d = legacy.b.read(legacy.REPORT)
+    assert len(d["out_of_scope"]) == 246
+    stops = [r for r in legacy.all_rows(d) if r["status"] == "snow"]
+    assert len(stops) == 33
+    for r in stops:
+        figures = r["metrics"]["snow_figures"]
+        for src in ("G02-12", "G02-22"):
+            v = figures[src]
+            assert v["pass_cm"] > v["floor_cm"] > v["depth_cm"]
+            assert v["pass_gap_cm"] > v["shortfall_cm"] == -v["margin_cm"]

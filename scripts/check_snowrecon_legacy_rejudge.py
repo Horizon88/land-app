@@ -18,6 +18,14 @@ def check():
         == [23, 19, 39, 368, 292, 120],
         "legacy completeness",
     )
+    require(d["out_of_scope"] == run.exclusions() and
+            Counter(r["pr"] for r in d["out_of_scope"]) == {136:24, 138:17, 174:205}, "outside scope")
+    cells = b.read(inputs.FLOOR_CURRENCY)["cells"]
+    fits = b.read("data/snowrecon_snowline.json")
+    for r in [*d["rows"], *d["extensions"], *d["cards"].values()]:
+        if r["status"] == "snow":
+            m = r["metrics"]
+            require(m["snow_figures"] == run.snow_figures(m, cells, fits), "snow figures")
     actual = {(r["pr"], r["town"], r["path"]): r for r in d["rows"]}
     require(len(actual) == len(d["rows"]), "duplicate source")
     for row in run.ledger([]):

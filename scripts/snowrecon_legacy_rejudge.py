@@ -297,12 +297,27 @@ SOURCES = {
 REPORT = "docs/snowrecon_legacy_rejudge.json"
 
 
-def ledger(pipe):
+@lru_cache(None)
+def coverage(town):
+    # These are geographic cross-references, not claims of identical parcel coverage.
+    for path in (inputs.VERIFIED_FRINGE, inputs.FURANO_VERIFIED_CARDS):
+        if town in b.read(path)["towns"]:
+            return path
+    if town == "札幌市":
+        return inputs.SAPPORO_VERIFIED
+    require(town in ("洞爺湖町", "壮瞥町"), "missing coverage reference")
+    return inputs.WHOLELOT
+
+
+def ledger(pipe, excluded=None):
     seeds = b.read(inputs.SEEDS)
     out = []
 
     def add(pr, n, path, x):
         if n not in BELT:
+            if excluded is not None:
+                excluded.append(dict(pr=pr, town=n, path=path, stage=x.get("stage","study"),
+                                     live=x.get("gate"), status="out_of_scope", covered_by=coverage(n)))
             return
         r = dict(
             pr=pr,
@@ -944,7 +959,14 @@ SOURCE_HASHES = {
 }
 
 
+def exclusions():
+    outside = []
+    ledger([], outside)
+    return outside
+
+
 def source_table(rows):
+    outside = exclusions()
     out = {}
     for pr, (path, sha) in SOURCES.items():
         src = b.read(path)
@@ -955,6 +977,7 @@ def source_table(rows):
             commit=sha,
             path=path,
             records=len(subset),
+            out_of_scope=dict(Counter(r["town"] for r in outside if r["pr"] == pr)),
             towns={n: by_town[n] for n in BELT},
             payload_sha256=hashlib.sha256(
                 json.dumps(original, sort_keys=True).encode()
@@ -1001,6 +1024,32 @@ def all_rows(doc):
     yield from doc["extensions"]
     for rows in doc["northern"].values():
         yield from rows
+
+
+def snow_figures(m, cells, fits):
+    code = b.climate.mesh_code(*m["low"][::-1])
+    _, region, old_depth, new_depth, *_ = cells[code]
+    figures = {}
+    for source, depth in zip(("G02-12", "G02-22"), (old_depth, new_depth)):
+        fit = fits[b.climate.region_key(source)][region]
+        floor, se = fit["mesh_cm_star"], fit["mesh_se_cm"]
+        require(b.climate.verdict(depth, floor, se) == m["snow"][source], "snow mismatch")
+        figures[source] = dict(mesh=code, depth_cm=depth, floor_cm=floor, margin_cm=depth-floor,
+                               shortfall_cm=max(0, floor-depth), pass_cm=floor+se,
+                               pass_gap_cm=max(0, floor+se-depth))
+    return figures
+
+
+def reconcile(doc):
+    doc["out_of_scope"] = exclusions()
+    doc["sources"] = source_table(doc["rows"])
+    cells = b.read(inputs.FLOOR_CURRENCY)["cells"]
+    fits = b.read("data/snowrecon_snowline.json")
+    for r in [*doc["rows"], *doc["extensions"], *doc["cards"].values()]:
+        if r["status"] == "snow":
+            m = r["metrics"]
+            m["snow_figures"] = snow_figures(m, cells, fits)
+    return doc
 
 
 def summarize(doc):
@@ -1095,7 +1144,7 @@ def summarize(doc):
         n: dict(Counter(r["status"] for r in all_rows(doc) if r["town"] == n))
         for n in BELT + NORTH
     }
-    return doc
+    return reconcile(doc)
 
 
 def packets(doc):
@@ -1143,6 +1192,10 @@ def packets(doc):
             m.get("steep_result", {}).get("verdict"),
             " ".join(m.get("needs", [])),
             " ".join(r.get("missing", [])),
+            r.get("covered_by"),
+            *[m.get("snow_figures", {}).get(src, {}).get(field)
+              for src in ("G02-12", "G02-22")
+              for field in ("depth_cm", "floor_cm", "margin_cm", "shortfall_cm", "pass_cm", "pass_gap_cm")],
         ]
 
     def reviews():
@@ -1219,8 +1272,8 @@ def packets(doc):
             reviews(),
         ),
         "_ledger": encode(
-            "pr path town stage outline count lots live outcome audit iou area_m2 area_gap_m2 coarse_m coarse_gap_m mesh margin vertical_gap_m coverage relief_m median_m p25_m graded3_m graded5_m steep_m road_m avoidance needs missing",
-            (fields(r) for r in all_rows(doc)),
+            "pr path town stage outline count lots live outcome audit iou area_m2 area_gap_m2 coarse_m coarse_gap_m mesh margin vertical_gap_m coverage relief_m median_m p25_m graded3_m graded5_m steep_m road_m avoidance needs missing covered_by depth12_cm floor12_cm margin12_cm shortfall12_cm pass12_cm pass_gap12_cm depth22_cm floor22_cm margin22_cm shortfall22_cm pass22_cm pass_gap22_cm",
+            (fields(r) for rows in (all_rows(doc), doc["out_of_scope"]) for r in rows),
         ),
     }
 
