@@ -1870,6 +1870,14 @@
     fitPlot();
     if (row.cf === 'USA' || japan) {
       const target = map, id = currentId, region = japan ? 'jp' : 'us';
+      if (row.cf === 'USA' && (id === 'MT-510D28D0A6A517B8' || row.review?.sweetGrass)) {
+        const slot = document.getElementById('mtwyAudit');
+        import('./snowrecon_us/sweetgrass/sweetgrass.js').then(({attach}) => {
+          if (slot && target === map) return attach(target, slot, row.review?.sweetGrass);
+        }).catch(() => {
+          if (slot && target === map) slot.insertAdjacentText('afterend','Sweet Grass comparison unavailable.');
+        });
+      }
       import('./parcel_context/layer.js').then(({attach}) => {
         if (target === map) return attach(target, region, id, fallback);
       }).catch(() => {
