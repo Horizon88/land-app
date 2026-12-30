@@ -19,7 +19,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
-  'owner-blocks':'Western US · connected parcels', 'owner-windows':'Montana · extended search',
+  'owner-blocks':'Montana · connected parcels', 'owner-windows':'Montana · extended search',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
   'central-mt':'Central Montana', garnet:'Garnet', 'wy-ranch':'Wyoming ranch',
@@ -146,10 +146,11 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='owner-blocks'||tab==='owner-windows'){
-      const folders=tab==='owner-blocks'?['','west/id/','west/wy/','west/wa/','west/or/','west/nv/','west/ut/','west/ak/']:[''];
-      const [shards,skiAreas]=await Promise.all([
-        Promise.all(folders.map(folder=>readJSON('snowrecon_us/'+tab+'/'+folder+'layouts.json'))),
-        readJSON('snowrecon_us/owner-windows/ski-areas.json')
+      const states=tab==='owner-blocks'?['id','wy','wa','or','nv','ut','ak']:[];
+      const [skiAreas,...shards]=await Promise.all([
+        readJSON('snowrecon_us/owner-windows/ski-areas.json'),
+        readJSON('snowrecon_us/'+tab+'/layouts.json'),
+        ...states.map(state=>readJSON('snowrecon_us/owner-blocks/west/'+state+'/layouts.json'))
       ]);
       const rows=shards.flatMap(s=>s.rows);
       return rows.map(v=>({
