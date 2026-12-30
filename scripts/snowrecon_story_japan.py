@@ -47,8 +47,15 @@ def document(raw, url):
     from bs4 import BeautifulSoup
 
     page = BeautifulSoup(raw.decode("utf-8"), "html.parser")
-    if "oldid=" in url:
-        page = page.select_one("#mw-content-text .mw-parser-output")
+    # Exclude trending lists, navigation and other unrelated page chrome.
+    selector = {
+        "ja.wikipedia.org": "#mw-content-text .mw-parser-output",
+        "tabiris.com": ".td-post-content",
+        "prtimes.com": "#press-release-body",
+        "lfb.mof.go.jp": "#contents",
+    }.get(urlsplit(url).hostname)
+    if selector:
+        page = page.select_one(selector)
         if not page:
             raise ValueError(url)
     text = " ".join(page.get_text(" ", strip=True).split())

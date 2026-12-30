@@ -218,7 +218,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Tabiris • announced ski asset sale",
-      "sha256": "32dc9e833045295292d631eeb71643eba1027778f09bccf7b6a7731d2e051385",
+      "sha256": "4b96aad09cb0a5d2f7b2051f3555005e4ac4dcff68c948cff05ef07ba682751d",
       "canonical": "article-text-v1"
     },
     "jp_list": {
@@ -226,7 +226,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Japanese ski area directory",
-      "sha256": "1a0289d73d7ab0e54bcc9b28b23957bdd8ef223b4f3d1725d9dd46eb258a6c7f",
+      "sha256": "51553a1c215f2b3b3a15188ac124efc89b378cab1efec30b01984ca81314e328",
       "canonical": "article-text-v1"
     },
     "jp_rev111816094": {
@@ -314,7 +314,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Kijimadaira • relaunch announcement",
-      "sha256": "c92ba5128ae716b1081c0a9eb86e02693eecce0327577e644193c6f11bff34f6",
+      "sha256": "3c9cda69efd341e3afc591f34f56f8e6aae4911e686d4685476327e39535520d",
       "canonical": "article-text-v1"
     },
     "jp_rev110663102": {
@@ -440,7 +440,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Hokkaido Finance Bureau • planned national land tenders",
-      "sha256": "e06ca1c1488c3735a3febce3d454cda386ba0e180eb063142c46f0c5f999907c",
+      "sha256": "a7dd7918b2a3658f7e2bfbab3e617e3d306fcb2105f91f8b935f3634491b81bf",
       "canonical": "article-text-v1"
     },
     "jp_open": {
@@ -448,7 +448,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Hokkaido Finance Bureau • national land announcements",
-      "sha256": "262621084e7ca1381239264205e96d2ffb23917c439619200f2f6a0c61192d23",
+      "sha256": "f016495c3b7260595a437727028cdeadf74b14837402ed584d655812b5cedca5",
       "canonical": "article-text-v1"
     },
     "jp_contracts": {
@@ -456,7 +456,7 @@
       "status": 200,
       "retrieved": "2026-12-30",
       "title": "Hokkaido Finance Bureau • national land results",
-      "sha256": "9e9ea1f895ff74637b843f194b0430a7b4ffecea8a0641029b9920667f23c2be",
+      "sha256": "a9e40506368839bbc4ed340c9042f7e91e7f707e2ab9d7389746ef291b910477",
       "canonical": "article-text-v1"
     },
     "jp_dec": {

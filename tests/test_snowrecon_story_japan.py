@@ -69,3 +69,11 @@ def test_revision_hash_ignores_page_chrome():
     url = json.loads(jp.NOTES.read_bytes())["documents"]["jp_rev105050245"][0]
     assert jp.document(page, url) == jp.document(page + b"<footer>new</footer>", url)
     assert jp.document(page, url) != jp.document(page.replace(b"article", b"changed"), url)
+
+
+def test_naeba_sidebar_is_not_article_evidence():
+    url = json.loads(jp.NOTES.read_bytes())["documents"]["jp_naeba"][0]
+    article = b'<div class="td-post-content">article</div>'
+    assert jp.document(article, url) == jp.document(article + b"<aside>new</aside>", url)
+    with pytest.raises(ValueError):
+        jp.document(b"<aside>article removed</aside>", url)
