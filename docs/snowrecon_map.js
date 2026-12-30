@@ -1237,6 +1237,17 @@
       link.href='snowrecon_us/top-leads/'+encodeURIComponent(id)+'.json';
       link.textContent='Lot records, crossing chain and sources';
       panel.append(link);
+      // Keep the PAD-US fallback until the current layout's multi-layer review loads.
+      const card=target.closest('#triageCard');
+      if (record.overlap.length) {
+        for (const line of card.querySelectorAll('[data-sale-title] > div')) {
+          const revised=line.textContent.replace(/Mapped easement share \d+(?:\.\d+)?%\.\s*/, '');
+          if (revised!==line.textContent) line.textContent=revised;
+        }
+        for (const line of card.querySelectorAll('[data-dd-west] > div')) {
+          if (line.textContent.startsWith('No PAD-US easement intersection')) line.hidden=true;
+        }
+      }
       target.before(panel);
     });
   }

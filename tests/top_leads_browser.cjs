@@ -31,7 +31,15 @@ const cards=require('../docs/snowrecon_us/top-leads/cards.json');
         assert.equal(await panel.getAttribute('data-top-lead'),id);
         const text=await panel.innerText();
         for(const line of record.lines)assert.ok(text.includes(line),line);
-        if(record.overlap.length)await page.waitForSelector('path.dd-easement',{timeout:12000});
+        if(record.overlap.length){
+          await page.waitForSelector('path.dd-easement',{timeout:12000});
+          const visible=await page.innerText('#triageCard');
+          assert.doesNotMatch(visible,/Mapped easement share|No PAD-US easement intersection/);
+          const evidence=require('../docs/snowrecon_us/top-leads/'+id+'.json');
+          assert.equal(visible.split(evidence.easement_pct+'%').length,2);
+          assert.match(await page.innerText('[data-sale-title]'),/Recorder review required/);
+          assert.ok(await page.locator('[data-sale-title] a').isVisible());
+        }
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }

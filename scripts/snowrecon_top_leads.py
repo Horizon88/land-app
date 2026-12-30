@@ -624,6 +624,36 @@ Survey references {' · '.join(sections)}.
     return name
 
 
+def easement_source(layers):
+    """Use the largest measured single layer for both the map and its caption."""
+    measured = [k for k, v in layers.items() if v["pct"] is not None]
+    key = max(measured, key=lambda k: layers[k]["pct"])
+    sources = {
+        "pad": "PAD-US 4.0",
+        "nced": "NCED",
+        "state": "Utah Conservation Easements (UGRC)"
+        if layers["state"]["url"] == UT_CE else "Montana Conservation Easements",
+    }
+    label = sources[key] if layers[key]["pct"] else ", ".join(sources[k] for k in measured)
+    return layers[key], label
+
+
+def easement_display(layers):
+    layer, source = easement_source(layers)
+    pct = layer["pct"]
+    if pct:
+        holder = ", ".join(layer["holder_class"])
+        line = (f"Mapped conservation easement · {pct}% of the site in amber · "
+                f"{source} · holder class {holder}. Recorded terms unverified.")
+        if pct >= 80:
+            line += " Coverage this extensive likely restricts development."
+    else:
+        line = f"No mapped easement overlap in {source}. Recorded terms unknown."
+    if layers["state"]["pct"] is None:
+        line += " State layer unverified."
+    return layer, line
+
+
 def build(root):
     # Both upstream modules are pinned to #411. See top-leads/README.md.
     import rule6
@@ -737,17 +767,7 @@ def build(root):
             + ("unknown" if v["mineral_pct"] is None else str(v["mineral_pct"]) + "%")
             for l, v in lots.items()
         )
-        strongest = max(
-            (v for v in layers.values() if v["pct"] is not None), key=lambda v: v["pct"]
-        )
-        holder = ", ".join(strongest["holder_class"])
-        ce_line = (
-            f"Mapped conservation easement · {pct}% of the site in amber · holder class {holder}. Check restrictions before relying on this layout."
-            if pct
-            else "No overlap in checked easement layers. Recorded terms unknown."
-        )
-        if layers["state"]["pct"] is None:
-            ce_line += " State layer unverified."
+        strongest, ce_line = easement_display(layers)
         if status == CLUB:
             ce_line = "Reject · operating resort or private club land. " + ce_line
         cards[k] = dict(

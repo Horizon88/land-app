@@ -172,4 +172,18 @@ def test_reviewed_evidence_only():
     for path in sorted(OUT.glob("*.json")):
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
-    assert digest.hexdigest() == "72fd3ef6e8d7cf8aedc9b0f0e842aa739fed4f63cc3d4f3044b96d303b6e4ee5"
+    assert digest.hexdigest() == "16ffc651765c0609b9fce2f24072ebc15d5325cc18b62ae471dd4833493a3cf7"
+
+
+def test_easement_caption_matches_overlay():
+    cards = read(OUT / "cards.json")
+    for key, source, name in [
+        ("FSE-40-MT-9E932E6F128AC778", "state", "Montana Conservation Easements"),
+        ("UT-SUMMIT-PP-59--PP-67-A-X", "state", "Utah Conservation Easements (UGRC)"),
+        ("FSE-6-MT-13EA6937E34E8E9D", "pad", "PAD-US 4.0"),
+    ]:
+        layer = read(OUT / (key + ".json"))["easements"][source]
+        caption = cards[key]["lines"][1]
+        assert cards[key]["overlap"] == [layer["geometry"]]
+        assert name in caption and f"{layer['pct']}%" in caption
+        assert ("likely restricts development" in caption) == (layer["pct"] >= 80)
