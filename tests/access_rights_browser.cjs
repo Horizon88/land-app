@@ -2,10 +2,11 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const root=path.resolve('docs');
-const cards=require('../docs/snowrecon_us/access-rights.json');
+const cards={...require('../docs/snowrecon_us/access-rights.json'),...require('../docs/snowrecon_us/county-roads/cards.json')};
+const windows=new Set(require('../docs/snowrecon_us/owner-windows/layouts.json').rows.map(r=>r.snowrecon_id));
 const revision='4f27a75c3cb64526ed6d46b7a3152bdcc44b3f64';
 const pending=!fs.existsSync(path.join(root,'snowrecon_us/fs-edge/id-counties.json'));
-const tabFor=id=>id.startsWith('FSE-')?'fs-edge':id.startsWith('NW-')?'west-us':
+const tabFor=id=>windows.has(id)?'owner-windows':id.startsWith('MB-')?'owner-blocks':id.startsWith('FSE-')?'fs-edge':id.startsWith('NW-')?'west-us':
  id.startsWith('NV-')?'nevada':id.startsWith('UT-')?'utah':id.startsWith('OBW-')?'owner-blocks':
  id.startsWith('CW-')?'clearwater':id.startsWith('R2-')?'r2-shadow':id.startsWith('ASM-')?'mtidwy-assemblies':
  id.startsWith('W2-')?'west-us':['MT-510D28D0A6A517B8','MT-4794AFC2C63919B1'].includes(id)?'central-mt':'swan-bigbelt';

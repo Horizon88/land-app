@@ -6,8 +6,9 @@ const root = path.resolve('docs');
 const deck='fs-edge';
 const rows=['mt','id-counties'].flatMap(st=>JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,st+'.json'))).rows);
 const deep=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us',deck,'deep-3.json')));
-rows.push(deep.monte_cristo);
-const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
+const alternatives=require('../docs/snowrecon_us/fs-edge/mt.json').improvements;
+rows.push(deep.monte_cristo,...alternatives);
+const benchmark=alternatives[0];
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -58,11 +59,22 @@ const benchmark=rows.find(v=>v.area.endsWith(', ID') && v.tier==='discretion');
           assert.ok(text.includes(row.dd_date));
           assert.ok(!text.includes('winter access and sale status unknown.'));
         }
+        if(row.compare_layouts){
+          assert.ok(text.includes(row.lidar_followup));
+          const links=page.locator('.snow-layouts a');
+          assert.equal(await links.count(),row.compare_layouts.length);
+          for(const [i,v] of row.compare_layouts.entries())
+            assert.equal(await links.nth(i).getAttribute('href'),'?plot='+v.id+'#snowrecon-fs-edge');
+          if(row.tier==='block_improvement') for(const line of row.dd_lines) assert.ok(text.includes(line));
+        }
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);
       }
-      await visit(benchmark);
+      await visit(rows.find(r=>r.snowrecon_id===benchmark.site_reference));
+      await page.locator('.snow-layouts summary').click();
+      await page.locator('.snow-layouts a').first().click();
+      await page.waitForFunction(id=>document.querySelector('.snow-progress')?.textContent.includes(id),benchmark.snowrecon_id);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
       await page.locator('.snow-pin-input').fill('Review approach');
