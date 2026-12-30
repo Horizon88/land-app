@@ -18,7 +18,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
-  'owner-blocks':'Montana · connected parcels',
+  'owner-blocks':'Western US · connected parcels',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
   'central-mt':'Central Montana', garnet:'Garnet', 'wy-ranch':'Wyoming ranch',
@@ -143,7 +143,9 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='owner-blocks'){
-      const {rows}=await readJSON('snowrecon_us/owner-blocks/layouts.json');
+      const shards=await Promise.all(['','west/id/','west/wy/','west/wa/','west/or/','west/nv/','west/ut/','west/ak/']
+        .map(folder=>readJSON('snowrecon_us/owner-blocks/'+folder+'layouts.json')));
+      const rows=shards.flatMap(s=>s.rows);
       return rows.map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
@@ -218,6 +220,22 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v.block_basis && v.lidar_class){
+    const lines=[v.area+' · '+v.parcel,
+      v.tier+' · '+(v.known_site_variant?'known site variant':'new site')+' · '+v.lidar_class,
+      v.same_owner?'Same-owner block · title unverified':v.block_basis==='same_owner'?'Single parcel · same-owner search':v.block_basis+' · common ownership unknown'];
+    if(!v.gates.steep.pass) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
+    if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
+    lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+      'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
+      'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
+      'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
+      v.lat.toFixed(6)+', '+v.lon.toFixed(6)+' · '+(v.m2/10000).toFixed(2)+' ha',
+      'Mapped roads do not establish winter access.');
+    for(const alt of v.discretion_variants) lines.push('Discretion variant · '+alt.parcel+' · vertical '+alt.vertical_m+' m · '+alt.gate+' '+alt.value+' m · '+(-alt.margin)+' m short of '+alt.threshold+' m');
+    for(const strip of v.strips) lines.push(strip.parcel+' · PAD-US strip removed · '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
+    return lines;
+  }
   if(v.cat_line && v.descent && typeof v.same_owner==='boolean'){
     const lots=v.parcel_shapes.length;
     const lines=[v.area+' · '+v.parcel,v.tier+' · '+lots+(lots===1?' lot':' lots'),
