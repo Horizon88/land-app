@@ -1310,6 +1310,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
   const blockEvidence=await readJSON('snowrecon_us/block-meagher.json').catch(()=>({}));
+  const titleEvidenceURL=location.hostname==='rawcdn.githack.com' || location.hostname==='localhost' || location.hostname==='127.0.0.1'
+    ? '../data/snowrecon_us_benewah_title.json' : 'https://github.com/Horizon88/land-app/blob/main/data/snowrecon_us_benewah_title.json';
+  const leadTitleReview=await readJSON('snowrecon_us/lead-title-review.json').catch(()=>({}));
   const accessRights=Object.assign({},...await Promise.all(['access-rights','county-roads/cards'].map(file=>readJSON('snowrecon_us/'+file+'.json').catch(()=>({})))));
   const ddNewLeads=await readJSON('snowrecon_us/dd-new-leads.json').catch(()=>({}));
   function westEvidence(id,review){
@@ -7891,6 +7894,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?edgeEvidence(r.edge):''}
         ${snowAccess?.render(pid,snowTab,null)||''}
+        ${Object.hasOwn(leadTitleReview,pid)?`<section class="snow-metrics" data-lead-title><strong>Title review</strong> · ${escHtml(leadTitleReview[pid])} <a href="${escHtml(titleEvidenceURL)}" target="_blank" rel="noopener">Title and mineral sources</a></section>`:''}
       ${pid==='NV-ELKO-7070007-7080091' ? '<div class="snow-metrics">Neighbour review · 5 contiguous candidates, 26 layouts including the original. All have a 236.508544921875 m lidar return. Adding 7080117 shortens the mapped highway approach from 5.08 to 4.46 km. Public access and plowing remain unknown.</div>' : ''}
         ${Object.hasOwn(blockEvidence,pid)?`<details class="snow-metrics" data-block-review><summary>Neighbour lidar review · ${pid.startsWith('OBW-')?'discretion only':'two-lot alternative'}</summary><p>${escHtml(blockEvidence[pid])}</p></details>`:''}
         ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
