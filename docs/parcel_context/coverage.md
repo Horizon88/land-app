@@ -76,7 +76,7 @@ Each count includes distinct plot IDs in that deck, including review rows and as
 
 ## Japan
 
-204 of 212 unique IDs qualify. [All plot windows and sources](jp/coverage.json)
+205 of 213 unique IDs qualify. [All plot windows and sources](jp/coverage.json)
 
 | Deck | ≥3 km | Exceptions | Old median minimum extent¹ |
 |---|---:|---:|---:|
@@ -87,7 +87,7 @@ Each count includes distinct plot IDs in that deck, including review rows and as
 | decisions | 9/9 | 0 | 150 m (4 measured) |
 | fringe | 3/3 | 0 | — |
 | hokkaido-batch | 14/14 | 0 | 157 m (14 measured) |
-| honshu | 33/36 | 3 | -982 m (22 measured) |
+| honshu | 34/37 | 3 | -982 m (22 measured) |
 | japan | 57/61 | 4 | 911 m (57 measured) |
 | multiparcel | 20/20 | 0 | 1,048 m (20 measured) |
 | north44 | 15/15 | 0 | 900 m (15 measured) |

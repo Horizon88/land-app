@@ -1,4 +1,4 @@
-const {waitForWhiteParcelRings, waitForJapanOutlines} = require('./parcel_outlines.cjs');
+const {waitForWhiteParcelRings} = require('./parcel_outlines.cjs');
 // Run from the repo root with Playwright installed. No live services or tile requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -80,6 +80,7 @@ async function check(browser,viewport){
       ['snowrecon_capacity_new_sites.html#'+jp,jp],
       ['snowrecon_candidate_book.html#'+jp,jp],['snowrecon_g02_22_resume.html#R93-96bedbc615a1','R93-96bedbc615a1'],
       ['snowrecon_fringe_g02_22.html#R99-13ad02926dfd','R99-13ad02926dfd'],
+      ['index.html?plot=HON-EDGE-01#snowrecon-honshu','HON-EDGE-01'],
       ['snowrecon_niseko_g02_22.html','R96-994343341272'],
       ['snowrecon_us/swmt/index.html?deck=pnw-sweep#'+pnw+'?layers=slope',pnw],
       ['index.html?plot='+jp+'#snowrecon-top-picks',jp],
@@ -89,8 +90,8 @@ async function check(browser,viewport){
       await controls();
       assert.ok((await progress.innerText()).includes(id),url);
       if(id===jp) assert.match(await card.locator('.snow-metrics').first().innerText(),/赤井川村 字山梨 224-1, 10-2 · conditional/);
-      if(id===jp || id.startsWith('R96-')){
-        await waitForJapanOutlines(page, 'path.review-neighbors[stroke="#ffffff"]');
+      if(id===jp || id.startsWith('R96-') || id==='HON-EDGE-01'){
+        await waitForWhiteParcelRings(page);
         assert.ok(!requests.includes('/snowrecon_neighbors/'+id+'.geojson'));
       }else if(id===pnw || id.startsWith('REC-')) await waitForWhiteParcelRings(page);
       if(url.includes('capacity_new_sites')){
