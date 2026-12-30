@@ -156,12 +156,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,deep,north,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,north,idCounties,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
         readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
         readJSON('snowrecon_us/fs-edge/wa-north-access.json'),
-        ...['id','wy','ut','or','nv','mt','co','wa-north'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        readJSON('snowrecon_us/fs-edge/id-counties/access.json'),
+        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
@@ -176,6 +177,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...north.points);
+      for(const [id,record] of Object.entries(idCounties.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
+      }
+      points.push(...idCounties.points);
       const rows=states.flatMap(s=>s.rows);
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;

@@ -868,5 +868,83 @@
     "lane": "WA-NORTH-FOLLOW",
     "source": "data/snowrecon_us_wa_north_follow.json",
     "status": "pending_lidar"
+  },
+  "RP40N02E092400": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-3958993BD83C4E61",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP40N05E011201": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-259-ID-673AF817D475D6E6",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N02E010001": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-BBCC4F19144C17F8",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N02E040001+RP41N02E090001": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-1869DFE711AA6644",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E042400+RP41N03E060001+RP41N03E070002+RP41N03E080001+RP41N03E090001+RP41N03E101200+RP41N03E110001+RP41N03E150001+RP41N03E170001": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-C82A0F02A24D4AB1",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E207200+RP41N03E290001+RP41N03E295401+RP41N03E309000": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-8157D72BFA7F3523",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E210001+RP41N03E220001": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-2E5096D382294526",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E332400": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-BF9C58CCC8D707A1",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP41N03E340001": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-258-ID-0ED1FF3AA3E26733",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
+  },
+  "RP46N01E036000+RP46N01E044800+RP46N01E051800+RP46N01E067200+RP46N01E074503+RP46N01E074600+RP46N01E076000+RP46N01E078500+RP46N01E080500+RP46N01E080600+RP46N01E082400+RP46N01E087200+RP46N01E089000+RP46N01E092000+RP46N01E092500+RP46N01E093600+RP46N01E103000+RP46N01E109000+RP46N01E153000+RP46N01E161500+RP46N01E171800+RP46N01E181000+RP46N01W127500": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-291-ID-49468D04D3066FF9",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "weakened"
+  },
+  "RP62N02W270000A": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-359-ID-5670D8949325050E",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "confirmed_with_steep_review"
+  },
+  "RP63N03W030001A+RP63N03W100010A": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-359-ID-F3218DECFD50891F",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "confirmed_with_steep_review"
+  },
+  "RP64N03W230000A": {
+    "lane": "FS-EDGE-ID-COUNTIES",
+    "id": "FSE-359-ID-A952B34CAA478377",
+    "source": "docs/snowrecon_us/fs-edge/id-counties/report.json",
+    "status": "fails_on_lidar"
   }
 }
