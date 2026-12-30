@@ -174,6 +174,7 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
+P1_BNB = "docs/snowrecon_p1_bnb.json"
 REGISTRY_WORKLIST = "docs/snowrecon_registry_worklist.json"
 DAY1 = "docs/snowrecon_day1.json"
 FURANO_RUSUTSU_FRINGE = "docs/snowrecon_furano_rusutsu_fringe.json"
@@ -360,6 +361,12 @@ PRODUCTS = {
                      *(f"scripts/snowrecon_{n}.py" for n in ("forest_review", "minyurin", "verified_fringe", "yubari_ring",
                          "access", "core", "forest", "lidar", "hb_discretion", "furano_rusutsu_fringe"))),
                     "forest_review.py --offline"),
+    P1_BNB: ((P1_WHOLESITE, "scripts/snowrecon_p1_wholesite.py", REGISTRY_WORKLIST, VIEW_FIRST, LANDUSE, CAPACITY_SOURCES, G02_22, "data/snowrecon_snowline.json",
+              "data/snowrecon_p1_bnb.csv", "scripts/snowrecon_access_sources.json",
+              "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json", "scripts/snowrecon_moj2026.json",
+              *(f"scripts/snowrecon_{n}.py" for n in ("p1_bnb", "registry_worklist", "hb035_tomamu", "verified_fringe",
+                "access", "lidar", "batch", "backlog_105", "hb_discretion", "snowline", "capacity_frontier", "batch_rank"))),
+             "p1_bnb.py --sites 12 --max-evals 25000 --max-new-tiles 4000"),
     REGISTRY_WORKLIST: ((FOREST_REVIEW,
         "docs/snowrecon_access.json", "docs/snowrecon_story.json", "docs/snowrecon_view_first.json",
         "docs/snowrecon_candidate_book_v2.json", "docs/snowrecon_hb035_tomamu.json",

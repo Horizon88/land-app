@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P1 · Extension survey</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101d24;
+      color: #f4f6ee;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 860px;
+      margin: auto;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    header {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      color: #91d7c8;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #223741;
+      border: 1px solid #526672;
+      border-radius: 9px;
+      min-height: 44px;
+      padding: 7px 12px;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    select {
+      min-width: 0;
+      flex: 1;
+    }
+    nav {
+      margin: 14px 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 6px 0;
+    }
+    h1 {
+      font-size: 21px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    small,
+    .sub {
+      color: #b3c7cc;
+      font-size: 13px;
+    }
+    a {
+      color: #99e8dd;
+    }
+    section,
+    details {
+      background: #192b35;
+      padding: 13px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+    details details {
+      padding: 6px;
+      border-radius: 0;
+      border-top: 1px solid #354c57;
+    }
+    summary {
+      font-weight: 650;
+    }
+    #map {
+      height: clamp(260px, 37vh, 490px);
+      background: #253d46;
+      border-radius: 12px;
+      margin: 12px 0 6px;
+    }
+    .leaflet-control-layers {
+      color: #192b35;
+    }
+    .leaflet-tooltip {
+      font: 600 11px system-ui;
+      background: #101d24;
+      color: white;
+      border: 0;
+      padding: 1px 4px;
+    }
+    .gold {
+      color: #ffd278;
+    }
+    .teal {
+      color: #7fe3be;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 8px;
+    }
+    .metrics b,
+    .metrics small {
+      display: block;
+    }
+    .row {
+      padding: 7px 0;
+      border-top: 1px solid #354c57;
+    }
+    .row b {
+      flex: none;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 12px;
+    }
+    #snow {
+      border-left: 3px solid #7fe3be;
+    }
+    #snow.warn {
+      border-color: #ffd278;
+    }
+    #zoom {
+      font-size: 13px;
+    }
+    button:hover,
+    summary:hover {
+      color: #ffd278;
+    }
+  </style>
+  <svg width="0" height="0" style="position: absolute">
+    <defs>
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7">
+        <path d="M0,7L7,0" stroke="#ff75b2" stroke-width="2" />
+      </pattern>
+    </defs>
+  </svg>
+  <main>
+    <header><span>HOKKAIDO / P1</span><span>134 · SURVEY ONLY</span></header>
+    <nav>
+      <button id="prev" aria-label="Previous site">←</button
+      ><select id="pick" aria-label="P1 site">
+        <option>Loading census…</option></select
+      ><button id="next" aria-label="Next site">→</button>
+    </nav>
+    <div id="head"></div>
+    <div id="comparePick"></div>
+    <div id="map"></div>
+    <div class="row">
+      <small
+        >White · existing &nbsp; <span class="gold">Gold · selected</span
+        ><br />Mint · return &nbsp; Blue · cat &nbsp; Purple · steep</small
+      ><button id="zoom">Ski context</button>
+    </div>
+    <section id="snow"></section>
+    <section id="compare"></section>
+    <section id="travel"></section>
+    <details id="edges"></details>
+    <details>
+      <summary>How to interpret the search</summary>
+      <p>
+        We carried forward Run 133’s connected blocks up to five lots. A
+        mandatory extra restriction rules a block out before terrain testing. We
+        rank the remainder by possible relief then area. Above the budget we
+        prioritise extensions touching the uphill return or crossing the line
+        from base to road. Deferred blocks still need testing.
+      </p>
+      <p>
+        New proposals must beat at least one previous maximum, gain a target or
+        simplify equal terrain without extra policy needs. Deltas compare with
+        the original footprint. Small differences may reflect grid placement.
+        The six-lot original is reference only. No policy or lookup changes.
+        Grouping by title awaits registry lookup. Sale, rights of way and winter
+        entry remain unknown.
+      </p>
+      <p>
+        We fit annual maximum snow depth to elevation using 1991–2020 JMA
+        normals within 40 km. We adjust the nearest qualifying station to base
+        elevation. ± is residual standard error. Risk means the current mesh
+        exceeds the adjustment by over 30 cm, or its floor margin is smaller
+        than the error. Information only.
+      </p>
+      <a href="snowrecon_p1_bnb.json"
+        >Combination ledger, gate bounds and evidence</a
+      >
+    </details>
+    <small
+      >MOJ 2026 · GSI DEM1A · MLIT · JMA · © OpenStreetMap contributors</small
+    >
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      fmt = (x, n = 2) => (x == null ? "—" : x.toFixed(n)),
+      diff = (x) =>
+        x == null
+          ? "—"
+          : (x > 0 ? "+" : "") +
+            (x !== 0 && Math.abs(x) < 0.01 ? String(x) : fmt(x)),
+      label = (l) => esc(l.ref.所在 + " " + l.ref.地番);
+    const map = L.map("map", { preferCanvas: false, maxZoom: 21 }),
+      pick = $("pick");
+    let control, data, sites, groups;
+    const palette = {
+      clearable: "#53cca7",
+      sliver_review: "#ffb652",
+      "national forest": "#ef857d",
+      blocked: "#89989d",
+      "ski interface": "#ff75b2",
+      "ski-through only": "#89adff",
+    };
+    function draw(s, r, other) {
+      if (control) control.remove();
+      if (groups) Object.values(groups).forEach((l) => l.remove());
+      groups = Object.fromEntries(
+        [
+          "Other block",
+          "Resort interface",
+          "Site",
+          "Proposal",
+          "Steep",
+          "Routes",
+          "Ski area & lift",
+        ].map((k) => [k, L.featureGroup().addTo(map)]),
+      );
+      function add(key, g, color, weight = 2, fillOpacity = 0.08) {
+        return L.geoJSON(g, { style: { color, weight, fillOpacity } }).addTo(
+          groups[key],
+        );
+      }
+      if (other)
+        for (const i of other.lots)
+          add(
+            "Other block",
+            data.lots[i].geometry,
+            "#fa8baa",
+            3,
+            0.15,
+          ).bindTooltip("Alternative · " + label(data.lots[i]));
+      for (let i of s.interfaces) {
+        const l = data.lots[i];
+        add("Resort interface", l.geometry, "#fa7ab9", 1, 0.8)
+          .setStyle({ fillColor: "url(#hatch)" })
+          .bindTooltip(label(l) + " · resort interface · never a lead");
+      }
+      for (let x of Object.values(s.osm))
+        add("Ski area & lift", x.geometry, "#fa7ab9");
+      if (r.steep_mask)
+        add(
+          "Steep",
+          r.steep_mask,
+          SnowReconMap.STYLE.steep.color || "#8020dc",
+          1,
+          0.6,
+        );
+      for (let i of s.lots)
+        add("Site", data.lots[i].geometry, "white", 4, 0.11);
+      if (r !== s.original)
+        for (let i of r.lots)
+          add("Proposal", data.lots[i].geometry, "#ffcc55", 2, 0.09);
+      for (let [key, line] of Object.entries(r.paths || {}))
+        add(
+          "Routes",
+          line,
+          { cat: "#66bbff", lift: "#f795af", natural: "#74ffbc" }[key] ||
+            "#beff73",
+          key === "cat" ? 4 : 2.5,
+        ).bindTooltip(esc(key));
+      for (let i of r.lots || s.lots) {
+        let l = data.lots[i];
+        L.tooltip({ direction: "center", permanent: true })
+          .setLatLng(L.geoJSON(l.geometry).getBounds().getCenter())
+          .setContent(esc(l.ref.地番))
+          .addTo(groups.Site);
+      }
+      const bounds = groups.Site.getBounds().extend(
+        groups.Proposal.getBounds(),
+      );
+      bounds.extend(groups["Other block"].getBounds());
+      const home = () =>
+        map.fitBounds(bounds, { padding: [20, 20], animate: false });
+      home();
+      control = L.control.layers({}, groups).addTo(map);
+      let wide = false;
+      $("zoom").textContent = "Ski context";
+      $("zoom").onclick = () => {
+        wide = !wide;
+        if (wide)
+          map.fitBounds(groups["Ski area & lift"].getBounds().extend(bounds), {
+            padding: [10, 10],
+          });
+        else home();
+        $("zoom").textContent = wide ? "Back to site" : "Ski context";
+      };
+    }
+    function metrics(rows) {
+      return (
+        '<div class="metrics">' +
+        rows
+          .map(
+            ([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function report(s, index = 0) {
+      const entries = Object.entries(s.display),
+        [code, r] = entries[index] || [
+          "reference",
+          { ...s.original, lots: s.lots },
+        ],
+        d = r.delta;
+      $("head").innerHTML =
+        "<h1>" +
+        esc(s.town) +
+        " · " +
+        r.lots.length +
+        " lots</h1><small>" +
+        esc(pick.value) +
+        '</small><div class="gold">' +
+        (s.kept.includes(code)
+          ? "Proposed · "
+          : code === "reference"
+            ? "Existing only · "
+            : "Run 133 · ") +
+        esc(code) +
+        "</div>" +
+        metrics([
+          ["Relief · m", fmt(r.relief_1a)],
+          ["Drop · m", fmt(r.mode === "graded" ? r.graded_5m : r.path_drop_m)],
+          ["V2 · days", fmt(r.capacity?.days)],
+        ]);
+      if (
+        r.gain?.length &&
+        r.gain.every(
+          (g) =>
+            ["vertical_m", "length_m", "drop_m"].includes(g) &&
+            r.delta[g] < 0.01,
+        )
+      )
+        $("head").innerHTML +=
+          '<small class="gold">Sub-centimetre difference · grid sensitivity</small>';
+      if (!r.paths)
+        $("head").innerHTML +=
+          "<small>Earlier alternative · route layers unavailable</small>";
+      $("comparePick").replaceChildren();
+      entries.forEach(([id, x], j) => {
+        let btn = document.createElement("button");
+        btn.textContent =
+          (id === "reference" ? "Original" : j ? "Alternative" : "Lead") +
+          " · " +
+          x.lots.length +
+          " lots";
+        btn.disabled = j === index;
+        btn.onclick = () => report(s, j);
+        $("comparePick").append(btn);
+      });
+      draw(s, r, entries[1 - index]?.[1]);
+      const a = s.snow;
+      $("snow").className = a.mesh_high_risk ? "warn" : "";
+      $("snow").innerHTML =
+        "<h2>Peak snow · cm " +
+        (a.mesh_high_risk ? '<span class="gold"> / high risk</span>' : "") +
+        "</h2>" +
+        metrics([
+          ["G02-12", a.mesh["G02-12"]],
+          ["G02-22", a.mesh["G02-22"]],
+          ["Floor margin", diff(a.margin_cm)],
+        ]) +
+        "<p>Adjusted JMA <b>" +
+        fmt(a.adjusted_cm) +
+        " ± " +
+        fmt(a.se_cm) +
+        "</b> cm</p><small>Base " +
+        fmt(a.base_m) +
+        " m · information only</small><details><summary>Stations within 40 km</summary>" +
+        a.stations
+          .map(
+            (x) =>
+              '<div class="row"><span><a href="' +
+              esc(data.manifest.jma[x.source].url) +
+              '">' +
+              esc(x.station) +
+              "</a>" +
+              (x.id === a.station ? " ★" : "") +
+              " · " +
+              x.period +
+              "<br><small>" +
+              fmt(x.km) +
+              " km · " +
+              x.elevation +
+              " m elevation</small></span><b>" +
+              x.cm +
+              " cm</b></div>",
+          )
+          .join("") +
+        "</details>";
+      $("compare").innerHTML =
+        "<h2>Change from original</h2>" +
+        (d
+          ? metrics([
+              ["Relief · m", diff(d.vertical_m)],
+              ["Length · m", diff(d.length_m)],
+              ["Drop · m", diff(d.drop_m)],
+              ["Days", diff(d.days)],
+              ["New views", esc(d.views.join(", ") || "None")],
+            ])
+          : "") +
+        "<p>" +
+        r.lots.map((i) => label(data.lots[i])).join(" · ") +
+        "</p><p>" +
+        esc(r.mode) +
+        " · " +
+        esc(r.steep_test?.verdict || r.status) +
+        " · road " +
+        fmt(r.road_m) +
+        " m · cat " +
+        fmt(r.cat_km_per_100m) +
+        " km/100 m</p><p>Needs · " +
+        esc(r.needs?.join(", ") || "none") +
+        "</p><p>Bare-earth views · " +
+        esc(r.view.clear.join(", ") || "none confirmed") +
+        "</p><details><summary>Exact measurements</summary><pre>" +
+        esc(
+          JSON.stringify(
+            { ...r, paths: undefined, steep_mask: undefined },
+            null,
+            2,
+          ),
+        ) +
+        "</pre></details>";
+      $("compare").innerHTML +=
+        '<div class="row">Combinations received <b>' +
+        s.count +
+        "</b></div>" +
+        metrics([
+          ["Tested", Object.keys(s.tested).length],
+          ["Pruned", s.pruned.length],
+          ["Deferred", s.budget_deferred.length],
+        ]) +
+        "<p>" +
+        s.kept.length +
+        " new proposals</p><small>Pink outline · alternative. Hatched resort land · never a lead (" +
+        s.interfaces.length +
+        ").</small>";
+      $("travel").innerHTML =
+        "<h2>Getting there · km</h2>" +
+        metrics(
+          Object.entries(r.travel || s.travel).map(([k, x]) => [
+            {
+              strip: "Airstrip",
+              airstrip: "Airstrip",
+              town: "Town",
+              centre: "Town",
+              city50k: "50k",
+              city100k: "100k",
+            }[k] || k,
+            fmt(x, 1),
+          ]),
+        );
+    }
+    function load() {
+      pick.value = sites.includes(location.hash.slice(1))
+        ? location.hash.slice(1)
+        : sites[0];
+      report(data.sites[pick.value]);
+      const s = data.sites[pick.value];
+      $("edges").innerHTML =
+        "<summary>Public overlaps · " +
+        s.public_overlaps.length +
+        "</summary><p>Public edges up to 5 m wide are acceptable for this review. The inherited queue has no new lots. Exact values in m², %, width m.</p>" +
+        s.public_overlaps
+          .map(
+            (x) =>
+              '<div class="row"><span>' +
+              label(data.lots[x.lot]) +
+              " · " +
+              esc(x.decision) +
+              "<br>" +
+              x.m2 +
+              " · " +
+              x.pct +
+              " · " +
+              x.width_m +
+              "</span></div>",
+          )
+          .join("");
+      $("head").dataset.site = pick.value;
+    }
+    fetch("snowrecon_p1_bnb.json")
+      .then((r) => r.json())
+      .then((d) => {
+        data = d;
+        sites = Object.keys(d.sites);
+        pick.replaceChildren(
+          ...sites.map(
+            (id, i) =>
+              new Option(i + 1 + " · " + d.sites[id].town + " " + id, id),
+          ),
+        );
+        pick.onchange = () => (location.hash = pick.value);
+        for (let [id, n] of [
+          ["prev", -1],
+          ["next", 1],
+        ])
+          $(id).onclick = () =>
+            (location.hash =
+              sites[(pick.selectedIndex + n + sites.length) % sites.length]);
+        window.onhashchange = load;
+        load();
+      });
+  </script>
+</html>
