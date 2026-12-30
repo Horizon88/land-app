@@ -231,7 +231,7 @@ export function summary(r){
       'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
       v.lat.toFixed(6)+', '+v.lon.toFixed(6)+' · '+(v.m2/10000).toFixed(2)+' ha',
-      'Owner type, exchange and deed limits, easement map, winter access and sale status unknown.');
+      'Mapped roads do not establish winter access.');
     for(const alt of v.discretion_variants) lines.push('Discretion variant · '+alt.parcel+' · vertical '+alt.vertical_m+' m · '+alt.gate+' '+alt.value+' m · '+(-alt.margin)+' m short of '+alt.threshold+' m');
     for(const strip of v.strips) lines.push(strip.parcel+' · PAD-US strip removed · '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;

@@ -1024,6 +1024,39 @@ def representatives(rows):
     )
 
 
+def attach_pass_checks(sites):
+    """Only attach evidence for the exact confirmed parcel set."""
+    for site in sites:
+        if site["tier"] != "pass":
+            continue
+        key = site["snowrecon_id"]
+        path = ROOT / "data/snowrecon_us_due_diligence" / (key + ".json")
+        if not path.exists():
+            raise ValueError("New pass requires a due-diligence record")
+        d = read(path)
+        if d["id"] != key or sorted(d["parcels"]) != sorted(site["lots"]) or d["lidar"] != site["lidar_class"]:
+            raise ValueError("Due-diligence record does not match the pass")
+        site.update(
+            dossier=str(path.relative_to(ROOT)),
+            checked_on=d["date"] if "date" in d else d["owner_type"]["checked_on"],
+            owner_type=d["owner_type"]["value"],
+            owners_count=d["owner_type"]["owners_count"],
+            ownership_class=d["owner_type"].get("source_class", "unknown"),
+            land_exchange_or_deed_limits=d["land_exchange_or_deed_limits"].get("value", "unknown"),
+            easement_map=dict(
+                status=d["easement_pct"]["status"],
+                easement_pct=d["easement_pct"]["value"],
+                scope=d["easement_pct"]["scope"],
+                recorded_rights="unknown",
+            ),
+            winter_access=d["winter_access"]["value"],
+            nearest_published_plowed_m=d["winter_access"]["nearest_published_plowed_m"],
+            sale_status=d["sale_status"]["value"],
+            availability="unknown",
+        )
+    return sites
+
+
 def publish():
     import gzip
 
@@ -1202,7 +1235,7 @@ def publish():
             report["AK-0"] = "not_validated"
         save(folder / "report.json", report)
         print(state, report["new_sites"], report["known_site_variants"], len(cards))
-    save(OUT / "handoff_dd.json", dict(lane="DD-WEST", sites=dd))
+    save(OUT / "handoff_dd.json", dict(lane="DD-WEST", sites=attach_pass_checks(dd)))
     save(
         OUT / "plan.json",
         dict(

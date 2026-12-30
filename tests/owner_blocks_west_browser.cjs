@@ -32,7 +32,18 @@ const benchmark = rows.find(r=>r.tier==='pass'&&!r.known_site_variant);
       const wa=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us/owner-blocks/west/wa/layouts.json'))).rows;
       const review=await visit(wa.find(r=>r.tier==='steep terrain review'));
       assert.ok(review.includes('contiguity (no owner field)'));
-      const text=await visit(benchmark);
+      const ut=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us/owner-blocks/west/ut/layouts.json'))).rows;
+      const rich=ut.find(r=>r.tier==='pass'&&!r.known_site_variant);
+      for(const row of [rich,benchmark]){
+        await visit(row);
+        const panel=page.locator('[data-dd-new]');
+        assert.equal(await panel.count(),1);
+        const lines=await panel.innerText();
+        for(const label of ['Winter road','Recorded owner type','Mapped easement coverage','Land exchange and deed restrictions','Sale status',
+          row===rich?'common ownership unknown':'company or llc',row===rich?'16.91 km':'no verified plow connection']) assert.ok(lines.includes(label),label);
+        assert.ok((await panel.locator('a').getAttribute('href')).endsWith(row.snowrecon_id+'.json'));
+      }
+      const text=await page.innerText('#triageCard');
       for(const label of ['149.95263671875 m','0.04736328125 m short','Same-owner block','confirmed','winter access',String(benchmark.vertical_m)]) assert.ok(text.includes(label),label);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});

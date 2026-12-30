@@ -143,3 +143,21 @@ def test_unrounded_discretion_alternatives():
     single = next(x for x in triple["discretion_variants"] if x["parcel"] == "43N07E010200")
     assert single["value"] == 149.95263671875
     assert single["margin"] == single["value"] - 150
+
+
+def test_pass_diligence_matches_parcels_and_ledger():
+    leads = w.read(w.OUT / "handoff_dd.json")["sites"]
+    passing = [s for s in leads if s["tier"] == "pass"]
+    assert len(passing) == 2
+    cards = w.read(w.DOC / "dd-new-leads.json")
+    for site in passing:
+        assert site["snowrecon_id"] in cards
+        assert site["land_exchange_or_deed_limits"] == "unknown"
+        assert site["sale_status"] == "no_listing_found" and site["availability"] == "unknown"
+        assert site["easement_map"]["easement_pct"] == 0
+        assert site["easement_map"]["recorded_rights"] == "unknown"
+        expected = "company_or_llc" if site["area"].endswith("ID") else "unknown"
+        assert site["owner_type"] == expected
+        assert w.attach_pass_checks([dict(site)]) == [site]
+        with pytest.raises(ValueError, match="does not match"):
+            w.attach_pass_checks([dict(site, lots=[])])
