@@ -165,6 +165,7 @@
   #triageBg.snow .triage-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:94vh;height:94vh}
   #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
   .snow-nav{display:flex;flex:none;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+  @media(max-width:480px){.snow-nav{gap:3px;padding-inline:5px}.snow-nav .btn{flex:1;line-height:1.1;white-space:normal}}
   .snow-nav .btn{min-height:44px;font-size:15px;font-weight:700}
   @media(max-width:420px){.snow-nav .btn{font-size:13px;padding:5px}}
   #snowKeeps{color:#ffd166;border-color:#997531;background:#302615}
@@ -1358,7 +1359,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return loadedRows();
   }
   let snowRequest=0;
-  let snowDirect=location.hash.split('?')[0] in snowHashes;
+  const researchHash='#snowrecon-research-map';
+  const researchDirect=location.hash===researchHash;
+  let snowDirect=researchDirect || location.hash.split('?')[0] in snowHashes;
   // A code or import link can point to any row in the catalogue.
   if(!location.hash && !location.search){
     try {
@@ -1488,8 +1491,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       westRows.push({...westernListing(v),westGeometry:geometry,westNeighbors:v.neighbors,site:v.site,winterAccess:v.winterAccess});
     }
   }
-  await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
-  await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
+  if(globalThis.location?.hash!=='#snowrecon-research-map'){
+    await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
+    await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
+  }
   let honshuEdge;
   async function loadHonshuEdge(){
     const {card:e}=await readJSON('snowrecon_honshu_edge.json');
@@ -1553,6 +1558,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // Unscoped lists may contain private data from older Sync sessions.
   // Keep them on this device and never use them to seed a new destination.
   let bookScope = '';
+  let researchChanged;
   function bookKey(key){ return bookScope ? key + ':' + bookScope : key; }
   let repoArchives = {};
   const LS_KEY = 'archives_v1';
@@ -1679,6 +1685,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let syncGeneration = 0;
   const bookReads = new Map();
   function showBookStatus(){
+    researchChanged?.();
     const failed = [], waiting = [];
     for(const [kind, state] of bookReads){
       if(state === 'failed') failed.push(kind);
@@ -1893,6 +1900,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function applyRemotePicks(remote){
     roomPicks = remote;
+    researchChanged?.();
     for(const u of Object.keys(shortlist)){
       const k = dealKey(u);
       if(!swipes[k] && !remote[k]){
@@ -4821,6 +4829,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if (scope === bookScope) return;
     bookScope = scope;
     roomDeals = {}; roomArchives = {}; roomPicks = {};
+    researchChanged?.();
     dealConflict = false;
     swipes = scope ? loadSwipes(scope) : {};
     document.getElementById('watchSaveWarning').hidden = true;
@@ -7499,6 +7508,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const nav=`<nav class="snow-nav" aria-label="SnowRecon">
       <button type="button" class="btn" id="snowHome">← Plot Swipe</button>
       ${!snowList && deck[snowIdx] && !decisionEvidence?'<button type="button" class="btn" id="snowCopy" aria-live="polite">Copy link</button>':''}
+      <button type="button" class="btn" id="snowResearch">Research map</button>
       <button type="button" class="btn" id="snowKeeps" aria-pressed="${snowList==='all'}">★ Keeps (<span id="snowKeepsCount">${keeps.size}</span>)</button>
     </nav>`;
     const country=reviews.country(snowTab);
@@ -7528,6 +7538,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         more.append(rejected);
       }
       document.getElementById('snowHome').onclick=closeTriage;
+      document.getElementById('snowResearch').onclick=()=>{
+        const url=new URL(location.href);
+        url.search=''; url.hash=researchHash;
+        location.assign(url);
+      };
       const copy=document.getElementById('snowCopy');
       if(copy) copy.onclick=async()=>{
         const url=new URL(location.href);
@@ -7945,10 +7960,28 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   document.getElementById('map').addEventListener('pointerdown',ensureFull);
   window.addEventListener('hashchange',()=>{
+    if(researchDirect || location.hash===researchHash){location.reload();return;}
     const hash=location.hash.split('?')[0];
     if(hash in snowHashes) openSnowDeck(snowHashes[hash]||loadSnowTab());
   });
-  if(location.hash.split('?')[0] in snowHashes){
+  if(researchDirect){
+    const css=document.createElement('link');
+    css.rel='stylesheet'; css.href='research_map.css'; document.head.append(css);
+    try {
+      const [module]=await Promise.all([import('./research_map.js'),css.sheet || new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;})]);
+      await module.openResearch({
+        readJSON, escHtml, snowMark,
+        cardHash:tab=>Object.keys(snowHashes).find(h=>snowHashes[h]===tab),
+        subscribe(fn){
+          researchChanged=()=>fn(bookScope,bookReads.get('picks'),roomPicks.research,pickRef);
+          researchChanged();
+        }
+      });
+    }catch(error){
+      console.error(error);
+      document.body.textContent='Research map unavailable. Reload to try again.';
+    }
+  } else if(location.hash.split('?')[0] in snowHashes){
     const tab = snowHashes[location.hash.split('?')[0]] || loadSnowTab();
     openSnowDeck(tab);
   } else {

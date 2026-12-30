@@ -1,0 +1,355 @@
+#research {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: #0e1923;
+  color: #edf6fc;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  --aqua: #6ae6dd;
+  --border: #314454;
+  --muted: #adbecc;
+  --pick: #ffdb44;
+}
+#research * {
+  box-sizing: border-box;
+}
+#research :is(button, input, select, .rm-link) {
+  font: inherit;
+  color: inherit;
+  background: #182a39;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  min-width: 0;
+}
+#research :is(button, .rm-link) {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+}
+#research button:hover,
+#research .rm-link:hover {
+  border-color: var(--aqua);
+}
+#research button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#research :focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 1px;
+}
+#research [hidden] {
+  display: none;
+}
+#research :is(header, nav, .rm-row, .rm-tools) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#research header {
+  padding: 12px 18px 6px;
+}
+#research h1 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+#research header svg {
+  color: var(--aqua);
+}
+#research small,
+#research label,
+#research p {
+  color: var(--muted);
+  font-size: 13px;
+}
+#research nav {
+  padding: 6px 18px 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+#research nav button {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+#research [aria-pressed="true"] {
+  color: #affdf4;
+  border-color: #54cec4;
+  background: #124147;
+}
+#research .rm-main {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  border-top: 1px solid var(--border);
+}
+#research .rm-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+#researchMap {
+  position: absolute;
+  inset: 0;
+  background: #21384a;
+}
+#research .rm-tools {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px;
+  gap: 4px;
+  z-index: 1000;
+  background: #0e1923ed;
+  border-radius: 11px;
+  box-shadow: 0 3px 18px #0004;
+}
+#research .rm-tools button {
+  font-size: 13px;
+  padding: 8px;
+}
+#research .rm-legend {
+  position: absolute;
+  bottom: 22px;
+  left: 12px;
+  background: #0e1923ed;
+  color: white;
+  z-index: 500;
+  padding: 9px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+  font-size: 12px;
+}
+#research .rm-legend b {
+  color: var(--pick);
+}
+#research aside {
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  overflow: auto;
+  background: #101e2a;
+  overscroll-behavior: contain;
+}
+#research section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+#research .rm-row {
+  justify-content: space-between;
+}
+#research :is(h2, h3, p) {
+  margin: 0;
+}
+#research h2 {
+  font-size: 16px;
+}
+#research h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#research .rm-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 10px;
+}
+#research .rm-fields :is(select, input) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+#research .rm-fields label {
+  min-width: 0;
+}
+#research :is(input, select) {
+  color: #fff;
+}
+#research input[type="checkbox"] {
+  accent-color: var(--aqua);
+}
+#research .rm-check {
+  display: block;
+  margin-top: 10px;
+}
+#research .rm-detail {
+  background: #172938;
+  display: grid;
+  gap: 10px;
+}
+#research .rm-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#research .rm-numbers strong {
+  display: block;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+#research .rm-detail .rm-row > * {
+  flex: 1;
+  text-align: center;
+}
+#research #researchToggle {
+  background: var(--pick);
+  color: #251e00;
+  border-color: var(--pick);
+}
+#research #researchToggle[aria-pressed="true"] {
+  background: #493d19;
+  color: var(--pick);
+}
+#research summary {
+  cursor: pointer;
+}
+#research .snow-access {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+#research .snow-access summary {
+  color: var(--aqua);
+}
+#research #rmCopy {
+  width: 100%;
+  margin-top: 12px;
+}
+#research .rm-entry {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+#research .rm-entry button:first-child {
+  border: 0;
+  padding: 3px 0;
+  text-align: left;
+  background: transparent;
+  color: var(--pick);
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+#research .rm-entry small {
+  display: block;
+  font-weight: 400;
+}
+#research .rm-entry input,
+#research #rmSearch {
+  width: 100%;
+  margin-top: 8px;
+}
+#research .rm-empty {
+  padding: 12px 0 0;
+}
+#research .rm-dot {
+  display: grid;
+  place-items: center;
+  color: #071723;
+  background: #83f6ee;
+  border-radius: 50%;
+  border: 2px solid #102538;
+  box-shadow:
+    0 0 0 2px #fff9,
+    0 2px 6px #0006;
+  font: bold 13px system-ui;
+}
+#research .rm-dot.picked {
+  background: var(--pick);
+  box-shadow:
+    0 0 0 3px #ffda4570,
+    0 1px 6px #000;
+}
+#research .rm-dot.selected {
+  outline: 3px solid white;
+}
+#research .leaflet-tooltip {
+  white-space: normal;
+  min-width: 170px;
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+#research .rm-sheet {
+  display: none;
+}
+@media (max-width: 760px) {
+  #research header {
+    padding: 6px 10px;
+  }
+  #research header svg {
+    width: 20px;
+  }
+  #research h1 {
+    font-size: 17px;
+  }
+  #research header small {
+    display: none;
+  }
+  #research nav {
+    padding: 3px 10px 8px;
+  }
+  #research .rm-main {
+    display: flex;
+    flex-direction: column;
+  }
+  #research .rm-stage {
+    flex: 1;
+  }
+  #research aside {
+    max-height: 55dvh;
+    flex: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #research aside:not(.open) section {
+    display: none;
+  }
+  #research .rm-sheet {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #192e3d;
+    border: 0;
+    padding: 14px 16px;
+  }
+  #research .rm-tools {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+  }
+  #research .rm-tools button {
+    flex: 1;
+    font-size: 12px;
+    padding: 10px 2px;
+  }
+  #research .rm-legend {
+    font-size: 11px;
+    bottom: 20px;
+    left: 6px;
+  }
+  #research section {
+    padding: 12px;
+  }
+  #research :is(input, select) {
+    font-size: 16px;
+  }
+  #research .rm-detail {
+    gap: 6px;
+  }
+  #research .rm-numbers {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #research .rm-numbers strong {
+    font-size: 14px;
+  }
+}
