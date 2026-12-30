@@ -1348,6 +1348,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${[...(saleTitle[id]||[]),...(subsurface[id]||[])].map(line=>'<div>'+escHtml(line)+'</div>').join('')}
       <a href="${escHtml(href)}" target="_blank" rel="noopener">Lot records and sources</a></section>`;
   }
+  const deedReview=await readJSON('snowrecon_us/deed-15.json').catch(()=>({}));
   const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
   const leadVerdicts=await readJSON('snowrecon_us/lead-verdicts.json').catch(()=>({}));
   const blockEvidence=await readJSON('snowrecon_us/block-meagher.json').catch(()=>({}));
@@ -7980,6 +7981,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${Object.hasOwn(blockEvidence,pid)?`<details class="snow-metrics" data-block-review><summary>Neighbour lidar review · ${pid.startsWith('OBW-')?'discretion only':'two-lot alternative'}</summary><p>${escHtml(blockEvidence[pid])}</p></details>`:''}
         ${Object.hasOwn(crossingChains,pid)?`<section class="snow-metrics" data-access-chain><strong>Getting in</strong> · Travel rights unverified${crossingChains[pid].map(row=>`<div>${escHtml(row.line)} · <a href="snowrecon_us/access-chain/${encodeURIComponent(row.id)}.json" target="_blank" rel="noopener">Crossings</a></div>`).join('')}</section>`:''}
         ${Object.hasOwn(accessRights,pid)?`<div class="snow-metrics" data-access-rights>${escHtml(accessRights[pid])}</div>`:''}
+        ${Object.hasOwn(deedReview,pid)?deedReview[pid].map(line=>`<div class="snow-metrics" data-deed-review>${escHtml(line)}</div>`).join(''):''}
         ${winterAccessLine(r.winterAccess)}
         ${Object.hasOwn(pendingWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-pending-west>${escHtml(pendingWest[pid])}</div>`:''}
         ${Object.hasOwn(lidarWest,pid)?`<div class="snow-metrics" style="overflow-wrap:anywhere" data-lidar-west>${escHtml(lidarWest[pid])}</div>`:''}
