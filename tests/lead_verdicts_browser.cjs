@@ -4,8 +4,8 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
 const {execFileSync}=require('node:child_process');
 const root=path.resolve('docs');
 const {inputs,sites}=require('../data/snowrecon_us_lead_verdicts.json');
-const cards=require('../docs/snowrecon_us/lead-verdicts.json');
-const focus=sites.filter(s=>s.id.startsWith('FSE-')||s.id==='NV-ELKO-7070007-7080091');
+const cards=require('../docs/snowrecon_us/rule6.json');
+const focus=sites.filter(s=>s.id==='MT-4794AFC2C63919B1'||s.id.startsWith('FSE-')||s.id==='NV-ELKO-7070007-7080091');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});
  try{
@@ -28,12 +28,17 @@ const focus=sites.filter(s=>s.id.startsWith('FSE-')||s.id==='NV-ELKO-7070007-708
     const shard=state==='ID'?'id-counties':state==='WA'?(id.startsWith('FSE-309')?'wa-north':'wa-south'):null;
     integration=shard&&!fs.existsSync(path.join(root,'snowrecon_us/fs-edge/'+shard+'.json'))?(shard==='wa-north'?'380':'388'):null;
     console.log(width,id,integration||'main');
-    await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+(state==='NV'?'nevada':'fs-edge'),{waitUntil:'domcontentloaded'});
+    await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+(id.startsWith('MT-')?'owner-blocks':state==='NV'?'nevada':'fs-edge'),{waitUntil:'domcontentloaded'});
     await page.waitForFunction(id=>document.querySelector('.snow-progress')?.innerText.includes(id),id,{timeout:10000});
-    assert.equal(await page.locator('[data-lead-verdict]').innerText({timeout:6000}),cards[id]);
+    assert.equal(await page.locator('[data-lead-verdict]').innerText({timeout:6000}),[cards[id].current.replaceAll('_',' '),cards[id].detail].filter(Boolean).join(' · '));
     await page.waitForSelector('.snow-access',{timeout:6000});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
+   // Exercise the inactive policy in this isolated page only.
+   const id='MT-4794AFC2C63919B1';
+   await page.route('**/index.html*',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(root,'index.html'),'utf8').replace('const RULE6_ALIGNED = false;', 'const RULE6_ALIGNED = true;')}));
+   await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-owner-blocks',{waitUntil:'domcontentloaded'});
+   assert.match(await page.locator('[data-rule6]').innerText({timeout:10000}),/^reportable with stated unknowns .*Unknown: legal access/);
    assert.deepEqual(errors,[]);
    await page.close();
   }
