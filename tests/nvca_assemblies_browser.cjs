@@ -26,6 +26,7 @@ const { chromium } = require("playwright"),
       await page.route(/^https?:\/\/(?!land\.test\/)/, route => route.abort());
       const url = "https://land.test/index.html#snowrecon-nvca-assemblies";
       await page.goto(url, {waitUntil: "domcontentloaded"});
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").check();
       await page.waitForSelector("#snowPinBtn");
       assert.equal(page.url().split("?")[0], url);
@@ -60,6 +61,7 @@ const { chromium } = require("playwright"),
       await page.click("#triSkip");
       await page.waitForFunction(() => document.querySelector("#snowPassed").innerText.includes("1"));
       await page.reload({waitUntil:"domcontentloaded"});
+      if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
       await page.locator("#snowRejected").check();
       await page.waitForSelector("#snowKept");
       assert.match(await page.innerText("#snowKept"), /Kept 1/);
