@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Niseko coast · terrain evidence</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 860px;
+      padding: 16px;
+      color: #eaf6f3;
+      background: #102428;
+      font: 15px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    small,
+    a,
+    summary {
+      color: #97e6ca;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.09em;
+    }
+    h1,
+    h2,
+    p {
+      margin: 6px 0;
+    }
+    h1 {
+      font-size: 25px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    select {
+      width: 100%;
+      margin: 12px 0 4px;
+      padding: 10px;
+      border: 1px solid #5d8a89;
+      border-radius: 6px;
+      background: #1d343b;
+      color: inherit;
+      font-size: 16px;
+    }
+    #map {
+      height: clamp(230px, 37vh, 440px);
+      background: #294549;
+      border-radius: 10px;
+    }
+    #map path {
+      stroke-linejoin: round;
+    }
+    #result {
+      color: #ffdc9f;
+    }
+    section,
+    details {
+      border-top: 1px solid #416067;
+      margin-top: 14px;
+      padding-top: 10px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      margin: 6px 0;
+      gap: 6px;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+    }
+    dt {
+      color: #bad5d4;
+    }
+    summary {
+      cursor: pointer;
+    }
+  </style>
+  <small>RUN 127 · SURVEY EVIDENCE</small>
+  <h1>Niseko west coast</h1>
+  <div id="summary">Loading measurements…</div>
+  <select id="picker" aria-label="Survey assembly"></select>
+  <h2 id="headline"></h2>
+  <p id="result"></p>
+  <div id="map"></div>
+  <p>
+    White outlines mark the assembly. Green marks open neighbours, amber marks
+    review and red marks a block.
+  </p>
+  <div id="metrics"></div>
+  <section>
+    <h2>Getting there</h2>
+    <dl id="travel"></dl>
+    <p>
+      From the footprint centroid · straight line; the inventory may omit local
+      services. <a href="snowrecon_access.md">Airport and population sources</a>
+    </p>
+  </section>
+  <details>
+    <summary>Lots and adjoining land</summary>
+    <div id="lots"></div>
+  </details>
+  <details>
+    <summary>Coverage and closest sets</summary>
+    <div id="towns"></div>
+  </details>
+  <p>
+    <a href="snowrecon_niseko_coast.json"
+      >Measurements, ledger and retry queue</a
+    >
+  </p>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    const by = (id) => document.getElementById(id),
+      fmt = (n) => (n == null ? "unavailable" : n.toFixed(2)),
+      data = await (await fetch("snowrecon_niseko_coast.json")).json();
+    const map = L.map("map", { scrollWheelZoom: false }),
+      layers = L.featureGroup().addTo(map);
+    SnowReconMap.topoLayer(true).addTo(map);
+    const picker = by("picker"),
+      choices = [];
+    const add = (id, text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      by(id).append(p);
+    };
+    by("summary").textContent =
+      "Phase " +
+      data.phase +
+      " · " +
+      data.sites.length +
+      " finds · " +
+      (data.ckan ? "CKAN " + data.ckan.status : "CKAN not queried");
+    for (const [name, t] of [
+      ...Object.entries(data.towns),
+      ["上砂川町", data.kamisunagawa],
+      ...Object.entries(data.phase_b),
+    ]) {
+      if (!t) continue;
+      const closest = t.closest.map((x) => x.join("+"));
+      const rows = t.rows
+        .filter((r) => data.travel[r.id])
+        .sort((a, b) => a.lots.length - b.lots.length);
+      const tally = {};
+      for (const r of t.rows) tally[r.gate] = (tally[r.gate] || 0) + 1;
+      add(
+        "towns",
+        name +
+          " · " +
+          t.rows.length +
+          " sets · " +
+          Object.entries(tally)
+            .map(([gate, n]) => gate + " " + n)
+            .join(" · ") +
+          (rows.length
+            ? " · Closest by vertical deficit: " +
+              closest
+                .map((x) => rows.find((r) => r.lots.join("+") == x)?.id)
+                .join(", ")
+            : "No connected 1–3 lot set reached 3 ha among " +
+              t.eligible +
+              " eligible lots."),
+      );
+      for (const r of rows) {
+        picker.add(
+          new Option(
+            name +
+              " · " +
+              r.lots.length +
+              (r.lots.length === 1 ? " lot · " : " lots · ") +
+              r.id,
+            choices.length,
+          ),
+        );
+        choices.push([name, t, r]);
+      }
+    }
+    const precise = (n) => (n > 0 && n < 0.005 ? n.toPrecision(4) : fmt(n));
+    const overlap = (v) =>
+      precise(v[0]) +
+      " m² · " +
+      precise(v[1]) +
+      "% · max width " +
+      precise(v[2]) +
+      " m";
+    function render() {
+      layers.clearLayers();
+      for (const id of ["metrics", "travel", "lots"]) by(id).replaceChildren();
+      const [name, t, r] = choices[picker.selectedIndex];
+      history.replaceState(null, "", "#" + r.id);
+      const neighbours = new Set(Object.keys(r.adjacent || {}));
+      for (const k of r.lots)
+        for (const j of Object.keys(t.adjoining?.[k] || {}))
+          if (!r.lots.includes(j)) neighbours.add(j);
+      const draw = (g, color, weight) =>
+        L.geoJSON(g, { style: { color, weight, fillOpacity: 0.16 } }).addTo(
+          layers,
+        );
+      function lot(k, inside) {
+        const v = inside ? t.records[k] : data.adjacent[k],
+          role =
+            r.roles?.[k] || (r.growth?.added === k ? r.growth.roles : null);
+        const label = inside ? "Assembly" : "Neighbour";
+        const state = v.blocks.length
+          ? "blocked " + v.blocks.join(", ")
+          : v.review.length
+            ? "review " + v.review.join(", ")
+            : v.land;
+        const line = draw(
+          data.shapes[k],
+          inside
+            ? "white"
+            : v.blocks.length
+              ? "#ff726e"
+              : v.review.length
+                ? "#ffbd53"
+                : "#65e2ac",
+          inside ? 3 : 1.5,
+        );
+        const ref = r.refs?.[r.lots.indexOf(k)];
+        if (ref) {
+          const el = document.createElement("span");
+          el.textContent = ref["地番"];
+          line.bindTooltip(el, { permanent: true });
+        }
+        add(
+          "lots",
+          [
+            label,
+            k.slice(0, 12),
+            role?.join("/"),
+            state,
+            fmt(v.area) + " m²",
+            v.road ? "road contact" : "no road contact",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+        for (const [kind, val] of Object.entries(v.overlaps))
+          add("lots", kind + " · " + overlap(val));
+        if (v.edge)
+          add(
+            "lots",
+            "Beyond the snow cell search area · " +
+              overlap(v.edge) +
+              " · whole outline retained",
+          );
+        return line.getBounds();
+      }
+      for (const k of neighbours) lot(k, false);
+      const bounds = L.latLngBounds([]);
+      for (const k of r.lots) bounds.extend(lot(k, true));
+      if (r.steep_mask) draw(r.steep_mask, "#b378ff", 1);
+      for (const [key, g] of Object.entries(r.paths || {}))
+        draw(g, key === "cat" ? "#55ccff" : "#ffe07a", 3);
+      map.fitBounds(bounds.pad(0.18), { animate: false });
+      by("headline").textContent =
+        r.lots.length +
+        " lot" +
+        (r.lots.length === 1 ? "" : "s") +
+        " · " +
+        name +
+        " · " +
+        (r.basis
+          ? "pending MOJ"
+          : r.audit
+            ? "audited MOJ"
+            : "local MOJ screen");
+      by("result").textContent = r.missing?.length
+        ? r.missing.length + " DEM1A tiles missing · terrain pending"
+        : r.gate === "coarse_relief"
+          ? "Coarse relief shortfall · " +
+            fmt(150 - r.relief) +
+            " m below 150 m"
+          : r.gate === "return"
+            ? "Return shortfall · " +
+              fmt(150 - r.median) +
+              " m below the 150 m median"
+            : r.gate;
+      if (r.seam) add("metrics", "Parcel seam review · " + overlap(r.seam));
+      add(
+        "metrics",
+        fmt(r.ha ?? r.area / 10000) +
+          " ha · coarse relief " +
+          fmt(r.relief) +
+          " m · " +
+          neighbours.size +
+          " neighbours",
+      );
+      if (r.median != null) {
+        add(
+          "metrics",
+          "DEM1A relief " +
+            fmt(r.relief_1a) +
+            " m · median " +
+            fmt(r.median) +
+            " m · p25 " +
+            fmt(r.p25) +
+            " m · steep run " +
+            fmt(r.steep) +
+            " m",
+        );
+        add(
+          "metrics",
+          "Graded 3 m / 5 m · " + fmt(r.graded_3m) + " / " + fmt(r.graded_5m),
+        );
+      }
+      if (r.road_m != null)
+        add(
+          "metrics",
+          "Station to road " +
+            fmt(r.road_m) +
+            " m" +
+            (r.road_m > 1000 ? " · " + fmt(r.road_m - 1000) + " m over" : ""),
+        );
+      if (!r.paths)
+        add(
+          "metrics",
+          r.missing?.length
+            ? "No route verdict without complete DEM1A coverage."
+            : "The terrain screen stopped before cat routing.",
+        );
+      for (const [k, v] of Object.entries({
+        strip: "Airstrip",
+        public: "Public airport",
+        airline: "Airline airport",
+        major: "Major airport",
+        centre: "Town",
+        "50k": "City 50k+",
+        "100k": "City 100k+",
+      })) {
+        const [label, km] = data.travel[r.id][k],
+          dt = document.createElement("dt"),
+          dd = document.createElement("dd");
+        dt.textContent = v;
+        dd.textContent = label + " · " + fmt(km) + " km";
+        by("travel").append(dt, dd);
+      }
+    }
+    picker.selectedIndex = Math.max(
+      0,
+      choices.findIndex(([, , r]) => r.id === location.hash.slice(1)),
+    );
+    picker.onchange = render;
+    render();
+  </script>
+</html>
