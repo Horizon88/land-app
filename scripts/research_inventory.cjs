@@ -57,7 +57,8 @@ async function inventory() {
           const options=rows.map(rankedOption), groups=landRank.lands(options);
           return {id,options:options.map(o=>({
             id:o.r.snowrecon_id,score:o.total,blocked:o.blocked,fields:o.facts,sources:o.sources,
-            country:o.r.cf,location:o.r.review?.town||o.r.review?.area||o.r.metrics?.municipality||
+            survey:o.survey,ceiling:o.ceiling,concern:o.concern,steepReview:o.steepReview,
+            landStatus:o.landStatus,routeDrop:o.routeDrop,country:o.r.cf,location:o.r.review?.town||o.r.review?.area||o.r.metrics?.municipality||
               snowValues.get(o.r.snowrecon_id)?.area||o.r.rg,hidden:!!o.r.rejected
           })),groups:groups.map(g=>g.map(o=>o.r.snowrecon_id))};
         });

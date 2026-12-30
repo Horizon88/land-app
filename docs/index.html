@@ -3346,7 +3346,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const verifiedPlot=r=>{ if(r.land_status && r.land_status!=='no resort or club evidence') return false; const facts=snowFacts(r); return !['owned','operating','overlap'].includes(rankedOption(r).resort) && (!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt','hokkaido-batch','verify-doyu','returns','bst'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
-  let scoreData={}, snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
+  let scoreData={}, scoreRoads={}, snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
   function originalScreen(r){
     const id=r.snowrecon_id||r.code;
     const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
@@ -3406,7 +3406,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         v.return_15_25_m=audit.back??v.return_15_25_m;
         v.vert_above_snowline_m=audit.vertical??v.vert_above_snowline_m;
         v.steep_max_run_m=audit.run??v.steep_max_run_m;
-        v.calibration={...v.calibration,vert_above_floor_m:v.vert_above_snowline_m};
+        const gates={...v.calibration.gates};
+        for(const [key,x] of [['floor',audit.vertical],['capacity',audit.days],['intermediate',audit.back]]){
+          const gate=gates[key];
+          if(gate&&Number.isFinite(x)) gates[key]={...gate,value:x,margin:x-gate.threshold,pass:x>=gate.threshold};
+        }
+        v.private_days=audit.days??v.private_days;
+        v.calibration={...v.calibration,gates,vert_above_floor_m:v.vert_above_snowline_m};
       }
       return v;
     }
@@ -3423,7 +3429,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       v.v2Route=raw;
       if(Number.isFinite(raw?.return_m)) v.return_15_25_m=raw.return_m;
     }
-    if(Number.isFinite(v.road?.distance_m)&&!r.batch&&!r.edge){
+    const access=scoreRoads.roads?.[id];
+    if(access&&!r.batch&&!r.edge){
+      v.accessMeasurement=access;
+      v.osm_road_m=access.m;
+      v.osm_road_class=access.kind;
+      v.road_basis=access.basis;
+      v.routeRoad=true;
+    }else if(Number.isFinite(v.road?.distance_m)&&!r.batch&&!r.edge){
       v.routeRoad=true;
       v.osm_road_m=v.road.distance_m;
       v.osm_road_class=v.road.road_class;
@@ -3434,7 +3447,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowRoadLine(r){
     const v=snowFacts(r);
     if(!Number.isFinite(v.osm_road_m)) return '';
-    const details=[v.road?.basis==='gsi_rdcl'?'GSI 道路中心線 '+v.road.rdCtg:v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
+    const details=[v.accessMeasurement?v.osm_road_class:v.road?.basis==='gsi_rdcl'?'GSI 道路中心線 '+v.road.rdCtg:v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
     return '<div>Road '+v.osm_road_m+' m'+(details.length?' ('+escHtml(details.join(', '))+')':'')+'</div>';
   }
   function snowPermitChip(r){
@@ -3859,8 +3872,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   let snowGrid={}, snowSales={}, iwateReport, frontier=null, currency;
   let snowStory, snowAccess, regionTabs, tabIndex={totals:{},lists:{}};
   async function loadSnowPlanner(){
-    [scoreData,snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
-      readJSON('snowrecon_score_sources.json'),
+    [scoreData,scoreRoads,snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport,currency]=await Promise.all([
+      readJSON('snowrecon_score_sources.json'),readJSON('snowrecon_score_roads.json'),
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -7954,7 +7967,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const resortHold=['owned','operating','overlap'].includes(active.resort);
     const evidenceRow=r.review?{...r,review:{...r.review,
       ...(active.blocked&&r.review.tier==='pass'?{tier:'Not a lead'}:{}),
-      ...(r.cf==='USA'&&active.sources.back==='lidar measurement'?{currentLidar:true,shortfall:null,return_m:active.facts.back,return_15_25_m:active.facts.back,
+      ...(r.cf==='USA'&&active.sources.back==='lidar measurement'?{currentLidar:true,shortfall:null,days:active.facts.days,private_days:active.facts.days,return_m:active.facts.back,return_15_25_m:active.facts.back,
         vertical_m:active.facts.vertical,vert_above_snowline_m:active.facts.vertical,steep_max_run_m:active.facts.run}:{})
     }}:r;
     const details=r.review?reviews.summary(evidenceRow).map(escHtml):null;

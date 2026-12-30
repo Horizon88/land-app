@@ -82,25 +82,44 @@ export function measurements(r,v,count){
 // Historic gate decisions stay available independently of the scored facts.
 export const precedence=[
   'Vertical: use the exact layout’s lidar drop above the floor, then V2 routed drop where the floor clears, then the local above-floor estimate or floor-cleared relief.',
-  'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points.',
-  'Road: use the surveyed layout or mapped route start distance to the outline before older context. Road distance does not establish winter access.',
+  'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points. Japanese route profiles use consecutive 10 m steps on one route, a stricter test than US 30 m downhill chords.',
+  'Road: use the layout audit or nearest mapped line to the plot area. Intersections count as zero. Context lists include eligible tracks. A point-only fallback may overstate distance. Winter access is unverified.',
   'Steepness: prefer exact-layout lidar, then V2 steep share, then mapped terrain. Use the lidar slope mix where measured. Percentages and sustained run lengths are independent. A measured zero counts.'
 ];
 const older='older estimate, not rechecked';
 const lidar='lidar measurement';
 const routed='V2 route estimate · not lidar';
+const mapped='current mapped measurement · not lidar';
+function roadSource(r,v){
+  const access=v.accessMeasurement;
+  if(access){
+    const label={osm_line:'OSM line',context_line:'saved OSM line',
+      point:'road point fallback · line unavailable',legacy:older}[access.basis];
+    return [label,access.kind,access.basis==='legacy'?'':mapped].filter(Boolean).join(' · ');
+  }
+  if(v.routeRoad) return 'road point fallback · line unavailable · not lidar';
+  if(r.deck==='west-us'||r.deck==='bitterroot'||r.snowrecon_id?.startsWith('WEC-')) return 'TIGER · '+mapped;
+  if(r.review||r.edge||v.hb||Number.isFinite(v.road_m)) return 'layout audit · '+mapped;
+  return v.osm_road_m!=null?older:'source unknown';
+}
 export function resolveMeasurements(r,v,count){
   const facts=measurements(r,v,count),sources={};
   const evidence=v.scoreEvidence||{};
   const patch=v.patchReturn;
   const jpLidar=r.cf==='Japan'&&(v.terrain_basis==='dem1a'||r.edge||Number.isFinite(v.median));
-  for(const key of ['vertical','back','road','run','steep','mix']){
-    if(Number.isFinite(facts[key])) sources[key]=older;
+  const original=v.patchReturn!=null||v.activeVertical!=null||v.dem||v.v2Route;
+  const terrain=r.snowrecon_id?.startsWith('WEC-')?'USGS 3DEP · 20 m screen · not lidar':
+    r.review||['west-us','bitterroot'].includes(r.deck)?'current terrain screen · not lidar':
+    original?older:'source unknown';
+  for(const key of ['vertical','back','run','steep','mix']){
+    if(Number.isFinite(facts[key])) sources[key]=terrain;
   }
+  if(Number.isFinite(facts.road)) sources.road=roadSource(r,v);
+  if(Number.isFinite(facts.days)) sources.days=v.v2Route||r.cf==='Japan'&&v.capacity?.find?.(x=>x.tier===0)?
+    'V2 capacity · not lidar':r.review||v.calibration||v.hb?'layout capacity model':'source unknown';
   if(jpLidar){
     for(const key of ['vertical','run']) if(sources[key]) sources[key]=lidar;
   }
-  if(v.routeRoad) sources.road='mapped route start · not lidar';
   if(v.v2Route){
     if(Number.isFinite(v.v2Route.drop)&&v.floorOK===true){
       facts.vertical=v.v2Route.drop;
@@ -123,14 +142,47 @@ export function resolveMeasurements(r,v,count){
     facts.steep=evidence.share;
     sources.steep='V2 terrain estimate · not lidar';
   }
-  for(const key of ['vertical','back','steep','run','mix']){
+  for(const key of ['vertical','back','steep','run','mix','days']){
     const x=evidence.lidar?.[key];
     if(Number.isFinite(x)){
       facts[key]=x;
       sources[key]=lidar;
     }
   }
-  return {facts,sources,patch,patchSource:jpLidar?lidar:older};
+  const drop=v.v2Route?.drop;
+  const routeDrop=Number.isFinite(drop)&&sources.vertical!==routed?drop:undefined;
+  return {facts,sources,patch,patchSource:jpLidar?lidar:older,routeDrop,
+    survey:lidarVerdict(v,sources,jpLidar)};
+}
+
+// Only a completed gate decision is a pass or failure. Terrain measurements
+// alone (including Japan's natural-route profiles) do not certify all gates.
+function lidarVerdict(v,sources,jpLidar){
+  const a=v.scoreEvidence?.lidar;
+  const misses=a?.failed?.filter(k=>k!=='steep'||!steepReview(v));
+  const checks={
+    intermediate:['Return',a?.back,150,'m'],floor:['Above floor',a?.vertical,150,'m'],
+    capacity:['Fresh tracks',a?.days,3,'days'],steep:['Steep run',a?.run,100,'m']
+  };
+  const gaps=keys=>keys.map(key=>{
+    const [name,x,limit,unit]=checks[key]||[];
+    if(!Number.isFinite(x)) return key;
+    const gap=Math.abs(limit-x).toFixed(1);
+    return name+' '+x.toFixed(1)+' '+unit+' · '+gap+' '+unit+
+      (key==='steep'?' over ':' short of ')+limit+' '+unit;
+  }).join(' · ');
+  if(misses?.length) return {status:'failed',label:'Failed lidar check · '+gaps(misses)};
+  if(a?.status==='weakened'){
+    const keys=Object.keys(checks).filter(k=>k!=='steep'&&checks[k][1]<checks[k][2]);
+    return {status:'review',label:'Lidar check · discretion only · '+gaps(keys)};
+  }
+  if(a?.status?.startsWith('confirmed')||a?.failed?.length&&misses.length===0){
+    const review=a.status==='confirmed_with_steep_review'||steepReview(v);
+    return {status:'passed',label:review?'Passed lidar with steep terrain review':'Passed lidar check'};
+  }
+  if(jpLidar||Object.values(sources).includes(lidar))
+    return {status:'partial',label:'Lidar measurements · no full lidar verdict'};
+  return {status:'none',label:'No lidar check'};
 }
 
 // Never pair an independently sorted ID array with polygon positions.
@@ -378,6 +430,8 @@ export function panel(group,current,rank,mark,esc){
     </details>
     ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
     ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
+    <div class="land-lidar">${esc(current.survey.label)}</div>
+    ${current.routeDrop!=null?`<small>V2 routed drop ${current.routeDrop} m · before snow-floor checks</small>`:''}
     ${current.concern?`<div class="land-review">${esc(current.concern)}</div>`:''}
     ${current.landStatus==='owner not checked'?'<div>owner not checked</div>':''}
     ${current.steepReview?`<div class="land-review"><b>Steep terrain review</b> · Mapped cat and ski routes avoid sustained slopes over 35°. The raw steepness gate still fails. Avalanche safety is unknown.</div>`:''}

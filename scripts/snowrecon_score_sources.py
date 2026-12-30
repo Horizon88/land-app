@@ -25,11 +25,15 @@ def lidar():
             return
         m = dict(vertical=metrics.get("vert_above_floor_m", metrics.get("vertical_m")),
                  back=metrics.get("return_m"), run=metrics.get("steep_max_run_m"),
-                 steep=metrics.get("pct_35p"))
+                 steep=metrics.get("pct_35p"), days=metrics.get("days"))
         values = {k: v for k, v in m.items() if type(v) in (float, int)}
         if values:
             check = (row or {}).get("lidar_check") or (row or {}).get("check") or metrics.get("check") or {}
-            if check.get("status") == "fails_on_lidar":
+            # US audits use the active four-rider model in snowrecon_us_gates.
+            status = check.get("status")
+            if status:
+                values["status"] = status
+            if status == "fails_on_lidar":
                 values["failed"] = sorted(check.get("misses") or check.get("failed") or [])
             out[pid] = dict(values, source=source)
 
@@ -67,8 +71,15 @@ def lidar():
     benewah = read("benewah_lidar")
     if benewah["status"] == "measured":
         add(benewah["id"], benewah["metrics"], "benewah_lidar", benewah)
+    # Some lists directly publish the measured layout inside the card.
+    for path in ("fs-edge/mt", "owner-blocks/west/id/layouts"):
+        for row in json.loads((DOCS / f"snowrecon_us/{path}.json").read_bytes())["rows"]:
+            pid, status = row["snowrecon_id"], row.get("lidar_class")
+            if pid not in out and status in ("confirmed", "confirmed_with_steep_review", "weakened"):
+                add(pid, row, path, {"check": {"status": status}})
     sweet = json.loads((DOCS / "snowrecon_us/sweetgrass/sweetgrass.json").read_bytes())
-    add(sweet["card"]["snowrecon_id"], sweet["rows"][sweet["card"]["sweetGrass"]], "sweetgrass")
+    original = sweet["rows"][sweet["card"]["sweetGrass"]]
+    add(sweet["card"]["snowrecon_id"], original, "sweetgrass", {"check": original})
     # The survey's HON rows use the published footprint. A-* search buffers
     # and the neighbouring lot groups do not measure those footprints.
     survey = json.loads((DOCS / "snowrecon_honshu_swarm_a.json").read_bytes())
