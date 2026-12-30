@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'sapporo-verified':'Sapporo · Whole lots',
   'furano-verified':'Furano · MOJ lots',
   'sweetgrass':'Hokkaido · Adjoining lots',
   alaska:'Alaska',
@@ -35,6 +36,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
+japan.add('sapporo-verified');
 japan.add('furano-verified');
 japan.add('sweetgrass');
 japan.add('verified-fringe');
@@ -96,6 +98,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
     if(tab==='furano-verified') return (await import('./snowrecon_furano_verified.js')).cards(readJSON);
     if(tab==='sweetgrass') return (await import('./snowrecon_sweetgrass_niseko.js')).cards(readJSON);
     if(tab==='verified-fringe') return (await import('./snowrecon_verified_fringe.js')).cards(readJSON);
@@ -161,10 +164,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       }));
     }
     if(tab==='owner-blocks'||tab==='owner-windows'){
-      const [{rows},skiAreas]=await Promise.all([
+      const states=tab==='owner-blocks'?['id','wy','wa','or','nv','ut','ak']:[];
+      const [skiAreas,...shards]=await Promise.all([
+        readJSON('snowrecon_us/owner-windows/ski-areas.json'),
         readJSON('snowrecon_us/'+tab+'/layouts.json'),
-        readJSON('snowrecon_us/owner-windows/ski-areas.json')
+        ...states.map(state=>readJSON('snowrecon_us/owner-blocks/west/'+state+'/layouts.json'))
       ]);
+      const rows=shards.flatMap(s=>s.rows);
       return rows.map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:v.cat_line.length && v.descent.length?{ski:v.descent,road:v.cat_line}:null
@@ -275,6 +281,22 @@ export function summary(r){
     for(const strip of v.strips) lines.push('Public strip removed · '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     if(v.area==='Matsu, AK') lines.push('2022 Mat-Su snapshot · current boundaries unverified');
     lines.push('Exchange, restrictions, easements, winter access and sale status unknown');
+    return lines;
+  }
+  if(v.block_basis && v.lidar_class){
+    const lines=[v.area+' · '+v.parcel,
+      v.tier+' · '+(v.known_site_variant?'known site variant':'new site')+' · '+v.lidar_class,
+      v.same_owner?'Same-owner block · title unverified':v.block_basis==='same_owner'?'Single parcel · same-owner search':v.block_basis+' · common ownership unknown'];
+    if(!v.gates.steep.pass) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
+    if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
+    lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+      'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
+      'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
+      'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
+      v.lat.toFixed(6)+', '+v.lon.toFixed(6)+' · '+(v.m2/10000).toFixed(2)+' ha',
+      'Mapped roads do not establish winter access.');
+    for(const alt of v.discretion_variants) lines.push('Discretion variant · '+alt.parcel+' · vertical '+alt.vertical_m+' m · '+alt.gate+' '+alt.value+' m · '+(-alt.margin)+' m short of '+alt.threshold+' m');
+    for(const strip of v.strips) lines.push(strip.parcel+' · PAD-US strip removed · '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;
   }
   if(v.cat_line && v.descent && typeof v.same_owner==='boolean'){
