@@ -22,7 +22,7 @@ export const regions = {
   'pnw-assemblies':'Pacific Northwest · assemblies',
   'orwa-assemblies-3':'OR / WA · return extensions',
   'pnw-sweep':'Pacific Northwest', 'id-sweep':'Idaho high ground',
-  'fs-edge':'Forest edges · ID, WY, UT, OR, NV',
+  'fs-edge':'Forest edges · ID, WY, UT, OR, NV and MT',
   'owner-blocks':'Montana · connected parcels', 'owner-windows':'Montana · extended search',
   clearwater:'Clearwater', 'swan-bigbelt':'Swan & Big Belts',
   'bigbelt-seam':'Big Belt seam', swmt:'Southwest Montana',
@@ -156,17 +156,21 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
-        ...['id','wy','ut','or','nv'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        readJSON('snowrecon_us/fs-edge/mt/access.json'),
+        ...['id','wy','ut','or','nv','mt'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
       for(const [id,values] of Object.entries(west.plots)){
         plots[id]=values.map((value,i)=>i%2 ? value : value+access.points.length);
       }
-      registerAccess(tab,{plots,points:[...access.points,...west.points]});
+      for(const [id,record] of Object.entries(montana.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+access.points.length+west.points.length);
+      }
+      registerAccess(tab,{plots,points:[...access.points,...west.points,...montana.points]});
       return states.flatMap(s=>s.rows).map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
         studyRoutes:{ski:v.descent,road:v.cat_line}
@@ -274,6 +278,8 @@ export function summary(r){
       lines.push((s.gate==='intermediate'?'Return':s.gate)+' '+s.value+' m · '+(-s.margin)+' m short of '+s.threshold+' m · discretion only');
     }
     if(v.tier==='near') lines.push('Capacity '+(-v.margin)+' days short of '+v.gates.capacity.threshold+' days');
+    if(v.lidar_class==='no_lidar') lines.push('No 1 m product in the USGS index · 10 m measurements shown');
+    if(v.road_status==='no intersecting road') lines.push('Road reach unverified · no mapped private connection');
     if(v.reason) lines.push('Lidar pending · '+v.reason+' · 10 m measurements shown');
     lines.push('Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'Above floor '+v.vertical_m+' m · R0 floor '+v.floor_m+' m',
