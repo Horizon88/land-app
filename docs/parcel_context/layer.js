@@ -54,7 +54,13 @@ export async function attach(map, region, id, fallback, host = map) {
   const pane = map.createPane('parcelContext');
   pane.style.zIndex = 390;
   pane.style.pointerEvents = 'none';
-  const renderer = L.canvas({pane:'parcelContext', padding:0.15});
+  // Switching grid modes removes the map while a redraw can still be queued.
+  const ParcelCanvas = L.Canvas.extend({
+    _redraw() {
+      if (this._ctx) L.Canvas.prototype._redraw.call(this);
+    }
+  });
+  const renderer = new ParcelCanvas({pane:'parcelContext', padding:0.15});
   if (host !== map) {
     const sync = () => { pane.hidden = !map.hasLayer(host); };
     host.on('add remove', sync);
