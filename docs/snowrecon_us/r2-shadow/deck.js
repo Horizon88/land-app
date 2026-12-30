@@ -48,6 +48,12 @@ export function register(base, catalog, metrics, verdict, filters, context) {
       context().escHtml(v.area)+' · '+v.parcels.length+' lot'+(v.parcels.length===1?'':'s')+
       (v.bitterroot?' · Bitterroot':'')+'</div>';
   }
+  function lidarLine(info) {
+    if (!info || info.lidar === 'not_checked') return 'Lidar: not checked';
+    if (info.lidar === 'holds') return 'Lidar: holds';
+    const gates = info.failed.map(g => g === 'intermediate' ? 'return' : g);
+    return 'Lidar: fails (' + gates.join(', ') + ', Δ ' + format(info.return_delta_m) + ' m)';
+  }
   function details(r,deck) {
     if(!r.r2State) return metrics(r,deck);
     const {escHtml,snowValues}=context(), v=snowValues.get(r.snowrecon_id);
@@ -67,6 +73,7 @@ export function register(base, catalog, metrics, verdict, filters, context) {
       <div>Private tracked · ${format(v.days_without_refill)} days · road ${format(v.road_m)} m</div>
       ${v.bitterroot?'<div>Regional lidar confirmed 0 of 14 other sites. This parcel group was outside that study.</div>':''}
       <div>${v.routeDetail?"Original 10 m R2 result · would pass? ":"Would pass if R2 adopted? "}${escHtml(v.would_pass_if_R2)}</div>
+      <div class="r2-lidar">${escHtml(lidarLine(v.lidar_v2))}</div>
       ${routeLine(v.routeDetail)}${evidence}</div></details>`;
   }
   return [()=>request ||= readSites().catch(error=>{request=null; throw error;}),plots,tabs,details,status,filter];

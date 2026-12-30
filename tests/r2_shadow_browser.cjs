@@ -92,6 +92,7 @@ const { chromium } = require("playwright"),
       assert.ok(await page.locator("#snowExport").isVisible());
       assert.ok((await progress.innerText()).includes(id));
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]:visible');
+      assert.equal(await page.innerText('.r2-lidar'), 'Lidar: fails (return, Δ '+check.return_delta_m.toFixed(2)+' m)');
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="3"]');
       await page.waitForSelector(".snow-steepness canvas", {state:"attached"});
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
@@ -119,6 +120,11 @@ const { chromium } = require("playwright"),
       assert.ok((await progress.innerText()).includes(second.snowrecon_id));
       assert.match(await page.innerText('#snowVerdict'),/R2 shadow/);
       assert.match(await page.innerText('#r2Evidence'), /R2 discretion · floor · 146\.25314354946727 m · 3\.74685645053273 m under 150 m/);
+      assert.equal(await page.innerText('.r2-lidar'), 'Lidar: not checked');
+      const held=routes.rows.find(r=>r.state==='MT' && !r.lidar_flip);
+      await page.goto('https://land.test/index.html?plot='+held.id+'#snowrecon-r2-shadow');
+      await page.waitForFunction(id=>document.querySelector('.snow-progress')?.innerText.includes(id),held.id);
+      assert.equal(await page.innerText('.r2-lidar'), 'Lidar: holds');
       assert.deepEqual([...new Set(requested)].sort(), ['snowrecon_us_r2_route_detail.json','summary.json', ...Object.keys(require('../docs/snowrecon_us/r2-shadow/summary.json').states).map(s=>s.toLowerCase()+'.json')].sort());
       assert.deepEqual(errors, []);
       await page.close();
