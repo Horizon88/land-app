@@ -167,6 +167,9 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         const north=await readJSON('snowrecon_us/owner-blocks/west/id/lidar-north.json');
         rows.push(...north.rows);
         for(const v of rows) v.northLidar=north.lines[v.snowrecon_id];
+        const audit=await readJSON('snowrecon_us/lidar-blocks-wywaut.json').catch(()=>({rows:[],lines:{}}));
+        rows.push(...audit.rows);
+        for(const v of rows) v.blockLidar=audit.lines[v.snowrecon_id] ?? v.blockLidar;
       }
       return rows.map(v=>({
         ...westernListing({...v,deck:'west-us'}),review:{...v,skiAreas:skiAreas[v.snowrecon_id]},plotGeometry:v.geometry,members:v.parcel_shapes,
