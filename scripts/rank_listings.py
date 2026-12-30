@@ -124,8 +124,13 @@ def market_area(r):
 def thai_tenure(r):
     """Classify the interest offered, not just the underlying deed. Preserve raw tenure."""
     fields = ("tenure", "ownership", "land_ownership", "ownership_type", "title_deed", "deed_type",
-              "t", "title", "name", "desc", "description", "perks", "title_note")
+              "title", "name", "desc", "description", "perks", "title_note")
     text = " ".join(str(r.get(k) or "") for k in fields).casefold()
+    # Several Thai merges stamp a default deed on every row, including BAM's
+    # apartment "Freehold". DotProperty's bare Chanote is extracted from the ad.
+    deed = str(r.get("t") or "").strip().casefold()
+    if not re.match(r"chanote\s*\((?:thai|verify)\)", deed) and deed != "freehold":
+        text += " " + deed
     text = re.sub(r"[-_‐‑–—]+", " ", text)
     # Verified Santikhiri Estate plots convey a lease plus a company share.
     # Portal rows can give only the underlying Chanote and the project slug.
@@ -136,15 +141,22 @@ def thai_tenure(r):
                               str(r.get("name") or r.get("title") or ""), re.I))):
         return "company_share"
     if (r.get("company_owned") is True or r.get("share_transfer") is True
-            or any(str(r.get(k)).casefold() in ("company", "share", "shares", "thai company")
+            or any(str(r.get(k)).casefold() in ("company", "share", "shares", "thai company", "บริษัท", "บริษัทไทย")
                    for k in ("tenure", "ownership", "land_ownership", "ownership_type"))
+            or re.search(r"พร้อม\s*บริษัท|ในนาม\s*บริษัท|(?:^|\s)บริษัท(?:ไทย)?(?=\s|$)|ถือหุ้น|โอนหุ้น|ขายหุ้น", text)
             or re.search(r"\b(?:bvi|sharehold(?:ing|er)?|(?:estate|company|equity|ownership) shares?"
                          r"|shares? (?:sale|transfer|structure|in (?:a |the )?company)|company (?:owned|ownership|sale|transfer)"
-                         r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b|โอนหุ้น|ขายหุ้น", text)):
+                         r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
         return "company_share"
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
+    # A lease option does not make the sale price a lease premium. Remove
+    # only the option wording so separate evidence of a lease still wins.
+    offer = re.sub(r"\b(sale|free\s*hold)\s*(?:or|and|&|/)\s*(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?\b",
+                   r"\1", text)
+    offer = re.sub(r"\blease\s+to\s+own\b", "", offer)
     if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(r"\blease(?:\s*hold|d)?\b|\b30\s*(?:years?|yrs?|y)\b|สิทธิการเช่า|เช่าระยะยาว|เช่า\s*30", text)):
+            or re.search(r"\blease(?:\s*hold|d)?\b|\b30\s*(?:years?|yrs?|y)\s*term\b"
+                         r"|สิทธิการเช่า|เช่าระยะยาว|เช่า\s*30", offer)):
         return "leasehold"
     if title_quality in ("ns3", "ns3g", "other") or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text):
         return "unknown"
@@ -153,9 +165,15 @@ def thai_tenure(r):
     return "unknown"
 
 
+def tenure_pool(r):
+    """Unlabelled Thai sales can support ordinary sales, never leases or shares."""
+    tenure = r.get("tenure_class")
+    return tenure if tenure in ("leasehold", "company_share") else None
+
+
 def indicative_only(r, n, local):
     """Use low confidence instead of a fixed haircut: lease terms and share rights vary.
-    Unknowns can only support other unknowns, with at least ten nearby peers.
+    Unknown subjects still require ten local peers from the ordinary sale pool.
     """
     return r.get("cf") == "Thailand" and (
         not local or r["tenure_class"] in ("leasehold", "company_share")
@@ -255,7 +273,9 @@ def flag_thai_price_outliers(rows, urls):
             district = ""
         elif not region or not district:
             continue
-        districts[region, district, thai_tenure(r)].append((r, r["usd"] * 1600 / size))
+        # The 5% unit-error screen needs the whole district even for rare
+        # interests. This median never supplies a valuation or rank points.
+        districts[region, district].append((r, r["usd"] * 1600 / size))
 
     for plots in districts.values():
         values = sorted(unit for r, unit in plots if r.get("pin_flag") != "at sea")
@@ -295,8 +315,10 @@ def local_comp(r, key, n, mid, ratio, cohort=None):
     if key[1] == "land" or key[1].endswith("_plot"):
         comp["usd_rai"] = round(mid * 1600, 2)
     low = indicative_only(r, n, cohort.radius_km if cohort else comp["scope"] == "area")
+    if r.get("cf") == "Thailand" and needs_discount_verification(ratio, n):
+        low = True
     if cohort:
-        low = low or bool(r.get("pin_flag")) or needs_discount_verification(ratio, n)
+        low = low or bool(r.get("pin_flag"))
         comp.update(scope="radius" if cohort.radius_km else "region", radius_km=cohort.radius_km,
                     view_matched=cohort.view_matched, confidence="low" if low else "local")
     elif len(key) == 6:
@@ -452,7 +474,7 @@ def bench_keys(r, basis, size):
     region, district = market_area(r)
     limits = BENCH_BANDS.get(basis[:4])
     band = bisect_right(limits, size) if limits else None
-    basis = (basis, r.get("tenure_class"))
+    basis = (basis, tenure_pool(r))
     places = [("district", (region, district)) if region and district else None,
               ("region", (region, None)) if region else None, ("country", (None, None))]
     return [(level, (basis, cf, *place, band), (basis, cf, *place, None))
@@ -765,6 +787,9 @@ def score(r, groups, duplicate=False, cohort=None):
             n = len(values) - 1
             r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
             if needs_discount_verification(ratio, n):
+                if r.get("cf") == "Thailand":
+                    # Sparse evidence after tenure filtering is not a bad ask.
+                    break
                 warnings.append("⚠ verify price and area")
                 points -= w["outlier"]
                 blocked = True
@@ -830,9 +855,14 @@ def score(r, groups, duplicate=False, cohort=None):
     # A thin local market only withholds price points. It never forces weak on
     # its own: an otherwise clean row is judged as if priced at parity (half
     # the percentile credit); any ⚠ penalty keeps the usual floor. Deal
-    # promotion stays blocked via comp_thin_n.
+    # promotion stays blocked via comp_thin_n or low confidence. Keep
+    # comp_thin_n for the actual count within 10 km, not a selected subset.
+    comp = r.get("comp") or {}
+    thin = "comp_thin_n" in r or (comp.get("confidence") == "low"
+                                  and comp.get("scope") in ("radius", "area")
+                                  and comp["n"] < MIN_DEEP_DISCOUNT_PEERS)
     soft = r.get("pin_flag") == "at sea" or (
-        "comp_thin_n" in r and not warnings and result + w["percentile"] / 2 >= 25)
+        thin and not warnings and result + w["percentile"] / 2 >= 25)
     r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -863,7 +893,7 @@ def rank_listings(rows):
             size = area(r)
             if unit > 0 and size > 0 and not r.get("loc_approx"):
                 _, kind, region = keys[0][:3]
-                key = (region, kind, not_buildable(r), r["tenure_class"])
+                key = (region, kind, not_buildable(r), tenure_pool(r))
                 view = None if r.get("pin_flag") else number(r.get("view_score"), None)
                 peer = th_local_comps.Peer(size, unit, r["lat"], r["lon"], view)
                 # An at-sea pin (often a portal placeholder such as 10.0, 98.0)
@@ -873,7 +903,7 @@ def rank_listings(rows):
                 subjects[id(r)] = (key, peer)
         elif unit > 0:
             for key in keys:
-                buckets[r.get("tenure_class"), key].append(unit)
+                buckets[tenure_pool(r), key].append(unit)
         countries[r.get("cf")] += 1
     local.prepare()
     groups = defaultdict(dict)
@@ -884,7 +914,7 @@ def rank_listings(rows):
     candidates = defaultdict(list)
     for r in rows:
         cohort = local.select(*subjects[id(r)]) if id(r) in subjects else None
-        if score(r, groups[r.get("tenure_class")], duplicate=urls[r.get("u")] > 1, cohort=cohort):
+        if score(r, groups[tenure_pool(r)], duplicate=urls[r.get("u")] > 1, cohort=cohort):
             candidates[r["cf"]].append(r)
     for cf, market in candidates.items():
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))

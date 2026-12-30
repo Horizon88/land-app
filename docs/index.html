@@ -4183,7 +4183,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.pin_flag) return '<div class="note-warn">⚠ Verify map pin · view excluded from ranking</div>';
     if(c?.confidence==='low' || r.comp_thin_n!=null){
       const basis=c ? ' · '+fmtUsd(c.fair_usd)+' estimate from '+Number(c.n)+' asks · '+compBasis(c) : '';
-      const sample=r.comp_thin_n!=null ? Number(r.comp_thin_n)+' comparable asks within 10 km' : 'verify price and area';
+      const sample=r.comp_thin_n!=null ? Number(r.comp_thin_n)+' comparable asks within 10 km'
+        : ['leasehold','company_share'].includes(r.tenure_class) ? 'verify tenure terms'
+        : c?.scope==='region' ? 'regional estimate only' : 'too few comparable asks for a discount';
       return '<div class="note-warn">Low confidence · '+sample+basis+'</div>';
     }
     if(!supportedPrice(r) || !Number.isFinite(c?.discount_pct)) return '';

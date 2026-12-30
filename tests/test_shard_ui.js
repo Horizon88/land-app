@@ -574,6 +574,10 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
     assert.equal(api.fairValue(row),null);
   }
   assert.match(api.compNote(thin),/Low confidence · 4 comparable asks within 10 km/);
+  const smallPool={...deal,tenure_class:'freehold',comp:{...comp,confidence:'low'}};
+  assert.match(api.compNote(smallPool),/Low confidence · too few comparable asks for a discount/);
+  assert.doesNotMatch(api.compNote(smallPool),/verify price|within 10 km/i);
+  assert.match(api.compNote({...smallPool,tenure_class:'leasehold'}),/verify tenure terms/);
   assert.match(api.compNote(badPin),/Verify map pin/);
   state.sortKey='view_score';
   assert.equal(api.sortRows([badPin,{view_score:1}])[0].view_score,1);
