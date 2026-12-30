@@ -1283,6 +1283,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
+  const neighbourEvidence=await readJSON('snowrecon_us/neighbour-evidence.json').catch(()=>({}));
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const saleTitle=await readJSON('snowrecon_us/sale-title.json').catch(()=>({}));
   function saleTitlePanel(id){
@@ -7821,6 +7822,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${typeof neighbourEvidence!=='undefined' && Object.hasOwn(neighbourEvidence,pid)?`<div class="snow-metrics" data-neighbour-evidence style="overflow-wrap:anywhere">${escHtml(neighbourEvidence[pid])}</div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
         ${westEvidence(pid,r.review)}
         ${typeof saleTitlePanel==="function"?saleTitlePanel(pid):""}
