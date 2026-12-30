@@ -8,13 +8,16 @@ import snowrecon_story as story
 from snowrecon_inputs import ROOT, STORY, STORY_FACTS
 
 # Review all free text (including resort labels) and evidence before updating.
-REVIEWED = "2fb9d5ae4aad5d32b1434d2b13f9845df919739d1017d77bc57461e7fc333a4d"
+REVIEWED = "2c527ccbf639d2703d4e7440fca95d9e25d8947991edb59ce0fe66f4e086767c"
 
 
 def reviewed_digest():
     h = hashlib.sha256()
     images = sorted((ROOT / "docs/evidence/site_story").iterdir())
     assert len(images) == 6 and all(p.suffix == ".png" for p in images)
+    japan = sorted((ROOT / "docs/evidence/site_story_jp").glob("*.png"))
+    assert {p.stem for p in japan} == {"HON-010-390", "HON-013-390", "HON-018-390", "HB-001-390"}
+    images.extend(japan)
     paths = [
         ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources")
     ]

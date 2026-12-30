@@ -48,6 +48,14 @@ export function storyBlock(data, esc) {
       (hit.inside ? "" : " " + hit.km + " km")
     );
   }
+  function conflict(id) {
+    const row = data.plots[id];
+    if (!row?.operating.inside) return "";
+    const use = row.facts?.current_use?.value;
+    if (use === "suspension reported, reopening unknown") return "suspension";
+    if (use === "reported closed despite map status") return "closure";
+    return "";
+  }
   function render(id, tab, reasons = "") {
     const r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return reasons;
@@ -187,8 +195,8 @@ export function storyBlock(data, esc) {
         (name || "Resort identity unknown") +
           " · opened " +
           (f.resort?.opened || "unknown") +
-          " · closed " +
-          (f.resort?.closed || "unknown"),
+          (conflict(id) === "suspension" ? " · reopening unverified" :
+            (conflict(id) ? " · reported closure " : " · closed ") + (f.resort?.closed || "unknown")),
       );
       if (f.history_note?.text_en) more.push(f.history_note.text_en);
     }
@@ -257,5 +265,5 @@ export function storyBlock(data, esc) {
       "</details></section>"
     );
   }
-  return { render };
+  return { render, conflict };
 }

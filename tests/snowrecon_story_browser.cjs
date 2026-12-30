@@ -53,6 +53,8 @@ async function main() {
         ["FSE-122-ID-773CACE2BBBFCB43", "fs-edge", /116\.5°/],
         ["OBW-ID-57737C85B85AEF0C", "owner-blocks", /298\.4°/],
         ["HON-010", "honshu", /286.8°/],
+        ["HON-013", "honshu", /conflict: map open vs reported suspension/],
+        ["HON-018", "honshu", /conflict: map open vs reported closure/],
         ["HB-001", "hokkaido-batch", /snow hold/],
         ["MT-4794AFC2C63919B1", "owner-blocks", /steep terrain review/],
       ]) {
@@ -64,7 +66,7 @@ async function main() {
         assert.match(await block.innerText(), match);
         assert.ok(await block.evaluate((el) => el.parentNode.scrollWidth <= el.parentNode.clientWidth));
         assert.equal(await page.locator(".snow-body .snow-access").count(), 1);
-        if (process.argv.includes("--capture")) {
+        if (process.argv.includes("--capture") && !["HON-013", "HON-018"].includes(id)) {
           const dir = path.join(root, "evidence/site_story");
           fs.mkdirSync(dir, { recursive: true });
           await page.screenshot({ path: path.join(dir, id + "-" + width + ".png") });
@@ -73,6 +75,14 @@ async function main() {
         assert.ok(await block.locator("details[open] a").first().isVisible());
         assert.ok(await block.evaluate((el) => el.scrollWidth <= el.clientWidth));
         if (id === "HON-010") assert.match(await block.innerText(), /transfer.*sale/);
+        if (["HON-013", "HON-018"].includes(id)) {
+          assert.match(await block.innerText(), /Current operation is unverified/);
+          assert.ok(await block.locator('a[href*="wikipedia.org"]').count());
+        }
+        if (width === 390 && process.argv.includes("--capture-jp") && data.plots[id].facts) {
+          await block.evaluate(el => el.parentElement.scrollTop = 0);
+          await page.screenshot({path: path.join(root, "evidence/site_story_jp", id+"-390.png")});
+        }
         console.log(width, id, "sources and layout OK");
       }
       assert.deepEqual(errors, []);

@@ -21,7 +21,7 @@ The generated file contains a shared citation index and a record per inventory I
 
 The top block uses the same ID and tab as Getting there. The warning and unscored explanation on Honshu are the existing display-order findings. A disused lift identifies a piece of infrastructure. Its mapped status need not match the surrounding resort. Neither the resort name nor the municipal facility's management history establishes ownership of a particular parcel. Sale, transfer, easement and operating details remain unknown outside the cited evidence.
 
-The core release supplies map context on all cards. HON-010 and Sweet Grass have reviewed background. Detailed research for the other Japan and US priority sites belongs to the regional facts lanes. Until reviewed they stay Tier 2, even when a nearby resort has a name. Unknown on an automatic card means the supplied evidence does not establish the fact. It makes no claim of a title search. The priority research target is still open.
+The Japan research file covers 365 IDs. The [site log](evidence/site_story_jp/README.md) lists the searches and their limits. HON-013 and HON-018 carry conflicting status reports. Sweet Grass has separate reviewed background. An unknown result means the evidence does not establish the fact. No private title records were accessed.
 
 | Card text | Evidence |
 | --- | --- |

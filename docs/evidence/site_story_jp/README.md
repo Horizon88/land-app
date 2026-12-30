@@ -1,12 +1,14 @@
 # Japan site story research • 2026-12-30
 
-[Honshu closure conflict](HON-018-390.png) · [Nomugitoge](HON-010-390.png) · [Date](HB-001-390.png)
+[Echo Valley](HON-013-390.png) · [Honshu closure conflict](HON-018-390.png) · [Nomugitoge](HON-010-390.png) · [Date](HB-001-390.png)
 
 The Japan file covers 365 IDs and six alternate origins in the Plot Swipe registry at `437fe6a6`. All 80 priority IDs were checked first. Each alternate location was queried separately. The same research record serves each ID. No review changed a score, policy, gate, lot boundary, rank, travel distance or saved action.
 
 ## Scope and integration
 
-The screenshots show the existing Plot Swipe renderer at 390 px with the regional source pins merged **in memory** for the test. External map tiles were disabled. The unchanged core branch only accepts its own manifest. The regional `_sources` table contains the additional URL, HTTP status, SHA-256, retrieval date and short title for each response. The build needs those source pins registered before validation, followed by a story rebuild and review of the privacy digest. Until integration, the committed core deck still shows its earlier facts.
+These 390 px screenshots use the committed deck, with external map tiles disabled. The shared source manifest records URL, HTTP status, SHA-256 and retrieval date. The story builder reads the Japan facts directly. OpenSkiMap status conflicts appear above the map and in the expanded history.
+
+Run `python3 scripts/snowrecon_story.py`, `python3 scripts/check_snowrecon_story.py` and `node tests/snowrecon_story_browser.cjs` from the repository root. Use `--capture-jp` on the browser check to refresh the phone evidence.
 
 ## What the records establish
 
@@ -416,32 +418,3 @@ The first 80 rows are the priority review. Later rows cover the rest of Japan an
 | f8bf1776fa67 | 古平町 | No inventory lift | [ja](https://ja.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=43.2414478%7C140.6092535&gsradius=1000&gslimit=100&format=json) 0 · — | identity unresolved | [news](https://news.google.com/rss/search?q=%E5%8F%A4%E5%B9%B3%E7%94%BA+%E5%B1%B1%E6%9E%97+%28%E5%A3%B2%E5%8D%B4+OR+%E5%85%AC%E5%8B%9F+OR+%E5%85%A5%E6%9C%AD+OR+%E5%85%AC%E5%A3%B2+OR+%E7%AB%B6%E5%A3%B2+OR+%E8%AD%B2%E6%B8%A1+OR+%E8%B2%B8%E4%BB%98+OR+%E5%9C%B0%E5%BD%B9%E6%A8%A9%29&hl=ja&gl=JP&ceid=JP%3Aja) 0 / 0 | 0 / — |
 | f90705a29198 | 岩見沢市 | No inventory lift | [ja](https://ja.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=43.1353023%7C141.9390379&gsradius=1000&gslimit=100&format=json) 0 · — | identity unresolved | [news](https://news.google.com/rss/search?q=%E5%B2%A9%E8%A6%8B%E6%B2%A2%E5%B8%82+%E5%B1%B1%E6%9E%97+%28%E5%A3%B2%E5%8D%B4+OR+%E5%85%AC%E5%8B%9F+OR+%E5%85%A5%E6%9C%AD+OR+%E5%85%AC%E5%A3%B2+OR+%E7%AB%B6%E5%A3%B2+OR+%E8%AD%B2%E6%B8%A1+OR+%E8%B2%B8%E4%BB%98+OR+%E5%9C%B0%E5%BD%B9%E6%A8%A9%29&hl=ja&gl=JP&ceid=JP%3Aja) 1 / 1 | 0 / — |
 | ffbf02c53cf7 | 岩見沢市 | No inventory lift | [ja](https://ja.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=43.1747075%7C141.8808401&gsradius=1000&gslimit=100&format=json) 0 · — | identity unresolved | [news](https://news.google.com/rss/search?q=%E5%B2%A9%E8%A6%8B%E6%B2%A2%E5%B8%82+%E5%B1%B1%E6%9E%97+%28%E5%A3%B2%E5%8D%B4+OR+%E5%85%AC%E5%8B%9F+OR+%E5%85%A5%E6%9C%AD+OR+%E5%85%AC%E5%A3%B2+OR+%E7%AB%B6%E5%A3%B2+OR+%E8%AD%B2%E6%B8%A1+OR+%E8%B2%B8%E4%BB%98+OR+%E5%9C%B0%E5%BD%B9%E6%A8%A9%29&hl=ja&gl=JP&ceid=JP%3Aja) 1 / 1 | 0 / — |
-
-## Reproduce the offline evidence check
-
-From the repository root, this checks the regional bundle against the core schema and runs its contact and class checks. It leaves the core files untouched. The standard reviewed digest and generated live output still require integration.
-
-```sh
-PYTHONPATH=scripts python3 - <<'PY'
-from snowrecon_story import build, encode, read
-import snowrecon_story as core
-from check_snowrecon_story import safe
-
-bundle = read("data/snowrecon_story_facts_jp.json")
-def with_regional_sources(path):
-    data = read(path)
-    if path == "scripts/snowrecon_story_sources.json":
-        assert not data["sources"].keys() & bundle["_sources"].keys()
-        data["sources"].update(bundle["_sources"])
-    return data
-
-core.read = with_regional_sources
-safe(bundle)
-report = build()
-safe(report)
-assert encode(report) == encode(build())
-assert all(report["plots"][key]["tier"] == 1 for key in bundle["plots"])
-assert all(200 <= pin["status"] < 400 for pin in bundle["_sources"].values())
-print(len(bundle["plots"]), "Japan IDs checked")
-PY
-```
