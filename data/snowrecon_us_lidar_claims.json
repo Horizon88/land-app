@@ -898,5 +898,23 @@
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "HG-WY-30142030001000",
     "status": "pending_retry"
+  },
+  "07383213101010000": {
+    "lane": "EVIDENCE-GAPS-US",
+    "id": "R2-MT-07383224101010000+07383213101010000",
+    "source": "data/snowrecon_us_evidence_gaps.json",
+    "status": "fails_on_lidar"
+  },
+  "07383223101010000": {
+    "lane": "EVIDENCE-GAPS-US",
+    "id": "R2-MT-07383224101010000+07383223101010000",
+    "source": "data/snowrecon_us_evidence_gaps.json",
+    "status": "fails_on_lidar"
+  },
+  "P51087": {
+    "lane": "EVIDENCE-GAPS-US",
+    "id": "R2-WA-P51096+P51087",
+    "source": "data/snowrecon_us_evidence_gaps.json",
+    "status": "pending_retry"
   }
 }

@@ -561,7 +561,11 @@ def extensions(work):
             pid = item["lot"]
             a = read(path)["rows"].get(pid)
             boundary = land.get(pid, {})
-            if not a or a["tier"] not in ("pass", "steep terrain review") or boundary.get("reason"):
+            if (
+                not a
+                or a["tier"] not in ("pass", "steep terrain review", "discretion")
+                or boundary.get("reason")
+            ):
                 continue
             if pid in claimed and claimed[pid]["lane"] != LANE:
                 continue
@@ -570,7 +574,7 @@ def extensions(work):
             )
             label = k + "+" + pid
             state = r.get("state") or r["area"][-2:]
-            sites.append(dict(id=label, state=state, tier="pass", seed=k, added=pid))
+            sites.append(dict(id=label, state=state, tier=a["tier"], seed=k, added=pid))
             data[label] = dict(
                 r,
                 **a,
@@ -854,9 +858,32 @@ def neighbor_report(work, k):
         uid = k + "+" + pid
         if (work / (uid + ".json")).exists():
             item["lidar"] = outcome(work, uid)
+            explain_discretion(item)
             if (work / (uid + ".dd")).exists():
                 item["diligence"] = read(work / (uid + ".dd"))
     return d
+
+
+def explain_discretion(item):
+    terrain = item.get("terrain_10m", {})
+    if terrain.get("tier") != "discretion" or "lidar" not in item:
+        return
+    (gate,) = [key for key, g in terrain["gates"].items() if g["pass"] is False]
+    g = terrain["gates"][gate]
+    label = {"floor": "vertical above floor", "intermediate": "return"}[gate]
+    reason = f"10 m grid · {label} {g['value']} m, {-g['margin']} m short of {g['threshold']} m"
+    if item["lidar"]["status"] == "pending_retry":
+        reason += " · " + item["lidar"]["source"]["reason"]
+    item["reason"] = reason
+
+
+def discretion_plan(sites):
+    return [
+        dict(id=s["id"] + "+" + a["lot"], reason=a["reason"], status=a["lidar"]["status"])
+        for s in sites
+        for a in s.get("neighbors", {}).get("adjacent", [])
+        if a.get("terrain_10m", {}).get("tier") == "discretion" and "lidar" in a
+    ]
 
 
 def card(s):
@@ -886,6 +913,8 @@ def card(s):
             if "lidar" not in a:
                 continue
             text = f"With {a['lot']} ({a['basis']}) · terrain " + a["lidar"]["status"].replace("_", " ")
+            if a["terrain_10m"]["tier"] == "discretion":
+                text += " · " + a["reason"]
             if "metrics" in a["lidar"]:
                 text += f" · return {a['lidar']['metrics']['return_m']} m"
             if "diligence" in a:
@@ -1024,6 +1053,7 @@ def publish(work):
     edge.save(
         PLAN,
         dict(
+            discretion=discretion_plan(sites),
             retry=[
                 p.stem
                 for p in sorted(work.glob("*.json"))

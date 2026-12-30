@@ -67,7 +67,7 @@ def test_claims_and_index():
         seen.update(lots)
         if v["lane"] == audit.LANE:
             assert v["status"] != "reserved"
-    assert len(checks) == 51
+    assert len(checks) == 54
     for l in checks:
         source = l["source"]
         if l["status"] == "no_lidar":
@@ -149,3 +149,14 @@ def test_adjacency_privacy_and_dd():
     assert not re.search(
         r"owner_?name|mailing|accountno|not for sale|@", json.dumps([report, cards]), re.I
     )
+
+
+def test_discretion_extensions_are_named_and_accounted_for():
+    plan = audit.read(audit.PLAN)
+    entries = audit.discretion_plan(sites)
+    assert entries == plan["discretion"] and len(entries) == 3
+    for x in entries:
+        seed, lot = x["id"].split("+")
+        assert any(lot in line and x["reason"] in line for line in cards[seed])
+        assert (x["status"] == "pending_retry") == (x["id"] in plan["retry"])
+        assert "short of 150 m" in x["reason"]
