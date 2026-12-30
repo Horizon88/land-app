@@ -1,0 +1,18 @@
+{
+  "floor": "data/snowrecon_us_awdb_manual.json",
+  "sha256": "2877c8a90b5d0fcb694cdb4ce44897d33fe6a0f708cad558fe77b6ace1631634",
+  "service": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0",
+  "fields": [
+    "APN",
+    "Acres",
+    "County",
+    "PIN"
+  ],
+  "geometry": true,
+  "terrain": "USGS 3DEP 1/3 arcsecond COG windows only",
+  "land": "PAD-US 4.0 Nevada fee, all non-PVT classes",
+  "tribal": "TIGER 2025 AIANNH",
+  "area_crs": 32612,
+  "land_sha256": "4b3d3c3226cf4a895011ff4f8a08efba60f0c105bf699940a7d56015d7ea177a",
+  "tribal_sha256": "214b97c1ecbc3f57a69d5c0c746e6e920dec79bb43be40cfdad529e9bb09aee4"
+}

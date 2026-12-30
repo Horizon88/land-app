@@ -154,8 +154,11 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const access=tab==='pnw-assemblies'
       ? await readJSON('snowrecon_us/pnw-assemblies/winter_access.json').catch(()=>null) : null;
     if(tab==='nv-sweep'){
+      const elko=await readJSON('snowrecon_us/nv-sweep/r0-newcells.json');
+      rows.push(...elko.rows);
+      rejected.push(...elko.rejected);
       notices.set(tab,[scanned.length+' cells scanned',not_scanned.length+' cells not scanned',
-        dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):''].filter(Boolean).join(' · '));
+        dem_gap.length?'elevation requests failed for '+dem_gap.length+(dem_gap.length===1?' cell':' cells'):'',elko.notice].filter(Boolean).join(' · '));
     }
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);

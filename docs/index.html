@@ -7563,7 +7563,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const report=reports[snowTab];
       triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div><div class="snow-body" id="snowEmpty">
         <p>${message}</p>${escHtml(reviewDecks.notices.get(snowTab)||'')}
-        ${report?`<p><a href="${report}?evidence=1" target="_blank" rel="noopener">Survey evidence ↗</a></p>`:''}</div>`;
+        ${report?`<p><a href="${report}?evidence=1" target="_blank" rel="noopener">Survey evidence ↗</a></p>
+        ${snowTab==='nv-sweep'?'<p><a href="snowrecon_us/nv-sweep/r0-newcells/report.json" target="_blank" rel="noopener">Northern Elko evidence ↗</a></p>':''}`:''}</div>`;
       bindTabs();
       return;
     }
