@@ -17,8 +17,8 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.goto(url,{waitUntil:'domcontentloaded'});
     const lead=page.locator('#honshuEdge');
     await lead.waitFor();
-    // Deck rank keeps the unranked exception after all regular Honshu cards.
-    assert.match(await page.innerText('.snow-progress'),/^(\d+) of \1 · HON-EDGE-01/);
+    // With no passes, the boundary review leads the Honshu inventory.
+    assert.match(await page.innerText('.snow-progress'),/^1 of 37 · HON-EDGE-01/);
     const label='National forest boundary-review exception · 2 lots';
     assert.ok((await lead.innerText()).includes(label));
     assert.doesNotMatch(await lead.innerText(),/discretion/i);

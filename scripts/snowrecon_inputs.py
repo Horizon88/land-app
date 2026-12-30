@@ -87,6 +87,7 @@ MINYURIN_SOURCES = {
 }
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
 HONSHU_GATES = "scripts/snowrecon_honshu_gates.json"
+HONSHU_ORDER = "docs/snowrecon_honshu_order.json"
 HONSHU_LEDGER = "docs/snowrecon_honshu_ledger.json"
 HONSHU_DISPOSALS = "docs/snowrecon_honshu_disposals.json"
 KOKUYU_2025 = "docs/snowrecon_kokuyu2025.json"
@@ -176,6 +177,8 @@ SAPPORO_VERIFIED_LEDGER = "data/snowrecon_sapporo_verified_ledger.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
 HB035_TOMAMU = "docs/snowrecon_hb035_tomamu.json"
 HB035_BLOCKS = "data/snowrecon_hb035_tomamu_blocks.csv"
+YUBARI_RING_CARDS = "docs/snowrecon_yubari_ring_cards.json"
+YUBARI_RING = "docs/snowrecon_yubari_ring.json"
 VERIFIED_FRINGE = "docs/snowrecon_verified_fringe.json"
 VERIFIED_FRINGE_PACKET = "data/snowrecon_verified_fringe.csv"
 VERIFIED_FRINGE_LEDGER = "data/snowrecon_verified_fringe_ledger.csv"
@@ -338,6 +341,19 @@ PRODUCTS = {
                  "view_clear_dem1a", "view_first", "hb_discretion", "batch", "bst", "lidar", "terrain",
                  "scan", "components", "route_layers", "restation", "tbar", "core"))),
                 "hb035_tomamu.py --max-new-tiles 2500"),
+    YUBARI_RING_CARDS: ((YUBARI_RING, "scripts/snowrecon_yubari_ring.py"),
+                "yubari_ring.py --towns 夕張市,赤平市,美唄市,岩見沢市 --max-new-tiles 6000"),
+    YUBARI_RING: ((VERIFIED_FRINGE, SWEETGRASS_NISEKO, "docs/snowrecon_access.json", "scripts/snowrecon_access_sources.json",
+                "data/snowrecon_yubari_ring.csv", "data/snowrecon_yubari_ring_ledger.csv",
+                "data/snowrecon_yubari_ring_review.csv", "scripts/snowrecon_site_rules_v3.json", POLICY, FLOOR_CURRENCY, VIEW_FIRST,
+                FEWLOT_FURANO, FURANO_FOLLOWUP, NISEKO_MIDLOT, SAPPORO_FEWLOT_OPS, RING115, DISCRETION_SWEEP,
+                PERMITS, LANDUSE, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, FRINGE, DOYU_TABLE,
+                "scripts/snowrecon_moj2026.json", "scripts/snowrecon_site_rules_v2.json", "scripts/snowrecon_us_gates.json",
+                "data/snowrecon_snowline.json", *(f"scripts/snowrecon_{x}.py" for x in
+                ("yubari_ring", "verified_fringe", "access", "g02_22_resume", "tbar_decision", "cache_complete", "niseko_midlot", "fewlot_furano", "fewlot_niseko_ring", "handoff_audit",
+                 "backlog_105", "view_clear_dem1a", "view_first", "hb_discretion", "batch", "bst", "lidar",
+                 "terrain", "scan", "components", "route_layers", "restation", "tbar", "core"))),
+                "yubari_ring.py --towns 夕張市,赤平市,美唄市,岩見沢市 --max-new-tiles 6000"),
     VERIFIED_FRINGE: ((VERIFIED_FRINGE_PACKET, VERIFIED_FRINGE_LEDGER, POLICY, FLOOR_CURRENCY, VIEW_FIRST,
                 FEWLOT_FURANO, FURANO_FOLLOWUP, NISEKO_MIDLOT, SAPPORO_FEWLOT_OPS, RING115, DISCRETION_SWEEP,
                 PERMITS, LANDUSE, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, FRINGE, DOYU_TABLE,
@@ -715,6 +731,8 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    HONSHU_ORDER: (("scripts/snowrecon_honshu_order.py", "data/snowrecon_decks.json", FOREST, PLOTS,
+                    "docs/snowrecon_honshu_edge.json", HONSHU_LEDGER), "honshu_order.py --offline"),
     "docs/snowrecon_honshu_edge.json": (("scripts/snowrecon_honshu_edge.py", "scripts/snowrecon_honshu_edge_sources.json", "docs/snowrecon_honshu_gassan.json", HONSHU_LEDGER), "honshu_edge.py"),
     PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
                       MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
@@ -1054,6 +1072,7 @@ POLICY_READS = {
     SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
     FURANO_VERIFIED: FLOOR | GATES | {"mesh_src"},
+    YUBARI_RING: FLOOR | GATES | {"mesh_src"},
     VERIFIED_FRINGE: FLOOR | GATES | {"mesh_src"},
     HB035_TOMAMU: FLOOR | GATES | {"mesh_src"},
     FURANO_MIDLOT: FLOOR | GATES | {"mesh_src"},

@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const hashes=[...html.matchAll(/'(\#snowrecon[\w-]*)':/g)].map(m=>m[1]);
 const rejected=['orwa-assemblies-3','nvca-assemblies','mtidwy-recovery','pnw-recovery','bigbelt-seam','wy-ranch','colorado'];
 const empty=['sierra-west','nv-sweep','or-gaps','rankoshi-resume','furano-roads','ashibetsu','elsewhere','bst','verify-doyu','hokkaido-screen','central-cascades'];
-async function check(browser,viewport){
+async function check(browser,viewport,honshuOnly=false){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<500});
   const errors=[], requests=[];
   await page.addInitScript(()=>{
@@ -44,6 +44,29 @@ async function check(browser,viewport){
     assert.ok(await card.locator('#triageCard').evaluate(el=>el.scrollWidth<=el.clientWidth),page.url());
   }
   try {
+    if(honshuOnly){
+      const rows=Object.entries(require('../docs/snowrecon_honshu_order.json').cards).sort((a,b)=>a[1].order-b[1].order);
+      await open('index.html#snowrecon-honshu');
+      assert.match(await progress.innerText(),/1 of 37 .*HON-EDGE-01/);
+      for(const [id,row] of rows){
+        assert.ok((await progress.innerText()).includes(id),id);
+        const fail=card.locator('.snow-body > .honshu-fail:first-child');
+        assert.equal(await fail.count(),Number(row.class===3),id);
+        if(id==='HON-010') assert.equal(await fail.innerText(),'Fails: 42% national forest, 55% protection forest; inside operating Shinshu-Matsumoto Nomugitoge Ski Resort (野麦峠スキー場)');
+        assert.match(await card.locator('.honshu-unscored').innerText(),/^Unscored · .+/);
+        assert.ok(await card.locator('.snow-access').count(),id);
+        const sizes=await card.locator('.honshu-reason').evaluateAll(els=>els.map(el=>[el.scrollWidth-el.clientWidth,el.clientHeight/parseFloat(getComputedStyle(el).lineHeight)]));
+        assert.ok(sizes.every(([overflow,lines])=>overflow<=0&&lines<=2.05),id+' '+JSON.stringify(sizes));
+        await card.locator(id==='HON-010'?'#triKeep':'#triSkip').click();
+      }
+      for(const [id,mark] of [['HON-010','Kept'],['HON-EDGE-01','Passed']]){
+        await open('index.html?plot='+id+'#snowrecon-honshu');
+        const text=await progress.innerText();
+        assert.ok(text.includes(id)&&text.includes(mark),text);
+      }
+      console.log('390 px Honshu · 37 cards, reasons, access and saved links OK');
+      return;
+    }
     await open('index.html#snowrecon');
     assert.ok(!requests.some(p=>p.includes('pnw-sweep')||p.includes('candidate_book')));
     const extra=await page.evaluate(async()=>Object.keys((await import('./snowrecon_decks.js')).regions));
@@ -145,6 +168,10 @@ async function check(browser,viewport){
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
-  try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);}
+  try{
+    // Separate context so the 37 votes cannot affect the route smoke test.
+    await check(browser,{width:390,height:844},true);
+    if(!process.argv.includes('--honshu')) for(const viewport of [{width:1440,height:900},{width:390,height:844}]) await check(browser,viewport);
+  }
   finally{await browser.close();}
 })().catch(e=>{console.error(e); process.exitCode=1;});
