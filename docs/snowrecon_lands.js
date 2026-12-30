@@ -151,9 +151,16 @@ export function resolveMeasurements(r,v,count){
       sources[key]=lidar;
     }
   }
+  if(evidence.lidar?.source==='sweetgrass'){
+    for(const key of ['road','cat']){
+      if(!Number.isFinite(evidence.lidar[key])) continue;
+      facts[key]=evidence.lidar[key];
+      sources[key]=key==='cat'?'Sweet Grass lidar route':roadSource(r,v);
+    }
+  }
   const drop=v.v2Route?.drop;
   const routeDrop=Number.isFinite(drop)&&sources.vertical!==routed?drop:undefined;
-  return {facts,sources,patch,patchSource:jpLidar?lidar:older,routeDrop,roadKind:v.accessMeasurement?.kind,
+  return {facts,sources,preferred:evidence.lidar?.preferred,patch,patchSource:jpLidar?lidar:older,routeDrop,roadKind:v.accessMeasurement?.kind,
     survey:lidarVerdict(v,sources,jpLidar)};
 }
 
@@ -163,7 +170,7 @@ function lidarVerdict(v,sources,jpLidar){
   const a=v.scoreEvidence?.lidar;
   const misses=a?.failed?.filter(k=>k!=='steep'||!steepReview(v));
   const checks={
-    intermediate:['Return',a?.back,150,'m'],floor:['Above floor',a?.vertical,150,'m'],
+    road:['Road',a?.road,1000,'m'],intermediate:['Return',a?.back,150,'m'],floor:['Above floor',a?.vertical,150,'m'],
     capacity:['Fresh tracks',a?.days,3,'days'],steep:['Steep run',a?.run,100,'m']
   };
   const gaps=keys=>keys.map(key=>{
@@ -172,7 +179,7 @@ function lidarVerdict(v,sources,jpLidar){
     const digits=unit==='days'||Math.abs(limit-x)<.1?2:1;
     const gap=Math.abs(limit-x).toFixed(digits);
     return name+' '+x.toFixed(digits)+' '+unit+' · '+gap+' '+unit+
-      (key==='steep'?' over ':' short of ')+limit+' '+unit;
+      (key==='steep'||key==='road'?' over ':' short of ')+limit+' '+unit;
   }).join(' · ');
   if(misses?.length) return {status:'failed',label:'Failed lidar check · '+gaps(misses)};
   if(a?.status==='weakened'){
@@ -215,6 +222,7 @@ export function resortStatus(r,v){
 }
 
 export function steepReview(v){
+  if(v.scoreEvidence?.lidar?.status==='confirmed_with_steep_review') return true;
   const hits=v.sustained_cells_touched;
   const descent=v.return_clear===true||hits?.return===0||hits?.west_descent===0||hits?.descent===0;
   const avoids=v.cat_clear!==false&&(v.cat_clear===true||hits?.cat===0)&&descent;
@@ -417,7 +425,7 @@ export function panel(group,current,rank,mark,esc){
     <summary>${group.length} options · cyan selection, dashed alternatives</summary>
     <div>${group.map((o,i)=>`<button type="button" data-option="${i}" aria-pressed="${o===current}">
       <b>${esc(o.labels.join(' + ')||'Lot numbers unknown')}</b><br>
-      ${size(o.r)} · ${o.total}/100 ${o.blocked?' · Not a lead':''} ${mark(o.r)}
+      ${o.preferred?'Recommended · Base + East · ':''}${size(o.r)} · ${o.total}/100 ${o.blocked?' · Not a lead':''} ${mark(o.r)}
       <br><small>${esc(o.r.snowrecon_id)}</small></button>`).join('')}</div></details>`:'';
   const price=Number.isFinite(r.lp)&&r.lp>0&&r.cur?esc(r.cur)+' '+r.lp.toLocaleString('en-US'):
     Number.isFinite(r.usd)&&r.usd>0?'$'+r.usd.toLocaleString('en-US'):'unknown';
@@ -434,6 +442,7 @@ export function panel(group,current,rank,mark,esc){
     ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
     ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
     <div class="land-lidar">${esc(current.survey.label)}</div>
+    ${current.preferred?'<div class="land-review">Recommended road layout · Base + East. Verify the easement and winter access.</div>':''}
     ${current.routeDrop!=null?`<small>V2 routed drop ${current.routeDrop} m · before snow-floor checks</small>`:''}
     ${current.concern?`<div class="land-review">${esc(current.concern)}</div>`:''}
     ${current.landStatus==='owner not checked'?'<div>owner not checked</div>':''}

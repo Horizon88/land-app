@@ -242,3 +242,18 @@ test('a mapped road is never attributed to a lidar terrain survey',()=>{
     if(id.startsWith('WEC')) assert.match(o.sources.vertical,/3DEP.*not lidar/);
   }
 });
+
+test('Sweet Grass recommendation belongs only to the connected Base + East layout',()=>{
+  const {lidar}=require('../docs/snowrecon_score_sources.json');
+  const id='MB-40111708101010000-40111709101010000';
+  const o=option({snowrecon_id:id,cf:'USA'},{scoreEvidence:{lidar:lidar[id]}});
+  assert.equal(o.preferred,true);
+  assert.equal(o.survey.status,'passed');
+  assert.deepEqual(['vertical','back','days','road','cat'].map(k=>+o.facts[k].toFixed(2)),
+    [417.23,442.45,5.32,0,192.86]);
+  assert.equal(lidar['MB-40111709101010000'],undefined);
+  assert.equal(lidar['MB-40111717101010000'],undefined);
+  assert.equal(lidar['MT-4794AFC2C63919B1'].preferred,false);
+  const west=option({cf:'USA'},{scoreEvidence:{lidar:lidar['MB-40111707101010000']}});
+  assert.match(west.survey.label,/1357.4 m over 1000 m/);
+});

@@ -3647,6 +3647,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       return result===true || (mode===2 && result===null);
     });
   }
+  // Keep failed lidar checks in the ranked deck as well as the original rejection filter.
+  const hiddenRejection=o=>o.r.rejected&&o.survey.status!=='failed';
   let rejectedOnly=false;
   const chosenOptions=new Map(), landOf=new WeakMap(), optionCache=new WeakMap();
   function rankedOption(r){
@@ -3711,11 +3713,11 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       rows=rows.filter(r=>r===snowException || matchesPlanner(r));
     let groups=groupedOptions(rejectedOnly?rows.filter(r=>r.rejected):rows);
     // Prefer the normal land card for a linked rejection with live siblings.
-    if(restored?.rejected && groups.some(g=>g.every(o=>o.r.rejected)&&g.some(o=>o.r===restored))){
+    if(restored?.rejected && groups.some(g=>g.every(hiddenRejection)&&g.some(o=>o.r===restored))){
       rejectedOnly=true;
       groups=groupedOptions(rows.filter(r=>r.rejected));
     }
-    return groups.filter(g=>rejectedOnly||g.some(o=>!o.r.rejected)).map(group=>{
+    return groups.filter(g=>rejectedOnly||!g.every(hiddenRejection)).map(group=>{
       const leader=group[0].r;
       for(const o of group) landOf.set(o.r,group);
       if(restored && group.some(o=>o.r===restored)) chosenOptions.set(leader,restored);
@@ -3949,14 +3951,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return r.land_status?reviews.landLabel(r.land_status,terrain):terrain;
   }
   function terrainBlocker(r,v,gates){
-    if(v.currentMeasurements){
-      const active=rankedOption(r);
-      if(active.blocked.startsWith('Failed lidar')) return 'Not a lead · '+active.blocked;
-      if(['owned','operating','overlap'].includes(active.resort)) return 'Not a lead · '+active.blocked;
-      if(!active.blocked && active.steepReview) return 'Steep terrain review';
-      if(!active.blocked && active.concern) return active.concern;
-      if(!v.hb&&active.patch!=null&&active.facts.back==null&&!active.blocked) return 'Continuous return unknown · original screen below';
-    }
+    const active=rankedOption(r);
+    if(v.currentMeasurements&&active.blocked.startsWith('Failed lidar')) return 'Not a lead · '+active.blocked;
+    if(['owned','operating','overlap'].includes(active.resort)) return 'Not a lead · '+active.blocked;
+    if(!active.blocked && active.steepReview) return 'Steep terrain review';
+    if(!active.blocked && active.concern) return active.concern;
+    if(v.currentMeasurements&&!v.hb&&active.patch!=null&&active.facts.back==null&&!active.blocked) return 'Continuous return unknown · original screen below';
     if(v.snowHold) return 'unverified (snow hold)';
     if(usDiscretion(v)) return usDiscretion(v);
     if(r.cf==='Japan' && v.jp_base===false){
@@ -7967,7 +7967,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const resortHold=['owned','operating','overlap'].includes(active.resort);
     const evidenceRow=r.review?{...r,review:{...r.review,
       ...(active.blocked&&r.review.tier==='pass'?{tier:'Not a lead'}:{}),
-      ...(r.cf==='USA'&&active.sources.back==='lidar measurement'?{currentLidar:true,shortfall:null,days:active.facts.days,private_days:active.facts.days,return_m:active.facts.back,return_15_25_m:active.facts.back,
+      ...(r.cf==='USA'&&active.sources.back==='lidar measurement'?{currentLidar:true,shortfall:null,road_m:active.facts.road??r.review.road_m,
+        pct_35_plus:active.facts.steep??r.review.pct_35_plus,days:active.facts.days,private_days:active.facts.days,return_m:active.facts.back,return_15_25_m:active.facts.back,
         vertical_m:active.facts.vertical,vert_above_snowline_m:active.facts.vertical,steep_max_run_m:active.facts.run}:{})
     }}:r;
     const details=r.review?reviews.summary(evidenceRow).map(escHtml):null;

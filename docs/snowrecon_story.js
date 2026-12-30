@@ -157,7 +157,7 @@ function sentences(r, conflict, diligence) {
   }
   if (diligence?.id === "HON-EDGE-01" && diligence.registry === "hold")
     return [
-      "The gentler return on these two Tsukioka forest lots drops " + dropText(diligence.transport.return_m) + ".",
+      "The connected slope band on these two Tsukioka forest lots spans " + dropText(diligence.transport.return_m) + ". A continuous descent is unverified.",
       "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
       "The road about " + metres(diligence.winter.road_m) + " away is an expressway with no confirmed entry here.",
       "Winter access, ski-through rights and prefectural forest status remain unconfirmed.",

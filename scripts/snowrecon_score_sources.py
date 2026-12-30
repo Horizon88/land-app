@@ -80,6 +80,16 @@ def lidar():
     sweet = json.loads((DOCS / "snowrecon_us/sweetgrass/sweetgrass.json").read_bytes())
     original = sweet["rows"][sweet["card"]["sweetGrass"]]
     add(sweet["card"]["snowrecon_id"], original, "sweetgrass", {"check": original})
+    # Rechecks apply to exactly the connected parcels surveyed together.
+    close = json.loads((DOCS / "snowrecon_us/sweetgrass/close.json").read_bytes())
+    layouts = {tuple(sorted(x["lots"])): (key, x) for key, x in close["layouts"].items() if x["connected"]}
+    for pid, variant in close["variants"].items():
+        match = layouts.get(tuple(sorted(variant["lots"])))
+        if match:
+            key, layout = match
+            add(pid, layout, "sweetgrass", {"check": layout})
+            out[pid].update(road=layout["road_m"], cat=layout["cat"]["round_trip_m_per_km"],
+                            preferred=key == close["preferred"])
     # The survey's HON rows use the published footprint. A-* search buffers
     # and the neighbouring lot groups do not measure those footprints.
     survey = json.loads((DOCS / "snowrecon_honshu_swarm_a.json").read_bytes())

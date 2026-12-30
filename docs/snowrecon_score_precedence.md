@@ -48,7 +48,9 @@ All ten newly road-blocked options that had been eligible on c375d114 now clear 
 
 ### Lidar decisions
 
-Use the published exact-layout verdict. A failed check has its measured value, cutoff and shortfall. An explicit steep review can waive the steep-only failure when the cat and ski routes avoid it. Discretion stays separate. A lidar measurement without a complete verdict is marked separately from both a pass and a site without a check. Original rejection filters and other independent blocks are unchanged. The Warners WEC-41017-1710000000103 record has no usable lidar coverage in the pending-west audit. Its vertical and return are the USGS 3DEP screen on a 20 m grid. Its road comes from TIGER/Line.
+Use the published exact-layout verdict. A failed check has its measured value, cutoff and shortfall. An explicit steep review can waive the steep-only failure when the cat and ski routes avoid it. Discretion stays separate. A lidar measurement without a complete verdict is marked separately from both a pass and a site without a check. Failed lidar checks remain visible at the end even when originally rejected. The rejected-only filter retains its original membership. Independent blocks still apply. The Warners WEC-41017-1710000000103 record has no usable lidar coverage in the pending-west audit. Its vertical and return are the USGS 3DEP screen on a 20 m grid. Its road comes from TIGER/Line.
+
+Sweet Grass uses the connected layout with exactly the same lot set in the close-out audit, including its mapped road and lidar cat efficiency. Ten option IDs match. The East and South single lots do not inherit a combined verdict. Base + East is the recommended road layout. The three-lot option retains its own measurements and steep review. Neither road distance nor a lidar pass establishes an easement or winter access.
 
 ## What changed in the Japan examples
 

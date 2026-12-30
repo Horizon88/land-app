@@ -15,13 +15,17 @@ async function inventory(testCards = false, story = false) {
         (story ? `window.storyFields=r=>{
           // The gazetteer records the original survey. Live scores are joined at render time.
           const v=r.review || originalScreen(r);
+          // Keep the mapped containment in the original survey. The live card
+          // applies the separate closure and suspension evidence afterwards.
+          const resort=r.deck==='honshu'&&honshuOrder[r.snowrecon_id]?.operating_resort;
+          const overlap=resort?.status==='operating'&&resort.contains;
           const num=x=>Number.isFinite(x)?x:null;
           const gates=verifiedChecksFor(r).map(([key,label,fn])=>({key,label,value:fn(v)}));
           return {score:r.review?null:num(v.score),model:r.deck==='west-us'?'Western screen':v.scan!=null?'V2 estimate':'V2',
             drop:num(v.vertical_m??v.drop),road:num(v.osm_road_m??v.road_m),high:num(v.high),
             back:num(v.return_m??v.return_15_25_m),rank:r.cf==='Japan'?num(r.deck_rank):null,
             tier:v.tier??r.tier??null,blocked:!!r.rejected,
-            blocker:r.review?null:snowBlocker(r,v,gates),
+            blocker:r.review?null:overlap?'Not a lead · '+landRank.blockReason(r,{...v,operatingInside:true}):snowBlocker(r,v,gates),
             checks:r.review?[]:gates.map(g=>[g.key,g.value])};
         };` : '') + 'window.accessInventory=async()=>{await ensureR2();for(const k of ["decisions",...Object.keys(reviews.regions)])await reviewDecks.ensure(k);return JSON.stringify(snowCatalog().map(({id,rows})=>[id,rows.map(r=>[SnowReconMap.plotId(r),r.lat,r.lon,r.plotGeometry||r.westGeometry||r.review?.geometry||snowValues.get(r.snowrecon_id)?.geometry||null,...(window.storyFields?[window.storyFields(r)]:[])])]))}; function snowCatalog(){',
       );

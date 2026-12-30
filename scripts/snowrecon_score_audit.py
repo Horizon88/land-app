@@ -22,7 +22,7 @@ def classify(a, b):
         return "leader"
     x, y = a["fields"], b["fields"]
     changed = {k for k in x.keys() | y.keys() if x.get(k) != y.get(k)}
-    assert changed <= {"road", "vertical", "back", "steep", "run", "mix", "days"}, changed
+    assert changed <= {"road", "vertical", "back", "steep", "run", "mix", "days", "cat"}, changed
     if changed & x.keys() & y.keys():
         return "conflict"
     if changed - y.keys():
@@ -92,7 +92,7 @@ Each row shows total / up / down, absolute point changes in bins (0,1), [1,5), [
     print("## Measurement changes across all options")
     print("\nField | Higher | Lower | Now unknown | Newly measured")
     print("---|---|---|---|---")
-    for field in ("vertical", "back", "road", "mix", "steep", "run", "days"):
+    for field in ("vertical", "back", "road", "mix", "steep", "run", "days", "cat"):
         counts = Counter()
         for name, deck in before.items():
             new = index(after[name]["options"])

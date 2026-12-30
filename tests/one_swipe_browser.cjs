@@ -118,7 +118,7 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       await open('index.html?plot='+liked+'#snowrecon-owner-blocks');
       const picker=card.locator('#landPick');
       await controls();
-      assert.match(await progress.innerText(),/1 of 52 · MT-4794AFC2C63919B1/);
+      assert.match(await progress.innerText(),/1 of 54 · MT-4794AFC2C63919B1/);
       const choose=async id=>{
         await picker.locator('summary').click();
         const buttons=picker.locator('button');
@@ -145,23 +145,25 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       const firstMap=await card.locator('.map-outline').first().getAttribute('d');
       await card.locator('#snowNotes').fill('Proposed assembly');
       await choose();
+      assert.match(await card.locator('.land-review').innerText(),/Recommended road layout · Base \+ East/);
+      assert.match(await card.locator('.land-score summary').innerText(),/This option 67\.9/);
       assert.doesNotMatch(await card.locator('.land-score summary').innerText(),/57.3/);
       await controls();
       assert.equal(await card.locator('.land-block').count(),0);
       assert.notEqual(await card.locator('.map-outline').first().getAttribute('d'),firstMap);
-      assert.match(await progress.innerText(),/1 of 52 · MB-/);
+      assert.match(await progress.innerText(),/1 of 54 · MB-/);
       assert.equal(await card.locator('#snowNotes').inputValue(),'');
       await choose(liked);
       assert.equal(await card.locator('#snowNotes').inputValue(),'Proposed assembly');
       await card.locator('#triSkip').click();
       await open('index.html#snowrecon-owner-blocks');
-      assert.match(await progress.innerText(),/1 of 52 · MB-/);
+      assert.match(await progress.innerText(),/1 of 54 · MB-/);
       assert.doesNotMatch(await progress.innerText(),/Passed/);
       await choose(liked);
       assert.match(await progress.innerText(),/Passed option/);
       await card.locator('#triKeep').click();
       await open('index.html#snowrecon-owner-blocks');
-      assert.match(await progress.innerText(),/2 of 52/);
+      assert.match(await progress.innerText(),/2 of 54/);
       await card.locator('#snowKept').click();
       await card.locator('[data-jump]').first().click();
       assert.ok((await progress.innerText()).includes(liked));
