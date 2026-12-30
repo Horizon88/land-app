@@ -23,7 +23,7 @@ const data=require('../docs/snowrecon_us/lidar-ept.json');
         return route.fulfill({path:file});
       });
       for(const [id,entry] of Object.entries(data)){
-        await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+(id.startsWith('OBW')?'owner-blocks':id.startsWith('NV-')?'nevada':id.startsWith('R2-')?'r2-shadow':'fs-edge'),{waitUntil:'domcontentloaded'});
+        await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+(id.startsWith('WEC-')?'warners-east-cascades':id.startsWith('OBW')?'owner-blocks':id.startsWith('NV-')?'nevada':id.startsWith('R2-')?'r2-shadow':'fs-edge'),{waitUntil:'domcontentloaded'});
         await page.getByText(entry[0]).first().waitFor({timeout:15000});
         for(const line of entry)assert.ok((await page.innerText('body')).includes(line),id);
         assert.ok((await page.innerText('.snow-progress')).includes(id));
