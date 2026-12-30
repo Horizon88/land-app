@@ -1,0 +1,323 @@
+{
+  "id": "NV-ELKO-7070007-7080091",
+  "parcels": [
+    "7070007",
+    "7080091"
+  ],
+  "area": "Ruby · Elko, NV",
+  "date": "2026-12-30",
+  "lidar": "confirmed",
+  "steep_review": false,
+  "adjoining": 10,
+  "winter_access": {
+    "status": "unknown",
+    "nearest_published_plowed_m": null,
+    "sources": [
+      {
+        "url": "https://www.arcgis.com/sharing/rest/search",
+        "query": {
+          "f": "json",
+          "num": 100,
+          "q": "NDOT winter maintenance AND type:\"Feature Service\""
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "hits": 0,
+        "role": "discovery only"
+      },
+      {
+        "url": "https://www.arcgis.com/sharing/rest/search",
+        "query": {
+          "f": "json",
+          "num": 100,
+          "q": "Elko County snow plow AND type:\"Feature Service\""
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "hits": 0,
+        "role": "discovery only"
+      }
+    ],
+    "check": "not_checked",
+    "reason": "No verified winter maintenance segment from DOT and county catalog searches"
+  },
+  "owner_type": {
+    "value": "unknown",
+    "owners_count": null,
+    "rule": "no class field",
+    "status": "checked",
+    "sources": [
+      {
+        "url": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0/query",
+        "query": {
+          "f": "json",
+          "where": "APN IN ('7070007','7080091') AND County='Elko'",
+          "returnGeometry": "false",
+          "outFields": "APN,Acres,County,PIN"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      }
+    ]
+  },
+  "easements": {
+    "status": "not_checked",
+    "reason": "Federal centerline services incomplete. No recorded rights inferred.",
+    "sources": [
+      {
+        "url": "https://conservationeasement.us/downloads/",
+        "query": "national download and update status",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "retired, directs users to PAD-US"
+      },
+      {
+        "url": "https://www.sciencebase.gov/catalog/file/get/652d4f80d34e44db0e2ee45c?f=__disk__1e%2Fed%2F9a%2F1eed9a60539ffe516af957398b2238de12d37edb",
+        "query": {
+          "layer": "PADUS4_0Easement_State_NV",
+          "bounds": [
+            -1618717.5271071123,
+            2128695.3426564443,
+            -1615820.833964509,
+            2132479.839063151
+          ],
+          "crs": "ESRI:102039",
+          "operation": "intersect parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked"
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor roads",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Trails/FeatureServer/4/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM motor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Nonmotorized_Trails/FeatureServer/6/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "name": "BLM nonmotor trails",
+        "hits": 0
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/2/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "MVUM trails",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS roads",
+        "reason": "ConnectTimeout or incomplete response"
+      },
+      {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer/0/query",
+        "query": {
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-115.4523856608853,40.67862759282907,-115.4147228217756,40.70806066947356",
+          "inSR": 4326,
+          "where": "1=1",
+          "outFields": "OBJECTID",
+          "outSR": 4326,
+          "returnGeometry": "true",
+          "f": "geojson"
+        },
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "name": "USFS trails",
+        "reason": "ConnectTimeout or incomplete response"
+      }
+    ],
+    "features": []
+  },
+  "land_exchange_or_deed_limits": {
+    "status": "not_checked",
+    "reason": "Active exchanges and recorded limits require agency and recorder review",
+    "deed_restrictions": "not_available_public (county recorder search required)",
+    "sources": [
+      {
+        "url": "https://www.fs.usda.gov/sopa/",
+        "query": "Elko County, NV / Humboldt-Toiyabe / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://www.fs.usda.gov/r04/htnf/projects",
+        "query": "Elko County, NV / Humboldt-Toiyabe / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "HTTP 403"
+      },
+      {
+        "url": "https://eplanning.blm.gov/",
+        "query": "Elko County, NV / Humboldt-Toiyabe / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "landing page only, area-specific project review required"
+      },
+      {
+        "url": "https://lands.nv.gov/",
+        "query": "Elko County, NV / Humboldt-Toiyabe / exchange or acquisition",
+        "date": "2026-12-30",
+        "status": "not_checked",
+        "reason": "landing page only, area-specific project review required"
+      },
+      {
+        "url": "https://www.federalregister.gov/api/v1/documents.json",
+        "query": {
+          "conditions[term]": "\"Elko County\" AND (\"land exchange\" OR \"land acquisition\")",
+          "conditions[publication_date][gte]": "2023-01-01",
+          "conditions[publication_date][lte]": "2026-12-30",
+          "conditions[agencies][]": [
+            "land-management-bureau",
+            "forest-service"
+          ],
+          "fields[]": [
+            "document_number",
+            "publication_date"
+          ],
+          "per_page": 100
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "count": 0,
+        "notices": []
+      }
+    ],
+    "nearby": []
+  },
+  "sale_status": {
+    "status": "checked",
+    "value": "no_listing_found",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "7070007",
+            "7080091"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/shards/usa.05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a.json",
+        "sha256": "05f5dd085e4951595308c82b1cdd2202d52fe9d3815c18060c6ceb906362705a",
+        "rows": 21205,
+        "point_hits": 0,
+        "token_hits": 0
+      },
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/docs/shards/manifest.json",
+        "query": {
+          "country": "USA",
+          "parcels": [
+            "7070007",
+            "7080091"
+          ],
+          "match": "exact parcel token in name, description, parcel fields or point covered by parcel union"
+        },
+        "date": "2026-12-30",
+        "status": "checked",
+        "file": "docs/listings.json",
+        "sha256": "e62929ca3cc623ced134c42940dd23514305d857de2c8fc26b30df9ade55ecea",
+        "rows": 21265,
+        "point_hits": 0,
+        "token_hits": 0
+      }
+    ]
+  },
+  "summary": {
+    "status": "checked",
+    "line": "no private road connection verified · No listing match. Verify title, rights, winter access and permits before relying on the site.",
+    "sources": [
+      {
+        "url": "https://github.com/Horizon88/land-app/blob/90c0d7ae4f82a617ffe3ad0224b650bba3aa60c8/data/snowrecon_us_lidar_west.json",
+        "query": "NV-ELKO-7070007-7080091",
+        "date": "2026-12-30",
+        "status": "checked"
+      }
+    ]
+  }
+}

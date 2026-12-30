@@ -1865,6 +1865,11 @@
       }));
     } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
+    if (options.easementOverlap?.length) {
+      L.geoJSON(options.easementOverlap, {interactive:false, style:{
+        className:'dd-easement', color:'#ffb52e', weight:2, dashArray:'6 4', fillOpacity:0.18
+      }}).addTo(map);
+    }
     stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();

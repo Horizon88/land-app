@@ -1265,6 +1265,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
+  const ddWest=await readJSON('snowrecon_us/dd-west.json').catch(()=>({}));
+  function westEvidence(id){
+    if(!Object.hasOwn(ddWest,id)) return '';
+    const path='data/snowrecon_us_due_diligence/'+encodeURIComponent(id)+'.json';
+    const url=location.hostname==='rawcdn.githack.com'||location.hostname==='raw.githack.com'
+      ? '../'+path : 'https://github.com/Horizon88/land-app/blob/main/'+path;
+    return `<section class="snow-metrics" data-dd-west style="overflow-wrap:anywhere">
+      <strong>Due diligence · ${escHtml(ddWest[id].date)}</strong>
+      ${ddWest[id].lines.map(line=>'<div>'+escHtml(line)+'</div>').join('')}
+      <a href="${url}" target="_blank" rel="noopener">Sources and measurements ↗</a>
+    </section>`;
+  }
   const reviews=await import('./snowrecon_decks.js');
   let mtwyAudit;
   function showMtwyAudit(row){
@@ -7672,6 +7684,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div class="snow-body">
         ${slides?slidesPane:mapPane}
         ${details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
+        ${westEvidence(pid)}
         <div hidden id="mtwyAudit" class="snow-metrics" style="overflow-wrap:anywhere"></div>
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
@@ -7732,6 +7745,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(document.getElementById('snowMap')){
       // Reuse the planner's loaded summaries when available.
       SnowReconMap.mount(r, DATA, {
+        easementOverlap:ddWest[pid]?.overlap,
         forestCheck:iwateReport?.sites[r.snowrecon_id],
         capacity:frontier?.sites[pid], delta:currency?.cells, grid:snowGrid, gridMode, changeGrid:mode=>{
           setFloorPreview(mode==='v2');
