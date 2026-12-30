@@ -6,7 +6,7 @@ async function read(path, signal) {
   return response;
 }
 
-async function decode(region, key, signal) {
+export async function decode(region, key, signal) {
   if (cache.has(key)) return cache.get(key);
   const response = await read(region + '/' + key + '.bin', signal);
   // A static host may have already decoded the gzip content.

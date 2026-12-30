@@ -9726,22 +9726,7 @@
   "pano_deg": 0,
   "relief_m": 8,
   "view_v": 3,
-  "view_score": 66,
-  "first_seen": "2026-10-26",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 17,
-  "rank_tier": "weak"
+  "view_score": 66
  },
  {
   "cf": "USA",
@@ -9777,22 +9762,7 @@
   "pano_deg": 0,
   "relief_m": 11,
   "view_v": 3,
-  "view_score": 35,
-  "first_seen": "2026-10-26",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 15,
-  "rank_tier": "weak"
+  "view_score": 35
  },
  {
   "cf": "Costa Rica",
@@ -11081,22 +11051,7 @@
   "coast_km": null,
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
-  "ski_lifts": 3,
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 30,
-  "distress_breakdown": [
-   [
-    "on-market \u2265365d",
-    30
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "ski_lifts": 3
  },
  {
   "cf": "USA",
@@ -11124,22 +11079,7 @@
   "rb": "src:redfin-akmt+region:Willow-Talkeetna AK+base+22+size+32+val+12",
   "coast_km": null,
   "ski_km": null,
-  "ski_r": "",
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "ski_r": ""
  },
  {
   "cf": "USA",
@@ -11391,7 +11331,7 @@
   "rb": "src:mirr",
   "source": "Mirr Ranch Group",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-18",
+  "first_seen": "2026-12-30",
   "loc_approx": false,
   "state": "WY",
   "m2": 36178928.4,
@@ -11400,15 +11340,7 @@
   "upm": 0.097,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": "",
-  "days_on_market": 12,
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "ski_r": ""
  },
  {
   "cf": "USA",
@@ -11467,7 +11399,7 @@
   "rb": "src:livewater",
   "source": "Live Water Properties",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-18",
+  "first_seen": "2026-12-30",
   "loc_approx": false,
   "state": "WA",
   "m2": 202343000.0,
@@ -11476,15 +11408,7 @@
   "upm": 0.043,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": "",
-  "days_on_market": 12,
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "ski_r": ""
  },
  {
   "cf": "Paraguay",
@@ -11698,10 +11622,18 @@
   "m2": 3000000.0,
   "plot_m2": 3000000.0,
   "ac": 741.315,
-  "first_seen": "2026-12-24",
+  "first_seen": "2026-12-30",
   "coast_km": 3.91,
   "ski_km": null,
   "ski_r": "",
+  "view_deg": 35,
+  "view_near_km": 4.8,
+  "elev_m": 40,
+  "prom_m": -9,
+  "pano_deg": 0,
+  "relief_m": 49,
+  "view_v": 3,
+  "view_score": 13,
   "upm": 0.006
  },
  {

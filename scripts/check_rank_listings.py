@@ -189,7 +189,9 @@ class RankTest(unittest.TestCase):
             # Thai plots now publish their basis even without a view or seller signal.
             comps = [len(json.dumps(r["comp"], separators=(",", ":"))) + 8 for r in full if "comp" in r]
             self.assertTrue(comps and max(comps) <= 220)
-            self.assertLessEqual(path.stat().st_size - baseline - sum(bench) - sum(comps), 42 * len(rows))
+            tenure_bytes = sum(len(json.dumps(r["tenure_class"])) + len(',"tenure_class":') for r in full)
+            self.assertLessEqual(path.stat().st_size - baseline - sum(bench) - sum(comps) - tenure_bytes,
+                                 42 * len(rows))
             self.assertTrue(all(size <= 120 for size in bench))
             self.assertTrue(all(r["bench"].get("flag") or r["bench"]["disc"] >= rk.BENCH_PUBLISH_DISC
                                 or r["rank_tier"] == "top" for r in full if "bench" in r))

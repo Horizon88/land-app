@@ -22,10 +22,13 @@ jobs:
       - run: python scripts/check_snowrecon_candidate_book.py
       - run: python3 scripts/check_snowrecon_candidate_ops.py
       - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
+      - run: python3 scripts/check_snowrecon_sapporo_verified.py
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
+      - run: python3 scripts/check_snowrecon_hb035_tomamu.py
       - run: python3 scripts/check_snowrecon_verified_fringe.py
       - run: python3 scripts/check_snowrecon_furano_midlot.py
+      - run: python3 scripts/check_snowrecon_furano_verified.py
       - run: python3 scripts/check_snowrecon_niseko_midlot.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
@@ -88,15 +91,21 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hb035_tomamu.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lot_min.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/one_swipe_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/research_inventory.cjs --tabs && git diff --exit-code -- docs/snowrecon_tabs.json
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/research_map_browser.cjs
+      - run: node --test tests/test_research_sync.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_106.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_ops.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_sapporo_verified.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_sweetgrass_niseko.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_followup.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_midlot.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_verified.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_matsu_browser.cjs

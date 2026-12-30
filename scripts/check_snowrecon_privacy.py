@@ -2029,6 +2029,26 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_sapporo_verified():
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_sapporo_verified"
+    for folder, suffixes in ((DOCS, (".json", ".html", ".js")), (DOCS.parent / "data", (".csv", "_ledger.csv"))):
+        for suffix in suffixes:
+            path = folder / (name + suffix)
+            raw = path.read_bytes()
+            require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+            digest.update(raw)
+    shots = sorted((DOCS / "evidence/run124").iterdir())
+    require(0 < len(shots) <= 6, "Run 124 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, shot)
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "fe5f66d0a749b5ef32375841d4b7aa5d055e3dba57479c375f5e7e0f0b2f72a0",
+            "unreviewed Run 124 survey or screenshots")
+
+
 def check_sweetgrass_niseko():
     import hashlib
     digest = hashlib.sha256()
@@ -2047,6 +2067,25 @@ def check_sweetgrass_niseko():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "ae114a7edd56a25d5ca902cb4ae748737dc4a213f714885bcad8dff1e2b7d617",
             "unreviewed Run 121 survey or screenshots")
+
+
+def check_hb035_tomamu():
+    """Pin the public, geometry-only review package and mobile renders."""
+    import hashlib
+    from snowrecon_inputs import HB035_TOMAMU, HB035_BLOCKS, ROOT
+
+    product = ROOT / HB035_TOMAMU
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / HB035_BLOCKS):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|所有形態|在＿不在村", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run126").iterdir())
+    require(0 < len(shots) <= 4, "Run 126 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -2124,6 +2163,28 @@ def check_discretion_sweep():
         digest.update(path.name.encode())
         digest.update(raw)
     require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
+
+
+def check_furano_verified():
+    import hashlib
+    import snowrecon_inputs as inputs
+
+    product = inputs.ROOT / inputs.FURANO_VERIFIED
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"),
+                 inputs.ROOT / inputs.FURANO_VERIFIED_CARDS, inputs.ROOT / inputs.FURANO_VERIFIED_PACKET,
+                 inputs.ROOT / inputs.FURANO_VERIFIED_LEDGER):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run123").iterdir())
+    require(0 < len(shots) <= 6, "Run 123 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 123 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "342fa6669ecbd7fa509a4ceef5d65d503c727d6643d70ea58090b5fa4b766e72",
+            "unreviewed Run 123 evidence")
 
 
 def check_furano_midlot():
@@ -3094,6 +3155,8 @@ def check_wy_rescreen():
 
 
 def main():
+    from check_ak_owner_blocks import check as check_ak_blocks
+    check_ak_blocks()
     from check_owner_blocks import check as check_owner_blocks
     check_owner_blocks()
     from check_owner_windows import check as check_owner_windows
@@ -3127,10 +3190,13 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_sapporo_verified()
     check_sweetgrass_niseko()
     check_niseko_midlot()
+    check_hb035_tomamu()
     check_verified_fringe()
     check_discretion_sweep()
+    check_furano_verified()
     check_furano_midlot()
     check_furano_followup()
     check_fewlot_niseko_ring()
