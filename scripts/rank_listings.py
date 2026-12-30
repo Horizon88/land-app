@@ -121,6 +121,9 @@ def market_area(r):
     return region.title(), district if district != region else ""
 
 
+THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
+
+
 def thai_tenure(r):
     """Classify the interest offered, not just the underlying deed. Preserve raw tenure."""
     fields = ("tenure", "ownership", "land_ownership", "ownership_type", "title_deed", "deed_type",
@@ -150,32 +153,44 @@ def thai_tenure(r):
                          r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
         return "company_share"
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
-    # An explicit transfer of lease or tenancy rights wins over everything
-    # else, before any tenant or option wording is removed: สิทธิ(์)การเช่า
-    # lease rights, สิทธิการเป็นผู้เช่า the right to be the tenant, เซ้ง lease
-    # transfer, ลีสโฮลด์ / ลีซโฮลด์ leasehold.
+    # Thai numerals read like ASCII ones ("สัญญาเช่า ๑ ปี").
+    text = text.translate(THAI_DIGITS)
+    # A negated label ("ขายขาด ไม่ใช่ลีซโฮลด์", "not leasehold") is no lease evidence.
+    text = re.sub(r"(?:ไม่\s*ใช่|ไม่\s*ได้|มิ\s*ใช่)\s*(?:เป็น\s*)?(?:ลี[สซ]\s*โฮลด์?|สิทธิ์?\s*(?:การ\s*)?เช่า|สัญญา\s*เช่า|การ\s*เช่า)"
+                  r"|\b(?:not|non|no)\s*(?:a\s*)?lease(?:\s*hold)?\b", " ", text)
+    # An explicit sale of lease or tenancy rights or of a lease contract wins
+    # over everything else, before any tenant or option wording is removed:
+    # สิทธิ(์)การเช่า lease rights, สิทธิการเป็นผู้เช่า the right to be the
+    # tenant (never the end of กรรมสิทธิ์ ownership), เซ้ง lease transfer,
+    # ลีส/ลีซโฮลด์ leasehold, ขายสัญญาเช่า / สัญญาเช่าระยะยาว a lease contract
+    # for sale, "for sale on a 30-year lease".
     if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(r"สิทธิ์?\s*(?:การ|ใน\s*การ)?\s*(?:เป็น\s*)?(?:ผู้\s*)?เช่า|เซ้ง|ลี[สซ]\s*โฮลด์?"
+            or re.search(r"(?<!กรรม)สิทธิ์?\s*(?:(?:ใน\s*)?การ\s*(?:เป็น\s*ผู้\s*)?)?เช่า|เซ้ง|ลี[สซ]\s*โฮลด์?"
+                         r"|ขาย\s*สัญญา\s*เช่า|สัญญา\s*เช่า\s*ระยะ\s*ยาว"
                          r"|\b(?:lease\s*(?:hold\s*)?rights?|rights?\s*of\s*(?:the\s*)?lease|lease\s*transfer"
-                         r"|leasing\s*rights?|assignment\s*of\s*(?:the\s*)?lease)\b", text)):
+                         r"|leasing\s*rights?|assignment\s*of\s*(?:the\s*)?lease"
+                         r"|(?:sale|sell(?:ing)?|sold)\s*(?:on|with|as)\s*(?:a\s*|an\s*)?\d+\s*(?:years?|yrs?|y)\s*lease(?:\s*hold)?)\b",
+                         text)):
         return "leasehold"
     # Tenant and management marketing (rental income, a sitting tenant, a
     # rental pool) describes how a home earns, not the interest being sold.
     # Drop it first so it neither reads as a lease nor overrides a deed.
-    # Where it is present, a short contract term (สัญญาเช่า 1 ปี, "on a
-    # 10-year contract") is the tenant's, so it goes too. Fifteen years or
-    # more is a lease being sold.
+    # Where it is present, an explicitly short contract (under 15 years or
+    # two years of months: สัญญาเช่า 1 ปี, "(10-year contract)") is the
+    # tenant's, so it goes too. Longer or open terms are a lease being sold.
     tenanted = re.search(r"ผู้\s*เช่า|ค่า\s*เช่า|\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool"
                          r"|programs?|programmes?|management|services?|guarantee[ds]?)\b|\btenant(?:ed|s)?\b", text)
+    short = r"(?:(?<!\d)(?:[1-9]|1[0-4])\s*(?:ปี|years?\b|yrs?\b|y\b)|(?<!\d)(?:[1-9]|1\d|2[0-4])\s*(?:เดือน|months?\b))"
     text = re.sub(r"\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool|programs?|programmes?"
                   r"|management|services?|guarantee[ds]?|history|potential|business)\b"
                   r"|\bready\s*to\s*(?:rent|lease|let)\b|\b(?:sold\s*)?with\s*(?:a\s*|an\s*|the\s*)?(?:sitting\s*|existing\s*)?tenants?\b"
                   r"|\btenant(?:ed|s)?\b", " ", text)
-    text = re.sub(r"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่|เดิม))?(?:\s*\d+\s*(?:ปี|เดือน))?"
+    # A bare สัญญาเช่า is the tenant's only right after the tenant phrase.
+    text = re.sub(rf"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่|เดิม))?(?:\s*{short})?"
+                  rf"(?:[\s,(]*(?:มี\s*)?สัญญา\s*เช่า(?!\s*(?:\d|ระยะ)))?"
                   r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
     if tenanted:
-        short = r"(?:(?<!\d)(?:[1-9]|1[0-4])\s*(?:ปี|years?|yrs?|y\b)|\d+\s*(?:เดือน|months?))"
-        text = re.sub(rf"สัญญา\s*เช่า(?:\s*{short}|(?!\s*\d))|\b(?:on|under|with|for)\s*(?:a\s*|an\s*)?{short}"
+        text = re.sub(rf"สัญญา\s*เช่า\s*{short}|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:a\s*|an\s*)?{short}"
                       r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", " ", text)
     # Lease contracts and terms also win before sale-or-rent options are
     # removed: สัญญาเช่า lease contract, เช่า 30 ปี / ระยะเวลาเช่า a lease term.

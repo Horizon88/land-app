@@ -174,9 +174,43 @@ class ThaiTenure(unittest.TestCase):
                 self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "freehold")
                 self.assertEqual(rank.thai_tenure({"name": name}), "unknown")
 
+    def samui_condo(self, **layout):
+        fields = dict(tp="apartment", t="", m2=45, rg="Koh Samui", a="")
+        rows = [plot(i, 1000, name="Freehold condo", **fields) for i in range(1, 11)]
+        r = plot(0, 700, **dict(fields, **layout))
+        rank.rank_listings([r] + rows)
+        return r
+
+    def test_rental_income_never_erases_a_lease_contract_for_sale(self):
+        for layout in (dict(name="ขายสัญญาเช่าระยะยาว 30 ปี", desc="รายได้ค่าเช่า 8% ต่อปี"),
+                       dict(name="Condo for sale on a 10-year lease", desc="Rental income 7%"),
+                       dict(name="ขายพร้อมผู้เช่า", desc="สัญญาเช่า 360 เดือน"),
+                       dict(name="มีผู้เช่า", desc="สัญญาเช่าระยะยาว")):
+            with self.subTest(**layout):
+                r = self.samui_condo(title="โฉนด", **layout)
+                self.assertEqual(r["tenure_class"], "leasehold")
+                self.assertNotIn("comp", r)
+                self.assertEqual((r["rank_score"], r["rank_tier"]), (39, "standard"))
+                self.assertFalse(rank.acquisition(r))
+
+    def test_ownership_sale_and_negated_lease_keep_freehold_pricing(self):
+        # กรรมสิทธิ์ (ownership) then a tenant note is not สิทธิ์…ผู้เช่า, and a
+        # negated lease label is no lease evidence.
+        for layout in (dict(name="ขายกรรมสิทธิ์", desc="ผู้เช่าเดิมอยู่ถึงสิ้นปี"),
+                       dict(name="ขายขาด ไม่ใช่ลีซโฮลด์"), dict(name="ขายขาด ไม่ใช่ลีสโฮลด์"),
+                       dict(name="Freehold, not leasehold"), dict(name="Non-leasehold condo")):
+            with self.subTest(**layout):
+                r = self.samui_condo(freehold=True, **layout)
+                self.assertEqual(r["tenure_class"], "freehold")
+                self.assertEqual(r["comp"]["discount_pct"], 30)
+                self.assertEqual((r["rank_score"], r["rank_tier"]), (76, "top"))
+        for name in ("ลีซโฮลด์", "ลีสโฮลด์", "ขายสิทธิ์การเช่า ๒๐ ปี", "เช่า ๓๐ ปี"):
+            self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "leasehold")
+
     def test_sitting_tenant_contract_never_overrides_ownership(self):
         f = dict(tp="villa", m2=200, living_m2=200)
         for desc in ("ขายพร้อมผู้เช่า สัญญาเช่า 1 ปี", "ขายพร้อมผู้เช่า มีสัญญาเช่า",
+                     "ขายพร้อมผู้เช่า ห้องมุม สัญญาเช่า ๑ ปี", "Sold with tenant (10-year contract)",
                      "Sold with tenant on a 10-year contract",
                      "Rental income 7% under a 10-year contract",
                      "Tenanted, with a 6 month lease agreement"):
