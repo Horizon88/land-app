@@ -844,5 +844,11 @@
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "ASM-MT-B3D74969D2C9F600",
     "status": "fails_on_lidar"
+  },
+  "40111705101010000+40111707101010000+40111708101010000+40111709101010000+40111717101010000": {
+    "lane": "SWEET-GRASS-CLOSE",
+    "source": "docs/snowrecon_us/sweetgrass/close.json",
+    "id": "MB-40111705101010000-40111707101010000-40111708101010000-40111709101010000-40111717101010000",
+    "status": "confirmed_with_steep_review"
   }
 }

@@ -197,6 +197,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       ]);
       const rows=shards.flatMap(s=>s.rows);
       if(tab==='owner-blocks'){
+        const close=await readJSON('snowrecon_us/sweetgrass/close.json');
+        for(const v of rows) if(close.variants[v.snowrecon_id]) v.sweetEvidence=close.variants[v.snowrecon_id];
         const north=await readJSON('snowrecon_us/owner-blocks/west/id/lidar-north.json');
         rows.push(...north.rows);
         for(const v of rows) v.northLidar=north.lines[v.snowrecon_id];
@@ -351,6 +353,7 @@ export function summary(r){
       const resort=({1254863688:'Big Sky Resort',1461424414:'Yellowstone Club'})[hit.way]||('ski area '+hit.way);
       lines.push('Existing use warning · '+hit.pct.toFixed(2)+'% overlaps mapped '+resort+' (OpenStreetMap). Verify rights and availability.');
     }
+    if(v.sweetEvidence) lines.push('Owner type · '+v.sweetEvidence.owner_type.replaceAll('_',' ')+' · No verified public approach. Winter access and sale status unknown. Resort check pending.');
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
     if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');

@@ -33,8 +33,38 @@ export async function reviewRow(){
   ]};
 }
 
+const closeURL=new URL('./close.json',import.meta.url);
+let followup;
+async function closePanel(){
+  followup ||= fetch(closeURL).then(r=>{if(!r.ok) throw Error('Sweet Grass evidence');return r.json();})
+    .catch(()=>{followup=null;return null;});
+  const d=await followup;
+  if(!d)return '<div>Updated road and title evidence unavailable.</div>';
+  const best=d.layouts[d.preferred], patent=d.title.glo['40111708101010000'].rows[0];
+  const cases=Object.entries(d.layouts).map(([key,v])=>{
+    const margins=Object.entries(v.failed).filter(([k])=>k!=='steep').map(([k,n])=>k+' margin '+n).join(' · ');
+    return '<p><b>'+key.split('-').map(title).join(' + ')+'</b><br>'+v.vertical_m+' m above floor · '+v.return_m+
+      ' m return · '+v.steep_max_run_m+' m steep run · '+v.road_m+' m to road<br>'+v.reason+
+      (margins?'<br>'+margins:'')+'</p>';
+  }).join('');
+  const road=d.route.segments.map(s=>'<li>'+s.length_m.toFixed(1)+' m · '+s.jurisdiction+
+    ' · '+s.land+' · winter '+s.winter+' · legal '+s.legal.replaceAll('_',' ')+'</li>').join('');
+  const lots=Object.entries(d.neighbors).filter(([,v])=>v.basis!=='benchmark').map(([id,v])=>
+    '<li>'+id+' · '+v.acres.toFixed(2)+' acres · '+v.prop_type+' · '+v.basis+'</li>').join('');
+  return `<div data-sg-close><strong>Road comparison · Base + North + East</strong>
+    <div>East reaches the mapped road and keeps the ${best.return_m} m return. The cat loop and return avoid sustained steep cells. Capacity drops from ${d.layouts['base-north-west'].days.toFixed(2)} to ${best.days.toFixed(2)} days. This comparison does not change your selected lots.</div>
+    <div>No verified public approach. The benchmark has a 749.45 m gap. The first mapped winter service starts 22.86 km along that approach, or 22.11 km from the mapped start on East. Winter access remains unknown.</div>
+    <div><a href="${patent.url}" target="_blank" rel="noopener">Forest Service exchange patent ${patent.accession}</a> · signed 16 November 2021 for the base section. Federal reservation flagged, mineral reservation not flagged. Recorded rights unverified.</div>
+    <div>Federal historic or cultural easement · ${d.easements.overlap_m2.toFixed(2)} m² on the base, ${d.easements.easement_pct.toFixed(5)}% of the benchmark. Terms unknown. South has an authorized oil and gas lease overlap. Resort and club check pending.</div>
+    <details><summary>12 neighbours and 28 lidar comparisons</summary><ul>${lots}</ul>${cases}</details>
+    <details><summary>Road segments and unsent requests</summary><ol>${road}</ol>
+      <a href="snowrecon_records_requests/sweet_grass_roads.md">County road draft</a> ·
+      <a href="snowrecon_records_requests/sweet_grass_recorder.md">Recorder draft</a></details>
+    <a href="${closeURL}" download="sweet-grass-evidence.json">Measurements and sources</a></div>`;
+}
+
 export async function attach(map,slot,initial='base') {
-  const data=await load();
+  const [data,close]=await Promise.all([load(),closePanel()]);
   if(!slot.isConnected || !map.getContainer().isConnected) return;
   const panel=document.createElement('section');
   panel.id='sweetGrass';
@@ -43,6 +73,7 @@ export async function attach(map,slot,initial='base') {
   panel.innerHTML=`<strong>Sweet Grass · compare neighbouring lots</strong>
     <div>Votes and pins stay with ${label(data.rows[initial])}. Changing the map only compares terrain.</div>
     <div>Owner type · ${data.same_private?'Private · same recorded owner on all five lots per Montana DNRC cadastral':'Unknown'}</div>
+    ${close}
     <div>Land exchange · <a href="${data.sources.exchange}" target="_blank" rel="noopener">USFS South Crazy Mountains Land Exchange, project 56687</a>.
       Reported January 2022 closing and base transfer unverified.</div>
     <div>Deed limits · easement terms unverified. Reported restrictions include a commercial development ban
