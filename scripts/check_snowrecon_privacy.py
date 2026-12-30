@@ -2029,6 +2029,24 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_furano_rusutsu_fringe():
+    import hashlib
+    digest = hashlib.sha256()
+    files = [DOCS / ("snowrecon_furano_rusutsu_fringe" + suffix) for suffix in (".json", ".html")]
+    files += [DOCS.parent / "data" / ("snowrecon_furano_rusutsu_fringe" + suffix)
+              for suffix in (".csv", "_pending_moj.csv", "_ledger.csv")]
+    for path in files:
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|proprietor", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run129").iterdir())
+    require(0 < len(images) <= 5, "Run 129 evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "2721e0491cb4dd017c800b7b27321c10ecd520c6ca47d8dd2fbeac6b62899502", "Run 129 reviewed outputs")
+
+
 def check_niseko_coast():
     import hashlib
     digest = hashlib.sha256()
@@ -3234,6 +3252,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_furano_rusutsu_fringe()
     check_niseko_coast()
     check_sapporo_verified()
     check_sweetgrass_niseko()
