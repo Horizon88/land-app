@@ -2,12 +2,15 @@
 
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from unittest.mock import patch
 
 import requests
 import shapely as sh
 import snowrecon_mt_fs_blocks as mt
 import snowrecon_top_leads as top
+from pyproj import CRS
+from shapely.ops import transform
 from snowrecon_mt_fs_blocks import ce, n, read, save
 
 W = mt.W
@@ -19,7 +22,6 @@ HEAVY = [mt.IDS[4], PARK, ASM, mt.IDS[2], mt.IDS[6], mt.IDS[5]]
 WA = "fe9ed3f080877bd8610a3152826910472e94ac7f"
 SOURCES = {
     "NCED": (ce.NCED, "unique_id,eholdtype"),
-    "PAD-US": (top.t.PAD, "EHoldTyp,Des_Tp"),
     "MT": (ce.STATE, "OBJECTID"),
     "UT": (top.UT_CE, "OBJECTID"),
 }
@@ -123,7 +125,7 @@ def query(row):
     k, st, _, poly = row
     if k in top.IDS or k == SWEET:
         return
-    for layer in ["NCED", "PAD-US"] + ([st] if st in ("MT", "UT") else []):
+    for layer in ["NCED"] + ([st] if st in ("MT", "UT") else []):
         url, fields = SOURCES[layer]
         file = W / (k + "." + layer)
         if file.exists():
@@ -137,7 +139,7 @@ def query(row):
                 geometryType="esriGeometryEnvelope",
                 inSR=4326,
                 spatialRel="esriSpatialRelIntersects",
-                where="Category='Easement'" if layer == "PAD-US" else "1=1",
+                where="1=1",
             )
         except (ValueError, requests.RequestException) as exc:
             print(k, layer, type(exc).__name__, flush=True)
@@ -270,8 +272,7 @@ def evidence(k, st, p):
     return {
         name: coverage(p, top.t.features({"features": read(W / (k + "." + name))}))
         for name in SOURCES
-        if name in ("NCED", "PAD-US")
-        or (name == st and (W / (k + "." + name)).exists())
+        if name == "NCED" or (name == st and (W / (k + "." + name)).exists())
     }
 
 
@@ -370,16 +371,72 @@ def line(r):
     return text + " Checked " + ", ".join(r["checked_layers"]) + "."
 
 
-def publish():
+PINS = {
+    "WA": "65f7ca923fa51697e4fa748c4c6738206214b673a0d2595b98c9427716732381",
+    "OR": "af38fc4d1878a56695508d0da620202a86071ee31b4dd735165ce59fb21a3e72",
+    "MT": "6c7040d89474d609dd3368e83347c870529b24db29d329516d9410776b98ecf0",
+    "ID": "955f4e2d388a6869223eddfb9a0dea8a5207a6dc4139be494bd6adaf2495a2ad",
+    "NV": "4b3d3c3226cf4a895011ff4f8a08efba60f0c105bf699940a7d56015d7ea177a",
+    "UT": "e07fffe91c6033a41d13ef6648276b6d5563c76896e17d9064180ee6c26fa9d0",
+}
+
+
+@lru_cache(None)
+def archive(st):
+    n.guard()
+    if st == "UT":
+        if not (W / "UT.zip").exists():
+            n.locked_reserve(181 * 2**20)
+            top.archive(W)
+        path = W / "UT.zip"
+    else:
+        path = top.dw.CACHE / (top.PADS.get(st) or "wa-west/" + st + ".zip")
+    if mt.edge.us.file_digest(path) != PINS[st]:
+        raise ValueError(f"PAD-US 4.0 checksum {st}")
+    return "/vsizip/" + str(path.resolve()) + "/PADUS4_0_State" + st + ".gdb"
+
+
+def pinned_pad(st, p):
+    poly = transform(top.sub.PROJECT, p)
+    parts = []
+    classes = set()
+    with top.fiona.open(
+        archive(st), layer="PADUS4_0Easement_State_" + st, include_fields=["EHoldTyp"]
+    ) as ds:
+        assert CRS(ds.crs).equals(CRS(5070))
+        for feat in ds.filter(bbox=poly.bounds):
+            clip = shape(feat.geometry).intersection(poly)
+            if not clip.area:
+                continue
+            parts.append(clip)
+            code = feat.properties.get("EHoldTyp")
+            classes.add(
+                code
+                if code in ("NGO", "FED", "STAT", "LOC", "TRIB", "PVT", "JNT")
+                else "unknown"
+            )
+    area = sh.union_all(parts).area
+    return {
+        "pct": min(100, 100 * area / poly.area),
+        "overlap_m2": area,
+        "area_m2": poly.area,
+        "holder_class": sorted(classes) or ["unknown"],
+    }
+
+
+def publish(refresh=False):
+    previous = read(OUT / "labels.json") if refresh else {}
+
     n.guard()
     rows = {}
     for k, st, lots, p in footprints():
-        layers = evidence(k, st, p)
+        layers = previous[k]["checked_layers"].copy() if refresh else evidence(k, st, p)
+        layers.pop("PAD-US 4", None)
+        layers["PAD-US"] = pinned_pad(st, p)
         if st in layers and (W / (k + ".class")).exists():
             layers[st]["holder_class"] = read(W / (k + ".class"))
         if k.endswith("@corner"):
             b = block(k.split("@")[0])["layouts"][n.key(lots)]
-            layers["PAD-US 4"] = {"pct": b["pad_pct"], "holder_class": ["unknown"]}
             layers["MT cadastral union"] = {
                 "pct": b["state_pct"],
                 "holder_class": layers.get("MT", {}).get("holder_class", ["unknown"]),
@@ -430,7 +487,7 @@ def publish():
                 "Alternative · " + " + ".join(lots) + " · " + line(rows[alt_id])
             )
     for k in HEAVY:
-        result = avoid(k)
+        result = read(OUT / (k + ".json")) if refresh else avoid(k)
         for target in [k] + ([k + "@corner"] if k in [PARK, mt.IDS[4]] else []):
             rows[target]["avoid_search"] = k
         print(
@@ -468,6 +525,7 @@ def publish():
             "sources": {k: v[0] for k, v in SOURCES.items()},
             "meter_bytes": int((W / "bytes").read_text()),
             "limit": n.LIMIT,
+            "pad_sha256": PINS,
             "start_free": int((W / "disk").read_text().splitlines()[-1].split()[3])
             * 1024,
             "end_free": n.guard(),
@@ -482,6 +540,10 @@ if __name__ == "__main__":
         (W / "bytes").write_text("0")
     if not (W / "disk").exists():
         (W / "disk").write_text(f"start disk available {n.guard() // 1024}")
-    {"holders": holders, "collect": collect, "prepare": prepare, "publish": publish}[
-        sys.argv[1]
-    ]()
+    {
+        "refresh-pad": lambda: publish(True),
+        "holders": holders,
+        "collect": collect,
+        "prepare": prepare,
+        "publish": publish,
+    }[sys.argv[1]]()

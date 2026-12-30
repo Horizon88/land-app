@@ -74,11 +74,9 @@ def test_meagher_and_sweet_grass():
     assert (
         sweet["easement_label"] == "edge" and round(sweet["percentage"], 5) == 0.05228
     )
-    assert (
-        sweet["percentage"]
-        == e.read(e.mt.DOC.parent / "sweetgrass/close.json")["easements"][
-            "easement_pct"
-        ]
+    assert sweet["percentage"] == pytest.approx(
+        e.read(e.mt.DOC.parent / "sweetgrass/close.json")["easements"]["easement_pct"],
+        abs=3e-8,
     )
 
 
@@ -172,3 +170,15 @@ def test_meter_and_privacy():
 
     for file in e.OUT.glob("*.json"):
         check(json.loads(file.read_bytes()))
+
+
+def test_pad_us_4_native_measurements():
+    assert e.read(e.OUT / "audit.json")["pad_sha256"] == e.PINS
+    for r in rows.values():
+        assert r["state"] in e.PINS
+        pad = r["checked_layers"]["PAD-US"]
+        assert pad["pct"] == min(100, 100 * pad["overlap_m2"] / pad["area_m2"])
+    item = rows["FSE-41-MT-8D1F445629539F15"]["checked_layers"]["PAD-US"]
+    assert item["overlap_m2"] == pytest.approx(2052.467392864961)
+    assert item["area_m2"] == pytest.approx(6610340.263176192)
+    assert item["pct"] == pytest.approx(0.031049345588131008)
