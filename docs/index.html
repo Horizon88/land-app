@@ -7985,15 +7985,19 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   document.getElementById('plotSwipe').onclick=()=>{
     const tab=loadSnowTab('top-picks');
     const hash=Object.keys(snowHashes).find(h=>snowHashes[h]===tab);
-    // Start with the dedicated SnowRecon view, even from the slim listings feed.
-    history.pushState(null,'',location.pathname+hash);
-    location.reload();
+    location.assign(location.pathname+hash);
   };
   document.getElementById('researchEntry').onclick=()=>location.assign(location.pathname+researchHash);
   window.addEventListener('hashchange',()=>{
     if(researchDirect || location.hash===researchHash){location.reload();return;}
     const hash=location.hash.split('?')[0];
-    if(hash in snowHashes) openSnowDeck(snowHashes[hash]||loadSnowTab());
+    // The slim listings feed lacks the deck rows. Load the dedicated view.
+    if(slim && hash in snowHashes) location.reload();
+    else if(hash in snowHashes) openSnowDeck(snowHashes[hash]||loadSnowTab());
+    else if(!hash && (snowDirect || snowMode)){
+      SnowReconMap.unmount();
+      location.reload();
+    }
   });
   if(researchDirect){
     const css=document.createElement('link');
