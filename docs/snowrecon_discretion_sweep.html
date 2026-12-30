@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hokkaido · Discretion survey</title>
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #101d24;
+        color: #ebf2ef;
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 740px;
+        margin: auto;
+        padding: 22px 16px 60px;
+      }
+      header,
+      summary {
+        font-weight: 650;
+      }
+      header {
+        letter-spacing: 0.14em;
+        font-size: 12px;
+        color: #8de1cb;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0.4em 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      article,
+      section {
+        background: #1b3039;
+        border: 1px solid #364d55;
+        margin: 18px 0;
+        padding: 16px;
+        border-radius: 16px;
+        overflow-wrap: anywhere;
+      }
+      small,
+      p,
+      td {
+        color: #c0d3d9;
+      }
+      small {
+        display: block;
+        font-size: 13px;
+      }
+      strong {
+        color: #ffcf7c;
+      }
+      a {
+        color: #8de1cb;
+      }
+      table {
+        width: 100%;
+        font-size: 14px;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        padding: 7px 1px;
+        text-align: right;
+        border-bottom: 1px solid #395059;
+        font-variant-numeric: tabular-nums;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      summary {
+        cursor: pointer;
+        padding: 10px 0;
+      }
+      details {
+        margin-top: 10px;
+      }
+      .route-map {
+        height: 295px;
+        border-radius: 10px;
+        margin: 14px 0;
+        background: #29464c;
+      }
+      .leaflet-container {
+        font-size: 10px;
+      }
+      button {
+        min-height: 44px;
+        padding: 10px;
+        background: #24464d;
+        color: white;
+        border: 1px solid #579087;
+        border-radius: 8px;
+      }
+      #list {
+        display: grid;
+        gap: 10px;
+      }
+      article {
+        margin: 8px 0;
+      }
+      #status {
+        margin: 12px 0 18px;
+      }
+      .route-map {
+        isolation: isolate;
+      }
+      code {
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>SNOWRECON　/　HOKKAIDO　117</header>
+      <h1>Discretion survey</h1>
+      <p id="status" role="status">Loading measured returns…</p>
+      <div id="list"></div>
+      <section>
+        <h2>Other measurements</h2>
+        <div id="held"></div>
+      </section>
+      <section>
+        <h2>Pending queue replay</h2>
+        <p>
+          Sets of 10 or more lots are not pitched. Coverage gaps and parcel
+          mismatches remain on hold.
+        </p>
+        <div id="pending"></div>
+      </section>
+      <section>
+        <h2>Source records</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Run</th>
+              <th>Records</th>
+              <th>Full</th>
+              <th>≤5 m</th>
+              <th>Included</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+        <small
+          >Full DEM1A after exclusions. A measurement can appear in two runs.
+          The survey counts each assembly once.</small
+        >
+      </section>
+      <a href="snowrecon_discretion_sweep.json"
+        >Measurements &amp; tile manifest</a
+      >
+      <p>
+        <small
+          >GSI DEM1A · MOJ 2026 archives · AMX 2024 geometry · © OpenStreetMap
+          contributors</small
+        >
+      </p>
+    </main>
+    <script src="vendor/leaflet.js"></script>
+    <script src="snowrecon_map.js"></script>
+    <script>
+      const el = (id) => document.getElementById(id);
+      function add(parent, tag, text) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        parent.append(node);
+        return node;
+      }
+      function line(body, values) {
+        const tr = add(body, "tr", "");
+        for (const v of values) add(tr, "td", v);
+      }
+      const labels = {
+        discretion: "5 m discretion",
+        return_graded: "graded return",
+        tbar_flag: "T-bar exception",
+        moj2026_audit: "MOJ 2026 audit",
+        "mesh_src=G02-22": "G02-22 snow normal",
+        "verify-doyu": "prefectural forest check",
+      };
+      const runs = {
+        view_first: 104,
+        cache_complete: 105,
+        backlog_105: 108,
+        view_clear_dem1a: 110,
+        skithrough_preview: 111,
+        fewlot: 112,
+        fewlot_niseko_ring: 115,
+        sapporo_fewlot_ops: 116,
+      };
+      async function load() {
+        const d = await (await fetch("snowrecon_discretion_sweep.json")).json();
+        el("status").textContent =
+          d.rows.length +
+          " discretion configuration" +
+          (d.rows.length === 1 ? "" : "s") +
+          " · read-only survey · no promotion";
+        for (const r of d.rows) {
+          const card = add(el("list"), "article", ""),
+            v = r.vertical,
+            g = r.gates;
+          card.id = r.outline.slice(0, 12);
+          const swipe = add(
+            card,
+            "a",
+            "Open in Plot Swipe · Keep, Pass & comment pins ↗",
+          );
+          swipe.href =
+            "index.html?plot=" + card.id + "#snowrecon-discretion-sweep";
+          add(
+            card,
+            "header",
+            "DISCRETION　/　" +
+              (r.lane === "pending_moj" ? "AMX · MOJ AUDIT PENDING" : r.lane),
+          );
+          add(
+            card,
+            "h2",
+            r.lot_count + " lots · " + r.town + " · " + r.ha.toFixed(2) + " ha",
+          );
+          add(
+            card,
+            "small",
+            "Run " +
+              runs[r.source] +
+              " · row index " +
+              r.path +
+              " · " +
+              r.id.slice(0, 12) +
+              "…",
+          );
+          add(
+            card,
+            "strong",
+            v.metric +
+              " · " +
+              Number(v.measured_m).toFixed(2) +
+              " m · " +
+              Number(v.shortfall_m).toFixed(2) +
+              " m under " +
+              v.cutoff_m +
+              " m · included by discretion",
+          );
+          add(
+            card,
+            "small",
+            "Exact vertical " +
+              v.measured_m +
+              " m · shortfall " +
+              v.shortfall_m +
+              " m",
+          );
+          add(
+            card,
+            "p",
+            "Still needs " +
+              r.needs
+                .filter((n) => n !== "discretion")
+                .map((n) => labels[n] || n)
+                .join(", ") +
+              ".",
+          );
+          if (r.shares.length)
+            add(
+              card,
+              "small",
+              "Alternative only. " +
+                r.shares
+                  .map((s) => s.lots + " lots shared with Run 115 " + s.hash)
+                  .join(", ") +
+                ".",
+            );
+          const box = add(card, "div", "");
+          box.className = "route-map";
+          const map = L.map(box, { scrollWheelZoom: false }).fitBounds(L.geoJSON(r.geometry).getBounds());
+          SnowReconMap.satelliteLayer(true).addTo(map);
+          const layer = L.geoJSON(r.geometry, {
+            style: { color: "#ffce73", weight: 3, fillOpacity: 0.19 },
+          }).addTo(map);
+          L.circleMarker(r.point.slice().reverse(), {
+            color: "#fff",
+            fillColor: "#009d96",
+            fillOpacity: 1,
+            radius: 6,
+          })
+            .addTo(map)
+            .bindTooltip("Low station");
+          L.geoJSON(r.members, {
+            style: { color: "#fff", weight: 1.5, fill: false },
+          }).addTo(map);
+          const route = L.polyline(
+            r.cat_path.map(([x, y]) => [y, x]),
+            { color: "#4fdad2", weight: 4 },
+          )
+            .addTo(map)
+            .bindTooltip("DEM1A cat route");
+          const fit = () =>
+            map.fitBounds(layer.getBounds().extend(route.getBounds()), {
+              padding: [18, 18],
+            });
+          fit();
+          add(card, "button", "Fit assembly").onclick = fit;
+          add(
+            card,
+            "small",
+            "Low station · " + r.point.slice().reverse().join(", "),
+          );
+          const table = add(card, "table", "");
+          for (const pair of [
+            ["Road", g.road_m.toFixed(2) + " m"],
+            ["Sustained steep", g.steep.toFixed(2) + " m"],
+            [
+              "Cat route",
+              r.cat_km.toFixed(3) +
+                " km · " +
+                r.cat_max_grade.toFixed(2) +
+                "° max",
+            ],
+            ["Straight lift", g.tbar ? "Fits" : "Exception needed"],
+            ["G02-22 snow", g.floor === "pass" ? "Meets floor" : "Held"],
+            ["Land-use restriction", g.land],
+            [
+              "Forest & ski overlap",
+              g.forest_clear && g.ski_clear ? "None" : "Review",
+            ],
+          ])
+            line(table, pair);
+          if (r.lane === "verify-doyu")
+            add(
+              card,
+              "p",
+              "MOJ geometry matched. Prefectural forest check outstanding. Excluded from lookup.",
+            );
+          if (r.lane === "pending_moj")
+            add(
+              card,
+              "p",
+              "Geometry only. No lookup until MOJ reconciliation.",
+            );
+          const more = add(card, "details", "");
+          add(more, "summary", "Lot geometry hashes");
+          r.lots.forEach((h) => add(more, "code", h + " "));
+        }
+        if (!d.frontier.length) el("held").parentElement.hidden = true;
+        for (const r of d.frontier) {
+          add(
+            el("held"),
+            "h2",
+            r.lot_count + " lots · " + (r.town || r.source),
+          );
+          add(
+            el("held"),
+            "p",
+            r.vertical.metric +
+              " · " +
+              r.vertical.measured_m +
+              " m · " +
+              Number(r.vertical.shortfall_m).toFixed(2) +
+              " m short",
+          );
+          add(
+            el("held"),
+            "small",
+            [
+              r.stop === "dem1a_pending" ? "DEM1A pending" : r.stop,
+              r.gates?.cat === false ? "Cat route unconfirmed" : "",
+              r.lane,
+              r.missing?.length ? r.missing.length + " missing tiles" : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          );
+        }
+        for (const r of d.pending) {
+          const t = add(el("pending"), "details", "");
+          add(
+            t,
+            "summary",
+            [r.lot_count + " lots", r.town, r.hold || r.gate].join(" · "),
+          );
+          add(
+            t,
+            "small",
+            [
+              r.pitch,
+              r.id?.slice(0, 12),
+              r.missing?.length ? r.missing.length + " missing tiles" : "",
+              r.measurement ? "Coverage " + r.measurement.coverage_ratio : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          );
+        }
+        for (const [k, n] of Object.entries(d.counts))
+          line(el("counts"), [runs[k], n.records, n.full, n.one, n.discretion]);
+      }
+      load().catch((e) => {
+        el("status").textContent = "Survey unavailable";
+        console.error(e);
+      });
+    </script>
+  </body>
+</html>

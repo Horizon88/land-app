@@ -1,6 +1,7 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   alaska:'Alaska',
+  'discretion-sweep':'Hokkaido · Discretion survey',
   'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
   'furano-followup':'Biei · operating review',
@@ -25,7 +26,7 @@ export const regions = {
   'warners-east-cascades':'Warners & East Cascades', 'east-or':'Eastern Oregon',
   colorado:'Colorado'
 };
-const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
+const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
@@ -97,6 +98,15 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       // One review identity, including votes and note pins, across both views.
       await ensure('top-picks');
       return plots('top-picks').filter(r=>r.snowrecon_id.startsWith('R99-'));
+    }
+    if(tab==='discretion-sweep'){
+      const {rows,pitch_max_lots}=await readJSON('snowrecon_discretion_sweep.json');
+      return rows.filter(r=>r.tier==='discretion' && r.lot_count<=pitch_max_lots).map(r=>{
+        const [lon,lat]=r.point, id=r.outline.slice(0,12);
+        return {snowrecon_id:id,code:id,cf:'Japan',rg:'Hokkaido',lat,lon,a:r.town,name:r.town,
+          u:`https://www.google.com/maps?q=${lat},${lon}#${r.outline}`,m2:r.ha*10000,
+          members:r.members,plotGeometry:r.geometry,review:{...r,sweep:true}};
+      });
     }
     if(tab==='furano-followup') return (await import('./snowrecon_furano_followup.js')).cards(readJSON);
     if(tab==='backlog-106'){
@@ -190,6 +200,20 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 export function summary(r){
   if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
+  if(v.sweep){
+    const m=v.vertical, g=v.gates;
+    const labels={'mesh_src=G02-22':'G02-22 normals',return_graded:'graded return',tbar_flag:'T-bar exception',
+      moj2026_audit:'MOJ 2026 audit','verify-doyu':'prefectural forest check'};
+    return [v.lot_count+' lots · '+v.town+' · '+v.ha.toFixed(2)+' ha',
+      'Discretion · '+m.metric+' '+Number(m.measured_m).toFixed(2)+' m · '+Number(m.shortfall_m).toFixed(2)+' m short of '+m.cutoff_m+' m',
+      'Exact vertical '+m.measured_m+' m · shortfall '+m.shortfall_m+' m',
+      'Still needs '+v.needs.filter(n=>n!=='discretion').map(n=>labels[n]||n).join(' · '),
+      ...v.shares.map(s=>'Alternative · shares '+s.lots+' lots with Run 115 '+s.hash+' · choose one'),
+      'Relief '+v.relief.toFixed(2)+' m · natural median / p25 '+v.median.toFixed(2)+' / '+v.p25.toFixed(2)+' m',
+      'Road '+g.road_m.toFixed(2)+' m · sustained steep '+g.steep.toFixed(2)+' m',
+      'DEM1A cat route '+v.cat_km.toFixed(3)+' km · maximum '+v.cat_max_grade.toFixed(2)+'°',
+      v.lane==='pending_moj'?'AMX geometry only · no lookup until MOJ audit':'Registry status · '+v.lane];
+  }
   if(v?.furanoLines)return v.furanoLines;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
