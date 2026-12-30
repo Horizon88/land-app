@@ -4,8 +4,8 @@
   "thai_rows": 24135,
   "npa_rows": 10919,
   "score_ge_30": 11027,
-  "score_ge_50": 5949,
-  "score_ge_70": 674,
+  "score_ge_50": 5951,
+  "score_ge_70": 683,
   "by_province": {
    "Bangkok": 2501,
    "Samut Prakan": 957,
@@ -108,7 +108,7 @@
   "by_reason": {
    "NPA / AMC origin": 10919,
    "below province median": 4841,
-   "stale on market": 3323,
+   "stale on market": 3334,
    "below appraisal": 558,
    "price cut": 130,
    "urgent-sale keywords": 30,
@@ -7444,6 +7444,49 @@
    ]
   },
   {
+   "u": "https://www.bam.co.th/th/npa/property/37761",
+   "name": "ที่ดินเปล่า จอมทอง Chiang Mai",
+   "rg": "Chiang Mai",
+   "a": "จอมทอง",
+   "tp": "land",
+   "usd": 1917,
+   "lp": "69000",
+   "cur": "THB",
+   "m2": 328,
+   "rai": 0.2,
+   "baht_rai": 336585,
+   "lat": 18.45652,
+   "lon": 98.75618,
+   "code": "TH-0PYCHT",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 69000,
+   "total_drop_pct": 0,
+   "days_on_market": 1718,
+   "distress": 75,
+   "th_distress_score": 75,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "1718 days on market",
+     15
+    ],
+    [
+     "11% of Chiang Mai median THB/rai (735 comps)",
+     20
+    ]
+   ],
+   "th_distress_tags": [
+    "below-median",
+    "npa",
+    "stale-730d"
+   ]
+  },
+  {
    "u": "https://www.bam.co.th/th/npa/property/16133",
    "name": "ที่ดินเปล่า ปักธงชัย Nakhon Ratchasima",
    "rg": "Nakhon Ratchasima",
@@ -9438,49 +9481,6 @@
    "lat": 14.75457,
    "lon": 101.98662,
    "code": "TH-YBSZ4E",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "total_drop_pct": 0,
-   "days_on_market": 1718,
-   "distress": 75,
-   "th_distress_score": 75,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "1718 days on market",
-     15
-    ],
-    [
-     "37% of Nakhon Ratchasima median THB/rai (1009 comps)",
-     20
-    ]
-   ],
-   "th_distress_tags": [
-    "below-median",
-    "npa",
-    "stale-730d"
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/2656",
-   "name": "ที่ดินเปล่า ปักธงชัย Nakhon Ratchasima",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-J6SHFR",
    "npa": true,
    "npa_bank": "BAM",
    "distress_type": "amc_npa",
