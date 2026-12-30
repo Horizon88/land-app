@@ -119,11 +119,10 @@ def test_results():
         if r["tier"] == "fail":
             assert r["binding_gate"] and r["margin"] is not None
         if r["tier"] == "pass":
-            assert (
-                r["lidar_class"] == "confirmed"
-                or r["lidar_class"] == "no_lidar"
-                and sources[r["window"]]["products"] == []
-            )
+            assert r["lidar_class"] == "confirmed"
+        if r["lidar_class"] == "no_lidar":
+            assert sources[r["window"]]["products"] == []
+            assert r["tier"] == r["outcome"] == r["check"]["status"] == "pending_lidar"
         if r["tier"] == "steep_review":
             assert (
                 r["cat_hits"] == r["return_hits"] == 0
@@ -150,7 +149,7 @@ def test_results():
     assert proof
     assert {
         i for d in f.read(mt.INFO / "plan.json")["retry"] for i in d["layouts"]
-    } == {k for k, r in layouts.items() if r["tier"] == "pending_lidar"}
+    } == {k for k, r in layouts.items() if r["tier"] == "pending_lidar" and r["lidar_class"] != "no_lidar"}
 
 
 def test_claims():

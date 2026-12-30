@@ -16,7 +16,7 @@ with patch.object(
 
 def test_no_empty_index_exception_on_failure_or_partial_coverage():
     r = {"tier_10m": "pass", "primary": {"total": 0}, "seamless": {"total": 0}}
-    assert audit.decision(r) == ("no_lidar", "pass")
+    assert audit.decision(r) == ("no_lidar", "pending_lidar")
     assert audit.decision(dict(r, error={"host": "tnmaccess.nationalmap.gov"})) == (
         "pending_retry",
         "pending_lidar",
@@ -69,7 +69,8 @@ def test_card_parity_and_source_evidence():
         )
         assert audit.decision(r) == (r["status"], card["tier"])
         assert "error" not in r and not r["seamless"]["total"]
-        if card["tier"] == "pass":
+        assert card["tier"] == "pending_lidar" and not card["passed"]
+        if card["lidar_class"] == "no_lidar":
             assert r["status"] == "no_lidar" and not r["primary"]["total"]
             continue
         c = r["coverage"]

@@ -40,6 +40,7 @@ const benchmark=rows.find(v=>v.lidar_class==='confirmed');
         console.log(width,row.snowrecon_id);
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        if(row.lidar_class==='no_lidar') assert.ok(text.includes('pending lidar (no 1 m coverage)'));
         if(deep.lines[row.snowrecon_id]){
           for(const line of deep.lines[row.snowrecon_id]) assert.ok(text.includes(line),line);
           if(row.snowrecon_id===deep.monte_cristo.snowrecon_id)assert.ok(text.includes('SR-39 seasonal closure'));
