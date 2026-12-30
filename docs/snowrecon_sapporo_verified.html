@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sapporo and Shimamaki · Whole-lot evidence</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 900px;
+      background: #102223;
+      color: #eef4eb;
+      padding: 18px;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    a,
+    small {
+      color: #97ead2;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    h1 {
+      margin: 10px 0;
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    select {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      padding: 10px;
+      background: #1e3436;
+      border: 1px solid #547470;
+      border-radius: 6px;
+    }
+    #map {
+      height: clamp(310px, 44vh, 470px);
+      background: #243739;
+      margin: 12px 0;
+      border-radius: 9px;
+    }
+    .lot {
+      background: #102223dc;
+      color: white;
+      border: 0;
+      font-weight: bold;
+      padding: 2px 4px;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    #badge {
+      color: #ffcf82;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 0;
+      color: #afe6d8;
+    }
+    article {
+      padding: 10px 0;
+      border-top: 1px solid #355052;
+    }
+    #swipe {
+      float: right;
+      font-weight: bold;
+    }
+    #legend {
+      font-size: 13px;
+    }
+    #detail {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <small>SAPPORO / 124</small
+  ><a id="swipe">Open in Plot Swipe ↗</a>
+  <h1 id="title">Whole-lot evidence</h1>
+  <select id="choice" aria-label="Configuration"></select>
+  <p id="badge"></p>
+  <p id="bankei" hidden style="color:#ffcd83"></p>
+  <div id="map"></div>
+  <p id="legend">
+    White · base &nbsp; Green · return &nbsp; Gold · cat &nbsp; Violet ·
+    sustained steep cells &nbsp; Grey · adjoining
+  </p>
+  <section id="detail"></section>
+  <details>
+    <summary id="count"></summary>
+    <div id="adj"></div>
+  </details>
+  <h2>Search ledger</h2>
+  <p>
+    We checked connected sets of one to three whole lots, then grew selected
+    sets to four or five lots for elevation, return terrain or access. The
+    packet omits Run 122 matches, boundary reviews and larger sets when a
+    smaller set needs no extra approvals. Shared lots indicate alternatives.
+    Title grouping awaits registry lookup.
+  </p>
+  <div id="stats"></div>
+  <h2>Closest five remaining sets per ward</h2>
+  <p>
+    Ranked by vertical shortfall, road reach and area. Missing grids get no
+    credit. A held result stays out of the lookup packet.
+  </p>
+  <div id="closest"></div>
+  <h2>Run 115 steep stops</h2>
+  <p id="stops"></p>
+  <details>
+    <summary id="reviewCount">Boundary reviews</summary>
+    <p>
+      Width is the maximum inscribed diameter in metres, measured per
+      disconnected piece to 1 mm tolerance. A blocking overlap up to 5 m wide
+      goes to review. We retest every connected set unless another restriction
+      applies. Review cases stay out of the lookup packet.
+    </p>
+    <select id="boundary" aria-label="Overlap by lot"></select>
+    <div id="overlap"></div>
+  </details>
+  <p>
+    Terrain and access apply to the combined site. A sustained steep run
+    requires a mapped cat route and a qualifying return clear of all steep
+    cells. Touching counts as entering. No buffer.
+  </p>
+  <p>
+    Lookup is conditional on the decisions shown on each card. Distances are
+    straight lines from the measured station to recorded OSM lift bases.
+    Bare-earth sight lines omit trees. Road distance does not establish legal
+    access.
+  </p>
+  <a href="snowrecon_sapporo_verified.json">Full measurements and exclusions</a>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    import { sites, lines, bankeiNote } from "./snowrecon_sapporo_verified.js";
+    const el = (id) => document.getElementById(id),
+      choice = el("choice");
+    const d = await fetch("snowrecon_sapporo_verified.json").then((r) =>
+        r.json(),
+      ),
+      rows = sites(d);
+    const map = L.map("map", { fadeAnimation: false, zoomAnimation: false }),
+      topo = SnowReconMap.topoLayer(true).addTo(map);
+    const lots = L.featureGroup().addTo(map),
+      near = L.layerGroup().addTo(map),
+      ski = L.layerGroup().addTo(map),
+      tracks = L.layerGroup().addTo(map);
+    L.control
+      .layers(
+        { Terrain: topo, Photo: SnowReconMap.satelliteLayer(true) },
+        { Adjoining: near, Routes: tracks, "Bankei ski area and lines": ski },
+      )
+      .addTo(map);
+    function add(parent, text) {
+      const node = document.createElement("article");
+      node.textContent = text;
+      el(parent).append(node);
+    }
+    for (const [code, t] of Object.entries(d.wards)) {
+      if (!t.sets) {
+        add("stats", t.name + " · " + t.status);
+        continue;
+      }
+      const n = Object.values(t.census)
+        .flatMap((v) => Object.values(v))
+        .reduce((a, b) => a + b, 0);
+      add(
+        "stats",
+        t.name +
+          " · " +
+          n.toLocaleString() +
+          " connected sets · " +
+          t.lot_count +
+          " lots · " +
+          t.sets.filter((x) => x.gate === "eligible").length +
+          " lookup configurations",
+      );
+      const gates = new Map();
+      for (const group of Object.values(t.census))
+        for (const [gate, count] of Object.entries(group))
+          gates.set(gate, (gates.get(gate) || 0) + count);
+      if (n)
+        add(
+          "stats",
+          Array.from(
+            gates,
+            ([gate, count]) =>
+              gate.replaceAll("_", " ") + " " + count.toLocaleString(),
+          ).join(" · "),
+        );
+      else
+        add(
+          "stats",
+          t.cells.length +
+            " eligible snow cells · no connected sets after parcel screening",
+        );
+      for (const id of t.closest) {
+        const x = t.sets.find((v) => v.id === id);
+        add(
+          "closest",
+          t.name +
+            " · " +
+            id +
+            " · " +
+            x.lots.length +
+            " lots · " +
+            x.gate +
+            " · " +
+            x.area +
+            " m²" +
+            Object.entries(x)
+              .filter(
+                ([k, v]) =>
+                  [
+                    "near",
+                    "road_m",
+                    "relief",
+                    "relief_1a",
+                    "median",
+                    "p25",
+                    "graded_3m",
+                    "graded_5m",
+                    "steep",
+                  ].includes(k) && v != null,
+              )
+              .map(([k, v]) => " · " + k + " " + v + " m")
+              .join(""),
+        );
+      }
+    }
+    el("stops").textContent =
+      d.stops.length +
+      " records, all in " +
+      [...new Set(d.stops.map((x) => x.town))].join(", ") +
+      " in the Run 122 area. No in-scope steep stops. Recorded sustained run " +
+      [...new Set(d.stops.map((x) => x.steep_m))].join(", ") +
+      " m.";
+    const boundary = el("boundary"),
+      cases = [];
+    const figures = (v) =>
+      Object.entries(v.overlaps)
+        .map(
+          ([name, [a, p, w]]) =>
+            name +
+            " · " +
+            a +
+            " m² / " +
+            p +
+            "% · max width " +
+            w +
+            " m" +
+            (v.review.includes(name) ? " · review" : ""),
+        )
+        .join(" · ");
+    for (const [name, t] of Object.entries(d.wards)) {
+      for (const [k, v] of Object.entries(t.records || {})) {
+        if (Object.keys(v.overlaps).length)
+          cases.push({ name: t.name, k, v, t });
+      }
+    }
+    cases.sort(
+      (a, b) =>
+        Number(Boolean(b.v.review.length)) - Number(Boolean(a.v.review.length)),
+    );
+    el("reviewCount").textContent =
+      cases.filter((x) => x.v.review.length).length +
+      " lots for boundary review · all overlaps";
+    for (const { name, k, v } of cases)
+      boundary.add(
+        new Option(
+          name + " · " + k.slice(0, 12) + (v.review.length ? " · review" : ""),
+          k,
+        ),
+      );
+    boundary.onchange = () => {
+      const item = cases[boundary.selectedIndex];
+      if (!item) return;
+      const { k, v, t } = item;
+      el("overlap").replaceChildren();
+      add("overlap", figures(v));
+      if (v.blocks.length)
+        add("overlap", "Other restrictions · " + v.blocks.join(", "));
+      for (const r of t.sets.filter((r) => r.lots.includes(k))) {
+        add(
+          "overlap",
+          r.lots.map((x) => x.slice(0, 12)).join(" + ") +
+            " · " +
+            r.gate +
+            " · " +
+            r.area +
+            " m²" +
+            Object.entries(r)
+              .filter(
+                ([key, value]) =>
+                  value != null &&
+                  [
+                    "near",
+                    "relief",
+                    "relief_1a",
+                    "median",
+                    "p25",
+                    "graded_3m",
+                    "graded_5m",
+                    "road_m",
+                  ].includes(key),
+              )
+              .map(([key, value]) => " · " + key + " " + value + " m")
+              .join(""),
+        );
+      }
+    };
+    boundary.onchange();
+    for (const r of rows)
+      choice.add(
+        new Option(r.lots.length + " · " + r.ward + " · " + r.id, r.id),
+      );
+    function draw(geo, color, layer, weight = 2) {
+      return L.geoJSON(geo, {
+        style: { color, weight, fillOpacity: 0.12 },
+      }).addTo(layer);
+    }
+    async function render() {
+      const r = rows.find((v) => v.id === choice.value);
+      history.replaceState(null, "", "#" + r.id);
+      el("swipe").href =
+        "index.html?plot=" + r.id + "#snowrecon-sapporo-verified";
+      el("title").textContent = lines(r)[0];
+      el("badge").textContent = lines(r)[1] + " · " + r.needs.join(" · ");
+      for (const layer of [lots, near, tracks, ski]) layer.clearLayers();
+      const note = bankeiNote(r);
+      el("bankei").hidden = !note;
+      el("bankei").textContent = note;
+      if (note) {
+        draw(d.bankei.area, "#ff905f", ski).bindTooltip(d.bankei.name);
+        draw(d.bankei.lines[r.bankei.line_way], "#ff65be", ski, 4)
+          .bindTooltip("Nearest mapped piste/lift line");
+        el("bankei").textContent += " Orange · ski area. Pink · nearest line.";
+      }
+      el("detail").replaceChildren();
+      el("adj").replaceChildren();
+      for (const [k, edges] of Object.entries(r.adjacent)) {
+        const v = d.adjacent[k],
+          label = k.slice(0, 12) + " · " + (v.blocks.join(", ") || v.land);
+        draw(d.shapes[k], "#9dacb8", near, 1).bindTooltip(label);
+        add(
+          "adj",
+          label +
+            " · " +
+            Object.values(edges)
+              .map((e) =>
+                e.gap_m ? "gap " + e.gap_m + " m" : "edge " + e.edge_m + " m",
+              )
+              .join(", ") +
+            " " +
+            figures(v),
+        );
+      }
+      el("count").textContent =
+        Object.keys(r.adjacent).length +
+        " adjoining lots · restrictions and exact overlaps";
+      r.lots.forEach((k, i) => {
+        const ref = r.refs[i],
+          shape = draw(d.shapes[k], "white", lots);
+        const tag = document.createElement("span");
+        tag.textContent = ref.地番;
+        shape.bindTooltip(tag, {
+          permanent: true,
+          direction: "center",
+          className: "lot",
+        });
+        add(
+          "detail",
+          ref.所在 +
+            " " +
+            ref.地番 +
+            " · " +
+            r.roles[k].join(" / ") +
+            (r.agreement
+              ? " · " + 100 * r.agreement[i] + "% area agreement"
+              : ""),
+        );
+      });
+      map.fitBounds(lots.getBounds(), { padding: [18, 18] });
+      for (const line of lines(r).slice(3)) if (line !== note) add("detail", line);
+      if (r.steep_mask) draw(r.steep_mask, "#ad63ff", tracks);
+      for (const [key, path] of Object.entries(r.paths || {}))
+        draw(path, key === "cat" ? "#ffbb4c" : "#36ec95", tracks, 3);
+    }
+    if (rows.length) {
+      if (rows.some((r) => r.id === location.hash.slice(1)))
+        choice.value = location.hash.slice(1);
+      choice.onchange = render;
+      render();
+    } else {
+      el("title").textContent = "No new lookup configurations";
+      for (const key of ["map", "swipe", "legend", "choice"])
+        el(key).hidden = true;
+    }
+  </script>
+</html>
