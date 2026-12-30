@@ -25,6 +25,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_sapporo_verified.py
       - run: python3 scripts/check_snowrecon_niseko_coast.py
       - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
+      - run: python3 scripts/snowrecon_day1.py --dry-run
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_hb035_tomamu.py
