@@ -108,6 +108,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_shadow_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/dd_mt_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/sweetgrass_browser.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/owner_blocks_west_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/r2_id_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/pnw_assemblies_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
