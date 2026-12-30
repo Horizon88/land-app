@@ -669,7 +669,7 @@
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "R2-WA-P51261",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "50N05W322800+50N05W327400": {
     "lane": "EVIDENCE-GAPS-US",
@@ -681,19 +681,19 @@
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "R2-WA-3706074550650000-3706084593270000",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "3706271322650000+3706341813400000": {
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "R2-WA-3706271322650000-3706341813400000",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "3706274003100000+3706344623310000": {
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "R2-WA-3706274003100000-3706344623310000",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "54141.9001+54144.9012": {
     "lane": "EVIDENCE-GAPS-US",
@@ -735,7 +735,7 @@
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "HG-WY-30142030001000",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "07383224101010000": {
     "lane": "EVIDENCE-GAPS-US",
@@ -747,7 +747,7 @@
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "R2-WA-P51096",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "25051234301010000": {
     "lane": "EVIDENCE-GAPS-US",
@@ -807,7 +807,7 @@
     "lane": "EVIDENCE-GAPS-US",
     "source": "data/snowrecon_us_evidence_gaps.json",
     "id": "FSE-46-MT-41533525347E27CA",
-    "status": "pending_retry"
+    "status": "unreachable"
   },
   "07429302101070000+07440435301010000": {
     "lane": "EVIDENCE-GAPS-US",

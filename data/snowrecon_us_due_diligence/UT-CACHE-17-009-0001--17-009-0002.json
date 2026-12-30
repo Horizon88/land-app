@@ -1795,5 +1795,273 @@
         "status": "checked"
       }
     ]
+  },
+  "winter_road_evidence": {
+    "date": "2026-12-30",
+    "status": "unknown",
+    "total_m": 9283.931998244356,
+    "segments": [
+      {
+        "length_m": 9236.962738256443,
+        "jurisdiction": "Utah inventory",
+        "land_class": [],
+        "winter": "unknown",
+        "access_status": "unknown",
+        "kind": "S1400",
+        "path_index": 0,
+        "start_fraction": 0.0,
+        "end_fraction": 1.0,
+        "inventory": [
+          [
+            "Utah inventory",
+            "unknown"
+          ]
+        ],
+        "sections": [
+          "UT260100N0010E0SN250",
+          "UT260100N0010E0SN260",
+          "UT260100N0010E0SN270",
+          "UT260100N0010E0SN280",
+          "UT260100N0020E0SN280",
+          "UT260100N0020E0SN290",
+          "UT260100N0020E0SN300"
+        ],
+        "mlrs": "no_case_found"
+      },
+      {
+        "length_m": 46.96925998791326,
+        "jurisdiction": "state highway",
+        "land_class": [],
+        "winter": "plowed",
+        "access_status": "public_road",
+        "kind": "S1200",
+        "path_index": 1,
+        "start_fraction": 0.0,
+        "end_fraction": 1.0,
+        "sections": [
+          "UT260100N0010E0SN280"
+        ],
+        "mlrs": "no_case_found",
+        "source": "UDOT",
+        "route": {
+          "roadname": "0165PM",
+          "routepriority": "3",
+          "servicestatus": null
+        }
+      }
+    ],
+    "unknown_km": 9.236962738256443,
+    "unplowed_km": 0.0,
+    "reason": "Unknown service needs the road authority’s plow schedule, signed gate and winter order checks, and any private maintenance agreement. Zero confirmed unplowed distance does not imply plowing.",
+    "sources": {
+      "UDOT": {
+        "url": "https://services.arcgis.com/pA2nEVnB6tquxgOW/arcgis/rest/services/sn_gdb/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83925282120609,41.57151917879392,-111.83724517879392,41.57394182120608",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "roadname,routepriority,servicestatus",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 1,
+        "bytes": 1314,
+        "status": "checked"
+      },
+      "mvum": {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "ID,PASSENGERVEHICLE,PASSENGERVEHICLE_DATESOPEN",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "status": "unknown",
+        "reason": "ConnectTimeout"
+      },
+      "usfs": {
+        "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "ID,JURISDICTION,OPER_MAINT_LEVEL",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "status": "unknown",
+        "reason": "ConnectTimeout"
+      },
+      "route": {
+        "date": "2026-12-30",
+        "url": "https://github.com/Horizon88/land-app/blob/7dc350f882d5d9fbe03bb8beb4a827240e2d333d/data/snowrecon_us_due_diligence/UT-CACHE-17-009-0001--17-009-0002.json",
+        "query": "UT-CACHE-17-009-0001--17-009-0002",
+        "status": "checked"
+      },
+      "closure": {
+        "date": "2026-12-30",
+        "url": "https://connect.udot.utah.gov/current-conditions/seasonal-roads/",
+        "query": "seasonal road restrictions",
+        "status": "unknown",
+        "reason": "HTTP 403. Check current UDOT gates."
+      }
+    },
+    "path_ref": "winter_access",
+    "forest_road": {
+      "maintenance_level": "unknown",
+      "mvum_season": "unknown",
+      "easement": "unknown",
+      "reason": "Check district motor-use maps, easement records and winter orders. Federal fee mapping alone does not establish road jurisdiction."
+    }
+  },
+  "legal_access": {
+    "date": "2026-12-30",
+    "status": "no_public_access_found",
+    "cases": {},
+    "sources": {
+      "acq": {
+        "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "CSE_NR,BLM_PROD,CSE_DISP",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 42,
+        "status": "checked"
+      },
+      "fee": {
+        "url": "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/Manager_Name_PADUS/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "Own_Type,Mang_Name",
+          "where": "Category='Fee'",
+          "geometryPrecision": 6
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 98,
+        "status": "checked"
+      },
+      "gtlf": {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 98,
+        "status": "checked"
+      },
+      "limited": {
+        "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Limited_Public_Motorized_Roads/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 98,
+        "status": "checked"
+      },
+      "plss": {
+        "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "FRSTDIVID",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 7,
+        "bytes": 5706,
+        "status": "checked"
+      },
+      "row": {
+        "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_LUA_ROW/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "CSE_NR,BLM_PROD,CSE_DISP",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 0,
+        "bytes": 42,
+        "status": "checked"
+      },
+      "utah": {
+        "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0/query",
+        "query": {
+          "f": "geojson",
+          "geometryType": "esriGeometryEnvelope",
+          "geometry": "-111.83865292848243,41.57211907151756,-111.73691530267136,41.5806199904219",
+          "inSR": 4326,
+          "outSR": 4326,
+          "spatialRel": "esriSpatialRelIntersects",
+          "returnGeometry": "true",
+          "outFields": "OBJECTID,STATUS,CARTOCODE,ACCESSCODE",
+          "where": "1=1"
+        },
+        "date": "2026-12-30",
+        "count": 61,
+        "bytes": 37630,
+        "status": "checked"
+      }
+    },
+    "reason": "MLRS footprints are mapped case areas, not grant alignments. Request BLM case files, exhibits and successor-use terms. Verify county acceptance, USFS easements and permits, and title exceptions. No recorded instruments checked. Unmatched roads and missing fee polygons have unknown jurisdiction.",
+    "segment_ref": "winter_road_evidence.segments"
   }
 }
