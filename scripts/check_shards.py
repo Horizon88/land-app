@@ -594,6 +594,8 @@ class ThaiDaily(Tmp):
 
     def test_ranked_rollback_rebuilds_preview_from_accepted_rows(self):
         rows = [row(i, src="src:test", coast_km=0.2) for i in range(100)]
+        # Ensure a preview pick independent of the size of the local comp pool.
+        rows[0].update(v="sea_view", view_verified=True)
         self.store.save(rows)
 
         def offline(script, timeout):
