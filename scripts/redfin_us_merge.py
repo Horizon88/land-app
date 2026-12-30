@@ -15,8 +15,9 @@ slug can change), then by pin and kind when that pin is unique on both sides
 and no two home ids disagree. Pins are compared at storage precision (the
 scrape has 7 dp, stored rows 5 dp), so view data and hand-set flags carry over.
 A listing the scrape found but whose update was rejected (blank size, price or
-pin) keeps its stored copy, in any region, unless a usable copy under the same
-home id replaced it. The merge fails without writing if it
+pin, 0 included) keeps its stored copy, in any region, unless a usable copy
+under the same home id replaced it. Several URLs for one home id are one listing:
+the merge keeps one and carries hand-set fields from all of its stored URLs. The merge fails without writing if it
 would drop enrichment for >20% of a source's enriched rows, or any hand-set
 flag (view_fields.enrichment_guard).
 """
@@ -49,38 +50,75 @@ def carry_forward(row, previous, same_listing=False):
         if moved and key in VIEW_CARRY: continue
         if key in previous: row.setdefault(key, previous[key])
 
+# set by hand on a listing; every stored URL of one home id vouches for them
+MANUAL = ("owner_pick", "user_added", "added", "restore_until")
+
+def carry_aliases(row, aliases):
+    """Fill hand-set fields the primary copy lacked from the other stored URLs of the same home
+    id, where they agree. A conflict is left to enrichment_guard, which stops the merge."""
+    for key in MANUAL:
+        vals = [p[key] for p in aliases if key in p]
+        if key not in row and vals and all(v == vals[0] for v in vals): row[key] = vals[0]
+    verdicts = [(p["view_verified"], p.get("v")) for p in aliases if isinstance(p.get("view_verified"), bool)]
+    if not isinstance(row.get("view_verified"), bool) and verdicts and all(v == verdicts[0] for v in verdicts):
+        row["view_verified"], label = verdicts[0]
+        if label is not None: row["v"] = label
+
+def has_pin(r, lat="lat", lon="lon"):
+    """A usable pin: both numbers present and non-zero. Redfin exports 0 for a missing pin, and
+    no listing here sits on the equator or the prime meridian."""
+    try:
+        return float(r.get(lat)) != 0 and float(r.get(lon)) != 0
+    except (TypeError, ValueError):
+        return False
+
 def home_id(url):
     """Redfin's listing id, the stable part of a URL whose address slug can change."""
     m = re.search(r"/home/(\d+)", url or "")
     return m.group(1) if m else None
 
-def match_previous(rows, prev, rejected=()):
-    """{new url: (stored row, "url" | "id" | "pin")}.
+def one_per_home(rows, prev):
+    """Usable rows with one listing per home id. Several URLs for one id are one listing: keep
+    the URL already stored, else the first by URL, so successive refreshes agree."""
+    best = {}
+    for r in rows:
+        h = home_id(r["u"])
+        if h and (h not in best or (r["u"] not in prev, r["u"]) < (best[h]["u"] not in prev, best[h]["u"])):
+            best[h] = r
+    return [r for r in rows if not home_id(r["u"]) or best[home_id(r["u"])] is r]
 
-    Usable scraped rows claim stored rows first: every URL match, then every home-id match,
-    so a valid replacement under a new slug wins over a rejected copy still at the old URL.
-    Rejected rows then claim, by URL or id only, what no usable row took. A pin + kind
-    fallback comes last, for usable rows only: it needs that pin + kind to be unique among
-    all stored rows and all scraped rows, and never pairs two different home ids (units of
-    one building share a pin), so it never takes a stored row an id points at."""
-    found, used = {}, set()
-    def claim(r, p, how):
-        found[r["u"]] = (p, how); used.add(p["u"])
+def match_previous(rows, prev, rejected=()):
+    """({new url: (stored rows, "url" | "id" | "pin")}, retained stored rows).
+
+    The first stored row is the primary copy; the rest are other stored URLs of the same
+    home id, which the row replaces too (rows hold one URL per home id, see one_per_home).
+    Usable rows claim first, by URL then home id, so a valid replacement under a new slug
+    wins over a rejected copy at the old URL. Rejected rows then keep, by URL or id, what no
+    usable row took (retained). A pin + kind fallback comes last, for usable rows only: it
+    needs a real pin (has_pin), unique among all stored and all scraped rows, and never pairs
+    two different home ids (units of one building share a pin)."""
+    found, used, retained = {}, set(), []
     by_id = defaultdict(list)
-    for u, p in prev.items():
-        if home_id(u): by_id[home_id(u)].append(p)
-    def by_url_then_id(cands):
-        for r in cands:
-            p = prev.get(r["u"])
-            if r["u"] not in found and p and p["u"] not in used: claim(r, p, "url")
-        for r in cands:
-            if r["u"] in found or not home_id(r["u"]): continue
-            hits = [p for p in by_id.get(home_id(r["u"]), ()) if p["u"] not in used]
-            if len(hits) == 1: claim(r, hits[0], "id")
-    by_url_then_id(rows)
-    by_url_then_id(rejected)
+    for u in sorted(prev):
+        if home_id(u): by_id[home_id(u)].append(prev[u])
+    def take(r):
+        """Every unclaimed stored row for r: its own URL first, then the other URLs of its home id."""
+        own = prev.get(r["u"])
+        ps = [own] if own and own["u"] not in used else []
+        if home_id(r["u"]):
+            ps += [p for p in by_id[home_id(r["u"])] if p["u"] not in used and p is not own]
+        used.update(p["u"] for p in ps)
+        return ps
+    for r in rows:   # URL matches first, so no home-id match takes a row whose URL came back
+        if r["u"] in prev: found[r["u"]] = (take(r), "url")
+    for r in rows:
+        if r["u"] not in found and home_id(r["u"]):
+            ps = take(r)
+            if ps: found[r["u"]] = (ps, "id")
+    for r in rejected:
+        retained += take(r)
     def key(r):
-        return (pin_key(r["lat"], r["lon"]), r.get("tp")) if r.get("lat") is not None and r.get("lon") is not None else None
+        return (pin_key(r["lat"], r["lon"]), r.get("tp")) if has_pin(r) else None
     stored_at, scraped_at = Counter(map(key, prev.values())), Counter(map(key, list(rows) + list(rejected)))
     by_pin = {key(p): p for p in prev.values()}
     for r in rows:
@@ -89,8 +127,8 @@ def match_previous(rows, prev, rejected=()):
         p = by_pin[k]
         if p["u"] in used: continue
         if home_id(p["u"]) and home_id(r["u"]) and home_id(p["u"]) != home_id(r["u"]): continue
-        claim(r, p, "pin")
-    return found
+        found[r["u"]] = ([p], "pin"); used.add(p["u"])
+    return found, retained
 
 def SPECIAL(r):
     """Keep oceanfront (≤1.5 km) and ski-town (≤5 km from a lift) rows."""
@@ -108,7 +146,7 @@ def load_scrape(path):
 def build_row(r, med_upa, med_ppsf):
     """The scored row for scraped listing r, or None if its data is unusable."""
     usd = r.get("price_usd"); reg = r["region"]
-    if not usd or r.get("lat") is None or r.get("lng") is None: return None
+    if not usd or r.get("blank") or not has_pin(r, "lat", "lng"): return None
     dom = r.get("dom"); rb = [SRC, f"region:{reg}"]; score = 22; rb.append("base+22")
     if dom and dom >= 180: score += 6; rb.append("stale>6mo+6")
     lat, lon = pin_key(r["lat"], r["lng"])   # storage precision, as clean_listings.py writes it
@@ -154,7 +192,8 @@ def main():
     prev = {e.get("u"): e for e in existing if SRC in (e.get("rb") or "")}   # keep computed fields on re-crawl
     upa, ppsf = defaultdict(list), defaultdict(list)
     for r in raw:
-        if not r.get("price_usd"): continue   # blank price: kept as a listing, not as a comp
+        # a blank price or pin is kept as a listing, never as a comp
+        if not r.get("price_usd") or r.get("blank") or not has_pin(r, "lat", "lng"): continue
         if r["kind"] == "land" and r.get("acres") and r["acres"] >= 0.1: upa[r["region"]].append(r["price_usd"] / r["acres"])
         if r["kind"] == "house" and (r.get("sqft_living") or 0) > 300: ppsf[r["region"]].append(r["price_usd"] / r["sqft_living"])
     med_upa = {k: statistics.median(v) for k, v in upa.items() if v}
@@ -171,19 +210,23 @@ def main():
     # full. Elsewhere a held row gives way only to a replacement that was accepted
     # above. A stored listing the scrape found again but could not use keeps its
     # last good copy in every region; only listings absent from the scrape go.
-    matched = match_previous(rows, prev, rejected)
-    retained = [matched[r["u"]][0] for r in rejected if r["u"] in matched]
+    n = len(rows)
+    rows = one_per_home(rows, prev)
+    if len(rows) < n:
+        print(f"{SRC}: {n - len(rows)} extra URLs for a home id already in this scrape, skipped", file=sys.stderr)
+    matched, retained = match_previous(rows, prev, rejected)
     retained_u = {p["u"] for p in retained}
-    replaced = {matched[r["u"]][0]["u"] for r in rows if r["u"] in matched}
+    replaced = {p["u"] for ps, _ in matched.values() for p in ps}
     accepted = {r["u"] for r in rows} | have | replaced
     held = [e for u, e in prev.items()
             if u not in accepted and (e.get("rg") not in complete or u in retained_u)]
     existing = [e for e in existing if SRC not in (e.get("rb") or "")] + held
     for r in rows:
         if r["u"] in matched:
-            p, how = matched[r["u"]]
-            carry_forward(r, p, same_listing=how in ("url", "id"))
-    enrichment_guard([(matched[r["u"]][0], r) for r in rows if r["u"] in matched]
+            ps, how = matched[r["u"]]
+            carry_forward(r, ps[0], same_listing=how in ("url", "id"))
+            carry_aliases(r, ps[1:])
+    enrichment_guard([(p, r) for r in rows if r["u"] in matched for p in matched[r["u"]][0]]
                      + [(p, p) for p in retained], SRC)
     if retained:
         print(f"{SRC}: kept {len(retained)} stored rows whose re-scraped copy was unusable", file=sys.stderr)

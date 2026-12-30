@@ -488,5 +488,117 @@ class MergeTest(unittest.TestCase):
                                                 "src:test")["view_verified"], (0, 1))
 
 
+    # Round-3 re-review of PR #301 at 85f49914.
+    FLAGS = dict(owner_pick=True, user_added=True, view_verified=False, v="no_view")
+    A = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/1"
+    B = "https://www.redfin.com/UT/Park-City/1-Test-Road/home/1"
+
+    def flags_of(self, u):
+        out = self.merged_row(u)
+        return {k: out.get(k) for k in self.FLAGS} | {"view_deg": out.get("view_deg")}
+
+    def expect_flags(self, u, msg=None):
+        self.assertEqual(self.flags_of(u), dict(self.FLAGS, view_deg=210), msg)
+
+    def stored_rows(self):
+        return json.loads(self.listings.read_text())
+
+    # P1: a zero pin is a missing pin; a usable same-id copy always wins.
+    def test_zero_pin_old_url_never_beats_valid_same_id_replacement(self):
+        for src in ("src:redfin-us", "src:redfin-akmt"):
+            for zero in (dict(lat=0, lng=-111.5), dict(lat=40.65, lng=0), dict(lat=0.0, lng=0.0)):
+                for flagged in (True, False):   # as the scraper emits it, and without the flag
+                    bad = dict(scraped(self.A, "Park City UT"), **zero, **({"blank": True} if flagged else {}))
+                    good = dict(scraped(self.B, "Park City UT"), lat=40.6543212, lng=-111.5012347)
+                    for order in ((bad, good), (good, bad)):
+                        stored = [dict(self.enriched(self.A, 40.65432, -111.50123, **self.FLAGS),
+                                       rb=f"{src}+base+22"), self.other]
+                        with patch.object(merge, "SRC", src):
+                            urls = self.run_merge({"rows": list(order), "complete_regions": ["Park City UT"],
+                                                   "failed_regions": []}, stored)
+                        msg = (src, zero, flagged, order[0]["url"])
+                        self.assertEqual(urls, {self.B, self.other["u"]}, msg)
+                        self.expect_flags(self.B, msg)
+
+    def test_zero_pin_alone_keeps_the_stored_listing_active(self):
+        stored = [dict(self.enriched(self.A, 40.65432, -111.50123, **self.FLAGS)), self.other]
+        raw = {"rows": [dict(scraped(self.A, "Park City UT"), lat=0, lng=0)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        self.assertEqual(self.run_merge(raw, stored), {self.A, self.other["u"]})
+        self.expect_flags(self.A)
+        self.assertEqual(self.merged_row(self.A)["lat"], 40.65432)
+
+    def test_zero_pins_never_pin_match(self):
+        stored = [self.enriched("https://example.test/us/old", 0, 0), self.other]
+        raw = {"rows": [dict(scraped("https://example.test/us/new", "Park City UT"), lat=40.6, lng=-111.5)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        found, _ = merge.match_previous([{"u": "https://example.test/us/new", "lat": 0, "lon": 0, "tp": "land"}],
+                                        {"https://example.test/us/old": stored[0]})
+        self.assertEqual(found, {})
+        self.run_merge(raw, stored)
+        self.assertNotIn("view_deg", self.merged_row("https://example.test/us/new"))
+
+    # P2: several usable URLs for one home id: one listing, flags stable across refreshes.
+    def test_two_usable_urls_for_one_home_id_keep_flags_across_refreshes(self):
+        def scrape_of(*rows, complete=True):
+            return {"rows": list(rows), "complete_regions": ["Park City UT"] if complete else [],
+                    "failed_regions": [] if complete else ["Park City UT"]}
+        good = lambda u: dict(scraped(u, "Park City UT"), lat=40.6543212, lng=-111.5012347)
+        blank_price = lambda u: dict(good(u), price_usd=None, blank=True)
+        for first in ((self.A, self.B), (self.B, self.A)):
+            stored = [self.enriched(self.A, 40.65432, -111.50123, **self.FLAGS), self.other]
+            # 1: both URLs usable -> one row, the stored URL, with the flags
+            self.assertEqual(self.run_merge(scrape_of(*map(good, first)), stored), {self.A, self.other["u"]}, first)
+            self.expect_flags(self.A, first)
+            # 2: old URL blank, new slug usable -> the new slug takes the flags
+            rows = (blank_price(self.A), good(self.B)) if first[0] == self.A else (good(self.B), blank_price(self.A))
+            self.assertEqual(self.run_merge(scrape_of(*rows), self.stored_rows()), {self.B, self.other["u"]}, first)
+            self.expect_flags(self.B, first)
+            # 3: a complete crawl with only the new slug keeps them
+            self.assertEqual(self.run_merge(scrape_of(good(self.B)), self.stored_rows()), {self.B, self.other["u"]})
+            self.expect_flags(self.B, first)
+            # 4: and running the same scrape again changes nothing
+            before = self.flags_of(self.B)
+            self.run_merge(scrape_of(good(self.B)), self.stored_rows())
+            self.assertEqual(self.flags_of(self.B), before)
+
+    def test_stored_aliases_hand_their_flags_to_the_surviving_url(self):
+        for rows in (lambda: [dict(scraped(self.B, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+                     lambda: [dict(scraped(self.B, "Park City UT"), lat=40.6543212, lng=-111.5012347),
+                              dict(scraped(self.A, "Park City UT"), price_usd=None, blank=True)]):
+            stored = [self.enriched(self.A, 40.65432, -111.50123, **self.FLAGS),
+                      self.enriched(self.B, 40.65432, -111.50123), self.other]   # legacy: two stored URLs
+            self.assertEqual(self.run_merge({"rows": rows(), "complete_regions": ["Park City UT"],
+                                             "failed_regions": []}, stored), {self.B, self.other["u"]})
+            self.expect_flags(self.B)
+
+    def test_conflicting_aliases_stop_the_merge(self):
+        stored = [self.enriched(self.A, 40.65432, -111.50123, view_verified=True, v="sea_view"),
+                  self.enriched(self.B, 40.65432, -111.50123, view_verified=False, v="no_view"), self.other]
+        raw = {"rows": [dict(scraped(self.B, "Park City UT"), lat=40.6543212, lng=-111.5012347)],
+               "complete_regions": ["Park City UT"], "failed_regions": []}
+        before = json.dumps(stored)
+        with patch.dict(os.environ), self.assertRaises(SystemExit):
+            os.environ.pop("ALLOW_ENRICH_DROP", None)
+            self.run_merge(raw, stored)
+        self.assertEqual(self.listings.read_text(), before)
+
+    # P2: a blank or pinless row never moves the regional medians.
+    def test_blank_rows_do_not_shift_regional_medians(self):
+        land = dict(scraped("https://example.test/us/lot", "Park City UT"), price_usd=250000, acres=2.0)
+        home = lambda u: dict(scraped(u, "Park City UT"), kind="house", price_usd=900000, sqft_living=2000)
+        def scores(extra):
+            raw = {"rows": [land, home("https://example.test/us/h1")] + extra,
+                   "complete_regions": ["Park City UT"], "failed_regions": []}
+            self.run_merge(raw, [self.other])
+            return self.merged_row(land["url"])["r"], self.merged_row("https://example.test/us/h1")["r"]
+        alone = scores([])
+        for name, blank in (("lat None", dict(lat=None)), ("lng None", dict(lng=None)), ("lat 0", dict(lat=0)),
+                            ("lng 0", dict(lng=0)), ("flagged", dict(blank=True))):
+            extra = [dict(land, url="https://example.test/us/x1", price_usd=2000000, **blank),
+                     dict(home("https://example.test/us/x2"), price_usd=9000000, **blank)]
+            self.assertEqual(scores(extra), alone, name)
+
+
 if __name__ == "__main__":
     unittest.main()
