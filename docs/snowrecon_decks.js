@@ -1,6 +1,7 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
   alaska:'Alaska',
+  'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
@@ -26,6 +27,7 @@ export const regions = {
 const japan = new Set(['backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
+japan.add('furano-amx');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
 function candidate(site, existing) {
@@ -83,6 +85,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
       window.CandidateBook.setBook(book);
@@ -182,6 +185,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 }
 
 export function summary(r){
+  if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
