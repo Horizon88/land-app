@@ -2,14 +2,14 @@
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
 import shapely as sh
-from shapely.geometry import shape, mapping
-
 import snowrecon_core as core
 import snowrecon_japan as japan
+from shapely.geometry import mapping, shape
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs"
@@ -23,6 +23,7 @@ def read(path):
 def moj_records(code, town):
     """Read only the two public cadastral fields needed to join the plot."""
     from urllib.request import urlopen
+
     from snowrecon_parcels_src import archive_polygons
 
     source = next(
@@ -43,9 +44,10 @@ def moj_records(code, town):
 def amx_records(window, names):
     """Follow named parcels beyond the seed, including across tile seams."""
     from functools import lru_cache
+
     from pmtiles.reader import Reader
-    from snowrecon_parcels_src import amx_tile, read_range
     from snowrecon_dem import tile_xy
+    from snowrecon_parcels_src import amx_tile, read_range
 
     reader = Reader(lru_cache(None)(read_range))
 
@@ -124,17 +126,19 @@ def plots(refresh=False):
                 assert len(matches) == 1, (pid, label)
                 town, a, b, g = matches[0]
                 lots.append(
-                    dict(
-                        key="/".join([town, a, b]),
-                        label=label,
-                        geometry=mapping(sh.set_precision(g, 1e-8) if refresh else g),
-                    )
+                    {
+                        "key": f"{town}/{a}/{b}",
+                        "label": label,
+                        "geometry": mapping(
+                            sh.set_precision(g, 1e-8) if refresh else g
+                        ),
+                    }
                 )
-        result[pid] = dict(
-            window=mapping(window),
-            lots=lots,
-            source=("MOJ 2026" if code else "AMX 2024") if lots else None,
-        )
+        result[pid] = {
+            "window": mapping(window),
+            "lots": lots,
+            "source": ("MOJ 2026" if code else "AMX 2024") if lots else None,
+        }
     return result
 
 
@@ -178,10 +182,10 @@ def forest(lots):
 
 def terrain(pid, g):
     import numpy as np
-    from affine import Affine
     import snowrecon_lidar as lidar
-    import snowrecon_terrain as t
     import snowrecon_snowline as snow
+    import snowrecon_terrain as t
+    from affine import Affine
 
     crs = core.local_crs(g)
     local = core.to_metres(g, crs)
@@ -195,8 +199,8 @@ def terrain(pid, g):
             z, dst, mask = lidar.resample(g, raw, src, step)
             source = "DEM1A"
             if coverage < 1:
-                from rasterio.transform import from_origin
                 import snowrecon_dem as dem
+                from rasterio.transform import from_origin
 
                 a, b, c, d = lidar.tile_bounds(g, 14)
                 tiles = dem.stitch(
@@ -248,8 +252,8 @@ def terrain(pid, g):
 
 def approaches(lots, roads, path):
     import osmium
-    from shapely.ops import nearest_points
     import snowrecon_routes as routes
+    from shapely.ops import nearest_points
 
     ids = {r[2] for r in roads.values()}
     starts = {}
@@ -273,7 +277,103 @@ def approaches(lots, roads, path):
     return {i: routes.calculate(g, starts[i]) for i, g in lots.items()}
 
 
-def publish(rows, lots, forests, roads, vehicles, metrics):
+def land_checks(lots, path, cache):
+    """Run the existing permit and land-use screens on Hokkaido polygon unions."""
+    import snowrecon_landuse as land
+    import snowrecon_permits as permits
+    from shapely.ops import transform
+    from snowrecon_inputs import LANDUSE, PERMITS
+
+    pins = {k: v["sha256"] for k, v in read(ROOT / LANDUSE)["sources"].items()}
+    pins.update(read(ROOT / PERMITS)["_sources"])
+
+    def checked(name, source=None):
+        source = source or cache / name
+        digest = hashlib.sha256()
+        with source.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1048576), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != pins[name]:
+            raise ValueError("Unreviewed input: " + name)
+        return source
+
+    mask = sh.union_all([g.envelope.buffer(0.001) for g in lots.values()])
+    layers = []
+    for version in ("A12-15", "A13-15", "A09-18", "A29-19"):
+        name = version + "_01_GML.zip"
+        source = checked(
+            name, japan.CACHE / name if version.startswith(("A12", "A13")) else None
+        )
+        layer = list(permits.features(source, mask))
+        layers.append((sh.STRtree([g for g, _ in layer]), layer))
+
+    checks = {}
+    digest = hashlib.sha256()
+    for pid, g in sorted(lots.items()):
+        project = permits.projector(g)
+        metric = transform(project, g)
+        parts = []
+        for tree, layer in layers:
+            hits = []
+            for i in tree.query(g, predicate="intersects"):
+                poly, label = layer[i]
+                clipped = transform(
+                    project, poly.intersection(g.envelope.buffer(0.001))
+                )
+                hits.append((clipped, label) if label is not None else clipped)
+            parts.append(hits)
+        p = permits.profile(metric, *parts)
+        fields = sh.union_all(
+            [transform(project, f) for f in permits.farmland(g, digest)]
+        )
+        p["farmland_ha"] = metric.intersection(fields).area / 10000
+        checks[pid] = {"permits": p}
+
+    # N03 validates coverage. Park names are supplementary, A10/A11 determine status.
+    coverage = checked("N03_01.zip", japan.CACHE / "N03-20260101_01_GML.zip")
+    towns = sh.STRtree([g for _, g in land.features(coverage, mask.bounds)])
+    zones = []
+    sh.prepare(mask)
+    for name in (
+        "A10-15_01.zip",
+        "A11-15_01.zip",
+        "A15-15_01.zip",
+        "W01-14.zip",
+        "W09-05.zip",
+    ):
+        for props, g in land.features(checked(name), mask.bounds):
+            if not g.is_valid:
+                g = g.buffer(0)
+            if not mask.intersects(g):
+                continue
+            label = ""
+            if name.startswith("A15"):
+                kind = {"1": "wildlife", "2": "wildlife_special"}.get(props["A15_004"])
+                label = props["A15_001"]
+            elif name.startswith("W"):
+                kind = name[:3]
+            else:
+                kind = land.LAYERS[props["LAYER_NO"]]
+            if kind:
+                zones.append((kind, label, g))
+    for g in land.osm_water(checked("hokkaido.pbf", path)):
+        if mask.intersects(g):
+            zones.append(("OSM", "", g if g.is_valid else g.buffer(0)))
+    for pid, g in lots.items():
+        if not len(towns.query(g, predicate="intersects")):
+            raise ValueError("Outside municipality coverage " + pid)
+        hits = [hit for hit in zones if hit[2].intersects(g)]
+        crs = core.local_crs(g)
+        checks[pid]["landuse"] = land.measure(
+            g, hits, area=lambda part, crs=crs: core.to_metres(part, crs).area
+        )
+    return checks, digest.hexdigest()
+
+
+def publish(rows, lots, forests, roads, vehicles, metrics, path):
+    checks, rows["_maff_sha256"] = land_checks(
+        lots, path, Path(os.environ.get("SNOWRECON_LANDUSE_CACHE", "/tmp/sr41"))
+    )
     for pid, g in lots.items():
         distance, kind, way = roads[pid]
         rows[pid].update(
@@ -285,6 +385,7 @@ def publish(rows, lots, forests, roads, vehicles, metrics):
             way=way,
             routes=vehicles[pid],
             terrain=metrics[pid],
+            **checks[pid],
         )
     rows["_forest"] = forest(
         {
@@ -324,4 +425,5 @@ if __name__ == "__main__":
         roads,
         approaches(lots, roads, path),
         {i: terrain(i, g) for i, g in lots.items()},
+        path,
     )

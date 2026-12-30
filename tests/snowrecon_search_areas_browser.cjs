@@ -25,7 +25,12 @@ const root=path.resolve('docs'), origin='https://land.test';
       console.log(id,text.slice(0,175));
       if(id==='N44-10'){
         assert.match(text,/1548-1/);
-        assert.match(text,/11\.57 m short/);
+        assert.match(text,/Near miss · return 138\.43 m · 11\.57 m short/);
+        const permits=await page.innerText('#snow-section-forest');
+        assert.match(permits,/農用地区域 1\.227% .*check 農振除外 \+ 転用/);
+        assert.match(permits,/1065\.29 ha → check 林地開発許可/);
+        assert.match(permits,/no mapped overlap/);
+        assert.doesNotMatch(permits,/0\.075|211\.83/);
         assert.match(text,/1068\.22 ha.*406 m.*138\.43 m.*3\.31 m/);
       } else if(id==='N44-04'){
         assert.match(text,/Search area, lot boundaries unknown/);
@@ -33,6 +38,24 @@ const root=path.resolve('docs'), origin='https://land.test';
       } else {
         assert.match(text,/1541-1/);
         assert.equal(await panel.locator('[data-option]').count(),2);
+      }
+      const legend=page.locator('#snowLegend');
+      const key=legend.locator('.snow-symbol').filter({hasText:id==='N44-04'?'Search area, lot boundaries unknown':'Dashed search area, not a lot'});
+      await key.waitFor();
+      await key.scrollIntoViewIfNeeded();
+      assert.ok(await key.evaluate(el=>{
+        const rect=el.getBoundingClientRect(), parent=el.parentElement.getBoundingClientRect();
+        return rect.bottom<=parent.bottom && rect.right<=parent.right+1 &&
+          el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+      }));
+      if(id==='N44-10'||id==='N44-04'){
+        await page.locator('#snowFullMap').click();
+        await page.locator('#snowMapStage.full').waitFor();
+        assert.ok(await key.evaluate(el=>{
+          const rect=el.getBoundingClientRect(), legend=el.parentElement.getBoundingClientRect();
+          return rect.top>=legend.top && rect.bottom<=Math.min(legend.bottom,innerHeight);
+        }));
+        await page.locator('#snowFullMap').click();
       }
       const map=page.locator('#snowMap');
       const search=map.locator('path.map-search');
@@ -57,6 +80,14 @@ const root=path.resolve('docs'), origin='https://land.test';
         }
         assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       }
+    }
+    for(const [mode,count] of [['req',6],['allow',9]]){
+      await page.goto('about:blank');
+      await page.goto(origin+'/index.html#snowrecon-north44?'+mode+'=no_farmland',{waitUntil:'domcontentloaded'});
+      await page.locator('.land-panel').waitFor();
+      const counter=await page.innerText('.snow-progress');
+      console.log(mode,counter);
+      assert.ok(counter.includes('of '+count+' '),counter);
     }
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}

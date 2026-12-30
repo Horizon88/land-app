@@ -155,3 +155,11 @@
 .map-deck .wide-area .leaflet-parcelContext-pane canvas {opacity:.36;filter:var(--canvas)}
 .map-deck .wide-area path.map-outline {stroke-width:2.25}
 .map-deck[data-background=topo] path.map-search {stroke:#724000}
+
+/* A wrapped search label must occupy its full line, even in the phone map. */
+.map-deck #snowLegend {flex:none;line-height:1.5;padding-block:2px 5px}
+.map-deck #snowLegend .snow-symbol {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.map-deck #snowLegend .snow-symbol svg {flex:none}
+@media(max-width:600px){
+  .map-deck.full #snowLegend {max-height:22dvh}
+}

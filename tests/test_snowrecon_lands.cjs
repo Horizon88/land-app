@@ -318,3 +318,31 @@ test('North44 publishes only geometry and parcel references for lots and keeps h
   assert.equal(areas['N44-06'].geometry.coordinates.length,4);
   assert.equal(areas['N44-24'].window.coordinates.length,4);
 });
+
+test('whole-lot zoning and land use stay independent of window values and scoring',()=>{
+  const a=areas['N44-10'], v=wholeFacts(a);
+  assert.equal(v.permits.nouyouchi_pct.toFixed(5),'1.22741');
+  assert.equal(v.permits.farmland_ha.toFixed(3),'0.163');
+  assert.equal(v.permits.forestplan_ha.toFixed(2),'1065.29');
+  assert.equal(v.permits.rinchi_permit,true);
+  assert.equal(v.permits.permit_profile,'standard');
+  assert.equal(v.permits.toshi,false);
+  assert.deepEqual([v.jp_landuse.status,v.jp_landuse.water_m2,v.jp_landuse.dam_point],['none',0,false]);
+  assert.match(north('N44-10').blocked,/Near miss · return 138.43 m · 11.57 m short of 150 m/);
+  assert.match(north('N44-19').blocked,/snow floor · Near miss · return 147.26 m/);
+  assert.equal(wholeFacts(areas['N44-04']).permits,undefined);
+  const plots=Object.values(areas).filter(a=>a.lots?.length);
+  assert.equal(plots.filter(a=>a.permits.rinchi_permit).length,12);
+  assert.equal(plots.filter(a=>a.permits.nouyouchi_pct>0.05).length,5);
+  assert.equal(plots.filter(a=>a.landuse.status==='notice').length,2);
+  const blocked={...a,terrain:{...a.terrain,back:180},landuse:{...a.landuse,status:'blocked',water_block:true}};
+  const result=option({cf:'Japan',surveyArea:blocked},wholeFacts(blocked));
+  assert.match(result.blocked,/protected land/);
+});
+
+test('Honshu edge uses the two full Tsukioka parcel polygons',()=>{
+  const e=require('../docs/snowrecon_honshu_edge.json').card;
+  assert.equal(e.id,'HON-EDGE-01');
+  assert.equal(e.registry,'hold');
+  assert.deepEqual(e.lots.map(p=>[p.地番,p.geometry.type]),[['622-2','Polygon'],['622-1','Polygon']]);
+});

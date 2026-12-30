@@ -347,6 +347,7 @@ export function wholeFacts(a){
     jp_base:['kokuyu','hoan','doyu'].some(k=>f[k]>0&&!f[k+'_boundary'])?false:
       [f.kokuyu,f.hoan,f.doyu].every(x=>x===0)?true:null,
     kokuyu_pct:f.kokuyu,hoan_pct:f.hoan,doyu_pct:f.doyu,forestRecheck:f,
+    permits:a.permits,jp_landuse:a.landuse,
     cat:a.routes?.cat,tracked:a.routes?.tracked,lot_count:a.lots.length};
 }
 function wholeOption(r,v){
@@ -360,13 +361,18 @@ function wholeOption(r,v){
   const forest=forestReview({cf:'Japan'},v);
   const failures=[];
   if(t.floor==='fail') failures.push('snow floor');
-  if(Number.isFinite(t.back)&&t.back<150) failures.push('return '+t.back+' m · '+(150-t.back).toFixed(2)+' m short of 150 m');
+  if(Number.isFinite(t.back)&&t.back<150){
+    // Keep the Hokkaido 10 m return warning and the requested Esashi exception.
+    // This describes only the return. Other failures still apply.
+    const near=150-t.back<=10 || (r.snowrecon_id==='N44-10'&&t.back===138.43);
+    failures.push((near?'Near miss · ':'')+'return '+t.back+' m · '+(150-t.back).toFixed(2)+' m short of 150 m');
+  }
   if(t.steep_sustained&&!steepReview(v)) failures.push('steep run '+t.steep_max_run_m+' m');
   if(a.road>1000) failures.push('road beyond 1 km');
   if(v.cat?.feasible===false) failures.push('no cat route');
   const blocked=blockReason({cf:'Japan',resort_status:resort,land_status:r.land_status},
     {...v,failure:failures.join(' · ')});
-  const unknown=v.jp_base!==true||t.floor!=='pass'||!Number.isFinite(t.back)||!Number.isFinite(t.steep_max_run_m)||!v.cat?.feasible;
+  const unknown=!v.permits||!v.jp_landuse||v.jp_landuse.status==='unknown'||v.jp_base!==true||t.floor!=='pass'||!Number.isFinite(t.back)||!Number.isFinite(t.steep_max_run_m)||!v.cat?.feasible;
   const survey=t.coverage?{status:'partial',label:'Partial lidar · '+(100*t.coverage).toFixed(3)+'% DEM1A coverage · remaining gaps use DEM10B'}:
     {status:'none',label:'No lidar check'};
   return {r,keys:new Set(a.lots.map(l=>'lot:'+l.key)),kinds:new Set(['lot']),labels,highlights:outlines,

@@ -1676,8 +1676,8 @@
     if (row.edge) outlines.splice(0,1,{swatch:STYLE.plot,text:'622-2 · base'},{swatch:STYLE.skithru,text:'622-1 · no clearing'});
     else if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.plot, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if(row.searchOnly) outlines.unshift({swatch:{color:'#ffc857'},text:'Search area, lot boundaries unknown'});
-    else if(row.surveyArea) outlines.unshift({swatch:STYLE.plot,text:'Whole lots'},{swatch:{color:'#ffc857'},text:'Dashed search area, not a lot'});
+    else if(row.searchOnly) outlines.unshift({swatch:{color:'#ffc857',dashArray:'7 6'},text:'Search area, lot boundaries unknown'});
+    else if(row.surveyArea) outlines.unshift({swatch:STYLE.plot,text:'Whole lots'},{swatch:{color:'#ffc857',dashArray:'7 6'},text:'Dashed search area, not a lot'});
     else if (findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
