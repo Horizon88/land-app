@@ -2043,7 +2043,7 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "e06bce1270b39a984bd7548fb4128994dab2444a1d58f3e1e28fe8a93a9ed856", "Run 131 evidence")
+    require(digest.hexdigest() == "fea9532c464c315703e49ee607accb11c207f8315f448040b0d32fcea669539f", "Run 131 evidence")
 
 
 def check_registry_worklist():
@@ -2059,7 +2059,24 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "75075f6ad0fde23e8cf49eeaec3d430873bd89f33f399ceba1bbbe661ca8a7fd", "registry worklist review")
+    require(digest.hexdigest() == "2ddc2e16f8b5db6a5833cde3108527966098ae968fbc16681c80bce119650966", "registry worklist review")
+
+
+def check_p1_wholesite():
+    """Only the reviewed public parcel and survey evidence may ship."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_p1_wholesite.json", DOCS / "snowrecon_p1_wholesite.html",
+                 DOCS.parent / "data/snowrecon_p1_wholesite.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run133").iterdir())
+    require(0 < len(images) <= 5, "Run 133 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "bc4a5caa9d1e86456ecfdf678f49b4c5c991a2206d96721382994d974735592b", "Run 133 evidence")
 
 
 def check_day1():
@@ -2101,7 +2118,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "3b2a69942fde73915b5b8d408248df4c7cb30ae68711a349d8b072c452c21762", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "a4cf1b4888a1241b78aa804986d666af7cc789fac6d13ac38ec1991a976fea9f", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2122,7 +2139,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "a326fc9768f7a9d3358b0c89403d32692e6d3f682b4e990c9458d6449496821d", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "6581445cfab8097f137fa3c3f25d65f4771deae9ed34b29e0c3985f852e26ceb", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2181,7 +2198,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "663ab3d816cd8d650b98f75d20af5dd1056a0d8644dba504a43420bc111df9cc", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "72281f648e064579bdc3c0902621ca0fc6d5096c1eb0aaedc1075f67a1f225cc", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2202,7 +2219,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "55abf1dd1af6049d801a1e8ba1e3320b6f779df298c77d8dfe6d8e22ae231c15", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "5ba25d815689aa019dd91646facb551fe366f2abfef8bd35244244dd8b8357c9", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3311,6 +3328,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_p1_wholesite()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()

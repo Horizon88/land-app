@@ -33,7 +33,7 @@ window.CandidateBook = (() => {
     return "";
   }
   function picker(s, esc, rows) {
-    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c }) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${c.rank} · ${c.lot_count} lot${c.lot_count === 1 ? "" : "s"} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
+    return `<select id="candidatePick" aria-label="Candidate group" style="width:100%;min-height:38px;background:#152735;color:white;border-radius:8px">${rows.map(({ candidate: c },i) => `<option value="${esc(c.id).replaceAll('"', "&quot;")}" ${s === c ? "selected" : ""}>${i+1} · ${c.lot_count} lot${c.lot_count === 1 ? "" : "s"} · ${esc(c.town)} · ${esc(c.id.slice(0, 16))}</option>`).join("")}</select>`;
   }
   function heading(s, esc) {
     const message = notice;
