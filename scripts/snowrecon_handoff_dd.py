@@ -592,7 +592,8 @@ def publish(root):
             s["length_m"] for s in a["crossings"] if s["winter"] == "plowed"
         )
         layers = record["layers"]
-        pct = max(x["pct"] for x in layers.values() if x.get("pct") is not None)
+        layer, source = top.easement_source(layers)
+        pct = layer["pct"]
         assert top.travel(dist, k) == r["travel_km"]
         assert listing[k]["result"] == "no_listing_found_in_repo_sources"
         sale = {
@@ -665,7 +666,7 @@ def publish(root):
             " + ".join(lotset),
             f"Owner class · {owner_text(own)}. {own['block'].replace('_',' ')}.",
             f"Above floor {m['vertical_m']} m · return {m['return_m']} m. Longest steep run {m['steep_run_m']} m.",
-            f"Mapped easement · {pct}% of this layout. Federal mineral overlap · {fields}.",
+            f"Mapped easement · {pct}% of this layout ({source}). Federal mineral overlap · {fields}.",
             f"Access chain {a['total_m']} m · winter service unknown on {a['unknown_m']} m. A road on the map does not establish legal access.",
             f"Recorded rights, deed, patent and exchange limits unknown. Sale unknown · no match on {sale['checked_on']}.",
             "Resort check · " + status + ". Comparison only.",

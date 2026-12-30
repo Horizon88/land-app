@@ -52,6 +52,8 @@ def test_exact_lot_reuse():
                     4 if inputs[k]["lidar"] == "confirmed_with_steep_review" else 3
                 ]
             )
+        layer, source = h.top.easement_source(r["layers"])
+        assert f"{layer['pct']}% of this layout ({source})" in " ".join(cards[k]["lines"])
         assert inputs[k]["easement_pct"] == max(x["pct"] for x in r["layers"].values())
 
 
@@ -140,5 +142,5 @@ def test_closed_public_payload():
         digest.update(p.read_bytes())
     assert (
         digest.hexdigest()
-        == "3aa7680cb60b990093df72a470acb08896fa251b8bfe90d98005a2ac340c4132"
+        == "7c2f5d3184a8844ed3ba9230a7ef57fb3b117cdb42932ec14a9720b178645817"
     )
