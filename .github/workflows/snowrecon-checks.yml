@@ -22,6 +22,7 @@ jobs:
       - run: python scripts/check_snowrecon_candidate_book.py
       - run: python3 scripts/check_snowrecon_candidate_ops.py
       - run: python3 scripts/check_snowrecon_sapporo_fewlot_ops.py
+      - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python scripts/check_snowrecon_view_first.py
       - run: python scripts/check_snowrecon_fringe_g02_22.py
       - run: python scripts/check_snowrecon_lot_min.py
@@ -29,6 +30,7 @@ jobs:
       - run: python scripts/check_snowrecon_lift_growth.py
       - run: python scripts/check_snowrecon_capacity_new_sites.py
       - run: python scripts/check_snowrecon_cache_complete.py
+      - run: python scripts/check_snowrecon_fewlot_furano.py
       - run: python scripts/check_snowrecon_view_clear_dem1a.py
       - run: python3 scripts/check_snowrecon_discretion_sweep.py
       - run: python scripts/check_snowrecon_fewlot_niseko_ring.py
@@ -85,6 +87,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_106.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_lift_growth.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_ops.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_followup.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/orwa_assemblies3_browser.cjs
@@ -103,6 +106,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_ashibetsu_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_view_first.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fewlot_furano.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_view_clear_dem1a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_backlog_105.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_skithrough_preview.cjs

@@ -1,0 +1,6 @@
+lot_count,town,footprint,lane,source,needs,link
+1,美瑛町,4864b1558567dfaa2d7704f1dcf4e0ea40adda2f084ed2515242763bdbaeeb9b,pending_moj,AMX 2024 (unaudited) · geometry only,mesh_src=G02-22+ moj2026_audit,index.html?plot=AMX-4864b1558567dfaa#snowrecon-furano-amx
+1,美瑛町,a68c2e240af0d38725eaeb14734848093b79c94880970f496088b47d86f4411c,pending_moj,AMX 2024 (unaudited) · geometry only,mesh_src=G02-22+ tbar_flag+ moj2026_audit,index.html?plot=AMX-a68c2e240af0d387#snowrecon-furano-amx
+2,美瑛町,b30fa02366bacca37e35a086ca46446dfcf8549703e6f94efd7792ba50ad3652,pending_moj,AMX 2024 (unaudited) · geometry only,mesh_src=G02-22+ return_graded+ tbar_flag+ moj2026_audit,index.html?plot=AMX-b30fa02366bacca3#snowrecon-furano-amx
+3,美瑛町,814ad056f787f8f2c4f27445a9e5aebf5702f92e87b37f1b31126c2eb823daf3,pending_moj,AMX 2024 (unaudited) · geometry only,mesh_src=G02-22+ return_graded+ tbar_flag+ moj2026_audit,index.html?plot=AMX-814ad056f787f8f2#snowrecon-furano-amx
+3,美瑛町,3aa7bcb441cc7aec0139d5c9eb41c61ffe9e93086eac0093bd37e3cdc7c109a8,pending_moj,AMX 2024 (unaudited) · geometry only,mesh_src=G02-22+ return_graded+ tbar_flag+ moj2026_audit,index.html?plot=AMX-3aa7bcb441cc7aec#snowrecon-furano-amx

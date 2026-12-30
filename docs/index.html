@@ -7663,6 +7663,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <p>${escHtml(r.originalReview.area)}</p>
           <a href="snowrecon_backlog_105.html#${encodeURIComponent(r.originalReview.parent)}" target="_blank" rel="noopener">View audited parent map ↗</a>
         </details>`:''}
+        ${r.review?.furanoEvidence?`<details><summary class="btn">Return, lift, access and view evidence</summary><iframe title="Biei operating evidence" src="snowrecon_furano_followup.html#${encodeURIComponent(r.review.furanoEvidence)}" loading="lazy" style="width:100%;height:70vh;border:0"></iframe></details>`:''}
         ${snowTab==='pnw-assemblies'?'<a href="snowrecon_us/pnw-assemblies/index.html?evidence=1">Snow evidence</a>':''}
         ${evidence?`<a href="snowrecon_${evidence}.html?evidence=1#${encodeURIComponent(pid)}" target="_blank" rel="noopener">${r.review?.reduced_from?"Original assembly evidence":"Site evidence"} ↗</a>`:''}
         <div class="snow-notes">

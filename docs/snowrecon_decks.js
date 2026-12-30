@@ -2,7 +2,9 @@
 export const regions = {
   alaska:'Alaska',
   'discretion-sweep':'Hokkaido · Discretion survey',
+  'furano-amx':'Furano · AMX audit pending',
   'backlog-106':'Lift growth · Run 109',
+  'furano-followup':'Biei · operating review',
   'backlog-105':'Yoichi · Run 108',
   'top-picks':'Hokkaido · Top picks', 'fringe':'Rusutsu fringe · Run 99',
   'capacity-new-sites':'Storm capacity · Run 103', 'rankoshi-resume':'Rankoshi · Run 98',
@@ -27,8 +29,10 @@ export const regions = {
 const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-new-sites','rankoshi-resume','ashibetsu','furano-roads','top-picks','fringe','decisions','landsale','japan','bst','returns','verify-doyu',
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
+japan.add('furano-amx');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
+japan.add('furano-followup');
 function candidate(site, existing) {
   const {id,map,needs}=site;
   const [lon,lat]=site.low || site.center || map.base.coordinates.flat(Infinity);
@@ -84,6 +88,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){
       const [book,report]=await Promise.all([readJSON('snowrecon_candidate_book_v2.json'),readJSON('snowrecon_lot_min.json'),import('./snowrecon_candidate_book.js')]);
       window.CandidateBook.setBook(book);
@@ -103,6 +108,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
           members:r.members,plotGeometry:r.geometry,review:{...r,sweep:true}};
       });
     }
+    if(tab==='furano-followup') return (await import('./snowrecon_furano_followup.js')).cards(readJSON);
     if(tab==='backlog-106'){
       const {cards}=await import('./snowrecon_backlog_106.js');
       return byLots(await cards(readJSON,candidate),await readJSON("snowrecon_lot_min.json"));
@@ -192,6 +198,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
 }
 
 export function summary(r){
+  if(r.review?.amxLines) return r.review.amxLines;
   const v=r.review;
   if(v.sweep){
     const m=v.vertical, g=v.gates;
@@ -207,6 +214,7 @@ export function summary(r){
       'DEM1A cat route '+v.cat_km.toFixed(3)+' km · maximum '+v.cat_max_grade.toFixed(2)+'°',
       v.lane==='pending_moj'?'AMX geometry only · no lookup until MOJ audit':'Registry status · '+v.lane];
   }
+  if(v?.furanoLines)return v.furanoLines;
   const exact=!!r.westNeighbors && v.tier==='discretion';
   const metres=x=>Number.isFinite(x)?(v.ak_region?x.toFixed(1):v.lotLabel?x.toFixed(2):exact?x:Math.round(x))+' m':'unverified';
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);

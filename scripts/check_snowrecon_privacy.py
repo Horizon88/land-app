@@ -2067,6 +2067,26 @@ def check_discretion_sweep():
     require(digest.hexdigest() == "b570aed35a78cad91fb7f8adf8d480dd30f97e22b3e0ea1375e90b491c457d9b", report)
 
 
+def check_furano_followup():
+    import hashlib
+    from snowrecon_inputs import FURANO_FOLLOWUP, FURANO_FOLLOWUP_PACKET, ROOT
+
+    product = ROOT / FURANO_FOLLOWUP
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FURANO_FOLLOWUP_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run118").iterdir())
+    require(0 < len(shots) <= 5, "Run 118 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 118 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "3cb5bfc580d77587d91d6714d55636d703a5a353be3adaa0108357d9c6a4e24a",
+            "unreviewed Run 118 survey or screenshots")
+
+
 def check_fewlot_niseko_ring():
     """Run 115 permits only geometry and derived evidence, never lot labels."""
     import hashlib
@@ -2140,6 +2160,26 @@ def check_view_clear():
         digest.update(shot.read_bytes())
     require(digest.hexdigest() == "de4be57b29c8db2783e3fa734e571323a0a6e77bf1cdf1d95d2129e559ccab96",
             "unreviewed Run 110 survey or screenshots")
+
+
+def check_fewlot_furano():
+    import hashlib
+    from snowrecon_inputs import FEWLOT_FURANO, FEWLOT_FURANO_PACKET, ROOT
+
+    product = ROOT / FEWLOT_FURANO
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), product.with_suffix(".js"), ROOT / FEWLOT_FURANO_PACKET):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run114").iterdir())
+    require(0 < len(shots) <= 5, "Run 114 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 114 screenshot")
+        digest.update(shot.name.encode())
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "18dd4998726898ebecf562dffc7d7b184db9a485be381c6d258c2892e9f42beb",
+            "unreviewed Run 114 survey or screenshots")
 
 
 def check_backlog_105():
@@ -2977,8 +3017,10 @@ def main():
     check_frontier()
     check_cache_complete()
     check_discretion_sweep()
+    check_furano_followup()
     check_fewlot_niseko_ring()
     check_view_clear()
+    check_fewlot_furano()
     check_backlog_105()
     check_skithrough_preview()
     check_capacity_new_sites()
