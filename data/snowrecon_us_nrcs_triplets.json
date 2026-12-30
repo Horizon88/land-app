@@ -1,0 +1,954 @@
+[
+  {
+    "id": "1001:AK:SNTL",
+    "role": "ak_control",
+    "start": "1966-10-01",
+    "ghcn_id": "USS0033J01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1003:AK:SNTL",
+    "role": "ak_control",
+    "start": "1985-10-01",
+    "ghcn_id": "USS0051K14S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1008:MT:SNTL",
+    "role": "control",
+    "start": "1992-10-01",
+    "ghcn_id": "USS0010C22S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1013:UT:SNTL",
+    "role": "control",
+    "start": "2001-11-05",
+    "ghcn_id": "USS0011H58S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1014:CO:SNTL",
+    "role": "control",
+    "start": "2001-09-19",
+    "ghcn_id": "USS0006K12S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1035:AK:SNTL",
+    "role": "ak_control",
+    "start": "2001-10-01",
+    "ghcn_id": "USS0048M04S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1036:AK:SNTL",
+    "role": "ak_control",
+    "start": "2000-10-01",
+    "ghcn_id": "USS0064P01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1037:AK:SNTL",
+    "role": "ak_control",
+    "start": "1989-10-01",
+    "ghcn_id": "USS0050K06S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1044:OR:SNTL",
+    "role": "control",
+    "start": "2003-10-01",
+    "ghcn_id": "USS0022F45S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1045:WY:SNTL",
+    "role": "control",
+    "start": "2003-08-01",
+    "ghcn_id": "USS0005H02S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1055:AK:SNTL",
+    "role": "ak_control",
+    "start": "2002-10-01",
+    "ghcn_id": "USS0045M07S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1062:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0051K05S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1064:AK:SNTL",
+    "role": "ak_control",
+    "start": "1989-10-01",
+    "ghcn_id": "USS0050K05S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1070:AK:SNTL",
+    "role": "ak_control",
+    "start": "2004-10-01",
+    "ghcn_id": "USS0049M22S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1071:AK:SNTL",
+    "role": "ak_control",
+    "start": "2004-10-01",
+    "ghcn_id": "USS0048L06S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1072:AK:SNTL",
+    "role": "ak_control",
+    "start": "2004-10-01",
+    "ghcn_id": "USS0050O01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1073:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2004-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1081:ID:SNTL",
+    "role": "control",
+    "start": "2006-08-22",
+    "ghcn_id": "USS0017B06S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1089:AK:SNTL",
+    "role": "ak_control",
+    "start": "2005-10-01",
+    "ghcn_id": "USS0050N05S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1090:AK:SNTL",
+    "role": "ak_control",
+    "start": "2005-10-01",
+    "ghcn_id": "USS0046Q07S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1091:AK:SNTL",
+    "role": "ak_control",
+    "start": "1997-10-01",
+    "ghcn_id": "USS0049M26S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1092:AK:SNTL",
+    "role": "ak_control",
+    "start": "2011-07-05",
+    "ghcn_id": "USS0049L18S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1093:AK:SNTL",
+    "role": "ak_control",
+    "start": "2007-10-01",
+    "ghcn_id": "USS0042N01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1094:AK:SNTL",
+    "role": "ak_control",
+    "start": "1983-10-01",
+    "ghcn_id": "USS0047O01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1095:AK:SNTL",
+    "role": "ak_control",
+    "start": "2006-10-01",
+    "ghcn_id": "USS0046M04S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1096:AK:SNTL",
+    "role": "ak_control",
+    "start": "2006-10-01",
+    "ghcn_id": "USS0042M01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1103:AK:SNTL",
+    "role": "ak_control",
+    "start": "1971-10-01",
+    "ghcn_id": "USS0049L01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1104:WA:SNTL",
+    "role": "control",
+    "start": "2007-08-15",
+    "ghcn_id": "USS0021C42S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1110:NV:SNTL",
+    "role": "control",
+    "start": "2008-10-01",
+    "ghcn_id": "USS0015N11S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1111:NV:SNTL",
+    "role": "control",
+    "start": "2008-10-01",
+    "ghcn_id": "USS0015N09S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "1126:WA:SNTL",
+    "role": "gap",
+    "start": "2020-07-08",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1146:UT:SNTL",
+    "role": "gap",
+    "start": "2010-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1156:UT:SNTL",
+    "role": "gap",
+    "start": "2010-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1164:UT:SNTL",
+    "role": "gap",
+    "start": "2020-08-26",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1175:AK:SNTL",
+    "role": "ak_control",
+    "start": "1991-10-01",
+    "ghcn_id": "USS0062S01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1176:AK:SNTL",
+    "role": "ak_control",
+    "start": "1989-10-01",
+    "ghcn_id": "USS0035K02S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1177:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2002-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1182:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0051R01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1183:AK:SNTL",
+    "role": "ak_control",
+    "start": "1982-10-01",
+    "ghcn_id": "USS0048U01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1184:UT:SNTL",
+    "role": "gap",
+    "start": "2011-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1189:AK:SNTL",
+    "role": "ak_control",
+    "start": "2011-08-04",
+    "ghcn_id": "USS0041P07S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1190:MT:SNTL",
+    "role": "gap",
+    "start": "2011-10-12",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1191:AK:SNTL",
+    "role": "ak_control",
+    "start": "2012-06-27",
+    "ghcn_id": "USS0054K01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1252:CO:SNTL",
+    "role": "gap",
+    "start": "2016-09-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1260:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2020-08-20",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1265:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2015-06-19",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1266:AK:SNTL",
+    "role": "ak_control",
+    "start": "2014-07-09",
+    "ghcn_id": "USS0053L01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1267:AK:SNTL",
+    "role": "ak_control",
+    "start": "2014-08-28",
+    "ghcn_id": "USS0050M01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1268:AK:SNTL",
+    "role": "ak_control",
+    "start": "2014-08-07",
+    "ghcn_id": "USS0045O01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "1269:UT:SNTL",
+    "role": "gap",
+    "start": "2015-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1270:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2015-10-02",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1272:NV:SNTL",
+    "role": "gap",
+    "start": "2018-06-07",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1275:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2015-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1278:UT:SNTL",
+    "role": "gap",
+    "start": "2016-10-06",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1280:UT:SNTL",
+    "role": "gap",
+    "start": "2016-10-27",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1285:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2017-08-10",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1286:MT:SNTL",
+    "role": "gap",
+    "start": "2017-09-14",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1287:MT:SNTL",
+    "role": "gap",
+    "start": "2017-10-13",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1299:ID:SNTL",
+    "role": "gap",
+    "start": "2021-06-17",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1300:UT:SNTL",
+    "role": "gap",
+    "start": "2021-07-08",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1301:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2021-07-21",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1302:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2021-08-11",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1303:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2021-09-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1304:UT:SNTL",
+    "role": "gap",
+    "start": "2021-09-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1305:ID:SNTL",
+    "role": "gap",
+    "start": "2021-09-29",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1306:ID:SNTL",
+    "role": "gap",
+    "start": "2021-10-07",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1308:UT:SNTL",
+    "role": "gap",
+    "start": "2022-08-25",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1309:UT:SNTL",
+    "role": "gap",
+    "start": "2022-09-08",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1310:NV:SNTL",
+    "role": "gap",
+    "start": "2022-08-10",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1311:MT:SNTL",
+    "role": "gap",
+    "start": "2023-09-29",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1312:MT:SNTL",
+    "role": "gap",
+    "start": "2022-08-22",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1314:OR:SNTL",
+    "role": "gap",
+    "start": "2022-09-21",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1318:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2023-10-19",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1319:WA:SNTL",
+    "role": "gap",
+    "start": "2018-11-21",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1321:UT:SNTL",
+    "role": "gap",
+    "start": "2024-06-18",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1322:MT:SNTL",
+    "role": "gap",
+    "start": "2025-07-11",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1323:UT:SNTL",
+    "role": "gap",
+    "start": "2024-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1324:CO:SNTL",
+    "role": "gap",
+    "start": "2024-08-26",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1325:CO:SNTL",
+    "role": "gap",
+    "start": "2024-08-26",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1326:CO:SNTL",
+    "role": "gap",
+    "start": "2024-09-18",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1327:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2024-07-27",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1330:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2024-09-24",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1332:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2024-10-09",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1338:WA:SNTL",
+    "role": "gap",
+    "start": "2026-08-28",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1344:CO:SNTL",
+    "role": "gap",
+    "start": "2025-09-25",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1345:WA:SNTL",
+    "role": "gap",
+    "start": "2020-12-29",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1347:ID:SNTL",
+    "role": "gap",
+    "start": "2026-08-09",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1348:UT:SNTL",
+    "role": "gap",
+    "start": "2026-06-04",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1349:UT:SNTL",
+    "role": "gap",
+    "start": "2026-07-15",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1350:NV:SNTL",
+    "role": "gap",
+    "start": "2026-07-06",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1354:ID:SNTL",
+    "role": "gap",
+    "start": "2026-09-15",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1357:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2026-07-22",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1358:WY:SNTL",
+    "role": "gap",
+    "start": "2026-08-07",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1362:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2026-08-29",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "1363:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2026-08-29",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2044:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2018-06-16",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2065:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2002-07-21",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2080:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2002-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2081:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2002-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2170:NV:SNTL",
+    "role": "gap",
+    "start": "2009-10-22",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "2210:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2014-08-04",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "311:MT:SNTL",
+    "role": "control",
+    "start": "1968-10-01",
+    "ghcn_id": "USS0015A08S",
+    "reason": "Paired 2017\u20132026 NOAA reference"
+  },
+  {
+    "id": "387:CO:SNTL",
+    "role": "gap",
+    "start": "1990-09-30",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "429:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2018-08-16",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "549:NV:SNTL",
+    "role": "gap",
+    "start": "1981-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "641:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2019-02-07",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "738:ID:SNTL",
+    "role": "gap",
+    "start": "1979-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "750:NV:SNTL",
+    "role": "gap",
+    "start": "1988-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "763:UT:SNTL",
+    "role": "gap",
+    "start": "1978-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "768:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2019-08-08",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "785:AK:SNTL",
+    "role": "ak_gap",
+    "start": "2019-08-13",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "807:WY:SNTL",
+    "role": "gap",
+    "start": "1986-10-01",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "856:UT:SNTL",
+    "role": "gap",
+    "start": "2019-08-21",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "946:AK:SNTL",
+    "role": "ak_control",
+    "start": "1978-10-01",
+    "ghcn_id": "USS0049M08S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "947:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0046Q02S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "948:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0046Q01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "949:AK:SNTL",
+    "role": "ak_control",
+    "start": "1979-10-01",
+    "ghcn_id": "USS0045Q02S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "950:AK:SNTL",
+    "role": "ak_control",
+    "start": "1979-10-01",
+    "ghcn_id": "USS0046P01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "951:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0045P03S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "952:AK:SNTL",
+    "role": "ak_control",
+    "start": "1983-10-01",
+    "ghcn_id": "USS0044Q07S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "954:AK:SNTL",
+    "role": "ak_control",
+    "start": "1981-10-01",
+    "ghcn_id": "USS0049L13S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "955:AK:SNTL",
+    "role": "ak_control",
+    "start": "1988-10-01",
+    "ghcn_id": "USS0049L19S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "956:AK:SNTL",
+    "role": "ak_control",
+    "start": "1982-10-01",
+    "ghcn_id": "USS0049L09S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "957:AK:SNTL",
+    "role": "ak_control",
+    "start": "1981-10-01",
+    "ghcn_id": "USS0049T03S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "958:AK:SNTL",
+    "role": "ak_control",
+    "start": "1994-10-01",
+    "ghcn_id": "USS0050S01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "959:AK:SNTL",
+    "role": "ak_control",
+    "start": "1981-10-01",
+    "ghcn_id": "USS0049L10S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "960:AK:SNTL",
+    "role": "ak_control",
+    "start": "1997-10-01",
+    "ghcn_id": "USS0045Q05S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "961:AK:SNTL",
+    "role": "ak_control",
+    "start": "1992-10-01",
+    "ghcn_id": "USS0045R01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "963:AK:SNTL",
+    "role": "ak_control",
+    "start": "1985-11-01",
+    "ghcn_id": "USS0045O04S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "964:AK:SNTL",
+    "role": "ak_control",
+    "start": "1988-10-01",
+    "ghcn_id": "USS0049L14S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "966:AK:SNTL",
+    "role": "ak_control",
+    "start": "1982-10-01",
+    "ghcn_id": "USS0050L02S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "967:AK:SNTL",
+    "role": "ak_control",
+    "start": "1986-10-01",
+    "ghcn_id": "USS0050N07S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "968:AK:SNTL",
+    "role": "ak_control",
+    "start": "1980-10-01",
+    "ghcn_id": "USS0049T01S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "973:AK:SNTL",
+    "role": "ak_gap",
+    "start": "1999-09-30",
+    "ghcn_id": null,
+    "reason": "No unique same-state USS join within 1.5 km"
+  },
+  {
+    "id": "986:AK:SNTL",
+    "role": "ak_control",
+    "start": "1999-10-01",
+    "ghcn_id": "USS0063P02S",
+    "reason": "Required paired AK-0 reference"
+  },
+  {
+    "id": "987:AK:SNTL",
+    "role": "ak_control",
+    "start": "1999-10-01",
+    "ghcn_id": "USS0051K15S",
+    "reason": "Required paired AK-0 reference"
+  }
+]
