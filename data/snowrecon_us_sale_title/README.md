@@ -1,0 +1,22 @@
+# US sale and title review · 30 December 2026
+
+[All layouts, fewest lots first](sites.md) · [Listing snapshots and disk log](sources.json) · [Eligibility evidence](sites.json)
+
+**No direct listing match.** The Washoe County layout `NV-WASHOE-12601060--13001009` had seven nearby residential listings. The closest point was 44.92 m outside. No listing was found for the other 140 layouts in these sources. No layout met both the listing and zero mapped easement criteria. Availability remains unknown.
+
+**Request the recorded instruments before relying on any layout.** The BLM historical sales map includes cash-entry references that intersect individual lots. Those cases are leads for a patent search. The public GLO patent search returned HTTP 401. Patent type, date, accession, mineral rights, ditch and canal rights, and access reservations could not be verified. No county deed was obtained.
+
+## Coverage
+
+The review covers 141 published or queued layouts on 164 distinct lots. Multiple footprints can share lots. The inventory includes direct confirmations, steep-review confirmations, qualifying 1 m Montana block layouts, six R2 shadow layouts and 16 existing passes with no lidar. A shadow or lack of coverage confers no new clearance. All original scores and tiers stand. Washington was excluded by instruction, including Pierce. The current Washington follow-up has coverage gaps. Earlier Washington block records do exist. Iron and the two Weber state-lidar layouts remain with the UGRC lane. The two Boundary records use the pinned #366 footprint source and appear when those cards are installed.
+
+The access-rights lane is editing the original diligence records. Each sibling `.title.json` contains only `listing_match` and `title_history`. The IDs are the existing vote keys. The records do not alter earlier evidence.
+
+## How to read the evidence
+
+* **Listings.** Check the local combined file, each USA manifest shard and both tracked US source archives. The local combined file is untracked. Its snapshot and the other input hashes are logged. Ignore map-only links. Deduplicate by listing URL after testing pins against the whole footprint in a local azimuthal equidistant projection. A pin in or on a lot, or a matching recorded Montana parcel ID from the listing or parcel cache, is a direct match. A pin outside but within 250 m is nearby only. A reported acreage of zero means unknown. The acreage ratio compares stated area with the mapped footprint and cannot prove the offering includes the land. First and last observations use the repository history. Dates older than 14 days are flagged.
+* **Legal geography.** BLM PLSS sections are selected by positive-area intersections with individual lot shapes. Township and range retain the fractional digit from PLSSID. For example, 0040S means township 4 south. Small boundary slivers can add adjacent sections. Where only a union was published, the builder uses existing lot shapes or public Montana DNRC or Deschutes tax-lot polygons by ID.
+* **Federal records.** MLRS Acquisitions and Historic Sales and the 2020 USFS project boundary archive were checked across those sections. Serial, product, disposition, disposition year when present, and map intersection are recorded. The MLRS layers are partial indexes. A cash-entry case, an agency acquisition or a map overlap does not establish an exchange, a present restriction or ownership. No exchange decision was verified. The live Forest Service SOPA archive and South Crazy Mountains project 56687 returned HTTP 403. Check the Sweet Grass exchange instruments separately. The Montana DNRC notice mentions Missoula County but does not establish a parcel match. Utah checks cover the mapped Dingell and Recreation exchanges.
+* **Easements.** Reuse existing percentages from the exact layout where available, including the #371 audit. Otherwise report the area share of PAD-US easement polygons clipped to the footprint in EPSG:5070. A map zero cannot exclude an unrecorded or unmapped restriction. NCED points users to PAD-US. Establishment years are not verified recording years. Holder classes only are retained. Recorder links are referral points, with county directories where necessary. They do not imply a completed search.
+
+Run `python scripts/snowrecon_sale_title.py /path/to/empty-external-scratch` with the repository listing snapshots and pinned Idaho revision available. Live GIS layers and the ignored local listing export can change. The tests use committed results without network access. No elevation data is needed.
