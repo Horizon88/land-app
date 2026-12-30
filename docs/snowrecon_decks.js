@@ -167,13 +167,14 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,deep,north,idCounties,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,north,idCounties,south,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
         readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
         readJSON('snowrecon_us/fs-edge/wa-north-access.json'),
         readJSON('snowrecon_us/fs-edge/id-counties/access.json'),
-        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        readJSON('snowrecon_us/fs-edge/wa-south/access.json'),
+        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties','wa-south'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
@@ -192,6 +193,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...idCounties.points);
+      for(const [id,record] of Object.entries(south.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
+      }
+      points.push(...south.points);
       const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
       const lidar=await readJSON('snowrecon_us/fs-edge/mt/lidar-complete.json');
       for(const row of rows) if(lidar[row.snowrecon_id]) row.routeCheck=lidar[row.snowrecon_id];
@@ -361,7 +366,8 @@ export function summary(r){
       'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
       ...(v.dd_lines ? ['Due diligence · '+v.dd_date, ...v.dd_lines] :
         [(v.own_type==='private'||v.owner_type==='private'?'Source class private. Owner type, ':'Owner type, ')+'exchange and deed limits, easements, winter access and sale status unknown.']));
-    for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
+    if(v.snowrecon_id.includes('-WA-') && v.strips.length) lines.push('Private class unverified · public overlap removed before terrain screening');
+    for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+(strip.max_width_m!=null?strip.max_width_m+' m wide · ':'')+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;
   }
   if(v.terrain_class && v.snowrecon_id?.startsWith('AKB-')){
