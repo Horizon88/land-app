@@ -2049,6 +2049,25 @@ def check_sweetgrass_niseko():
             "unreviewed Run 121 survey or screenshots")
 
 
+def check_hb035_tomamu():
+    """Pin the public, geometry-only review package and mobile renders."""
+    import hashlib
+    from snowrecon_inputs import HB035_TOMAMU, HB035_BLOCKS, ROOT
+
+    product = ROOT / HB035_TOMAMU
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / HB035_BLOCKS):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address|所有形態|在＿不在村", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run126").iterdir())
+    require(0 < len(shots) <= 4, "Run 126 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "bf7d3b40d4761385a40fd9db52b86b6f2389489f9d8bf75568c9ff5ba3e40d6b", "Run 126 reviewed evidence")
+
+
 def check_verified_fringe():
     """Pin the audited public fields, two CSVs, evidence page and screenshots together."""
     import hashlib
@@ -3153,6 +3172,7 @@ def main():
     check_cache_complete()
     check_sweetgrass_niseko()
     check_niseko_midlot()
+    check_hb035_tomamu()
     check_verified_fringe()
     check_discretion_sweep()
     check_furano_verified()

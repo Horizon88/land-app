@@ -171,6 +171,8 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
+HB035_TOMAMU = "docs/snowrecon_hb035_tomamu.json"
+HB035_BLOCKS = "data/snowrecon_hb035_tomamu_blocks.csv"
 VERIFIED_FRINGE = "docs/snowrecon_verified_fringe.json"
 VERIFIED_FRINGE_PACKET = "data/snowrecon_verified_fringe.csv"
 VERIFIED_FRINGE_LEDGER = "data/snowrecon_verified_fringe_ledger.csv"
@@ -314,6 +316,15 @@ PRODUCTS = {
                            "japan","landuse","tbar","handoff_audit","hb_discretion","g02_22_resume",
                            "g02_22_search","pipeline","resorts","opportunity","snowline","parcels_src"))),
                         "sweetgrass_niseko.py --max-new-tiles 6000"),
+    HB035_TOMAMU: ((HB035_BLOCKS, CANDIDATE_BOOK, "docs/snowrecon_access.json", CAPACITY_SOURCES,
+                POLICY, FLOOR_CURRENCY, VIEW_FIRST, FURANO_FOLLOWUP, LANDUSE, RDCL, MINYURIN, DOYU_TABLE,
+                "scripts/snowrecon_moj2026.json", "scripts/snowrecon_site_rules_v2.json", "scripts/snowrecon_us_gates.json",
+                "data/snowrecon_snowline.json", *(f"scripts/snowrecon_{x}.py" for x in
+                ("hb035_tomamu", "verified_fringe", "niseko_midlot", "fewlot_niseko_ring", "handoff_audit",
+                 "capacity_new_sites", "candidate_book", "minyurin", "resorts", "furano_followup", "opportunity",
+                 "view_clear_dem1a", "view_first", "hb_discretion", "batch", "bst", "lidar", "terrain",
+                 "scan", "components", "route_layers", "restation", "tbar", "core"))),
+                "hb035_tomamu.py --max-new-tiles 2500"),
     VERIFIED_FRINGE: ((VERIFIED_FRINGE_PACKET, VERIFIED_FRINGE_LEDGER, POLICY, FLOOR_CURRENCY, VIEW_FIRST,
                 FEWLOT_FURANO, FURANO_FOLLOWUP, NISEKO_MIDLOT, SAPPORO_FEWLOT_OPS, RING115, DISCRETION_SWEEP,
                 PERMITS, LANDUSE, RDCL, FURANO_ROADS_RDCL, FRINGE_RDCL, RANKOSHI_MANIFEST, FRINGE, DOYU_TABLE,
@@ -1030,6 +1041,7 @@ POLICY_READS = {
     RING115: FLOOR | GATES | {"mesh_src"},
     FURANO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     VERIFIED_FRINGE: FLOOR | GATES | {"mesh_src"},
+    HB035_TOMAMU: FLOOR | GATES | {"mesh_src"},
     FURANO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     NISEKO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     FURANO_FOLLOWUP: FLOOR | GATES | {"mesh_src"},
