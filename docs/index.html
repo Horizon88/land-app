@@ -1538,7 +1538,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const resort=entry.operating_resort;
     const reasons=entry.fails.filter(f=>f.gate!=='ski area').map(f=>f.value+'% '+f.gate);
     const parts=reasons.length?[reasons.join(', ')]:[];
-    if(resort){
+    if(entry.verified_status){
+      parts.push(entry.verified_status.status==='closed'?'ski area closed after 2023–24':'skiing suspended · reopening unconfirmed');
+    }else if(resort){
       const ja=resort.short_ja||resort.name_ja;
       const name=resort.name_en&&ja?resort.name_en+' ('+ja+')':resort.name_en||ja||resort.osm_id;
       const conflict=snowStory?.conflict(r.snowrecon_id);

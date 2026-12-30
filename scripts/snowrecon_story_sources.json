@@ -203,6 +203,21 @@
       "title": "Sweet Grass • exchange report and recording limits",
       "sha256": "e76172ea34302be87db610a82ef851c35300a46876dcf56746b5edcd140c4538"
     },
+    "jp_kawasaki": {
+      "url": "https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf",
+      "status": 200,
+      "retrieved": "2026-12-30",
+      "title": "Kawasaki town council • former ski area, 2025, pp. 16–19",
+      "sha256": "2d549c7d04162d5392093b91623088f74eb711ad68df187d7652b7a0124a1827"
+    },
+    "jp_echo_notice": {
+      "url": "https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/",
+      "status": 200,
+      "retrieved": "2026-12-30",
+      "title": "Echo Valley • suspension notice, 14 October 2022",
+      "sha256": "d697bbbca588695189ced1a9f73c60450e0c0cb01eb7fb767c917a576cbc359d",
+      "canonical": "article-text-v1"
+    },
     "jp_rev100336562": {
       "url": "https://ja.wikipedia.org/w/index.php?oldid=100336562",
       "status": 200,

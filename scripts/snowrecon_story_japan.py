@@ -50,6 +50,7 @@ def document(raw, url):
     # Exclude trending lists, navigation and other unrelated page chrome.
     selector = {
         "ja.wikipedia.org": "#mw-content-text .mw-parser-output",
+        "web.archive.org": "article .text",
         "tabiris.com": ".td-post-content",
         "prtimes.com": "#press-release-body",
         "lfb.mof.go.jp": "#contents",

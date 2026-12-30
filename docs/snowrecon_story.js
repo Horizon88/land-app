@@ -300,7 +300,9 @@ export function storyBlock(data, esc) {
     for (const hit of [r.operating, r.former]) {
       const a = data.areas[hit.id];
       more.push(
-        "OpenSkiMap · " +
+        (hit === r.operating && hit.inside && ["suspended", "closed"].includes(f.current_use?.value)
+          ? "Outdated OpenSkiMap label · "
+          : "OpenSkiMap · ") +
           a.status +
           " · " +
           (a.name || "name unknown") +
