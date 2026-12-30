@@ -1,5 +1,6 @@
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'furano-verified':'Furano · MOJ lots',
   'sweetgrass':'Hokkaido · Adjoining lots',
   alaska:'Alaska',
   'discretion-sweep':'Hokkaido · Discretion survey',
@@ -32,6 +33,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
+japan.add('furano-verified');
 japan.add('sweetgrass');
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
@@ -91,6 +93,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab==='furano-verified') return (await import('./snowrecon_furano_verified.js')).cards(readJSON);
     if(tab==='sweetgrass') return (await import('./snowrecon_sweetgrass_niseko.js')).cards(readJSON);
     if(tab==='furano-amx') return (await import('./snowrecon_fewlot_furano.js')).cards(readJSON);
     if(tab==='top-picks'){

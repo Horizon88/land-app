@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Whole-lot evidence</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 900px;
+      background: #102223;
+      color: #eef4eb;
+      padding: 18px;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    a,
+    small {
+      color: #97ead2;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    h1 {
+      margin: 10px 0;
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    select {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      padding: 10px;
+      background: #1e3436;
+      border: 1px solid #547470;
+      border-radius: 6px;
+    }
+    #map {
+      height: clamp(310px, 44vh, 470px);
+      background: #243739;
+      margin: 12px 0;
+      border-radius: 9px;
+    }
+    .lot {
+      background: #102223dc;
+      color: white;
+      border: 0;
+      font-weight: bold;
+      padding: 2px 4px;
+    }
+    .leaflet-tooltip:before {
+      display: none;
+    }
+    #badge {
+      color: #ffcf82;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 0;
+      color: #afe6d8;
+    }
+    article {
+      padding: 10px 0;
+      border-top: 1px solid #355052;
+    }
+    #swipe {
+      float: right;
+      font-weight: bold;
+    }
+    #legend {
+      font-size: 13px;
+    }
+    #detail {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <small>FURANO / 123</small
+  ><a id="swipe">Open in Plot Swipe ↗</a>
+  <h1 id="title">Whole-lot evidence</h1>
+  <select id="choice" aria-label="Configuration"></select>
+  <p id="badge"></p>
+  <div id="map"></div>
+  <p id="legend">
+    White · base &nbsp; Orange · upper &nbsp; Blue · access &nbsp; Green · return &nbsp; Gold · cat
+    &nbsp; Violet · sustained steep cells &nbsp; Grey · adjoining &nbsp; Pink · T-bar &nbsp; Dashed ·
+    sight line
+  </p>
+  <section id="detail"></section>
+  <details>
+    <summary id="count"></summary>
+    <div id="adj"></div>
+  </details>
+  <h2>Search ledger</h2>
+  <p><a href="../data/snowrecon_furano_verified_ledger.csv">Download the complete ledger</a></p>
+  <div id="stats"></div>
+  <p>
+    Terrain and access apply to the combined site. A sustained steep run requires a mapped cat route and
+    a qualifying return clear of all steep cells. Touching counts as entering. No buffer.
+  </p>
+  <p>
+    MOJ 2026 whole lots · GSI elevation and imagery · OSM roads and lifts. Slivers up to 5 m wide remain
+    review cases. Width is the largest inscribed circle diameter, measured to within 1 mm. Boundary
+    review cases are withheld from the lookup packet. Bare-earth sight lines omit trees. Road distance
+    does not establish legal access.
+  </p>
+  <a href="snowrecon_furano_verified.json">Full measurements and exclusions</a>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script type="module">
+    import { lines } from "./snowrecon_furano_verified.js";
+    const el = (id) => document.getElementById(id),
+      choice = el("choice");
+    const d = await fetch("snowrecon_furano_verified_cards.json").then((r) => r.json()),
+      rows = d.cards;
+    const map = L.map("map", { fadeAnimation: false, zoomAnimation: false }),
+      topo = SnowReconMap.topoLayer(true).addTo(map);
+    const lots = L.featureGroup().addTo(map),
+      near = L.layerGroup().addTo(map),
+      tracks = L.layerGroup().addTo(map);
+    L.control
+      .layers(
+        { Terrain: topo, Photo: SnowReconMap.satelliteLayer(true) },
+        { Adjoining: near, Routes: tracks },
+      )
+      .addTo(map);
+    function add(parent, text) {
+      const node = document.createElement("article");
+      node.textContent = text;
+      el(parent).append(node);
+    }
+    for (const [town, t] of Object.entries(d.towns))
+      add(
+        "stats",
+        town +
+          " · " +
+          (t.status === "screened"
+            ? t.lots +
+              " mapped lots · " +
+              Object.values(t.census).reduce(
+                (n, c) => n + Object.values(c).reduce((a, b) => a + b, 0),
+                0,
+              ) +
+              " sets · " +
+              t.reviews +
+              " sliver reviews"
+            : t.status),
+      );
+    for (const r of rows) choice.add(new Option(r.lots.length + " · " + r.town + " · " + r.id, r.id));
+    function draw(geo, color, layer, weight = 2) {
+      return L.geoJSON(geo, {
+        style: { color, weight, fillOpacity: 0.12 },
+      }).addTo(layer);
+    }
+    async function render() {
+      const r = rows.find((v) => v.id === choice.value);
+      history.replaceState(null, "", "#" + r.id);
+      el("swipe").href = "index.html?plot=" + r.id + "#snowrecon-furano-verified";
+      el("title").textContent = lines(r)[0];
+      el("badge").textContent = lines(r)[1] + " · " + [r.status, ...r.needs].join(" · ");
+      for (const layer of [lots, near, tracks]) layer.clearLayers();
+      el("detail").replaceChildren();
+      el("adj").replaceChildren();
+      for (const [k, edges] of Object.entries(r.adjacent)) {
+        const v = d.adjacent[k],
+          label =
+            v.ref.所在 +
+            " " +
+            v.ref.地番 +
+            " · " +
+            (v.status === "sliver_review" ? "Sliver review · " : "") +
+            (v.blocks.join(", ") || v.land);
+        draw(d.shapes[k], "#9dacb8", near, 1).bindTooltip(label);
+        add(
+          "adj",
+          label +
+            " · " +
+            Object.values(edges)
+              .map((e) => (e.gap_m ? "gap " + e.gap_m + " m" : "edge " + e.edge_m + " m"))
+              .join(", ") +
+            " " +
+            Object.entries(v.overlaps)
+              .map(([name, [a, p, w]]) => name + " " + a + " m² / " + p + "% · " + w + " m wide")
+              .join(", "),
+        );
+      }
+      el("count").textContent =
+        Object.keys(r.adjacent).length + " adjoining lots · restrictions and exact overlaps";
+      r.lots.forEach((k, i) => {
+        const ref = r.refs[i],
+          roles = r.roles[k],
+          shape = draw(
+            d.shapes[k],
+            roles.includes("upper")
+              ? "#ff9951"
+              : roles.includes("access")
+                ? "#6dc9ff"
+                : roles.includes("return")
+                  ? "#50e68a"
+                  : "white",
+            lots,
+            3,
+          );
+        const tag = document.createElement("span");
+        tag.textContent = ref.地番;
+        shape.bindTooltip(tag, {
+          permanent: true,
+          direction: "center",
+          className: "lot",
+        });
+        add(
+          "detail",
+          ref.所在 +
+            " " +
+            ref.地番 +
+            " · " +
+            r.roles[k].join(" / ") +
+            (r.agreement ? " · " + 100 * r.agreement[i] + "% area agreement" : ""),
+        );
+      });
+      map.fitBounds(lots.getBounds(), { padding: [18, 18] });
+      for (const line of lines(r).slice(2)) add("detail", line);
+      if (r.lift) draw(r.lift, "#ff8abc", tracks, 3);
+      if (r.steep_mask) draw(r.steep_mask, "#ad63ff", tracks);
+      for (const [key, path] of Object.entries(r.paths || {}))
+        draw(path, key === "cat" ? "#ffbb4c" : "#36ec95", tracks, 3);
+      if (r.avoidance)
+        for (const [name, p] of Object.entries(r.avoidance.paths))
+          add(
+            "detail",
+            name + " · steep crossing " + p.crossing_m + " m · clearance " + p.distance_m + " m",
+          );
+      for (const [name, margin] of Object.entries(r.view.margins || {})) {
+        add("detail", name + " · bare-earth clearance " + (margin == null ? "unknown" : margin + " m"));
+        if (r.view.clear.includes(name))
+          L.polyline(
+            [r.view.point, d.targets[name]].map((p) => [p[1], p[0]]),
+            { color: "#68f6ed", dashArray: "5 6", weight: 2 },
+          ).addTo(tracks);
+      }
+    }
+    if (rows.length) {
+      if (rows.some((r) => r.id === location.hash.slice(1))) choice.value = location.hash.slice(1);
+      choice.onchange = render;
+      render();
+    }
+  </script>
+</html>

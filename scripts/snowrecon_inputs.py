@@ -107,6 +107,10 @@ CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
 CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 ROUTE_LAYERS = "docs/snowrecon_route_layers.json"
+FURANO_VERIFIED = "docs/snowrecon_furano_verified.json"
+FURANO_VERIFIED_PACKET = "data/snowrecon_furano_verified.csv"
+FURANO_VERIFIED_LEDGER = "data/snowrecon_furano_verified_ledger.csv"
+FURANO_VERIFIED_CARDS = "docs/snowrecon_furano_verified_cards.json"
 FURANO_MIDLOT = "docs/snowrecon_furano_midlot.json"
 FURANO_MIDLOT_PACKET = "data/snowrecon_furano_midlot_pending_moj.csv"
 FURANO_FOLLOWUP = "docs/snowrecon_furano_followup.json"
@@ -554,6 +558,25 @@ PRODUCTS = {
     HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
                       "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
                       MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),
+    FURANO_VERIFIED: ((FURANO_VERIFIED_PACKET, FURANO_VERIFIED_LEDGER, FURANO_VERIFIED_CARDS,
+                     FURANO_MIDLOT, DISCRETION_SWEEP, NISEKO_MIDLOT,
+                     "scripts/snowrecon_furano_verified.py", "scripts/snowrecon_niseko_midlot.py",
+                     "scripts/snowrecon_fewlot_niseko_ring.py", "scripts/snowrecon_cache_complete.py",
+                     "scripts/snowrecon_restation.py", "scripts/snowrecon_parcel_compare.py", FEWLOT_FURANO, FURANO_FOLLOWUP, CANDIDATE_BOOK,
+                     "scripts/snowrecon_furano_midlot.py", "scripts/snowrecon_furano_followup.py",
+                     "scripts/snowrecon_route_layers.py", "scripts/snowrecon_sapporo_fewlot_ops.py",
+                     "scripts/snowrecon_lot_policy.json", "scripts/snowrecon_fewlot_furano.py",
+                     POLICY, VIEW_FIRST, BACKLOG_105, BACKLOG_106, SKITHROUGH_PREVIEW, LIFT_GROWTH, VIEW_CLEAR,
+                     FURANO_ROADS, LANDUSE, BATCH, CURRENT_CARDS, DECISIONS, RESUME, RANKOSHI_RESUME, WHOLELOT,
+                     NISEKO_SEARCH, FRINGE, CAPACITY_NEW_SITES, TBAR_DECISION, G02_22, MESH, FLOOR_CURRENCY,
+                     DECISION_PROOF, PERMITS, DOYU_TABLE, RDCL, FRINGE_RDCL, FURANO_ROADS_RDCL, RANKOSHI_MANIFEST,
+                     "data/snowrecon_snowline.json", "docs/snowrecon_candidate_book.json",
+                     "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+                     *(f"scripts/snowrecon_{n}.py" for n in ("view_first","view_clear_dem1a","backlog_105",
+                        "batch","bst","components","core","lidar","terrain","routes","scan","forest","outlines",
+                        "japan","landuse","lift_growth","tbar","tbar_decision","handoff_audit","hb_discretion",
+                        "g02_22_resume","resorts","opportunity","snowline"))),
+                     "furano_verified.py --towns 美瑛町,上富良野町,中富良野町,南富良野町,占冠村,新得町 --audit-amx --max-new-tiles 6000"),
     FURANO_MIDLOT: ((FURANO_MIDLOT_PACKET, FEWLOT_FURANO, FURANO_FOLLOWUP, CANDIDATE_BOOK,
                      "scripts/snowrecon_furano_midlot.py", "scripts/snowrecon_furano_followup.py",
                      "scripts/snowrecon_route_layers.py", "scripts/snowrecon_sapporo_fewlot_ops.py",
@@ -993,6 +1016,7 @@ POLICY_READS = {
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
+    FURANO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     FURANO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     NISEKO_MIDLOT: FLOOR | GATES | {"mesh_src"},
     FURANO_FOLLOWUP: FLOOR | GATES | {"mesh_src"},
@@ -1047,6 +1071,7 @@ BATCH_READS = {
     VIEW_FIRST: {"plots": LOTS | {"parcel_geometries"}},
     CACHE_COMPLETE: {"plots": LOTS | {"parcel_geometries"}},
     SKITHROUGH_PREVIEW: {"plots": LOTS | {"parcel_geometries"}},
+    FURANO_VERIFIED: {"plots": LOTS | {"parcel_geometries"}},
     FURANO_MIDLOT: {"plots": LOTS | {"parcel_geometries"}},
     FURANO_FOLLOWUP: {"plots": LOTS | {"parcel_geometries"}},
     RING115: {"plots": LOTS | {"parcel_geometries"}},
@@ -1263,6 +1288,7 @@ PROJECTIONS[VIEW_CLEAR, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT
 PROJECTIONS[FEWLOT_FURANO, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[NISEKO_MIDLOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[LOT_MIN, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
+PROJECTIONS[FURANO_VERIFIED, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FURANO_MIDLOT, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[FURANO_FOLLOWUP, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
 PROJECTIONS[BACKLOG_106, "scripts/snowrecon_us_gates.json"] = PROJECTIONS[CURRENT_CARDS, "scripts/snowrecon_us_gates.json"]
