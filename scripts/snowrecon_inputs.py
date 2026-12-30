@@ -170,6 +170,9 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+SAPPORO_VERIFIED = "docs/snowrecon_sapporo_verified.json"
+SAPPORO_VERIFIED_PACKET = "data/snowrecon_sapporo_verified.csv"
+SAPPORO_VERIFIED_LEDGER = "data/snowrecon_sapporo_verified_ledger.csv"
 SWEETGRASS_NISEKO = "docs/snowrecon_sweetgrass_niseko.json"
 HB035_TOMAMU = "docs/snowrecon_hb035_tomamu.json"
 HB035_BLOCKS = "data/snowrecon_hb035_tomamu_blocks.csv"
@@ -303,6 +306,16 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    SAPPORO_VERIFIED: ((SAPPORO_VERIFIED_PACKET, SAPPORO_VERIFIED_LEDGER, VERIFIED_FRINGE,
+                       "scripts/snowrecon_verified_fringe.py", "scripts/snowrecon_site_rules_v2.json", RING115, SAPPORO_FEWLOT_OPS,
+                       AUDIT, FLOOR_CURRENCY, VIEW_FIRST, FEWLOT_FURANO, LANDUSE, PERMITS, RDCL, FRINGE_RDCL,
+                       FURANO_ROADS_RDCL, RANKOSHI_MANIFEST, FRINGE, DOYU_TABLE, POLICY, "data/snowrecon_snowline.json",
+                       "scripts/snowrecon_moj2026.json", "scripts/snowrecon_us_gates.json",
+                       *(f"scripts/snowrecon_{x}.py" for x in ("sapporo_verified", "decision_deck", "niseko_midlot",
+                       "fewlot_niseko_ring", "fewlot_furano", "view_clear_dem1a", "view_first", "handoff_audit",
+                       "batch", "terrain", "lidar", "core", "route_layers", "tbar", "hb_discretion", "bst",
+                       "scan", "landuse", "forest", "backlog_105", "components", "restation"))),
+                       "sapporo_verified.py --wards all-with-g02-22-pass --towns 島牧村 --rejudge-steep 283 --max-new-tiles 6000"),
     SWEETGRASS_NISEKO: ((VIEW_FIRST, CACHE_COMPLETE, BACKLOG_105, VIEW_CLEAR, SKITHROUGH_PREVIEW, FEWLOT,
                          BOOK95, CANDIDATE_BOOK, RESUME, NISEKO_SEARCH, FRINGE, BACKLOG_106, LOT_MIN,
                          LIFT_GROWTH, DISCRETION_SWEEP, CURRENT_SEARCH, FEWLOT_FURANO, LANDUSE, PERMITS,
@@ -1038,6 +1051,7 @@ POLICY_READS = {
     CACHE_COMPLETE: FLOOR | GATES | {"mesh_src"},
     SKITHROUGH_PREVIEW: FLOOR | GATES | {"mesh_src"},
     DISCRETION_SWEEP: FLOOR | GATES | {"mesh_src"},
+    SAPPORO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     RING115: FLOOR | GATES | {"mesh_src"},
     FURANO_VERIFIED: FLOOR | GATES | {"mesh_src"},
     VERIFIED_FRINGE: FLOOR | GATES | {"mesh_src"},
