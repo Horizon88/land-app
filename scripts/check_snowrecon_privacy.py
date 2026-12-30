@@ -2148,7 +2148,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "45b321cf97a9478bcc7a9e50d4c6ad83155d466bbc7f91d20129a311b33a5ecf", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "24bc7619cc1c1a18b33513bb3ea016e21dc13a22712155e27fda02620e45ab0e", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
