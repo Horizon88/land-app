@@ -1302,6 +1302,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-honshu': 'honshu'
   };
   const neighbourEvidence=await readJSON('snowrecon_us/neighbour-evidence.json').catch(()=>({}));
+  Object.assign(neighbourEvidence,await readJSON('snowrecon_us/blocks-ut-nv-id.json').catch(()=>({})));
   const gapLines=await readJSON('snowrecon_us/evidence-gaps.json').catch(()=>({}));
   const lidarUpdates=await readJSON('snowrecon_us/lidar-ept.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(lidarUpdates))gapLines[id]=[...lines,...(gapLines[id]||[])];
