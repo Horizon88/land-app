@@ -11051,7 +11051,12 @@
   "coast_km": null,
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
-  "ski_lifts": 3
+  "ski_lifts": 3,
+  "cat_vert": 105,
+  "cat_vert3": 124,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
+  "cat_score": 9
  },
  {
   "cf": "USA",
@@ -11079,7 +11084,12 @@
   "rb": "src:redfin-akmt+region:Willow-Talkeetna AK+base+22+size+32+val+12",
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "cat_vert": 8,
+  "cat_vert3": 35,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
+  "cat_score": 5
  },
  {
   "cf": "USA",
