@@ -2029,6 +2029,25 @@ def check_cache_complete():
             "unreviewed Run 105 survey or screenshots")
 
 
+def check_niseko_midlot():
+    """Pin the reviewed geometry-only report, empty packet headers and mobile evidence."""
+    import hashlib
+    from snowrecon_inputs import NISEKO_MIDLOT, NISEKO_MIDLOT_PACKET, NISEKO_MIDLOT_PENDING, ROOT
+
+    product = ROOT / NISEKO_MIDLOT
+    digest = hashlib.sha256()
+    for path in (product, product.with_suffix(".html"), ROOT / NISEKO_MIDLOT_PACKET, ROOT / NISEKO_MIDLOT_PENDING):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
+        digest.update(raw)
+    shots = sorted((DOCS / "evidence/run120").iterdir())
+    require(0 < len(shots) <= 4, "Run 120 evidence count")
+    for shot in shots:
+        require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 120 mobile evidence")
+        digest.update(shot.read_bytes())
+    require(digest.hexdigest() == "ac5851b121f186733afe53d210dfdf59d2da298222f82bde00f1619176c6f510", "Run 120 review")
+
+
 def check_discretion_sweep():
     import hashlib
     import csv
@@ -3042,6 +3061,7 @@ def main():
     check_iwate()
     check_frontier()
     check_cache_complete()
+    check_niseko_midlot()
     check_discretion_sweep()
     check_furano_followup()
     check_fewlot_niseko_ring()
