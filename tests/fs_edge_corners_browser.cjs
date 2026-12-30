@@ -33,6 +33,7 @@ const benchmark=rows[0];
       for(const row of rows){
         const text=await visit(row);
         assert.ok(text.includes(row.block_id));
+        assert.ok(row.lidar_followup && text.includes(row.lidar_followup));
         if(row.shortfall) assert.ok(text.includes((-row.shortfall.margin)+' m short of 150 m'));
         const travel=await page.locator('.snow-access').textContent();
         for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 50k+','City 100k+'])assert.ok(travel.includes(label),label);
