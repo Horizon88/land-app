@@ -43,6 +43,8 @@ Parcel IDs 49025807301010000
 
 Parcel IDs 49034221301010000, 49034222301010000
 
+For this pair, please identify any public deed, land exchange, conservation restriction or mineral reservation affecting surface use or the right to cross the approach. Does winter maintenance extend from the MDT level 3 section to the parcel boundary? Please distinguish the improved lot from the vacant lot and omit personal details.
+
 | Segment | Metres | PLSS | Travel rights | Winter |
 |---|---|---|---|---|
 | 1 | 0.00–1703.39 | MT200070S0070E0SN150 | unknown | unknown |

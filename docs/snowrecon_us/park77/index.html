@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Park &amp; the Bitterroot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#163936;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:22px 15px 80px;overflow-wrap:anywhere}header,article,details{padding:18px;border-radius:14px;background:white;margin:12px 0}header{background:#103d3b;color:#f6fcf8;padding:clamp(20px,4vw,44px)}header small{color:#b8e6d2;letter-spacing:.1em}h1,h2,h3,p{margin:6px 0 12px}h1{font:500 clamp(32px,5vw,56px)/1.06 Georgia}h2{margin-top:28px}small{display:block;font-size:14px}summary{cursor:pointer;font-weight:650}a{color:#086155}button,article a{display:inline-block;background:#edf3ed;border:0;color:#17483c;font:inherit;padding:10px 18px;border-radius:8px;cursor:pointer;margin:5px 4px 0 0}button[aria-pressed=true]{background:#15564d;color:white}article.pinned{outline:3px solid #ca863e}svg{float:right;width:95px;height:95px;margin-left:10px;background:#edf3ed;border-radius:12px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}section article{margin:0}strong{color:#914607}details p{border-top:1px solid #ddd;padding-top:12px}pre{white-space:pre-wrap;font-size:13px}
+</style>
+<main><header><small>SNOWRECON　/　MONTANA</small>
+<h1>Park &amp; the Bitterroot</h1>
+<p>Park’s two lots have a 222.08 m return. Resort clearance and winter access remain open. In Ravalli County the longest measured return with a qualified snow floor is 37.38 m.</p>
+<small>8 NEW LIDAR CHECKS　·　NO NEW LEADS</small></header>
+<h2>Park County</h2><div id="park"></div>
+<p><a href="handoff.json">Park evidence</a> · <a href="../../snowrecon_records_requests/park_roads.md">Unsent county draft</a></p>
+<h2>Ward Mountain and three Bear Creeks</h2>
+<p>We searched within 10 km of each USGS point. The circles overlap. Of 2,260 distinct returns, 80 intersect identified private lots. Counts below refer to corridors, not sites.</p>
+<section id="areas"></section>
+<h2>Eight forest-edge layouts</h2>
+<p>The 226.96 m return has six stations but r² of only 0.210. Its snow floor and capacity are unknown. Five layouts lack a qualified fit and three fall short on lidar.</p>
+<p>Keep and Pass save your choice here. Pin links to a card. Traces show returns with north up.</p>
+<section id="cards"></section>
+<h2>Other checks</h2><div id="more"></div>
+<p><a href="report.json">Full results</a> · <a href="README.md">Method and sources</a> · <a href="../ravalli75/index.html">Prior Bitterroot checks</a></p>
+</main>
+<script>
+const get=async p=>(await fetch(p)).json(), el=s=>document.querySelector(s),m=n=>n.toFixed(2)+' m',num=n=>n.toLocaleString('en-US')
+const travel=t=>'<small>Getting there · km<br>Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+'<br>Town '+t.town+' · City 50k+ '+t.city50k+' · City 100k+ '+t.city100k+'</small>'
+function fit(f){return 'n = '+f.n+' · r² '+f.r2+' · Floor '+(f.floor_m==null?'unknown':m(f.floor_m))}
+function line(points){
+ const x=points.map(p=>p[0]*.68),y=points.map(p=>-p[1]),a=Math.min(...x),b=Math.min(...y),scale=84/Math.max(Math.max(...x)-a,Math.max(...y)-b)
+ return '<svg viewBox="0 0 100 100" aria-label="Return trace, north up"><polyline stroke="#24675b" stroke-width="2" fill="none" points="'+x.map((v,i)=>[8+(v-a)*scale,8+(y[i]-b)*scale].join(',')).join(' ')+'"/></svg>'
+}
+function choice(card){
+ const key='park77/'+card.id
+ for(const b of card.querySelectorAll('button')){
+  b.setAttribute('aria-pressed',localStorage.getItem(key)===b.textContent)
+  b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);choice(card)}
+ }
+}
+const detail=(title,data)=>'<details><summary>'+title+'</summary><pre>'+JSON.stringify(data,null,2)+'</pre></details>'
+Promise.all([get('handoff.json'),get('report.json')]).then(([park,d])=>{
+ function card(key,v,parent,notes){
+  const l=v.lidar,c=document.createElement('article'),trace=l.routes.return.line?.polyline
+  const status=r=>r.clear?'clear':'unconfirmed'
+  c.id=key
+  c.innerHTML=(trace?line(trace):'')+'<small>'+v.lots.join(' + ')+'</small><h3>'+m(l.return_m)+' return</h3>'+
+   '<strong>'+v.reason.replaceAll('_',' ')+'</strong><p>'+fit(v.fit)+'<br>Above floor '+(l.vertical_m==null?'unknown':m(l.vertical_m))+' · Capacity '+(l.days==null?'unknown':l.days.toFixed(2)+' days')+'</p>'+
+   '<p>'+l.steep_pct.toFixed(2)+'% above 35° · Longest steep section '+m(l.steep_max_run_m)+'<br>Cat route '+status(l.routes.cat)+' · Descent '+status(l.routes.return)+'<br>Exposure above return '+num(l.exposure.avalanche_exposure?.area_m2??0)+' m² · Road gap '+m(l.road_m)+'</p>'+
+   notes+travel(v.getting_there_km)+detail('Measurements and checks',v)+'<button>Keep</button><button>Pass</button><a href="#'+key+'">Pin</a>'
+  el(parent).append(c);choice(c)
+ }
+ card(park.layout,{...park,reason:'steep terrain review',fit:park.lidar.fit},'#park',
+ '<p>One agricultural block. Lot 49034222301010000 is improved and has 99.96103505726892% mapped federal mineral coverage. The other lot has 0%. Neither has a high assessed value flag.</p><p>No mapped conservation overlap. Deed and exchange terms, crossing rights, winter service and sale status are unknown. Resort affiliation needs an official boundary or Edmund’s confirmation of mapped distance.</p>')
+ for(const a of d.areas.features){
+  el('#areas').innerHTML+='<details><summary>'+a.feature_name+' · '+a.feature_id+'<br>'+a.corridors+' corridors · '+a.private+' private</summary>'+a.feature_class+' · '+a.prim_lat_dec+', '+a.prim_long_dec+'<p>'+a.lots.join(' · ')+'</p></details>'
+ }
+ const rows=Object.entries(d.layouts)
+ for(const [k,v] of rows.filter(([,v])=>v.lidar).sort((a,b)=>b[1].lidar.return_m-a[1].lidar.return_m)){
+  const checks=v.lots.map(i=>d.checks.lots[i])
+  card(k,{...v,checks},'#cards','<p>Resort clearance unresolved. '+checks.map((z,i)=>v.lots[i]+(z.improved?' · improved':' · no improvement flag')+(z.high_value?' · high assessed value':'')).join('<br>')+'</p>')
+ }
+ el('#more').innerHTML='<p>103 layouts · 6 qualified fits · 97 without a floor · 0 floor near misses. MT-10 remains an R2 shadow — not adopted — not a pass.</p>'+
+ '<details><summary>95 layouts held before lidar</summary>'+rows.filter(([,v])=>!v.lidar).map(([k,v])=>detail(v.lots.join(' + ')+' · '+v.reason,v)).join('')+'</details>'+
+ '<details><summary>551 adjoining checks across 81 lots</summary>'+Object.values(d.ledger).map(v=>detail(v.pid,v)).join('')+'</details>'+
+ detail('Earlier checks · 167,996 cells still missing · Wyoming ownership fallback',d.closure)
+ function pin(){
+  const target=document.getElementById(location.hash.slice(1))
+  document.querySelectorAll('article').forEach(x=>x.classList.toggle('pinned',x===target))
+  target?.scrollIntoView()
+ }
+ addEventListener('hashchange',pin);pin()
+})
+</script></html>
