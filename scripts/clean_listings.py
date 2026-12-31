@@ -20,7 +20,7 @@ Fixes the error classes found in the Aug-2026 audit:
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
      for price on purpose and must survive a clean. Explicit POA rows may omit
-     USD for owner picks, PIO, Vladi and Cook Islands listings from the
+     USD for owner picks, PIO, Vladi, Croatian Index land and Cook Islands listings from the
      dedicated scraper's Cook Islands Real Estate and Bayleys feeds.
   8. Owner picks (data/owner_picks.json): each row whose URL is missing from
      the inventory is restored until its restore_until date.
@@ -32,10 +32,10 @@ from collections import Counter
 from contextlib import ExitStack
 if __package__:
     from . import shards
-    from .rank_listings import write_ranked
+    from .rank_listings import flag_cheap, write_ranked
 else:
     import shards
-    from rank_listings import write_ranked
+    from rank_listings import flag_cheap, write_ranked
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, 'docs', 'listings.json')
@@ -149,10 +149,13 @@ for r in d:
     rb = r.get('rb', '') or ''
     is_poi = r.get('tp') == 'abandoned_ski' or rb.startswith('closed-ski') or rb.startswith('src:snowrecon')
     # Only explicit POA listings from these sources may omit the asking price.
+    index_land = r.get('cf') == 'Croatia' and r.get('tp') == 'land' and src(r) == 'src:index-hr'
     is_poa = (r.get('poa') is True and r.get('usd') is None
-              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')
+              and (index_land or r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')
                    or (r.get('cf') == 'Cook Islands' and src(r) in (
                        'src:cookislands-cire', 'src:cookislands-bayleys'))))
+    if is_poa and index_land:
+        r.update(lp=None, upm=None)  # keep stale unit prices out of the regional quartile
     if usd < 1000 and not (is_poi or is_poa):
         dropped['no_or_junk_price'] += 1
         continue
@@ -384,26 +387,7 @@ if notes:
 # its $/m² sits in the cheapest quartile of a large-enough same-country,
 # same-region cohort (≥8 priced comps), so it means "underpriced for where
 # it is", distinct from the 🔥 forced-sale `distress` score.
-from collections import defaultdict as _dd
-_cohort = _dd(list)
-for r in d:
-    upm = r.get('upm')
-    if r.get('cf') and r.get('rg') and isinstance(upm, (int, float)) and upm > 0:
-        _cohort[(r['cf'], r['rg'])].append(upm)
-_q1 = {}
-for key, vals in _cohort.items():
-    if len(vals) >= 8:
-        vs = sorted(vals)
-        _q1[key] = vs[len(vs) // 4]   # 25th percentile
-_flagged = 0
-for r in d:
-    upm = r.get('upm')
-    key = (r.get('cf'), r.get('rg'))
-    if key in _q1 and isinstance(upm, (int, float)) and upm > 0 and upm <= _q1[key]:
-        r['distressed'] = True
-        _flagged += 1
-    elif r.get('distressed'):
-        r.pop('distressed', None)   # clear stale flags if price/region moved
+_flagged = flag_cheap(d)
 if _flagged:
     fixed['value_flag_bottom_quartile'] = _flagged
 

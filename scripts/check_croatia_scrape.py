@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import croatia_scrape as c
 import shards
+from check_owner_picks import clean
 from pacific_tax_haven import Blocked
 
 SITE = c.SITE
@@ -150,13 +151,81 @@ class Parsing(unittest.TestCase):
         self.assertNotIn("m2", c.row("house", ad(1, summary={"area": 0})))
 
     def test_land_priced_per_m2(self):
-        r = c.row("land", plot(2, price=210, priceM2=None))
-        self.assertEqual((r["lp"], r["usd"], r["desc"]), ("252000", 272160, "Asking €210/m² (total from the plot area)"))
-        self.assertIsNone(c.row("land", plot(2, price=210, priceM2=175)))          # a real €210 ask: under MIN_USD
-        self.assertIsNone(c.row("land", plot(2, price=210, priceM2=None, summary={"area": None},
-                                             title="Zemljište")))                    # no area to multiply
+        for evidence in (dict(title="Cijena 210 eura po m2"), dict(summaryLine="210 €/m²"),
+                         dict(priceM2=210)):
+            with self.subTest(evidence=evidence):
+                r = c.row("land", plot(2, price=210, **dict({"priceM2": None}, **evidence)))
+                self.assertEqual((r["lp"], r["usd"], r["desc"]), ("252000", 272160, "Asking €210/m²"))
+        total = c.row("land", plot(2, priceM2=100, title="1200 m², 100 €/m²"))
+        self.assertEqual((total["usd"], total["desc"]), (129600, ""))
         self.assertIsNone(c.row("house", ad(1, price=210, priceM2=None)))
-        self.assertEqual(c.row("land", plot(2))["desc"], "")
+
+    def test_explicit_rate_overrides_placeholder_in_live_and_cached_ads(self):
+        for code, price, area, title in (
+            ("HR-HE29EG", 3, 14407, "3 EUR PO M2"),
+            ("HR-VW87MD", 6, 8000, "6 eura po m2"),
+            ("HR-EDS7ZV", 10, 43000, "po 10 eur/m2"),
+            ("HR-8P0NGB", 10, 22601, "samo 10€/m2"),
+            ("test", 100, 958, "Cijena 100 €/m2"),
+            ("test", 1000, 200, "1000 €/m²"),
+        ):
+            with self.subTest(code=code, price=price):
+                r = c.row("land", plot(2, title=title, price=price, priceM2=None, summary={"area": area}))
+                self.assertEqual((r["usd"], r["lp"]), (c.to_usd(price * area), str(price * area)))
+                cached = dict(r, code=code, desc=r["desc"] + " (total from the plot area)")
+                c.reprice_cached([cached])
+                self.assertEqual(cached, dict(r, code=code))
+        self.assertEqual(c.row("land", plot(2, price=100, priceM2=100))["usd"], 129600)
+
+    def test_only_price_requests_hide_full_tickets(self):
+        for title in ("Cijena na upit", "CIJENA: NA UPIT", "Price on request"):
+            self.assertTrue(c.row("land", plot(2, title=title))["poa"])
+        self.assertEqual(c.row("land", plot(2, title="Razgledavanje na upit"))["usd"], 129600)
+
+    def test_placeholders_and_unconfirmed_units_are_unpriced(self):
+        for changes in (dict(price=0), dict(price=1), dict(price=10), dict(price=100), dict(price=1000),
+                        dict(price=210), dict(price=210, priceM2=175), dict(price=210, priceTo=252000),
+                        dict(price=210, title="Cijena 1210 €/m2"), dict(price=210, title="Zemljište", summary={}),
+                        dict(price=31, title="Istarsko polje 20.742 m² – samo 4 €/m²!")):
+            with self.subTest(changes=changes):
+                r = c.row("land", plot(2, **dict({"priceM2": None}, **changes)))
+                self.assertEqual((r["poa"], r["usd"], r["lp"], r["upm"], r["desc"]), (True, None, None, None, ""))
+
+    def test_unlabelled_rates_need_independent_local_totals(self):
+        for town, rate, area in (("Maslinica", 168, 730), ("Murter", 210, 1795)):
+            item = plot(1, price=rate, priceM2=None, title=town, settlementName=town, summary={"area": area})
+            base = c.row("land", dict(item, price=rate * area))
+            peers = [dict(base, u=str(i), usd=base["usd"] + 1000 * i) for i in range(5)]
+            asks = c.local_asks(peers)
+            rows, _, _ = c.parse("land", 1, page("land", 1, [item]), asks)
+            self.assertEqual(rows[0]["usd"], base["usd"])
+            self.assertIn("inferred", rows[0]["desc"])
+            cached = dict(base, desc=f"Asking €{rate}/m² (total from the plot area)")
+            c.reprice_cached([cached, *peers])
+            self.assertEqual(cached, rows[0])
+            for bad in (dict(price=100), dict(price=10), dict(price=1000), dict(priceTo=rate * area),
+                        dict(priceM2=1), dict(title="4 €/m²"), dict(summaryLine="Fiksna cijena: Ne"),
+                        dict(price=499), dict(settlementName="Other"), dict(cityName="Other")):
+                self.assertTrue(c.row("land", dict(item, **bad), asks)["poa"], bad)
+            for last in (base, rows[0], dict(base, u="new", plot_m2=area*3),
+                         dict(peers[0], u="duplicate"), dict(peers[4], desc=cached["desc"])):
+                thin = c.local_asks(peers[:4] + [last])
+                self.assertTrue(c.row("land", item, thin)["poa"])
+
+    def test_offline_replay_uses_title_not_generated_note(self):
+        note = "Asking €100/m² (total from the plot area)"
+        old = dict(c.row("land", plot(7482870, summary={"area": 958}, price=95800)), desc=note, upm=108)
+        stale = dict(old, lp="300000", usd=324000)
+        confirmed = dict(old, lp="143700", usd=155196, name="Zemljište 150 €/m²", desc=note.replace("100", "150"))
+        other = dict(old, rb="src:other")
+        rows = [old, stale, confirmed, other]
+        c.reprice_cached(rows)
+        self.assertEqual((old["poa"], old["usd"], old["lp"], old["upm"], old["desc"]), (True, None, None, None, ""))
+        self.assertEqual((stale["usd"], stale["desc"]), (324000, ""))
+        self.assertEqual((confirmed["usd"], other["usd"]), (155196, 103464))
+        before = [dict(r) for r in rows]
+        c.reprice_cached(rows)
+        self.assertEqual(rows, before)
 
     def test_types_from_titles(self):
         cases = [("house", "Bajkovita vila 1.red do mora", "villa"), ("house", "Villa with pool", "villa"),
@@ -282,6 +351,68 @@ class Pins(unittest.TestCase):
 
 
 class Merging(unittest.TestCase):
+    def test_replay_cli_is_offline_scoped_and_repeatable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            store = shards.Store(docs)
+            old = dict(c.row("land", plot(7482870)), desc="Asking €100/m² (total from the plot area)",
+                       upm=108, distressed=True, rank_tier="top", bench={"disc": 45}, comp={"priority": True})
+            italy = dict(old, u="https://example.test/1", cf="Italy", rb="src:other")
+            store.save([old, italy])
+            preview_rows = [{"cf": r["cf"], "u": r["u"]} for r in (old, italy)]
+            shards.write_json(docs / "top_picks.json", {"total": 2, "rows": preview_rows})
+            args = ["croatia_scrape.py", "--replay-cache", "--out", str(store.legacy)]
+            def snapshot():
+                return {p.name: p.read_bytes() for p in (docs / "shards").glob("*.json")}
+            before = snapshot()
+            with patch("croatia_scrape.TimedFetcher", side_effect=AssertionError("network")):
+                with patch("sys.argv", args + ["--dry-run"]):
+                    self.assertEqual(quiet(c.main), 0)
+                self.assertEqual(before, snapshot())
+                with patch("sys.argv", args):
+                    self.assertEqual(quiet(c.main), 0)
+                    after = snapshot()
+                    preview = (docs / "top_picks.json").read_bytes()
+                    with patch("shards.Store.save", side_effect=AssertionError("second write")):
+                        self.assertEqual(quiet(c.main), 0)
+            self.assertEqual(after, snapshot())
+            self.assertEqual(preview, (docs / "top_picks.json").read_bytes())
+            self.assertEqual(json.loads(preview)["rows"], preview_rows[1:])
+            self.assertEqual(store.load(["Italy"]), [italy])
+            row, = store.load([c.CF])
+            self.assertTrue(row["poa"])
+            self.assertEqual(row["rank_tier"], "weak")
+            self.assertFalse(any(row.get(k) for k in ("usd", "lp", "upm", "distressed", "comp", "bench")))
+
+    def test_cleaning_keeps_poa_out_of_price_cohorts(self):
+        peers = [c.row("land", plot(i, price=120000 + 12000 * i)) for i in range(12)]
+        poa = dict(c.row("land", plot(99, price=100, priceM2=None)), lp="100", upm=1,
+                   distressed=True, bench={"disc": 99}, comp={"priority": True})
+        invalid = [dict(poa, u="other", rb="src:other"), dict(poa, u="missing", poa=False)]
+        got = clean(peers + [poa] + invalid)
+        self.assertEqual(got[:-1], clean(peers))
+        last = got[-1]
+        self.assertEqual((last["u"], last["rank_tier"]), (poa["u"], "weak"))
+        self.assertFalse(any(last.get(k) for k in ("lp", "usd", "upm", "distressed", "comp", "bench")))
+        self.assertFalse({"owner_pick", "user_added"} & last.keys())
+
+    def test_poa_transition_and_recovery(self):
+        fresh = [c.row("land", plot(i, price=100, priceM2=None)) for i in (7482870, 7482871, 7505577)]
+        self.assertEqual(len(c.dedupe(fresh)), 3)
+        priced = c.row("land", plot(7482870))
+        old = dict(priced, upm=108, distressed=True, bench={"disc": 40}, comp={"priority": True},
+                   rank_tier="top", desc="Asking €100/m² (total from the plot area)")
+        c.merge([old], fresh[:1])
+        self.assertTrue(old["poa"])
+        self.assertEqual((old["usd"], old["upm"], old["desc"]), (None, None, ""))
+        self.assertFalse({"bench", "distressed", "comp", "rank_tier"} & old.keys())
+        old["rank_tier"] = "weak"
+        self.assertEqual(c.merge([old], fresh[:1]), (0, 0, 0))
+        c.merge([old], [priced])
+        self.assertNotIn("poa", old)
+        self.assertEqual(old["usd"], priced["usd"])
+
+
     def test_merge(self):
         fresh = c.row("house", ad(1))
         other = dict(fresh, u=SITE + path(2), rb="src:other+base", usd=1)

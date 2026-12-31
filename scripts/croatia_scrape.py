@@ -1,5 +1,14 @@
 """Index Oglasi (index.hr) for-sale searches: Croatian land, houses, villas and holiday homes. No detail requests.
 
+python scripts/croatia_scrape.py --replay-cache   # offline, uses the current shards and top_picks.json
+
+Replay consumes old generated prices once. Index cards supply title, summaryLine,
+priceM2 and priceTo. The cache retains only the title and the original rate in
+the generated note. Without a stated rate we require €10 < rate < €500, exclude
+multiples of €50, and check the total against same-settlement asks. Sparse
+markets and genuine round rates without evidence can lose their price until
+a future scrape supplies evidence. POA rows stay in the inventory.
+
 python scripts/croatia_scrape.py --max-minutes 30 --limit 2000 --dry-run
 python scripts/croatia_scrape.py --types land,house --max-minutes 90 --geocode 300
 
@@ -31,12 +40,14 @@ from urllib.parse import quote
 import requests
 
 if __package__:
+    from . import shards
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
     from .tax_havens_global_scrape import TimedFetcher
     from .town_geocode import Geocoder
     from .view_fields import TOWN_PIN
 else:
+    import shards
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
     from tax_havens_global_scrape import TimedFetcher
@@ -54,7 +65,8 @@ DEFAULT_TYPES = ("land", "house", "holiday")
 EUR_USD = 1.08   # rough, mid-December 2026; Croatia has used the euro since 2023
 BOX = (42.3, 46.6, 13.4, 19.5)   # south, north, west, east
 MIN_USD = 10_000
-PER_M2_BELOW = 1000   # a land ask under €1,000 with no price per m² is a price per m²
+UNIT_ASK = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:€|eura?|eu)?\s*(?:/|\bpo\b)\s*m[²2]\b", re.I)
+INFERRED = re.compile(r"Asking €([\d.]+)/m² \(total from the plot area\)")
 STALL_PAGES = 5   # pages in a row without a new ad end a search
 
 # turbo-stream (React Router single fetch) constants
@@ -152,7 +164,105 @@ def kind_of(kind, title):
     return "house", "house"
 
 
-def row(kind, ad):
+def local_asks(rows):
+    """Independent Index totals only. Never use generated unit asks to confirm one another."""
+    asks = defaultdict(list)
+    for r in rows:
+        if (r.get("cf") == CF and r.get("tp") == "land" and (r.get("rb") or "").split("+")[0] == SRC
+                and r.get("rg") and r.get("a") and r.get("plot_m2") and r.get("usd")
+                and not (r.get("poa") or r.get("area_est") or r.get("price_suspect")
+                         or (r.get("desc") or "").startswith("Asking €"))):
+            asks[r["rg"], r.get("city"), r["a"]].append((r["u"], r["plot_m2"], r["usd"]))
+    return asks
+
+
+def supported_total(eur, area, peers, url):
+    """Require five distinct, similarly sized plots in the settlement, within 2x of the median total."""
+    totals = {usd for u, size, usd in peers if u != url and area / 2 <= size <= area * 2}
+    if len(totals) < 5:
+        return False
+    mid = statistics.median(totals)
+    return mid / 2 <= to_usd(eur * area) <= mid * 2
+
+
+def land_price(eur, area, ad, peers=(), url=None):
+    """Match a stated rate first. Only consider a bare rate with local support."""
+    text = f"{ad.get('title') or ''} {ad.get('summaryLine') or ''}"
+    if re.search(r"\b(?:cijena\b\s*:?\s*na\s+upit|price on request)\b", text, re.I):
+        return None, ""
+    if to_usd(eur) >= MIN_USD:
+        return eur, ""  # a full ticket often also quotes a rate
+    rates = {float(v.replace(",", ".")) for v in UNIT_ASK.findall(text)}
+    unit = ad.get("priceM2")
+    if area and eur > 0 and (rates == {eur} or (not rates and unit is not None and float(unit) == eur)):
+        return eur * area, f"Asking €{eur:g}/m²"
+    # No rate evidence. Exclude round placeholders, ranges, conflicting rates
+    # and negotiable asks. priceTo is a range endpoint, never a plot total.
+    if (area and 10 < eur < 500 and eur % 50 != 0 and not rates and unit is None
+            and ad.get("priceTo") is None and not re.search(r"fiksna cijena\s*:\s*ne\b", text, re.I)
+            and supported_total(eur, area, peers, url)):
+        return eur * area, f"Asking €{eur:g}/m² (inferred from local asks)"
+    return (None if eur <= 1000 else eur), ""
+
+
+def reprice_cached(rows):
+    """Replay legacy notes once. The cache has titles but no summaryLine or priceTo.
+    The old scraper required a missing priceM2. Neither generated currency amount
+    is independent evidence. Unconfirmed asks stay unpriced until revisited.
+    """
+    asks = local_asks(rows)
+    replayed = 0
+    for item in rows:
+        if (item.get("cf") != CF or item.get("tp") != "land"
+                or (item.get("rb") or "").split("+")[0] != SRC):
+            continue
+        match = INFERRED.fullmatch(item.get("desc") or "")
+        if not match:
+            continue
+        replayed += 1
+        rate, area = float(match[1]), item["plot_m2"]
+        if item["lp"] != str(round(rate * area)):
+            # Old merges retained the note even after a later price update.
+            item["desc"] = ""
+            continue
+        peers = asks.get((item["rg"], item.get("city"), item["a"]), ())
+        price, item["desc"] = land_price(rate, area, {"title": item["name"]}, peers, item["u"])
+        if price is None:
+            item.update(poa=True, usd=None, lp=None, upm=None)
+    return replayed
+
+
+def replay_cache(path, dry_run=False):
+    """Rebuild Croatia without changing another country's ranks or preview entries."""
+    if __package__:
+        from . import rank_listings
+    else:
+        import rank_listings
+    store = shards.store_for(path)
+    if store is None or store.source() != "shards":
+        raise ValueError("--replay-cache requires a current shard store")
+    with store.locked():
+        version = shards.version(path)
+        rows = store.load([CF])
+        preview = shards.read_json(store.docs / "top_picks.json")
+    before = [r.get("usd") for r in rows]
+    replayed = reprice_cached(rows)
+    cleared = sum(p is not None and r.get("usd") is None for p, r in zip(before, rows))
+    print(f"{len(rows)} Croatian rows, {replayed} legacy notes, {cleared} prices cleared, {len(rows) - cleared} unchanged")
+    if dry_run or not replayed:
+        return
+    rank_listings.flag_cheap(rows)
+    # Reuse Croatia's slots in feed order. A vacated slot must not promote
+    # a different market's listing during a single-country repair.
+    other = sum(r.get("cf") != CF for r in preview["rows"])
+    fresh = rank_listings.prepare_feeds(rows, limit=rank_listings.PREVIEW_MAX - other)
+    slots = iter(fresh["rows"])
+    updated = [next(slots, None) if r.get("cf") == CF else r for r in preview["rows"]]
+    preview["rows"] = [r for r in updated if r is not None] + list(slots)
+    rank_listings.publish_shards(store, rows, preview, version, countries=[CF])
+
+
+def row(kind, ad, asks=None):
     """One ad -> listing row (lat/lon may be None), or None when it is unusable."""
     match = AD_PATH.fullmatch(ad["url"])
     if not match or match[1] != TYPES[kind] or match[2] != str(ad["code"]):
@@ -160,36 +270,37 @@ def row(kind, ad):
     if (ad.get("countryName") or "").upper() != "HRVATSKA" or ad.get("rentPriceType") is not None:
         return None
     eur = float(ad["price"])
-    if not 0 < eur < math.inf:
+    if not 0 <= eur < math.inf or (eur == 0 and kind != "land"):
         return None
     title = re.sub(r"\s+", " ", ad.get("title") or "").strip()
     tp, t = kind_of(kind, title)
     area = parse_area(ad, tp == "land")
+    county = str(ad.get("countyName") or "").strip()
+    city = str(ad.get("cityName") or "").strip()
+    settlement = str(ad.get("settlementName") or "").strip() or city
     note = ""
-    if tp == "land" and eur < PER_M2_BELOW and area and ad.get("priceM2") is None:
-        # "Cijena 210 eura po m2": the ask is per m², so the site shows no price per m²
-        note = f"Asking €{eur:g}/m² (total from the plot area)"
-        eur *= area
-    usd = to_usd(eur)
-    if not MIN_USD <= usd < 500_000_000:
+    if tp == "land":
+        peers = (asks or {}).get((county[:40], city[:40], settlement[:40]), ())
+        eur, note = land_price(eur, area, ad, peers, SITE + ad["url"])
+    usd = to_usd(eur) if eur is not None else None
+    if usd is not None and not MIN_USD <= usd < 500_000_000:
         return None
     lat, lon = ad.get("latitude"), ad.get("longitude")
     south, north, west, east = BOX
     if not (type(lat) in (int, float) and type(lon) in (int, float) and south <= lat <= north and west <= lon <= east):
         lat = lon = None
-    county = str(ad.get("countyName") or "").strip()
-    city = str(ad.get("cityName") or "").strip()
-    settlement = str(ad.get("settlementName") or "").strip() or city
     rooms = (ad.get("summary") or {}).get("numberOfRooms")
     images = [img for img in ad.get("images") or [] if isinstance(img, str) and IMAGE.fullmatch(img)]
     result = dict(cf=CF, rg=county[:40], a=settlement[:40], city=city[:40], tp=tp, t=t,
                   beds=None,   # "3-sobni" counts rooms with the living room, not bedrooms
-                  usd=usd, cur="EUR", lp=str(round(eur)),
+                  usd=usd, cur="EUR", lp=str(round(eur)) if eur is not None else None,
                   lat=None if lat is None else round(lat, 5), lon=None if lon is None else round(lon, 5),
                   u=SITE + ad["url"], name=title[:140], desc=note,
                   imgs=[f"{SITE}/api/image/direct/{images[0]}"] if images else [],
                   perks=[], r=50, rb=SRC, source="Index Oglasi",
                   loc_approx=lat is None or not ad.get("isPreciseLocation"))
+    if usd is None:
+        result.update(poa=True, upm=None)
     if type(rooms) is int and 0 < rooms < 50:
         result["rooms"] = rooms
     if area:
@@ -201,7 +312,7 @@ def row(kind, ad):
     return result
 
 
-def parse(kind, page, body):
+def parse(kind, page, body, asks=None):
     """Rows, whether a next page exists, and the raw ad count."""
     data = unflatten(body)
     try:
@@ -218,7 +329,7 @@ def parse(kind, page, body):
     rows = []
     for ad in ads:
         try:
-            item = row(kind, ad)
+            item = row(kind, ad, asks)
         except (KeyError, TypeError, ValueError, OverflowError):
             continue   # e.g. no price or a malformed URL
         if item:
@@ -226,7 +337,7 @@ def parse(kind, page, body):
     return rows, listing.get("nextPage") == page + 1, len(ads)
 
 
-def crawl(kinds, limit, fetch, max_pages=None):
+def crawl(kinds, limit, fetch, max_pages=None, asks=None):
     """Every page of each type's search, in type order. Returns {url: row} and failed search URLs."""
     found, failures, fetched = {}, [], 0
     for kind in kinds:
@@ -238,7 +349,7 @@ def crawl(kinds, limit, fetch, max_pages=None):
                 if data is None:
                     print(f"{kind} p{page}: HTTP 404, end of results")
                     break
-                rows, more, count = parse(kind, page, data.decode("utf-8", "replace"))
+                rows, more, count = parse(kind, page, data.decode("utf-8", "replace"), asks)
             except TimeoutError:
                 print("Crawl deadline reached")
                 return found, failures
@@ -283,7 +394,7 @@ def dedupe(rows):
     """Fold agency reposts (same type, place, price and area) into the first, newest ad."""
     seen, out = set(), []
     for item in rows:
-        key = item.get("m2") and (item["tp"], item["rg"], item["city"], item["a"], item["usd"], item["m2"])
+        key = item.get("m2") and item["usd"] and (item["tp"], item["rg"], item["city"], item["a"], item["usd"], item["m2"])
         if key and key in seen:
             continue
         seen.add(key)
@@ -354,7 +465,15 @@ def merge(rows, fresh, today=None):
         # and a town-pin marker once the portal gives coordinates.
         item.update({k: v for k, v in old.items()
                      if k not in item and k != "loc_src" and not (moved and k in CARRY)})
-        for key in ("rb", "r", "perks", "desc"):
+        if incoming.get("poa") != old.get("poa"):
+            for key in ("distressed", "comp", "bench", "rank_score", "rank_tier", "rank_reasons"):
+                item.pop(key, None)
+            if item["usd"] is not None:
+                item.pop("poa", None)
+                item.pop("upm", None)
+        if old.get("desc") and not old["desc"].startswith("Asking €"):
+            item["desc"] = old["desc"]
+        for key in ("rb", "r", "perks"):
             if key in old:
                 item[key] = old[key]
         if item != old:
@@ -372,6 +491,7 @@ def upsert(path, fresh):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--replay-cache", action="store_true", help="reprice cached land and rerank offline")
     ap.add_argument("--types", default=",".join(DEFAULT_TYPES), help="comma-separated: " + ", ".join(TYPES))
     ap.add_argument("--max-minutes", type=float, default=30)
     ap.add_argument("--limit", type=int, help="maximum unique rows across all types")
@@ -380,6 +500,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="crawl and print, write nothing")
     ap.add_argument("--out", type=Path, default=Path(PATH), help="listings path (a shard store's listings.json or a JSON array)")
     args = ap.parse_args()
+    if args.replay_cache:
+        replay_cache(args.out, args.dry_run)
+        return 0
     kinds = [k.strip() for k in args.types.lower().split(",") if k.strip()]
     if not kinds or set(kinds) - TYPES.keys():
         ap.error("choose from " + ", ".join(TYPES))
@@ -390,7 +513,9 @@ def main():
     # Keep part of the budget for town pins (Nominatim allows about one lookup a second).
     reserve = min(12 * args.max_minutes, 1.2 * args.geocode)
     fetch = TimedFetcher(deadline - reserve)
-    found, failures = crawl(list(dict.fromkeys(kinds)), args.limit, fetch, args.max_pages)
+    store = shards.store_for(args.out)
+    asks = local_asks(store.load([CF])) if "land" in kinds and store and store.source() else {}
+    found, failures = crawl(list(dict.fromkeys(kinds)), args.limit, fetch, args.max_pages, asks)
     print("HTTP statuses:", dict(fetch.stats))
     fresh = dedupe(list(found.values()))
     print(f"{len(found) - len(fresh)} reposts folded")
