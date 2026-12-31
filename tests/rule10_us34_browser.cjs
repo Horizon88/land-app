@@ -38,6 +38,9 @@ const root=path.resolve('docs');
         assert.ok(text.includes('USFS special-use'));
         if(id.startsWith('NV-')) {
           assert.ok(text.includes('3 built-on flags'));
+          assert.equal(await panel.locator('a[href$=".png"]').count(),3);
+          assert.ok(text.includes('needs field check'));
+          assert.ok(text.includes('NAIP 2024-09-24'));
           assert.ok(text.includes('class median unavailable'));
         } else {
           assert.ok(text.includes('2 assessment reviews'));
@@ -48,6 +51,11 @@ const root=path.resolve('docs');
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
+      await page.goto('https://land.test/index.html?plot=FSE-28-MT-BC5A753D7453A623#snowrecon-fs-edge',{waitUntil:'domcontentloaded'});
+      const evidence=page.locator('[data-us-gap]').filter({hasText:'Jefferson'});
+      await evidence.waitFor({timeout:12000});
+      assert.match(await evidence.innerText(),/Same-project control/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.deepEqual(errors,[]);
       await page.close();
     }

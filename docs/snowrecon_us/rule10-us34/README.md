@@ -45,3 +45,5 @@ Deschutes Taxlots tables 3 and 7 supply class, acreage and roll values. Of 137 c
 ### Replay
 
 For a full rebuild, run the two original collection commands, then run `python scripts/snowrecon_us34_follow.py collect` before the original publish command. To update only the follow-up against existing cards, use the follow-up collect and publish commands. Use one fresh RULE10_WORK directory per run. Recheck the dated manual host findings before replacing the snapshot. Disk in KiB free at start, before extract removal and after tests was 7,997,532, 5,689,544 and 6,459,928. Meter recorded 383,094,337 bytes. A concurrent initial footprint transfer interrupted the counter, so allow an additional 128 MiB for the three footprint tiles, retry, catalog, discovery and other probes. Total remains below 2 GiB.
+
+See the [static-source review](static.md) for the December 31 NAIP crops and contrasts, unavailable permit and zoning sources and [manual registry checks](lookup.md). Both comparisons remain unresolved.

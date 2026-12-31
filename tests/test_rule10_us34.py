@@ -42,7 +42,7 @@ def test_scoped_evidence():
         assert set(card["lots"]) == set(screen.IDS[st])
         assert card["sources"]["sha256"] == screen.PBF[st][1]
         for lot, row in card["lots"].items():
-            assert set(row) == {
+            assert set(row) - {"naip"} == {
                 "outcome",
                 "triggers",
                 "unresolved",
