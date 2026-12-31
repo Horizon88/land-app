@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho · SnowRecon return review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#183530;font:16px/1.5 system-ui}
+main{max-width:850px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}h1{font-size:2rem;letter-spacing:-.04em}
+small,summary{color:#40645f;font-weight:600}nav,footer{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+button,select,input,a{font:inherit;color:#15594f;padding:9px;border:1px solid #afc9c1;background:white;border-radius:9px;max-width:100%;min-height:44px}
+button,summary,select{cursor:pointer}button[aria-pressed=true]{background:#15594f;color:white}
+article{padding:19px;margin:14px 0;background:white;border-radius:16px;border:1px solid #d3e2db;overflow-wrap:anywhere}
+.pinned{outline:3px solid #1b7569}h2{font-size:1.2rem}code{font-size:.88rem}b{color:#844618}
+details{padding:10px 0;border-top:1px solid #dbe8e2}summary{padding:4px 0}footer{margin-bottom:0}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; IDAHO &nbsp; / &nbsp; M1</small>
+<h1>Two returns just under 150 m</h1>
+<p>500 records cover 425 lot sets. Another 94 combinations test whether adding land closes the gap. Overlapping options share two descents. None reached 150 m.</p>
+<p>Review only. No new passes or leads. Keep and Pass save your choices on this device.</p>
+<nav><select id="group" aria-label="Outcome"><option value="discretion_candidates">Discretion review</option><option value="rest">Held</option><option value="raw_pass_candidates">Raw pass candidates</option><option value="all">All layouts</option></select>
+<select id="county" aria-label="County"><option value="">Both counties</option><option>Shoshone</option><option>Benewah</option></select>
+<select id="size" aria-label="Lot count"><option value="5">Up to 5 lots</option><option value="3">1–3 lots</option></select>
+<input id="search" placeholder="Find a lot" aria-label="Find a lot"></nav>
+<nav><button id="prev">Previous</button><span id="count"></span><button id="next">Next</button></nav>
+<section id="cards">Loading measurements…</section>
+<nav><a href="review.json">Tables</a><a href="lots.json">Neighbours</a><a href="handoff.json">Rule 7 handoff</a><a href="returns.json">Return traces</a></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let page=0
+Promise.all(['review','lots','handoff'].map(x=>fetch(x+'.json').then(r=>r.json()))).then(([data,lots,dd])=>{
+ const rows=data.rows
+ function render(){
+  const pin=decodeURIComponent(location.hash.slice(1))
+  const group=$('group').value
+  const keys=(group==='all'?Object.keys(rows):data[group]).filter(k=>
+   (!$('county').value||rows[k].county===$('county').value)&&k.split('+').length<=+$('size').value&&k.includes($('search').value.toUpperCase().trim()))
+  const list=keys.slice(page,page+10)
+  if(Object.hasOwn(rows,pin)&&list[0]!==pin)list.splice(0,list.length,pin,...list.filter(k=>k!==pin))
+  $('count').textContent=keys.length? (page+1)+'–'+Math.min(page+10,keys.length)+' of '+keys.length:'0 layouts'
+  $('prev').disabled=!page
+  $('next').disabled=page+10>=keys.length
+  $('cards').replaceChildren()
+  for(const k of list){
+   const v=rows[k],h=dd[k],t=v.travel,e=v.exposure,f=v.fit,ids=h.lots
+   const card=document.createElement('article')
+   if(k===pin)card.className='pinned'
+   const measured=v.native_1m
+   const heading=v.outcome==='discretion_candidate'?'discretion review: '+v.shortfall_m+' m short':'Held · '+v.failed.join(', ')
+   card.innerHTML=`<small>${v.county} · ${ids.length} lots · ${v.extension?'Addition':v.records+' source record(s)'}</small>
+    <h2>${heading}</h2><p><code>${ids.join(' + ')}</code></p>
+    ${v.range_m?'<p>Original shortfall '+v.range_m.join(' to ')+' m. '+v.recovery.reason+'.</p>':''}
+    ${measured?`<p>1 m lidar · ${v.return_m} m return · ${v.vertical_m} m above floor · raw ${v.raw}</p>
+    <p><b>Steep terrain</b> · ${v.pct_35p}% above 35° · longest sustained stretch ${v.steep_max_run_m} m. Cat ${v.cat_clear?'clear':'blocked'}, descent ${v.return_line_clear?'clear':'blocked'}.</p>
+    <p>Exposure above return · ${e.area_m2} m² of 30–50° slopes draining toward it. Maximum slope ${e.steepest_deg}°, source drop ${e.drop_m} m.</p>
+    <p>Road gap ${v.road_m} m · base to road ${v.base_road_m} m.</p>`:'<p>Boundary hold before lidar.</p>'}
+    <details><summary>Snow floor and checks</summary>R0 ${f.floor_m} m · n ${f.n} · r² ${f.r2}<p>${f.stations.map(x=>x.id).join(', ')}</p>
+    ${Object.entries(v.criteria).map(([i,x])=>i+' '+(x===null?'unmeasured':x?'yes':'no')).join(' · ')}
+    ${ids.map(i=>'<p>'+i+' · '+Object.keys(lots[i].neighbours).length+' neighbours · width / depth (m)<br>'+Object.entries(lots[i].cuts).map(([l,x])=>l+' '+x.width_m+' / '+x.depth_m).join('<br>')+'</p>').join('')}</details>
+    <details><summary>Ownership and resort checks · ${v.land}</summary>One ${h.recorded_class.replaceAll('_',' ')} block. Nearest mapped operating feature ${v.closest_operating_m} m. ${h.unresolved_step}
+    Deed limits, land swap, winter and legal access, sale and title restrictions unknown. ${h.prior_dd?'Prior PAD-US easements 0%, NCED overlap 0 m². No listing found.':'Conservation easements unknown.'} High value unknown. Improvements ${h.built.every(x=>x===false)?'not flagged':'unknown'}.</details>
+    <details><summary>Getting there · km</summary>Airstrip ${t.strip} · public airport ${t.public} · airline airport ${t.airline} · major airport ${t.major} · town ${t.town} · city 50k ${t.city50k} · city 100k ${t.city100k}</details>
+    <footer><button>Keep</button><button>Pass</button><a href="#${k}">Pin</a></footer>`
+   const storage='id79:'+k
+   const buttons=card.querySelectorAll('button')
+   const sync=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',localStorage.getItem(storage)===b.textContent))
+   buttons.forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);sync()})
+   sync()
+   $('cards').append(card)
+  }
+ }
+ function reset(){history.replaceState(null,'',location.pathname);render()}
+ for(const id of ['group','county','size','search'])$(id).oninput=()=>{page=0;reset()}
+ $('prev').onclick=()=>{page-=10;reset()}
+ $('next').onclick=()=>{page+=10;reset()}
+ window.onhashchange=render
+ render()
+}).catch(e=>{$('cards').textContent='Could not load the review.';throw e})
+</script>
+</html>
