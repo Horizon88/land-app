@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+TBAR_ROAD = "docs/snowrecon_tbar_road.json"
 CRB_STATION = "docs/snowrecon_crb_station.json"
 CRB_BELT = "docs/snowrecon_crb_belt.json"
 RETURN_DEFINITION = "docs/snowrecon_return_definition.json"
@@ -348,6 +349,13 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    TBAR_ROAD: ((CRB_STATION, LIFT_GROWTH, BACKLOG_106, P1_BNB, RDCL,
+                 "data/snowrecon_gsi_rdcl_manifest_r139.json", "scripts/snowrecon_moj2026.json",
+                 "scripts/snowrecon_tbar_road.py", "scripts/snowrecon_tbar.py", "scripts/snowrecon_bst.py",
+                 "scripts/snowrecon_crb_station.py", "scripts/snowrecon_continuous_return.py",
+                 "scripts/snowrecon_crb_belt.py", "scripts/snowrecon_scan.py", "scripts/snowrecon_lidar.py",
+                 "scripts/snowrecon_p1_bnb.py", "scripts/snowrecon_p1_wholesite.py", "data/snowrecon_snowline.json"),
+                "tbar_road.py --phases lift,growth,road,tiles,snow --max-new-tiles 2500 --max-road-tiles 1500"),
     CRB_STATION: ((CRB_BELT, CRB, P1_WHOLESITE, VIEW_FIRST, DOYU_TABLE, LANDUSE, PERMITS, G02_22,
                    "scripts/snowrecon_access_sources.json", "scripts/snowrecon_moj2026.json",
                    "scripts/snowrecon_access.py", "data/snowrecon_snowline.json", "docs/snowrecon_hb035_tomamu.json",
