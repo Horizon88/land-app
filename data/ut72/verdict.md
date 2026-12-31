@@ -1,6 +1,6 @@
 # Utah pair decisions · criteria fixed before follow-up
 
-**Suspended under v20.74.** All measured terrain verdicts are now `pending_regate`. The original criteria below document the earlier run only. No region or layout is closed by the original mask or return-bottom test.
+The [SEARCH-GATE-2 replay](../gate74d/README.md) replaces the suspended verdicts. Eleven returns were reproduced with no bottom-floor test. Three layouts still need accepted lidar. Regional coverage remains partial.
 
 * **Not a lead — resort or club land** takes precedence for any positive resort, club or built-out resort subdivision finding. A map miss or unavailable ownership record cannot clear affiliation.
 * **Pending lidar** applies without complete accepted native 1 m evidence. Coarser proxies only rank follow-up work.
