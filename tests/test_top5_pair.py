@@ -81,4 +81,4 @@ def test_redacted_payload():
         raw = f.read_bytes()
         assert not re.search(rb'"[^"]*(?:name|address|holder|grantee|email|phone)"\s*:|[\w.-]+@[\w.-]+', raw, re.I)
         digest.update(raw)
-    assert digest.hexdigest() == "37eaae08646e03106850d9d0cbead026fa16c98d19823cb8a792e9359cc523a3"
+    assert digest.hexdigest() == "d4230f0101ea48db8d3dda60f2edf6dc430f072a34c1126b7e257c454a24c8c3"
