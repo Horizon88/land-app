@@ -32,6 +32,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_tbar_road.py
       - run: python3 scripts/check_snowrecon_free_base.py
       - run: python3 scripts/check_snowrecon_snow_r141.py
+      - run: python3 scripts/check_snowrecon_otaru_r142.py
       - run: python3 scripts/check_snowrecon_p1_wholesite.py
       - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
       - run: python3 scripts/snowrecon_day1.py --dry-run
@@ -156,4 +157,5 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_furano_roads.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_free_base.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_snow_r141.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_otaru_r142.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/ak_terrain_first_browser.cjs
