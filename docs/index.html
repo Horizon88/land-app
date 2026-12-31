@@ -1395,6 +1395,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   for(const [id,lines] of Object.entries(lidarUpdates))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const rankedEvidence=await readJSON('snowrecon_us/rank21-30.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(rankedEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
+  const mtEvidence=await readJSON("snowrecon_us/mt-cadastral.json").catch(()=>({}));
+  for(const [id,lines] of Object.entries(mtEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const [saleTitle,subsurface]=await Promise.all(['sale-title','subsurface'].map(key=>
     readJSON('snowrecon_us/'+key+'.json').catch(()=>({}))));
   function saleTitlePanel(id){
