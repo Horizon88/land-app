@@ -473,7 +473,7 @@ export function alternatives(group,current){
 export function panel(group,current,rank,mark,esc,lidarNote){
   const {r,total,ceiling,parts,blocked}=current;
   // Display the exact option’s follow-up without changing its scoring inputs or group rank.
-  const surveyLabel=current.survey.status==='none' && lidarNote?.startsWith('DOGAMI 3 ft lidar')
+  const surveyLabel=lidarNote?.startsWith('USGS 1 m · ') || (current.survey.status==='none' && lidarNote?.startsWith('DOGAMI 3 ft lidar'))
     ? lidarNote : current.survey.label;
   if(current.searchOnly) return `<section class="land-panel search-only">
     <strong>Search area, lot boundaries unknown</strong>
