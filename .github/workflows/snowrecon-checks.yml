@@ -29,6 +29,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
       - run: python3 scripts/snowrecon_day1.py --dry-run
       - run: python3 scripts/check_snowrecon_registry_worklist.py
+      - run: python3 scripts/check_snowrecon_p1_bnb.py
       - run: python3 scripts/check_snowrecon_sweetgrass_niseko.py
       - run: python3 scripts/check_snowrecon_furano_followup.py
       - run: python3 scripts/check_snowrecon_hb035_tomamu.py
@@ -135,6 +136,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies3_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_honshu_pairs.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/honshu_retry_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_honshu_swarm_a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_ashibetsu_g02_22.cjs

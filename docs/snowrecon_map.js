@@ -1310,11 +1310,143 @@
     });
   }
 
+  let comparisonRecords;
+  function showComparisonRecords(id) {
+    if (!/^(UT-|FSE-|OBW-UT-)/.test(id)) return;
+    const target=document.querySelector?.('#triageCard [data-lead-title], #triageCard [data-sale-title]');
+    if (!target) return;
+    comparisonRecords ??= fetch('snowrecon_us/handoff-dd/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    comparisonRecords.then(rows=>{
+      const card=target.closest('#triageCard');
+      if (!card || !target.isConnected || id!==currentId || !Object.hasOwn(rows,id) || card.querySelector('[data-handoff-dd]')) return;
+      const record=rows[id], panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.handoffDd=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      if(record.original)add('div',record.original);
+      if(record.lines.length){
+        add('strong','Alternative lots · records review');
+        for(const line of record.lines)add('div',line);
+        add('a','Lot evidence and approach').href='snowrecon_us/handoff-dd/'+encodeURIComponent(id)+'.json';
+      }else{
+        add('a','County sources').href='snowrecon_us/handoff-dd/owners.json';
+      }
+      (card.querySelector('[data-top-lead]')||target).before(panel);
+    });
+  }
+
+  let singlesRecords;
+  function showSinglesRecords(id) {
+    if (!/^(UT-CACHE-|FSE-MonteCristo-|NV-ELKO-|OBW-UT-)/.test(id)) return;
+    const target=document.querySelector?.('#triageCard [data-lead-title], #triageCard [data-sale-title]');
+    if (!target) return;
+    singlesRecords ??= fetch('snowrecon_us/singles-dd/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    singlesRecords.then(rows=>{
+      const card=target.closest('#triageCard');
+      if (!card || !target.isConnected || id!==currentId || !Object.hasOwn(rows,id) || card.querySelector('[data-singles-dd]')) return;
+      for (const option of rows[id]) {
+        const panel=document.createElement('section');
+        panel.className='snow-metrics';
+        panel.dataset.singlesDd=option.key;
+        panel.style.overflowWrap='anywhere';
+        const heading=document.createElement('strong');
+        heading.textContent=option.heading;
+        panel.append(heading);
+        for (const text of option.lines) {
+          if (id==='UT-CACHE-17-009-0001--17-009-0002' && text.startsWith('Approach ')) {
+            const note=document.createElement('strong');
+            note.textContent='Earlier UDOT-only check';
+            panel.append(note);
+          }
+          const line=document.createElement('div');
+          line.textContent=text;
+          panel.append(line);
+        }
+        const link=document.createElement('a');
+        link.href='snowrecon_us/singles-dd/'+encodeURIComponent(option.key)+'.json';
+        link.textContent='Option evidence and sources';
+        panel.append(link);
+        target.before(panel);
+      }
+    });
+  }
+
+  let lotFlags;
+  function showLotFlags(id) {
+    const body=document.querySelector?.('#triageCard .snow-body');
+    if (!body || !/^(ASM-MT-|MT-|W2-MT-|NW-ID-|CW-MT-|OBW-(ID|UT)-|FSE-|UT-|NV-ELKO-7070007-7080091$)/.test(id)) return;
+    lotFlags ??= fetch('snowrecon_us/lot-flags/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    lotFlags.then(rows=>{
+      if (!body.isConnected || id!==currentId || !Object.hasOwn(rows,id) || body.querySelector('[data-lot-flags]')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.lotFlags=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      const record=rows[id];
+      add('strong',record.layouts?'Building and value flags · advisory only':'County records recheck');
+      for(const text of record.lines) add(text.endsWith(' lots')?'strong':'div',text);
+      if(record.layouts) add('a','Lot sources and value thresholds').href='snowrecon_us/lot-flags/lots.json';
+      if(record.retry) add('a',' County recheck evidence').href='snowrecon_us/lot-flags/retries.json';
+      const story=body.querySelector('[data-story]');
+      if (story) story.after(panel);
+      else body.prepend(panel);
+    });
+  }
+
+  let topFiveRecords;
+  function showTopFive(id) {
+    const body=document.querySelector?.('#triageCard .snow-body');
+    if (!body || !/^(MB-|NW-ID-|WEC-|NV-ELKO-|W2-MT-|MT-24AF4791F228FF97$)/.test(id)) return;
+    topFiveRecords ??= fetch('snowrecon_us/top5-pair/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    topFiveRecords.then(rows=>{
+      if (!body.isConnected || id!==currentId || !Object.hasOwn(rows,id) || body.querySelector('[data-top5-dd]')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.top5Dd=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      const record=rows[id];
+      add('strong',record.heading+' · records review · 31 Dec 2026');
+      for (const line of record.lines) add('div',line);
+      add('a','Parcel and road evidence').href=record.evidence;
+      add('a',' · Unsent county packet').href='snowrecon_us/top5-pair/'+record.packet;
+      if (record.external) add('a',' · Nine-lot review').href=record.external;
+      const story=body.querySelector('[data-story]');
+      if (story) story.after(panel);
+      else body.prepend(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
     showTopLead(id);
     showEasementLabel(id);
+    showComparisonRecords(id);
+    showSinglesRecords(id);
+    showLotFlags(id);
+    showTopFive(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;

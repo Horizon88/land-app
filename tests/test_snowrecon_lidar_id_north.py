@@ -43,7 +43,7 @@ def test_split_and_order():
     ) - north
     assert {source[k]["tier"] for k in set(rows) - north} == {
         "near",
-        "pass",
+        "discretion",
         "steep terrain review",
     }
     assert list(rows) == n.read(n.DIR / "plan.json")["order"]
