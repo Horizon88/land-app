@@ -38,6 +38,10 @@ def test_return_boundaries_and_operating():
     p = read(OUT / "parcels.json")
     d = read(OUT / "triage.json")
     assert len(p) == 23
+    for county in p.values():
+        for lot in county["lots"].values():
+            if lot["status"] in ("public_dominated", "boundary_review"):
+                assert lot["pad"]["depth_m"] > 5
     assert verdict(dict(inside=False, distance_m=5), {}).startswith("not a lead")
     assert verdict(dict(inside=False, distance_m=5.001), {}) == "unresolved"
     assert len(d["selected"]) == 15

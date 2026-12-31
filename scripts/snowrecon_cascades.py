@@ -416,13 +416,16 @@ def screen(st):
                 row.update(status="away_from_edge")
                 continue
             public = local(pad, p)
-            if p.area > 2e7 and p.intersection(public).area / p.area > 0.9:
-                row.update(status="public_dominated", overlap_m2=p.intersection(public).area)
-                continue
             v = depth(p, public)
             row.update(pad=v)
             if v["depth_m"] > 5:
-                row.update(status="boundary_review")
+                row.update(
+                    status=(
+                        "public_dominated"
+                        if p.area > 2e7 and v["area_m2"] / p.area > 0.9
+                        else "boundary_review"
+                    )
+                )
                 continue
             clean = g.difference(public)
             if not clean.area:
