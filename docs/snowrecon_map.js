@@ -1408,6 +1408,35 @@
     });
   }
 
+  let topFiveRecords;
+  function showTopFive(id) {
+    const body=document.querySelector?.('#triageCard .snow-body');
+    if (!body || !/^(MB-|NW-ID-|WEC-|NV-ELKO-|W2-MT-)/.test(id)) return;
+    topFiveRecords ??= fetch('snowrecon_us/top5-dd/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    topFiveRecords.then(rows=>{
+      if (!body.isConnected || id!==currentId || !Object.hasOwn(rows,id) || body.querySelector('[data-top5-dd]')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.top5Dd=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      const record=rows[id];
+      add('strong','US #'+record.rank+' · records review · 31 Dec 2026');
+      for (const line of record.lines) add('div',line);
+      add('a','Parcel and road evidence').href='snowrecon_us/top5-dd/'+encodeURIComponent(id)+'.json';
+      if (record.external) add('a',' · Nine-lot review').href=record.external;
+      const story=body.querySelector('[data-story]');
+      if (story) story.after(panel);
+      else body.prepend(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
@@ -1416,6 +1445,7 @@
     showComparisonRecords(id);
     showSinglesRecords(id);
     showLotFlags(id);
+    showTopFive(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
