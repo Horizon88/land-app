@@ -1037,6 +1037,13 @@ def town_data(code, source):
     results = read(ROOT / (code + ".results"))
     if len(results["tiles"]) > 4000 or len(results["rows"]) != len(d["groups"]):
         raise ValueError(code)
+    import snowrecon_honshu_resume as continuation
+
+    if code in continuation.QUEUE:
+        for n, _, result in continuation.replay(code):
+            if results["rows"][n]["first_stop"] != "deferred_budget":
+                raise ValueError("Resume attempted to replace an existing measurement")
+            results["rows"][n] = result
     info = {int(i): v for i, v in d["info"].items()}
     root_filter = Counter()
     indices = sorted(t.hits)
@@ -1183,13 +1190,21 @@ def town_data(code, source):
     return out
 
 
-def select(rows):
-    # Transitive shared-lot components. Strictly prefer the smallest qualifying lot set.
+def select(rows, footprints=None):
+    # Keep existing representatives even when new variants touch their boundaries.
     components = []
     edge = read(EDGE)["card"]["key"]
     for row in rows:
         lots = {ledger.identity(row["code"], p) for p in row["parcels"]}
-        matches = [c for c in components if c[0] & lots]
+        matches = [
+            c
+            for c in components
+            if c[0] & lots
+            or (
+                footprints is not None
+                and any(footprints[row["key"]].intersects(footprints[r["key"]]) for r in c[1])
+            )
+        ]
         group = [row]
         for c0 in matches:
             lots.update(c0[0])
@@ -1200,6 +1215,7 @@ def select(rows):
         best = min(
             group,
             key=lambda r: (
+                r["key"] != edge,
                 len(r["parcels"]),
                 r["tier"] != "pass",
                 -r["median_m"],
@@ -1290,7 +1306,14 @@ def publish():
         towns[code] = report
         print(code, report["funnel"], flush=True)
     regression(rows)
-    select(rows)
+    footprints = {}
+    for code in sorted({r["code"] for r in rows}):
+        labels, tree = g.c.lots(code)
+        for key, ids, stop, _ in towns[code]["assemblies"]:
+            if stop == "registry":
+                footprints[key] = sh.union_all(tree.geometries[ids])
+        del labels, tree
+    select(rows, footprints)
     data = dict(
         columns=dict(lots=LOT, roots=ROOT_FIELDS, assemblies=ASSEMBLY, evidence=ROW_FIELDS),
         towns=towns,
@@ -1298,6 +1321,9 @@ def publish():
         controls=guards(),
         origin="B71-sweep",
     )
+    import snowrecon_honshu_resume as continuation
+
+    continuation.enrich(data)
     check(data)
     guard()
     (inputs.ROOT / PACKET).write_text(packet(rows))
@@ -1313,8 +1339,13 @@ def check(data):
     # Pinned file digests in the privacy checker also bind every nested scalar.
 
     reconcile(
-        set(data) == {"columns", "towns", "rows", "controls", "origin"} and data["origin"] == "B71-sweep"
+        set(data)
+        == {"columns", "towns", "rows", "controls", "origin", "resume", "site", "upgrade", "crossref"}
+        and data["origin"] == "B71-sweep"
     )
+    import snowrecon_honshu_resume as continuation
+
+    continuation.validate(data)
     reconcile(set(data["towns"]) == set(CODES))
     reconcile(
         data["columns"] == dict(lots=LOT, roots=ROOT_FIELDS, assemblies=ASSEMBLY, evidence=ROW_FIELDS)
@@ -1501,14 +1532,43 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "stage",
-        choices=["prepare", "cells", "roots", "grow", "control", "measure", "pin", "publish", "check"],
+        choices=[
+            "resume",
+            "upgrade",
+            "consolidate",
+            "crossref",
+            "prepare",
+            "cells",
+            "roots",
+            "grow",
+            "control",
+            "measure",
+            "pin",
+            "publish",
+            "check",
+        ],
     )
     parser.add_argument("codes", nargs="*")
     parser.add_argument("--fetch-gsi", action="store_true")
     args = parser.parse_args()
     FETCH = args.fetch_gsi
     configure()
-    if args.stage == "prepare":
+    if args.stage in ("resume", "upgrade", "consolidate", "crossref"):
+        import snowrecon_honshu_resume as continuation
+
+        if args.stage == "resume":
+            continuation.resume(fetch=FETCH)
+        elif args.stage == "upgrade":
+            continuation.upgrade()
+            continuation.backfill(fetch=FETCH)
+            continuation.recheck()
+        elif args.stage == "consolidate":
+            continuation.s.configure()
+            write(continuation.CACHE / "survey.json", continuation.survey(fetch=FETCH))
+            continuation.pin()
+        else:
+            publish()
+    elif args.stage == "prepare":
         prepare()
         cells()
         write(ROOT / "towns.json", inventory())

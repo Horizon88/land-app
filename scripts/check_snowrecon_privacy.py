@@ -2059,7 +2059,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "4cc19f4fed8480e97a8b217f19950160118d54909fc920ebccf7fa1c643f21e1", "registry worklist review")
+    require(digest.hexdigest() == "8e83b5deb184a8151ae335978d95451722efdba7469f18b29182030443cc1feb", "registry worklist review")
 
 
 def check_p1_wholesite():
@@ -3289,14 +3289,15 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
-    "docs/snowrecon_honshu_sweep.json": "fc78f54ba1fabbcbb3098dd3a21a6ff3c53e9716026cfbca57b6d74a6063dc9c",
+    "scripts/snowrecon_honshu_sweep_resume_sources.json": "a6c9327b6e23c5df5358ed1e9443a588027936ce0532b7967b19767659592ded",
+    "docs/snowrecon_honshu_sweep.json": "1d84e8da9f628ab9ae7fccfdcb0b636be586a75ddbd1a7eade23d9251a4dee3f",
     "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
     "docs/snowrecon_honshu_sweep_packet.csv": "cd35288b53feaa04b40c7b984b69f8b64b98cb844f8640392d42ba956b2cf8e4",
     "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
-    "docs/snowrecon_honshu_rules.json": "40b7baccdc72a6d83303a6af957ddcd0a9d915558ef1d4b7f203b15508bb71aa",
+    "docs/snowrecon_honshu_rules.json": "38fe7bd42c11d49a8210e1f60cc7089f2ccf771471fd17b79eaa2d4e4edea808",
     "scripts/snowrecon_honshu_rules_sources.json": "c1089ec9b6a9e3fdad382001d949eed51ea2e8a09d55aa74aa0062a75f35913d",
     "scripts/snowrecon_honshu_closed_sources.json": "8d2d772828560d0eeea24c3b275d3ea6c891fb7c1ddbf07c911ec1471022862d",
-    "docs/snowrecon_honshu_closed.json": "4a5dd87ec21f51a693040995160c618e72b20328ac2d972b9b360eb89f14a93b",
+    "docs/snowrecon_honshu_closed.json": "510ffd0a61c946ae7f093f18a57f0f3f146a4035bfa9694434b3d5c930d5f423",
     "docs/snowrecon_honshu_closed_packet.csv": "9a0de35051ef3209b3ead72fbc27133cf0abf4d7c8f68359c192a1ac5818a6e0",
 }
 

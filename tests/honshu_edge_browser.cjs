@@ -31,6 +31,12 @@ module.exports = async function checkEdge(browser, width=375) {
     assert.match(await lead.innerText(),/ownership grouping unknown/);
     assert.match(await lead.innerText(),/not winter driving time/);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    const options=page.locator('#edgeOptions');
+    await options.locator('summary').click();
+    assert.equal(await options.locator('p b').count(),3);
+    assert.match(await options.innerText(),/Avalanche exposure/);
+    assert.ok(await options.evaluate(e=>e.scrollWidth<=e.clientWidth && document.body.scrollWidth<=innerWidth));
+    await options.locator('summary').click();
     const pack=page.locator('#tsukiokaEvidence');
     await page.locator('.tsukioka-risk').waitFor();
     assert.match(await page.innerText('.tsukioka-risk'), /snowcat.*622-1/);
