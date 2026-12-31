@@ -294,7 +294,8 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
     'const snowDirect=true,reviewDecks={handles:()=>false};'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
-    `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
+    // These fixtures exercise the original survey and preview gates in isolation.
+    `liveReturns=null; const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
      return {snowBaseDeck,returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,rankedOption,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )(reviews,data,values,location,storage,()=>({matches:wide}),

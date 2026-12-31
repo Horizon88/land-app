@@ -156,8 +156,7 @@
     <h2>Return comparison</h2>
     <p>
       Only the 15–25° descent earns vertical. The uncredited runout must reach
-      the recorded base without climbing and stay under 35°. The live policy is
-      unchanged. A pass here covers return alone.
+      the recorded base without climbing and stay under 35°. Plot Swipe now scores CR-B at the selected base. A pass here covers return alone.
     </p>
     <p>
       A full pass requires a median of at least 150 m and a lower quartile of at
@@ -331,7 +330,7 @@
         (x.missing
           ? row("Missing keys", x.missing.map((k) => k.join("/")).join(" · "))
           : "") +
-        row("Easy way back · preview / 15", entry?.back_points) +
+        row("Easy way back · recorded base / 15", entry?.back_points) +
         row("Road · m", x.road.m) +
         row("Steep share · %", fmt(x.steep_pct)) +
         row("Longest steep section · m", fmt(x.longest_m)) +
@@ -379,7 +378,7 @@
         .map((o) =>
           fold(
             o.id + " · " + o.crb,
-            row("Live lane", o.live) +
+            row("Earlier lane", o.live) +
               row("D0", o.D0) +
               row("Tier", o.tier) +
               row("Easy way back / 15", o.back_points) +

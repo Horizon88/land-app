@@ -265,8 +265,9 @@ export function storyBlock(data, esc) {
     const notice = landNotice(status);
     let r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
+    const snowHold=r.metric.blocker?.includes("snow hold");
     // A reviewed 1 m return supersedes the earlier continuous-descent estimate for this layout.
-    const lidarNearMiss = layout?.snowrecon_id === id && layout.lidar_class === "weakened" &&
+    const lidarNearMiss = !active?.crb && layout?.snowrecon_id === id && layout.lidar_class === "weakened" &&
       layout.tier === "discretion" && layout.return_m >= 145 && layout.return_m < 150 &&
       layout.return_m === r.metric.back && r.metric.tier === "discretion";
     if(active && !lidarNearMiss){
@@ -275,6 +276,10 @@ export function storyBlock(data, esc) {
       if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
         metric.blocker=active.blocked||'Continuous return unknown';
         metric.tier=active.blocked?'fail':'unverified';
+      }
+      if(active.crb && !metric.blocker?.includes("snow hold")){
+        metric.tier=active.blocked?'Not a lead':active.pending?'Return unverified':'CR-B return passes';
+        metric.blocker=active.blocked||active.returnLabel;
       }
       r={...r,metric};
     }
@@ -316,6 +321,14 @@ export function storyBlock(data, esc) {
       story[1]=Number.isFinite(vertical)?'Usable vertical '+(+vertical.toFixed(2))+' m. '+line:line;
       if(active.blocked && status!==resort) story[story.length-1]=active.blocked+'.';
     }
+    if(active?.crb && !r.nomugi && !r.sweet && !r.unscored){
+      story[1]=active.returnLabel+'.';
+      if(story.length>2 && !m.blocker?.includes("snow hold") && !conflict(id))
+        story[story.length-1]=active.blocked?active.blocked+'.':
+          active.pending?'Return unverified. A detailed elevation survey is still needed.':
+          active.crb.needs?'Conditional alternative base. Check snow, lift and winter access.':'Check access rights and winter conditions.';
+    }
+    if(snowHold && active?.crb) story[story.length-1]='Newer snow figures fall short, so this site remains unverified.';
     if (status === resort) story.splice(2);
     if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
       story[story.length-1] = "Check ownership before treating this site as a lead.";
@@ -334,7 +347,7 @@ export function storyBlock(data, esc) {
     if (r.sweet && m.road != null) more.push("Road distance " + m.road + " m.");
     if (r.sweet)
       more.push(
-        "Three-lot survey: " +
+        "Earlier three-lot survey: " +
           r.sweet.vertical +
           " m above the snow line, " +
           r.sweet.return_m +
@@ -448,7 +461,7 @@ export function storyBlock(data, esc) {
       );
     if (r.restrictions?.sweet_restriction)
       more.push("Restriction flagged. Verify deed and access before proceeding.");
-    if (m.back != null && !r.sweet && (m.drop != null || m.high != null || m.road != null))
+    if (!active?.crb && m.back != null && !r.sweet && (m.drop != null || m.high != null || m.road != null))
       more.push("Measured return " + m.back + " m.");
     if (
       r.restrictions?.cat_clear &&

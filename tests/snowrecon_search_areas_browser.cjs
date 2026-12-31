@@ -31,7 +31,7 @@ const root=path.resolve('docs'), origin='https://land.test';
         assert.match(permits,/1065\.29 ha → check 林地開発許可/);
         assert.match(permits,/no mapped overlap/);
         assert.doesNotMatch(permits,/0\.075|211\.83/);
-        assert.match(text,/1068\.22 ha.*406 m.*138\.43 m.*3\.31 m/);
+        assert.match(text,/1068\.22 ha.*406 m.*return unknown.*3\.31 m/);
       } else if(id==='N44-04'){
         assert.match(text,/Search area, lot boundaries unknown/);
         assert.equal(await panel.locator('.land-score').count(),0);

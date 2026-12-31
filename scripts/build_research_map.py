@@ -45,17 +45,12 @@ def build(rows, locate):
     for path in (ROOT / "data/snowrecon_outlines.geojson", DOC / "snowrecon_plots.geojson"):
         for f in json.loads(path.read_bytes())["features"]:
             base[f["properties"]["id"]] = f["geometry"]
-    survey = json.loads((DOC / "snowrecon_verified_fringe.json").read_bytes())
-    audited = {r["id"]: r for source in [survey["sapporo"], *(t.get("rows") or [] for t in survey["towns"].values())]
-               for r in source if r["gate"] == "eligible"}
     out = DOC / "research"
     out.mkdir(exist_ok=True)
     shards, seen, plots = defaultdict(dict), set(), []
     for tab, deck in rows:
         for pid, lat, lon, shape, facts in deck:
             assert re.fullmatch(r"[A-Za-z0-9_.-]+", pid)
-            if tab == "verified-fringe":
-                facts.update(vertical=audited[pid]["relief_1a"], back=audited[pid]["median"])
             if tab == "bitterroot":
                 shape = json.loads((DOC / "bitterroot" / (pid + ".json")).read_bytes())["plot"]
             shape = shape or base.get(pid)

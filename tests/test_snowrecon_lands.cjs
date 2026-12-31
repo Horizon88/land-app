@@ -278,7 +278,7 @@ test('Esashi measures the whole cadastral lot, not the 215 ha scan',()=>{
   assert.equal(north('N44-19').r.surveyArea.geometry.type,'MultiPolygon');
 });
 
-test('search windows never earn points or absorb lot votes and sort above resort holds only',()=>{
+test('search windows never earn points or absorb lot votes and sort above blocked lands',()=>{
   const x=north('N44-04'),y=north('N44-10');
   assert.equal(x.searchOnly,true);
   assert.deepEqual(x.facts,{});
@@ -288,7 +288,7 @@ test('search windows never earn points or absorb lot votes and sort above resort
   assert.equal(searchOnly({deck:'honshu',t:'OSM footprint, not a parcel'}),true);
   assert.equal(searchOnly({deck:'resort-belt',resolution:'parcel'}),false);
   const held={...x,resort:'operating'};
-  assert.deepEqual(lands([held,x,y]).map(g=>g[0]),[y,x,held]);
+  assert.deepEqual(lands([held,x,y]).map(g=>g[0]),[x,y,held]);
   const sets=lands(Object.keys(areas).filter(k=>k.startsWith('N44-')).map(north));
   assert.equal(sets.length,14);
   assert.deepEqual(sets.find(g=>g.length===2).map(o=>o.r.snowrecon_id).sort(),['N44-03','N44-12']);
@@ -358,4 +358,46 @@ test('Deschutes lidar follow-up changes the header only for the measured option'
   assert.doesNotMatch(html,/No lidar check/);
   assert.equal(JSON.stringify(o),original);
   assert.match(panel([o],o,1,()=>'',String,'Pending'),/No lidar check/);
+});
+
+test('CR-B gates every country, including measured zero and uncertain route bounds',()=>{
+  const {returnCheck,liveOption,eligible,priority,listNotice}=require('../docs/snowrecon_lands.js');
+  for(const cf of ['Japan','USA']){
+    const make=(id,c)=>liveOption(option({cf,snowrecon_id:id},{crb:c,return_m:450,road_m:0}),c);
+    const pass=make('pass',{back:150,q:135,road:950});
+    const pending=make('pending',{}),fail=make('zero',{back:0,q:0});
+    const low=make('low',{back:149.99,bound:true}),club=make('club',{hold:true,back:400,q:350});
+    assert.equal(returnCheck({back:151,q:134.99}),false);
+    assert.equal(returnCheck({back:150,bound:true}),true);
+    assert.equal(pending.facts.back,undefined);
+    assert.equal(fail.facts.back,0);
+    assert.ok(!low.blocked&&!eligible(low));
+    assert.ok(fail.blocked&&club.blocked&&eligible(pass));
+    assert.match(listNotice([fail,club]),/all blocked/);
+    const rows=[club,fail,low,pending,pass];
+    for(const subset of [rows,rows.slice(0,4),rows.filter(o=>o!==pending)]){
+      const heads=lands(subset).map(g=>g[0]);
+      assert.deepEqual(heads.map(priority),subset.map(priority).sort());
+      assert.equal(heads.at(-1),club);
+    }
+  }
+});
+test('published cross-list eligibility and same-base CR-B facts',()=>{
+  const {liveOption,eligible}=require('../docs/snowrecon_lands.js');
+  const data=require('../docs/snowrecon_live_crb.json');
+  const map=require('../docs/snowrecon_live_map.json');
+  for(const [key,[priority,label,,,back,bound]] of Object.entries(map)){
+    if(priority===0) assert.ok(back>=150,key);
+    if(priority>=3) assert.equal(label,'Not a lead',key);
+    if(bound&&back<150) assert.ok(priority>0,key);
+  }
+  assert.equal(map['japan:B3-01'][0],0);
+  for(const id of ['PF-021','SR-OSA-B01','E01-04','PF-195'])
+    assert.equal(map['japan:'+id][1],'Not a lead');
+  const id='R93-1a6410910877',record=data['Japan:'+id];
+  assert.equal(record.back,0);
+  const o=liveOption(option({cf:'Japan',snowrecon_id:id},{road_m:119.83,return_m:56.75}),record);
+  assert.ok(eligible(o));
+  assert.deepEqual([o.facts.back,o.facts.road,o.facts.vertical].map(n=>n.toFixed(2)),['178.36','310.75','195.04']);
+  assert.match(o.baseNote,/Recorded base .*fails · 0 m/);
 });
