@@ -137,7 +137,12 @@ def archive_queue():
         row["source"] = resources[row["code"]]["url"] or "resolve_after_reopen"
         for code in row.get("missing", [row["code"]]):
             resources[code]["entries"].append(index)
-    return dict(entries=rows, resources=resources)
+    # Preserve all original indices and pins. Unresolved codes must be searched.
+    ranked = []
+    for row in product("amx_belt")["queue"]:
+        resource = resources.get(row["code"], {})
+        ranked.append(dict(**row, source=resource.get("url") or "resolve_after_reopen"))
+    return dict(entries=rows, resources=resources, ranked_additions=ranked)
 
 
 def census():
@@ -152,7 +157,12 @@ def census():
     require(totals == dict(belt_sweep=20974, amx=36515, near_threshold=184), "coverage changed")
     prefs = ["15", "21", "02", "03", "05", "06"]
     prefs += sorted({c[:2] for pool in pools.values() for c in pool} - set(prefs))
+    extra = {code: t["funnel"]["stops"]["no_dem1a"]
+             for code, t in product("amx_belt")["towns"].items()
+             if t["funnel"]["stops"].get("no_dem1a")}
+    prefs += sorted({code[:2] for code in extra} - set(prefs))
     return dict(
+        amx_belt_requests=extra,
         totals=totals,
         pools=pools,
         searches=[dict(prefecture=p, terms=TERMS, status="pending") for p in prefs],
