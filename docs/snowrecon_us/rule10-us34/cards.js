@@ -7,8 +7,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1610000001011",
@@ -75,8 +75,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000100",
@@ -139,8 +139,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000101",
@@ -203,8 +203,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000103",
@@ -266,8 +266,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000104",
@@ -360,6 +360,12 @@ export default {
             "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Taxlots/FeatureServer/7"
           ]
         }
+      },
+      "static_review": {
+        "date": "2026-12-31",
+        "permits": "not_available (USFS EDW and ArcGIS Hub)",
+        "notes": "static.md",
+        "lookup": "lookup.md"
       }
     }
   },
@@ -371,9 +377,9 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
-          "Elko planning, master plan and plats unavailable (403)"
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only.",
+          "Elko zoning and recorded subdivision maps unavailable (county 403, no verified static replacement)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080117",
@@ -429,15 +435,40 @@ export default {
             "TotalBuildingValue": 0
           },
           "assessment_review": null
+        },
+        "naip": {
+          "image": "https://naipeuwest.blob.core.windows.net/naip/v002/nv/2024/nv_060cm_2024/40115/m_4011521_nw_11_060_20240924.tif",
+          "acquired": "2024-09-24T16:00:00.000000Z",
+          "bbox": [
+            -115.44140291469047,
+            40.70812631291461,
+            -115.4408326394201,
+            40.709709067707784
+          ],
+          "inside": {
+            "pixels": 90,
+            "ndvi": -0.039146466779179476,
+            "rgb_brightness": 169.8962962962963
+          },
+          "ring_10m": {
+            "pixels": 3213,
+            "ndvi": -0.004615345584637899,
+            "rgb_brightness": 173.85818030916067
+          },
+          "thumbnail": "7080117.png",
+          "footprint_visible_on_NAIP": "uncertain",
+          "next_check": "needs field check",
+          "ndvi_difference": -0.034531121194541575,
+          "rgb_brightness_difference": -3.961884012864374
         }
       },
       "7080092": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
-          "Elko planning, master plan and plats unavailable (403)"
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only.",
+          "Elko zoning and recorded subdivision maps unavailable (county 403, no verified static replacement)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080092",
@@ -495,15 +526,40 @@ export default {
             "TotalBuildingValue": 0
           },
           "assessment_review": null
+        },
+        "naip": {
+          "image": "https://naipeuwest.blob.core.windows.net/naip/v002/nv/2024/nv_060cm_2024/40115/m_4011521_ne_11_060_20240924.tif",
+          "acquired": "2024-09-24T16:00:00.000000Z",
+          "bbox": [
+            -115.43395527219855,
+            40.710186965450596,
+            -115.43276667722911,
+            40.715163067342296
+          ],
+          "inside": {
+            "pixels": 549,
+            "ndvi": 0.06208220383052287,
+            "rgb_brightness": 162.19732847601702
+          },
+          "ring_10m": {
+            "pixels": 4390,
+            "ndvi": 0.04529869544273849,
+            "rgb_brightness": 163.32118451025056
+          },
+          "thumbnail": "7080092.png",
+          "footprint_visible_on_NAIP": "uncertain",
+          "next_check": "needs field check",
+          "ndvi_difference": 0.016783508387784377,
+          "rgb_brightness_difference": -1.1238560342335404
         }
       },
       "7080091": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
-          "Elko planning, master plan and plats unavailable (403)"
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only.",
+          "Elko zoning and recorded subdivision maps unavailable (county 403, no verified static replacement)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080091",
@@ -565,9 +621,9 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
-          "Elko planning, master plan and plats unavailable (403)"
+          "Affiliation: manual registry check pending",
+          "USFS special-use operating boundaries unavailable in static sources. OSM only.",
+          "Elko zoning and recorded subdivision maps unavailable (county 403, no verified static replacement)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007070007",
@@ -625,6 +681,31 @@ export default {
             "TotalBuildingValue": 0
           },
           "assessment_review": null
+        },
+        "naip": {
+          "image": "https://naipeuwest.blob.core.windows.net/naip/v002/nv/2024/nv_060cm_2024/40115/m_4011521_se_11_060_20240924.tif",
+          "acquired": "2024-09-24T16:00:00.000000Z",
+          "bbox": [
+            -115.42115424141274,
+            40.679146972903396,
+            -115.42073873511029,
+            40.67944602663534
+          ],
+          "inside": {
+            "pixels": 522,
+            "ndvi": 0.05450314974154217,
+            "rgb_brightness": 48.71519795657727
+          },
+          "ring_10m": {
+            "pixels": 2415,
+            "ndvi": 0.12932900544389328,
+            "rgb_brightness": 53.438233264320225
+          },
+          "thumbnail": "7070007.png",
+          "footprint_visible_on_NAIP": "uncertain",
+          "next_check": "needs field check",
+          "ndvi_difference": -0.07482585570235112,
+          "rgb_brightness_difference": -4.723035307742954
         }
       }
     },
@@ -646,6 +727,14 @@ export default {
           }
         ],
         "valuation": null
+      },
+      "static_review": {
+        "date": "2026-12-31",
+        "permits": "not_available (USFS EDW and ArcGIS Hub)",
+        "notes": "static.md",
+        "lookup": "lookup.md",
+        "zoning": "unresolved (NV GIS, state lands, Wayback)",
+        "naip": "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=naip&bbox=-115.46,40.67,-115.41,40.72&limit=25"
       }
     }
   }
