@@ -118,3 +118,19 @@ def test_privacy():
         if p.name != "test_followup.py"
         for line in p.read_text().splitlines()
     )
+
+
+def test_iron_discretion_bound():
+    from iron_return import shortfall
+
+    gates = read(Path("docs/snowrecon_us/rank-w-mt-ut/UT-IRON-D-0316-0319-0000.json"))[
+        "layouts"
+    ]["D-0316-0319-0000+D-0342-0000-0000"]["gates"]
+    assert shortfall(150, gates) == ""
+    assert shortfall(145, gates) == " · 5 m short, discretion only"
+    assert shortfall(144.999999999, gates).endswith("short, fail")
+    assert shortfall(149.173095703125, gates) == " · 0.826904296875 m short, discretion only"
+    gates["road"]["pass"] = False
+    assert shortfall(149.173095703125, gates) == " · 0.826904296875 m short, fail"
+    del gates["road"]
+    assert shortfall(149, gates).endswith("short, fail")
