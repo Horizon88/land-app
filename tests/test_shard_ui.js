@@ -39,6 +39,15 @@ async function fixture(rows, {snow=v2, user=[], saved=[], xref=()=>{}}={}) {
   return {calls,files,...api};
 }
 
+test('a price on request is not a watchlist price cut', ()=>{
+  const chip={style:{}};
+  const update=new Function('document','watchlist','watchedRow',
+    section('  function updateWatchChip()', '  const state = {')+'updateWatchChip();');
+  update({getElementById:()=>chip},{poa:{seed_usd:100000},cut:{seed_usd:100000}},
+    u=>({usd:u==='poa'?null:90000}));
+  assert.match(chip.innerHTML,/↓1</);
+});
+
 test('watchlist searches outside the view and handles moved and missing URLs', async ()=>{
   const {calls,loadCountries,loadedCountries,resolveWatchlist} = await fixture();
   await loadCountries(['Thailand']);
@@ -96,7 +105,7 @@ const buildViews = new Function('resolveSaved','loadComps','compsFor','DATA','do
   ${section('  // ---- fair value + opening-bid model ----', '  window.__draftOffer')}
   ${section('  let pickedRows=', '  // ---- cross-reference a plot with')}
   ${section('  async function openShortlistView()', "  document.getElementById('shortlistClose')")}
-  return {renderWinners,renderPackage,openShortlistView,offerMessage,draft:window.__draftPackageOffer};
+  return {renderWinners,renderPackage,openShortlistView,fairValue,offerMessage,draft:window.__draftPackageOffer};
 `);
 
 async function savedViews(rows, visible=['Thailand']){
@@ -114,6 +123,21 @@ async function savedViews(rows, visible=['Thailand']){
   const views=buildViews(api.resolveSaved,api.loadComps,api.compsFor,await api.loadedRows(),document,{},pkg,shortlist);
   return {...api,...views,elements,pkg};
 }
+
+test('Croatian town pins are regional evidence only, for both subjects and peers', async ()=>{
+  const plot = {cf:'Croatia',rg:'Istra',tp:'land',m2:1000,usd:150000,lat:45,lon:14};
+  const rows = [100,150,200].map((upm,i)=>({...plot,u:String(i),upm,lat:45+i/100}));
+  const town = {...plot,lat:45.01,loc_approx:true,upm:1};
+  rows.push({...town,u:'a'}, {...town,u:'b'}, {...town,u:'c',lat:45.03,loc_src:'town'},
+            {...town,u:'d',lat:45.04,upm:250}, {...plot,u:'poa',poa:true,usd:null,upm:1});
+  const {loadComps,fairValue}=await savedViews({'Croatia.json':rows},['Croatia']);
+  await loadComps(['Croatia']);
+  const fv=fairValue({...plot,u:'subject'});
+  assert.match(fv.basis,/≤15 km/);
+  assert.deepEqual([fv.n,fv.medUpm],[4,175]); // precise at a shared pin and unique approximate still count
+  for(const r of [rows[3],rows[5]]) assert.match(fairValue({...r}).basis,/in Istra/);
+  assert.equal(fairValue(rows.at(-1)),null);
+});
 
 test('legacy stars and package URLs resolve across tiers and draft the full total', async ()=>{
   const {renderWinners,renderPackage,openShortlistView,draft,elements,loadedCountries}=await savedViews();

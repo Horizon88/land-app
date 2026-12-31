@@ -989,6 +989,26 @@ def priority(r):
             -r["rank_score"], r.get("u") or "")
 
 
+def flag_cheap(rows):
+    """Refresh the cleaner's bottom-quartile flag within each country and region."""
+    cohorts = defaultdict(list)
+    for r in rows:
+        upm = r.get("upm")
+        if r.get("cf") and r.get("rg") and isinstance(upm, (int, float)) and upm > 0:
+            cohorts[r["cf"], r["rg"]].append(upm)
+    q1 = {key: sorted(vals)[len(vals) // 4] for key, vals in cohorts.items() if len(vals) >= 8}
+    flagged = 0
+    for r in rows:
+        upm = r.get("upm")
+        key = (r.get("cf"), r.get("rg"))
+        if key in q1 and isinstance(upm, (int, float)) and 0 < upm <= q1[key]:
+            r["distressed"] = True
+            flagged += 1
+        elif r.get("distressed"):
+            r.pop("distressed", None)
+    return flagged
+
+
 def rank_listings(rows):
     """Annotate in place, preserving source ratings and input order."""
     buckets = defaultdict(list)
@@ -1098,10 +1118,10 @@ def preview_rows(rows, limit=PREVIEW_MAX):
     return [r for r in rows if id(r) in picked]
 
 
-def prepare_feeds(rows):
+def prepare_feeds(rows, limit=PREVIEW_MAX):
     rank_listings(rows)
     slim = []
-    for row in preview_rows(rows):
+    for row in preview_rows(rows, limit):
         item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
         # Keep the initial Top Picks view filter consistent with the full shards.
         if row["rank_tier"] == "top":
@@ -1144,6 +1164,20 @@ def invalidate_preview(path=LISTINGS):
     Path(path).with_name("top_picks.json").unlink(missing_ok=True)
 
 
+def publish_shards(store, rows, preview, expect, countries=None):
+    """Stage the shared preview and publish the full inventory or selected shards."""
+    path = store.legacy
+    with store.locked(), TemporaryDirectory(dir=path.parent) as tmp:
+        if expect is not None:   # ranking ran unlocked: check again under the write lock
+            shards.check_version(path, expect)
+        staged = Path(tmp) / "top_picks.json"
+        with staged.open("w", encoding="utf-8") as f:
+            json.dump(preview, f, ensure_ascii=False, separators=(",", ":"))
+        invalidate_preview(path)
+        store.save(rows, countries)
+        staged.replace(path.with_name("top_picks.json"))
+
+
 def write_ranked(rows, path=LISTINGS, expect=None):
     """Publish `rows` and their preview. With `expect` (shards.version() taken
     when the rows were read), refuse before touching any file if the inventory
@@ -1166,15 +1200,7 @@ def write_ranked(rows, path=LISTINGS, expect=None):
     store = shards.store_for(path)
     if store is not None:
         # docs/listings.json: the full feed is the per-country shards
-        with store.locked(), TemporaryDirectory(dir=path.parent) as tmp:
-            if expect is not None:   # ranking ran unlocked: check again under the write lock
-                shards.check_version(path, expect)
-            staged = Path(tmp) / "top_picks.json"
-            with staged.open("w", encoding="utf-8") as f:
-                json.dump(preview, f, ensure_ascii=False, separators=(",", ":"))
-            invalidate_preview(path)
-            store.save(rows)
-            staged.replace(path.with_name("top_picks.json"))
+        publish_shards(store, rows, preview, expect)
         return
     with shards.locked(path), TemporaryDirectory(dir=path.parent) as tmp:
         if expect is not None:

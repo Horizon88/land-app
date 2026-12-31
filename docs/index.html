@@ -2283,7 +2283,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     let drops = 0;
     for (const u in watchlist) {
       const row = watchedRow(u);
-      if (row && watchlist[u].seed_usd && row.usd < watchlist[u].seed_usd) drops++;
+      if (row?.usd > 0 && watchlist[u].seed_usd && row.usd < watchlist[u].seed_usd) drops++;
     }
     wc.style.display = n ? '' : 'none';
     wc.innerHTML = `👁 ${n}${drops?` <span style="color:#ff8080">↓${drops}</span>`:''}`;
@@ -4903,12 +4903,25 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const rows = compsFor(r.cf);
     if(!rows) return undefined;
     // Saved rows are copies, so the subject is excluded by URL, not identity.
-    const pool = rows.filter(x => x.u!==r.u && x.upm && x.m2 && !x.area_est && !x.nominee
+    const pool = rows.filter(x => x.u!==r.u && !x.poa && x.upm && x.m2 && !x.area_est && !x.nominee
       && !x.price_is_official && !x.deal?.length && !x.restricted_foreign && (x.tp||'land')===(r.tp||'land'));
     // size-similar only — big parcels trade at far lower $/m² than small lots,
     // so comparing like-for-like size is essential (0.25×–4× the subject).
     const sizeOK = x => x.m2 >= r.m2/4 && x.m2 <= r.m2*4;
-    const near = x => r.lat && r.lon && x.lat && x.lon && haversine(r.lat,r.lon,x.lat,x.lon) <= 15;
+    // Index also supplies unlabelled town centres. Count approximate pins
+    // across the full country, including the subject and unpriced neighbours.
+    const stacked = new Set(), pin = x => x.lat+','+x.lon;
+    if(r.cf==='Croatia'){
+      const seen = new Set();
+      for(const x of rows) if(x.loc_approx){
+        const key = pin(x);
+        if(seen.has(key)) stacked.add(key);
+        seen.add(key);
+      }
+    }
+    const town = x => r.cf==='Croatia' && x.loc_approx && (x.loc_src==='town' || stacked.has(pin(x)));
+    const near = town(r) ? () => false :
+      x => !town(x) && r.lat && r.lon && x.lat && x.lon && haversine(r.lat,r.lon,x.lat,x.lon) <= 15;
     // View class matters as much as size: a sea-view parcel comps at multiples
     // of inland land. Prefer view-to-view comps; only fall back to mixed view.
     const isSea = x => /sea|beach|ocean|waterfront/i.test((x.v||'')+' '+(x.name||''));
