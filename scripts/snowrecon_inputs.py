@@ -972,8 +972,17 @@ PRODUCTS = {
         "docs/snowrecon_honshu_closed.json", "scripts/snowrecon_access.py",
         "scripts/snowrecon_access_sources.json", "data/snowrecon_snowline.json",
         "scripts/snowrecon_honshu_snowbelt_sources.json"), "honshu_amx_belt.py publish"),
+    "docs/snowrecon_honshu_amx_south.json": (("scripts/snowrecon_honshu_amx_south.py",
+        "scripts/snowrecon_honshu_amx_belt.py",
+        "docs/snowrecon_honshu_amx_south", "scripts/snowrecon_honshu_amx_south_sources.json", "scripts/snowrecon_honshu_amx.py",
+        "scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_belt_sweep.py",
+        "scripts/snowrecon_honshu_rules.py", "scripts/snowrecon_honshu_dem5a.py",
+        "scripts/snowrecon_honshu_snowbelt.py", "scripts/snowrecon_honshu_closed.py",
+        "docs/snowrecon_honshu_closed.json", "scripts/snowrecon_access.py",
+        "scripts/snowrecon_access_sources.json", "data/snowrecon_snowline.json",
+        "scripts/snowrecon_honshu_snowbelt_sources.json"), "honshu_amx_south.py publish"),
     "docs/snowrecon_honshu_reopen.json": (("scripts/snowrecon_honshu_reopen.py",
-        "docs/snowrecon_honshu_amx_belt.json",
+        "docs/snowrecon_honshu_amx_belt.json", "docs/snowrecon_honshu_amx_south.json",
         "scripts/snowrecon_honshu_reopen_queue.json", "scripts/snowrecon_honshu_reopen_sources.json",
         "scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_a_sources.json",
         "scripts/snowrecon_honshu_belt_sweep_sources.json", "scripts/snowrecon_sugawa_sources.json",
@@ -1749,7 +1758,7 @@ def stamp(paths, root=ROOT, *, product=None):
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         pattern = "HON-*.json" if product == HONSHU_RESORTS else "*.json"
-        if key == "docs/snowrecon_honshu_amx_belt":
+        if key in ("docs/snowrecon_honshu_amx_belt", "docs/snowrecon_honshu_amx_south"):
             pattern = "*.json.gz"
         if key == "docs/snowrecon_honshu_cardlots":
             pattern = "*.geojson"
