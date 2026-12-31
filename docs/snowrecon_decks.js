@@ -14,6 +14,7 @@ export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'otaru-r143':'Hokkaido · Snow and access survey',
   'yubari-ring':'Yubari · MOJ lots',
   'sapporo-verified':'Sapporo · Whole lots',
   'furano-verified':'Furano · MOJ lots',
@@ -51,6 +52,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
+japan.add('otaru-r143');
 japan.add('yubari-ring');
 japan.add('sapporo-verified');
 japan.add('furano-verified');
@@ -121,6 +123,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       listing.rejected=failed;
       return listing;
     }
+    if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
     if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
     if(tab==='furano-verified') return (await import('./snowrecon_furano_verified.js')).cards(readJSON);
