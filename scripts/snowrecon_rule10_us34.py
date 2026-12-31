@@ -586,6 +586,10 @@ def publish():
     guard()
     OUT.mkdir(parents=True, exist_ok=True)
     cards = {SITES[st]: evaluate(st) for st in IDS}
+    # Preserve the second-stage checks on a complete refresh.
+    from snowrecon_us34_follow import enrich
+
+    cards = enrich(cards)
     (OUT / "cards.js").write_text(
         "export default " + json.dumps(cards, indent=2, allow_nan=False) + ";\n"
     )

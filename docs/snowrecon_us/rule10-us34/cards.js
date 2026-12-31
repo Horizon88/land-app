@@ -7,9 +7,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "high assessed value, review improvements"
+          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1610000001011",
@@ -49,14 +48,35 @@ export default {
           "adjoining": 12,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 16,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 992784,
+          "acres": 8918.56,
+          "per_ha": 275.06937110306853,
+          "ratio": 1.1073239861620996,
+          "high_assessed_value": false,
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "RMV_Impr": 0
+          },
+          "land_market_value": 12387550,
+          "assessment_review": "high assessed value, review improvements"
         }
       },
       "1710000000100": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only"
+          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000100",
@@ -92,15 +112,35 @@ export default {
           "adjoining": 3,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 16,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 28113,
+          "acres": 279.65,
+          "per_ha": 248.4131446159993,
+          "ratio": 1.0000162228464915,
+          "high_assessed_value": false,
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "RMV_Impr": 0
+          },
+          "land_market_value": 389400,
+          "assessment_review": null
         }
       },
       "1710000000101": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "high assessed value, review improvements"
+          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000101",
@@ -136,14 +176,35 @@ export default {
           "adjoining": 18,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 16,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 1260988,
+          "acres": 12543.4,
+          "per_ha": 248.41503959494068,
+          "ratio": 1.0000238513062747,
+          "high_assessed_value": false,
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "RMV_Impr": 0
+          },
+          "land_market_value": 17464850,
+          "assessment_review": "high assessed value, review improvements"
         }
       },
       "1710000000103": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only"
+          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000103",
@@ -178,14 +239,35 @@ export default {
           "adjoining": 2,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 16,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 31997,
+          "acres": 318.29,
+          "per_ha": 248.4096544285051,
+          "ratio": 1.0000021726877515,
+          "high_assessed_value": false,
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "RMV_Impr": 0
+          },
+          "land_market_value": 443260,
+          "assessment_review": null
         }
       },
       "1710000000104": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only"
+          "Affiliation not checked \u00b7 egov.sos.state.or.us (CAPTCHA)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified."
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000104",
@@ -220,6 +302,27 @@ export default {
           "adjoining": 2,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 16,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 32264,
+          "acres": 320.94,
+          "per_ha": 248.41428390529765,
+          "ratio": 1.0000208091890646,
+          "high_assessed_value": false,
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "RMV_Impr": 0
+          },
+          "land_market_value": 446930,
+          "assessment_review": null
         }
       }
     },
@@ -233,6 +336,30 @@ export default {
         "zone": "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Zoning/FeatureServer/0",
         "destination": "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Zoning_Destination_Resort/FeatureServer/0",
         "plat": "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Subdivisions/FeatureServer/0"
+      },
+      "follow_up": {
+        "date": "2026-12-31",
+        "registry": "egov.sos.state.or.us (CAPTCHA)",
+        "footprints": [
+          {
+            "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=021232013/part-00094-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+            "sha256": "21d3911844a97a3b70ccbb05edb6abfa192493a22d6b5d28c561ec0d0aa74c4a"
+          },
+          {
+            "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=021232031/part-00112-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+            "sha256": "3a9e0371af25aeeb9be0c48d1bd0969024a454250e36642bef61bb81cdbe1220"
+          }
+        ],
+        "valuation": {
+          "class": "600",
+          "rows": 137,
+          "matched": 123,
+          "median_per_ha": 248.4091147130642,
+          "tables": [
+            "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Taxlots/FeatureServer/3",
+            "https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Taxlots/FeatureServer/7"
+          ]
+        }
       }
     }
   },
@@ -244,9 +371,9 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
+          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
+          "Elko planning, master plan and plats unavailable (403)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080117",
@@ -280,15 +407,37 @@ export default {
           "adjoining": 8,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 3,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 8879,
+          "acres": 115.65350933058856,
+          "per_ha": 189.70878572957142,
+          "ratio": null,
+          "high_assessed_value": "not_available (field missing)",
+          "built_on": "present",
+          "positive_fields": [
+            "Microsoft footprint"
+          ],
+          "footprint_m2": 35.658907587573864,
+          "improvements": {
+            "TotalBuildingValue": 0
+          },
+          "assessment_review": null
         }
       },
       "7080092": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
+          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
+          "Elko planning, master plan and plats unavailable (403)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080092",
@@ -324,15 +473,37 @@ export default {
           "adjoining": 6,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 3,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 5641,
+          "acres": 75.71814368941392,
+          "per_ha": 184.09345355506417,
+          "ratio": null,
+          "high_assessed_value": "not_available (field missing)",
+          "built_on": "present",
+          "positive_fields": [
+            "Microsoft footprint"
+          ],
+          "footprint_m2": 199.2238082442933,
+          "improvements": {
+            "TotalBuildingValue": 0
+          },
+          "assessment_review": null
         }
       },
       "7080091": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
+          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
+          "Elko planning, master plan and plats unavailable (403)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007080091",
@@ -368,15 +539,35 @@ export default {
           "adjoining": 13,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 3,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 2308,
+          "acres": 546.967796314229,
+          "per_ha": 10.426925026836013,
+          "ratio": null,
+          "high_assessed_value": "not_available (field missing)",
+          "built_on": "none",
+          "positive_fields": [],
+          "footprint_m2": 0.0,
+          "improvements": {
+            "TotalBuildingValue": 0
+          },
+          "assessment_review": null
         }
       },
       "7070007": {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified",
-          "USFS special-use permit boundaries unavailable (timeout), OSM only",
-          "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
+          "Affiliation not checked \u00b7 esos.nv.gov (security challenge)",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only. Operating boundary unverified.",
+          "Elko planning, master plan and plats unavailable (403)"
         ],
         "assessor": {
           "url": "https://elko-search.gsacorp.io/parcel/007070007",
@@ -412,6 +603,28 @@ export default {
           "adjoining": 4,
           "under_2ha": 0,
           "improved_share": null
+        },
+        "affiliation": {
+          "status": "not_checked",
+          "map_reference_count": 3,
+          "exact_map_name_match": false
+        },
+        "operating_boundary_m": null,
+        "flags": {
+          "value": 3265,
+          "acres": 636.4351665646851,
+          "per_ha": 12.676846171860534,
+          "ratio": null,
+          "high_assessed_value": "not_available (field missing)",
+          "built_on": "present",
+          "positive_fields": [
+            "Microsoft footprint"
+          ],
+          "footprint_m2": 188.4976852104199,
+          "improvements": {
+            "TotalBuildingValue": 0
+          },
+          "assessment_review": null
         }
       }
     },
@@ -422,6 +635,17 @@ export default {
       "sha256": "a6c56308e72a0f3d465e3d457d3783d5385d6e871c4cbd1d583c82e4602c8ffd",
       "layers": {
         "NV": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0"
+      },
+      "follow_up": {
+        "date": "2026-12-31",
+        "registry": "esos.nv.gov (security challenge)",
+        "footprints": [
+          {
+            "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=023011011/part-00086-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+            "sha256": "35de24fdf8ed3435fa2a53f99b4f8f7b1174975d32932e38c4f2c1b9fcce34b9"
+          }
+        ],
+        "valuation": null
       }
     }
   }

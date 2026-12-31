@@ -11,15 +11,22 @@ export function rule10Notice(id,escape) {
     const values=a.account_assessments_usd??[a.assessed_value_usd];
     const amounts=values.map(v=>v==null?'unknown':'$'+v.toLocaleString('en-US')).join(' and ');
     const zones=c.zone_codes?.join(', ')||'unverified';
-    const built=a.built_on==null?'building unknown':a.built_on?'built on':'no building recorded';
-    const flag=r.unresolved.includes('high assessed value, review improvements')?' · high assessed value, review improvements':'';
-    return '<p>'+escape(lot+flag+' · '+a.owner_class+' · '+built+' · assessed '+amounts+
-      ' · zoning '+zones+' · '+s.under_2ha+' of '+s.within_500m+' nearby lots under 2 ha')+'</p>';
+    const f=r.flags;
+    const built=f.built_on==='present'?'Built-on flag · '+f.positive_fields.join(', '):'No mapped building evidence';
+    const flag=f.assessment_review?' · '+f.assessment_review:'';
+    const ratio=f.ratio==null?'class median unavailable':
+      (f.high_assessed_value?'High value · ':'')+f.ratio+'× county class median per hectare';
+    const split=f.land_market_value==null?'':' · land market value $'+f.land_market_value.toLocaleString('en-US')+
+      ' · improvements $'+f.improvements.RMV_Impr.toLocaleString('en-US');
+    return '<p>'+escape(lot+flag+' · '+a.owner_class+' · '+built+' · '+f.footprint_m2+' m² footprint · assessed '+amounts+
+      split+' · '+ratio+' · zoning '+zones+' · '+s.under_2ha+' of '+s.within_500m+' nearby lots under 2 ha')+'</p>';
   }).join('');
+  const builtCount=rows.filter(([,r])=>r.flags.built_on==='present').length;
+  const reviewCount=rows.filter(([,r])=>r.flags.assessment_review||r.flags.high_assessed_value===true).length;
   return `<details class="snow-metrics" data-rule10-us34="${id}">
-    <summary>Resort or club check · ${escape(card.outcome)} · ${rows.length} lots</summary>
+    <summary>Resort or club check · ${escape(card.outcome)} · ${rows.length} lots · ${builtCount} built-on flags · ${reviewCount} assessment reviews</summary>
     <p>${escape(issues.join(' · '))}</p>
     <p>Nearest mapped winter sports boundary across these lots · ${(distance/1000).toFixed(2)} km.
-    OpenStreetMap only, ${card.sources.osm_as_of.slice(0,10)}. Direct owner classes exclude affiliate checks.</p>
+    OpenStreetMap only, ${card.sources.osm_as_of.slice(0,10)}. Affiliations remain unverified. Footprints are map detections, subject to field confirmation.</p>
     ${lines}</details>`;
 }
