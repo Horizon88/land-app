@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Where the snow estimates agree · Hokkaido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 22px 16px 64px;
+      max-width: 940px;
+      font: 16px/1.55 system-ui;
+      color: #173544;
+      background: #f2f6f7;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      margin: 14px 0;
+    }
+    small,
+    strong,
+    a,
+    summary {
+      color: #04675f;
+      font-weight: 650;
+    }
+    section,
+    details {
+      background: white;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 14px;
+      border: 1px solid #dce5e7;
+    }
+    select,
+    button,
+    a.action {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid #a8bfc4;
+      background: white;
+      color: inherit;
+      padding: 9px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 3px;
+    }
+    button[aria-pressed="true"],
+    a.action {
+      background: #124b5a;
+      color: white;
+    }
+    a.action {
+      display: block;
+      text-decoration: none;
+      text-align: center;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      max-height: 470px;
+      background: #ecf2f4;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 6px 2px;
+      border-bottom: 1px solid #dae5ea;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(123px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    #metrics div {
+      background: #edf6f3;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    b {
+      display: block;
+      font-size: 21px;
+    }
+  </style>
+  <small>HOKKAIDO　 /　 FIELD SURVEY　 /　 145</small>
+  <h1>Where the snow estimates agree</h1>
+  <p id="intro">Loading the census…</p>
+  <section>
+    <h2>Ten closest measured misses</h2>
+    <label for="pick">Whole-lot configuration</label
+    ><select id="pick"></select>
+    <div id="metrics"></div>
+    <div id="summary"></div>
+    <div id="buttons"></div>
+    <svg
+      id="site"
+      viewBox="0 0 380 340"
+      aria-label="Whole lots and routes"
+    ></svg>
+    <p>
+      Grey outlines show whole lots. Orange shows the lift, blue the return and
+      the dashed line the straight distance to a public road. It does not
+      establish legal access. Red marks steep ground above the return within 100
+      m. Full avalanche runout and cat access remain unknown.
+    </p>
+    <div id="evidence"></div>
+  </section>
+  <section>
+    <h2>Snow agreement zone</h2>
+    <button aria-pressed="true" id="toggle">Zone</button>
+    <svg
+      id="zone"
+      viewBox="0 0 400 380"
+      aria-label="Western Hokkaido snow zone"
+    ></svg>
+    <p>
+      Green cells meet all three tests. Gold adds the one-time 10 cm lapse
+      allowance. No qualifying cells around Furano. North is up. Select a cell
+      for its mesh code.
+    </p>
+    <output id="cell"></output>
+    <div id="towns"></div>
+  </section>
+  <div id="audit"></div>
+  <details>
+    <summary>How to read the shortlist</summary>
+    <p>
+      Each configuration must fit a T-bar before a base can be tested. The table
+      ranks complete misses by adding each positive deficit divided by its
+      limit. The return must reach 150 m median and 135 m at the lower quartile.
+      Road reach must be within 1,000 m. A shortfall of up to 5 m qualifies for
+      discretion only if every other test passes.
+    </p>
+    <p>
+      The zone requires a live G02-12 pass, a G02-22 difference estimate less
+      one standard error of at least 159.41 cm and a same-side station estimate
+      of at least 159.41 cm. The base is tested again. The map uses 1 km mesh
+      centres within 40 km of a target.
+    </p>
+  </details>
+  <p>
+    Sources include JMA, GSI, MLIT, MOJ, OpenSkiMap, © OpenStreetMap
+    contributors and Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 and © Airbus
+    Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European
+    Union and ESA). Survey only. No change to rankings.
+  </p>
+  <a href="snowrecon_r145_method.md">Method</a>
+  ·
+  <a href="snowrecon_r145_census.json">Census and snow cells</a>
+  ·
+  <a href="snowrecon_r145.json">Measurements</a>
+  <script type="module">
+    import { notes } from "./snowrecon_r145.js";
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r145.json")).json(),
+      fmt = (x) => x.toLocaleString("en-US"),
+      panel = (title, content) =>
+        "<details><summary>" + title + "</summary>" + content + "</details>",
+      list = (a) =>
+        "<ul>" + a.map((s) => "<li>" + s + "</li>").join("") + "</ul>";
+    $("intro").textContent =
+      "No pass established. Of " +
+      fmt(d.stats.strict.total) +
+      " strict-zone sets, " +
+      fmt(d.ledger.length) +
+      " reached individual lift checks and " +
+      d.complete +
+      " have all four measurements. The road tile cap left other sets unresolved. These are survey configurations, often on overlapping land.";
+    $("pick").innerHTML = d.cards
+      .map(
+        (x, i) =>
+          '<option value="' +
+          x.id +
+          '">' +
+          (i + 1) +
+          " · " +
+          x.town +
+          " · " +
+          x.lots.length +
+          " lots · " +
+          x.id.slice(0, 12) +
+          "</option>",
+      )
+      .join("");
+    const polygons = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    function show() {
+      const x =
+          d.cards.find((x) => x.id === location.hash.slice(1)) || d.cards[0],
+        ref = x.station.reference,
+        a = x.base.point,
+        b = x.road.point;
+      $("pick").value = x.id;
+      $("metrics").innerHTML = [
+        ["Return median", x.station.median, "m"],
+        ["Road reach", x.road.m, "m"],
+        ["Lapse", x.base.lapse, "cm"],
+        ["Lift gain", x.line.gain_m, "m"],
+      ]
+        .map(
+          ([k, v, u]) =>
+            "<div>" + k + "<b>" + v.toFixed(2) + " " + u + "</b></div>",
+        )
+        .join("");
+      $("summary").innerHTML =
+        "<p>Combined proportional shortfall " +
+        x.deficit +
+        ". " +
+        x.votes +
+        "/16 station votes. " +
+        (x.grade
+          ? "Track mean " +
+            x.grade.mean +
+            "°, p90 " +
+            x.grade.p90 +
+            "°" +
+            (x.grade.warning ? " · outside preferred band" : "")
+          : "No reference track") +
+        '</p><a class="action" href="index.html?plot=' +
+        x.id +
+        '#snowrecon-r145">Review in Plot Swipe ↗</a>';
+      const rings = x.members.flatMap(polygons),
+        pts = [...rings.flat(), b],
+        xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        l = Math.min(...xs),
+        h = Math.max(...ys),
+        scale = Math.min(
+          350 / (Math.max(...xs) - l) / 0.732,
+          310 / (h - Math.min(...ys)),
+        );
+      const point = ([u, v]) => [
+          15 + (u - l) * scale * 0.732,
+          15 + (h - v) * scale,
+        ],
+        line = (arr, color, dash = "") =>
+          '<polyline points="' +
+          arr.map(point).join(" ") +
+          '" fill="none" stroke="' +
+          color +
+          '" stroke-width="3" stroke-dasharray="' +
+          dash +
+          '"/>',
+        poly = (p, c) =>
+          '<polygon points="' +
+          p.map(point).join(" ") +
+          '" fill="' +
+          c +
+          '" stroke="#546675" stroke-width=".7"/>';
+      const layers = {
+        Lift: line(x.line.line, "#d56115"),
+        Return: line([...ref.path, ...ref.runout], "#0074bc"),
+        Road: line([a, b], "#48536b", "5 3"),
+        Avalanche:
+          (x.terrain.above || [])
+            .flatMap(polygons)
+            .map((p) => poly(p, "#d73737"))
+            .join("") ||
+          '<text x="12" y="332" font-size="11">No mapped steep cells above this track</text>',
+      };
+      $("site").innerHTML =
+        rings.map((p) => poly(p, "#fff")).join("") +
+        Object.entries(layers)
+          .map(([k, v]) => '<g id="g' + k + '">' + v + "</g>")
+          .join("") +
+        '<circle cx="' +
+        point(a)[0] +
+        '" cy="' +
+        point(a)[1] +
+        '" r="4" fill="#142e37"/>';
+      $("buttons").innerHTML = Object.keys(layers)
+        .map((k) => '<button aria-pressed="true">' + k + "</button>")
+        .join("");
+      for (const btn of $("buttons").children)
+        btn.onclick = () => toggle(btn, $("g" + btn.textContent));
+      $("evidence").innerHTML =
+        panel(
+          "Exact figures and travel",
+          list([
+            ...notes(x),
+            "Same-side station · " +
+              d.stations[x.base.station] +
+              " " +
+              x.base.station,
+            "G02-22 correction stations · " + x.base.ids.join(", "),
+            "Clear views · " +
+              (d.ledger[x.index].view.clear.join(", ") || "none confirmed"),
+            JSON.stringify(d.ledger[x.index].view.margins),
+            ...x.resorts.map(([m, n]) => n + " · " + m + " m"),
+          ]),
+        ) +
+        panel(
+          Object.keys(x.contacts).length + " contacts within 5 m",
+          list(
+            Object.entries(x.contacts).map(
+              ([k, v]) =>
+                k.slice(0, 12) +
+                " · " +
+                v.gap +
+                " m gap · " +
+                v.shared +
+                " m shared · " +
+                v.strip,
+            ),
+          ),
+        );
+      document.body.dataset.ready = x.id;
+    }
+    function toggle(btn, layer) {
+      const on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", !on);
+      layer.style.display = on ? "none" : "";
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = show;
+    const xy = (x, y) => [(x - 140.13) * 338, (43.46 - y) * 460];
+    $("zone").innerHTML =
+      '<g id="cells">' +
+      Object.entries(d.zone)
+        .map(([c, v]) => {
+          const [x, y] = xy(
+            100 + (Number(c.slice(2, 4)) * 80 + c[5] * 10 + Number(c[7])) / 80,
+            (c.slice(0, 2) * 80 + c[4] * 10 + Number(c[6]) + 1) / 120,
+          );
+          return (
+            '<rect data-code="' +
+            c +
+            '" x="' +
+            x +
+            '" y="' +
+            y +
+            '" width="4.25" height="3.87" fill="' +
+            (v === 1 ? "#208072" : "#d59d42") +
+            '"/>'
+          );
+        })
+        .join("") +
+      "</g>" +
+      Object.entries(d.centres)
+        .filter(([k]) => k !== "furano")
+        .map(([k, p]) => {
+          const [x, y] = xy(...p);
+          return (
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="4"/><text x="' +
+            (x + 6) +
+            '" y="' +
+            y +
+            '" font-size="13">' +
+            k +
+            "</text>"
+          );
+        })
+        .join("");
+    $("toggle").onclick = () => toggle($("toggle"), $("cells"));
+    $("zone").onclick = (e) => {
+      if (e.target.dataset.code)
+        $("cell").textContent = "Mesh " + e.target.dataset.code;
+    };
+    $("towns").innerHTML =
+      panel(
+        "Controlling lapse stations",
+        list(Object.entries(d.stations).map(([i, n]) => n + " · " + i)),
+      ) +
+      panel(
+        "Areas by municipality · km²",
+        "<table><tr><th>Archive / town</th><th>Strict</th><th>Widened total</th></tr>" +
+          Object.values(d.towns)
+            .map(
+              (t) =>
+                "<tr><td>" +
+                t.town +
+                (t.sha
+                  ? ""
+                  : t.town === "寿都町"
+                    ? " · held"
+                    : " · no verified file") +
+                "</td><td>" +
+                t.strict.toFixed(3) +
+                "</td><td>" +
+                t.wide.toFixed(3) +
+                "</td></tr>",
+            )
+            .join("") +
+          "</table>",
+      );
+    $("audit").innerHTML =
+      panel(
+        "Coverage and backup",
+        list(
+          Object.entries(d.stats).map(
+            ([k, v]) =>
+              k +
+              " · " +
+              fmt(v.total) +
+              " sets · " +
+              fmt(v.below) +
+              " bounded below 145 m · " +
+              fmt(v.void) +
+              " missing complete DEM halo · " +
+              fmt(v.queue) +
+              " for lift checks",
+          ),
+        ) +
+          "<p>" +
+          fmt(d.stats.strict.queue - d.ledger.length) +
+          " queued sets unmeasured at the road budget. " +
+          d.new_road +
+          "/300 new road tiles (next window needs " +
+          d.boundary.needed +
+          ") and " +
+          d.new_dem +
+          "/3,000 DEM tiles. Widened means snow-robust (widened) with lapse ≥149.41 cm. Unresolved prefectural forest towns were held without assuming lot-level overlap. No road-only miss within 300 m. No lookup recommended. Which limit would you relax first?</p>" +
+          list(
+            Object.entries(d.excluded).map(
+              ([k, v]) => k + " · " + fmt(v) + " lots",
+            ),
+          ),
+      ) +
+      panel(
+        "Snow controls · G02-12 / difference less one SE / lapse in cm",
+        list(
+          Object.entries(d.checks).map(
+            ([k, x]) =>
+              k.slice(0, 12) +
+              " · " +
+              x.mesh["G02-12"] +
+              " / " +
+              x.lower +
+              " / " +
+              x.lapse,
+          ),
+        ),
+      );
+    show();
+  </script>
+</html>
