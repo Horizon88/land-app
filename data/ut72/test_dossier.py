@@ -20,13 +20,15 @@ def test_verdict():
     assert decision(t, True).startswith("Not a lead")
     assert decision(None) == "Pending lidar"
     for group in rows.values():
-        for row in group.values():
+        for key, row in group.items():
             if row.get("terrain", True) is None:
                 assert row["verdict"] == "Pending lidar"
             else:
-                assert row["verdict"] == "pending_regate"
+                assert row["verdict"] == decision(
+                    row.get("terrain") or cards[key]["terrain"], key=key
+                )
                 if "terrain" in row:
-                    assert row["terrain"]["assessment"] == "pending_regate"
+                    assert row["terrain"]["assessment"] == row["verdict"]
 
 
 def test_neighbours_and_identity():
@@ -54,7 +56,7 @@ def test_neighbours_and_identity():
             t["routes"][s]["clear"] and t["routes"][s]["line"]["polyline"]
             for s in ["cat", "return"]
         )
-        assert v["verdict"] == decision(t)
+        assert v["verdict"] == decision(t, key=k)
         assert len(cards[k]["getting_there_km"]) == 7
 
 
@@ -67,7 +69,7 @@ def test_native():
     for k, v in follow.items():
         t = v["terrain"]
         assert v["rule10"] == "unresolved" and len(v["getting_there_km"]) == 7
-        assert v["verdict"] == decision(t)
+        assert v["verdict"] == decision(t, key=k)
         assert (t is None) == (v["grid"]["missing"] > 0)
         if t:
             assert t["fit"] == v["fit"] and t["assessment"] != "pass"

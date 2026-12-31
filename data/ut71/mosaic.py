@@ -32,7 +32,7 @@ def state(item):
     )
 
 
-def acquire(i, p, urls, pool):
+def acquire(i, p, urls, pool, epsg=32612):
     folder = W / str(i)
     folder.mkdir(exist_ok=True)
     x, b, r, y = [
@@ -50,7 +50,7 @@ def acquire(i, p, urls, pool):
             break
         path = window(url, 0, 131071)
         with rasterio.open(path) as ds:
-            assert ds.crs.to_epsg() in (26912, 32612) and ds.res == (1, 1)
+            assert ds.crs.to_epsg() in (epsg - 5700, epsg) and ds.res == (1, 1)
             a, h = ds.transform.c, ds.transform.f
             assert max(abs(a - round(a)), abs(h - round(h))) < 0.001
             a = round(a)
@@ -89,7 +89,7 @@ def acquire(i, p, urls, pool):
     save(
         folder / "block.info",
         dict(
-            epsg=32612,
+            epsg=epsg,
             bounds=[x, b, r, y],
             windows=info,
             required=int(required.sum()),

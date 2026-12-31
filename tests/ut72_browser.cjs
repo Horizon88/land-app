@@ -20,7 +20,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const body=await page.innerText('main');
  for (const term of ['Airline airport','16-022-0008','148.219970703125','5.7373046875','180.304931640625','6939','Rule 10 unresolved'])assert(body.includes(term),term);
- assert.equal((body.match(/pending_regate/gi)||[]).length,12);
+ assert(!body.includes('pending_regate'));
+ assert.equal((body.match(/Discretion review/gi)||[]).length,2);
+ assert.equal((body.match(/Terrain gates unmet/gi)||[]).length,9);
  assert(!/undefined|NaN|no new lead|terrain shortfall|discretion only/i.test(body));
  assert.equal(await page.innerText('#error'),'');
  assert.deepEqual(errors,[]);

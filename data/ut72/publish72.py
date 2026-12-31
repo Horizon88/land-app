@@ -7,13 +7,17 @@ from grid import inv
 import subprocess
 
 
-def decision(t, hit=False):
+def decision(t, hit=False, key=None):
     if hit:
         return "Not a lead — resort or club land"
     if not t:
         return "Pending lidar"
-    # All measured returns in this snapshot used the superseded bottom-floor gate.
-    return "pending_regate"
+    row = read(OUT.parent / "gate74d" / "reported.json")["rows"][key]
+    assert row["inputs"]["return_15_25_m"] == t["return_m"]
+    if row["discretion_review"]:
+        return "Discretion review · steep warning"
+    assert row["result"] == "fail"
+    return "Terrain gates unmet"
 
 
 def trigger(row):
@@ -53,7 +57,7 @@ def run():
             for s in lots
         )
         out[k] = dict(
-            verdict=decision(t, hit),
+            verdict=decision(t, hit, k),
             rule10="reject" if hit else "unresolved",
             contacts=len(contacts[c]),
             operating_gap_m=min(gaps),
@@ -93,7 +97,7 @@ def run():
         if not meta["missing"]:
             t = read(folder / "result")
             assert t["fit"] == base["fit"] and not t["missing"]
-            t["assessment"] = decision(t)
+            t["assessment"] = decision(t, key=k)
             for v in t["routes"].values():
                 if v["line"]:
                     v["line"] = {
@@ -102,7 +106,7 @@ def run():
                         if a in ("polyline", "length_m", "vertical_m")
                     }
         follow[k] = dict(
-            verdict=decision(t),
+            verdict=decision(t, key=k),
             grid=meta,
             fit=base["fit"],
             getting_there_km=base["getting_there_km"],

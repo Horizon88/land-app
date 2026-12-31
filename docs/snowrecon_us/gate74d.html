@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnowRecon · Return corridors</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f35;font:16px/1.48 system-ui}main{max-width:930px;margin:auto;padding:22px 16px 60px}header{background:#103b42;color:#fff;padding:24px;border-radius:14px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;line-height:1.1}h2{margin-top:30px;font-size:22px}small{font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#89e2c7}a{color:#086753}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px;margin:14px 0}article,details{background:white;border:1px solid #d5ded7;border-radius:10px;padding:14px;overflow-wrap:anywhere}details{margin:7px 0}summary{cursor:pointer;font-weight:650}details p{margin:10px 0 0}strong{display:block;font-size:25px;letter-spacing:-.03em}aside{border-left:4px solid #c98e40;padding:4px 12px;margin:16px 0}footer{margin-top:28px}
+</style>
+<main>
+<header><small>SnowRecon / Search-gate-2 · v20.74</small><h1>Return corridors</h1>Utah, Nevada and Southcentral Alaska · Partial coverage<br>No new pass or lead. Each region remains open.</header>
+<h2>Utah · 15 lidar measurements</h2>
+<aside><b>Davis · discretion review</b><br>The pair and the three-lot option with 040580021 each return 148.219970703125 m, short by 1.780029296875 m. The mapped cat route and return avoid sustained steep terrain. Keep the steep and avalanche warnings. The shared gate records a failure when steepness and return both miss. Ownership and resort ties remain unresolved.</aside>
+<p><b>Cache · outside discretion</b><br>The same-owner pair returns 144.2626953125 m, short by 5.7373046875 m. Its other same-owner neighbour touches at a point.</p>
+<a href="ut72.html">Davis and Cache maps, access and ownership checks</a>
+<h2>Coverage by region</h2>
+<section id="counts"></section>
+<p>Each 8 km square has a 1 km terrain halo. S2 counts 15–25° starts meeting the calibrated drop threshold. S3 keeps the best qualifying start per terminal in each square. A corridor only ranks follow-up work. Parcel checks sample quadrant leaders.</p>
+<p>All 1,281 Kenai combinations remain AK-0 unverified. The shared fit returns zero stations and no R0 floor there. Separate Alaska GHCN diagnostics are available in the archive. They cannot clear a site.</p>
+<h2>Floor checks</h2><div id="fits"></div>
+<h2>Prior Utah layouts</h2><div id="prior"></div>
+<h2>Nevada · earlier layouts</h2><p>USGS catalog requests for the two Ruby layouts returned HTTP 504. Both East Humboldt layouts with 8340014 lack 113,341 required 1 m cells each. Common ownership remains unverified.</p><div id="nv"></div>
+<h2>New parcel checks</h2>
+<p>OpenSkiMap flags two Salt Lake intersections for review. It cannot clear a parcel. Ownership, resort affiliations, subdivision status, buildings, value, title, easements, winter access and availability remain unverified on these new lots.</p>
+<div id="lots"></div>
+<h2>Calibration</h2>
+<p>Sweet Grass surfaced together with 482.558837890625 m return and 804.4054647218741 m supported vertical. Yellowstone Club was excluded as resort land and sorted last.</p>
+<footer><a href="../../data/gate74d/README.md">Methods and evidence</a> · <a href="../../data/gate74d/summary.json">Coverage log</a></footer><p id="error" role="alert"></p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function row(id,title,lines){
+ const d=document.createElement('details'),s=document.createElement('summary');
+ s.textContent=title;d.append(s);
+ for(const text of lines.filter(Boolean)){const p=document.createElement('p');p.textContent=text;d.append(p)}
+ el(id).append(d);
+}
+const fit=f=>'n = '+f.n+' · r² '+(f.r2??'unknown')+' · '+f.status;
+function site(id,k,v){
+ const m=v.lidar||v, t=m.inputs, a=v.travel||v.getting_there_km;
+ const verdict=m.discretion_review?'discretion review':v.result;
+ row(id,k.replaceAll('|',' · ').replaceAll('+',' + ')+' — '+verdict,[
+ fit(v.fit),t&&('Return '+t.return_15_25_m+' m · '+Math.abs(t.return_15_25_m-150)+' m '+(t.return_15_25_m<150?'short':'above threshold')+'. Shared result '+v.result+'. Unmet gates · '+Object.keys(m.gates).filter(g=>!m.gates[g].pass).join(', ')),
+ t&&('Above 35° · '+m.steep_pct+'% · longest section '+m.longest_m+' m. Cat and return both clear of sustained steep terrain · '+(m.safe.cat&&m.safe.return?'yes':'no')),
+ 'Rule 10 · '+v.land+' · '+(v.basis||v.identity),
+ v.neighbours&&('Contacts within 5 m · '+v.neighbours.length+' · public boundary checks '+(v.boundary_ok?'met':'on hold')),
+ a&&('Straight-line km · airstrip '+a.strip+' · public '+a.public+' · airline '+a.airline+' · major '+a.major+' · town '+a.town+' · 50k '+a.city50k+' · 100k '+a.city100k)
+ ]);
+}
+Promise.all(['summary','reported','lots','ranks','nevada'].map(async name=>{
+ const r=await fetch('../../data/gate74d/'+name+'.json');if(!r.ok)throw Error(name);return r.json()
+})).then(([d,prior,lots,ranks,nv])=>{
+ for(const [s,v] of Object.entries(d.regions)){
+ const a=document.createElement('article');
+ a.innerHTML='<b>'+s+' · '+v.screened+' / '+v.scheduled+' windows</b><strong>'+v.terminals.toLocaleString('en-US')+' S3</strong>'+v.kept.toLocaleString('en-US')+' S2 starts<br>'+v.probes+(s==='AK'?' map probes':' parcel probes')+'<br>'+v.pending_budget+' queued · '+(v.pending_retry||0)+' retries';
+ el('counts').append(a)}
+ for(const [k,v] of Object.entries({...ranks,...lots})){
+ if(!ranks[k]&&v.fit.status!=='floor_near_miss')continue;
+ row('fits',(v.rank?'#'+v.rank+' · ':'')+k,[fit(v.fit),v.fit.stations.map(a=>a.ghcn).join(' · ')])}
+ for(const [k,v] of Object.entries(nv))site('nv',k,v);
+ for(const [k,v] of Object.entries(prior.rows))site('prior',k,v);
+ for(const [k,v] of Object.entries(lots))site('lots',k,v);
+}).catch(e=>el('error').textContent='Evidence unavailable. '+e.message)
+</script></html>
