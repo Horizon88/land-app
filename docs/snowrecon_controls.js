@@ -11,11 +11,14 @@ window.SnowControls = (() => {
       {label:'State-owned · PAD-US 4.1 fee lands', color:'#e597ff', where:"Own_Type='STAT'",
        url:'https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/Fee_Managers_PADUS/FeatureServer/0'}
     ],
-    japan: [{label:'国立公園 / 国定公園 · MLIT A10 2010', color:'#60f387'}]
+    japan: [{kinds:[
+      {label:'国立公園 · MLIT A10 2010', color:'#60f387'},
+      {label:'国定公園 · MLIT A10 2010', color:'#ffad66'}
+    ]}]
   };
 
   let japanParks;
-  async function boundaries(source, target, signal) {
+  async function boundaries(source, target, bounds, signal) {
     if (!source.url) {
       if (japanParks) return japanParks;
       const response = await fetch('parcel_context/parks-jp.geojson.gz', {signal});
@@ -28,7 +31,7 @@ window.SnowControls = (() => {
       return japanParks = data;
     }
     const params = new URLSearchParams({
-      geometry:target.getBounds().toBBoxString(), geometryType:'esriGeometryEnvelope',
+      geometry:bounds.toBBoxString(), geometryType:'esriGeometryEnvelope',
       inSR:4326, outSR:4326, spatialRel:'esriSpatialRelIntersects',
       where:source.where || '1=1', outFields:'OBJECTID', returnGeometry:true, f:'geojson'
     });
@@ -41,13 +44,87 @@ window.SnowControls = (() => {
     return data;
   }
 
+  // Each source keeps its last successful layer and the envelope it covers.
+  // Leave that layer on the map until its replacement is ready.
+  function boundaryLayer(target, source, key, legend, dashed) {
+    const symbols = source.kinds || [source];
+    const notes = symbols.map(symbol => {
+      const item = document.createElement('span');
+      item.className = 'snow-symbol land-symbol';
+      item.style.setProperty('--land-color', symbol.color);
+      if (dashed) item.classList.add('dashed');
+      legend.append(item);
+      return item;
+    });
+    function status(suffix) {
+      notes.forEach((item,i) => item.textContent = symbols[i].label + suffix);
+    }
+    let enabled, layer, coverage, pending, request, timer;
+    function cancel() {
+      clearTimeout(timer);
+      request?.abort();
+      pending = null;
+    }
+    async function load(bounds) {
+      request = new AbortController();
+      const {signal} = request;
+      status(' · loading');
+      try {
+        const data = await boundaries(source, target, bounds, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+        if (signal.aborted) return;
+        const filter = source.kinds ? ({bbox:[w,s,e,n]}) =>
+          bounds.intersects([[s-.25,w-.25],[n+.25,e+.25]]) : undefined;
+        const next = L.geoJSON(data, {pane:'landBoundaries', interactive:false, filter,
+          style:feature => ({
+            className:'land-'+key, weight:2.5, fillOpacity:.14, dashArray:dashed ? '7 4' : null,
+            color:source.kinds ? symbols[Number(feature.properties.kind)-1].color : source.color
+          })});
+        next.addTo(target);
+        layer?.remove();
+        layer = next;
+        coverage = bounds;
+        status('');
+      } catch {
+        if (!signal.aborted) status(' · unavailable');
+      } finally {
+        if (!signal.aborted) pending = null;
+      }
+    }
+    function refresh(immediate) {
+      if (!enabled) return;
+      const view = target.getBounds();
+      if (coverage?.contains(view)) {
+        cancel();
+        status('');
+        return;
+      }
+      if (pending?.contains(view)) return;
+      cancel();
+      const bounds = pending = view.pad(.75);
+      if (immediate) load(bounds);
+      else timer = setTimeout(() => load(bounds), 180);
+    }
+    target.on('moveend', () => refresh(false));
+    target.once('unload', cancel);
+    return on => {
+      if (enabled === on) return;
+      enabled = on;
+      notes.forEach(item => item.hidden = !on);
+      if (on) {
+        layer?.addTo(target);
+        refresh(true);
+      } else {
+        cancel();
+        layer?.remove();
+      }
+    };
+  }
+
   // A restored preference must not start network requests on page load.
   let activated = false;
-  function landControls(target, container, japan) {
+  function landControls(target, stage, legend, japan, honshu = false) {
     const api = window.SnowReconMap;
-    const section = document.createElement('fieldset');
-    section.innerHTML = '<legend>Land boundaries</legend>';
-    container.append(section);
+    const quick = stage.querySelector('.map-quick');
     const pane = target.createPane('landBoundaries');
     pane.style.zIndex = 380;
     pane.style.pointerEvents = 'none';
@@ -55,79 +132,30 @@ window.SnowControls = (() => {
     for (const [key,label] of [['parks','National parks'],['stateLand','State land']]) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn snow-layer';
+      button.className = 'btn';
       button.dataset.land = key;
-      button.innerHTML = '<b>'+label+'</b><span class="snow-key"></span>';
-      section.append(button);
-      const legend = button.lastChild;
+      button.textContent = label;
+      quick.append(button);
       if (japan && key === 'stateLand') {
         button.disabled = true;
-        legend.textContent = '道有林 · not available here';
+        button.title = honshu ? 'Prefectural forest' : 'Hokkaido prefectural forest';
+        button.innerHTML = '<span>State land · '+(honshu ? '県有林' : '道有林')+'<small>not available here</small></span>';
         continue;
       }
       const entries = japan ? sources.japan : sources[key];
-      const layers = L.layerGroup().addTo(target);
-      let enabled, request, timer;
-      const notes = entries.map(source => {
-        const item = document.createElement('span');
-        item.style.borderLeft = '4px solid '+source.color;
-        item.style.paddingLeft = '5px';
-        legend.append(item);
-        return item;
-      });
-      function stop() {
-        clearTimeout(timer);
-        request?.abort();
-        layers.clearLayers();
-      }
-      function refresh() {
-        stop();
-        request = new AbortController();
-        const {signal} = request;
-        entries.forEach(async (source,i) => {
-          const note = notes[i];
-          note.textContent = source.label+' · loading';
-          try {
-            const data = await boundaries(source, target, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
-            if (signal.aborted) return;
-            // Keep the nationwide archive in memory, project only nearby parks.
-            const view = target.getBounds().pad(.5);
-            const filter = japan ? ({bbox:[w,s,e,n]}) =>
-              view.intersects([[s-.25,w-.25],[n+.25,e+.25]]) : undefined;
-            L.geoJSON(data, {pane:'landBoundaries', interactive:false, filter,
-              style:{className:'land-'+key, color:source.color, weight:2.5,
-                fillOpacity:.14, dashArray:i ? '7 4' : null}}).addTo(layers);
-            note.textContent = source.label;
-          } catch {
-            if (!signal.aborted) note.textContent = source.label+' · unavailable';
-          }
-        });
-      }
+      const layers = entries.map((source,i) => boundaryLayer(target, source, key, legend, i > 0));
       function update() {
         const on = api.readLayers('')[key];
         button.setAttribute('aria-pressed', String(on));
-        if (enabled === (on && activated)) return;
-        enabled = on && activated;
-        if (enabled) refresh();
-        else {
-          stop();
-          entries.forEach((s,i) => notes[i].textContent = s.label);
-        }
+        for (const show of layers) show(on && activated);
       }
       button.onclick = () => {
         api.toggleLand(key);
         update();
       };
-      target.on('moveend', () => {
-        if (!enabled || (japan && !japanParks)) return;
-        stop();
-        timer = setTimeout(refresh, 180);
-      });
-      target.once('unload', stop);
       updates.push(update);
     }
     const sync = () => updates.forEach(update => update());
-    const stage = container.closest('.map-deck');
     stage.addEventListener('snow-layers-changed', sync);
     function activate() {
       activated = true;
@@ -218,9 +246,12 @@ window.SnowControls = (() => {
       region.onclick = () => target.setView(point, 10);
       panel.append(region);
     }
-    landControls(target, panel, true);
+    const legend = document.createElement('small');
+    legend.className = 'snow-key land-legend';
+    stage.append(legend);
+    landControls(target, stage, legend, true);
     let state = api.readLayers();
-    const buttons = stage.querySelectorAll('.map-quick button');
+    const buttons = stage.querySelectorAll('.map-quick button:not([data-land])');
     function render() {
       theme(stage, state);
       if (state.parcels) target.fire("showparcels");

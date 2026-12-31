@@ -1979,8 +1979,13 @@
     parcels.textContent = 'Other plots';
     parcels.title = 'Other cadastral plots';
     parcels.setAttribute('aria-label', parcels.title);
-    if (japan || row.cf === 'USA') SnowControls.landControls(target, groups, japan);
     const legend = document.getElementById('snowLegend');
+    const symbols = document.createElement('span');
+    symbols.style.display = 'contents';
+    legend.append(symbols);
+    if (japan || row.cf === 'USA') {
+      SnowControls.landControls(target, stage, legend, japan, row.deck === 'honshu' || row.lat < 41.5);
+    }
     const choices = panel.querySelectorAll('[data-preset]');
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:'Other cadastral plots'}];
@@ -2010,7 +2015,7 @@
         }
       }
       for (const b of choices) b.setAttribute('aria-pressed', String(selection.preset === b.dataset.preset));
-      legend.innerHTML = visible.map(symbol).join('');
+      symbols.innerHTML = visible.map(symbol).join('');
     }
     function change(state, focusVehicle) {
       saveLayers(state);

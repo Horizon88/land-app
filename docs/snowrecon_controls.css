@@ -162,3 +162,20 @@
 @media(max-width:600px){
   .map-deck.full #snowLegend {max-height:22dvh}
 }
+
+/* Keep the three boundary controls together, including in narrow desktop cards. */
+.map-deck .map-quick:has([data-land]) {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(100%,850px);
+}
+.map-quick:has([data-land]) .map-bases {grid-column:span 2}
+.map-quick [data-land]:disabled::before {display:none}
+.map-quick [data-land]:disabled {color:#bac9d5;cursor:default}
+.map-quick [data-land] small {display:block;font-size:11px}
+.map-deck:has([data-land]) {container-type:inline-size}
+@container (min-width:730px) {
+  .map-deck .map-quick:has([data-land]) {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+.map-deck .land-symbol[hidden], .land-legend:not(:has(.land-symbol:not([hidden]))) {display:none}
+.land-symbol::before {content:'';width:22px;border-top:3px solid var(--land-color)}
+.land-symbol.dashed::before {border-top-style:dashed}
