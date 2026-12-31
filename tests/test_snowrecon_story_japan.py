@@ -54,7 +54,7 @@ def test_snapshots_match_published_counts_and_cannot_support_claims():
     assert len(expected) == 454
     for key in ("jp_bit", "jp_ksi"):
         expected[notes["searches"][key][0]] = dict(town_text_hits=0)
-    sources = json.loads(jp.MANIFEST.read_bytes())["sources"]
+    sources = {k: v for k, v in json.loads(jp.MANIFEST.read_bytes())["sources"].items() if k.startswith("jp_")}
     assert {s["url"]: s["snapshot"] for s in sources.values() if "snapshot" in s} == expected
     for s in sources.values():
         if "snapshot" in s:

@@ -8,7 +8,7 @@ import snowrecon_story as story
 from snowrecon_inputs import ROOT, STORY, STORY_FACTS
 
 # Review all free text (including resort labels) and evidence before updating.
-REVIEWED = "9871adf36b76f6051ef80ab8887774dd41b2320bd3647be8910b1ffbd7abb1d2"
+REVIEWED = "4647ff94464ce9556abc6a984bdb2f32345d6001d58192e3da7080911d234893"
 
 
 def reviewed_digest():
@@ -18,8 +18,14 @@ def reviewed_digest():
     japan = sorted((ROOT / "docs/evidence/site_story_jp").glob("*.png"))
     assert {p.stem for p in japan} == {"HON-010-390", "HON-013-390", "HON-018-390", "HB-001-390"}
     images.extend(japan)
+    us = ROOT / "docs/evidence/site_story_us"
+    assert {p.name for p in us.iterdir()} == {
+        "README.md", "ASM-MT-0003B344CA919EF2-390.png",
+        "FSE-122-ID-773CACE2BBBFCB43-390.png", "MT-4794AFC2C63919B1-390.png",
+    }
+    images.extend(sorted(us.iterdir()))
     paths = [
-        ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources", "japan")
+        ROOT / "scripts" / ("snowrecon_story_" + f + ".json") for f in ("gazetteer", "wind", "sources", "japan", "us")
     ]
     paths.extend(ROOT / f for f in STORY_FACTS if (ROOT / f).exists())
     for path in paths + [ROOT / "docs/snowrecon_story.js", ROOT / "docs/snowrecon_us/land-status.js",
@@ -62,6 +68,10 @@ def check():
     assert reviewed_digest() == REVIEWED, "Unreviewed source or render"
     from snowrecon_story_japan import generate
     generate(check=True)
+    import snowrecon_story_us as us
+    us.generate(check=True)
+    safe(story.read(us.NOTES))
+    safe(us.LOG.read_text())
     safe(story.read("scripts/snowrecon_story_japan.json"))
     data = story.build()
     if (ROOT / STORY).read_text() != story.encode(data):

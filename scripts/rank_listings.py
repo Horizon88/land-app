@@ -121,6 +121,9 @@ def market_area(r):
     return region.title(), district if district != region else ""
 
 
+THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
+
+
 def thai_tenure(r):
     """Classify the interest offered, not just the underlying deed. Preserve raw tenure."""
     fields = ("tenure", "ownership", "land_ownership", "ownership_type", "title_deed", "deed_type",
@@ -150,19 +153,85 @@ def thai_tenure(r):
                          r"|(?:sold |sale )?with (?:a |the )?(?:thai )?company|thai company freehold)\b", text)):
         return "company_share"
     title_quality = r["nominee"].get("title_q") if isinstance(r.get("nominee"), dict) else None
+    # Thai numerals read like ASCII ones ("สัญญาเช่า ๑ ปี").
+    text = text.translate(THAI_DIGITS)
+    # A negated label ("ขายขาด ไม่ใช่ลีซโฮลด์", "not leasehold") is no lease evidence.
+    text = re.sub(r"(?:ไม่\s*ใช่|ไม่\s*ได้|มิ\s*ใช่)\s*(?:เป็น\s*)?(?:ลี[สซ]\s*โฮลด์?|สิทธิ์?\s*(?:การ\s*)?เช่า|สัญญา\s*เช่า|การ\s*เช่า)"
+                  r"|\b(?:not|non|no)\s*(?:a\s*)?lease(?:\s*hold)?\b", " ", text)
+    # A short contract attached to a sitting tenant is the tenant's, not the
+    # interest sold: "sold with tenant on a 10-year lease", "tenanted, 6 month
+    # lease agreement", "พร้อมผู้เช่า สัญญาเช่าระยะสั้น 1 ปี". Under 15 years
+    # or two years of months; anything longer is a lease being sold.
+    short = r"(?:(?<!\d)(?:[1-9]|1[0-4])\s*(?:ปี|years?\b|yrs?\b|y\b)|(?<!\d)(?:[1-9]|1\d|2[0-4])\s*(?:เดือน|months?\b))"
+    text = re.sub(rf"\b(tenant(?:ed|s)?)\b[^.;:!?]{{0,30}}?(?:\b(?:on|under|with|for)\s*|\(\s*)?(?:a\s*|an\s*)?{short}"
+                  r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", r"\1 ", text)
+    # An explicit sale of lease or tenancy rights or of a lease contract wins
+    # over everything else, before any tenant or option wording is removed:
+    # สิทธิ(์)การเช่า lease rights, สิทธิการเป็นผู้เช่า the right to be the
+    # tenant (never the end of กรรมสิทธิ์ ownership), เซ้ง lease transfer,
+    # ลีส/ลีซโฮลด์ leasehold, ขายสัญญาเช่า / สัญญาเช่าระยะยาว a lease contract
+    # for sale. In English any remaining "N-year lease" or "on (a) lease"
+    # describes the asset offered ("sea view land on a 10-year lease").
+    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
+            or re.search(r"(?<!กรรม)สิทธิ์?\s*(?:(?:ใน\s*)?การ\s*(?:เป็น\s*ผู้\s*)?)?เช่า|เซ้ง|ลี[สซ]\s*โฮลด์?"
+                         # ขาย/โอนสิทธิ์ผู้เช่า: selling or transferring the tenant's rights.
+                         r"|(?:ขาย|โอน)\s*สิทธิ์?\s*(?:การ\s*)?(?:เป็น\s*)?ผู้\s*เช่า|(?<!กรรม)สิทธิ์?ผู้\s*เช่า"
+                         r"|ขาย\s*สัญญา\s*เช่า|สัญญา\s*เช่า\s*ระยะ\s*ยาว"
+                         r"|\b(?:lease\s*(?:hold\s*)?rights?|rights?\s*of\s*(?:the\s*)?lease|lease\s*transfer"
+                         r"|leasing\s*rights?|assignment\s*of\s*(?:the\s*)?lease"
+                         r"|\d+\s*(?:years?|yrs?|y)\s*(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
+                         r"|(?<!or )(?<!and )on\s*(?:a\s*|an\s*)?(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?)\b",
+                         text)):
+        return "leasehold"
+    # Tenant and management marketing (rental income, a sitting tenant, a
+    # rental pool) describes how a home earns, not the interest being sold.
+    # Drop it first so it neither reads as a lease nor overrides a deed.
+    # Where it is present, an explicitly short contract (under 15 years or
+    # two years of months: สัญญาเช่า 1 ปี, "(10-year contract)") is the
+    # tenant's, so it goes too. Longer or open terms are a lease being sold.
+    tenanted = re.search(r"ผู้\s*เช่า|ค่า\s*เช่า|\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool"
+                         r"|programs?|programmes?|management|services?|guarantee[ds]?)\b|\btenant(?:ed|s)?\b", text)
+    text = re.sub(r"\b(?:rental|rent|leasing|letting)\s*(?:income|yields?|returns?|pool|programs?|programmes?"
+                  r"|management|services?|guarantee[ds]?|history|potential|business)\b"
+                  r"|\bready\s*to\s*(?:rent|lease|let)\b|\b(?:sold\s*)?with\s*(?:a\s*|an\s*|the\s*)?(?:sitting\s*|existing\s*)?tenants?\b"
+                  r"|\btenant(?:ed|s)?\b", " ", text)
+    # A bare สัญญาเช่า is the tenant's only right after the tenant phrase.
+    text = re.sub(rf"(?:รายได้\s*)?ค่า\s*เช่า|(?:พร้อม|มี)?\s*ผู้\s*เช่า(?:\s*(?:แล้ว|อยู่|เดิม))?(?:\s*{short})?"
+                  rf"(?:[\s,(]*(?:มี\s*)?สัญญา\s*เช่า(?:\s*ระยะ\s*สั้น(?:\s*{short})?|(?!\s*(?:\d|ระยะ))))?"
+                  r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
+    if tenanted:
+        text = re.sub(rf"สัญญา\s*เช่า\s*(?:ระยะ\s*(?:เวลา|สั้น)\s*)?{short}|สัญญา\s*เช่า\s*ระยะ\s*สั้น|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:a\s*|an\s*)?{short}"
+                      r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", " ", text)
+    # Lease contracts and terms also win before sale-or-rent options are
+    # removed: สัญญาเช่า lease contract, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
+    if re.search(r"สัญญา\s*เช่า|เช่า\s*(?:ระยะ\s*เวลา|\d{2}\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า"
+                 r"|\blease\s*(?:hold\s*)?(?:contract|agreement|term)\b", text):
+        return "leasehold"
     # A lease option does not make the sale price a lease premium. Remove
     # only the option wording so separate evidence of a lease still wins.
+    # Freehold is read from the same text: a dual offer alone stays unknown,
+    # but a deed or a standalone freehold claim elsewhere still counts.
     sale = r"(?:sale|free\s*hold)"
     lease = r"(?:long\s*(?:term\s*)?)?lease(?:\s*hold)?"
     either = r"\s*(?:or|and|&|/)\s*"
     offer = re.sub(rf"\b(?:{sale}{either}{lease}|{lease}{either}{sale}|lease\s+to\s+own)\b", "", text)
-    if (title_quality == "lease" or r.get("leasehold") is True or number(r.get("lease_years")) > 0
-            or re.search(r"\blease(?:\s*hold|d)?\b|\b30\s*(?:years?|yrs?|y)\s*term\b"
-                         r"|สิทธิการเช่า|เช่าระยะยาว|เช่า\s*30", offer)):
+    # Thai sale-or-rent offers ("ขาย/ให้เช่า", "ขาย หรือเช่า ระยะยาว",
+    # "ให้เช่า ขาย"). Either a connector or the rent verb ให้/ปล่อย must join
+    # them: a bare "เช่าระยะยาว ขาย…" across fields is a lease sale.
+    th_or = r"\s*(?:หรือ|และ|/|&)\s*"
+    rent = r"(?:ให้|ปล่อย)\s*เช่า(?:\s*ระยะ\s*ยาว)?"
+    offer = re.sub(rf"ขาย(?:{th_or}(?:ให้|ปล่อย)?\s*เช่า(?:\s*ระยะ\s*ยาว)?|\s*{rent})"
+                   rf"|(?:{rent}|เช่า(?:\s*ระยะ\s*ยาว)?(?={th_or}))(?:{th_or}|\s*)ขาย", "", offer)
+    if (re.search(r"\bleas(?:e|ed|es|ing|e\s*hold)\b|\bless(?:ee|or)s?\b"
+                  r"|\b\d{2}\s*(?:years?|yrs?|y)\s*(?:term|contract|tenure)\b|\b\d{2}\s*\+\s*\d{2}(?:\s*\+\s*\d{2})?\s*(?:years?\b|yrs?\b|y\b|ปี)"
+                  r"|เช่า\s*(?:ระยะ\s*ยาว|\d+\s*ปี)", offer)):
         return "leasehold"
-    if title_quality in ("ns3", "ns3g", "other") or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text):
+    # Any other rent or lease wording (for rent) leaves the offered
+    # interest unclear. It never counts as freehold.
+    if (title_quality in ("ns3", "ns3g", "other") or "เช่า" in offer
+            or re.search(r"\b(?:no|not) (?:chanote|freehold)\b|ไม่มีโฉนด", text)):
         return "unknown"
-    if (title_quality == "chanote" or r.get("freehold") is True or re.search(r"\b(?:free\s*hold|chanote?)\b|โฉนด", text)):
+    if (title_quality == "chanote" or r.get("freehold") is True or re.search(r"\b(?:free\s*hold|chanote?)\b|โฉนด", offer)):
         return "freehold"
     return "unknown"
 
@@ -204,6 +273,9 @@ def comparison(r):
     if not market_ask(r) or suspect_area(tp, size, usd):
         return 0, []
     rg, district = market_area(r)
+    if cf == "Thailand" and rg in THAI_ISLANDS:
+        # The whole island is the local market, whatever locality a portal adds.
+        district = ""
     if size <= 0:
         beds = number(r.get("beds"))
         if tp not in ("villa", "house", "apartment") or beds <= 0:
@@ -240,12 +312,21 @@ def comparison(r):
     return unit, keys
 
 
+VERIFY_REGIONAL = "⚠ verify price: far below regional asks"
+
+
 def local_key(key):
     return bool(key[2]) and isinstance(key[3], int)
 
 
+# market_area() puts these island amphoe in the region slot, so the
+# island-wide size band is their local market.
+THAI_ISLANDS = ("Koh Samui", "Koh Phangan", "Koh Chang")
+
+
 def district_key(key):
-    return local_key(key) and len(key) > 4 and bool(key[4])
+    return local_key(key) and (len(key) > 4 and bool(key[4])
+                               or key[0] == "Thailand" and key[2] in THAI_ISLANDS)
 
 
 def peer_stats(values, unit):
@@ -271,7 +352,7 @@ def flag_thai_price_outliers(rows, urls):
         region, district = market_area(r)
         # The island amphoe are normalized into the region slot. Never
         # substitute a province-wide median for a missing district.
-        if region in ("Koh Samui", "Koh Phangan", "Koh Chang"):
+        if region in THAI_ISLANDS:
             district = ""
         elif not region or not district:
             continue
@@ -474,6 +555,9 @@ def bench_keys(r, basis, size):
     """Finest first. Each level is (level, banded key, all-size key)."""
     cf = r.get("cf")
     region, district = market_area(r)
+    if cf == "Thailand" and region in THAI_ISLANDS:
+        # As in comparison(): the island is one market, whatever the locality.
+        district = ""
     limits = BENCH_BANDS.get(basis[:4])
     band = bisect_right(limits, size) if limits else None
     basis = (basis, tenure_pool(r))
@@ -678,6 +762,13 @@ def bench_deal(r):
     # still checks suspect areas/prices, but never awards another deal bonus.
     if th_local_comps.applies(r):
         return False
+    # Nor may it promote a Thai condo without a supported local comp: a
+    # regional, indicative or thin comp already declined the price signal,
+    # and a missing one means no local pool was deep enough to judge it.
+    comp = r.get("comp") or {}
+    if r.get("cf") == "Thailand" and (comp.get("scope") not in ("area", "radius") or comp.get("confidence") == "low"
+                                      or number(comp.get("n")) < MIN_LOCAL_PEERS):
+        return False
     b = r.get("bench") or {}
     disc = number(b.get("disc"))
     return bool(not b.get("flag") and disc >= DEAL_DISCOUNT
@@ -767,6 +858,7 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         # A same-district apartment pool beats a region-wide view match.
         keys.sort(key=district_key, reverse=True)
     floor_percentile = .5 if "comp_thin_n" in r else 0
+    unverified = False
     for key in keys:
         values = cohort.values if cohort else groups.get(key)
         if not values:
@@ -775,15 +867,26 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         ratio = unit / mid
         local = bool(cohort.radius_km) if cohort else district_key(key)
         n = len(values) - 1
-        if (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local):
-            # Regional estimates never supply a local price signal.
-            if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
-                r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
-            break
-        if ratio < .2:
+        regional = (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local)
+        # A typo or bait price is implausible against any pool. Thai radius
+        # cohorts without a local radius keep the 5% district land screen.
+        if ratio < .2 and not (cohort and regional):
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
+            break
+        if ratio < .2:
+            # Distant regional asks are too loose to penalize a cheap Thai
+            # plot or home, but it must be verified before any promotion.
+            warnings.append(VERIFY_REGIONAL)
+            unverified = True
+        if regional:
+            # Regional estimates never supply a local price signal.
+            if (cohort or local_key(key)) and .2 <= ratio <= MAX_LOCAL_RATIO:
+                r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
+                if not cohort:
+                    # Judge a clean row as if priced at parity, like a thin local pool.
+                    floor_percentile = .5 if ratio <= 1 else cheaper
             break
         indicative = indicative_only(r, n, local)
         if (cohort or local_key(key)) and not blocked and ratio <= MAX_LOCAL_RATIO:
@@ -860,12 +963,13 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and (
+    eligible = not blocked and not unverified and (
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.
+    # Far below regional asks holds back promotion only, never the floor.
     soft = r.get("pin_flag") == "at sea" or (
-        not warnings and round(points + w["percentile"] * floor_percentile) >= 25)
+        warnings in ([], [VERIFY_REGIONAL]) and round(points + w["percentile"] * floor_percentile) >= 25)
     r["rank_tier"] = ("weak" if blocked or (result < 25 and not soft) else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -1005,8 +1109,11 @@ def prepare_feeds(rows):
         # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
             # A benchmark flag needs no reason line: the app reads bench.flag.
+            # The regional price warning has no flag, so it keeps its line.
             if row.get("price_suspect"):
                 row["rank_reasons"] = row["rank_reasons"][:1]
+            elif VERIFY_REGIONAL in row.get("rank_reasons", ()) and not bench_flag(row):
+                row["rank_reasons"] = [VERIFY_REGIONAL]
             else:
                 row.pop("rank_reasons", None)
             # Thai plots and homes always carry their computed basis. Other

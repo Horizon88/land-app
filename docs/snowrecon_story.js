@@ -229,6 +229,26 @@ function sentences(r, conflict, diligence) {
         : r.aspect
           ? "The slope gets " + sun[r.aspect.octant] + "."
           : "";
+  if (h.startsWith("Mapped location: ")) {
+    const location = h.slice("Mapped location: ".length).replaceAll(" / ", " and ");
+    const mapped = f.easements?.value === "mapped overlap, recording unverified";
+    const placeLine = name
+      ? "The marker falls inside the mapped boundary of " +
+        name +
+        ", which opened in " +
+        f.resort.opened +
+        "."
+      : "This site in " + location + (road || " has no confirmed road distance.");
+    const risk =
+      f.easements?.value === "boundary alignment review"
+        ? "Check the survey because a tiny overlap on the easement map may reflect boundary misalignment."
+        : mapped
+          ? "A mapped easement overlaps the site, but its deed terms are unverified."
+          : name
+            ? "Ski rights and sale availability are unknown."
+            : use;
+    return [placeLine, terrain, risk, verdict].filter(Boolean);
+  }
   return [intro, terrain, use, verdict].filter(Boolean);
 }
 export function storyBlock(data, esc) {
@@ -272,7 +292,9 @@ export function storyBlock(data, esc) {
         ? "Municipal resort · company operator"
         : r.sweet
           ? "Ranch entity · PAD-US overlap " + r.sweet.pad_m2 + " m²"
-          : "Owner type " + (f.owner_type?.value || "unknown"),
+          : f.owner_type?.sources?.[0]?.kind === "blm"
+            ? "BLM map classifies the site as private · title unverified"
+            : "Owner type " + (f.owner_type?.value || "unknown"),
       "sale " +
         (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
       "easements " + (f.easements?.value || "unknown"),
