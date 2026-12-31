@@ -1466,7 +1466,7 @@
       link.textContent=label;
       panel.append(link);
       // Fetches can complete in any order. Keep the latest evidence first.
-      const order=['data-ut65','data-ut63','data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
+      const order=['data-west67','data-ut65','data-ut63','data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
       const previous=order.slice(0,order.indexOf(attribute)).reverse()
         .map(key=>body.querySelector('['+key+']')).find(Boolean);
       if (previous) previous.after(panel);
@@ -1478,7 +1478,9 @@
   const utFollowIds=new Set(["UT-WEBER-230440009--230440010", "RICH-UT-RICH-26-24-000-0001", "UT-IRON-D-0316-0319-0000", "RICH-UT-WEBER-230110005", "UT-SEVIER-4-344-1--4-344-7", "UT-SEVIER-5-82-5--5-83-1", "UT-SEVIER-5-80-6", "UT-PIUTE-04-0005-0440"]);
   const ut63Ids=new Set(["RICH-UT-WEBER-230110005", "RICH-UT-RICH-26-24-000-0001", "UT-SEVIER-4-343-3--4-343-4", "UT-WASATCH-00-0013-3368", "UT-WASATCH-00-0020-1820--00-0020-1821", "UT-SEVIER-5-2-14--5-2-3"]);
   const ut65Ids=new Set(["RICH-UT-WEBER-230110005", "UT-SEVIER-4-275-5", "UT-SUMMIT-PCH-2-D", "UT-WASATCH-00-0007-8597", "UT-SEVIER-5-80-8--5-80-9", "UT-SANJUAN-27S25E060000--27S25E062400", "UT-SANPETE-6238--6239", "UT-SEVIER-4-158-1--4-158-6", "UT-SEVIER-5-79-4--5-80-7"]);
+  const west67Ids=new Set(["RICH-UT-WEBER-230110005", "SC-53077-15131941001-15133011001", "WEC-41037-38S20E000001900-38S20E000004900", "NW-ID-RP58N02W042400A-RP58N02W044200A", "WW-53041-037550000000", "SC-53077-16142111001-16142811001", "WEC-06049-026-010-022-000-026-030-006-000", "WEC-41037-39S20E000004200-39S20E000004301", "EOR-41025-31S34E000000700-31S34E000000800", "EOR-41025-36S32VE000000500", "EOR-41063-200954-3000-201009-9100", "EOR-41023-14S32E00400-14S32E01704", "NV-SHADOW-AE81907E11771EA2", "UT-SEVIER-5-82-3--5-82-4", "EOR-41023-09S27E04200-10S27E00601", "EOR-41023-12S33E02700-12S33E03200", "EOR-41063-197629-1502-197681-2400", "NW-ID-RP59N01W192100A-RP59N01W194200A-RP59N01W194650A", "SC-53039-05111900000100-05111900000200", "UT-WASATCH-00-0017-2499", "WEC-41037-39S20E000002400-39S21E000002100", "EOR-41001-09S44E03300-09S44E03700", "EOR-41025-32S33E000000402-32S33E000000800", "UT-SEVIER-5-79-5--5-79-9", "EOR-41023-12S29E00800-12S29E01903", "EOR-41023-12S31E00800-12S31E01900", "EOR-41023-14S32E00201-14S32E01706", "WEC-53037-20-17-22000-0003-20-17-22030-0001", "NV-SHADOW-CBE18A0925A0C721", "WEC-53037-20-16-11000-0001-20-16-12000-0001", "EOR-41025-32S33E000000401-32S33E000000600", "SC-41065-3S_14E_0_2300-3S_14E_0_2400", "SC-53039-04112700000900-04112800000100", "WEC-41037-36S20E000000101-36S21E000002000", "UT-SEVIER-4-158-2--4-158-3", "UT-SEVIER-5-83-2--5-83-3"]);
   function showParcelReview(id) {
+    if (west67Ids.has(id)) showRankPanel(id,'west67','data-west67','Snow floor and parcel evidence');
     if (ut65Ids.has(id)) showRankPanel(id,'ut65','data-ut65','House, terrain and resort evidence');
     if (ut63Ids.has(id)) showRankPanel(id,'ut63','data-ut63','Utah checks and outstanding questions');
     if (utFollowIds.has(id)) showRankPanel(id,'ut-follow','data-ut-follow','Boundary, parcel and terrain evidence');
