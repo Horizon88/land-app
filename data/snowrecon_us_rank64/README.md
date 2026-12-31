@@ -19,7 +19,7 @@ The three pinned operating extracts were checked before terrain analysis. No par
 All five IRS extracts were reachable. The #508 club selection uses subsection 07 or NTEE N68. Only exact normalized names or complete mailing tuples count. No positive match was found. An incomplete result means one or both comparisons could not be completed. The Klickitat block test compares a nonempty name plus the complete normalized county field in memory. A matching block does not establish parent-company affiliation. The review stores only classification, anonymous block numbers, flags and geometry measurements.
 
 - Bonner zoning and subdivision layers were checked. Klickitat zoning and Wallowa industrial/commercial zoning returned no intersection on the checked footprints. Coverage is incomplete. The public Lake and Modoc searches yielded no applicable zoning or subdivision map. Grant parcel zoning was checked. The official permit and development checks remain unresolved.
-- Chelan parcel and zoning metadata timed out on atlas.co.chelan.wa.us. Ranks 262, 295, 302, 312 and 313 retain pending_retry. Washington state data show a positive improvement value on 241910000050 at 313. At 266, 06111900000200 has improvements and at least three times the local median assessed value per acre. Missing fields are unknown.
+- Chelan parcel and zoning metadata timed out on atlas.co.chelan.wa.us. Ranks 262, 295, 302, 312 and 313 retain pending_retry. Washington state data show a positive improvement value on 241910130000 at 313. At 266, 06111900000200 has improvements and at least three times the local median assessed value per acre. Missing fields are unknown.
 
 ## Connected layouts
 
