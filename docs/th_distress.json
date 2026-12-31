@@ -3,7 +3,7 @@
  "counts": {
   "thai_rows": 24146,
   "npa_rows": 10920,
-  "score_ge_30": 11031,
+  "score_ge_30": 11030,
   "score_ge_50": 5953,
   "score_ge_70": 684,
   "by_province": {
@@ -26,7 +26,7 @@
    "Ayutthaya": 136,
    "Khon Kaen": 128,
    "Phetchabun": 127,
-   "Surat Thani": 81,
+   "Surat Thani": 80,
    "Narathiwat": 80,
    "Chachoengsao": 75,
    "Ubon Ratchathani": 75,
@@ -102,13 +102,13 @@
    "src:fazwaz": 5,
    "src:fazwaz-southth": 5,
    "src:fazwaz-cent-east": 4,
-   "src:teedin108_th": 4,
+   "src:teedin108_th": 3,
    "src:bkk-rooftop": 2
   },
   "by_reason": {
    "NPA / AMC origin": 10920,
-   "below province median": 4843,
-   "stale on market": 3337,
+   "below province median": 4842,
+   "stale on market": 3336,
    "below appraisal": 558,
    "price cut": 130,
    "urgent-sale keywords": 30,
@@ -119,7 +119,7 @@
   "by_distress_type": {
    "bank_npa": 6187,
    "amc_npa": 4733,
-   "listing": 111
+   "listing": 110
   }
  },
  "top": [
