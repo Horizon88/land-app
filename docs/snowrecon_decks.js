@@ -130,7 +130,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     if(tab==='hok-b71') {
       const belt=await import('./snowrecon_hok_b71.js');
       const road=await import('./snowrecon_hok_b71_r2.js');
-      return [...await belt.cards(readJSON), ...await road.cards(readJSON)];
+      const gaps=await import('./snowrecon_hok_b71_r3.js');
+      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);

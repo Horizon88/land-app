@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Terrain gaps and public roads</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0c1c26;
+      color: #e2edf2;
+      font: 16px/1.5 system-ui;
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    small,
+    a,
+    summary,
+    header {
+      color: #7ee3cd;
+    }
+    header {
+      letter-spacing: 0.13em;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #507082;
+      background: #183544;
+      color: white;
+      padding: 9px;
+      border-radius: 7px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    nav {
+      margin: 10px 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    svg {
+      background: #132c38;
+      width: 100%;
+      border-radius: 12px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    section > * {
+      min-width: 0;
+    }
+    article,
+    details {
+      border-top: 1px solid #36515e;
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      margin: 0.5rem 0 1rem;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 9px;
+      text-align: left;
+      border-bottom: 1px solid #36515e;
+      min-width: 110px;
+      overflow-wrap: normal;
+    }
+    td:first-child,
+    th:first-child {
+      position: sticky;
+      left: 0;
+      background: #0c1c26;
+      min-width: 64px;
+    }
+    #summary {
+      font-size: 14px;
+    }
+    #summary p {
+      margin: 0 0 8px;
+    }
+    footer {
+      font-size: 1.2rem;
+      margin: 24px 0;
+      color: #ffe693;
+    }
+    @media (max-width: 710px) {
+      section {
+        display: block;
+      }
+      body {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+  <header>SNOWRECON / HOKKAIDO · B71 / 03</header>
+  <h1>Which routes avoid the gaps?</h1>
+  <p>
+    Seven layouts at 洞爺湖町 have complete lift corridors and 16 return tracks.
+    All seven miss the snow floor. In the other 22 layouts the missing terrain
+    reaches the proposed route. No passes or leads.
+  </p>
+  <select id="pick" aria-label="Layout or terrain line"></select>
+  <section>
+    <div>
+      <nav id="layers"></nav>
+      <svg
+        viewBox="0 0 400 390"
+        aria-label="North up. Lift and return with lot boundaries and road distances"
+      ></svg>
+      <small
+        >North up · Gold lift, blue return, white lot edges. Rose shading shows
+        missing DEM1A inside the lots. The base marker shows the gap class.
+        Green means a complete route, pink a void and grey a coarse line. Dashed
+        lines show distances to OSM and confirmed GSI roads. Orange outlines the
+        lift corridor checked for blockers.</small
+      >
+    </div>
+    <article id="summary"></article>
+  </section>
+  <details>
+    <summary>Getting there and contacts within 5 m</summary>
+    <div id="extra"></div>
+  </details>
+  <h2>29 layouts with incomplete elevation data</h2>
+  <p>
+    All required DEM1A tiles were pinned. The 22 layouts without interior
+    elevations have no native lift or vote tracks. Their counts describe the
+    coarse route witness only. Missing votes are unknown. The seven measured
+    layouts have zero void pixels on the selected routes, including their 10 m
+    corridors.
+  </p>
+  <div id="gap"></div>
+  <h2>Road evidence for the 20 highest drops</h2>
+  <p>
+    These are sampled terrain lines. None fits the eligible lot inventory. A
+    public road within 1,000 m is required for a normal pass. Only a sole road
+    shortfall receives road review at the confirmed distance, pending title and
+    access checks. An OSM track or mixed GSI class cannot establish public
+    status. Plowing and legal access are unknown.
+  </p>
+  <p>
+    GSI distances are to actual confirmed features. Where the tile budget leaves
+    gaps, the range gives the lower bound and the closest confirmed feature. The
+    exact nearest distance remains unknown there.
+  </p>
+  <div id="front"></div>
+  <h2>What blocks the best 50 bounds?</h2>
+  <p>
+    Hectares within the 10 m lift corridor. Layers can overlap. 道有林 is a
+    municipal hold, not a mapped forest boundary. All 50 corridors intersect
+    protection forest and national forest. A zero in the lot-cap column means
+    the corridor is already uncovered with all eligible lots combined. Track
+    intersections are recorded separately in metres.
+  </p>
+  <div id="blocks"></div>
+  <details>
+    <summary>Search coverage and controls</summary>
+    <div id="counts"></div>
+    <p>
+      Rechecked 10,923 lines in distance bands from Niseko, Rusutsu and Furano.
+      None fits even after allowing five connected lots. A native profile alone
+      cannot establish a return. The 166 low coarse near misses from the first
+      search remain unresolved.
+    </p>
+    <p>
+      All 165 earlier measurements and 34 layouts reproduced. The earlier
+      洞爺湖町 base still measures 193.99702364375156 m and 16/16 votes, with
+      107 cm against 159.409882813857 cm. The earlier nearest road control
+      remains 1987.3910462802137 m. 小樽 wait and 伊達 hold retained. No
+      grouping before registry verification. Rules 6 and 7 cover US sites.
+    </p>
+    <p>
+      Sources include GSI DEM1A and experimental_rdcl, G02, A13, A45, ©
+      OpenStreetMap contributors, OpenSkiMap and the pinned municipal inventory.
+      No void filling. No changes to the live gates.
+    </p>
+    <a href="snowrecon_hok_b71_r3.json">Survey data</a> ·
+    <a href="snowrecon_hok_b71_r3_ledger.json">Native checks and tile pins</a> ·
+    <a href="snowrecon_hok_b71_r2.html">Earlier survey</a>
+  </details>
+  <footer>
+    Edmund's road answer may change this table; nothing here assumes it.
+  </footer>
+  <script type="module">
+    import { notes } from "./snowrecon_hok_b71_r3.js";
+    import { travel } from "./snowrecon_hok_b71_r2.js";
+    const d = await (await fetch("snowrecon_hok_b71_r3.json")).json(),
+      all = [...d.cards, ...d.frontier],
+      el = (id) => document.getElementById(id),
+      pick = el("pick");
+    const table = (labels, rows) =>
+      '<div class="scroll"><table><thead><tr>' +
+      labels.map((s) => "<th>" + s + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (r) => "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table></div>";
+    const link = (x) => '<a href="#' + x.id + '">' + x.id.slice(0, 8) + "</a>";
+    const distance = (r) => (r.exact ? String(r.m) : r.lower + " – " + r.m);
+    for (const x of all)
+      pick.add(
+        new Option(
+          x.town
+            ? x.town + " · " + x.lots.length + " lots · " + x.id.slice(0, 8)
+            : "Line " + x.id + " · " + x.drop.toFixed(1) + " m",
+          x.id,
+        ),
+      );
+    function render() {
+      const x = all.find((x) => x.id === location.hash.slice(1)) || all[0],
+        r = x.road,
+        p = x.point,
+        o = r ? r.osm : x.osm;
+      pick.value = x.id;
+      const rings = (g) =>
+        g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+      const layers = {
+        Gap: (x.voidPolygons || []).flatMap(rings),
+        Cover: (x.members || []).flatMap(rings),
+        Blockers: r ? rings(x.corridor) : [],
+        Triple: [x.line, x.track],
+        Road: [[p, o.point], ...(r ? [[p, r.point]] : [])],
+      };
+      const pts = Object.values(layers).flat(2),
+        scale = Math.cos((p[1] * Math.PI) / 180);
+      const xx = pts.map((q) => q[0]),
+        yy = pts.map((q) => q[1]),
+        cx = (Math.max(...xx) + Math.min(...xx)) / 2,
+        cy = (Math.max(...yy) + Math.min(...yy)) / 2;
+      const k =
+        350 /
+        Math.max(
+          scale * (Math.max(...xx) - Math.min(...xx)),
+          Math.max(...yy) - Math.min(...yy),
+        );
+      const xy = (q) => [200 + (q[0] - cx) * scale * k, 195 - (q[1] - cy) * k];
+      const svg = document.querySelector("svg");
+      svg.innerHTML =
+        Object.entries(layers)
+          .map(
+            ([key, paths]) =>
+              '<g id="g' +
+              key +
+              '">' +
+              paths
+                .map(
+                  (line, i) =>
+                    '<path d="M' +
+                    line.map(xy).join("L") +
+                    '" fill="' +
+                    (key === "Gap" ? "#794052" : "none") +
+                    '" stroke=""' +
+                    {
+                      Gap: "#ac5970",
+                      Blockers: "#ff914d",
+                      Cover: "white",
+                      Road: i ? "white" : "#ff91b7",
+                      Triple: i ? "#5acaff" : "#ffd873",
+                    }[key] +
+                    '" stroke-width="' +
+                    (key === "Blockers" ? 6 : key === "Triple" ? 3 : 1.5) +
+                    '" stroke-dasharray="' +
+                    (key === "Road" ? "5 3" : "none") +
+                    '"/>',
+                )
+                .join("") +
+              "</g>",
+          )
+          .join("") +
+        '<g><circle cx="' +
+        xy(p)[0] +
+        '" cy="' +
+        xy(p)[1] +
+        '" r="6" fill="' +
+        (r ? "#bbcad3" : x.trial ? "#67eeab" : "#ff91b7") +
+        '"/></g>';
+      el("layers").replaceChildren();
+      for (const key of Object.keys(layers)) {
+        const btn = document.createElement("button"),
+          g = el("g" + key);
+        btn.textContent = key;
+        btn.setAttribute("aria-pressed", true);
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", !g.style.display);
+        };
+        el("layers").append(btn);
+      }
+      const summary = el("summary");
+      summary.replaceChildren();
+      if (x.trial) {
+        const a = document.createElement("a");
+        a.href = "index.html?plot=" + x.id + "#snowrecon-hok-b71";
+        a.textContent = "Open in Plot Swipe ↗";
+        summary.append(a);
+      }
+      const lines = r
+        ? [
+            "Line " + x.id + " · no clearable cover",
+            x.label +
+              " · G02-12 " +
+              x.base.mesh["G02-12"] +
+              " cm · " +
+              ("base" in x.profile ? "DEM1A" : "coarse") +
+              " elevation",
+            "GSI " + r.kind + " " + distance(r) + " m",
+            "OSM " + o.way + " · " + o.kind + " " + o.m + " m",
+            "Uncovered " + d.blockers.rows[x.id].uncoveredHa + " ha",
+            "Coarse drop " +
+              x.drop +
+              " m · bound " +
+              x.bound +
+              " m · " +
+              x.grade +
+              "°",
+            "Clear view · " + (x.view.clear.join(", ") || "none"),
+            ...Object.entries(x.km).map(([k, v]) => k + " " + v + " km"),
+          ]
+        : x.trial
+          ? notes(x).slice(0, -7)
+          : [
+              x.town + " · " + x.status,
+              "No native track or snow verdict. OSM " +
+                o.kind +
+                " " +
+                o.m +
+                " m",
+              ...Object.entries(x.witnesses).map(
+                ([k, v]) =>
+                  "Line " +
+                  k +
+                  " · void pixels " +
+                  Object.entries(v)
+                    .map(([name, [total, n]]) => name + " " + n + "/" + total)
+                    .join(", "),
+              ),
+            ];
+      for (const line of lines) {
+        const a = document.createElement("p");
+        a.textContent = line;
+        summary.append(a);
+      }
+      el("extra").textContent =
+        (r ? "Lift corridor centroid" : "Lot union centroid") +
+        " · " +
+        travel(x).join(" / ");
+      if (!r)
+        el("extra").insertAdjacentHTML(
+          "beforeend",
+          table(
+            ["Contact", "Gap m", "Shared m", "Area m²", "Strip"],
+            Object.entries(x.contacts).map(([k, v]) => [
+              k.slice(0, 12),
+              v.gap,
+              v.shared,
+              v.area,
+              v.strip,
+            ]),
+          ),
+        );
+      document.body.dataset.ready = x.id;
+    }
+    pick.onchange = () => {
+      history.replaceState(null, "", "#" + pick.value);
+      render();
+    };
+    window.onhashchange = render;
+    el("gap").innerHTML = table(
+      ["Layout", "Town", "Lots", "Outcome", "Median m", "p25 m", "Votes"],
+      d.cards.map((x) => [
+        link(x),
+        x.town,
+        x.lots.length,
+        x.status,
+        x.trial?.median ?? "unknown",
+        x.trial?.p25 ?? "unknown",
+        x.trial?.votes ?? "unknown",
+      ]),
+    );
+    el("front").innerHTML = table(
+      [
+        "Line",
+        "Bound m",
+        "Snow",
+        "G02-12 cm",
+        "GSI m",
+        "OSM way",
+        "OSM m",
+        "Uncovered ha",
+        "Band km",
+        "Clear view",
+      ],
+      d.frontier.map((x) => [
+        link(x),
+        x.bound,
+        x.label,
+        x.base.mesh["G02-12"],
+        distance(x.road),
+        x.road.osm.way + " " + x.road.osm.kind,
+        x.road.osm.m,
+        d.blockers.rows[x.id].uncoveredHa,
+        x.band + "–" + (x.band + 10),
+        x.view.clear.join(", ") || "none",
+      ]),
+    );
+    el("blocks").innerHTML = table(
+      [
+        "Line",
+        "Bound m",
+        "道有林 hold",
+        "保安林",
+        "国有林",
+        "A45",
+        "Buildings",
+        "Piste",
+        "Lift",
+        "Resort",
+        "Winter sports",
+        "Lot cap",
+        "Uncovered",
+      ],
+      d.blockers.top.map((j) => {
+        const b = d.blockers.rows[j];
+        return [
+          j,
+          b.bound,
+          ...[
+            "道有林 hold",
+            "hoan",
+            "kokuyu",
+            "A45",
+            "building",
+            "piste",
+            "lift",
+            "resort",
+            "winter",
+          ].map((k) => b[k].ha),
+          b.overFiveHa,
+          b.uncoveredHa,
+        ];
+      }),
+    );
+    el("counts").innerHTML =
+      table(["Native line outcome", "Count"], Object.entries(d.counts)) +
+      d.newDEM +
+      " new DEM keys · " +
+      d.newRoad +
+      " new road keys · " +
+      d.reopened +
+      " of 503 deferred cells reopened";
+    render();
+  </script>
+</html>
