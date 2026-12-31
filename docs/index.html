@@ -1581,7 +1581,39 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await Promise.allSettled([loadWest(),loadInholdings()]); // Independent optional decks.
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
-  let honshuEdge, honshuOrder={};
+  let honshuEdge, honshuOrder={}, honshuLots={};
+  function honshuLotPanel(pid){
+    const c=honshuLots[pid];
+    if(!c) return /^HON-\d{3}$/.test(pid)?'<div class="snow-metrics">Search area · not a plot · lot evidence unavailable</div>':'';
+    const t=c.terrain, rows=c.lots;
+    const pct=x=>+(x*100).toFixed(4)+'%';
+    const labels={numbered:'numbered lots',national:'national forest ('+c.basis+')',strip:'mapped road/water',arbitrary:'placed arbitrary sheets',unexplained:'unexplained'};
+    const keys=Object.keys(labels).sort((a,b)=>c.shares[b]-c.shares[a]);
+    const dominant=keys[0];
+    const reason=honshuOrder[pid]?.operating_resort;
+    const count=rows.filter(p=>p.outline).length;
+    const risk=rows.filter(p=>p.buildings>0).length;
+    const table=rows.map((p,i)=>{
+      const flags=Object.entries(p.flags).filter(([,v])=>v[0]>0).map(([k,[area,depth]])=>
+        (k==='06'?'A12':'A13')+' '+k+' '+area+' m²'+(depth===null?'':' · depth ≤ '+depth+' m')).join(' · ');
+      return `<tr><td>${escHtml(p.所在)} <b>${escHtml(p.地番)}</b><br>${p.outline?'Outline':'Neighbour'}${p.shared_edge_m?`<br>Added by replay · ${p.shared_edge_m} m shared edge`:''}</td>
+        <td>${p.area_m2} m²<br>${flags||'No mapped A13 08/09/10 or A12 06 overlap'}<br>Resort / ski features ${p.resort_m2} m² · OSM buildings ${p.buildings} · subdivision ${escHtml(p.subdivision)}</td></tr>`;
+    }).join('');
+    return `<section id="honshuLots" class="snow-metrics" style="overflow-wrap:anywhere">
+      <strong style="color:${c.label.startsWith('Search')?'#ffca76':'#9be3dd'}">${escHtml(c.label)}</strong>
+      ${reason?.status==='operating'&&!honshuOrder[pid].verified_status?`<div class="honshu-fail">Not a lead: resort or club land · marker inside operating ${escHtml(reason.name_ja||reason.name_en)}.</div>`:''}
+      <div>${rows.length?`${count} outline lots · ${rows.length-count} neighbours · ${risk} lots with mapped buildings`:`No lot outlines · ${labels[dominant]} ${c.shares[dominant]*100}%`}</div>
+      ${rows.length>c.previous?`<p>MOJ 2026 XML shows ${rows.length} lots. The earlier count was ${c.previous}. The old search window missed ${rows.length-c.previous} shared-edge neighbour${rows.length-c.previous===1?'':'s'} beyond its boundary. The outline lots are unchanged.</p>`:''}
+      ${c.xml?'':'<p>Historical MOJ 2026 inventory only. Local XML unavailable for replay.</p>'}
+      <div style="font-size:12px">${keys.map(k=>labels[k]+' '+pct(c.shares[k])).join(' · ')}</div>
+      <details><summary>${rows.length?'See lot numbers and flags':'Why the map has gaps'}</summary>
+      <p>MOJ 2026 · solid outlines intersect the area. Thin outlines are shared-edge neighbours. Hatching marks land-use, building or ski-feature overlap. Tap a lot for its 地番. No ownership grouping. Assessed value unknown.</p>
+      <p>${c.arbitrary_counts?c.arbitrary_counts[0]+' matching arbitrary-coordinate sheets · '+c.arbitrary_counts[1]+' lot numbers':'Locality match unavailable'}. No placement or area inferred. A13 2015 national forest cross-check on the uncovered area · ${c.a13_08_uncovered*100}% of outline. AMX 2024 display skipped under disk guard.</p>
+      ${t?`<p>Historical group · ${t.indices.length} lots${t.indices.length>5?' · over the five-lot limit':''} · ${t.dem} · relief ${t.relief_m} m · return ${t.return_15_25_m} m. Above 35° · ${t.pct_35p}% · longest run ${t.steep_max_run_m} m. Slopes above 30° draining to the return · ${t.above30_m2} m² · longest run ${t.above30_run_m} m. Exposure screen only.</p>`:''}
+      ${table?`<div style="max-height:42vh;overflow:auto"><table style="width:100%;table-layout:fixed;font-size:12px"><thead><tr><th>所在 / 地番</th><th>Area and flags</th></tr></thead><tbody>${table}</tbody></table></div>`:''}
+      </details></section>`;
+  }
+
   function honshuReasons(r){
     if(r.deck!=='honshu') return '';
     const entry=honshuOrder[r.snowrecon_id];
@@ -3929,6 +3961,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         .then(([m,d])=>{snowStory=m.storyBlock(d,escHtml);}).catch(()=>console.warn('Site context unavailable')),
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
+      readJSON('snowrecon_honshu_cardlots.json').then(d=>{honshuLots=d.cards;}).catch(e=>console.warn('Lot evidence unavailable',e)),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       SnowReconMap.load(),loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
     for(const r of DATA){
@@ -4476,15 +4509,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.edge) return '';
     if(r.deck==='honshu'){
       const label=r.name===r.snowrecon_id?'Unnamed site':escHtml(r.name);
-      const pending=r.t==='OSM footprint, not a parcel';
       const depth=r.amedas_max_cm==null?'unverified':r.amedas_max_cm+' cm';
       return `<div class="snow-metrics">
         <strong>${r.name?.includes('スキー場')?'Disused ski area':'Disused lift site'} · ${label}</strong>
         <div>Base ${r.base_m} → top ${r.top_m} m · Morioka ${r.morioka_km} km</div>
         <div>${escHtml(r.desc)} · ${r.amedas_id} normal max depth ${depth}</div>
-        <div>${escHtml(r.t)}${pending?' · parcel outline pending':''} · Prefectural forest unverified</div>
+        <div>${escHtml(honshuLots[r.snowrecon_id]?.label||'Search area · not a plot')} · Prefectural forest unverified</div>
         ${iwateContext(r.snowrecon_id)}
-        <a class="btn" href="snowrecon_honshu_swarm_a.html#${r.snowrecon_id}" target="_blank" rel="noopener">MOJ 2026 · resort parcel map ↗</a>
+        <a class="btn" href="snowrecon_honshu_swarm_a.html#${r.snowrecon_id}" target="_blank" rel="noopener">Historical MOJ 2026 · resort parcel map ↗</a>
         <details><summary>OSM ways (${r.osm_ids.length}) · T-bar source · disused OSM aerialway</summary>
         ${r.osm_ids.map(id=>`<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/way/${id}/history">${id}</a>`).join(' · ')}
         <br>Lift tags do not establish resort closure or access rights.</details></div>`;
@@ -8064,7 +8096,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <div id="snowLayerGroups"></div>
         </section>
         <small id="snowLegend" aria-live="polite"></small>
-        <small>${r.deck==='resort-belt'&&!r.resolution?'Terrain marker · parcel outline pending. ':r.deck==='honshu'?escHtml(r.t)+' · ':''}Boundaries do not confirm ownership or clearing rights.</small>
+        <small>${r.deck==='resort-belt'&&!r.resolution?'Terrain marker · parcel outline pending. ':r.deck==='honshu'?escHtml(honshuLots[pid]?.label||(r.edge?r.t:'Search area · not a plot'))+' · ':''}Boundaries do not confirm ownership or clearing rights.</small>
         </div>`;
     }
     const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
@@ -8075,6 +8107,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'} option`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
+        ${honshuLotPanel(pid)}
         ${landRank.panel(groupOptions,active,snowIdx+1,snowMark,escHtml,typeof lidarUpdates==='undefined'?null:lidarUpdates[pid]?.[0])}
         ${r.surveyArea?'':snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold,r.edge?.diligence,active)||reviews.landNotice(r.land_status)||honshuReasons(r)}
         ${slides?slidesPane:mapPane}
@@ -8166,7 +8199,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     SnowReconMap.bindNotes(r);
     if(document.getElementById('snowMap')){
       // Reuse the planner's loaded summaries when available.
-      SnowReconMap.mount({...r,searchOnly:active.searchOnly}, DATA, {
+      SnowReconMap.mount({...r,cardLots:honshuLots[pid]?.lots,searchOnly:/^HON-\d{3}$/.test(pid)?(honshuLots[pid]?.label.startsWith('Search')??true):active.searchOnly}, DATA, {
         alternatives:landRank.alternatives(groupOptions,active),
         selectedLots:active.highlights,
         easementOverlap:ddWest[pid]?.overlap,
