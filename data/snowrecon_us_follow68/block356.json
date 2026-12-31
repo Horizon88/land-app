@@ -1,0 +1,99 @@
+{
+  "source": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Parcels_Weber/FeatureServer/0",
+  "contacts": 17,
+  "rank151": {
+    "lots": [
+      "230110005",
+      "230110010",
+      "230110030"
+    ],
+    "common_lots": [],
+    "same_record": false,
+    "same_mailing": false,
+    "contacts": {
+      "230110010": {
+        "230110017": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    }
+  },
+  "lots": {
+    "230110017": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110002": {
+      "block": 2,
+      "kind": "government"
+    },
+    "230110003": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110007": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110010": {
+      "block": 3,
+      "kind": "company_or_llc"
+    },
+    "230110015": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110016": {
+      "block": 3,
+      "kind": "company_or_llc"
+    },
+    "230110018": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110023": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110026": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110031": {
+      "block": 3,
+      "kind": "company_or_llc"
+    },
+    "230110032": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "230110034": {
+      "block": 3,
+      "kind": "company_or_llc"
+    },
+    "unkeyed-15": {
+      "block": 4,
+      "kind": "unknown"
+    },
+    "unkeyed-17": {
+      "block": 4,
+      "kind": "unknown"
+    },
+    "unkeyed-7": {
+      "block": 4,
+      "kind": "unknown"
+    },
+    "unkeyed-8": {
+      "block": 4,
+      "kind": "unknown"
+    },
+    "unkeyed-9": {
+      "block": 4,
+      "kind": "unknown"
+    }
+  }
+}

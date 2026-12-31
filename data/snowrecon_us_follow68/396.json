@@ -1,0 +1,180 @@
+{
+  "rank": 396,
+  "best": "13117733101030000",
+  "outcome": "no_same_owner_recovery",
+  "layouts": {
+    "13117733101030000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 644982,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 153.5535888671875,
+      "margin_m": 3.5535888671875,
+      "relief_m": 300.08642578125,
+      "steep_pct": 10.141610642254326,
+      "steep_max_run_m": 91.15432893255073,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 69910,
+        "replay_run_m": 91.15432893255073,
+        "avalanche_exposure": {
+          "area_m2": 328,
+          "share_pct": 0.05212943994227618,
+          "footprint_cells": 629203,
+          "steepest_deg": 34.003822326660156,
+          "drop_m": 2.470703125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 0.0,
+          "threshold": 150,
+          "margin": -150.0,
+          "pass": false,
+          "ski_ac": 0.0
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 153.5535888671875,
+          "threshold": 150,
+          "margin": 3.5535888671875,
+          "pass": true
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.0,
+          "threshold": 3,
+          "margin": -3.0,
+          "pass": false
+        },
+        "vertical": {
+          "value": 300.08642578125,
+          "threshold": 150,
+          "margin": 150.08642578125,
+          "pass": true
+        }
+      },
+      "days": 0.0,
+      "vertical_m": 0.0,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": false
+      },
+      "centroid": [
+        -114.09672847885977,
+        45.96704805232544
+      ],
+      "travel_km": {
+        "strip": 4.0,
+        "public": 15.2,
+        "airline": 105.5,
+        "major": 315.6,
+        "town": 9.1,
+        "city50k": 101.0,
+        "city100k": 304.7
+      },
+      "source": "#532"
+    },
+    "13117733101040000": {
+      "status": "no_R0_floor",
+      "fit": {
+        "floor_m": null,
+        "n": 7,
+        "r2": 0.3415782766857998,
+        "stations": [
+          "381:MT:SNTL",
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "centroid": [
+        -114.08930792806142,
+        45.96437091983332
+      ],
+      "travel_km": {
+        "strip": 4.1,
+        "public": 15.4,
+        "airline": 105.8,
+        "major": 315.7,
+        "town": 9.7,
+        "city50k": 101.3,
+        "city100k": 305.3
+      },
+      "source": "#532"
+    },
+    "13117733101030000+13117733101040000": {
+      "status": "no_R0_floor",
+      "fit": {
+        "floor_m": null,
+        "n": 7,
+        "r2": 0.3415782766857998,
+        "stations": [
+          "381:MT:SNTL",
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "centroid": [
+        -114.09172669345416,
+        45.96524354446723
+      ],
+      "travel_km": {
+        "strip": 4.1,
+        "public": 15.3,
+        "airline": 105.7,
+        "major": 315.6,
+        "town": 9.5,
+        "city50k": 101.2,
+        "city100k": 305.1
+      },
+      "source": "#532"
+    }
+  }
+}

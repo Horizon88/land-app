@@ -1,0 +1,42 @@
+{
+  "source": "https://gis.dnrc.mt.gov/arcgis/rest/services/DNRALL/Cadastral/FeatureServer/0",
+  "contacts": 7,
+  "lots": {
+    "13127432101010000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127432101040000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127428101010000": {
+      "block": 2,
+      "kind": "unknown"
+    },
+    "13127429101010000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127431101010000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127432101020000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127432101030000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127433101010000": {
+      "block": 1,
+      "kind": "ranch_entity"
+    },
+    "13127433101020000": {
+      "block": 3,
+      "kind": "ranch_entity"
+    }
+  }
+}
