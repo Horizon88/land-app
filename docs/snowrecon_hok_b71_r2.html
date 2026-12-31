@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Road access survey</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0c1c26;
+      color: #e2edf2;
+      font: 16px/1.5 system-ui;
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    small,
+    a,
+    summary,
+    header {
+      color: #7ee3cd;
+    }
+    header {
+      letter-spacing: 0.13em;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #507082;
+      background: #183544;
+      color: white;
+      padding: 9px;
+      border-radius: 7px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    nav {
+      margin: 10px 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    svg {
+      background: #132c38;
+      width: 100%;
+      border-radius: 12px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    section > * {
+      min-width: 0;
+    }
+    article,
+    details {
+      border-top: 1px solid #36515e;
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      margin: 0.5rem 0 1rem;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 9px;
+      text-align: left;
+      border-bottom: 1px solid #36515e;
+      min-width: 110px;
+      overflow-wrap: normal;
+    }
+    td:first-child,
+    th:first-child {
+      position: sticky;
+      left: 0;
+      background: #0c1c26;
+      min-width: 64px;
+    }
+    #summary {
+      font-size: 14px;
+    }
+    #summary p {
+      margin: 0 0 8px;
+    }
+    footer {
+      font-size: 1.2rem;
+      margin: 24px 0;
+      color: #ffe693;
+    }
+    @media (max-width: 710px) {
+      section {
+        display: block;
+      }
+      body {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+  <header>SNOWRECON / HOKKAIDO · B71 / 02</header>
+  <h1>How close is a public road?</h1>
+  <p>
+    Zero passes. At 洞爺湖町, four layouts share a strong return but fall short
+    on snow. Among the 20 largest sampled drops, 19 have an OSM way within 1 km.
+    None has a classified public road that close. None fits eligible lots.
+  </p>
+  <select id="pick" aria-label="Measured layout or terrain line"></select>
+  <section>
+    <div>
+      <nav id="layers"></nav>
+      <svg
+        viewBox="0 0 400 390"
+        aria-label="North up. Lift in gold, return in blue and road distances dashed"
+      ></svg>
+      <small
+        >North up · 1,300 m OSM buffer clipped to a 900 m circle. White parcel
+        edges, gold lift and blue return. Dashed lines show straight distances
+        to OSM (pink) and GSI (white), not travel routes.</small
+      >
+    </div>
+    <article id="summary"></article>
+  </section>
+  <details>
+    <summary>Getting there and neighbouring lots</summary>
+    <div id="extra"></div>
+  </details>
+  <h2>20 largest connected drops</h2>
+  <p>
+    Coarse terrain lines only. GSI carries no qualifying public road at the
+    nearest OSM point. The minimum separation is the difference between the two
+    base distances. Plowing is unknown throughout. Select an ID for the path,
+    height source, snow estimates and footprint gaps.
+  </p>
+  <div id="front"></div>
+  <h2>OSM within 1 km, GSI beyond</h2>
+  <p>
+    Only the 20 lines above received this road check. An OSM class alone cannot
+    establish public access.
+  </p>
+  <div id="gap"></div>
+  <h2>From base to whole lots</h2>
+  <p>
+    7,742 belt cells, 7,239 inside the buffer. A 120 m lattice plus boundary and
+    large-lot samples produced 14,503 lines. Eleven fit connected sets of up to
+    five lots. Of 34 distinct layouts, 29 have incomplete DEM1A coverage, one
+    fails the lift test and four fail snow. No layout reached the public road
+    gate.
+  </p>
+  <p>166 unresolved near misses have coarse bounds from 140 m to just under
+    145 m. The closest is cell 64406547 at 144.99640184560207 m. Native
+    terrain could put them in the discretion range. The other 1,607 low
+    bounds are below 140 m and are also coarse estimates.</p>
+  <div id="counts"></div>
+  <details>
+    <summary>Municipal buffer area and deferred lots by distance band</summary>
+    <div id="towns"></div>
+  </details>
+  <details>
+    <summary>Queue accounting and controls</summary>
+    <div id="queue"></div>
+    <p>
+      Incomplete is a subset of queued. Buffered means at least one lot reaches
+      the buffer. The search sampled terrain there without enumerating all
+      combinations. Three Run 147 contact lots are held out. Zero eligible
+      overlap after exclusions.
+    </p>
+    <p>
+      伊達 hold · prior road 980.3310139085881 m, nearest OSM track
+      39.997336229185876 m. 小樽 wait · OSM 256.86534506392366 m. All 165
+      earlier checks reproduced, nearest qualifying road miss 1987.3910462802137
+      m.
+    </p>
+  </details>
+  <details>
+    <summary>Method and sources</summary>
+    <p>
+      © OpenStreetMap contributors · Hokkaido extract, Copernicus DSM, GSI
+      DEM1A and experimental_rdcl (#137 public filter), G02 snow meshes and
+      pinned municipal archives from
+      <a href="snowrecon_hok_b71.html">the first survey</a>. Sampled 30 m
+      tracks, 15–25° connected drop, 18 m endpoint halo and a 15° lift bearing
+      fan. One best pair per base. Gaps between samples remain unresolved.
+      Native line profiles are diagnostics. Only native whole-lot tests can
+      pass.
+    </p>
+    <p>
+      Nearest centre in 10 km bands first, then bound, grade and view. We kept
+      up to four covers by lot count and area. No title grouping. 道有林 remains
+      on hold. Rules 6 and 7 apply in the US only. No promotion or change to
+      live gates.
+    </p>
+    <a href="snowrecon_hok_b71_r2_ledger.json"
+      >Full ledger · UTM 54N lines, per-cell outcomes, gaps, caps and tile
+      pins</a
+    >
+    · <a href="snowrecon_hok_b71_r2.json">Survey data</a>
+  </details>
+  <footer>
+    These are your criteria. Should road reach, the snow gate in the Furano belt
+    or the 道有林 hold change, or should we wait?
+  </footer>
+  <script type="module">
+    import { notes, travel } from "./snowrecon_hok_b71_r2.js";
+    const d = await (await fetch("snowrecon_hok_b71_r2.json")).json(),
+      all = [...d.cards, ...d.frontier],
+      el = (id) => document.getElementById(id),
+      pick = el("pick");
+    const table = (labels, rows) =>
+      '<div class="scroll"><table><thead><tr>' +
+      labels.map((s) => "<th>" + s + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (r) => "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table></div>";
+    const link = (x) => '<a href="#' + x.id + '">' + x.id + "</a>";
+    for (const x of all)
+      pick.add(
+        new Option(
+          x.town
+            ? x.town + " · " + x.row.length + " lots · " + x.id.slice(0, 12)
+            : "Line " + x.id + " · " + x.triple.drop.toFixed(1) + " m drop",
+          x.id,
+        ),
+      );
+    function render() {
+      const x = all.find((x) => x.id === location.hash.slice(1)) || all[0],
+        b = x.base,
+        r = x.road,
+        o = r ? r.osm : x.osm,
+        p = b.point;
+      pick.value = x.id;
+      const rings = (g) =>
+          g.type === "Polygon" ? g.coordinates : g.coordinates.flat(),
+        cover = (x.members || []).flatMap(rings);
+      const layers = {
+        Buffer: rings(x.buffer),
+        Cover: cover,
+        Triple: [x.lift || x.line.line, x.track || x.station.reference.path],
+        Road: [[p, o.point], ...(r ? [[p, r.point]] : [])],
+      };
+      const pts = Object.values(layers).flat(2),
+        scale = Math.cos((p[1] * Math.PI) / 180);
+      const xx = pts.map((q) => q[0]),
+        yy = pts.map((q) => q[1]),
+        cx = (Math.max(...xx) + Math.min(...xx)) / 2,
+        cy = (Math.max(...yy) + Math.min(...yy)) / 2;
+      const k =
+        350 /
+        Math.max(
+          scale * (Math.max(...xx) - Math.min(...xx)),
+          Math.max(...yy) - Math.min(...yy),
+        );
+      const xy = (q) => [200 + (q[0] - cx) * scale * k, 195 - (q[1] - cy) * k];
+      const svg = document.querySelector("svg");
+      svg.innerHTML =
+        Object.entries(layers)
+          .map(
+            ([key, paths]) =>
+              '<g id="g' +
+              key +
+              '">' +
+              paths
+                .map(
+                  (line, i) =>
+                    '<path d="M' +
+                    line.map(xy).join("L") +
+                    '" fill="' +
+                    (key === "Buffer" ? "#216156" : "none") +
+                    '" stroke="' +
+                    {
+                      Buffer: "#45bca3",
+                      Cover: "white",
+                      Road: i ? "white" : "#ff91b7",
+                      Triple: i ? "#5acaff" : "#ffd873",
+                    }[key] +
+                    '" stroke-width="' +
+                    (key === "Triple" ? 3 : 1.5) +
+                    '" stroke-dasharray="' +
+                    (key === "Road" ? "5 3" : "none") +
+                    '"/>',
+                )
+                .join("") +
+              "</g>",
+          )
+          .join("") +
+        '<circle cx="' +
+        xy(p)[0] +
+        '" cy="' +
+        xy(p)[1] +
+        '" r="4" fill="white"/>';
+      el("layers").replaceChildren();
+      for (const key of Object.keys(layers)) {
+        const btn = document.createElement("button"),
+          g = el("g" + key);
+        btn.textContent = key;
+        btn.setAttribute("aria-pressed", true);
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", !g.style.display);
+        };
+        el("layers").append(btn);
+      }
+      const summary = el("summary");
+      summary.replaceChildren();
+      if (!r) {
+        const a = document.createElement("a");
+        a.href = "index.html?plot=" + x.id + "#snowrecon-hok-b71";
+        a.textContent = "Open in Plot Swipe ↗";
+        summary.append(a);
+      }
+      const lines = r
+        ? [
+            r.nearbyFeature
+              ? "Nearest nonqualifying GSI feature to the OSM point · " +
+                r.nearbyFeature.type +
+                " (" +
+                r.nearbyFeature.kind +
+                ") " +
+                r.nearbyFeature.m +
+                " m away · same way unknown"
+              : "No GSI road feature within 50 m of the OSM point",
+            "Line " + x.id + " · " + x.cover.reason,
+            "Outside eligible lots · " +
+              x.cover.uncovered_m2 +
+              " m² of lift corridor and " +
+              x.cover.uncovered_m +
+              " m of track",
+            "GSI " + r.kind + " " + r.m + " m · " + r.excess + " m over",
+            "OSM " + o.way + " · " + o.kind + " " + o.m + " m",
+            x.label +
+              " · " +
+              x.elevation +
+              " · G02-12 " +
+              b.mesh["G02-12"] +
+              " vs " +
+              b.required +
+              " cm",
+            "G02-22 adjusted " +
+              b.difference +
+              " · less one SE " +
+              b.lower +
+              " · lapse " +
+              b.lapse +
+              " cm",
+            "Drop " +
+              x.triple.drop +
+              " m · bound " +
+              x.triple.bound +
+              " m · " +
+              x.triple.grade +
+              "°",
+            "Native samples · " +
+              (x.profile.drop ?? "unknown") +
+              " m drop · cross slope " +
+              (x.profile.cross ?? "unknown") +
+              "° · " +
+              (x.profile.missing ?? "unknown") +
+              " missing",
+            "Clear view · " + (x.triple.view.clear.join(", ") || "none"),
+          ]
+        : notes(x).slice(0, -7);
+      for (const line of lines) {
+        const a = document.createElement("p");
+        a.textContent = line;
+        summary.append(a);
+      }
+      el("extra").textContent =
+        (r ? "Lift corridor centroid" : "Lot union centroid") +
+        " · " +
+        travel(x).join(" / ");
+      if (!r)
+        el("extra").insertAdjacentHTML(
+          "beforeend",
+          table(
+            ["Contact", "Gap m", "Shared m", "Area m²", "Screen"],
+            Object.entries(x.contacts).map(([k, v]) => [
+              k.slice(0, 12),
+              v.gap,
+              v.shared,
+              v.area,
+              v.screen,
+            ]),
+          ),
+        );
+      document.body.dataset.ready = x.id;
+    }
+    pick.onchange = () => {
+      location.hash = pick.value;
+      render();
+    };
+    window.onhashchange = render;
+    el("front").innerHTML = table(
+      [
+        "Line",
+        "Drop m",
+        "Public m",
+        "Over m",
+        "OSM way",
+        "Class",
+        "OSM m",
+        "Snow",
+        "Niseko km",
+        "Rusutsu km",
+        "Furano km",
+        "Clear view",
+      ],
+      d.frontier.map((x) => {
+        const r = x.road,
+          t = x.triple;
+        return [
+          link(x),
+          t.drop,
+          r.m,
+          r.excess,
+          r.osm.way,
+          r.osm.kind,
+          r.osm.m,
+          x.label,
+          t.km.niseko,
+          t.km.rusutsu,
+          t.km.furano,
+          t.view.clear.join(", ") || "none",
+        ];
+      }),
+    );
+    el("gap").innerHTML = table(
+      ["Line", "OSM m", "GSI m", "Gap m", "Over m"],
+      d.frontier
+        .filter((x) => d.discrepancies.includes(x.id))
+        .map((x) => [
+          link(x),
+          x.road.osm.m,
+          x.road.m,
+          x.road.publicSeparationLowerBound,
+          x.road.excess,
+        ]),
+    );
+    el("counts").innerHTML =
+      table(["Cell outcome", "Count"], Object.entries(d.cells)) +
+      table(["Native line profile", "Count"], Object.entries(d.profiles)) +
+      d.newDEM +
+      " new DEM keys · " +
+      d.newRoad +
+      " new road keys";
+    el("towns").innerHTML =
+      table(["Town", "Sampled ha"], Object.values(d.towns)) +
+      table(
+        ["Town", "Band km", "Status", "Lots"],
+        Object.entries(d.bands).map(([k, n]) => {
+          const [code, b, s] = k.split("/");
+          return [d.towns[code][0], 10 * b + "–" + (10 * b + 10), s, n];
+        }),
+      );
+    el("queue").innerHTML = table(
+      ["Stage", "Total", "Contact hold", "Outside", "Buffered"],
+      Object.entries(d.queue).map(([k, v]) => [
+        k,
+        v.total,
+        v.contact,
+        v.outside,
+        v.buffer,
+      ]),
+    );
+    render();
+  </script>
+</html>

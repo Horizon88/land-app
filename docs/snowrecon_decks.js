@@ -127,7 +127,11 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       listing.rejected=failed;
       return listing;
     }
-    if(tab==='hok-b71') return (await import('./snowrecon_hok_b71.js')).cards(readJSON);
+    if(tab==='hok-b71') {
+      const belt=await import('./snowrecon_hok_b71.js');
+      const road=await import('./snowrecon_hok_b71_r2.js');
+      return [...await belt.cards(readJSON), ...await road.cards(readJSON)];
+    }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
