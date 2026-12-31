@@ -453,7 +453,9 @@ for r in d:
     if isinstance(r.get('lat'), float): r['lat'] = round(r['lat'], 5)
     if isinstance(r.get('lon'), float): r['lon'] = round(r['lon'], 5)
     m2 = r.get('m2')
-    if isinstance(m2, float):
+    # An area from a source page (area_src, set by scripts/cyprus_apits_detail.py) keeps its precision:
+    # upm was computed from it above, and truncating it here would move upm on the next clean.
+    if isinstance(m2, float) and not r.get('area_src'):
         r['m2'] = int(m2) if m2 >= 100 else round(m2, 1)
     if isinstance(r.get('usd'), float): r['usd'] = int(r['usd'])
     if isinstance(r.get('r'), float): r['r'] = round(r['r'], 1)

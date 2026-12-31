@@ -110,6 +110,14 @@ class ParseDetail(unittest.TestCase):
             # ...while a value ends the lead-in, and an amenity after a total is the next item.
             ("The villa resides in a plot area of 455 sq.meters with an internal area of 215 sq.meters.", 215),
             ("Covered Parking - 23 m² Roof Garden - 21 m² Total Covered Area - 256.5 m² Private Swimming Pool - Yes", 256.5),
+            # Round-5 review: a place inside the parentheses after a value, an amenity after a
+            # preposition (not where the area is), and a heading kept across a room count.
+            ("Internal area: 40 m² (in the covered garage). Total covered area: 195 m².", 195),
+            ("Covered area: 40 m² (incl. garage).", None),
+            ("The villa has an internal area of 195 m² with a swimming pool.", 195),
+            ("The villa has an internal area of 195 m² with a swimming pool. Total covered area: 260 m².", 195),
+            ("Basement: 2 rooms, internal area: 40 m². Total covered area: 195 m².", 195),
+            ("Internal area 150 m² with landscaped garden and pool", 150),
             # Never the tail of a number.
             ("134,50 m² of living space", None),
             ("Covered area 134,50 m²", None),
@@ -447,6 +455,24 @@ class ValueFlag(unittest.TestCase):
         homes = [r for r in got.values() if r["tp"] != "land"]
         # Mixed, every plot sat under the shared quartile; split, only the cheapest quarter of each.
         self.assertEqual((sum(bool(r.get("distressed")) for r in land), sum(bool(r.get("distressed")) for r in homes)), (3, 3))
+
+    def test_cleaning_twice_changes_nothing(self):
+        """Cache-sourced areas keep their precision, so upm, acreage and the value flag are stable."""
+        rows = self.market("Cyprus")
+        for k, r in enumerate(rows):
+            if r["tp"] == "land":
+                cy.apply_detail(r, {cy.ref_of(r["u"]): {"built": None, "plot": 1000.6 + k}})
+            else:
+                r.pop("living_m2"); r.pop("m2")
+                cy.apply_detail(r, {cy.ref_of(r["u"]): {"built": 100.89 + k, "plot": 300.0, "src": "details"}})
+        once = run_cleaner(rows)
+        twice = run_cleaner(list(once.values()))
+        self.assertEqual(once, twice)
+        self.assertEqual(once[rows[0]["u"]]["m2"], 100.89)
+        self.assertEqual(once[rows[0]["u"]]["upm"], round(rows[0]["usd"] / 100.89, 1))
+        # Rows without a source area keep the payload rounding.
+        plain = dict(villa(9, cf="Malta", rg="Malta", lat=35.9, lon=14.4), m2=100.89, living_m2=100.89)
+        self.assertEqual(run_cleaner([plain])[plain["u"]]["m2"], 100)
 
     def test_other_countries_keep_one_cohort_per_region(self):
         rows = [dict(r, lat=35.9, lon=14.4, rg="Malta") for r in self.market("Malta")]

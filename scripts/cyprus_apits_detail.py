@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 9                  # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 10                 # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -87,13 +87,23 @@ SENTENCE_PART = re.compile(
     r"mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|parking|"
     r"stor(?:e|age)(?:\s+rooms?)?|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|studio|uncovered|semi[- ]covered)\b", re.I)
 # A part named right after a value, unless it is the next item with its own value ("311 m² Plot Size - 795 m²").
+# Where in the house a value is, as opposed to an amenity beside it ("with a swimming pool",
+# "on a 600 m² plot" say nothing about which floor area was measured).
+PLACE_WORDS = (r"basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)s?|floors?|levels?|"
+               r"mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|"
+               r"parking|stor(?:e|age)(?:\s+rooms?)?|roof(?:\s*(?:top|garden|terrace))?|annexe?|"
+               r"guest\s*(?:house|apartment|suite|wing)|studio")
+# A part named right after a value: anywhere in the parentheses that follow it ("(in the covered garage)",
+# "(incl. garage)"), after a preposition ("in the basement", "of 40 m² of basement"), or directly
+# ("40 m² basement", "300 m² plot") -- unless it is the next item with its own value ("Plot Size - 795 m²",
+# "Roof Garden: 31.80 m²").
+NEXT_ITEM = r"(?!\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b)?\s*\d|(?:\s+[A-Za-z]+){1,3}\s*(?:[:=]|\s[-–—])\s*\d)"
 AFTER = re.compile(
-    # "(double garage)", "with a separate guest house", "in the basement", ", covered parking"
-    r"(?:\s*[(\[]\s*(?:[A-Za-z-]+\s+){0,2}|\s*,?\s*(?:of|for|in|on|at|within|including|incl\.?|with)\s+(?:the\s+|a\s+)?"
-    r"(?:[A-Za-z-]+\s+){0,2}|\s*,?\s*(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+|double\s+)?)"
-    r"(?:" + PART_WORDS.replace(r"|uncovered|semi[- ]covered", "") + r"|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level))\b"
-    # ...unless it is the next item with its own value: "Plot Size - 795 m²", "Roof Garden: 31.80 m²".
-    r"(?!\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b)?\s*\d|(?:\s+[A-Za-z]+){1,3}\s*(?:[:=]|\s[-–—])\s*\d)", re.I)
+    r"\s*[(\[][^)\]]{0,60}?\b(?:" + PLACE_WORDS + r")\b"
+    r"|\s*,?\s*(?:of|for|in|on|at|within|including|incl\.?|inc\.?|with)\s+(?:the\s+|a\s+)?(?:[A-Za-z-]+\s+){0,2}"
+    r"(?:" + PLACE_WORDS + r")\b" + NEXT_ITEM +
+    r"|\s*,?\s*(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+|double\s+)?"
+    r"(?:" + PLACE_WORDS + r"|plot|land|garden|yard)\b" + NEXT_ITEM, re.I)
 WHOLE = re.compile(r"\b(?:internal|living|habitable|indoor)\b", re.I)
 TOTAL = re.compile(r"\b(?:total|overall)\b", re.I)
 BULLET = re.compile(r"\s[-–•]\s(?=[A-Z])")
@@ -108,7 +118,11 @@ SHORT_HEADING = re.compile(r"(?:^|\s)(?:[A-Za-z-]+\s+)?(?:" + PART_WORDS.replace
 SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(?=[A-Z][a-z])")
 
 
-ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?:" + UNIT + r")?|\d" + UNIT + r"|[.;!?](?:\s|$)")
+# Where a label's lead-in starts: after a "label: value" item ("Bathrooms: 3"), a value with a unit or a
+# sentence end. A count is not an item end: "Basement: 2 rooms, internal area: 40 m²" names the basement.
+COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|spaces?)\b"
+ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?!\s*" + COUNT + r")(?:" + UNIT + r")?|\d" + UNIT
+                      + r"|[.;!?](?:\s|$)", re.I)
 
 
 def run_before(text, start, width=60):
