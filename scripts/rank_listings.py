@@ -1011,16 +1011,23 @@ def priority(r):
 
 def flag_cheap(rows):
     """Refresh the cleaner's bottom-quartile flag within each country and region."""
+    def cohort_key(r):
+        region = (r.get("cf"), r.get("rg"))
+        # Cyprus homes use built m² and plots use lot m². Compare each on its own basis.
+        if r.get("cf") == "Cyprus":
+            return (*region, "land" if (r.get("tp") or "land") == "land" else "built")
+        return region
+
     cohorts = defaultdict(list)
     for r in rows:
         upm = r.get("upm")
         if r.get("cf") and r.get("rg") and isinstance(upm, (int, float)) and upm > 0:
-            cohorts[r["cf"], r["rg"]].append(upm)
+            cohorts[cohort_key(r)].append(upm)
     q1 = {key: sorted(vals)[len(vals) // 4] for key, vals in cohorts.items() if len(vals) >= 8}
     flagged = 0
     for r in rows:
         upm = r.get("upm")
-        key = (r.get("cf"), r.get("rg"))
+        key = cohort_key(r)
         if key in q1 and isinstance(upm, (int, float)) and 0 < upm <= q1[key]:
             r["distressed"] = True
             flagged += 1

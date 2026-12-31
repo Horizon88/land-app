@@ -80,7 +80,7 @@ class ParseDetail(unittest.TestCase):
             ("The internal covered area is 195 sq.m, plus a 40 sq.m basement and a 267 sq.m plot.", None),
             ("Internal area 140 m² - Covered veranda 14 m²", 140),                 # dash bullets are judged one at a time
             ("Landscaped gardens - Internal area 245 m² - Covered veranda 8 m² - Uncovered veranda 15 m²", 245),
-            ("Covered parking - Internal area 166 m² - Covered balcony 21 m²", 166),
+            ("Covered parking - Internal area 166 m² - Covered balcony 21 m²", None),  # may be a heading: unset
             ("Plot: 410 m² 3 bedrooms 2 bathrooms + guest WC Living area: 168 m² Covered veranda: 38 m²", 168),
             ("Basement - Internal area 40 m² - Total covered area 195 m²", 195),     # after a one-word part heading
             ("Guest house internal area: 60 m²", None),
@@ -98,6 +98,18 @@ class ParseDetail(unittest.TestCase):
             ("Standard VAT in Cyprus is 19%.Areas: Covered Parking - 26 m² Roof Garden - 39 m² Total Covered Area - 254 m² "
              "NeighbourhoodThe villa features four bedrooms, with a covered internal area of 196 m². It also includes 32 m² "
              "of covered verandas.", 196),
+            # Round-4 review: the part named around the whole item (parenthesis, a count, a dash
+            # heading, a modifier) and a thousands group split by a space.
+            ("Basement (Internal area: 40 m²). Total covered area: 195 m².", 195),
+            ("Basement with 2 rooms, internal area: 40 m². Total covered area: 195 m².", 195),
+            ("Covered area: 40 m² (double garage).", None),
+            ("Garage - Covered area 40 m².", None),
+            ("Plot size: 1\u00a0795 m² Covered area: N/A", None),
+            ("Plot size: 1 795 m² Covered area: N/A", None),
+            ("Covered area: 1 250 m² on a 9 000 m² plot", 1250),
+            # ...while a value ends the lead-in, and an amenity after a total is the next item.
+            ("The villa resides in a plot area of 455 sq.meters with an internal area of 215 sq.meters.", 215),
+            ("Covered Parking - 23 m² Roof Garden - 21 m² Total Covered Area - 256.5 m² Private Swimming Pool - Yes", 256.5),
             # Never the tail of a number.
             ("134,50 m² of living space", None),
             ("Covered area 134,50 m²", None),
@@ -112,6 +124,12 @@ class ParseDetail(unittest.TestCase):
                 got = detail.parse(page(["Plot size: 300 m<span>2</span>"], text))
                 self.assertEqual(got["built"], want)
                 self.assertEqual(got["src"], "desc" if want else None)
+
+    def test_space_grouped_thousands_in_the_details_list(self):
+        got = detail.parse(page(["Plot size: 1&nbsp;795 m<span>2</span>", "Habitable space: 1 250 m<span>2</span>"]))
+        self.assertEqual((got["built"], got["plot"]), (1250, 1795))
+        got = detail.parse(page(["Plot size: 1&nbsp;795 m<span>2</span>"], "Plot size: 1&nbsp;795 m² Covered area: N/A"))
+        self.assertEqual((got["built"], got["plot"], got["src"]), (None, 1795, None))
 
     def test_implausible_areas_are_dropped_and_non_listing_pages_raise(self):
         got = detail.parse(page(["Habitable space: 3 m<span>2</span>", "Plot size: 0 m<span>2</span>"]))
@@ -397,6 +415,44 @@ class OtherMarkets(unittest.TestCase):
         # Every Cyprus bedroom-only row explains itself, not just the cheap ones.
         cyprus = [v for u, v in new.items() if "/Cyprus/" in u]
         self.assertTrue(all(v[3] == "beds" and any("bedroom comps only" in x for x in v[2]) for v in cyprus))
+
+
+def run_cleaner(rows, cleaner=None):
+    """Rows after the real scripts/clean_listings.py (a copy run in a temp tree)."""
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "scripts").mkdir()
+        (Path(tmp) / "docs").mkdir()
+        target = Path(tmp) / "scripts" / "clean_listings.py"
+        target.write_text(cleaner if cleaner is not None else (scripts / "clean_listings.py").read_text())
+        path = Path(tmp) / "docs" / "listings.json"
+        path.write_text(json.dumps(rows))
+        with patch.object(sys, "path", [str(scripts)] + sys.path), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            runpy.run_path(str(target))
+        return {r["u"]: r for r in json.loads(path.read_text())}
+
+
+class ValueFlag(unittest.TestCase):
+    """The cleaner's 💎 "cheap for area" quartile compares Cyprus plots with plots and homes with homes."""
+    def market(self, cf):
+        rows = [villa(200 + k, eur=(2600 + 100 * k) * 150, cf=cf, living_m2=150, m2=150) for k in range(8)]     # €2,600-3,300/m²
+        rows += [villa(300 + k, tp="land", t="land", beds=None, eur=(80 + 10 * k) * 1000, cf=cf, m2=1000)          # €80-150/m²
+                 for k in range(8)]
+        return rows
+
+    def test_cyprus_plots_and_homes_have_their_own_quartiles(self):
+        got = run_cleaner(self.market("Cyprus"))
+        land = [r for r in got.values() if r["tp"] == "land"]
+        homes = [r for r in got.values() if r["tp"] != "land"]
+        # Mixed, every plot sat under the shared quartile; split, only the cheapest quarter of each.
+        self.assertEqual((sum(bool(r.get("distressed")) for r in land), sum(bool(r.get("distressed")) for r in homes)), (3, 3))
+
+    def test_other_countries_keep_one_cohort_per_region(self):
+        rows = [dict(r, lat=35.9, lon=14.4, rg="Malta") for r in self.market("Malta")]
+        got = run_cleaner(rows)
+        flagged = [r for r in got.values() if r.get("distressed")]
+        self.assertTrue(flagged and all(r["tp"] == "land" for r in flagged))
 
 
 class Publication(unittest.TestCase):

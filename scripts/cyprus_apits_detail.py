@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 8                  # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 9                  # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -50,7 +50,10 @@ PLOT = (20, 5_000_000)
 clock = time.monotonic      # patched by the tests
 sleep = time.sleep
 
-NUM = r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"     # never the tail of "134,50"
+# Never the tail of another number: "134,50 m²", or "1 795 m²" (a thousands group split by a space).
+NUM = r"(?<![\d.,])(?<!\d[ \u00a0\u202f])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"
+# In "Label: value" fields the value may group thousands with spaces: "Plot size: 1 795 m²".
+NUM_FIELD = r"(?<![\d.,])(\d{1,3}(?:[,\u00a0\u202f ]\d{3})+|\d+)(?:\.(\d+))?"
 UNIT = r"\s*(?:m²|m2|m\s*<span>\s*2\s*</span>|sq\.?\s*m(?:etres|eters)?\b|sqm\b|square\s+met(?:re|er)s?)"
 # Built area from description text. Two readings, both biased to leave the area unset:
 #  - "Label: value" items (agents' spec lists): only a whole-home label ("Internal covered area",
@@ -64,7 +67,7 @@ UNIT = r"\s*(?:m²|m2|m\s*<span>\s*2\s*</span>|sq\.?\s*m(?:etres|eters)?\b|sqm\b
 LABEL = (r"(?:total\s+)?(?:internal(?:\s+covered)?|covered(?:\s+internal)?|built|living|habitable|indoor)"
          r"(?:\s+living)?\s+(?:area|space|size)s?|total\s+covered(?:\s+areas?)?")
 QUALIFIER = r"(?:approx\.?\s*|approximately\s*|about\s*|circa\s*)?"
-ITEM = re.compile(r"(?<![A-Za-z])(?P<label>" + LABEL + r")\s*(?:[:=]|[-–—])\s*" + QUALIFIER + NUM + UNIT, re.I)
+ITEM = re.compile(r"(?<![A-Za-z])(?P<label>" + LABEL + r")\s*(?:[:=]|[-–—])\s*" + QUALIFIER + NUM_FIELD + UNIT, re.I)
 PROSE = re.compile(r"(?<![A-Za-z])(?P<label>" + LABEL + r")\s+(?:is\s+|of\s+|totals?\s+|measures?\s+|amounts?\s+to\s+)?"
                    + QUALIFIER + NUM + UNIT, re.I)
 # Number first: "185 m² covered area", "210 m² of internal living space".
@@ -85,8 +88,9 @@ SENTENCE_PART = re.compile(
     r"stor(?:e|age)(?:\s+rooms?)?|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|studio|uncovered|semi[- ]covered)\b", re.I)
 # A part named right after a value, unless it is the next item with its own value ("311 m² Plot Size - 795 m²").
 AFTER = re.compile(
-    r"\s*[(\[,]?\s*(?:(?:of|for|in|on|at|within|including|incl\.?|with)\s+(?:the\s+|a\s+)?)?"
-    r"(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+)?"
+    # "(double garage)", "with a separate guest house", "in the basement", ", covered parking"
+    r"(?:\s*[(\[]\s*(?:[A-Za-z-]+\s+){0,2}|\s*,?\s*(?:of|for|in|on|at|within|including|incl\.?|with)\s+(?:the\s+|a\s+)?"
+    r"(?:[A-Za-z-]+\s+){0,2}|\s*,?\s*(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+|double\s+)?)"
     r"(?:" + PART_WORDS.replace(r"|uncovered|semi[- ]covered", "") + r"|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level))\b"
     # ...unless it is the next item with its own value: "Plot Size - 795 m²", "Roof Garden: 31.80 m²".
     r"(?!\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b)?\s*\d|(?:\s+[A-Za-z]+){1,3}\s*(?:[:=]|\s[-–—])\s*\d)", re.I)
@@ -96,14 +100,23 @@ BULLET = re.compile(r"\s[-–•]\s(?=[A-Z])")
 # A bullet ending in where-in-the-house heads the next one: "Basement - Internal area 40 m²".
 HEADING = re.compile(r"\b(?:basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)|"
                      r"annexe?|guest\s*(?:house|apartment|suite|wing)|studio|attic|loft|mezzanine)\s*$", re.I)
+# ...and so does a bullet ending in a part ("Garage - Covered area 40 m²", "covered parking - ..."). Plots,
+# gardens and pools are listed as amenities, not as headings.
+SHORT_HEADING = re.compile(r"(?:^|\s)(?:[A-Za-z-]+\s+)?(?:" + PART_WORDS.replace("|plot|land|garden|yard", "").replace("pool|", "")
+                           + r")\s*$", re.I)
 # Sentence ends, also where agents run them together: "19%.Areas:", "NeighbourhoodThe villa".
 SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(?=[A-Z][a-z])")
 
 
-def run_before(text, start, width=50):
-    """The words leading up to `start` since the last number or sentence end ("Basement - ")."""
+ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?:" + UNIT + r")?|\d" + UNIT + r"|[.;!?](?:\s|$)")
+
+
+def run_before(text, start, width=60):
+    """The words leading up to `start` since the previous "label: value" item or sentence end:
+    "Basement (", "Basement with 2 rooms, ", "Garage - ", but not "Bathrooms: 3"."""
     head = text[max(0, start - width):start]
-    return re.split(r"\d|[.;!?]\s|[()\[\]]", head)[-1]
+    ends = [m.end() for m in ITEM_END.finditer(head)]
+    return head[ends[-1]:] if ends else head
 
 
 def desc_built(text):
@@ -121,7 +134,8 @@ def desc_built(text):
     bullets = []
     for sentence in SENTENCE_END.split(text):
         items = BULLET.split(sentence)
-        bullets += [b for i, b in enumerate(items) if not (i and HEADING.search(items[i - 1]))]
+        bullets += [b for i, b in enumerate(items)
+                    if not (i and (HEADING.search(items[i - 1]) or SHORT_HEADING.search(items[i - 1])))]
     for sentence in bullets:
         if SENTENCE_PART.search(sentence):
             continue
@@ -156,7 +170,7 @@ def desc_built(text):
 
 def num(m, i=1):
     whole, frac = m.group(i), m.group(i + 1)
-    return float(whole.replace(",", "") + ("." + frac if frac else ""))
+    return float(re.sub(r"[,\s\u00a0\u202f]", "", whole) + ("." + frac if frac else ""))
 
 
 def plausible(x, bounds):
@@ -170,8 +184,8 @@ def parse(page):
         raise ValueError("no property details")
     fields = {}
     for li in re.findall(r"<li>(.*?)</li>", ul.group(1), re.S):
-        label, _, value = li.partition(":")
-        m = re.match(r"\s*" + NUM + UNIT, value, re.I)
+        label, _, value = html.unescape(li).partition(":")
+        m = re.match(r"\s*" + NUM_FIELD + UNIT, value, re.I)
         if m:
             fields[label.strip().casefold()] = num(m)
     built = plausible(fields.get("habitable space") or fields.get("built area") or fields.get("covered area")
