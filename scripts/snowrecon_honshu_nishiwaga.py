@@ -176,7 +176,8 @@ def check():
     data = inputs.cached_payload(OUT)
     if data != build(data["screen"]):
         raise ValueError("Unreviewed decision data")
-    budget = sweep.read(LOG)
+    continuation = sweep.read(LOG)
+    budget = continuation["prior"]
     disk = budget["df_kib"]
     if (
         budget["stop"] != "deferred_disk"
@@ -188,9 +189,11 @@ def check():
     prior = sweep.read(SWEEP)["resume"]["towns"]["03366"]
     tiles = sweep.read("docs/snowrecon_honshu_cardlots.json")["nishiwaga"]
     if (
-        prior["after"] != len(tiles["rows"])
-        or budget["remaining"] != prior["after"]
-        or budget["next_index"] != prior["next_index"]
+        prior["before"] != len(tiles["rows"])
+        or budget["remaining"] != prior["before"]
+        or budget["next_index"] != prior["start"]
+        or prior["after"] != continuation["remaining"]
+        or prior["stops"] != tiles["stops"]
         or budget["additional"] != tiles["additional"]
         or budget["total"] != tiles["total"]
     ):

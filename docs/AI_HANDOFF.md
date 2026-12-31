@@ -8,6 +8,71 @@
 
 ---
 
+## AMX screen and 西和賀 completion
+
+This supersedes the disk stop recorded below. All 788 remaining 西和賀町
+assemblies now have a result. DEM1A has gaps on 670. Of the rest, 69 have
+insufficient connected relief and 49 fail relief. The apparent 572.46 m
+DEM5A span at index 11732 becomes 572.96 m on DEM1A, but the two parts are
+67,242.88849586756 m apart. Their individual spans are 1.0200000000000387 m
+and 9.840000000000032 m. That elevation difference cannot be skied as one run.
+The 7,100 hashes include empty files for GSI 404s. The manifest records
+missing pixels per tile and the original disk decision. After hash verification,
+removing the 6,852 private files freed 350,833,800 bytes. The post-cleanup
+reading was 64,538,820 KiB free. Use
+`python3 scripts/snowrecon_honshu_sweep.py resume --town 03366` to replay
+the measured rows. Add `--fetch-gsi` only to reacquire and remeasure the
+private tiles. Keep shared tiles. The town's original 2026 lot order is fixed.
+
+The 2024-04-18 AMX screen covers all 102 other municipalities in 02/03/05/06.
+Of 34,491 town-cell intersections, 1,616 in 40 towns qualify. 北上市 has
+3, 奥州市 19 and 一関市 13. None of their 90 numbered lots reached growth.
+Across all towns 71,835 distinct numbered lots intersect the qualifying
+cells. The ledger uses a town-local zero-based lot index and records
+district, number, fude feature ID, area in UTM 54N and mapped development.
+A null number is a neighbour excluded from assembly. Counts per cell
+distinguish other districts and unnumbered or non-public coordinates.
+Do not sum cell counts as unique lots. No registry grouping.
+
+There are 4,959 growing roots and 154,104 distinct assemblies. Edges record
+shared metres including point contacts. Growth uses the sweep's 10 m shared
+edge, second ring within 300 m, beam of 16 and five-lot ceiling. Each root
+lists the numbers generated and kept at each depth. The 42,655 DEM5A
+assembly stops leave 111,449 DEM1A attempts. The 3,920 new tiles fit the
+6,000 limit. Missing coverage remains unknown. A return bound uses five
+weak grids to rule out even discretion. The full test uses sixteen grids.
+The mapped building and residential screen cannot establish resort control,
+assessed value, winter access or sale status. These remain unknown.
+
+The 月岡 control reproduces 622-2 and 622-1 in AMX. Area differences from
+the current outlines are −18.912465005515514 and +10.133526159654139 m²
+respectively. Both exceed 1 m². Never substitute these older shapes for
+the pinned XML. HON-EDGE-01 remains on registry and prefectural-forest
+hold. Its checklist is unsent.
+
+Run `python3 scripts/snowrecon_honshu_amx.py` with stages `towns`, `screen`,
+`census`, `buildings`, `grow`, `plan`, `measure`, then `publish` against the
+preserved caches. Only `screen`, `census` and `plan` use `--fetch` for missing
+terrain or z14 ranges. `verify` checks the external sources, `check` checks
+the committed ledger and `queue` prints the ordered XML requests.
+No AMX result enters Plot Swipe, the order, Story, Getting there or a
+registry packet. A live result requires matching 2026 XML, geometry and
+lot-list comparisons, remeasurement and a separate admission decision.
+
+No new site. No AMX screen pass or discretion. The queue is empty.
+The 111,449 attempts include 36,515 with DEM gaps, 37,906 relief stops,
+1,126 disconnected relief stops, 4,747 low points off base, 1,466 road
+stops, 9,461 unverified and 2,183 failed snow checks, 18,028 weak-grid
+bounds and 17 full return failures. Of those 17 the strongest median
+(06323, assembly 9348) was 125.01638972990543 m, short by 24.983610270094573 m.
+Its p25 was 117.04698985602776 m, short by 22.953010143972236 m. No
+single-miss exception applies. All 1,759 measured relief misses within 5 m
+have a separate exact shortfall even when another gate blocks the site.
+
+The MOJ catalogue returned 503 at 02:04:09 and 02:56:39 UTC on 31 December
+2026. No 2026 promotion. Next options are 公図 for the 38 arbitrary-coordinate
+windows, the 月岡 action checklist for Edmund, and pending policy decisions.
+
 ## Nishiwaga and Tsukioka actions
 
 HON-EDGE-01 is one terrain pass on registry and prefectural-forest hold.
@@ -29,13 +94,13 @@ pinned PBF, ski index and MOJ lot cache. Omit `publish` for offline validation
 of the committed evidence. The linked action JSON extends the card at load time
 without changing the edge geometry, order, Story, access or registry inputs.
 
-The 西和賀町 download guard required 6,501,172 KiB. Available space was
+Before the AMX screen, the 西和賀町 download guard required 6,501,172 KiB. Available space was
 5,742,796 KiB at the decision, 758,376 KiB short after cleanup. The manifest
 records each removed Run 94 scratch path and its bytes, both CKAN 503 probes
 and the disk readings. No tile requests. All 788 assemblies starting at 11732
-stay deferred for disk space. The prior per-assembly budget ledger remains the
+were deferred for disk space. The prior per-assembly budget ledger remains the
 source for 7,100 union tiles and 6,852 additional tiles. The provisional 572.46 m
-span over 80 DEM5A pixels has no DEM1A comparison yet. No new site.
+span over 80 DEM5A pixels is resolved above. No new site.
 
 ## Honshu inventory lot outlines
 

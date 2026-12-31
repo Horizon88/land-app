@@ -74,7 +74,7 @@ def test_reject_private_fields(site, field):
 
 
 def test_disk_stop():
-    log = n.sweep.read(n.LOG)
+    log = n.sweep.read(n.LOG)["prior"]
     assert log["next_index"] == 11732 and log["remaining"] == 788
     assert log["stop"] == "deferred_disk" and log["sha256"] == {}
     assert log["total"] == 7100 and log["additional"] == 6852

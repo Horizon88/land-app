@@ -157,6 +157,11 @@ def deferred():
     return dict(total=len(union), additional=len(union - pins), rows=counts, stop="deferred_budget")
 
 
+def completed(evidence):
+    log = read("scripts/snowrecon_honshu_nishiwaga_tiles.json")
+    return dict(evidence, stop="screened", remaining=log["remaining"], stops=log["stops"])
+
+
 def terrain(row):
     from snowrecon_honshu_resume import exposure
     from snowrecon_terrain import elevation_grid, diagnose
@@ -458,7 +463,7 @@ def publish():
         + [CACHE / f"{kind}-15_{pref}_GML.zip" for pref in bypref for kind in ("A13", "A12")]
         + [sweep.ROOT / (pref + ".gis") for pref in bypref if (sweep.ROOT / (pref + ".gis")).exists()]
     }
-    data = dict(cards=cards, nishiwaga=evidence, cache_sha256=sources)
+    data = dict(cards=cards, nishiwaga=completed(evidence), cache_sha256=sources)
     check(data)
     write(ROOT / OUT, inputs.stamped(OUT, data))
 
@@ -588,11 +593,12 @@ def check(data):
                     == pairs
                 )
     deferred = data["nishiwaga"]
-    require(set(deferred) == {"rows", "total", "additional", "stop", "df_available_kib"})
+    require(set(deferred) == {"rows", "total", "additional", "stop", "df_available_kib", "remaining", "stops"})
     require(
         [x[0] for x in deferred["rows"]] == list(range(11732, 12520))
         and deferred["additional"] > 1500
-        and deferred["stop"] == "deferred_budget"
+        and deferred["stop"] == "screened"
+        and deferred["remaining"] == 0 and sum(deferred["stops"].values()) == 788
     )
 
 

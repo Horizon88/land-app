@@ -68,7 +68,8 @@ def test_display_only_and_privacy(data):
         finally:
             del card["lots"][0][key]
     d = data["nishiwaga"]
-    assert len(d["rows"]) == 788 and d["additional"] == 6852 and d["stop"] == "deferred_budget"
+    assert len(d["rows"]) == 788 and d["additional"] == 6852 and d["stop"] == "screened"
+    assert d["remaining"] == 0 and sum(d["stops"].values()) == 788
 
 
 def test_xml_replay_differences(data):
