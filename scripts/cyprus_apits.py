@@ -11,7 +11,8 @@ commercial, other). Each search is read until a page brings nothing new or the s
 found" (the all-types search is ~135 pages of ~2 MB each, so a full pass takes 10-15 minutes).
 A plot's size comes from its blurb ("1,633 m²", "552 sq.m") when it states one.
 
-Rows get rb "src:apits-cy", cf "Cyprus", and the usual coast / ski distances
+Rows get rb "src:apits-cy", cf "Cyprus", the built and plot m² that scripts/cyprus_apits_detail.py
+read from the detail pages (its cache, data/apits_cy_detail.json), and the usual coast / ski distances
 (scripts/global_distances.py, run over the Cyprus shard only). Health is per search:
   - complete (read to its end): replaces that search's rows, unless it found < 80% of the rows
     already held (10+ held), which downgrades it to upsert only and exits 2;
@@ -28,7 +29,7 @@ Usage: python3 scripts/cyprus_apits.py [--max-minutes M] [--max-pages N] [--limi
   --max-minutes M  stop starting requests after M minutes (default 9, inside an hourly
                    runner's 12-minute window; the daily workflow passes a full-pass budget)
 """
-import argparse, html, math, os, re, subprocess, sys, time
+import argparse, html, json, math, os, re, subprocess, sys, time
 
 if __package__:
     from . import shards
@@ -41,6 +42,7 @@ else:
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
+DETAILS = os.path.join(ROOT, "data", "apits_cy_detail.json")   # written by cyprus_apits_detail.py
 BASE = "https://www.aplaceinthesun.com"
 SRC = "src:apits-cy"
 EUR_USD = 1.08
@@ -130,6 +132,33 @@ def ref_of(u):
     m = re.search(r"/details/(ap\d+)/", u or "", re.I)
     return m[1].upper() if m else None
 
+def load_details(path=DETAILS):
+    """The detail-page area cache: {ref: {"built", "plot", "src", "at"} or {"gone", "at"}}."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+def apply_detail(row, details):
+    """Set the cached built / plot m² on one apits-cy row. Returns True when a field changed.
+    Homes: living_m2 = m2 = built area, plot_m2 = lot. A lot alone never becomes the home's m2,
+    so a villa is never priced per lot m² as if it were floor area. Land: m2 = plot_m2 = lot."""
+    hit = details.get(ref_of(row.get("u")) or "")
+    if not hit or hit.get("gone"):
+        return False
+    before = {k: row.get(k) for k in ("m2", "living_m2", "plot_m2", "ac", "area_src")}
+    built, plot = hit.get("built"), hit.get("plot")
+    if (row.get("tp") or "land") == "land":
+        if plot:
+            row.update(m2=plot, plot_m2=plot, ac=round(plot / 4046.86, 3), area_src="details")
+    else:
+        if plot:
+            row["plot_m2"] = plot
+        if built:
+            row.update(living_m2=built, m2=built, area_src=hit.get("src") or "details")
+    return any(row.get(k) != v for k, v in before.items())
+
 def crawl(slugs, max_pages=MAX_PAGES, deadline=None, limit=None):
     """Read each search in order. Returns (complete, partial, failed, capped):
     complete/partial map slug -> {ref: card}; failed and capped are sets of slugs."""
@@ -175,9 +204,10 @@ def crawl(slugs, max_pages=MAX_PAGES, deadline=None, limit=None):
             print(f"  {slug}: {n} pages, {len(staged)} listings", file=sys.stderr)
     return complete, partial, failed, capped
 
-def merge(d, complete, partial):
+def merge(d, complete, partial, details=None):
     """New apits-cy rows for inventory `d` (modified in place). Returns (merged, kept, held, downgraded).
-    Complete searches replace their rows; partial ones only add and refresh."""
+    Complete searches replace their rows; partial ones only add and refresh. `details` is the
+    detail-page area cache (cyprus_apits_detail.py), applied to every new and kept row."""
     complete, partial = dict(complete), dict(partial)
     old = {r["u"]: r for r in d if owner(r) is not None}
     held = {slug: sum(owner(r) == slug for r in old.values()) for slug in TYPES}
@@ -213,10 +243,12 @@ def merge(d, complete, partial):
             if prev is not None: refreshed.add(prev["u"])
             rows[ref] = c
     kept = [r for r in protected if r["u"] not in refreshed]
-    out = to_rows(rows, old)
+    out = to_rows(rows, old, details)
     before, after = len(old), len(kept) + len(out)
     if before >= 10 and after < before * 0.8:
         raise ValueError(f"merge would keep {after} of {before} rows")
+    if details:
+        for r in kept: apply_detail(r, details)
     d[:] = [r for r in d if owner(r) is None] + kept + out
     return out, kept, held, downgraded
 
@@ -235,13 +267,14 @@ def main(max_pages=MAX_PAGES, max_minutes=None, limit=None, slugs=None, dry_run=
     if not complete and not any(partial.values()):
         print("cyprus-apits: no healthy results, keeping old rows", file=sys.stderr)
         sys.exit(2)
+    details = load_details()
     try:
         if dry_run:
             d = load(path)
-            out, kept, held, downgraded = merge(d, complete, partial)
+            out, kept, held, downgraded = merge(d, complete, partial, details)
         else:
             with edit_listings(path, ["Cyprus"]) as d:
-                out, kept, held, downgraded = merge(d, complete, partial)
+                out, kept, held, downgraded = merge(d, complete, partial, details)
     except ValueError as e:
         print(f"cyprus-apits: {e}, keeping old rows", file=sys.stderr)
         sys.exit(2)
@@ -249,7 +282,7 @@ def main(max_pages=MAX_PAGES, max_minutes=None, limit=None, slugs=None, dry_run=
           f"failed searches ({sum(held.values())} before)", file=sys.stderr)
     if failed or capped or downgraded: sys.exit(2)
 
-def to_rows(rows, old):
+def to_rows(rows, old, details=None):
     today = time.strftime("%Y-%m-%d"); out = []
     for c in rows.values():
         usd = int(c["eur"] * EUR_USD)
@@ -266,6 +299,8 @@ def to_rows(rows, old):
                 if k in prev: row[k] = prev[k]
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
+        if details:
+            apply_detail(row, details)
         out.append(row)
     return out
 

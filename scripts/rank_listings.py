@@ -20,7 +20,7 @@ else:
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
 # description, short coast distance and view score cannot earn three votes.
 WEIGHTS = {
-    "percentile": 32,   # share of cohort peers that cost more per m² (or per bed)
+    "percentile": 32,   # share of cohort peers that cost more per m² (per bed: capped at neutral, see BED_PERCENTILE)
     "discount": 8,      # how far below the cohort median; full marks at 50% off
     "scale": 15,        # land area vs 5 ac, living area vs 90 m² (flats) / 200 m²
     "setting": 25,      # best of sea / lift / lake distance, view score, view words, station walk
@@ -34,6 +34,9 @@ WEIGHTS = {
     "bench": 10,        # bonus: high view and a deep, supported discount (bench_deal)
 }
 MIN_COMPS = 8
+# Bedroom counts say nothing about floor area, so a per-bed cohort never earns discount points,
+# a strong signal or a "cheaper than" reason: its percentile counts at most this much (neutral).
+BED_PERCENTILE = .5
 MIN_LOCAL_PEERS = th_local_comps.MIN_PEERS
 MIN_THAI_LAND_RATIO = .05
 MIN_DEEP_DISCOUNT_PEERS = 10
@@ -51,6 +54,7 @@ SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
     rank_score rank_tier rank_reasons tenure_class comp drop_30d_pct living_unknown bench pin_flag comp_thin_n
+    comp_basis
 """.split()
 
 
@@ -836,6 +840,7 @@ def confirmed_open_view(r):
 
 def score(r, groups, duplicate=False, cohort=None, had_support=None):
     r.pop("comp", None)
+    r.pop("comp_basis", None)
     w = WEIGHTS
     tp = r.get("tp") or "land"
     size, usd = area(r), number(r.get("usd"))
@@ -915,10 +920,18 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
             if n < MIN_DEEP_DISCOUNT_PEERS:
                 floor_percentile = .5 if ratio <= 1 else cheaper
             break
+        if key[3] == "beds":
+            # Same bedroom count, any size: a low ask per bed is usually a smaller home, not a
+            # discount. No discount points or leverage, and the app shows no per-m² comp.
+            r["comp_basis"] = "beds"
+            points += w["percentile"] * min(cheaper, BED_PERCENTILE)
+            if cheaper >= .6:
+                reasons.append(f"⚖ bedroom comps only ({key[4]:g}-bed): no floor area to compare")
+            break
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
         if cheaper >= .6:
-            basis = f"{key[4]:g}-bed homes" if key[3] == "beds" else ("plots" if tp == "land" else "homes") + " per m²"
+            basis = ("plots" if tp == "land" else "homes") + " per m²"
             region = key[2] if key[0] == "Thailand" else r.get("rg")
             place = str(region if key[2] else key[0])[:28]
             if cohort:

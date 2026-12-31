@@ -63,6 +63,12 @@ jobs:
         run: python3 scripts/cyprus_apits.py --max-minutes 30
         continue-on-error: true
 
+      # Built and plot m² from the detail pages (cached in data/apits_cy_detail.json, resumable), so Cyprus
+      # homes compare per built m² instead of per bedroom. After the first fill only new listings are read.
+      - name: Cyprus built and plot areas (detail pages; stops on a 403/429 and keeps what it read)
+        run: python3 scripts/cyprus_apits_detail.py --max-minutes 15
+        continue-on-error: true
+
       - name: Georgia houses and plots (geplace country-wide; ski rows near Gudauri, Bakuriani, Mestia, Goderdzi; exits 2 and keeps the old rows on a partial scrape)
         run: python3 scripts/georgia_ski.py
         continue-on-error: true
