@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+SNOW_R141 = "docs/snowrecon_snow_r141.json"
 FREE_BASE = "docs/snowrecon_free_base.json"
 TBAR_ROAD = "docs/snowrecon_tbar_road.json"
 CRB_STATION = "docs/snowrecon_crb_station.json"
@@ -350,6 +351,24 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    SNOW_R141: ((FREE_BASE, TBAR_ROAD, POLICY, LANDUSE, G02_22,
+                  "data/snowrecon_r141_observations.json", "docs/snowrecon_snow_r141_method.md",
+                  "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_trials_r141.py",
+                  "scripts/snowrecon_pool_r141.py", "scripts/snowrecon_free_base.py",
+                  "scripts/snowrecon_crb_station.py", "scripts/snowrecon_crb_belt.py",
+                  "scripts/snowrecon_tbar.py", "scripts/snowrecon_p1_bnb.py",
+                  "scripts/snowrecon_snowline.py", "scripts/snowrecon_moj2026.json",
+                  "scripts/snowrecon_access_sources.json", "data/snowrecon_snowline.json",
+                  *("docs/snowrecon_" + n + ".json" for n in (
+                      "crb_belt", "sweetgrass_niseko", "fewlot_furano", "furano_midlot",
+                      "niseko_g02_22", "rankoshi_resume", "rankoshi_finish", "discretion",
+                      "return_scale", "cache_complete", "view_first", "furano_verified",
+                      "fewlot_niseko_ring", "crb_station", "p1_wholesite", "p1_bnb",
+                      "hb035_tomamu", "lift_growth", "fewlot", "candidate_book_v2",
+                      "furano_followup", "furano_verified_cards", "discretion_sweep", "tbar_decision",
+                      "niseko_midlot", "g02_22_resume", "fringe_g02_22", "furano_rusutsu_fringe",
+                      "verified_fringe", "backlog_105",
+                  ))), "snow_r141.py"),
     FREE_BASE: ((CRB_STATION, TBAR_ROAD, P1_BNB, POLICY, BATCH, LANDUSE, VIEW_FIRST, G02_22,
                  "data/snowrecon_snowline.json", "scripts/snowrecon_moj2026.json",
                  "scripts/snowrecon_free_base.py", "scripts/snowrecon_tbar_road.py", "scripts/snowrecon_tbar.py",
@@ -1308,6 +1327,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    SNOW_R141: FLOOR | GATES | {"mesh_src"},
     FREE_BASE: FLOOR | GATES | {"mesh_src"},
     LOT_MIN: FLOOR | GATES | {"mesh_src"},
     BACKLOG_106: FLOOR | GATES | {"mesh_src"},

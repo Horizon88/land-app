@@ -2079,6 +2079,22 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_snow_r141():
+    """The private lookup request never enters the public survey."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_snow_r141.json", DOCS / "snowrecon_snow_r141.html",
+                 DOCS / "snowrecon_snow_r141_method.md", DOCS.parent / "data/snowrecon_r141_observations.json"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    d = json.loads((DOCS / "snowrecon_snow_r141.json").read_bytes())
+    refs = [ref for x in d["sites"].values() for ref in x["refs"]]
+    refs.extend(x["ref"] for x in d["neighbours"]["parcels"].values())
+    require(all(set(ref) == {"所在", "地番"} for ref in refs), "Run 141 parcel references")
+    require(digest.hexdigest() == "dd720302b79c900cd74fc33179720c5078471ad57b40e744a866ecd5afafb26e", "Run 141 evidence")
+
+
 def check_free_base():
     """Pin the public measurements, parcel references and one phone image per pass."""
     import hashlib
@@ -3506,6 +3522,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_snow_r141()
     check_free_base()
     check_tbar_road()
     check_crb_station()
