@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northern Idaho · SnowRecon 20.74</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17363a;background:#f5f5ef;font:16px/1.48 system-ui;overflow-wrap:anywhere}main{max-width:1080px;margin:auto;padding:18px 14px 70px}header{background:#123b40;color:white;border-radius:18px;padding:clamp(20px,4vw,42px)}h1,h2{font:normal clamp(32px,5vw,54px)/1.08 Georgia;margin:16px 0}h2{font-size:30px;margin-top:34px}header small{letter-spacing:2px;color:#9ce5d1}header p{max-width:70ch}a{color:#06645c}nav{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}section{display:grid;gap:10px}#measured{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}article,details,aside{padding:16px;border:1px solid #d7ded7;border-radius:12px;background:#fff;min-width:0}aside{background:#e3ede5;border:0}small{display:block;font-size:14px}article strong{display:block;font:normal 26px Georgia;margin:12px 0}p{margin:10px 0}summary{cursor:pointer;font-weight:600}.note{color:#86420c;font-weight:600}.tag{font-size:13px;font-weight:700;color:#136455;letter-spacing:.4px}button,select{font:inherit;border-radius:9px;color:#123b40;background:#fff;border:1px solid #7c9891;padding:10px 14px;margin:8px 6px 0 0;cursor:pointer}button[aria-pressed=true]{color:white;background:#145853}section small{color:#465c5d;margin-top:7px}section a{display:inline-block;margin:10px 0}summary small{font-weight:400}details[open]{border-color:#91a699}#count{margin:8px 0}footer{margin-top:32px}
+</style>
+<main>
+<header><small>SNOWRECON &nbsp; / &nbsp; 20.74</small>
+<h1>Northern Idaho</h1>
+<p>One return reaches 171.4368896484375 m on 1 m lidar. Only five snow stations support its floor estimate. The site stays on the near-miss list.</p>
+<p>Of 15 measured layouts, 12 meet the snow-fit requirement and miss terrain gates. Three lack a sixth station. No layout advances.</p>
+</header>
+<nav><a href="#native">Lidar</a><a href="#floors">Snow near misses</a><a href="#terrain">Corridors</a><a href="sites.json">Parcel evidence</a><a href="meter.json">Meter</a></nav>
+<aside><b>SEARCH-GATE-2 · regional coverage is partial</b>
+<p id="coverage">The grid guides the search. Each layout gets its own station fit. A return may end below the snow floor.</p>
+<a href="coverage.json">Window inventory</a> · <a href="calibration.json">Sweet Grass and Yellowstone Club</a></aside>
+<h2 id="native">Native lidar checks</h2>
+<p>Keep, Pass and Pin save personal review choices on this device. They never change the measurement. Affiliation, restrictions, easements, winter access and sale status remain unverified unless the evidence states otherwise.</p>
+<section id="measured"></section>
+<h2 id="floors">Five-station sites</h2>
+<p>The four-lot Kootenai comparison spans two records. Its 148.89697265625 m return missed by 1.10302734375 m on the historical seed floor. That floor does not apply to the four-lot assembly.</p>
+<label>County <select id="county"><option>All</option></select></label>
+<p id="count"></p><section id="near"></section>
+<p><a href="floor_near_miss.json">All site and alternative fits</a> · <a href="hint.geojson">Search hint</a></p>
+<h2 id="terrain">Ranked 10 m corridors</h2>
+<p>Terrain shortlist only. Ranking uses the median of ten control ratios. The 90th percentile sets the screening threshold. The 150 m lidar gate stays fixed.</p>
+<p>Six corridors reached possible private lots. The <a href="queue.json">33 layout checks</a> leave 12 Benewah layouts awaiting lidar. Boundary RP61N02E184810A remains one station short (n = 5, r² = 0.6890767269917484). No comparison is a pass.</p>
+<section id="corridors"></section>
+<footer><a href="corridors.geojson">Corridor lines</a> · <a href="screen.json">Upper terrain checks</a> · <a href="README.md">Methods and limits</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+function add(el,tag,txt,cls=''){
+ const n=document.createElement(tag); n.textContent=txt;n.className=cls;el.append(n);return n
+}
+function trip(el,v){
+ const names={strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'city 50k',city100k:'city 100k'}
+ add(el,'small','Getting there · km · '+Object.entries(v).map(([k,d])=>names[k]+' '+d).join(' · '))
+}
+function fit(el,f){
+ add(el,'small','n = '+f.n+' · r² '+f.r2+' · '+(f.floor_m==null?'no R0 floor':'floor '+f.floor_m+' m'))
+ add(el,'small',f.stations.map(v=>v.id).join(' · '))
+}
+function choices(el,id){
+ const bar=add(el,'div','','controls'),key='id74:'+id
+ const v=JSON.parse(localStorage.getItem(key)||'{}')
+ const show=()=>{for(const b of bar.children)b.setAttribute('aria-pressed',String(b.textContent==='Pin'?!!v.pin:v.choice===b.textContent))}
+ for(const label of ['Keep','Pass','Pin']){
+  add(bar,'button',label).onclick=()=>{
+   if(label==='Pin')v.pin=!v.pin
+   else v.choice=label
+   localStorage.setItem(key,JSON.stringify(v));show()
+  }
+ }
+ show()
+}
+const get=async path=>(await fetch(path)).json()
+get('sites.json').then(d=>{
+ for(const [id,v] of Object.entries(d.measured).sort((a,b)=>b[1].return_m-a[1].return_m)){
+  const el=add($('measured'),'article','')
+  add(el,'div',v.county+' · '+v.decision.replaceAll('_',' '),'tag')
+  add(el,'strong',v.return_m+' m return')
+  add(el,'div',id.split('+').join(' + '))
+  fit(el,v.fit)
+  add(el,'p','Return margin '+v.margin_m+' m · road '+v.road_m+' m')
+  if(v.gates){
+   add(el,'p',v.vertical_m+' m above floor · '+v.days+' days')
+   add(el,'small','Missed gates · '+Object.entries(v.gates).filter(([k,g])=>!g.pass).map(([k,g])=>k+' '+g.margin).join(' · '))
+  }else add(el,'p','Terrain context only. No capacity or supported vertical without an R0 floor.','note')
+  add(el,'small','Over 35° '+v.steep_pct+'% · longest section '+v.steep_max_run_m+' m · exposure above return '+v.exposure.avalanche_exposure.area_m2+' m²')
+  if(v.steep_max_run_m>=100)add(el,'p','Steep terrain review','note')
+  add(el,'small','Clear of sustained steep terrain · '+Object.entries(v.clear).map(([k,b])=>k+' '+(b?'yes':'no')).join(' · '))
+  add(el,'small',d.layouts[id].kind.replaceAll('_',' ')+' · affiliation '+v.land)
+  trip(el,v.travel)
+  add(el,'a','Mapped routes').href=v.lines
+  choices(el,id)
+ }
+ const rows=Object.entries({...d.sites,...d.earlier}).filter(([id,v])=>v.fit?.status==='floor_near_miss')
+ for(const county of [...new Set(rows.map(([id,v])=>v.county))].sort())add($('county'),'option',county)
+ function show(){
+  $('near').replaceChildren()
+  for(const [id,v] of rows){
+   if($('county').value!=='All'&&$('county').value!==v.county)continue
+   const el=add($('near'),'details','')
+   const s=add(el,'summary',v.county+(v.rank?' · rank '+v.rank:'')+' · r² '+v.fit.r2)
+   add(s,'small',id);fit(el,v.fit)
+   add(el,'small',Object.keys(v.ledger||{}).length+' records checked, including the parent lots')
+   trip(el,v.travel)
+  }
+  $('count').textContent=$('near').children.length+' sites · floor_near_miss'
+ }
+ $('county').onchange=show;show()
+})
+get('index.json').then(v=>{
+ $('coverage').textContent=v.screened+' of '+v.windows+' windows screened. '+v.bottoms.toLocaleString('en-US')+' distinct bottoms met the coarse threshold. Unread windows remain open. The floor applies to upper terrain only.'
+})
+get('corridors.geojson').then(d=>{
+ for(const {properties:v} of d.features){
+  const el=add($('corridors'),'details','')
+  const s=add(el,'summary',v.rank+' · '+Object.keys(v.land.services).join(', ')+' · '+v.drop_m+' m')
+  add(s,'small',v.land.status.replaceAll('_',' '))
+  add(el,'p','Top '+v.top_m+' m · bottom '+v.bottom_m+' m · provisional floor '+v.provisional_m+' m')
+  add(el,'p','Upper rise '+v.upper.upper_m+' m · '+v.upper.above_floor_m+' m above floor')
+  add(el,'small',v.land.length_m+' m long · '+v.land.outside_public_m+' m outside mapped public land')
+  for(const l of v.land.lots)add(el,'small',l.parcel+' · '+l.length_m+' m · '+l.reason+' · PAD depth '+l.pad.depth_m+' m')
+ }
+})
+</script>
