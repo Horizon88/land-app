@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+CRB_BELT = "docs/snowrecon_crb_belt.json"
 RETURN_DEFINITION = "docs/snowrecon_return_definition.json"
 P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
@@ -346,6 +347,14 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    CRB_BELT: ((CRB, RETURN_DEFINITION, P1_WHOLESITE, P1_BNB,
+                "scripts/snowrecon_crb_belt.py", "scripts/snowrecon_continuous_return.py",
+                "scripts/snowrecon_crb.cpp", "scripts/snowrecon_lidar.py", "scripts/snowrecon_us_gates.json",
+                "scripts/snowrecon_moj2026.json", "docs/snowrecon_parcels.geojson", VIEW_FIRST,
+                *(f"docs/snowrecon_{n}.json" for n in ("backlog_105", "skithrough_preview", "fewlot",
+                  "discretion_sweep", "niseko_midlot", "sweetgrass_niseko", "verified_fringe", "furano_verified",
+                  "sapporo_verified", "yubari_ring", "niseko_coast", "fewlot_niseko_ring", "hb035_tomamu"))),
+               "crb_belt.py --phases station,sweep,gaps,mp08 --max-new-tiles 4000"),
     CRB: ((RETURN_DEFINITION, "docs/snowrecon_lands.js", "data/snowrecon_return_definition_effect.csv",
            "data/snowrecon_crb_effect.csv", "scripts/snowrecon_continuous_return.py",
            "scripts/snowrecon_crb.cpp", "scripts/snowrecon_crb_sites.py",

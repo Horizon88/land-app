@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Return to base</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light;
+      --ink: #0c3338;
+      --teal: #006d61;
+      --line: #cedbd8;
+    }
+    body {
+      background: #f1f5f2;
+      color: var(--ink);
+      font:
+        15px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      margin: 0;
+    }
+    header {
+      background: #103b40;
+      color: #fff;
+    }
+    header div,
+    main {
+      max-width: 890px;
+      margin: auto;
+      padding: 15px 16px;
+    }
+    header div,
+    .flex,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header b {
+      letter-spacing: 0.08em;
+      font-size: 14px;
+    }
+    header span,
+    small {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    small {
+      color: #426361;
+    }
+    select {
+      width: 100%;
+      min-width: 0;
+      font: inherit;
+      color: var(--ink);
+      background: white;
+      padding: 9px;
+      border: 1px solid #b8c9c6;
+      border-radius: 8px;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 7px 11px;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      margin: 16px 0 5px;
+      letter-spacing: -0.5px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 21px 0 8px;
+    }
+    p {
+      margin: 7px 0 12px;
+    }
+    #tag {
+      font-size: 13px;
+      color: var(--teal);
+      font-weight: 650;
+    }
+    #readout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    #readout div,
+    details,
+    .pane {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    #readout div:last-child {
+      background: #dcf2e9;
+      border-color: #a5d5c3;
+    }
+    #readout b {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -0.45px;
+      font-variant-numeric: tabular-nums;
+    }
+    #map {
+      height: clamp(285px, 39vh, 470px);
+      border-radius: 10px;
+      background: #344e50;
+    }
+    #key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 9px 0;
+    }
+    #key button {
+      font-size: 12px;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+    #key i {
+      display: inline-block;
+      width: 12px;
+      height: 4px;
+      vertical-align: middle;
+      margin-right: 5px;
+      border-radius: 2px;
+    }
+    #note {
+      border-left: 3px solid #b47727;
+      color: #654416;
+      background: #fff3da;
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+    .row {
+      border-bottom: 1px solid #e2eae7;
+      font-size: 14px;
+      padding: 7px 0;
+      align-items: baseline;
+      overflow-wrap: anywhere;
+    }
+    .row b {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      max-width: 66%;
+    }
+    .row:last-child {
+      border-bottom: 0;
+    }
+    details {
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    a {
+      color: #006459;
+    }
+    footer {
+      margin: 18px 0 32px;
+      line-height: 2;
+    }
+    @media (min-width: 740px) {
+      .layout {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 18px;
+      }
+      #map {
+        height: 450px;
+      }
+      h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+  <header>
+    <div><b>SNOWRECON</b><span>HOKKAIDO &nbsp; / &nbsp; 137</span></div>
+  </header>
+  <main>
+    <div class="flex">
+      <button id="prev" aria-label="Previous site">←</button
+      ><select id="pick" aria-label="Survey layout"></select
+      ><button id="next" aria-label="Next site">→</button>
+    </div>
+    <h1 id="title">Return to base</h1>
+    <div id="tag">Loading surveys…</div>
+    <div id="readout"></div>
+    <div class="layout">
+      <div>
+        <div id="map"></div>
+        <div id="key"></div>
+        <div id="note"></div>
+      </div>
+      <section id="facts"></section>
+    </div>
+    <section id="extra"></section>
+    <h2>What changed across the belt?</h2>
+    <div id="summary" class="pane"></div>
+    <details>
+      <summary>How to read the survey</summary>
+      <p>
+        Only 10 m chords descending at 15° to below 25° earn credit. The line
+        must reach the base without climbing, below 35°. The median must reach
+        150 m and the lower quartile 135 m across 16 DEM1A grids. A single miss
+        of up to 5 m requires discretion and the other gates.
+      </p>
+      <p>
+        A replacement base needs 12 of 16 grid votes within 10 m, at least 3 ha
+        of clearable base land and a road within 1,000 m. A road connection on
+        the map does not establish legal or winter access. A T-bar flag requires
+        a policy decision.
+      </p>
+      <p>
+        The sweep first lets every vertex act as a station. This gives the most
+        vertical that could possibly count, before the runout and station
+        checks. A high ceiling alone cannot qualify a site. The existing station
+        test uses connected slope components and can still reject a promising
+        line.
+      </p>
+      <p>
+        All results are for review. Existing eligibility, rankings and decisions
+        are unchanged. Lot grouping awaits registry checks. Lift distances are
+        geodesic from the layout centroid. Travel distances are inherited from
+        the parent site.
+      </p>
+    </details>
+    <footer>
+      <a href="../data/snowrecon_crb_belt_ledger.csv">Full ledger</a> ·
+      <a href="snowrecon_crb_belt.json">Survey data</a> ·
+      <a href="../data/snowrecon_crb_belt.csv">Lookup packet</a>
+    </footer>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "unknown")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      fmt = (x) => (Number.isFinite(x) ? x.toFixed(2) : "—"),
+      row = (k, v) =>
+        '<div class="row"><span>' +
+        esc(k) +
+        "</span><b>" +
+        esc(v) +
+        "</b></div>",
+      fold = (title, html) =>
+        "<details><summary>" + esc(title) + "</summary>" + html + "</details>",
+      line = (p) =>
+        p?.length > 1 ? { type: "LineString", coordinates: p } : null,
+      point = (p) => (p ? { type: "Point", coordinates: p } : null);
+    const map = L.map("map", { scrollWheelZoom: false });
+    SnowReconMap.topoLayer(true).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    let group;
+    function layer(name, color, shapes, style = {}, show = true) {
+      const items = shapes.filter(Boolean);
+      if (!items.length) return;
+      const geom = L.geoJSON(items, {
+        style: { color, weight: 3, fillOpacity: 0.32, ...style },
+        pointToLayer: (_, ll) =>
+          L.circleMarker(ll, {
+            radius: 7,
+            color: "#fff",
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 1,
+          }).bindTooltip(name),
+      });
+      const button = document.createElement("button");
+      button.innerHTML = '<i style="background:' + color + '"></i>' + esc(name);
+      function toggle(on) {
+        button.setAttribute("aria-pressed", String(on));
+        if (on) group.addLayer(geom);
+        else group.removeLayer(geom);
+      }
+      toggle(show);
+      button.onclick = () => toggle(!group.hasLayer(geom));
+      $("key").append(button);
+      return geom;
+    }
+    async function read(name) {
+      const response = await fetch("snowrecon_" + name + ".json");
+      if (!response.ok) throw Error(name);
+      return response.json();
+    }
+    Promise.all([read("crb_belt"), read("crb")])
+      .then(([d, old]) => {
+        const ids = [...new Set([...d.focus, ...d.recoveries])];
+        const names = {
+          "HB-035": "Tomamu · HB-035",
+          "MP-01": "Date · MP-01",
+          "RN-01": "Rankoshi · RN-01",
+          "MP-08": "Sobetsu · MP-08",
+        };
+        for (const i of ids) $("pick").add(new Option(i, i));
+        function draw() {
+          const i = ids.includes(location.hash.slice(1))
+              ? location.hash.slice(1)
+              : ids[0],
+            x = d.table[i],
+            orig = old.cards[i] || old.measurements[i] || {},
+            rec = x.recorded,
+            b = x.best,
+            rn = i === "RN-01",
+            mp = i === "MP-08",
+            recovered = !!x.exposure;
+          const use = b && b.median > (rec.median ?? -1),
+            m = use ? b : rec,
+            ref = use ? b.reference : orig.reference,
+            steep = x.exposure || orig;
+          $("pick").value = i;
+          $("title").textContent =
+            names[i] || "Akaigawa · " + x.lot_count + " lots";
+          $("tag").textContent = recovered
+            ? "Recovered by station · conditional survey"
+            : mp
+              ? "119 lots · not pitched (≥ 10 lots)"
+              : rn
+                ? "Eight lots · recorded station only"
+                : "Station test · survey only";
+          const metric = (label, v) =>
+            "<div><small>" +
+            label +
+            "</small><b>" +
+            fmt(v?.median) +
+            " m</b><small>p25 &nbsp;" +
+            fmt(v?.p25) +
+            " m</small></div>";
+          $("readout").innerHTML =
+            metric("Recorded station", rn ? d.rn.lower : rec) +
+            metric(
+              rn ? "Best-case bound" : "Best tested station",
+              rn ? d.rn.upper : m,
+            );
+          if (group) group.remove();
+          group = L.layerGroup().addTo(map);
+          $("key").replaceChildren();
+          const lots = x.ring || [];
+          layer(
+            "Neighbours",
+            "#617e91",
+            lots.filter((l) => !l.base).map((l) => l.geometry),
+            { weight: 1, fillOpacity: 0.06 },
+            false,
+          );
+          const outline = layer(
+            "Lots",
+            "#163d4f",
+            lots.filter((l) => l.base).map((l) => l.geometry),
+            { weight: 2, fillOpacity: 0.06 },
+          );
+          layer("Steep >35°", "#8020dc", steep.steep || [], { weight: 1 });
+          layer("Exposure", "#e96238", steep.above || [], { weight: 2 });
+          layer(
+            "Cat route",
+            "#bb6400",
+            x.cat ? x.cat.map((c) => line(c?.path)) : use ? [] : [orig.cat],
+            { dashArray: "5 5" },
+          );
+          layer(
+            "Road link",
+            "#1c5dd6",
+            [line(b?.road ? [b.point, b.road] : null)],
+            { dashArray: "3 6" },
+          );
+          layer("Descent", "#08e6c2", [line(ref?.path)], { weight: 5 });
+          layer("Runout", "#518300", [line(ref?.runout)], { weight: 4 });
+          if (mp)
+            layer("D1 only", "#ffc35c", [line(d.mp.trace)], {
+              dashArray: "3 6",
+            });
+          layer("Recorded", "#fe714f", [point(rec.base)]);
+          layer("Alternative", "#008b88", [point(b?.point)]);
+          if (outline)
+            map.fitBounds(outline.getBounds(), { padding: [12, 12] });
+          $("note").textContent = rn
+            ? "Certified fail at this station. The nearest unknown node is " +
+              fmt(Math.min(...d.rn.separation.map((s) => s.gap_m))) +
+              " m from reachable terrain. No 10 m step can bridge it."
+            : mp
+              ? "The descent fits inside lot 67. Its reference endpoint is " +
+                fmt(d.mp.groups[0].road_to_path_m) +
+                " m from a mapped road. No station qualifies on that lot."
+              : recovered
+                ? "Snow and lift decisions remain open. " + x.needs.join(" · ")
+                : b
+                  ? "The best tested median is " +
+                    fmt(150 - b.median) +
+                    " m below 150 m."
+                  : "No alternative qualified. Best agreement was " +
+                    x.max_votes +
+                    " of 16 grids.";
+          const chosen = rn ? d.rn.lower : m;
+          $("facts").innerHTML =
+            '<div class="pane">' +
+            row("Median · exact m", chosen.median) +
+            row("p25 · exact m", chosen.p25) +
+            (chosen.median < 150
+              ? row("Median shortfall", 150 - chosen.median + " m")
+              : "") +
+            (chosen.p25 < 135
+              ? row("p25 shortfall", 135 - chosen.p25 + " m")
+              : "") +
+            (b
+              ? row("Station votes", b.votes + " / 16") +
+                row("Base", fmt(b.base_ha) + " ha") +
+                row("Road reach", fmt(b.road_m) + " m") +
+                row("Base · lat, lon", [...b.point].reverse().join(", ")) +
+                row("T-bar", b.tbar ? "fits" : "flag required")
+              : "") +
+            row("Steep share", fmt(steep.steep_pct) + "%") +
+            row("Longest steep run", fmt(steep.longest_m) + " m") +
+            row(
+              "Steep above route",
+              steep.above_m2 == null ? "unmeasured" : steep.above_m2 + " m²",
+            ) +
+            (steep.touches_steep
+              ? row(
+                  "Steep terrain review",
+                  steep.touches_sustained
+                    ? "Sustained section"
+                    : "Touches steep cells",
+                )
+              : "") +
+            "</div>";
+          const details = lots
+            .map((l) =>
+              row(
+                l.ref["所在"] + " " + l.ref["地番"],
+                (l.base
+                  ? (l.roles?.join(" + ") || "Site") + " · "
+                  : fmt(l.gap_m) + " m · ") + l.kind,
+              ),
+            )
+            .join("");
+          $("extra").innerHTML =
+            (recovered
+              ? "<h2>One-site review</h2><p>" +
+                esc(
+                  lots
+                    .filter((l) => l.base)
+                    .map((l) => l.ref["所在"] + " " + l.ref["地番"])
+                    .join(" + "),
+                ) +
+                "</p>" +
+                row("View", x.view.clear.join(", ")) +
+                row("Mapped relief", x.relief_m + " m") +
+                row(
+                  "Cat grades",
+                  x.cat.map((c) => fmt(c?.max_grade) + "°").join(" / "),
+                ) +
+                row(
+                  "Snow depth",
+                  x.snow["G02-12"].cm +
+                    " cm (2012) · " +
+                    x.snow["G02-22"].cm +
+                    " cm (2022)",
+                )
+              : "") +
+            (mp
+              ? "<p>The old map used " +
+                d.mp.legacy +
+                " shapes. The archive confirms " +
+                d.mp.refs +
+                " distinct cadastral references. The smallest and largest parcels cover " +
+                fmt(d.mp.areas[0]) +
+                " and " +
+                fmt(d.mp.areas.at(-1)) +
+                " m². Lot 67 is " +
+                d.mp.groups[0].nearest_m +
+                " m from the nearest other core lot.</p>"
+              : "") +
+            (rn
+              ? "<p>All four tiles returned images with " +
+                d.rn.missing_cells +
+                " missing cells in the footprint. The recorded base has no connected descent. Separation is measured from the reachable runout.</p>"
+              : "") +
+            "<p>" +
+            esc(x.rule10) +
+            "</p>" +
+            fold("Lots and adjoining land · " + lots.length, details) +
+            fold(
+              "Getting there · km",
+              Object.entries(x.travel)
+                .map(([k, v]) => row(k, v))
+                .join("") +
+                Object.entries(x.km)
+                  .map(([k, v]) => row(k + " lift", fmt(v)))
+                  .join(""),
+            ) +
+            fold(
+              "Alternative stations · exact results",
+              x.trials
+                .map((t) =>
+                  row(
+                    t.point.join(", "),
+                    t.gate + " · " + t.median + " / " + t.p25 + " m",
+                  ),
+                )
+                .join("") || "No qualifying station",
+            );
+        }
+        $("pick").onchange = () => (location.hash = $("pick").value);
+        for (const [k, step] of [
+          ["next", 1],
+          ["prev", -1],
+        ])
+          $(k).onclick = () =>
+            (location.hash =
+              ids[($("pick").selectedIndex + step + ids.length) % ids.length]);
+        window.onhashchange = draw;
+        draw();
+        $("summary").innerHTML =
+          row("Source entries", d.entries.length) +
+          row("Conditional layouts", d.recoveries.length) +
+          row("Sweep records", d.sweep.rows.length) +
+          row("Verified additions", 0) +
+          "<p>Repeated layouts are alternatives on the same land. The ledger records holds, exclusions and pending work.</p>";
+      })
+      .catch((e) => {
+        $("tag").textContent = "Survey unavailable. Reload to retry.";
+        console.error(e);
+      });
+  </script>
+</html>
