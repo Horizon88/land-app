@@ -885,6 +885,12 @@ PRODUCTS = {
         "docs/snowrecon_honshu_tsukioka_actions.csv", "docs/snowrecon_honshu_sweep.json",
         "docs/snowrecon_honshu_cardlots.json", "docs/snowrecon_tsukioka.json",
         "scripts/snowrecon_honshu_sweep_sources.json"), "honshu_nishiwaga.py publish"),
+    "docs/snowrecon_honshu_dem5a.json": ((
+        "scripts/snowrecon_honshu_dem5a.py", "scripts/snowrecon_honshu_dem5a_tiles.json",
+        "docs/snowrecon_honshu_amx.json", "scripts/snowrecon_honshu_amx_sources.json",
+        "docs/snowrecon_honshu_edge.json", "docs/snowrecon_honshu_swarm_b.json",
+        "scripts/snowrecon_lidar.py", "scripts/snowrecon_terrain.py", "scripts/snowrecon_honshu_rules.py"),
+        "honshu_dem5a.py publish"),
     "docs/snowrecon_honshu_amx.json": ((
         "scripts/snowrecon_honshu_amx.py", "scripts/snowrecon_honshu_amx_sources.json",
         "scripts/snowrecon_honshu_sweep_resume_sources.json", "scripts/snowrecon_honshu_swarm_a_sources.json",

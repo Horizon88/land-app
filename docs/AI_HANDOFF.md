@@ -8,6 +8,51 @@
 
 ---
 
+## DEM5A triage of AMX DEM gaps
+
+**Decision for Edmund.** Keep DEM1A for admission in Japan. Where 1 m coverage
+is absent, use coarse data only to guide further survey. This is a recommendation.
+No flag changed. The calibration failed both safeguards, so all 36,515 gap
+assemblies are untrusted. No coarse ranking, new lead or card. The earlier AMX
+first stops still apply. No inference about ownership or common control.
+
+At 月岡 the measured connected return fell from 165.6226249382113 m to
+134.48879486065744 m. The coarse median and lower quartile also missed, at
+128.08801331187698 m and 107.58978338884006 m. At 古屋敷 the opposite
+happened. The original 144 m display corresponds to 143.57391010092977 m
+on replay, compared with 181.08475521322657 m at 5 m. Relief alone hides
+both errors. A coarse return cannot justify promoting or rejecting these gaps.
+
+The 20 complete AMX pairs had a mean absolute return difference of
+12.513127121259654 m against a 10 m limit. Sort by the existing parcel
+fingerprint, starting with all DEM1A relief measurements. Only four of
+the first 20 had all five 5 m observations. Their mean absolute error alone
+was 7.035412874453328 m. The ledger keeps those 20 including 16 DEM10B-only
+cross-checks, and records every subsequent index through the twentieth
+complete pair. DEM10B alone contributes no 5 m value. The coarse comparison
+uses the native 5 m origin, four quarter-cell offsets (0.25 or 0.75 along
+each axis) and a native 10 m cross-check. The fine reference lists the 3 m
+reading separately before its usual 16 measurements.
+
+The GSI status audit covered 1,770 z17 tiles. 427 returned 404, 429 had
+no-data inside at least one footprint and 914 were covered there. No fetch
+errors were recovered. Across assemblies 9,524 gaps were entirely due to
+absent tiles, 17,001 to no-data pixels and 9,990 to both. Each share uses
+the usable parcel union clipped at native pixel edges and measured in
+equal-area metres. Covered area completes the denominator. A 404 describes
+the GSI layer only. Other laser survey availability is unknown.
+
+All 90 Iwate stops precede terrain growth. 50 lots were under size, 34
+stopped at land use, four at national forest depth and two were ski-through
+only. No Iwate lot was lost to a terrain gap. The 月岡 registry and
+prefectural-forest holds and unsent checklist remain unchanged.
+
+Run `python3 scripts/snowrecon_honshu_dem5a.py` with `status` for missing
+HEAD observations, `classify`, `calibrate --fetch` for missing 10 m controls,
+then `publish`. Use `check` on the committed data. The `measure` and `queue`
+stages stop at the failed calibration. After replay verification `cleanup`
+removes only this run's private calibration files. Shared tiles remain.
+
 ## AMX screen and 西和賀 completion
 
 This supersedes the disk stop recorded below. All 788 remaining 西和賀町
