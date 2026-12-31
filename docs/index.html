@@ -1402,6 +1402,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   for(const [id,lines] of Object.entries(platEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const floorEvidence=await readJSON('snowrecon_us/floor57.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(floorEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
+  const clubEvidence=await readJSON("snowrecon_us/club60.json").catch(()=>({}));
+  for(const [id,lines] of Object.entries(clubEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const altEvidence=await readJSON("snowrecon_us/o19-alt.json").catch(()=>({}));
   for(const [id,lines] of Object.entries(altEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const [saleTitle,subsurface]=await Promise.all(['sale-title','subsurface'].map(key=>
