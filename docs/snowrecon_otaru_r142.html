@@ -113,17 +113,10 @@
       color: #9d4113;
       font-weight: bold;
     }
-    #stats {
+    .stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
-    }
-    #stats strong {
-      display: block;
-      font-size: 24px;
-    }
-    #stats span {
-      font-size: 13px;
+      gap: 6px 18px;
     }
     a {
       font-weight: 650;
@@ -236,7 +229,7 @@
             ["Snow estimate", x.snow + " cm"],
             ["Road reach", x.road + " m"],
           ]) {
-            const box = add(stats, "span", name);
+            const box = add(stats, "span", name + " ");
             add(
               box,
               "strong",

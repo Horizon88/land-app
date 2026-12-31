@@ -2087,7 +2087,7 @@ def check_otaru_r142():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "999ac2dd214822598fa2d794380b96193db85c33c120cef4ec4894e717630e33", "Run 142 dossier")
+    require(digest.hexdigest() == "b54c426071cd52c290257a5ff903a9ed975b5496cc266e5c8823148dd590d294", "Run 142 dossier")
 
 
 def check_snow_r141():
