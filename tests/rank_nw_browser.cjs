@@ -25,7 +25,10 @@ const root=path.resolve('docs');
         await page.goto('about:blank');
         await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(id=>document.querySelector('.snow-progress')?.textContent.includes(id),id);
-        const lines=require('../docs/snowrecon_us/rank-nw.json')[id];
+        // Snohomish was rechecked in #478. Assert the current evidence on that card.
+        const lines=id==='PNW-53061-27082500100100'
+          ? require('../docs/snowrecon_us/wa-ranks.json')[id]
+          : require('../docs/snowrecon_us/rank-nw.json')[id];
         assert.ok((await page.innerText('.land-lidar')).includes(lines[0]));
         const body=await page.innerText('[data-us-gap]');
         for(const line of lines)assert.ok(body.includes(line),id+' '+line);
