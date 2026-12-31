@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private bases · Montana and Wyoming</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#163936;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:22px 15px 80px;overflow-wrap:anywhere}header,article,details{padding:18px;border-radius:14px;background:white;margin:12px 0}header{background:#103d3b;color:#f6fcf8;padding:clamp(20px,4vw,44px)}header small{color:#b8e6d2;letter-spacing:.1em}h1,h2,h3,p{margin:6px 0 12px}h1{font:500 clamp(32px,5vw,56px)/1.06 Georgia}h2{margin-top:28px}small{display:block;font-size:14px}summary{cursor:pointer;font-weight:650}a{color:#086155}button,article a{display:inline-block;background:#edf3ed;border:0;color:#17483c;font:inherit;padding:10px 18px;border-radius:8px;cursor:pointer;margin:5px 4px 0 0}button[aria-pressed=true]{background:#15564d;color:white}article.pinned{outline:3px solid #ca863e}svg{float:right;width:95px;height:95px;margin-left:10px;background:#edf3ed;border-radius:12px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}section article{margin:0}strong{color:#914607}details p{border-top:1px solid #ddd;padding-top:12px}pre{white-space:pre-wrap;font-size:13px}
+</style>
+<main><header><small>SNOWRECON　/　MONTANA + WYOMING</small>
+<h1>Where the return ends</h1>
+<p>All 40 top Wyoming paths were on public land. Two Montana layouts reached steep terrain review. Both belong to the same known Park County site.</p>
+<small>12 LIDAR MEASUREMENTS　·　NO NEW LEADS</small></header>
+<h2>Park County · two lots suffice</h2>
+<p>Adding a third lot left the 222.08 m return, 285.17 m above the snow floor and 4.49 days of capacity unchanged. Both mapped routes avoid sustained steep terrain. The pair includes an improved parcel. Winter access and affiliation remain unresolved.</p>
+<details><summary>Why the numbers differ</summary><p>The <a href="../fs-edge/mt-corners/FSE-13-MT-40F05849CEF88824.json">previous layout comparison</a> used a 2,182.04 m floor. Recomputing the floor for each clipped footprint gives 2,099.12 m. The earlier comparison returned 214.0130615234375 m. This independent native replay gives 222.078857421875 m, just 0.001708984375 m below the published parent. The floor change alone does not explain the return difference.</p></details>
+<div id="audit"></div><h2>Layout evidence</h2><p>Keep and Pass are private choices on this device. Pin links directly to a layout. Unknowns stay open.</p><section></section><div id="more"></div></main>
+<script>
+const get=async p=>(await fetch(p)).json(), el=s=>document.querySelector(s),m=n=>n.toFixed(2)+' m',num=n=>n.toLocaleString('en-US')
+const travel=t=>'<small>Getting there · km<br>Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+'<br>Town '+t.town+' · City 50k+ '+t.city50k+' · City 100k+ '+t.city100k+'</small>'
+function fit(f){return 'n = '+f.n+' · r² '+f.r2+' · Floor '+(f.floor_m==null?'unknown':m(f.floor_m))}
+function line(points){
+ const x=points.map(p=>p[0]*.68),y=points.map(p=>-p[1]),a=Math.min(...x),b=Math.min(...y),scale=84/Math.max(Math.max(...x)-a,Math.max(...y)-b)
+ return '<svg viewBox="0 0 100 100" aria-label="Return trace, north up"><polyline stroke="#24675b" stroke-width="2" fill="none" points="'+x.map((v,i)=>[8+(v-a)*scale,8+(y[i]-b)*scale].join(',')).join(' ')+'"/></svg>'
+}
+function choice(card){
+ const key='private74/'+card.id
+ for(const b of card.querySelectorAll('button')){
+  b.setAttribute('aria-pressed',localStorage.getItem(key)===b.textContent)
+  b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);choice(card)}
+ }
+}
+const detail=(title,data)=>'<details><summary>'+title+'</summary><pre>'+JSON.stringify(data,null,2)+'</pre></details>'
+Promise.all(['report.json','paths.geojson'].map(get)).then(([d,geo])=>{
+ const entries=Object.entries(d.layouts)
+ const order=v=>v.reason==='steep terrain review'?0:v.reason==='floor_near_miss'?1:v.lidar?2:3
+ entries.sort((a,b)=>order(a[1])-order(b[1])||a[1].lots.length-b[1].lots.length)
+ el('#audit').innerHTML=`<h2>Wyoming · 103 paths</h2><p>Beyond the top 40, we checked all 63 return endpoints outside mapped public land in the archive. Fourteen distinct private anchors surfaced. Thirteen exceeded the 5 m overlap limit on at least one map. One was 3,486.44 m from national forest. A BLM query for an adjoining lot returned HTTP 500.</p>
+ <p>In Montana we checked 35 additional paths near forest boundaries. Across both states, 103 lots yielded 759 adjoining checks. The <a href="../gate74/index.html">original regional coverage</a> remains partial.</p>
+ <p>Three layouts have only five snow stations. Their returns are terrain measurements. Snow floor and capacity remain unknown. One more layout lacks 167,996 required lidar cells.</p>`
+ for(const [key,v] of entries){
+  const card=document.createElement('article'),l=v.lidar
+  card.id=key
+  const flags=Object.fromEntries(v.lots.map(i=>[i,d.screen.lots[i]]))
+  const trace=l?.routes.return.line?.polyline
+  card.innerHTML=(trace?line(trace):'')+`<small>${v.lots.join(' + ')}</small>
+   <h3>${l?m(l.return_m)+' return':v.reason}</h3>${l?'<strong>'+v.reason.replaceAll('_',' ')+'</strong>':''}
+   <p>${fit(v.fit)}</p>`+(l?`<p>${l.vertical_m==null?'Supported vertical and capacity unknown':m(l.vertical_m)+' above floor · '+l.days.toFixed(2)+' days'} · road ${m(l.road_m)}</p>
+   <p>Above 35° · ${l.steep_pct.toFixed(2)}% · longest run ${m(l.steep_max_run_m)}. Exposure above return · ${num(l.exposure.avalanche_exposure.area_m2)} m².</p>
+   <small>Cat avoids sustained steep · ${l.routes.cat.clear?'yes':'no'}<br>Return avoids sustained steep · ${l.routes.return.clear?'yes':'no'}</small>`:'')+
+   (v.diligence?`<p>Ranch or agricultural entity · 0% mapped easement overlap. Deed, exchange, winter road, legal access and sale status unknown.</p>`:'')+
+   detail('Exact figures and station fit',{fit:v.fit,return_m:l?.return_m,margin_m:l?.margin_m,gates:l?.gates,comparison:v.comparison,fragments:v.fragments,gap_m:v.gap_m,missing:v.attempt?.missing,backup:v.backup})+
+   detail('Resort, buildings and value checks',flags)+travel(v.getting_there_km)+
+   `<button>Keep</button><button>Pass</button><a href="#${key}">Pin</a>`
+  el('section').append(card);choice(card)
+ }
+ const rows=geo.features.map(({properties:p,geometry})=>{
+  const v=d.land[p.id]
+  return '<details><summary>'+p.state+' '+(v.wy_rank?'#'+v.wy_rank:p.id)+' · '+m(p.drop_m)+' · '+v.reason+'</summary>'+line(geometry.coordinates)+'<p>'+m(v.public_m)+' public of '+m(v.length_m)+' · '+m(v.usfs_m)+' USFS</p><pre>'+JSON.stringify(v,null,2)+'</pre></details>'
+ })
+ el('#more').innerHTML='<h2>Land and boundaries</h2><details><summary>Wyoming top 40</summary>'+rows.slice(0,40).join('')+'</details><details><summary>98 additional terrain paths</summary>'+rows.slice(40).join('')+'</details>'+
+ Object.entries(d.rings).map(([st,rr])=>'<details><summary>'+st+' · '+Object.keys(rr).length+' parcel checks</summary>'+Object.values(rr).map(v=>detail((v.pid||'No parcel ID')+' · '+v.reason,v)).join('')+'</details>').join('')+
+ '<p><a href="report.json">Evidence</a> · <a href="paths.geojson">Route geometry</a> · '+num(d.transfer)+' bytes metered</p>'
+ function pin(){
+  const selected=document.getElementById(location.hash.slice(1))
+  document.querySelectorAll('article').forEach(card=>card.classList.toggle('pinned',card===selected))
+  selected?.scrollIntoView()
+ }
+ addEventListener('hashchange',pin);pin()
+})
+</script></html>
