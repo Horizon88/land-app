@@ -23,3 +23,9 @@ The #473 runner mosaics USGS 1 m windows, checks lossless pixel identity for nat
 Run `node scripts/snowrecon_ut_verify.cjs` with the frozen rank commit available. For a fresh acquisition set SNOW_NEIGHBOUR_WORK to a new private scratch directory. Use the shared SnowRecon environment with cached PAD-US, TIGER and GHCN sources. Run `python scripts/snowrecon_ut_verify.py` with each of `collect`, `terrain` and `publish` in order. Iron's blocked viewer is a dated observation and is not retried. Stop on changed source geometry or incomplete responses. The meter includes retries. See run.json for bytes and sampled disk space.
 
 Run `python -m pytest -q tests/test_ut_verify.py tests/test_rank_w_mt_ut.py tests/test_exposure.py::test_picks tests/test_owner_blocks.py::test_benchmark_discovered_from_base_only` and `node tests/ut_verify_browser.cjs`.
+
+## Weber affiliation follow-up
+
+Run `python scripts/snowrecon_weber_screen.py` after publish with the same scratch meter. The county index returned 77 distinct comparison parcels for seven public resort, club and development search terms. Comparison uses the full normalized mailing field, preserving unit numbers. No identical recorded name or match to the 26 resort-related UGRC subdivision labels was found. Parcel 230440010 shares a mailing field with a development search result. This could reflect a shared agent. The 162 m polygon gap comes from the independent #481 review. Affiliation, unindexed holding companies and recorded plat restrictions remain unresolved. No acquisition recommendation.
+
+UGRC reports one house per ID, including repeated rows for 230440012 counted once. This is a built-on warning with no verified building area. County current taxes supply market values. The absolute high-value flag starts at $1 million. Relative valuation is unverified.

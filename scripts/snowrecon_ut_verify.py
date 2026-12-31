@@ -756,7 +756,7 @@ def publish():
                     and len({v["block"] for v in row["records"].values()}) == 3
                 )
                 lines.append(
-                    "Weber County confirms all three IDs under three different company records. UGRC combines three geometry records for 230440012. Separate negotiations may be needed."
+                    "Weber County confirms all three IDs under three different company records. UGRC combines three geometry records for 230440012. Rule 10 unresolved."
                 )
             else:
                 assert len(row["unions"][row["best"]]["records"]) == 7 and not any(
