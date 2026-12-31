@@ -398,7 +398,7 @@ def publish(counts, rows):
     rows = unique_candidates(rows)
     rows.sort(
         key=lambda v: (
-            ("pass", "discretion", "near", "unverified", "fail").index(v["tier"]),
+            ("pass", "discretion", "near", "unverified", "fail", "not a lead: resort or club land").index(v["tier"]),
             sum(x is not True for x in v["gates"].values()),
             v["drop"] < 250,
             -v["score"],

@@ -22,12 +22,13 @@ export function screenLand(tab,v) {
   const record = index.get(tab)?.get(id);
   const lots = typeof v.parcel==='string' ? v.parcel.split(/\s*\+\s*/) :
     (v.ids || v.parcels || []).filter(lot => typeof lot==='string');
-  const status = lots.some(lot => clubLots.has(lot)) ? resort : record?.land_status ?? unchecked;
+  const excluded = lot => clubLots.has(lot) || (id?.startsWith('UT-WEBER-') && lot==='230440010');
+  const status = v.tier==='not a lead: resort or club land' || lots.some(excluded) ? resort : record?.land_status ?? unchecked;
   v.land_status = status;
   if (record) v.built_on = record.built_on;
   if (lots.length) {
     v.parcel_land_status = Object.fromEntries(lots.map(lot => [lot,
-      clubLots.has(lot) || (tab==='owner-windows' && id===confirmedBlock) ? resort : status===resort && lots.length>1 ? unchecked : status]));
+      excluded(lot) || (tab==='owner-windows' && id===confirmedBlock) ? resort : status===resort && lots.length>1 ? unchecked : status]));
   }
   if (status===resort || status===unchecked) {
     const label = status===resort ? 'Not a lead' : 'Owner not checked';

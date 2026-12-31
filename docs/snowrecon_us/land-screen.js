@@ -2693,7 +2693,7 @@ export default {
     ["UT-WEBER-230070012--230070039", "owner not checked", false],
     ["UT-WEBER-230070021--230070023", "owner not checked", false],
     ["UT-WEBER-230120211--231280034", "owner not checked", false],
-    ["UT-WEBER-230440009--230440010", "owner not checked", false],
+    ["UT-WEBER-230440009--230440010", "operating resort or private club land", true],
     ["UT-WEBER-230460044--230460076", "owner not checked", false],
     ["UT-WEBER-230640002--230790001", "owner not checked", false],
   ],
