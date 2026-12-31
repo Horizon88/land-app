@@ -1,0 +1,120 @@
+{
+  "_inputs": {
+    "docs/snowrecon_honshu_belt_sweep.json": "a7bc93c386c1800dccee1420426941a83303af58a07ee3e655eb37533a05005a",
+    "scripts/snowrecon_honshu_amx.py": "088d35ec8a79e9dcce97289df42688b04c17a1e191173262f27d49a739517120",
+    "scripts/snowrecon_honshu_belt_sweep.py": "f9c87f147116002bf846e8af81f473da04296715ce8630f2aeb98e8de704c595",
+    "scripts/snowrecon_honshu_belt_sweep_sources.json": "52165d07463bb24eaf549c23daec699a3caf34ab9e1ec0ffa5058e881b419d5a",
+    "scripts/snowrecon_honshu_gates.json": "549edd3f02c18c3c38dc9ce89e2920cce9352ddf8c2b5c5948c2622c93d3e913",
+    "scripts/snowrecon_honshu_sweep.py": "161c457b90626289bc6b89eb6342eaefe44ab845db8a6cece4586e3eac8d3e11",
+    "scripts/snowrecon_routes.py": "8f2b70db1d447528232a5248b6d4ea39f5012960e90ae7ec5d1df0c7f55cb26c",
+    "scripts/snowrecon_sugawa_canopy.py": "07994f7716aed942fcdd623d75d896f2338cf8b5834dcb303db77bba2fe307b1",
+    "scripts/snowrecon_sugawa_canopy_sources.json": "1cb8e1a47158d2d05639e8f37e984dddfab82c89e9b0fb57c36548c5b3e81a4a",
+    "scripts/snowrecon_terrain.py": "e9925a0d3bcd5c3d68b15ff5e70e150d560cdf8e78458718c4cea4b018bf9a69",
+    "scripts/snowrecon_tsukioka.py": "18eafcb5696d2866cfe2329d5a4cfd26ed4b2a44a9927d119abcb9a895c6a0ea",
+    "scripts/snowrecon_tsukioka_canopy.py": "977638ee370e5ed40505443fdad55d8d88f315d1098953988905b5cdb849936b"
+  },
+  "id": "HON-SW-3946e2f5",
+  "lines": {
+    "cat": {
+      "full_length_m": 1770.3443712319927,
+      "height_percentiles_m": [
+        2.0,
+        4.0,
+        6.0,
+        9.0,
+        12.0
+      ],
+      "imagery_dates": [
+        "2017-07-21"
+      ],
+      "length_m": 1038.4697722090525,
+      "longest_under_2m_m": 41.70756112856662,
+      "lot_lengths_m": {
+        "1098-11": 0.0,
+        "1098-12": 1038.4697722090525
+      },
+      "pixels": 1318,
+      "ski_through_canopy": "closed",
+      "under_2m_pixels": 109,
+      "under_2m_share": 0.082701062215478
+    },
+    "descent": {
+      "full_length_m": 1448.9331162702424,
+      "height_percentiles_m": [
+        1.0,
+        3.0,
+        6.0,
+        10.0,
+        13.0
+      ],
+      "imagery_dates": [
+        "2017-07-21"
+      ],
+      "length_m": 828.612842682769,
+      "longest_under_2m_m": 60.54934516840416,
+      "lot_lengths_m": {
+        "1098-11": 0.0,
+        "1098-12": 828.612842682769
+      },
+      "pixels": 1010,
+      "ski_through_canopy": "closed",
+      "under_2m_pixels": 106,
+      "under_2m_share": 0.10495049504950495
+    },
+    "return": {
+      "full_length_m": 698.9999999993597,
+      "height_percentiles_m": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imagery_dates": [
+        "2017-07-21"
+      ],
+      "length_m": 134.5758040388464,
+      "longest_under_2m_m": 134.5758040388464,
+      "lot_lengths_m": {
+        "1098-11": 0.0,
+        "1098-12": 134.5758040388464
+      },
+      "pixels": 146,
+      "ski_through_canopy": "open",
+      "under_2m_pixels": 146,
+      "under_2m_share": 1.0
+    }
+  },
+  "lots": {
+    "1098-11": {
+      "imagery_dates": [
+        "2017-07-21"
+      ],
+      "pixels": 202795,
+      "under_2m_pixels": 15128,
+      "under_2m_share": 0.0745974999383614
+    },
+    "1098-12": {
+      "imagery_dates": [
+        "2017-07-21",
+        "2017-10-27"
+      ],
+      "pixels": 444041,
+      "under_2m_pixels": 72400,
+      "under_2m_share": 0.1630480068281983
+    }
+  },
+  "method": "Selected four lots. Clip the saved connected return and cat and a modelled descent to the two ski-through lots. Descent is the shortest strictly downhill DEM1A 3 m eight-neighbour path from site high to low outside the sustained steep mask with edge grades at most 35 degrees. No field route is implied. Count distinct native pixels crossed for positive length. Split UTM runs at pixel boundaries. Zero lot length means no trace sample. Height percentiles p10/p25/p50/p75/p90. Whole-lot counts use pixel centres and do not affect the advisory. Lowest trace share determines class (open >=80%, gladed_possible >=40%).",
+  "ski_through_canopy": "closed",
+  "source": {
+    "accessed": "2026-12-31",
+    "acquisition_end": "2017-10-27",
+    "acquisition_start": "2017-07-21",
+    "dataset": "https://registry.opendata.aws/dataforgood-fb-forests/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "prefix": "s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/",
+    "resolution_m": 1,
+    "tile": "133000321",
+    "title": "Meta and World Resources Institute (2024). High Resolution Canopy Height Maps. Source imagery © 2016 Maxar."
+  }
+}

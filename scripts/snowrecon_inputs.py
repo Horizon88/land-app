@@ -904,13 +904,31 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
-    "docs/snowrecon_honshu_closeout.json": ((
+    "docs/snowrecon_sugawa_resort_history.json": ((
+        "scripts/snowrecon_sugawa_resort_history.py", "scripts/snowrecon_sugawa_resort_history_sources.json",
+        "scripts/snowrecon_honshu_belt_sweep.py", "scripts/snowrecon_honshu_sweep.py",
+        "scripts/snowrecon_honshu_order.py", "scripts/snowrecon_honshu_amx.py"), "sugawa_resort_history.py"),
+    "docs/snowrecon_sugawa_canopy.json": ((
+        "docs/snowrecon_honshu_belt_sweep.json", "scripts/snowrecon_sugawa_canopy.py",
+        "scripts/snowrecon_sugawa_canopy_sources.json", "scripts/snowrecon_tsukioka_canopy.py",
+        "scripts/snowrecon_tsukioka.py", "scripts/snowrecon_honshu_belt_sweep.py",
+        "scripts/snowrecon_honshu_belt_sweep_sources.json", "scripts/snowrecon_honshu_sweep.py",
+        "scripts/snowrecon_honshu_amx.py", "scripts/snowrecon_routes.py", "scripts/snowrecon_terrain.py",
+        HONSHU_GATES), "sugawa_canopy.py"),
+    "docs/snowrecon_sugawa_access_staged.json": ((
+        "docs/snowrecon_honshu_belt_sweep.json", "scripts/snowrecon_sugawa.py",
+        "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json"), "sugawa.py stage"),
+    "docs/snowrecon_honshu_closeout.json": ((POLICY, "data/snowrecon_snowline.json",
+        "scripts/snowrecon_sugawa.py", "docs/snowrecon_sugawa_access_staged.json",
+        "docs/snowrecon_sugawa_resort_history.json", "docs/snowrecon_sugawa_canopy.json",
+        "docs/snowrecon_honshu_actions.csv", "docs/snowrecon_honshu_tsukioka_actions.csv",
         "scripts/snowrecon_honshu_closeout.py", "scripts/snowrecon_honshu_amx_sources.json",
         HONSHU_LEDGER, "docs/snowrecon_honshu_sweep.json", "docs/snowrecon_honshu_belt_sweep.json",
         "docs/snowrecon_honshu_amx.json", HONSHU_CLOSED, "docs/snowrecon_honshu_corridors_a.json",
         "docs/snowrecon_honshu_corridors_b.json", "docs/snowrecon_honshu_mojgaps.json",
         "docs/snowrecon_honshu_dem5a.json"), "honshu_closeout.py publish"),
     "docs/snowrecon_honshu_belt_sweep.json": ((
+        "scripts/snowrecon_sugawa.py", "scripts/snowrecon_sugawa_sources.json",
         "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json", "scripts/snowrecon_tsukioka.py",
         "scripts/snowrecon_honshu_belt_sweep.py", "scripts/snowrecon_honshu_belt_sweep_sources.json",
         "scripts/snowrecon_honshu_snowbelt_sources.json", "scripts/snowrecon_honshu_snowbelt.py",
@@ -921,7 +939,7 @@ PRODUCTS = {
         "docs/snowrecon_honshu_snowbelt.json", "docs/snowrecon_honshu_corridors_a.json",
         "docs/snowrecon_honshu_corridors_b.json", "docs/snowrecon_honshu_mojgaps.json",
         "docs/snowrecon_honshu_belt_sweep_packet.csv", "data/snowrecon_snowline.json", HONSHU_GATES),
-        "honshu_belt_sweep.py publish-resume"),
+        "sugawa.py publish"),
     "docs/snowrecon_tsukioka_canopy.json": ((
         "scripts/snowrecon_tsukioka_canopy.py", "scripts/snowrecon_tsukioka_canopy_sources.json",
         "scripts/snowrecon_tsukioka.py", "scripts/snowrecon_honshu_sweep.py",
@@ -1309,6 +1327,7 @@ GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", 
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
     FREE_BASE: FLOOR | GATES | {"mesh_src"},
+    "docs/snowrecon_honshu_closeout.json": FLOOR,
     LOT_MIN: FLOOR | GATES | {"mesh_src"},
     BACKLOG_106: FLOOR | GATES | {"mesh_src"},
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},

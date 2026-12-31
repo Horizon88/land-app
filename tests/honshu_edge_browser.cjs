@@ -94,6 +94,20 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.reload({waitUntil:'domcontentloaded'});
     await lead.waitFor();
     assert.match(await page.innerText('.snow-progress'),/Passed/);
+    assert.equal(await page.locator('#sugawaPreview').count(),0);
+    await page.goto('https://land.test/index.html?review=HON-SW-3946e2f5#snowrecon-honshu',{waitUntil:'domcontentloaded'});
+    const preview=page.locator('#sugawaPreview');
+    await preview.getByText(/Active snow floor failed/).waitFor();
+    for(const details of await preview.locator('details').all()) await details.locator('summary').click();
+    const review=await preview.innerText();
+    for(const value of ['6.36210584218333 cm','137.33823020012505 m','field avalanche review required',
+        '109/1318','146/146','106/1010','40-1','1087-1','Tanaka Airstrip','Niigata Airport',
+        'beside former 越後アクシオム','T-bar fails clearance','REGISTRY HOLD'])
+      assert.ok(review.includes(value),value);
+    assert.ok(await preview.evaluate(d=>d.scrollWidth<=d.clientWidth && d.offsetWidth<=innerWidth));
+    await preview.getByText('Close',{exact:true}).click();
+    await preview.waitFor({state:'detached'});
+    assert.match(await page.innerText('.snow-progress'),/of 37/);
     assert.deepEqual(errors,[]);
     console.log('Honshu boundary review, outlines, Keep, Pass and pin OK',width);
   } catch(e) {

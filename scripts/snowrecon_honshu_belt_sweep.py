@@ -1053,8 +1053,13 @@ def publish_resume():
 
 
 def check(data, sources):
+    if "sugawa" in data:
+        import snowrecon_sugawa as followup
+
+        followup.check_followup(data)
     require(
-        set(data) == {"origin", "towns", "rows", "control", "invalid_osm", "columns"}
+        set(data) - {"sugawa", "band_140_145"}
+        == {"origin", "towns", "rows", "control", "invalid_osm", "columns"}
         and data["origin"] == ORIGIN
     )
     require(data["columns"]["lots"] == ["index"] + LOT)
@@ -1211,7 +1216,7 @@ SITE_PIN = "6d84c1e8ba43d2baa7b2a9aacb73ec7d04c31ac734cba09be72fea2b9b4aa06f"
 
 def public_check():
     d = s.inputs.cached_payload(OUT)
-    require("uonuma" in read(SOURCES))
+    require("uonuma" in read(SOURCES) and "sugawa" in d)
     check(d, read(SOURCES))
     require(Path(PACKET).read_text() == packet(d["rows"]))
 
@@ -1283,10 +1288,18 @@ if __name__ == "__main__":
     )
     stages["publish-resume"] = publish_resume
     parser = argparse.ArgumentParser(description=__doc__)
+    stages.update(site=None, band=None)
     parser.add_argument("step", choices=stages)
+    parser.add_argument("target", nargs="?")
     parser.add_argument("--town", choices=["15225"])
     args = parser.parse_args()
     step = args.step
+    if step in ("site", "band"):
+        import snowrecon_sugawa as followup
+
+        require(args.target == ("3946e2f5" if step == "site" else "140-145"))
+        (followup.measure_site if step == "site" else followup.measure_band)()
+        raise SystemExit
     if step not in ("control", "check"):
         setup()
     stages[step]()

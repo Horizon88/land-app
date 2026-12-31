@@ -1,0 +1,25 @@
+task,locality,lot,role,office,check,status,date
+registry,西川町 大字月岡,622-1,natural ski-through,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+registry,西川町 大字月岡,622-2,selected base,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+registry,西川町 大字月岡,652-10,alternative base,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+registry,西川町 大字月岡,652-37,alternative base,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+registry,西川町 大字月岡,652-38,alternative base,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+registry,西川町 大字月岡,652-8,alternative base,山形地方法務局,登記事項証明書（全部事項） · 甲区 権利者区分のみ · 乙区 地上権 / 分収 / 地役権,not_sent,2026-12-31
+forest,西川町 大字月岡,622-1,natural ski-through,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+forest,西川町 大字月岡,622-2,selected base,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+forest,西川町 大字月岡,652-10,alternative base,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+forest,西川町 大字月岡,652-37,alternative base,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+forest,西川町 大字月岡,652-38,alternative base,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+forest,西川町 大字月岡,652-8,alternative base,山形県 村山総合支庁 森林整備課,県有林・県行造林・分収林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+town,西川町 大字月岡,,all options,西川町,Are the E48 approach and residential way 107406991 plowed? Where is legal winter entry? Which 林地開発許可 thresholds apply in the regional-plan forest?,not_sent,2026-12-31
+visit,西川町 大字月岡,622-1,natural ski-through,site visit,With permission check canopy spacing on the 981.0 m return and 1126.5369829555361 m climb. Locate entry and any open snowcat line requiring no clearing. canopy model closed on all four routes; visit should confirm,not_sent,2026-12-31
+registry,魚沼市 須川,1095-1,base,法務局,甲区 権利者区分のみ / 乙区 地上権・分収・地役権,not_sent,2026-12-31
+forest,魚沼市 須川,1095-1,base,新潟県,県有林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+registry,魚沼市 須川,1098-11,ski_through,法務局,甲区 権利者区分のみ / 乙区 地上権・分収・地役権,not_sent,2026-12-31
+forest,魚沼市 須川,1098-11,ski_through,新潟県,県有林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+registry,魚沼市 須川,1098-12,ski_through,法務局,甲区 権利者区分のみ / 乙区 地上権・分収・地役権,not_sent,2026-12-31
+forest,魚沼市 須川,1098-12,ski_through,新潟県,県有林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+registry,魚沼市 須川,1098-9,base,法務局,甲区 権利者区分のみ / 乙区 地上権・分収・地役権,not_sent,2026-12-31
+forest,魚沼市 須川,1098-9,base,新潟県,県有林の該当有無（はい／いいえのみ）,not_sent,2026-12-31
+town,魚沼市 須川,,whole site,魚沼市,Winter maintenance and legal entry for the road 508.6021885049522 m away? Any former 越後アクシオム land records?,not_sent,2026-12-31
+visit,魚沼市 須川,,whole site,site visit,"With permission check canopy gaps, avalanche paths, winter entry and former ski-area traces.",not_sent,2026-12-31

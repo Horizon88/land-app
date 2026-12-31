@@ -3415,8 +3415,15 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
-    "docs/snowrecon_honshu_closeout.json": "43969d3585e1e512a02bfc386de7e2db6628889b0becfddb3fdd51abfc236c26",
-    "docs/snowrecon_honshu_belt_sweep.json": "c4a9a56d9813f6a9ce75118830c16159f98284cac7b38868a5d2a45da5969b25",
+    "scripts/snowrecon_sugawa_sources.json": "0dc0b64864d12f90eccc3b3909e581b776f3febaba3812a2a7894bf6ddb2da56",
+    "scripts/snowrecon_sugawa_resort_history_sources.json": "24d558509f4c8e3dd6c23817b2dc03d08c97dbd31e4063159c4d53c75cc519d2",
+    "scripts/snowrecon_sugawa_canopy_sources.json": "1cb8e1a47158d2d05639e8f37e984dddfab82c89e9b0fb57c36548c5b3e81a4a",
+    "docs/snowrecon_honshu_actions.csv": "b62253e6c5f83beebf9dc91bdf212b98270cf3f756ebbc44e66d9c614dad7eb7",
+    "docs/snowrecon_sugawa_resort_history.json": "9aa9aef474a1a92830193c3a0eb0159cd7c3b1138300753c2604532c65138e26",
+    "docs/snowrecon_sugawa_canopy.json": "df893e3eebf52d070c3c671f31b2614938a49977f71a7071b7fc61d352bd3abf",
+    "docs/snowrecon_sugawa_access_staged.json": "837c8add4076c0b5e9f5ee406dd28bcd8f288d1f332b8f49d0ccc7941f3c0c99",
+    "docs/snowrecon_honshu_closeout.json": "a7b12a458c8fc515ec058cc0978083664a49eb01fe73730d13a900760c0cfbac",
+    "docs/snowrecon_honshu_belt_sweep.json": "a7bc93c386c1800dccee1420426941a83303af58a07ee3e655eb37533a05005a",
     "docs/snowrecon_honshu_belt_sweep_packet.csv": "cfb72d5f9ddfa270148021ed9603047b5d96b499c2b2cb46e022c8996db4357a",
     "scripts/snowrecon_honshu_belt_sweep_sources.json": "52165d07463bb24eaf549c23daec699a3caf34ab9e1ec0ffa5058e881b419d5a",
     "docs/snowrecon_tsukioka_canopy.json": "f6cadeb8bb5c9e4407ff7f34b2db3aabbb65408cf1dfb7eecc654e1e01ffbbe9",
@@ -3443,6 +3450,13 @@ def main():
     import snowrecon_honshu_belt_sweep as belt_sweep
     import snowrecon_tsukioka_canopy as canopy
     import snowrecon_honshu_closeout as closeout
+    import snowrecon_sugawa as sugawa
+    import snowrecon_sugawa_resort_history as history
+    import snowrecon_sugawa_canopy as sugawa_canopy
+    cached = belt_sweep.s.inputs.cached_payload
+    history.check(cached(history.OUT))
+    sugawa_canopy.check(cached(sugawa_canopy.OUT))
+    sugawa.check_access(cached(sugawa.ACCESS))
     closeout.public_check()
     belt_sweep.public_check()
     canopy.check(belt_sweep.s.inputs.cached_payload(canopy.OUT))
