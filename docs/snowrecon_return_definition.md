@@ -23,7 +23,7 @@ None of the 18 D2 settings reaches the required 34 positives. The strongest reca
 ### Proposed precedence for Plot Swipe
 
 1. Measure the longest continuous route inside the exact footprint on native lidar. On Japan DEM1A, give the MSR median and lower quartile. A change to the Japan eligibility rule would require 150 m and 135 m respectively. A single miss of at most 5 m is discretion only. Keep forest, road, snow, resort, title and other independent decisions separate.
-2. Where only an exact-layout lidar profile exists, show its longest qualifying section and mark it as a lower bound. A short stored route cannot rule out all other descents. Keep unmeasured layouts pending. V2 and coarser GSI estimates remain context. Never use an entire connected span or a graded alignment for natural continuous credit.
+2. Where only an exact-layout lidar profile exists, show its longest qualifying section and mark it as a lower bound. A short stored route cannot rule out all other descents. Both D1 and D2 stay pending below 150 m on stored profiles. At or above 150 m the separate single-profile lower-bound label carries no resampling or p25 claim. Keep unmeasured layouts pending. V2 and coarser GSI estimates remain context. Never use an entire connected span or a graded alignment for natural continuous credit.
 3. Retain D0 for terrain context and D3 as a separate construction option. Preserve previously measured routes when land is added. Apply steep-terrain review when the mapped cat and a return avoid every sustained steep cell. Check winter rights and avalanche exposure independently.
 
 ## Why 赤井川 and B3-06 differ today

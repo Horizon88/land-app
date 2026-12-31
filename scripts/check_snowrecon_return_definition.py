@@ -150,6 +150,11 @@ def check():
             counts[row["list"]][k][row[k]] += 1
             if last:
                 assert row[k] == "not a lead: resort or club land"
+            elif row["country"] == "USA" and row[k + "_m"]:
+                profile = us[row["id"]]
+                assert float(row[k + "_m"]) == profile[k]
+                assert row[k] == r.profile_verdict(profile[k])
+                assert row["reason"] == r.profile_note({j: profile[j] for j in ("D1", "D2")})
             elif row[k + "_m"]:
                 result = r.classify(
                     float(row[k + "_m"]),

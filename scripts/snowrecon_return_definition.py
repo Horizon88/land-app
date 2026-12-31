@@ -1132,6 +1132,22 @@ def ring_checks():
         print(i, len(results), Counter(r["reason"] for r in results), flush=True)
 
 
+LOWER_PASS = "pass (single-profile lower bound)"
+
+
+def profile_verdict(m):
+    """One measured route can establish a lower bound, never an upper bound."""
+    return LOWER_PASS if m >= 150 else "pending"
+
+
+def profile_note(values):
+    return "No D0 surface. " + " · ".join(
+        f"{k} {profile_verdict(m)} (lower bound {m} m)" if m < 150
+        else f"{k} {profile_verdict(m)} {m} m"
+        for k, m in values.items()
+    )
+
+
 def classify(m, q=None):
     if m is None:
         return "pending"
@@ -1428,7 +1444,7 @@ def effects(featured):
             if u:
                 values = {k: [u[k], None] for k in ["D1", "D2"]}
                 source = u["source"]
-                reason = "Stored profile only. No D0 surface."
+                reason = profile_note({k: pair[0] for k, pair in values.items()})
             else:
                 reason = "recompute_pending_lidar • no linked 1 m grid or signed return profile"
                 source = label
@@ -1480,7 +1496,7 @@ def effects(featured):
             row["land_screen"] = "existing status retained"
         for k in ("D0", "D1", "D2"):
             m, q = values.get(k, (None, None))
-            result = classify(m, q)
+            result = profile_verdict(m) if country == "USA" and m is not None else classify(m, q)
             if m is not None and country == "Japan" and q is None:
                 result = "pending"
             if result == "pass" and (needs or lane == "conditional"):

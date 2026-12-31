@@ -93,9 +93,16 @@ def test_unchanged():
     pins = {
         "docs/snowrecon_score_sources.json": "ed25e8f7d614c6cd7f47cc9f7b687eeb029251bae8e1cee075f3cc5be02fc4df",
         "docs/snowrecon_score_precedence.md": "e524793f47805b2fc36934a19b3365d838524e4b3bc7c38f0f65d45dc60d4343",
-        "docs/snowrecon_lands.js": "8ad3607c44c5ef9077671d8ec1cf8fe33c30f04151dc980e77acc82245e72567",
+        "docs/snowrecon_lands.js": "080db5272de21e379c0014fc0735c92ee4fbb96739fb2addb1189052568f40cd",
         "scripts/snowrecon_lidar.py": "1da966f62f137630c288704766b6494db9eda2346cd116d28cea2718a87b8717",
         "scripts/snowrecon_terrain.py": "e9925a0d3bcd5c3d68b15ff5e70e150d560cdf8e78458718c4cea4b018bf9a69",
     }
     for name, digest in pins.items():
         assert hashlib.sha256((r.ROOT / name).read_bytes()).hexdigest() == digest
+
+
+def test_profile_lower_bound():
+    for m in (0, 144.99, 145, 149.999999):
+        assert r.profile_verdict(m) == "pending"
+        assert f"pending (lower bound {m} m)" in r.profile_note({"D1": m})
+    assert r.profile_verdict(150) == "pass (single-profile lower bound)"
