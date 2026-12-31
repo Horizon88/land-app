@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return corridors · Oregon and Washington</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#183a34;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 18px 48px}h1{font:normal clamp(36px,6vw,60px)/1.03 Georgia;margin:14px 0;letter-spacing:-.04em}
+small,label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}p{max-width:65ch;margin:9px 0}
+section{display:grid;gap:18px;margin:24px 0}article{background:#123933;color:#fcfcf7;padding:20px;border-radius:16px;min-width:0}
+select,button{font:inherit;color:inherit;background:transparent;border:1px solid #71908a;padding:10px;border-radius:7px;cursor:pointer}
+select{width:100%;margin-top:6px;background:white;color:#153832}nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button:disabled{opacity:.4}h2{margin:6px 0;font-size:22px}aside{min-width:0;padding:8px 0;overflow-wrap:anywhere}
+strong{color:#8c441b}dl{display:grid;grid-template-columns:auto auto;margin:12px 0;font-size:15px}
+dt,dd{padding:7px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-weight:650;margin:0}
+summary{cursor:pointer;font-weight:600}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px}footer{border-top:1px solid #bacac0;padding-top:12px}
+@media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
+</style></head>
+<body><main><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; 3DEP</small>
+<h1>Where the returns end</h1>
+<p><b>All 40 shortlisted descents end on public land.</b> They share 14 bases. Federal maps cover each entire route, so none advanced to private land or lidar checks.</p>
+<p>Of 4,288 possible routes, 265 were in eastern Oregon and 4,023 in the Cascades. The shortlist ranks 10 m terrain estimates. It cannot establish a pass.</p>
+<section><article><label for="pick">Terrain rank · county · vertical</label>
+<select id="pick"></select><svg viewBox="0 0 360 222" role="img" aria-label="Elevation along the selected descent"></svg>
+<nav><button id="back">Previous</button><span id="count"></span><button id="next">Next</button></nav></article>
+<aside id="details" aria-live="polite">Loading terrain…</aside></section>
+<footer>USGS 3DEP · GHCN SNOTEL · PAD-US · BLM Surface Management Agency · OpenSkiMap
+<p>Operating terrain exclusions appear last and retain their original terrain rank. A distant ski area does not establish ownership or affiliation. No ownership comparison or title handoff was needed.</p></footer>
+</main><script>
+const $=id=>document.getElementById(id),pick=$('pick');
+fetch('cards.json').then(r=>r.json()).then(rows=>{
+ rows.forEach((r,i)=>pick.add(new Option('#'+r.ordinal+' · '+r.county_name+' · '+r.return_m.toFixed(1)+' m',i)));
+ function show(i){
+  pick.selectedIndex=i;
+  const r=rows[i],p=r.path,points=p.map((pt,j)=>[12+336*j/(p.length-1),42+132*(r.top_m-pt[2])/r.return_m].join(',')).join(' ');
+  document.querySelector('svg').innerHTML='<g stroke="#53746d"><path d="M12 42H348M12 108H348M12 174H348" stroke-dasharray="3 4"/></g><polygon points="12,174 '+points+'" fill="#37635a"/><polyline points="'+points+'" stroke="#ffcd76" fill="none" stroke-width="3"/><g fill="#fff" font-size="14"><text x="12" y="25">Top '+r.top_m.toFixed(1)+' m</text><text x="348" y="199" text-anchor="end">Base '+r.bottom_m.toFixed(1)+' m</text></g>';
+  $('count').textContent=(i+1)+' of '+rows.length;
+  $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
+  const name=r.sma[0]==='NPS'?'National Park Service':'US Forest Service';
+  $('details').innerHTML='<small>Shared base '+r.base_group+' · '+(r.region==='eor'?'Eastern Oregon':'Cascades')+'</small><h2>'+r.county_name+' County</h2><p>'+name+' · public along the full descent</p>'+
+  (r.operating_distance_m<=5?'<strong>Not a lead: resort or club land</strong>':'')+
+  '<dl>'+[['Return',r.return_m,'m'],['Upper terrain',r.upper_m,'m'],['Upper area over 35°',r.steep_pct,'%'],['Snow floor at base',r.floor_m,'m'],['Operating terrain gap',r.operating_distance_m,'m']].map(([k,v,u])=>'<dt>'+k+'</dt><dd>'+v.toFixed(1)+' '+u+'</dd>').join('')+'</dl>'+
+  '<details><summary>Exact measurements</summary><p>'+r.return_m+' m return over '+r.length_m+' m of mapped route. Upper rise '+r.upper_m+' m within '+r.upper_distance_m+' m. Snow floor '+r.floor_m+' m from '+r.n+' stations, r² '+r.r2+'. Operating terrain gap '+r.operating_distance_m+' m.</p><p>'+r.intersections.length+' taxlot intersections. Both federal maps show complete public coverage including the base.</p></details>';
+ }
+ pick.onchange=()=>show(pick.selectedIndex);$('next').onclick=()=>show(pick.selectedIndex+1);$('back').onclick=()=>show(pick.selectedIndex-1);show(0)
+}).catch(()=>$('details').textContent='Could not load terrain. Reload to retry.');
+</script></body></html>
