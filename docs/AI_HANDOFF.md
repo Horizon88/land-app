@@ -8,6 +8,42 @@
 
 ---
 
+## Snowbelt root sweep and 月岡 canopy
+
+The 26 pinned Chubu towns produced **no new terrain pass or discretion site**.
+The 12,017 town-cell records include 3,407 qualifying records. We checked whole
+numbered lots, including those crossing cell edges. 36,020 eligible base lots
+yielded 2,028 roots with at least 145 m of measured DEM5A span including their
+first neighbours. The 16-wide search generated 74,894 distinct assemblies of
+one to five lots. DEM5A only screened terrain. A weak return bound means five
+of the sixteen grids were already below 135 m, enough to rule out discretion.
+
+Coverage is incomplete. **20,145 魚沼市 assemblies reached the 45-minute limit**
+and 17,736 assemblies lacked complete DEM1A. The remaining 37,013 stopped
+at other checks. See `snowrecon_honshu_belt_sweep.json` for indexed assemblies,
+root links, missing tile areas, partial screens and deferred roots per cell.
+`searched_now` means the lot inventory was checked, even for empty cells.
+`searched_before` means a numbered lot in the cell appears in a prior assembly.
+The only exact assembly match, 6ed32976 in 魚沼市, reproduced the original
+no-DEM stop at 0.5077360277865488 coverage. Six invalid OSM building areas in
+the regional extract could not be placed. Resort affiliation, assessed values,
+common ownership and rights remain unknown without the relevant records.
+
+**1 m data requests.** Prioritize 十日町市 (3,126/3,772 assemblies incomplete),
+白川村 (3,182/3,903) and 飛騨市 (243/246). Resume deferred 魚沼市 indexes
+separately. CKAN still returned HTTP 503 on December 31. Other open questions
+include coordinate-bearing survey plans, the Honshu snow floor and partial-lot
+bases. No changes to admission or snow policy.
+
+**月岡.** The positive control reproduced the pass on 622-2 and 622-1.
+Meta/WRI estimates closed canopy across the 622-1 sections of all four
+options. On the selected lines, 50 of 1,068 return pixels and 129 of 1,472
+climb pixels were below 2 m. The imagery dates to 2018-11-04. This model
+cannot establish skiable spacing. Check in person with permission, verify
+plowing, and maintain the registry and prefectural-forest holds.
+See `snowrecon_tsukioka_canopy.json` and its source manifest for trace lengths,
+exact shares and attribution. No inquiries were sent.
+
 ## DEM5A triage of AMX DEM gaps
 
 **Decision for Edmund.** Keep DEM1A for admission in Japan. Where 1 m coverage
