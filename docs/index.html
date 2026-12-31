@@ -1301,6 +1301,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
+  const slopeEvidence=await readJSON('snowrecon_us/exposure.json').catch(()=>({}));
+  function exposurePanel(id){
+    const entry=slopeEvidence[id];
+    if(!entry)return '';
+    const alternatives=entry.alternatives.length?`<details><summary>Compare slopes · ${entry.alternatives.length} layouts</summary>${entry.alternatives.map(line=>'<p>'+escHtml(line)+'</p>').join('')}</details>`:'';
+    return `<section class="snow-metrics" data-us-exposure style="overflow-wrap:anywhere"><strong>Terrain exposure</strong> · ${escHtml(entry.summary)}${alternatives}</section>`;
+  }
   const neighbourEvidence=Object.assign({},...await Promise.all(['neighbour-evidence','blocks-ut-nv-id','block-retries'].map(file=>readJSON('snowrecon_us/'+file+'.json').catch(()=>({})))));
   const ownerTravel=await readJSON('snowrecon_us/owner-travel.json').catch(()=>({}));
   function ownerTravelPanel(pid){
@@ -8115,6 +8122,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.surveyArea?wholeLandChecks(r):details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${typeof exposurePanel==='function'?exposurePanel(pid):''}
         ${typeof ownerTravelPanel==='function'?ownerTravelPanel(pid):''}
         ${typeof neighbourEvidence!=='undefined' && Object.hasOwn(neighbourEvidence,pid)?`<div class="snow-metrics" data-neighbour-evidence style="overflow-wrap:anywhere">${escHtml(neighbourEvidence[pid])}</div>`:''}
         ${typeof gapLines!=='undefined' && Object.hasOwn(gapLines,pid)?`<section class="snow-metrics" data-us-gap style="overflow-wrap:anywhere"><strong>Site evidence</strong>${gapLines[pid].map(line=>'<div>'+escHtml(line)+'</div>').join('')}</section>`:''}
@@ -8125,6 +8133,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?tsukiokaEvidence(r.edge.diligence)+edgeEvidence(r.edge):''}
+        ${reviews.rule10Notice(pid,escHtml)}
         ${Object.hasOwn(leadVerdicts,pid)?`<div class="snow-metrics" data-lead-verdict>${escHtml(leadVerdicts[pid])}</div>`:''}
         ${r.surveyArea?'':snowAccess?.render(pid,snowTab,null)||''}
         ${Object.hasOwn(mtForestComparisons,pid)?`<details data-mt-corners class="snow-metrics" style="overflow-wrap:anywhere">

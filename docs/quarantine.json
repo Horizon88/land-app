@@ -41,7 +41,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 119,
-  "rg": "Valpara\u00edso",
+  "rg": "Valparaíso",
   "a": "SECTOR EL CUARZO/ OCOA, Hijuel",
   "ac": 255.852,
   "m2": 1035398,
@@ -519,7 +519,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 113,
-  "rg": "Ays\u00e9n",
+  "rg": "Aysén",
   "a": "Cisne, Cisnes",
   "ac": 1611.126,
   "m2": 6520000,
@@ -547,7 +547,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 113,
-  "rg": "Ays\u00e9n",
+  "rg": "Aysén",
   "a": "Cisne, Cisnes",
   "ac": 1611.126,
   "m2": 6520000,
@@ -575,7 +575,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 113,
-  "rg": "Ays\u00e9n",
+  "rg": "Aysén",
   "a": "Cisne, Cisnes",
   "ac": 1611.126,
   "m2": 6520000,
@@ -603,7 +603,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 113,
-  "rg": "Ays\u00e9n",
+  "rg": "Aysén",
   "a": "3 Km Al Norte De Puerto Cisnes",
   "ac": 1976.841,
   "m2": 8000000,
@@ -631,7 +631,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 113,
-  "rg": "Ays\u00e9n",
+  "rg": "Aysén",
   "a": "Oportunidad Inversionistas. Ca",
   "ac": 857.455,
   "m2": 3470000,
@@ -649,7 +649,7 @@
   "u": "https://portalinmobiliario.com/MLC-1986999151-extraordinario-sitio-de-bosque-nativo-en-rio-ibanez-aysen-_JM",
   "apt": "",
   "apt_km": null,
-  "name": "Extraordinario Sitio De Bosque Nativo En R\u00edo Ib\u00e1\u00f1ez. Ays\u00e9n",
+  "name": "Extraordinario Sitio De Bosque Nativo En Río Ibáñez. Aysén",
   "ski_km": 137.39,
   "ski_r": "Nevados de Chillan",
   "coast_km": 187.47,
@@ -660,7 +660,7 @@
   "cf": "Portugal",
   "r": 112,
   "rg": "Guarda",
-  "a": "Moimenta da Serra e Vinh\u00f3",
+  "a": "Moimenta da Serra e Vinhó",
   "ac": 477.901,
   "m2": 1934000,
   "usd": 27000,
@@ -690,7 +690,7 @@
   "cf": "Portugal",
   "r": 108,
   "rg": "Beja",
-  "a": "Vila Nova de S\u00e3o Bento e Vale ",
+  "a": "Vila Nova de São Bento e Vale ",
   "ac": 1081.085,
   "m2": 4375000,
   "usd": 124200,
@@ -747,7 +747,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 103,
-  "rg": "Valpara\u00edso",
+  "rg": "Valparaíso",
   "a": "Aguas Claras SN, Centro De Cac",
   "ac": 12355.258,
   "m2": 50000000,
@@ -803,7 +803,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 103,
-  "rg": "Los R\u00edos",
+  "rg": "Los Ríos",
   "a": "Parcela Litran, Lago Panguipul",
   "ac": 12355.258,
   "m2": 50000000,
@@ -831,7 +831,7 @@
   "tp": "land",
   "cf": "Chile",
   "r": 103,
-  "rg": "Los R\u00edos",
+  "rg": "Los Ríos",
   "a": "Parcela Litran, Lago Panguipul",
   "ac": 12355.258,
   "m2": 50000000,
@@ -859,8 +859,8 @@
   "tp": "land",
   "cf": "Chile",
   "r": 103,
-  "rg": "Ays\u00e9n",
-  "a": "Regi\u00f3n De Ays\u00e9n Del General Ca",
+  "rg": "Aysén",
+  "a": "Región De Aysén Del General Ca",
   "ac": 763.555,
   "m2": 3090000,
   "usd": 47560,
@@ -877,7 +877,7 @@
   "u": "https://portalinmobiliario.com/MLC-2009673839-oportunidad-para-inversion-en-la-naturaleza-171128-_JM",
   "apt": "",
   "apt_km": null,
-  "name": "Oportunidad Para Inversi\u00f3n En La Naturaleza (171128)",
+  "name": "Oportunidad Para Inversión En La Naturaleza (171128)",
   "ski_km": 137.39,
   "ski_r": "Nevados de Chillan",
   "coast_km": 187.47,
@@ -900,7 +900,7 @@
   "lon": 100.27964,
   "cur": "USD",
   "lp": "239000",
-  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast\u22642km+12+foreign_th_land-25",
+  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast≤2km+12+foreign_th_land-25",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/2Ho_tJmp6rm8sMrnjN4WD0T7n_M/2850x1515/unit/6381655/1.jpg"
   ],
@@ -1050,7 +1050,7 @@
   "lon": 110.3994,
   "cur": "USD",
   "lp": "64700",
-  "rb": "src:fazwaz-id+acc+16+size+80+val+10+vp\u226425km+6+foreign_id_leasehold-20",
+  "rb": "src:fazwaz-id+acc+16+size+80+val+10+vp≤25km+6+foreign_id_leasehold-20",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/kOKx94CfgRTadsJ1-VaHhg7mXnI/360x233/project/48041/title-fasilitas-1280-e1538500332978.jpg"
   ],
@@ -1086,7 +1086,7 @@
   "lon": 100.02268,
   "cur": "USD",
   "lp": "3560000",
-  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast\u226410km+6+foreign_th_land-25",
+  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast≤10km+6+foreign_th_land-25",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/wRhDDggMIIkT339mytKyzgWy4Bo/2850x1515/unit/6114539/1.jpg"
   ],
@@ -1119,7 +1119,7 @@
   "lon": 100.29977,
   "cur": "USD",
   "lp": "469000",
-  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast\u226410km+6+foreign_th_land-25",
+  "rb": "src:fazwaz-cent-east+acc+16+size+92+coast≤10km+6+foreign_th_land-25",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/YVGkMWBDM4IdL7J8P_89doWTnyE/2850x1515/unit/6573046/1.jpg"
   ],
@@ -1335,7 +1335,7 @@
  {
   "tp": "land",
   "cf": "Thailand",
-  "r": 99,
+  "r": 107,
   "rg": "Prachuap-khiri-khan",
   "a": "Hua-hin",
   "ac": 25432.063,
@@ -1350,7 +1350,7 @@
   "t": "verify title",
   "lat": 12.512603,
   "lon": 99.922945,
-  "rb": "src:dotproperty+acc+16+size+92+val+10+coast\u226410km+6+foreign_th_land-25",
+  "rb": "src:dotproperty+acc+16+size+92+val+10+coast≤10km+6+distress+8+foreign_th_land-25",
   "imgs": [
    "https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJpbmdlc3RlclwvMDE5ZjI5NTUtYTc5My03OGMwLThiMWItZTI5ODM1MjQ3M2YzXC83YmE0MWQxZjZmYmNhMzdkYzMyM2FlMTVlM2Q4MWMwYTg5MjExYmM2YTdhNDIwMTA1MjAyZThhY2Q0MTIwNmEzLmpwZWciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6Mzc0LCJoZWlnaHQiOjI0OSwiZml0IjoiY292ZXIifX19"
   ],
@@ -1359,10 +1359,15 @@
   "ski_km": null,
   "ski_r": "",
   "coast_km": 2.86,
-  "days_on_market": 179,
+  "days_on_market": 180,
   "first_seen": "2026-07-04",
-  "distress": null,
-  "distress_breakdown": null,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "stale >6mo",
+    8
+   ]
+  ],
   "foreign_friction": -25
  },
  {
@@ -1415,7 +1420,7 @@
   "lon": 100.74388,
   "cur": "MYR",
   "lp": "150000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3001211260756970220.jpg"
   ],
@@ -1445,7 +1450,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "160000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002776287612665485.jpg"
   ],
@@ -1475,7 +1480,7 @@
   "lon": 100.36972,
   "cur": "MYR",
   "lp": "389700",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002768121620163396.jpg"
   ],
@@ -1505,7 +1510,7 @@
   "lon": 100.36972,
   "cur": "MYR",
   "lp": "1190000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002622881618481443.jpg"
   ],
@@ -1535,7 +1540,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "750000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002483368254649639.jpg"
   ],
@@ -1565,7 +1570,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "660000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/28/2873344445349622590.jpg"
   ],
@@ -1595,7 +1600,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "925000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/28/2873347108833325886.jpg"
   ],
@@ -1625,7 +1630,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "690000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002370595542152487.jpg"
   ],
@@ -1655,7 +1660,7 @@
   "lon": 100.30355,
   "cur": "MYR",
   "lp": "4200000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3002206649082706437.jpg"
   ],
@@ -1685,7 +1690,7 @@
   "lon": 116.0729,
   "cur": "MYR",
   "lp": "560000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22641km+16",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤1km+16",
   "imgs": [
    "https://img.rnudah.com/images/30/3002800231708120656.jpg"
   ],
@@ -1715,7 +1720,7 @@
   "lon": 116.0729,
   "cur": "MYR",
   "lp": "1600000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22641km+16",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤1km+16",
   "imgs": [
    "https://img.rnudah.com/images/29/2997011790102575120.jpg"
   ],
@@ -1745,7 +1750,7 @@
   "lon": 116.0729,
   "cur": "MYR",
   "lp": "1700000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22641km+16",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤1km+16",
   "imgs": [
    "https://img.rnudah.com/images/30/3002766539478494020.jpg"
   ],
@@ -1775,7 +1780,7 @@
   "lon": 116.0729,
   "cur": "MYR",
   "lp": "2200000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22641km+16",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤1km+16",
   "imgs": [
    "https://img.rnudah.com/images/29/2979844718235129465.jpg"
   ],
@@ -1805,7 +1810,7 @@
   "lon": 102.28674,
   "cur": "MYR",
   "lp": "98500",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002319746702834181.jpg"
   ],
@@ -1835,7 +1840,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "115000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002906539876755503.jpg"
   ],
@@ -1865,7 +1870,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "300000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001299723595369196.jpg"
   ],
@@ -1895,7 +1900,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "30000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002093597070703817.jpg"
   ],
@@ -1925,7 +1930,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "128000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002717442903070288.jpg"
   ],
@@ -1955,7 +1960,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "78000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002757239752387396.jpg"
   ],
@@ -1985,7 +1990,7 @@
   "lon": 100.25776,
   "cur": "MYR",
   "lp": "2200000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002707786221901392.jpg"
   ],
@@ -2015,7 +2020,7 @@
   "lon": 100.28273,
   "cur": "MYR",
   "lp": "1800000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2952979106938899503.jpg"
   ],
@@ -2045,7 +2050,7 @@
   "lon": 100.27188,
   "cur": "MYR",
   "lp": "110000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002611955282228519.jpg"
   ],
@@ -2075,7 +2080,7 @@
   "lon": 103.07869,
   "cur": "MYR",
   "lp": "120000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002509859444700455.jpg"
   ],
@@ -2105,7 +2110,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "110000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002497998488876327.jpg"
   ],
@@ -2135,7 +2140,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "165000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002497690146256167.jpg"
   ],
@@ -2165,7 +2170,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "230000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002498247457896965.jpg"
   ],
@@ -2195,7 +2200,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "175000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002495979670338053.jpg"
   ],
@@ -2225,7 +2230,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "150000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002496856495094277.jpg"
   ],
@@ -2255,7 +2260,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "225000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002496752304650757.jpg"
   ],
@@ -2285,7 +2290,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "150000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002495328643316229.jpg"
   ],
@@ -2315,7 +2320,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "170000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002493722370832901.jpg"
   ],
@@ -2345,7 +2350,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "69000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001891574194224329.jpg"
   ],
@@ -2375,7 +2380,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "98000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2991172629845870744.jpg"
   ],
@@ -2405,7 +2410,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "67000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001913415445248517.jpg"
   ],
@@ -2435,7 +2440,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "63000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001895361088896201.jpg"
   ],
@@ -2465,7 +2470,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "198000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001924106400365061.jpg"
   ],
@@ -2495,7 +2500,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "50000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001905189575064069.jpg"
   ],
@@ -2525,7 +2530,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "260000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2974942397767929237.jpg"
   ],
@@ -2555,7 +2560,7 @@
   "lon": 100.71914,
   "cur": "MYR",
   "lp": "340000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002485816230098215.jpg"
   ],
@@ -2585,7 +2590,7 @@
   "lon": 100.13455,
   "cur": "MYR",
   "lp": "530400",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002413545818683909.jpg"
   ],
@@ -2615,7 +2620,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "215000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002359594353883653.jpg"
   ],
@@ -2645,7 +2650,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "70000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002353955015752197.jpg"
   ],
@@ -2675,7 +2680,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "65000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001669539758925124.jpg"
   ],
@@ -2705,7 +2710,7 @@
   "lon": 116.11381,
   "cur": "MYR",
   "lp": "775000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002340713268131111.jpg"
   ],
@@ -2735,7 +2740,7 @@
   "lon": 100.30365,
   "cur": "MYR",
   "lp": "8000000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2923106801576034356.jpg"
   ],
@@ -2765,7 +2770,7 @@
   "lon": 100.28446,
   "cur": "MYR",
   "lp": "2500000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2956575637274428780.jpg"
   ],
@@ -2795,12 +2800,12 @@
   "lon": 100.38114,
   "cur": "MYR",
   "lp": "80000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002209237609937413.jpg"
   ],
   "u": "https://www.mudah.my/tanah-lot-kediaman-kampung-permatang-keriang-1-lot-sahaja-115488366.htm",
-  "name": "Tanah lot Kediaman Kampung Permatang Keriang ( 1 lot sahaja \u2757)",
+  "name": "Tanah lot Kediaman Kampung Permatang Keriang ( 1 lot sahaja ❗)",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 12.7,
@@ -2825,7 +2830,7 @@
   "lon": 102.28674,
   "cur": "MYR",
   "lp": "109000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001635609610609319.jpg"
   ],
@@ -2855,7 +2860,7 @@
   "lon": 103.06153,
   "cur": "MYR",
   "lp": "135000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001537831472220908.jpg"
   ],
@@ -2885,7 +2890,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "190000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001516693772166468.jpg"
   ],
@@ -2915,7 +2920,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "70000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001524783429117252.jpg"
   ],
@@ -2945,7 +2950,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "112000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2993073401207798327.jpg"
   ],
@@ -2975,7 +2980,7 @@
   "lon": 101.49568,
   "cur": "MYR",
   "lp": "180000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001241437528253764.jpg"
   ],
@@ -3005,7 +3010,7 @@
   "lon": 103.13833,
   "cur": "MYR",
   "lp": "130000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002073547755354629.jpg"
   ],
@@ -3035,7 +3040,7 @@
   "lon": 103.58727,
   "cur": "MYR",
   "lp": "484000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2967573768688901690.jpg"
   ],
@@ -3065,7 +3070,7 @@
   "lon": 103.16667,
   "cur": "MYR",
   "lp": "125000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002071936083999945.jpg"
   ],
@@ -3095,7 +3100,7 @@
   "lon": 101.49568,
   "cur": "MYR",
   "lp": "35000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3001492290798766828.jpg"
   ],
@@ -3125,7 +3130,7 @@
   "lon": 102.23781,
   "cur": "MYR",
   "lp": "38000",
-  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+title+10+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2972901710851893162.jpg"
   ],
@@ -4870,7 +4875,7 @@
    "https://img.rnudah.com/images/30/3002506845480629543.jpg"
   ],
   "u": "https://www.mudah.my/ready-to-build-petrol-station-land-sungai-merab-115814640.htm",
-  "name": "READY TO  BUILD\u2757 Petrol Station Land  Sungai Merab",
+  "name": "READY TO  BUILD❗ Petrol Station Land  Sungai Merab",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 48.4,
@@ -6100,7 +6105,7 @@
    "https://img.rnudah.com/images/30/3001603637595005607.jpg"
   ],
   "u": "https://www.mudah.my/murah-tanah-lot-banglo-presint-11-putrajaya-115758688.htm",
-  "name": "MURAH \u203c\ufe0f Tanah Lot Banglo Presint 11 Putrajaya",
+  "name": "MURAH ‼️ Tanah Lot Banglo Presint 11 Putrajaya",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 34.2,
@@ -6995,7 +7000,7 @@
   "lon": 100.74388,
   "cur": "MYR",
   "lp": "195000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/29/2923184124903997492.jpg"
   ],
@@ -7025,7 +7030,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "150000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3001967690335632585.jpg"
   ],
@@ -7055,7 +7060,7 @@
   "lon": 102.2931,
   "cur": "MYR",
   "lp": "2500000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3001881753492453893.jpg"
   ],
@@ -7085,7 +7090,7 @@
   "lon": 102.2931,
   "cur": "MYR",
   "lp": "2500000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3001886729387031753.jpg"
   ],
@@ -7115,7 +7120,7 @@
   "lon": 103.32192,
   "cur": "MYR",
   "lp": "125000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u22645km+9",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤5km+9",
   "imgs": [
    "https://img.rnudah.com/images/30/3001678846667645607.jpg"
   ],
@@ -7145,7 +7150,7 @@
   "lon": 100.71914,
   "cur": "MYR",
   "lp": "135000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002822226231328397.jpg"
   ],
@@ -7175,12 +7180,12 @@
   "lon": 100.71914,
   "cur": "MYR",
   "lp": "290000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2985583561402739728.jpg"
   ],
   "u": "https://www.mudah.my/tanah-corner-lot-banglo-bukit-jana-kemunting-perak-114843253.htm",
-  "name": "Tanah Corner Lot Banglo @ Bukit Jana Kemunting \u2013Perak",
+  "name": "Tanah Corner Lot Banglo @ Bukit Jana Kemunting –Perak",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 5.2,
@@ -7205,7 +7210,7 @@
   "lon": 103.83549,
   "cur": "MYR",
   "lp": "53000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002075206789954053.jpg"
   ],
@@ -7235,7 +7240,7 @@
   "lon": 101.46862,
   "cur": "MYR",
   "lp": "240000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002265245176166917.jpg"
   ],
@@ -7265,7 +7270,7 @@
   "lon": 100.71914,
   "cur": "MYR",
   "lp": "780000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/29/2982073698226383937.jpg"
   ],
@@ -7295,12 +7300,12 @@
   "lon": 101.46862,
   "cur": "MYR",
   "lp": "240000",
-  "rb": "src:mudah+base+16+size+34+val+12+coast\u226415km+4",
+  "rb": "src:mudah+base+16+size+34+val+12+coast≤15km+4",
   "imgs": [
    "https://img.rnudah.com/images/30/3002181546660379849.jpg"
   ],
   "u": "https://www.mudah.my/infra-read-tanah-lot-banglo-kampung-jenjarom-telok-panglima-garang-115789867.htm",
-  "name": "INFRA READ\ud83d\udd25\ud83d\udd25 Tanah Lot Banglo Kampung Jenjarom Telok Panglima Garang",
+  "name": "INFRA READ🔥🔥 Tanah Lot Banglo Kampung Jenjarom Telok Panglima Garang",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 13.0,
@@ -7840,7 +7845,7 @@
    "https://img.rnudah.com/images/29/2954839937611174071.jpg"
   ],
   "u": "https://www.mudah.my/bungalow-land-at-d-island-residence-puchong-below-market-value-112964654.htm",
-  "name": "Bungalow Land at D\u2019Island Residence Puchong BELOW MARKET VALUE",
+  "name": "Bungalow Land at D’Island Residence Puchong BELOW MARKET VALUE",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 35.5,
@@ -8410,7 +8415,7 @@
    "https://img.rnudah.com/images/30/3002496283533507077.jpg"
   ],
   "u": "https://www.mudah.my/tanah-pertanian-deboi-melawati-bukit-tabur-selangor-115809620.htm",
-  "name": "Tanah Pertanian Deboi, Melawati \u2013 Bukit Tabur, Selangor",
+  "name": "Tanah Pertanian Deboi, Melawati – Bukit Tabur, Selangor",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 64.8,
@@ -8500,7 +8505,7 @@
    "https://img.rnudah.com/images/30/3002478208776353063.jpg"
   ],
   "u": "https://www.mudah.my/best-deal-selayang-baru-land-50x80-near-nsk-pasar-borong-115807639.htm",
-  "name": "(\u2705BEST DEAL\u2705) Selayang Baru Land 50x80|Near NSK|pasar Borong",
+  "name": "(✅BEST DEAL✅) Selayang Baru Land 50x80|Near NSK|pasar Borong",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 57.8,
@@ -8530,7 +8535,7 @@
    "https://img.rnudah.com/images/29/2983050407667603663.jpg"
   ],
   "u": "https://www.mudah.my/termurahhhh-tanah-lot-bungalow-kayangan-heights-114735046.htm",
-  "name": "TERMURAHHHH \u203c\ufe0fTanah Lot Bungalow  Kayangan Heights",
+  "name": "TERMURAHHHH ‼️Tanah Lot Bungalow  Kayangan Heights",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 33.2,
@@ -8710,7 +8715,7 @@
    "https://img.rnudah.com/images/28/2804757291013673038.jpg"
   ],
   "u": "https://www.mudah.my/land-area-6243sqft-bungalow-land-at-tiara-titiwangsa-82647146.htm",
-  "name": "[ *\ud83d\udca5Land Area 6243sqft | Bungalow Land\ud83d\udca5* ] at Tiara Titiwangsa",
+  "name": "[ *💥Land Area 6243sqft | Bungalow Land💥* ] at Tiara Titiwangsa",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 53.0,
@@ -8740,7 +8745,7 @@
    "https://img.rnudah.com/images/28/2804757383949682807.jpg"
   ],
   "u": "https://www.mudah.my/bungalow-land-7987sf-at-tiara-titiwangsa-setapak-82647148.htm",
-  "name": "[*\ud83d\udca5Bungalow Land | 7987sf\ud83d\udca5*] at Tiara Titiwangsa / Setapak",
+  "name": "[*💥Bungalow Land | 7987sf💥*] at Tiara Titiwangsa / Setapak",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 56.3,
@@ -8920,7 +8925,7 @@
    "https://img.rnudah.com/images/30/3002048228055366857.jpg"
   ],
   "u": "https://www.mudah.my/near-cyberjaya-tanah-lot-bungalow-bukit-damar-115797283.htm",
-  "name": "Near Cyberjaya \ud83d\udd25 Tanah Lot Bungalow , Bukit Damar.",
+  "name": "Near Cyberjaya 🔥 Tanah Lot Bungalow , Bukit Damar.",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 31.1,
@@ -9545,14 +9550,14 @@
   "lon": -48.40964,
   "cur": "BRL",
   "lp": "5500000",
-  "rb": "src:chavesnamao+base+18+size+26+val+12+coast\u22648km+5",
+  "rb": "src:chavesnamao+base+18+size+26+val+12+coast≤8km+5",
   "imgs": [],
   "u": "https://www.chavesnamao.com.br/imovel/terreno-a-venda-sc-florianopolis-sao-joao-do-rio-vermelho-26000000m2-RS5500000/id-28160280/",
-  "name": "Terreno 26000000m\u00b2 \u00b7 Sao Joao Do Rio Vermelho, Florianopolis (SC)",
+  "name": "Terreno 26000000m² · Sao Joao Do Rio Vermelho, Florianopolis (SC)",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 5.0,
-  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify t\u00edtulo + georreferenciamento."
+  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify título + georreferenciamento."
  },
  {
   "tp": "land",
@@ -9571,14 +9576,14 @@
   "lon": -48.65555,
   "cur": "BRL",
   "lp": "3300000",
-  "rb": "src:chavesnamao+base+18+size+26+val+12+coast\u22648km+5",
+  "rb": "src:chavesnamao+base+18+size+26+val+12+coast≤8km+5",
   "imgs": [],
   "u": "https://www.chavesnamao.com.br/imovel/terreno-a-venda-sc-garopaba-macacu-90000000m2-RS3300000/id-37536160/",
-  "name": "Terreno 90000000m\u00b2 \u00b7 Macacu, Garopaba (SC)",
+  "name": "Terreno 90000000m² · Macacu, Garopaba (SC)",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 4.5,
-  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify t\u00edtulo + georreferenciamento."
+  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify título + georreferenciamento."
  },
  {
   "tp": "land",
@@ -9597,14 +9602,14 @@
   "lon": -48.64958,
   "cur": "BRL",
   "lp": "180000",
-  "rb": "src:chavesnamao+base+18+size+26+val+12+coast\u22648km+5",
+  "rb": "src:chavesnamao+base+18+size+26+val+12+coast≤8km+5",
   "imgs": [],
   "u": "https://www.chavesnamao.com.br/imovel/terreno-a-venda-sc-navegantes-escalvado-432000m2-RS180000/id-39655589/",
-  "name": "Terreno 432000m\u00b2 \u00b7 Escalvado, Navegantes (SC)",
+  "name": "Terreno 432000m² · Escalvado, Navegantes (SC)",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 3.1,
-  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify t\u00edtulo + georreferenciamento."
+  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify título + georreferenciamento."
  },
  {
   "tp": "land",
@@ -9626,11 +9631,11 @@
   "rb": "src:chavesnamao+base+18+size+26+val+12",
   "imgs": [],
   "u": "https://www.chavesnamao.com.br/imovel/terreno-a-venda-sc-tijucas-zona-rural-2400000m2-RS230000/id-46275723/",
-  "name": "Terreno 2400000m\u00b2 \u00b7 Zona Rural, Tijucas (SC)",
+  "name": "Terreno 2400000m² · Zona Rural, Tijucas (SC)",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 16.0,
-  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify t\u00edtulo + georreferenciamento."
+  "foreign_note": "Brazil: foreigners may own urban/titled land freely; rural land is capped/needs INCRA approval for larger areas, and land within 150 km of a land border needs security clearance. Verify título + georreferenciamento."
  },
  {
   "tp": "land",
@@ -9644,7 +9649,7 @@
   "upm": 0.063,
   "v": "",
   "el": "",
-  "t": "rural (foreign cap \u2014 Law 5.709/71)",
+  "t": "rural (foreign cap — Law 5.709/71)",
   "lat": -11.01152,
   "lon": -44.51726,
   "cur": "BRL",
@@ -9652,11 +9657,11 @@
   "rb": "src:chavesnamao+base+18+scale+28+val+10",
   "imgs": [],
   "u": "https://www.chavesnamao.com.br/imovel/fazenda-a-venda-ba-santa-rita-de-cassia-centro-61210000m2-RS20700000/id-19281346/",
-  "name": "Fazenda 6,121 ha \u00b7 Santa Rita De Cassia, Bahia",
+  "name": "Fazenda 6,121 ha · Santa Rita De Cassia, Bahia",
   "ski_km": null,
   "ski_r": "",
   "coast_km": null,
-  "foreign_note": "Brazil RURAL land: foreign ownership is CAPPED by Law 5.709/71 \u2014 a foreign person/foreign-controlled company may hold only a limited number of rural 'modules', and larger areas need INCRA + (for big tracts) National Congress approval. Structure via a Brazilian entity with counsel. Verify t\u00edtulo, georreferenciamento (SIGEF), CAR, and \u00e1gua/outorga."
+  "foreign_note": "Brazil RURAL land: foreign ownership is CAPPED by Law 5.709/71 — a foreign person/foreign-controlled company may hold only a limited number of rural 'modules', and larger areas need INCRA + (for big tracts) National Congress approval. Structure via a Brazilian entity with counsel. Verify título, georreferenciamento (SIGEF), CAR, and água/outorga."
  },
  {
   "tp": "land",
@@ -9733,7 +9738,7 @@
   "distress": 8,
   "distress_breakdown": [
    [
-    "on-market \u226590d",
+    "on-market ≥90d",
     8
    ]
   ],
@@ -9784,7 +9789,7 @@
   "distress": 8,
   "distress_breakdown": [
    [
-    "on-market \u226590d",
+    "on-market ≥90d",
     8
    ]
   ],
@@ -9796,8 +9801,8 @@
  },
  {
   "cf": "Costa Rica",
-  "rg": "Ca\u00f1as",
-  "a": "Ca\u00f1as",
+  "rg": "Cañas",
+  "a": "Cañas",
   "usd": 237624,
   "cur": "CRC",
   "lp": "120000000",
@@ -9811,8 +9816,8 @@
    "https://photos.encuentra24.com/t_or_fh_m/f_auto/v1/cr/32/25/90/71/32259071_f62be62a69716487a610f1c9ca119acc-b042d19",
    "https://photos.encuentra24.com/t_cnseal/v1594676252/cnseal/5f0cd41c4a555_Bildschirmfotocccbr.png"
   ],
-  "name": "Sale of Cattle Farm in Palmira, Ca\u00f1as, Guanacaste",
-  "desc": "Location: Located on Route 6, the road between Ca\u00f1as and Upala, just 17 km from downtown Ca\u00f1as, with direct access to paved roads. Land Features: Area: 7.6 Ha. 76.070,61 m\u00b2 Total ...",
+  "name": "Sale of Cattle Farm in Palmira, Cañas, Guanacaste",
+  "desc": "Location: Located on Route 6, the road between Cañas and Upala, just 17 km from downtown Cañas, with direct access to paved roads. Land Features: Area: 7.6 Ha. 76.070,61 m² Total ...",
   "foreign_note": "Costa Rica: foreigners can own titled land like citizens. Exception: the Maritime-Terrestrial Zone, the first 200 m from high tide. The first 50 m are public; the next 150 m are municipal concessions (not titled), and a foreigner may hold at most 49% of a concession. Check whether a beach lot is titled or a concession.",
   "tp": "land",
   "t": "lot",
@@ -9841,8 +9846,8 @@
   "imgs": [
    "https://photos.encuentra24.com/t_or_fh_m/f_auto/v1/cr/32/72/95/33/32729533_09a1a69f614bc3cc38577c89f72fedc7-3641326"
   ],
-  "name": "Venta de 30 hect\u00e1reas frente a ruta 32 en Siquirres. -EU",
-  "desc": "Ubicada en Germania de Siquirres, Lim\u00f3n, esta extraordinaria propiedad de 292.218 m\u00b2 representa una oportunidad \u00fanica para inversionistas y empresas que buscan desarrollar proyectos ...",
+  "name": "Venta de 30 hectáreas frente a ruta 32 en Siquirres. -EU",
+  "desc": "Ubicada en Germania de Siquirres, Limón, esta extraordinaria propiedad de 292.218 m² representa una oportunidad única para inversionistas y empresas que buscan desarrollar proyectos ...",
   "foreign_note": "Costa Rica: foreigners can own titled land like citizens. Exception: the Maritime-Terrestrial Zone, the first 200 m from high tide. The first 50 m are public; the next 150 m are municipal concessions (not titled), and a foreigner may hold at most 49% of a concession. Check whether a beach lot is titled or a concession.",
   "tp": "land",
   "t": "lot",
@@ -9947,8 +9952,8 @@
  },
  {
   "cf": "Costa Rica",
-  "rg": "Santa Mar\u00eda",
-  "a": "Santa Mar\u00eda",
+  "rg": "Santa María",
+  "a": "Santa María",
   "usd": 297030,
   "cur": "CRC",
   "lp": "150000000",
@@ -9962,8 +9967,8 @@
    "https://photos.encuentra24.com/t_or_fh_m/f_auto/v1/cr/32/04/96/91/32049691_3e3f64e9bccac0c58ac0397517308d55-a84bffa",
    "https://photos.encuentra24.com/t_cnseal/v1594676252/cnseal/5f0cd41c4a555_Bildschirmfotocccbr.png"
   ],
-  "name": "Property for sale in the Los Santos area, San Marcos de Tarraz\u00fa. Road to San Joaqu\u00edn.",
-  "desc": "150 million This property is located on the road to San Joaqu\u00edn, 7.5 km from the main highway. It is ideal for developing a farm or a tourist complex. It is suitable for raising ...",
+  "name": "Property for sale in the Los Santos area, San Marcos de Tarrazú. Road to San Joaquín.",
+  "desc": "150 million This property is located on the road to San Joaquín, 7.5 km from the main highway. It is ideal for developing a farm or a tourist complex. It is suitable for raising ...",
   "foreign_note": "Costa Rica: foreigners can own titled land like citizens. Exception: the Maritime-Terrestrial Zone, the first 200 m from high tide. The first 50 m are public; the next 150 m are municipal concessions (not titled), and a foreigner may hold at most 49% of a concession. Check whether a beach lot is titled or a concession.",
   "tp": "land",
   "t": "farm",
@@ -10031,7 +10036,7 @@
   ],
   "u": "https://www.realtor.com/international/cr/catalinas-lote-146-las-ventanas-de-playa-grande-cabo-velas-santa-cruz-guanacaste-50308-santa-cruz-guanacaste-province-310120822984/",
   "name": "Catalinas Lote #146. Las Ventanas de Playa Grande",
-  "desc": "Discover an exceptional 2,846 m\u00b2 homesite where beautiful ocean views, lush tropical surroundings, and remarkable privacy come together to create the perfect setting for a luxury residence. Nestled in a peaceful and secluded area of the prestigious Las Ventanas de Playa Grande, this extraordinary property offers a sense of tranquility and the surrounding natural landscape provide an exceptional feeling of privacy and connection with nature. The lot's favorable topography makes it particularly attractive for construction, allowing for a thoughtfully designed residence with minimal land preparat",
+  "desc": "Discover an exceptional 2,846 m² homesite where beautiful ocean views, lush tropical surroundings, and remarkable privacy come together to create the perfect setting for a luxury residence. Nestled in a peaceful and secluded area of the prestigious Las Ventanas de Playa Grande, this extraordinary property offers a sense of tranquility and the surrounding natural landscape provide an exceptional feeling of privacy and connection with nature. The lot's favorable topography makes it particularly attractive for construction, allowing for a thoughtfully designed residence with minimal land preparat",
   "beds": 0,
   "ca_signals": [
    "big",
@@ -10039,8 +10044,8 @@
   ],
   "pacific_km": 1.9,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (2 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (2 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10082,8 +10087,8 @@
   ],
   "pacific_km": 15.8,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (16 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (16 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10117,7 +10122,7 @@
   ],
   "u": "https://www.realtor.com/international/cr/cerro-potal-punta-islita-pacific-guanacaste-50205-guanacaste-province-310120670126/",
   "name": "Cerro Potal",
-  "desc": "Perched atop Cerro Portal at roughly 600 meters above sea level, this 10,000 m\u00b2 lot offers a rare blend of elevation, views, and build-ready terrain. The property sits high enough to capture steady mountain breezes and cooler temperatures while remaining accessible for development. From nearly every point on the land, you get sweeping panoramic views of the Pacific Ocean-wide, open horizons that shift in color from deep blue to gold at sunset. On the inland side, the landscape rolls into lush green hills, with a clear vantage toward Salto de Calvo, adding a dramatic natural focal point and the",
+  "desc": "Perched atop Cerro Portal at roughly 600 meters above sea level, this 10,000 m² lot offers a rare blend of elevation, views, and build-ready terrain. The property sits high enough to capture steady mountain breezes and cooler temperatures while remaining accessible for development. From nearly every point on the land, you get sweeping panoramic views of the Pacific Ocean-wide, open horizons that shift in color from deep blue to gold at sunset. On the inland side, the landscape rolls into lush green hills, with a clear vantage toward Salto de Calvo, adding a dramatic natural focal point and the",
   "beds": 0,
   "ca_signals": [
    "big",
@@ -10125,8 +10130,8 @@
   ],
   "pacific_km": 11.1,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (11 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (11 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10168,8 +10173,8 @@
   ],
   "pacific_km": 1.0,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (1 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (1 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10211,8 +10216,8 @@
   ],
   "pacific_km": 20.0,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (20 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (20 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10254,8 +10259,8 @@
   ],
   "pacific_km": 16.6,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (17 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (17 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10297,8 +10302,8 @@
   ],
   "pacific_km": 1.1,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (1 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (1 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10340,8 +10345,8 @@
   ],
   "pacific_km": 5.2,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (5 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (5 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10375,7 +10380,7 @@
   ],
   "u": "https://www.realtor.com/international/cr/quepos-quepos-aguirre-puntarenas-60601-aguirre-puntarenas-310120565521/",
   "name": "Quepos",
-  "desc": "Set approximately 350 meters (1,148 feet) above sea level, this elevated homesite combines expansive Pacific Ocean views, exceptionally generous building areas, and a convenient Central Pacific location. The panoramic outlook extends south toward the Osa Peninsula, with Ca\u00f1o Island visible on the horizon, renowned as one of Costa Rica's premier destinations for scuba diving and marine life. Expansive, Build-Ready Homesites: One of the property's greatest advantages is its exceptionally large and predominantly flat main building site. With approximately 1,484 m\u00b2 and a building pad measuring rou",
+  "desc": "Set approximately 350 meters (1,148 feet) above sea level, this elevated homesite combines expansive Pacific Ocean views, exceptionally generous building areas, and a convenient Central Pacific location. The panoramic outlook extends south toward the Osa Peninsula, with Caño Island visible on the horizon, renowned as one of Costa Rica's premier destinations for scuba diving and marine life. Expansive, Build-Ready Homesites: One of the property's greatest advantages is its exceptionally large and predominantly flat main building site. With approximately 1,484 m² and a building pad measuring rou",
   "beds": 0,
   "ca_signals": [
    "big",
@@ -10383,8 +10388,8 @@
   ],
   "pacific_km": 9.2,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (9 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (9 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10426,8 +10431,8 @@
   ],
   "pacific_km": 17.9,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (18 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (18 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10469,8 +10474,8 @@
   ],
   "pacific_km": 17.1,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (17 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (17 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10513,9 +10518,9 @@
   ],
   "pacific_km": 17.1,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (17 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (17 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10549,7 +10554,7 @@
   ],
   "u": "https://www.realtor.com/international/cr/portalon-quepos-aguirre-puntarenas-aguirre-puntarenas-310120506979/",
   "name": "Portalon",
-  "desc": "A rare opportunity to acquire 7.91 acres (32,015 m\u00b2) of elevated ocean-view land comprised of two separately titled adjoining properties within the established Portasol gated community on Costa Rica's Central Pacific Coast. Rather than a single large parcel with one primary building area, the property consists of two individual titles, each with its own principal building site, creating significantly greater flexibility for future development. Two Titles = Greater Flexibility The upper property encompasses approximately 5.93 acres (24,013 m\u00b2) and features a primary mountaintop building site at",
+  "desc": "A rare opportunity to acquire 7.91 acres (32,015 m²) of elevated ocean-view land comprised of two separately titled adjoining properties within the established Portasol gated community on Costa Rica's Central Pacific Coast. Rather than a single large parcel with one primary building area, the property consists of two individual titles, each with its own principal building site, creating significantly greater flexibility for future development. Two Titles = Greater Flexibility The upper property encompasses approximately 5.93 acres (24,013 m²) and features a primary mountaintop building site at",
   "beds": 0,
   "ca_signals": [
    "big",
@@ -10557,8 +10562,8 @@
   ],
   "pacific_km": 15.4,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (15 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (15 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10600,8 +10605,8 @@
   ],
   "pacific_km": 15.7,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (16 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (16 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -10644,9 +10649,9 @@
   ],
   "pacific_km": 18.3,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (18 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (18 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10680,7 +10685,7 @@
   ],
   "u": "https://www.realtor.com/international/cr/uvita-bahia-ballena-osa-puntarenas-osa-heredia-province-310120506965/",
   "name": "Uvita",
-  "desc": "Set within the lush mountains above Uvita in Costa Rica's renowned Bah\u00eda Ballena region, La Malouma is an extraordinary private cloud forest and rainforest sanctuary spanning approximately 399,058 square meters, or nearly 99 acres, of biologically rich terrain. This is the type of property that has become nearly impossible to replicate today. A rare combination of elevation, privacy, natural water resources, ocean view corridors, and preserved forest creates an environment that feels entirely removed from the outside world, while still being located only approximately 10 to 15 minutes from the",
+  "desc": "Set within the lush mountains above Uvita in Costa Rica's renowned Bahía Ballena region, La Malouma is an extraordinary private cloud forest and rainforest sanctuary spanning approximately 399,058 square meters, or nearly 99 acres, of biologically rich terrain. This is the type of property that has become nearly impossible to replicate today. A rare combination of elevation, privacy, natural water resources, ocean view corridors, and preserved forest creates an environment that feels entirely removed from the outside world, while still being located only approximately 10 to 15 minutes from the",
   "beds": 0,
   "ca_signals": [
    "big",
@@ -10689,9 +10694,9 @@
   ],
   "pacific_km": 21.7,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (22 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (22 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10734,9 +10739,9 @@
   ],
   "pacific_km": 15.6,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (16 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (16 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10778,8 +10783,8 @@
   ],
   "pacific_km": 26.8,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "💧 waterfall on or by the land"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/waterfall",
@@ -10822,9 +10827,9 @@
   ],
   "pacific_km": 20.0,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (20 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (20 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10867,9 +10872,9 @@
   ],
   "pacific_km": 15.6,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (16 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (16 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10912,9 +10917,9 @@
   ],
   "pacific_km": 9.2,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (9 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (9 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -10957,9 +10962,9 @@
   ],
   "pacific_km": 9.2,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (9 km to the coast)",
-   "\ud83d\udca7 waterfall on or by the land"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (9 km to the coast)",
+   "💧 waterfall on or by the land"
   ],
   "r": 85,
   "rb": "src:realtor-ca+signals:big/pacific/waterfall",
@@ -11001,8 +11006,8 @@
   ],
   "pacific_km": 5.6,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (6 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (6 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -11044,8 +11049,8 @@
   ],
   "pacific_km": 16.3,
   "perks": [
-   "\ud83c\udf33 24,711 acres",
-   "\ud83c\udf0a Pacific Ocean view (16 km to the coast)"
+   "🌳 24,711 acres",
+   "🌊 Pacific Ocean view (16 km to the coast)"
   ],
   "r": 70,
   "rb": "src:realtor-ca+signals:big/pacific",
@@ -11088,7 +11093,7 @@
   "distress": 30,
   "distress_breakdown": [
    [
-    "on-market \u2265365d",
+    "on-market ≥365d",
     30
    ]
   ],
@@ -11131,7 +11136,7 @@
   "distress": 8,
   "distress_breakdown": [
    [
-    "on-market \u226590d",
+    "on-market ≥90d",
     8
    ]
   ],
@@ -11171,11 +11176,11 @@
    "https://www.a5realestate.com/File/Image/m/898/898/4501ab36-f522-42aa-9276-43a963aa5001"
   ],
   "u": "https://www.a5realestate.com/Deep-Creek-Ranches",
-  "name": "Deep Creek Ranch: $10,500,000 | \u00b177,500 Total Acres NEW",
+  "name": "Deep Creek Ranch: $10,500,000 | ±77,500 Total Acres NEW",
   "desc": "This massive cattle ranching operation has 1,200 irrigated acres with 10 pivots, 2 homes, 3 guest cabins, agricultural buildings, feedlot, scales, and 4 large BLM grazing permits. The ranch also offers trophy hunting for elk and mule deer.",
   "perks": [
-   "\ud83d\udc0e 77,500 acres",
-   "\ud83e\udd8c hunting"
+   "🐎 77,500 acres",
+   "🦌 hunting"
   ],
   "warn": [
    "map pin is the town / county centre, not the ranch"
@@ -11217,10 +11222,10 @@
    "https://www.a5realestate.com/File/Image/m/898/898/a2e88603-709f-4f8b-bd1a-aacb42eb6ba3"
   ],
   "u": "https://www.a5realestate.com/Broken-Arrow-Ranch",
-  "name": "Broken Arrow Ranch: $14,500,000 | \u00b1110,000 Total Acres PENDING SALE",
+  "name": "Broken Arrow Ranch: $14,500,000 | ±110,000 Total Acres PENDING SALE",
   "desc": "This balanced livestock operation includes 4,741 deeded acres, and a mix of 18 separate USFS, BLM, and SITLA grazing permits that control over 110,000 acres of grazing, and provide 1,715 cattle AUMs and 56,763 sheep AUMs to the operation.",
   "perks": [
-   "\ud83d\udc0e 110,000 acres"
+   "🐎 110,000 acres"
   ],
   "warn": [
    "map pin is the town / county centre, not the ranch"
@@ -11265,10 +11270,10 @@
   ],
   "u": "https://www.coldwellbankercostarica.com/property/land-for-sale-in-playas-del-coco/6989",
   "name": "New Horizon - Incredible development with ocean views",
-  "desc": "Location: Playas Del Coco, Guanacaste This fantastic chance for development is called New Horizons. Just minutes from the beach, this property offers easy access to snorkeling, swimming, paddleboarding, and much more. In addition to providing absolute tranquility, the property boasts exceptional accessibility. The vibrant center of Playas del Coco, with its upscale restaurants, boutiques, and medical services, is only five minutes away. This property is close to Playa del Coco's main road entrance. Within a 5- to 15-minute \u2026Read More",
+  "desc": "Location: Playas Del Coco, Guanacaste This fantastic chance for development is called New Horizons. Just minutes from the beach, this property offers easy access to snorkeling, swimming, paddleboarding, and much more. In addition to providing absolute tranquility, the property boasts exceptional accessibility. The vibrant center of Playas del Coco, with its upscale restaurants, boutiques, and medical services, is only five minutes away. This property is close to Playa del Coco's main road entrance. Within a 5- to 15-minute …Read More",
   "perks": [
-   "\ud83c\udf33 23,475 acres",
-   "\ud83c\udf0a Pacific Ocean view (5 km to the coast)"
+   "🌳 23,475 acres",
+   "🌊 Pacific Ocean view (5 km to the coast)"
   ],
   "r": 65,
   "rb": "src:coldwell-cr+signals:big/pacific",
@@ -11308,7 +11313,7 @@
   "lon": 99.9226499,
   "cur": "THB",
   "lp": "32162500",
-  "rb": "src:dotproperty+acc+16+size+92+val+10+coast\u226410km+6+foreign_th_land-25",
+  "rb": "src:dotproperty+acc+16+size+92+val+10+coast≤10km+6+foreign_th_land-25",
   "imgs": [
    "https://cdn.fazwaz.com/wbr/sQHYiX1Rd0l7gLHuWAhUAA9uXBo/374x249/unit/6776245/01-soi112-6rai-land-plot.jpg"
   ],
@@ -11365,7 +11370,7 @@
   "mt_relief3": 93,
   "mt_score": 2,
   "perks": [
-   "\u26f0 parcel 0 m vertical, 0% at 20-40\u00b0 (cadastral 0.1 ac vs listed 3501.0 ac)"
+   "⛰ parcel 0 m vertical, 0% at 20-40° (cadastral 0.1 ac vs listed 3501.0 ac)"
   ]
  },
  {
@@ -11457,7 +11462,7 @@
   "lat": 48.8089,
   "lon": -119.6105,
   "u": "https://www.livewaterproperties.com/properties/spear-ranch-horse-spring-coulee-division/",
-  "name": "Spear Ranch \u2013 Horse Spring Coulee Division",
+  "name": "Spear Ranch – Horse Spring Coulee Division",
   "desc": "",
   "imgs": [
    "https://d1rase8hpqjqwh.cloudfront.net/wp-content/uploads/2026/09/Spear-Ranch-Loomis-Washington-8-800x450.webp"
@@ -11499,7 +11504,7 @@
   "lat": -25.24707,
   "lon": -57.31264,
   "u": "https://www.infocasas.com.py/hectareas-para-desarrollo/193238807",
-  "name": "Hect\u00e1reas para desarrollo",
+  "name": "Hectáreas para desarrollo",
   "desc": "",
   "imgs": [
    "https://cdn1.infocasas.com.uy/repo/img/b6e0e92d2633efe926d6bafda710d6d6f6889e65.jpg"
@@ -11528,7 +11533,7 @@
   "lat": -24.46591,
   "lon": -58.96051,
   "u": "https://www.infocasas.com.py/estanciacampo-venta-general-jose-maria-bruguez-presidente-hayes-paraguay/193806993",
-  "name": "Estancia/Campo - Venta - General Jos\u00e9 Mar\u00eda Brugu\u00e9z, Presidente Hayes, Paraguay",
+  "name": "Estancia/Campo - Venta - General José María Bruguéz, Presidente Hayes, Paraguay",
   "desc": "",
   "imgs": [
    "https://cdn1.infocasas.com.uy/repo/img/a5fe5300b550b4f1d386d803b8dfe79b79b50ec0.jpg"
@@ -11557,7 +11562,7 @@
   "lat": 9.84115,
   "lon": 124.35324,
   "u": "https://www.fazwaz.ph/property-sales/land-for-sale-in-pilar-central-visayas-u6295839",
-  "name": "14-Hectare Irrigated Ricefield for Sale \u2013 Pilar, Bohol",
+  "name": "14-Hectare Irrigated Ricefield for Sale – Pilar, Bohol",
   "desc": "",
   "r": 50,
   "rb": "src:fazwaz-ph",
@@ -11653,7 +11658,7 @@
   "lat": 14.14066,
   "lon": 121.46918,
   "u": "https://www.fazwaz.ph/property-sales/land-for-sale-in-majayjay-calabarzon-u2234586",
-  "name": "\ud835\udc05\ud835\udc0e\ud835\udc11 \ud835\udc12\ud835\udc00\ud835\udc0b\ud835\udc04: \ud835\udfd1\ud835\udfd6\ud835\udfd1\ud835\udc2c\ud835\udc2a\ud835\udc26 \ud835\udc0b\ud835\udc28\ud835\udc2d - \ud835\udc12\ud835\udc2d\ud835\udc28\ud835\udc27\ud835\udc1e\ud835\udc1c\ud835\udc2b\ud835\udc1e\ud835\udc2c\ud835\udc2d, \ud835\udc0b\ud835\udc1a\ud835\udc20\ud835\udc2e\ud835\udc27\ud835\udc1a - \ud835\udc01\ud835\udc1e\ud835\udc2c\ud835\udc22\ud835\udc1d\ud835\udc1e \ud835\udc12\ud835\udc28\ud835\udc2e\ud835\udc2d\ud835\udc21\ud835\udc30\ud835\udc28\ud835\udc28\ud835\udc1d\ud835\udc2c \ud835\udc02\ud835\udc22\ud835\udc2d\ud835\udc32",
+  "name": "𝐅𝐎𝐑 𝐒𝐀𝐋𝐄: 𝟑𝟖𝟑𝐬𝐪𝐦 𝐋𝐨𝐭 - 𝐒𝐭𝐨𝐧𝐞𝐜𝐫𝐞𝐬𝐭, 𝐋𝐚𝐠𝐮𝐧𝐚 - 𝐁𝐞𝐬𝐢𝐝𝐞 𝐒𝐨𝐮𝐭𝐡𝐰𝐨𝐨𝐝𝐬 𝐂𝐢𝐭𝐲",
   "desc": "",
   "r": 50,
   "rb": "src:fazwaz-ph",
@@ -11725,7 +11730,7 @@
   "lat": 10.96321,
   "lon": 123.92996,
   "u": "https://www.fazwaz.ph/property-sales/land-for-sale-in-san-remigio-central-visayas-u2619342",
-  "name": "\ud83c\udfd6\ufe0fBEACH LOT SAN REMEGIO, CEBU",
+  "name": "🏖️BEACH LOT SAN REMEGIO, CEBU",
   "desc": "",
   "r": 50,
   "rb": "src:fazwaz-ph",
@@ -11931,8 +11936,8 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Caaguaz\u00fa",
-  "a": "Jos\u00e9 Domingo Ocampos",
+  "rg": "Caaguazú",
+  "a": "José Domingo Ocampos",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -11942,7 +11947,7 @@
   "lat": -25.41245,
   "lon": -55.43009,
   "u": "https://www.infocasas.com.py/vendo-terreno-en-jose-domingo-ocampos/194539267",
-  "name": "Vendo Terreno En Jos\u00e9 Domingo Ocampos",
+  "name": "Vendo Terreno En José Domingo Ocampos",
   "desc": "",
   "imgs": [
    "https://cdn1.infocasas.com.uy/repo/img/d09a66b03ba8f21daabed0fddd111abc4c9f52bb.jpg"
@@ -11968,8 +11973,8 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Itap\u00faa",
-  "a": "Encarnaci\u00f3n",
+  "rg": "Itapúa",
+  "a": "Encarnación",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12005,7 +12010,7 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Asunci\u00f3n",
+  "rg": "Asunción",
   "a": "Villa Aurelia",
   "tp": "land",
   "t": "land",
@@ -12042,8 +12047,8 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Boquer\u00f3n",
-  "a": "Mariscal Jos\u00e9 F\u00e9lix Estigarribia",
+  "rg": "Boquerón",
+  "a": "Mariscal José Félix Estigarribia",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12053,7 +12058,7 @@
   "lat": -22.37063,
   "lon": -62.51647,
   "u": "https://www.infocasas.com.py/estanciacampo-venta-py-boqueron-fortin-pozo-hondo/192494450",
-  "name": "Estancia/Campo-Venta-PY Boquer\u00f3n Fort\u00edn Pozo Hondo  ",
+  "name": "Estancia/Campo-Venta-PY Boquerón Fortín Pozo Hondo  ",
   "desc": "",
   "imgs": [],
   "perks": [],
@@ -12077,7 +12082,7 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Caazap\u00e1",
+  "rg": "Caazapá",
   "a": "San Juan Nepomuceno",
   "tp": "land",
   "t": "land",
@@ -12136,7 +12141,7 @@
  {
   "cf": "Hungary",
   "rg": "Pest",
-  "a": "S\u00fclys\u00e1p",
+  "a": "Sülysáp",
   "tp": "land",
   "t": "farm",
   "beds": null,
@@ -12146,7 +12151,7 @@
   "lat": 47.46803,
   "lon": 19.55677,
   "u": "https://dh.hu/ingatlan/ME094839/elado-mezogazdasagi-pest-megye-sulysap-szanto,-egyeb-felhasznalasra-is-alkalmas-terulet",
-  "name": "Sz\u00e1nt\u00f3, egy\u00e9b felhaszn\u00e1l\u00e1sra is alkalmas ter\u00fclet",
+  "name": "Szántó, egyéb felhasználásra is alkalmas terület",
   "desc": "",
   "imgs": [
    "https://cdn5.fs2.matrixhu.com/storage/production/fileID/69d8c3576d2edc4028300854/fileVersionKey/MwNzdjY2ExMDNlNjQxNz/fileVersionID/propertyListCard/fileVersionForceKey/a3d25229399a0202387735404b228551"
@@ -12242,7 +12247,7 @@
   "lat": 15.1625,
   "lon": 120.57827,
   "u": "https://www.fazwaz.ph/property-sales/land-for-sale-in-angeles-city-central-luzon-u2479852",
-  "name": "FOR SALE CORNER PROPERTY IN ANGELES CITY NEAR FIELDS AVENUE AND SM CLARK IDEAL FOR CONDO OR HOTEL BESIDE SILK\u2019S INN",
+  "name": "FOR SALE CORNER PROPERTY IN ANGELES CITY NEAR FIELDS AVENUE AND SM CLARK IDEAL FOR CONDO OR HOTEL BESIDE SILK’S INN",
   "desc": "",
   "r": 50,
   "rb": "src:fazwaz-ph",
@@ -12295,7 +12300,7 @@
  {
   "cf": "Paraguay",
   "rg": "Concepcion",
-  "a": "Concepci\u00f3n",
+  "a": "Concepción",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12305,7 +12310,7 @@
   "lat": -23.42143,
   "lon": -57.43445,
   "u": "https://www.infocasas.com.py/quinta-venta-concepcion-concepcion/193986567",
-  "name": "Quinta-Venta-Concepci\u00f3n, Concepci\u00f3n",
+  "name": "Quinta-Venta-Concepción, Concepción",
   "desc": "",
   "imgs": [
    "https://cdn1.infocasas.com.uy/repo/img/1844698cffe53608793c93ee2d2dd94bd828f7a3.jpg"
@@ -12382,7 +12387,7 @@
  {
   "cf": "Paraguay",
   "rg": "Central",
-  "a": "Aregu\u00e1",
+  "a": "Areguá",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12440,7 +12445,7 @@
  {
   "cf": "Paraguay",
   "rg": "Central",
-  "a": "Itaugu\u00e1",
+  "a": "Itauguá",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12450,7 +12455,7 @@
   "lat": -25.37794,
   "lon": -57.35267,
   "u": "https://www.infocasas.com.py/vendo-terreno-en-itauguacanadita-fracsan-agustin/194627824",
-  "name": "VENDO TERRENO EN ITAUGUA,CA\u00d1ADITA FRAC.SAN AGUSTIN",
+  "name": "VENDO TERRENO EN ITAUGUA,CAÑADITA FRAC.SAN AGUSTIN",
   "desc": "",
   "imgs": [
    "https://cdn2.infocasas.com.uy/repo/img/6afeb5a3e3763_infocdn__yabrgv4uzj2msww5wygoyzroyfhhabczwjjmceakjpg.jpg"
@@ -12479,7 +12484,7 @@
   "lat": -24.99472,
   "lon": -57.55244,
   "u": "https://www.infocasas.com.py/terreno-venta-benjamin-aceval-presidente-hayes-paraguay/194632698",
-  "name": "Terreno - Venta - Benjam\u00edn Aceval, Presidente Hayes, Paraguay",
+  "name": "Terreno - Venta - Benjamín Aceval, Presidente Hayes, Paraguay",
   "desc": "",
   "imgs": [
    "https://cdn1.infocasas.com.uy/repo/img/2e795c58bb8f90fe04e16d90629ddd374619a1d2.jpg"
@@ -12497,8 +12502,8 @@
  },
  {
   "cf": "Paraguay",
-  "rg": "Paraguar\u00ed",
-  "a": "Ybycu\u00ed",
+  "rg": "Paraguarí",
+  "a": "Ybycuí",
   "tp": "land",
   "t": "land",
   "beds": null,
@@ -12576,7 +12581,7 @@
   "usd": 35000000,
   "poa": false,
   "status": "Available",
-  "desc": "Often referred to as the \"Virgin Island,\" this 108,726-acre landmass is one of the most significant private conservation opportunities on the planet. Seven times the size of Manhattan, this Patagonian giant is a self-contained ecosystem of ancient forests, high mountain peaks, and deep-water fjords. Owned by a visionary conservationist for over a decade, the island has been strictly protected as a \"living laboratory.\" In a 2026 market defined by climate resilience and the intrinsic value of natural capital, this island stands as a premier \"Carbon Sink\" and a definitive legacy asset for the world\u2019s most significant environmental stewards. Property Details The island is a pristine wilderness with no permanent modern infrastructure, offering a rare \"zero-baseline\" for conservation or high-end ecological research. Geological Scale : The island spans over 108,000 acres of varied terrain, from sea-level wetlands to soaring mountain ridges that trap moisture and create a unique microclimate. The Mallines : Large areas of the island are composed of mallines (high-altitude wetlands), which act as critical carbon sequesters and natural water filters. Investment Profile : Marketed at USD 35,0",
+  "desc": "Often referred to as the \"Virgin Island,\" this 108,726-acre landmass is one of the most significant private conservation opportunities on the planet. Seven times the size of Manhattan, this Patagonian giant is a self-contained ecosystem of ancient forests, high mountain peaks, and deep-water fjords. Owned by a visionary conservationist for over a decade, the island has been strictly protected as a \"living laboratory.\" In a 2026 market defined by climate resilience and the intrinsic value of natural capital, this island stands as a premier \"Carbon Sink\" and a definitive legacy asset for the world’s most significant environmental stewards. Property Details The island is a pristine wilderness with no permanent modern infrastructure, offering a rare \"zero-baseline\" for conservation or high-end ecological research. Geological Scale : The island spans over 108,000 acres of varied terrain, from sea-level wetlands to soaring mountain ridges that trap moisture and create a unique microclimate. The Mallines : Large areas of the island are composed of mallines (high-altitude wetlands), which act as critical carbon sequesters and natural water filters. Investment Profile : Marketed at USD 35,0",
   "imgs": [
    "https://www.privateislandsonline.com/uploads/resized/listing/1920x1080/kling_20260213_image_to_video_41_0.00_00_06_29.still245_69c02d6a1691f.jpg",
    "https://www.privateislandsonline.com/uploads/resized/listing/1920x1080/6282a96314efb.jpg",
@@ -12620,7 +12625,7 @@
   "ski_km": null,
   "ski_r": "",
   "coast_km": 12.39,
-  "days_on_market": 324,
+  "days_on_market": 325,
   "first_seen": "2026-02-09",
   "distress": 8,
   "distress_breakdown": [
@@ -12658,7 +12663,7 @@
   "ski_km": null,
   "ski_r": "",
   "coast_km": 10.83,
-  "days_on_market": 268,
+  "days_on_market": 269,
   "first_seen": "2026-04-06",
   "distress": 8,
   "distress_breakdown": [
@@ -12683,7 +12688,7 @@
   "lon": -82.29,
   "u": "https://www.panama-real-estate.com/property/your-island-in-the-sun-choose-your-lot-38054/",
   "name": "Your island in the sun - choose your lot!",
-  "desc": "Lean back and close your eyes! Dream of the place you would like to wake up to in the morning! Are you on the terrace of your off-the-grid house on a tropical island with sandy beaches, hills covered with jungle trees, and from where you can watch the dolphins play? Pure unadulterated kitsch? Not at all \u2013 this is Boca Chica Island in the Pacific Sea, just 20 20-minute boat ride from the mainland and less than an hour to the international airport of David, Panama\u2019s second-largest city. The developers\u2019 vision was to gather a group of people with a true love for unspoiled nature and a desire to l",
+  "desc": "Lean back and close your eyes! Dream of the place you would like to wake up to in the morning! Are you on the terrace of your off-the-grid house on a tropical island with sandy beaches, hills covered with jungle trees, and from where you can watch the dolphins play? Pure unadulterated kitsch? Not at all – this is Boca Chica Island in the Pacific Sea, just 20 20-minute boat ride from the mainland and less than an hour to the international airport of David, Panama’s second-largest city. The developers’ vision was to gather a group of people with a true love for unspoiled nature and a desire to l",
   "imgs": [
    "https://www.panama-real-estate.com/images/listings/38054/webp/38054-69faf18e0bb41.webp",
    "https://www.panama-real-estate.com/images/listings/38054/webp/38054-69faf18e76314.webp",

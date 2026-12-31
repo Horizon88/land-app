@@ -1,5 +1,15 @@
-import {screenLand,resortLast} from './snowrecon_us/land-status.js';
-export {screenLand,resortLast};
+import {screenLand as globalScreen,resortLast,resort} from './snowrecon_us/land-status.js';
+import rule10 from './snowrecon_us/rule10-us34/cards.js';
+export {resortLast};
+export {rule10Notice} from './snowrecon_us/rule10-us34/notice.js';
+
+export function screenLand(tab,v) {
+  globalScreen(tab,v);
+  const review=rule10[v.snowrecon_id||v.id];
+  // Local evidence can block a lead but never clear the national screen.
+  if(review?.land_status===resort) v.land_status=resort;
+  return v;
+}
 export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
