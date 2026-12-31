@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sweet Grass calibration · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f3ed;color:#173733;font:16px/1.5 system-ui;margin:0}main{max-width:840px;padding:20px 14px;margin:auto}header,section{padding:22px;border-radius:16px;margin-bottom:14px}header{background:#123e38;color:white}small{font-weight:700;letter-spacing:.08em;color:#ffe1a2}h1{font:clamp(32px,6vw,48px)/1.1 Georgia;margin:12px 0}h2{font-size:21px;margin:0 0 10px}p{margin:8px 0}section{background:white}a{color:inherit}article{border-top:1px solid #cedbd4;padding:12px 0;font-variant-numeric:tabular-nums}b{overflow-wrap:anywhere}.track{background:#dfe8df;height:10px;border-radius:8px;margin:6px 0 12px}.fill{background:#257261;height:100%;border-radius:8px}.reference{background:#73857a}details{font-size:14px}summary{cursor:pointer;padding:5px 0}.note{color:#526960;font-size:14px}@media(max-width:500px){section,header{padding:16px}}
+</style>
+<main>
+<header>
+<small>SNOWRECON / MT + WY · CALIBRATION STOP</small>
+<h1>Sweet Grass falls outside the search mask</h1>
+<p>The return crosses the mask boundary. The regional search stopped before parcel queries or new lidar. The existing Sweet Grass assessment is unchanged.</p>
+</header>
+<section>
+<h2>Why the route cannot be recovered</h2>
+<div id="bars"></div>
+<p>The upper node has five snow stations within 60 km. Six are required. Of the reference route, 756.45 m lies outside the qualifying mask.</p>
+<p>The bottom node qualifies, but the 3DEP sample at the reference endpoint is 2,211.03 m, or 25.39 m below its 2,236.42 m snow floor.</p>
+<details><summary>How the upper bound works</summary>
+<p>The calculation checks every downhill 15–25° link between adjacent 10 m grid cells inside the masked trio and above its snow floor. It allows any base and omits the 50 m upper-terrain requirement. Requiring that terrain can only remove paths. The tighter check also requires 15–25° cell slopes.</p>
+<p>These are calibration bounds. They cannot establish a pass or rule out other terrain in Montana or Wyoming.</p>
+<a href="../sweetgrass/sweetgrass.json">Reference measurements</a> · <a href="../inholdings70/MT.geojson">Published mask</a></details>
+</section>
+<section><h2>How much return survived on lidar?</h2>
+<p id="ratio"></p><p class="note">Five single lots with matching footprints and floors, a positive 10 m proxy and no operating-land hold. These earlier measurements are a small sample. No threshold was changed.</p>
+<div id="controls"></div>
+<a href="calibration.json">Exact measurements and disk log</a>
+</section>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+fetch('calibration.json').then(r=>r.json()).then(d=>{
+ const bar=(label,n,cls='')=>`<b>${n.toFixed(2)} m</b> · ${label}<div class="track"><div class="fill ${cls}" style="width:${100*n/d.target_m}%"></div></div>`;
+ get('bars').innerHTML=bar('Reference lidar return',d.target_m,'reference')+bar('Directed pitch upper bound',d.relaxed_drop_m)+bar('Cell and edge pitch',d.cell_and_edge_drop_m);
+ get('ratio').textContent='Median lidar return was '+(100*d.median_ratio).toFixed(2)+'% of the 10 m proxy.';
+ get('controls').innerHTML=d.controls.map(v=>{
+ const t=v.getting_there_km;
+ return `<article><b>${v.id.slice(0,2)} · ${v.lot}</b><p>${v.proxy_m.toFixed(2)} m → ${v.lidar_m.toFixed(2)} m · ${(100*v.ratio).toFixed(2)}%</p><details><summary>Floor and getting there</summary>Floor ${v.floor_m} m. Airstrip ${t.strip} km · public airport ${t.public} km · airline ${t.airline} km · major ${t.major} km. Town ${t.town} km · city 50k+ ${t.city50k} km · city 100k+ ${t.city100k} km.<p><a href="../inholdings70/index.html#${v.id}">Lidar evidence</a> · <a href="../return71/index.html#${v.comparison}">10 m evidence</a></p></details></article>`
+ }).join('');
+}).catch(()=>get('bars').textContent='Measurements unavailable. Reload to retry.')
+</script>
+</html>
