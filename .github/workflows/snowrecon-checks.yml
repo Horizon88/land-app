@@ -27,6 +27,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_forest_review.py
       - run: python3 scripts/check_snowrecon_return_definition.py
       - run: python3 scripts/check_snowrecon_crb.py
+      - run: python3 scripts/check_snowrecon_crb_belt.py
       - run: python3 scripts/check_snowrecon_p1_wholesite.py
       - run: python3 scripts/check_snowrecon_furano_rusutsu_fringe.py
       - run: python3 scripts/snowrecon_day1.py --dry-run
