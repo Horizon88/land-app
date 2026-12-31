@@ -1,0 +1,17 @@
+[
+  {
+    "site": "Sweet Grass",
+    "lots": ["40111708101010000", "40111705101010000", "40111707101010000"],
+    "verdict": "liked",
+    "reason": "A steep upper lot, gentler return and base, and road reach work together under one owner.",
+    "feedback": "a really good find",
+    "expected": "surface together"
+  },
+  {
+    "site": "Yellowstone Club",
+    "lots": ["25033610101010000", "25033611101010000", "25033614101010000"],
+    "verdict": "rejected",
+    "reason": "Previously listed as a pass, the lots are inside a private ski club.",
+    "expected": "not a lead: resort or club land"
+  }
+]
