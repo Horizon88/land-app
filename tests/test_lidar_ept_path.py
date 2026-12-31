@@ -149,5 +149,8 @@ def test_parent_decisions_unchanged():
                 actual[key] = row["tier"], row["passed"]
     assert actual == baseline
     assert set(json.loads((public / "lidar-ept.json").read_bytes())) == set(baseline) | {
-        "NV-ELKO-7070007-7080091", "R2-NV-8090013"
+        "NV-ELKO-7070007-7080091", "R2-NV-8090013", "OBW-OR-7806973CAEF2CAD3",
+        "WEC-41017-1710000000103", "WEC-41017-1710000000101",
+        "WEC-41017-1610000001011-1710000000101", "WEC-41017-1710000000100-1710000000101",
+        "WEC-41017-1710000000101-1710000000103", "WEC-41017-1710000000101-1710000000104",
     }
