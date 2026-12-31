@@ -1,0 +1,213 @@
+{
+  "source": "AK-0b",
+  "ghcn": {
+    "1001:AK:SNTL": "USS0033J01S",
+    "1003:AK:SNTL": "USS0051K14S",
+    "1035:AK:SNTL": "USS0048M04S",
+    "1055:AK:SNTL": "USS0045M07S",
+    "1062:AK:SNTL": "USS0051K05S",
+    "1064:AK:SNTL": "USS0050K05S",
+    "1070:AK:SNTL": "USS0049M22S",
+    "1072:AK:SNTL": "USS0050O01S",
+    "1089:AK:SNTL": "USS0050N05S",
+    "1090:AK:SNTL": "USS0046Q07S",
+    "1092:AK:SNTL": "USS0049L18S",
+    "1093:AK:SNTL": "USS0042N01S",
+    "1094:AK:SNTL": "USS0047O01S",
+    "1095:AK:SNTL": "USS0046M04S",
+    "1096:AK:SNTL": "USS0042M01S",
+    "1103:AK:SNTL": "USS0049L01S",
+    "1175:AK:SNTL": "USS0062S01S",
+    "1182:AK:SNTL": "USS0051R01S",
+    "1189:AK:SNTL": "USS0041P07S",
+    "1266:AK:SNTL": "USS0053L01S",
+    "946:AK:SNTL": "USS0049M08S",
+    "947:AK:SNTL": "USS0046Q02S",
+    "948:AK:SNTL": "USS0046Q01S",
+    "949:AK:SNTL": "USS0045Q02S",
+    "952:AK:SNTL": "USS0044Q07S",
+    "954:AK:SNTL": "USS0049L13S",
+    "955:AK:SNTL": "USS0049L19S",
+    "956:AK:SNTL": "USS0049L09S",
+    "957:AK:SNTL": "USS0049T03S",
+    "958:AK:SNTL": "USS0050S01S",
+    "959:AK:SNTL": "USS0049L10S",
+    "961:AK:SNTL": "USS0045R01S",
+    "963:AK:SNTL": "USS0045O04S",
+    "964:AK:SNTL": "USS0049L14S",
+    "966:AK:SNTL": "USS0050L02S",
+    "967:AK:SNTL": "USS0050N07S",
+    "987:AK:SNTL": "USS0051K15S"
+  },
+  "qualified": [
+    96,
+    97,
+    98,
+    99,
+    110,
+    111,
+    112,
+    125,
+    126
+  ],
+  "sites": {
+    "AKB-ANCHORAGE-02012101000-02012103000": {
+      "centroid": [
+        -149.70728874529837,
+        61.07009884402835
+      ],
+      "n": 7,
+      "r2": 0.33872380773015465,
+      "stations": [
+        "1035:AK:SNTL",
+        "1070:AK:SNTL",
+        "1103:AK:SNTL",
+        "946:AK:SNTL",
+        "954:AK:SNTL",
+        "955:AK:SNTL",
+        "966:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-ANCHORAGE-02016102000-02022102000-02022103000-02027104000-02046101000": {
+      "centroid": [
+        -149.73769686787344,
+        61.053905295815824
+      ],
+      "n": 7,
+      "r2": 0.33872380773015465,
+      "stations": [
+        "1035:AK:SNTL",
+        "1070:AK:SNTL",
+        "1103:AK:SNTL",
+        "946:AK:SNTL",
+        "954:AK:SNTL",
+        "955:AK:SNTL",
+        "966:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-KENAI-19102027-19102038-19113021-19113040-19113056": {
+      "centroid": [
+        -151.73218854141783,
+        59.396083103991316
+      ],
+      "n": 3,
+      "r2": 0.8937685256448592,
+      "stations": [
+        "1003:AK:SNTL",
+        "1062:AK:SNTL",
+        "987:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-KENAI-23111026": {
+      "centroid": [
+        -153.12697542463607,
+        59.78685271287206
+      ],
+      "n": 0,
+      "r2": null,
+      "stations": [],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-FAIRBANKS-331961-587869": {
+      "centroid": [
+        -148.01902089861468,
+        64.79234805721771
+      ],
+      "n": 0,
+      "r2": null,
+      "stations": [],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-FAIRBANKS-199117-665725": {
+      "centroid": [
+        -147.73234122784373,
+        64.92869436019464
+      ],
+      "n": 1,
+      "r2": null,
+      "stations": [
+        "947:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-MATSU-66912-77049": {
+      "centroid": [
+        -147.86432278774018,
+        61.830568230208016
+      ],
+      "n": 0,
+      "r2": null,
+      "stations": [],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-MATSU-85243": {
+      "centroid": [
+        -147.88306986125093,
+        61.80338051220138
+      ],
+      "n": 0,
+      "r2": null,
+      "stations": [],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-VALDEZ-71260030041-71260030051": {
+      "centroid": [
+        -146.1127281086206,
+        61.07895831537085
+      ],
+      "n": 2,
+      "r2": 1.0000000000000002,
+      "stations": [
+        "1055:AK:SNTL",
+        "1095:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    },
+    "AKB-VALDEZ-71250040020-71250040030": {
+      "centroid": [
+        -146.07806675136578,
+        61.07190104310619
+      ],
+      "n": 2,
+      "r2": 1.0000000000000002,
+      "stations": [
+        "1055:AK:SNTL",
+        "1095:AK:SNTL"
+      ],
+      "floor_m": null,
+      "status": "no_R0_floor",
+      "same_station_fit": [],
+      "at_grid_point": []
+    }
+  }
+}

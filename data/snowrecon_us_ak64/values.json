@@ -1,0 +1,53 @@
+{
+  "thresholds": {
+    "total": 1000000,
+    "buildings": 500000
+  },
+  "density": "unknown",
+  "flags": {
+    "02012101000": {
+      "total": false,
+      "buildings": false
+    },
+    "02012103000": {
+      "total": false,
+      "buildings": false
+    },
+    "19102027": {
+      "total": false,
+      "buildings": false
+    },
+    "19102038": {
+      "total": false,
+      "buildings": false
+    },
+    "19113021": {
+      "total": false,
+      "buildings": false
+    },
+    "19113040": {
+      "total": false,
+      "buildings": false
+    },
+    "19113056": {
+      "total": true,
+      "buildings": false
+    },
+    "331961": {
+      "total": false,
+      "buildings": false
+    },
+    "587869": {
+      "total": false,
+      "buildings": false
+    },
+    "66912": {
+      "total": null,
+      "buildings": null
+    },
+    "77049": {
+      "total": null,
+      "buildings": null
+    }
+  }
+}

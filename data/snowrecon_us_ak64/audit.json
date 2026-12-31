@@ -1,0 +1,196 @@
+{
+  "anchorage": {
+    "status": "no_R0_floor",
+    "decisions": {
+      "02002132000": "different recorded block",
+      "02002140000": "different recorded block",
+      "02012101000": "published lot",
+      "02012103000": "published lot",
+      "02012104000": "different recorded block",
+      "02012113000": "different recorded block",
+      "02012115000": "different recorded block",
+      "02012121000": "different recorded block",
+      "02012122000": "different recorded block",
+      "02012131000": "different recorded block",
+      "02012132000": "different recorded block",
+      "02015118000": "different recorded block",
+      "02043107000": "different recorded block",
+      "02043110000": "different recorded block",
+      "02043111000": "different recorded block",
+      "02043112000": "different recorded block",
+      "02043113000": "different recorded block",
+      "02056105000": "different recorded block",
+      "02056106000": "different recorded block"
+    },
+    "prior_SMA": {
+      "02015118000": {
+        "area_m2": 28.180627584558998,
+        "max_depth_m": 0.029867056247897546,
+        "status": "strip"
+      }
+    },
+    "additions": "no_same_owner_addition_clears",
+    "source_tiles": [
+      "1587_2602_06_04"
+    ],
+    "original_return_m": 153.15997314453125,
+    "return_margin_m": 3.15997314453125,
+    "capacity_days": null,
+    "promote": false
+  },
+  "kenai": {
+    "status": "no_R0_floor",
+    "decisions": {
+      "19102025": "same block comparison only, no R0 floor",
+      "19102026": "same block comparison only, no R0 floor",
+      "19102027": "published lot",
+      "19102028": "same block comparison only, no R0 floor",
+      "19102037": "same block comparison only, no R0 floor",
+      "19102038": "published lot",
+      "19102039": "same block comparison only, no R0 floor",
+      "19102040": "same block comparison only, no R0 floor",
+      "19102055": "same block comparison only, no R0 floor",
+      "19102056": "same block comparison only, no R0 floor",
+      "19103027": "same block comparison only, no R0 floor",
+      "19103047": "different recorded block",
+      "19113004": "different recorded block",
+      "19113005": "different recorded block",
+      "19113019": "same block comparison only, no R0 floor",
+      "19113020": "same block comparison only, no R0 floor",
+      "19113021": "published lot",
+      "19113022": "same block comparison only, no R0 floor",
+      "19113040": "published lot",
+      "19113054": "same block comparison only, no R0 floor",
+      "19113055": "same block comparison only, no R0 floor",
+      "19113056": "published lot"
+    },
+    "prior_SMA": {
+      "19102039": {
+        "area_m2": 6.405228951406913,
+        "max_depth_m": 0.01793500155323044,
+        "status": "strip"
+      },
+      "19102055": {
+        "area_m2": 691.3922703459874,
+        "max_depth_m": 11.386004721214615,
+        "status": "boundary_review"
+      },
+      "19103027": {
+        "area_m2": 15.818431825576603,
+        "max_depth_m": 0.025063318857812808,
+        "status": "strip"
+      }
+    },
+    "additions": "terrain context only",
+    "source_tiles": [
+      6759,
+      7017
+    ],
+    "original_return_m": 148.93002319335938,
+    "return_margin_m": -1.069976806640625,
+    "capacity_days": null,
+    "promote": false
+  },
+  "fairbanks": {
+    "status": "no_R0_floor",
+    "decisions": {
+      "177172": "different recorded block",
+      "331554": "different recorded block",
+      "331571": "different recorded block",
+      "331597": "different recorded block",
+      "331902": "different recorded block",
+      "331929": "different recorded block",
+      "331961": "published lot",
+      "332062": "different recorded block",
+      "332551": "different recorded block",
+      "356913": "different recorded block",
+      "356921": "different recorded block",
+      "471828": "different recorded block",
+      "587869": "published lot",
+      "587907": "different recorded block",
+      "593007": "different recorded block",
+      "9999999": "ownership unknown"
+    },
+    "prior_SMA": {
+      "331597": {
+        "area_m2": 0.0002315668253406149,
+        "max_depth_m": 0.0064307415792225564,
+        "status": "strip"
+      },
+      "331929": {
+        "area_m2": 0.1913233668452135,
+        "max_depth_m": 0.050522404919488104,
+        "status": "strip"
+      },
+      "356913": {
+        "area_m2": 18.729142259566824,
+        "max_depth_m": 0.9593616328026162,
+        "status": "boundary_review"
+      },
+      "587869": {
+        "area_m2": 112.58631842615026,
+        "max_depth_m": 2.596609120165124,
+        "status": "strip"
+      }
+    },
+    "additions": "terrain context only",
+    "source_tiles": [
+      "fairbanks_ql1_2017_dtm:94:553"
+    ],
+    "original_return_m": 141.53439331054688,
+    "return_margin_m": -8.465606689453125,
+    "capacity_days": null,
+    "promote": false
+  },
+  "matsu": {
+    "status": "no_R0_floor",
+    "decisions": {
+      "15510": "same block comparison only, no R0 floor",
+      "21822": "same block comparison only, no R0 floor",
+      "28127": "different recorded block",
+      "31829": "different recorded block",
+      "35725": "same block comparison only, no R0 floor",
+      "38043": "same block comparison only, no R0 floor",
+      "40187": "same block comparison only, no R0 floor",
+      "51215": "different recorded block",
+      "66912": "published lot",
+      "67930": "same block comparison only, no R0 floor",
+      "68104": "same block comparison only, no R0 floor",
+      "72277": "different recorded block",
+      "77049": "published lot",
+      "77077": "same block comparison only, no R0 floor",
+      "87113": "same block comparison only, no R0 floor"
+    },
+    "prior_SMA": {
+      "35725": {
+        "area_m2": 3.025194039813801,
+        "max_depth_m": 0.015726954158945913,
+        "status": "strip"
+      },
+      "38043": {
+        "area_m2": 1.3945496871363563,
+        "max_depth_m": 0.00494839877335022,
+        "status": "strip"
+      },
+      "40187": {
+        "area_m2": 16.008006672753254,
+        "max_depth_m": 0.023308367983133557,
+        "status": "strip"
+      },
+      "87113": {
+        "area_m2": 160956.17990730994,
+        "max_depth_m": 466.9884360494633,
+        "status": "boundary_review"
+      }
+    },
+    "additions": "terrain context only",
+    "source_tiles": [
+      7045,
+      8194
+    ],
+    "original_return_m": 129.82000732421875,
+    "return_margin_m": -20.17999267578125,
+    "capacity_days": null,
+    "promote": false
+  }
+}
