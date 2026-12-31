@@ -4,6 +4,15 @@
 
 [Parcel evidence, queries, source dates and road intervals](review.json) · [Sweet Grass draft](sweet_grass.md) · [Broadwater draft](broadwater.md). These consolidated replacements for the earlier packets are unsent.
 
+## Benchmark recheck
+
+**Still unresolved** for 40111705101010000, 40111707101010000 and 40111708101010000. No exact name, complete postal or recorded subdivision match surfaced. The same in-memory comparison also covered East and both Broadwater lots. No rank or tier changes.
+
+- The [Montana catalog](https://data.mt.gov/Datasets) links to a [business directory](https://tableau-ext.mt.gov/t/DOA/views/BusinessSearchW3P/BusinessSearch?:embed=y). Fourteen public brand filters returned seven rows across six distinct names. All seven supplied mailing fields. The directory cannot establish parent, manager or developer control. Parcel ownership and postal values stayed in memory. The [expanded checklist](lookup.md) still requires the corporate records.
+- The Secretary of State search and business pages denied access. USFS live and static requests timed out. The USFS Hub and ArcGIS search results included communications sites, planning areas and recreational mapping. None supplied authoritative operating-permit polygons for these parcels. Distances to mapped winter sports features cannot clear this check.
+
+[Exact hosts, endpoints and attempt results](retry.json). Delays before transient retries were two and six seconds. An HTTP 403 ended that endpoint’s check. ZIP and geodatabase URLs are candidate exports only. No file or service is inferred to exist from a timeout.
+
 ## What the ranking surfaces
 
 The [#461 replay](../top5-pair/top5.json) puts the pair first at 67.9. In the app grouping on b9b95575, Edmund’s three lots appear together as option 8 of 9 under that pair. The trio offers more vertical and capacity, with a longer road gap. The [#404 close-out](../sweetgrass/close.json) sets preferred to base-east and lists **40111709101010000** as the east lot in layouts.base-east.lots. Both pair roles therefore use the same measurement.
@@ -23,7 +32,7 @@ The [#461 replay](../top5-pair/top5.json) puts the pair first at 67.9. In the ap
 | North | 40111705101010000 | 49772.87147388799 |
 | West | 40111707101010000 | 47805.48979582468 |
 
-Geofabrik Montana, 27 December 2026, © OpenStreetMap contributors (ODbL). Across Montana, 52 mapped features plus supplemental resort brands supplied 50 distinct name strings and 18 complete postal references. No direct name or postal match. Only proximity reporting uses 100 km. Corporate affiliates still require verification. Official permit boundaries remain unknown.
+Geofabrik Montana, 27 December 2026, © OpenStreetMap contributors (ODbL). Across Montana, 52 mapped features plus supplemental resort brands supplied 59 distinct name strings and 18 complete postal references. No direct name or postal match. Only proximity reporting uses 100 km. Corporate affiliates still require verification. Official permit boundaries remain unknown.
 
 One ranch entity. No recorded plat hit, mapped building, positive improvement value or high assessment flag on these lots. The same-class vacant-land median was $284.6962876228579/ha across 2,473 observations. The #445 flags use 3× the median per hectare, $1 million total or $500,000 improvements. A reported cabin exception does not establish that a cabin exists.
 
