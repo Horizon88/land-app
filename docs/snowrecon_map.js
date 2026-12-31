@@ -1439,17 +1439,21 @@
     });
   }
 
-  let westernRankRecords;
-  function showWesternRank(id) {
-    if (!['MT-O64','MT-O79','MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000'].includes(id)) return;
+  const rankFiles=new Map();
+  function showRankPanel(id,folder,attribute,label) {
     const body=document.querySelector?.('#triageCard .snow-body');
     if (!body) return;
-    westernRankRecords ??= fetch('snowrecon_us/rank-w-mt-ut/cards.json')
-      .then(r=>r.ok?r.json():{}).catch(()=>({}));
-    westernRankRecords.then(rows=>{
-      if (!body.isConnected || currentId!==id || !rows[id] || body.querySelector('[data-western-rank]')) return;
+    if (!rankFiles.has(folder)) rankFiles.set(folder,fetch('snowrecon_us/'+folder+'/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({})));
+    rankFiles.get(folder).then(rows=>{
+      if (!body.isConnected || currentId!==id || !rows[id] || body.querySelector('['+attribute+']')) return;
       const panel=document.createElement('section');
-      panel.dataset.westernRank=id;
+      panel.setAttribute(attribute,id);
+      if (attribute==='data-western-rank' && ['MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000'].includes(id)) {
+        const historical=document.createElement('div');
+        historical.textContent='Earlier terrain screen · see the parcel check above for current verification';
+        panel.append(historical);
+      }
       panel.className='snow-metrics';
       panel.style.overflowWrap='anywhere';
       for (const [i,text] of rows[id].lines.entries()) {
@@ -1458,11 +1462,25 @@
         panel.append(item);
       }
       const link=document.createElement('a');
-      link.href='snowrecon_us/rank-w-mt-ut/'+id+'.json';
-      link.textContent='Lot contacts and lidar measurements';
+      link.href='snowrecon_us/'+folder+'/'+id+'.json';
+      link.textContent=label;
       panel.append(link);
-      body.prepend(panel);
+      const review=body.querySelector('[data-parcel-review]');
+      const blocks=body.querySelector('[data-block-review]');
+      if (review && attribute==='data-western-rank') review.after(panel);
+      else if (blocks) blocks.after(panel);
+      else body.prepend(panel);
     });
+  }
+  const blockReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "UT-SEVIER-5-79-1--5-79-2", "ASM-ID-1A879EAD67FA1217", "NW-ID-RP59N03W010001A", "RICH-UT-RICH-26-24-000-0001", "NW-ID-RP59N02W080002A", "NW-ID-RP62N02W210000A", "NW-ID-RP59N02W040001A", "NW-ID-RP61N01W210010A"]);
+  function showParcelReview(id) {
+    if (blockReviewIds.has(id)) showRankPanel(id,'weber-blocks','data-block-review','Ownership blocks and terrain evidence');
+    if (['MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000','CW-ID-RP37N05E120001','ASM-ID-799497B29AD7CDC1','OBW-ID-6F1190BF641EAA5E','IDS-RP41N02E280001','IDS-RP15N04E330006-RP15N04E331805','OBW-ID-C277CE1D6F9E563B'].includes(id))
+      showRankPanel(id,'ut-verify','data-parcel-review','Parcel evidence and layout ledger');
+  }
+  function showWesternRank(id) {
+    if (!['MT-O64','MT-O79','MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000'].includes(id)) return;
+    showRankPanel(id,'rank-w-mt-ut','data-western-rank','Lot contacts and lidar measurements');
   }
 
   function bindNotes(row) {
@@ -1475,6 +1493,7 @@
     showLotFlags(id);
     showTopFive(id);
     showWesternRank(id);
+    showParcelReview(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;

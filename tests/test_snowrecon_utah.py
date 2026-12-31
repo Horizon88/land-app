@@ -70,7 +70,7 @@ def test_utah_inventory():
         from shapely import union_all
 
         assert g.symmetric_difference(union_all([shape(x) for x in v["parcel_shapes"]])).area < 1e-12
-        assert v["tier"] in ("pass", "discretion", "near", "unverified")
+        assert v["tier"] in ("pass", "discretion", "near", "unverified", "not a lead: resort or club land")
         for apn in v["parcel"].split(" + "):
             key = (v["area"].split(" · ")[1], apn)
             assert key not in seen
@@ -164,3 +164,13 @@ def test_short_relief_without_fit_stays_unverified():
     row.update(drop=144.999)
     rank(row)
     assert row["tier"] == "fail"
+
+
+def test_weber_any_lot_match_overrides_terrain_and_sorts_last():
+    from check_utah import EXCLUDED, resort_match
+    v = bundle()["rows"][-1]
+    assert v["snowrecon_id"] == "UT-WEBER-230440009--230440010"
+    for pid in v["parcel"].split(" + "):
+        assert resort_match(v, {pid: {"mail_unit_match": True}})
+    assert v["tier"] == EXCLUDED and not v["passed"]
+    assert not resort_match(v, {})

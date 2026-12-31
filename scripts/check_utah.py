@@ -1,5 +1,7 @@
 """Validate the public Utah bundle without loading the network scanner."""
 
+import json
+from pathlib import Path
 import math
 import re
 
@@ -24,6 +26,18 @@ AREAS = {
 }
 
 
+EXCLUDED = "not a lead: resort or club land"
+WEBER_FILE = "docs/snowrecon_us/ut-verify/UT-WEBER-230440009--230440010.json"
+
+
+def resort_match(v, checks=None):
+    if not v.get("area", "").endswith(" · Weber, UT"):
+        return False
+    if checks is None:
+        checks = json.loads((Path(__file__).resolve().parents[1] / WEBER_FILE).read_bytes())["rule10"]["lots"]
+    return any(checks.get(i, {}).get("mail_unit_match") for i in v["parcel"].split(" + "))
+
+
 def classify(v):
     """Use the shared decision, translating transport to the deck's cat label."""
     vert = v["vert_above_snowline_m"]
@@ -40,7 +54,7 @@ def classify(v):
         )
     )
     gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
-    tier = result["tier"]
+    tier = EXCLUDED if resort_match(v) else result["tier"]
     binding = result["binding_gate"]
     return dict(
         gates=gates,
@@ -80,6 +94,7 @@ def check_utah(data):
     fields = set(
         "deck area parcel snowrecon_id station floor_verdict tier return_tier binding_gate geometry parcel_shapes cat tracked gates".split()
     )
+    require(data["rows"] == sorted(data["rows"], key=resort_match), "Utah resort ordering")
     for v in data["rows"]:
         require(set(v) == numeric | flags | optional | fields and v["deck"] == "utah", "Utah fields")
         require(
@@ -90,7 +105,7 @@ def check_utah(data):
             == "UT-" + areas[v["area"]].upper().replace(" ", "") + "-" + v["parcel"].replace(" + ", "--")
             and re.fullmatch(r"USS[0-9]{4}[A-Z][0-9]{2}S", v["station"])
             and v["floor_verdict"] in ("pass", "fail", "unverified")
-            and v["tier"] in ("pass", "discretion", "near", "fail", "unverified")
+            and v["tier"] in ("pass", "discretion", "near", "fail", "unverified", EXCLUDED)
             and v["return_tier"] in ("pass", "discretion", "fail")
             and v["binding_gate"]
             in (None, "floor", "vertical", "road", "steep", "intermediate", "cat", "capacity"),
