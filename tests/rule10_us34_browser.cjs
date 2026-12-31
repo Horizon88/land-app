@@ -36,6 +36,13 @@ const root=path.resolve('docs');
         for(const lot of Object.keys(record.lots))assert.ok(text.includes(lot),lot);
         assert.ok(text.includes('OpenStreetMap only'));
         assert.ok(text.includes('USFS special-use'));
+        if(id.startsWith('NV-')) {
+          assert.ok(text.includes('3 built-on flags'));
+          assert.ok(text.includes('class median unavailable'));
+        } else {
+          assert.ok(text.includes('2 assessment reviews'));
+          assert.ok(text.includes('county class median per hectare'));
+        }
         if(id.startsWith('WEC-')) for(const lot of ['1610000001011','1710000000101'])
           assert.ok(text.includes(lot+' · high assessed value, review improvements'));
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());

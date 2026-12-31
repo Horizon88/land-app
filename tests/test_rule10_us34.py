@@ -49,11 +49,15 @@ def test_scoped_evidence():
                 "assessor",
                 "ski",
                 "community",
+                "flags",
+                "affiliation",
+                "operating_boundary_m",
                 "subdivision",
             }
             assert any("USFS special-use" in item for item in row["unresolved"])
             assert (
-                "high assessed value, review improvements" in row["unresolved"]
+                row["flags"]["assessment_review"]
+                == "high assessed value, review improvements"
             ) == (lot in {"1610000001011", "1710000000101"})
             a = row["assessor"]
             assert set(a) <= {
@@ -87,3 +91,95 @@ def test_scoped_evidence():
             else:
                 assert s["plat_hits"] is row["community"]["zone_codes"] is None
                 assert "403" in str(row["unresolved"])
+
+
+def test_affiliations_and_flags():
+    import snowrecon_us34_follow as follow
+
+    ref = {"entity": "Fixture A", "parent": "Fixture B", "addresses": ["Unit X Road"]}
+    for owner, why in [
+        ({"entity": "Fixture A"}, "entity"),
+        ({"entity": "Fixture B"}, "parent"),
+        ({"entity": "Fixture C", "addresses": ["UNIT X RD"]}, "address"),
+        ({"entity": "Fixture D", "managers": ["Fixture A"]}, "manager"),
+    ]:
+        rule = follow.match(owner, ref)
+        assert rule == why
+        assert follow.decision(rule, None, None, None, True) == screen.BLOCK
+    assert follow.match({"entity": "Fixture ABC"}, ref) is None
+    assert follow.decision(None, 5, 0, False, False) == screen.BLOCK
+    assert follow.decision(None, 5.01, 1, False, False) == screen.CLEAR
+    assert follow.decision(None, 5.01, 1, True, False) == screen.BLOCK
+    assert follow.decision(None, None, 0, False, True) == screen.UNKNOWN
+    assert follow.flags(3, 1, 1 / follow.HA, 1, {})["high_assessed_value"]
+    assert not follow.flags(2.99, 1, 1 / follow.HA, 0, {})["high_assessed_value"]
+
+
+def test_existing_club_exclusion():
+    import snowrecon_us34_follow as follow
+
+    lots = "25033610101010000-25033611101010000-25033614101010000"
+    national = (
+        Path(__file__).parents[1] / screen.OUT.parent / "land-screen.js"
+    ).read_text()
+    fixture = next(
+        line for line in national.splitlines() if '"MB-' + lots + '"' in line
+    )
+    status = json.loads(fixture.strip().rstrip(","))[1]
+    # The public fixture supplies a confirmed exclusion, never raw names.
+    assert status == screen.STATUS[screen.BLOCK]
+    assert (
+        follow.decision(status == screen.STATUS[screen.BLOCK], None, None, None, True)
+        == screen.BLOCK
+    )
+
+
+def test_scoped_flags_and_privacy():
+    for st, site in screen.SITES.items():
+        rows = CARDS[site]["lots"]
+        for lot, r in rows.items():
+            aff = r["affiliation"]
+            assert aff == {
+                "status": "not_checked",
+                "map_reference_count": 16 if st == "OR" else 3,
+                "exact_map_name_match": False,
+            }
+            assert r["operating_boundary_m"] is None
+            f = r["flags"]
+            assert set(f) == {
+                "value",
+                "acres",
+                "per_ha",
+                "ratio",
+                "high_assessed_value",
+                "built_on",
+                "positive_fields",
+                "footprint_m2",
+                "improvements",
+                "assessment_review",
+            } | ({"land_market_value"} if st == "OR" else set())
+            assert set(f["improvements"]) <= {"RMV_Impr", "TotalBuildingValue"}
+            assert f["positive_fields"] in ([], ["Microsoft footprint"])
+            assert f["built_on"] == (
+                "present" if lot in {"7070007", "7080092", "7080117"} else "none"
+            )
+            assert r["outcome"] == screen.UNKNOWN
+            if st == "OR":
+                assert (
+                    f["ratio"]
+                    == f["per_ha"]
+                    / CARDS[site]["sources"]["follow_up"]["valuation"]["median_per_ha"]
+                )
+                assert f["high_assessed_value"] is False
+            else:
+                assert (
+                    f["ratio"] is None
+                    and f["high_assessed_value"] == "not_available (field missing)"
+                )
+    f = CARDS[screen.SITES["OR"]]["lots"]["1710000000101"]["flags"]
+    assert (
+        f["value"],
+        f["land_market_value"],
+        f["improvements"]["RMV_Impr"],
+        f["footprint_m2"],
+    ) == (1260988, 17464850, 0, 0)
