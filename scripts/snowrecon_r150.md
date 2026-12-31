@@ -19,3 +19,5 @@ python scripts/snowrecon_r150_report.py
 ```
 
 The source module documents the original collection. The report retains published metadata when no source scratch exists. Failed requests and unreadable documents do not establish the absence of a road. Mapped buildings are measured on the parcels, not necessarily on the line. The B71 frozen membership confirms that the site and contacts were reserved. The intersection test refers to active census candidates. The cost file stays outside Git and contains scenario totals only. Remove the private scratch directory after verification.
+
+Run the cross-branch audit with `python scripts/check_snowrecon_r150.py --lane4` after fetching #597 history. The original census at a90d8aac is byte-identical to de88b9ee in review. Block 10556 belongs to that original census only. The 23 shared parcels are crossing evidence on both routes. B71 retains candidate search responsibility and rebuilt the topology after reserving all 52 parcels. The new intersection at 0beb1cbc is empty.

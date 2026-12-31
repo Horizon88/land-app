@@ -318,6 +318,15 @@
       </p>
       <div id="baseline"></div>
     </details>
+    <details>
+      <summary>23 historical access crossings · zero current search overlap</summary>
+      <p>Both approaches cross 23 parcels from the original 916-lot B71
+      block 10556. B71 owns candidate search. Run 150 uses these parcels
+      only as access evidence. None is a site lot or neighbour. B71 rebuilt
+      the census after excluding all 52 hashes at 0beb1cbc. The original
+      block number does not identify the rebuilt block.</p>
+      <pre id="crossings"></pre>
+    </details>
     <h2>Lookup estimate</h2>
     <p id="cost"></p>
     <p>
@@ -364,6 +373,7 @@
         .join("") +
       "</tbody></table>";
     function show(d) {
+      $("crossings").textContent = d.scope.lane4.accessOnly.join("\n");
       $("swipe").href = "index.html?plot=" + d.id + "#snowrecon-r149";
       const layers = [
         "Access",

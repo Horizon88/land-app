@@ -44,3 +44,17 @@ def test_approach_and_cadastral_gaps_are_distinct(dossier):
         assert (
             sum(dossier["parcels"][i]["m2"]["building"] > 0 for i in x["parcels"]) == 1
         )
+
+
+def test_shared_access_cannot_become_candidate_land(dossier):
+    d = deepcopy(dossier)
+    d["scope"]["lane4"]["accessOnly"][0] = d["lots"][0]
+    with pytest.raises(AssertionError):
+        report.verify(d, report.read(report.inp.R149))
+
+
+def test_rebuilt_lane_must_be_disjoint(dossier):
+    d = deepcopy(dossier)
+    d["scope"]["lane4"]["intersection"] = d["scope"]["lane4"]["accessOnly"][:1]
+    with pytest.raises(AssertionError):
+        report.verify(d, report.read(report.inp.R149))

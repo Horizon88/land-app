@@ -2,6 +2,7 @@
 
 from snowrecon_r150_a4 import *
 import subprocess, csv
+from snowrecon_r150_scope import lane4
 from snowrecon_sweetgrass import overlap
 
 SCOPE = "9d52cbbd"
@@ -20,7 +21,7 @@ def scope(d, keys):
     active = [i for i in keys & baseline.keys() if not baseline[i]["stop"]]
     print("active intersection", len(active), flush=True)
     assert not active
-    return dict(head=SCOPE, intersection=len(active), checked=len(keys))
+    return dict(head=SCOPE, intersection=len(active), checked=len(keys), lane4=lane4(keys))
 
 
 def land():

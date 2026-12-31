@@ -104,6 +104,12 @@ def verify(d, parent):
         and len(keys) == d["scope"]["checked"] == 52
         and not d["scope"]["intersection"]
     )
+    scope = d["scope"]["lane4"]
+    shared = set(scope["accessOnly"])
+    assert len(shared) == 23 and scope["originalBlock"] == 10556
+    assert not shared.intersection(lots.union(d["neighbours"]))
+    assert all(shared <= set(x["access"]["parcels"]) for x in d["crossed"].values())
+    assert scope["frozen"] == 52 and scope["intersection"] == []
     b = d["choices"]["b"]["access"]
     assert (
         b["segments"][0]["way"] == 226243551 and round(b["connectors"][0], 2) == 34.74
@@ -123,8 +129,12 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--native", action="store_true")
+    parser.add_argument("--lane4", action="store_true")
     args = parser.parse_args()
     d = check()
+    if args.lane4:
+        from snowrecon_r150_scope import lane4
+        assert lane4(set(d["parcels"])) == d["scope"]["lane4"]
     if args.native:
         from snowrecon_r150_a4 import measure
 

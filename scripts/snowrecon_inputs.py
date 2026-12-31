@@ -406,7 +406,7 @@ PRODUCTS = {
                       "scripts/snowrecon_hok_b71_sets.cpp", "scripts/snowrecon_hok_b71.md",
                       "scripts/snowrecon_hok_b71.py", "scripts/snowrecon_r145.py"), "hok_b71.py"),
     R150: ((R149, R147, R144, HOK_B71_CENSUS, LANDUSE, DOYU_TABLE, "scripts/snowrecon_r150_method.md",
-            *(f"scripts/snowrecon_{name}.py" for name in ("r150", "r150_routes", "r150_a4", "r150_land", "r150_sources",
+            *(f"scripts/snowrecon_{name}.py" for name in ("r150", "r150_scope", "r150_routes", "r150_a4", "r150_land", "r150_sources",
             "r150_report", "r149", "r149_land", "r149_a4", "r148", "r144", "r144_melt", "otaru_r143", "otaru_r142",
             "routes", "bst", "access", "scan", "lidar", "sweetgrass"))), "r150_report.py"),
     R149: ((R148, R147, R145_CENSUS, HOK_B71_CENSUS, LANDUSE, DOYU_TABLE, OTARU_R143,
