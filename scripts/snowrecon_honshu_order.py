@@ -159,8 +159,8 @@ def build(features):
             records[pid]["verified_status"] = override
     if len(records) != len(cards) + 1:
         raise ValueError("Duplicate Honshu ID")
-    for n, p in enumerate(sorted(records.values(), key=lambda p: p["class"]), 1):
-        p["order"] = n
+    for n, pid in enumerate(sorted(records, key=lambda k: (k == "HON-010", records[k]["class"])), 1):
+        records[pid]["order"] = n
     return inputs.stamped(inputs.HONSHU_ORDER, dict(source=dict(url=URL, sha256=PIN), cards=records))
 
 

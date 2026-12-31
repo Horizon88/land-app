@@ -50,9 +50,9 @@ def test_all_cards_and_separate_lift_status():
     ]
     ids = [r["snowrecon_id"] for r in sorted(inventory, key=lambda r: r["deck_rank"])]
     assert Counter(r["class"] for r in cards.values()) == {0: 1, 2: 2, 3: 34}
-    ordered = ["HON-EDGE-01"] + sorted(ids, key=lambda k: cards[k]["class"])
+    ordered = ["HON-EDGE-01"] + sorted(ids, key=lambda k: (k == "HON-010", cards[k]["class"]))
     assert [cards[k]["order"] for k in ordered] == list(range(1, 38))
-    assert ordered[1:4] == ["HON-003", "HON-033", "HON-010"]
+    assert ordered[1:3] == ["HON-003", "HON-033"] and ordered[-1]=="HON-010"
     forest = json.loads((ROOT / deck.inputs.FOREST).read_bytes())
     for k, r in cards.items():
         assert r["unscored_reason"]

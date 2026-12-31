@@ -346,3 +346,16 @@ test('Honshu edge uses the two full Tsukioka parcel polygons',()=>{
   assert.equal(e.registry,'hold');
   assert.deepEqual(e.lots.map(p=>[p.地番,p.geometry.type]),[['622-2','Polygon'],['622-1','Polygon']]);
 });
+
+test('Deschutes lidar follow-up changes the header only for the measured option',()=>{
+  const {panel}=require('../docs/snowrecon_lands.js');
+  const notes=require('../docs/snowrecon_us/lidar-ept.json');
+  const id='WEC-41017-1710000000103';
+  const o=option({snowrecon_id:id,cf:'USA'},{parcel:'1710000000103'});
+  const original=JSON.stringify(o);
+  const html=panel([o],o,1,()=>'',String,notes[id][0]);
+  assert.match(html,/land-lidar">DOGAMI 3 ft lidar/);
+  assert.doesNotMatch(html,/No lidar check/);
+  assert.equal(JSON.stringify(o),original);
+  assert.match(panel([o],o,1,()=>'',String,'Pending'),/No lidar check/);
+});
