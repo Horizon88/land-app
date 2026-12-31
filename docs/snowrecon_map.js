@@ -1439,6 +1439,32 @@
     });
   }
 
+  let westernRankRecords;
+  function showWesternRank(id) {
+    if (!['MT-O64','MT-O79','MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000'].includes(id)) return;
+    const body=document.querySelector?.('#triageCard .snow-body');
+    if (!body) return;
+    westernRankRecords ??= fetch('snowrecon_us/rank-w-mt-ut/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    westernRankRecords.then(rows=>{
+      if (!body.isConnected || currentId!==id || !rows[id] || body.querySelector('[data-western-rank]')) return;
+      const panel=document.createElement('section');
+      panel.dataset.westernRank=id;
+      panel.className='snow-metrics';
+      panel.style.overflowWrap='anywhere';
+      for (const [i,text] of rows[id].lines.entries()) {
+        const item=document.createElement(i?'div':'strong');
+        item.textContent=text;
+        panel.append(item);
+      }
+      const link=document.createElement('a');
+      link.href='snowrecon_us/rank-w-mt-ut/'+id+'.json';
+      link.textContent='Lot contacts and lidar measurements';
+      panel.append(link);
+      body.prepend(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
@@ -1448,6 +1474,7 @@
     showSinglesRecords(id);
     showLotFlags(id);
     showTopFive(id);
+    showWesternRank(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
