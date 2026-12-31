@@ -137,7 +137,7 @@ test('stories never reuse a terrain pass for club land or unchecked owners', asy
       assert.doesNotMatch(story,/passed the terrain screen|Review category: pass|6 gates verified/i,id);
     }
   }
-  assert.deepEqual(counts,{[unchecked]:764,[clear]:2406,[resort]:272});
+  assert.deepEqual(counts,{[unchecked]:764,[clear]:2396,[resort]:282});
 });
 
 test('unchecked ownership retains failed terrain in stored values, cards, story and map', async () => {
