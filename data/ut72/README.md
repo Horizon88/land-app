@@ -4,14 +4,16 @@
 
 This follow-up reads #557 at 7f436f768b369d0c47a80d4dd5085600cf66a9c7. It preserves the original [cards](../ut71/cards.json), singles, claims, rankings and exclusions. The return is the 1 m source measurement through the shared 3 m analysis grid. The mapped routes are modelled, with no field validation.
 
-## What would change the decision?
+## pending_regate (v20.74)
 
-**Davis · discretion only, hold.** 040570001 + 040580022 returns 148.219970703125 m, short by 1.780029296875 m. The cat route and return avoid the sustained section over 35°, so keep the steep warning and avalanche exposure. Verify ownership, indirect resort ties, access rights and winter service before considering discretion. Both lots are tax exempt. UGRC LIR omits identity fields and the [county viewer](https://webportal.daviscountyutah.gov/App/PropertySearch/) has an interactive challenge. No owner comparison was possible. Four private neighbours among ten contacts account for the possible extensions.
+The old search mask excluded entire lots and the return calculation required the bottom to reach the snow floor. Both restrictions are suspended. All terrain figures below are historical diagnostics. Utah and every measured layout remain open for reassessment. Missing lidar controls and the separate ownership, travel and resort checks remain on record.
+
+**Davis · pending_regate.** 040570001 + 040580022 returns 148.219970703125 m, short by 1.780029296875 m. The cat route and return avoid the sustained section over 35°, so keep the steep warning and avalanche exposure. Verify ownership, indirect resort ties, access rights and winter service before considering discretion. Both lots are tax exempt. UGRC LIR omits identity fields and the [county viewer](https://webportal.daviscountyutah.gov/App/PropertySearch/) has an interactive challenge. No owner comparison was possible. Four private neighbours among ten contacts account for the possible extensions.
 
 * Adding 040580021 leaves the return unchanged and raises capacity from 5.209701494291973 to 5.504118536531169 days. The 040590001 alternative lacks 553,913 required native cells. Both remain geometry comparisons only.
 * 040580011 touches at a point. The public overlap on 040560001 measures 40.99519440495165 m wide on PAD-US, 41.9409313788567 m on SMA and 39.97437165182981 m on Utah's layer. Each exceeds 5 m.
 
-**Cache · terrain shortfall.** 16-021-0001 + 16-021-0002 returns 144.2626953125 m, short by 5.7373046875 m. No connected same-owner addition resolves it. Among 19 contacts, 17 are private including three in Weber. Only 16-022-0008 matches the anonymous block and mailing unit. It meets 16-021-0002 at a point with zero shared edge. The two deeper Weber cadastral overlaps remain conflicts, with exact depths in [contacts](contacts.json). Different blocks never qualify as common ownership.
+**Cache · pending_regate.** 16-021-0001 + 16-021-0002 returns 144.2626953125 m, short by 5.7373046875 m. The additional same-owner contact is point-only. Among 19 contacts, 17 are private including three in Weber. Only 16-022-0008 matches the anonymous block and mailing unit. It meets 16-021-0002 at a point with zero shared edge. The two deeper Weber cadastral overlaps remain conflicts, with exact depths in [contacts](contacts.json). Different blocks never qualify as common ownership.
 
 ## Evidence limits
 

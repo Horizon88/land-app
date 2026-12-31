@@ -1,5 +1,7 @@
 # Utah pair decisions · criteria fixed before follow-up
 
+**Suspended under v20.74.** All measured terrain verdicts are now `pending_regate`. The original criteria below document the earlier run only. No region or layout is closed by the original mask or return-bottom test.
+
 * **Not a lead — resort or club land** takes precedence for any positive resort, club or built-out resort subdivision finding. A map miss or unavailable ownership record cannot clear affiliation.
 * **Pending lidar** applies without complete accepted native 1 m evidence. Coarser proxies only rank follow-up work.
 * **Terrain shortfall** applies when the measured return misses 150 m by over 5 m or another required terrain gate fails. Show the exact miss. Keep each single and pair independently.

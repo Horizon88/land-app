@@ -17,23 +17,16 @@ cards = read(D / "cards.json")
 
 def test_verdict():
     t = deepcopy(cards["Davis|040570001+040580022"]["terrain"])
-    assert decision(t) == "Discretion only"
     assert decision(t, True).startswith("Not a lead")
     assert decision(None) == "Pending lidar"
-    t["return_m"] = 145
-    assert decision(t) == "Discretion only"
-    t["return_m"] -= 1e-8
-    assert decision(t) == "Terrain shortfall"
-    t["return_m"] = 149
-    t["gates"]["capacity"]["pass"] = False
-    assert decision(t) == "Terrain shortfall"
-    t["gates"]["capacity"]["pass"] = True
-    t["routes"]["cat"]["clear"] = False
-    assert decision(t) != "Discretion only"
-    assert (
-        decision(cards["Cache|16-021-0001+16-021-0002"]["terrain"])
-        == "Terrain shortfall"
-    )
+    for group in rows.values():
+        for row in group.values():
+            if row.get("terrain", True) is None:
+                assert row["verdict"] == "Pending lidar"
+            else:
+                assert row["verdict"] == "pending_regate"
+                if "terrain" in row:
+                    assert row["terrain"]["assessment"] == "pending_regate"
 
 
 def test_neighbours_and_identity():

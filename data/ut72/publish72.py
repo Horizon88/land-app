@@ -12,17 +12,8 @@ def decision(t, hit=False):
         return "Not a lead — resort or club land"
     if not t:
         return "Pending lidar"
-    safe = all(
-        t["routes"][s]["clear"] and t["routes"][s]["line"] for s in ("cat", "return")
-    )
-    failed = {k for k, v in t["gates"].items() if not v["pass"]}
-    if safe:
-        failed.discard("steep")
-    if safe and failed == {"intermediate"} and 0 < 150 - t["return_m"] <= 5:
-        return "Discretion only"
-    if failed - {"steep"}:
-        return "Terrain shortfall"
-    return "Hold for verification"
+    # All measured returns in this snapshot used the superseded bottom-floor gate.
+    return "pending_regate"
 
 
 def trigger(row):
@@ -102,6 +93,7 @@ def run():
         if not meta["missing"]:
             t = read(folder / "result")
             assert t["fit"] == base["fit"] and not t["missing"]
+            t["assessment"] = decision(t)
             for v in t["routes"].values():
                 if v["line"]:
                     v["line"] = {
