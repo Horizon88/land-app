@@ -6,6 +6,8 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
+from west_audit_snapshot import audit_read
+
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_block_gaps as gaps
 
@@ -17,7 +19,7 @@ sites = report["candidates"]
 def test_published_inventory():
     expected = []
     for p in gaps.west.audit.deck_files():
-        packet = gaps.read(p)
+        packet = audit_read(p)
         if not isinstance(packet, dict):
             continue
         for r in packet.get("rows", []):

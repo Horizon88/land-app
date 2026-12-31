@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import pytest
 from shapely.geometry import LineString, shape
+from west_audit_snapshot import audit_bytes, audit_read
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_lidar_west as w
@@ -22,7 +23,8 @@ def report():
 
 @pytest.fixture(scope="module")
 def sources():
-    return w.selection()
+    with patch.object(w, "read", audit_read):
+        return w.selection()
 
 
 def test_priority_and_coverage(report, sources):
@@ -89,6 +91,7 @@ def test_regression(report):
 def test_evidence(report, sources):
     assert w.read(w.CARDS) == {row["id"]: w.card(row) for row in report["rows"]}
     for row, r in zip(report["rows"], sources):
+        assert row["id"] == r["snowrecon_id"]
         assert row["floor_m"] == r["floor_m"]
         assert row["baseline"]["return_m"] == r["return_15_25_m"]
         status = row["lidar_check"]["status"]
@@ -193,4 +196,4 @@ def test_unaltered_layouts(sources):
         pytest.skip("The cited base is unavailable in this checkout")
     for path in {r["source"] for r in sources}:
         base = subprocess.check_output(["git", "show", w.BASE + ":" + path], cwd=w.ROOT)
-        assert base == (w.ROOT / path).read_bytes()
+        assert base == audit_bytes(w.ROOT / path)

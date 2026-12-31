@@ -1,7 +1,7 @@
 """Offline evidence checks for the #316 western subset."""
 
-import json
 import hashlib
+import json
 import re
 import sys
 from collections import Counter
@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from west_audit_snapshot import UTAH, WEBER, audit_read
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_lidar_pending_west as w
@@ -28,8 +29,12 @@ def test_coverage_and_inheritance():
     for state in w.STATES:
         ss = [s for s in sites.values() if s["state"] == state]
         assert report["counts"][state]["classes"] == Counter(s["lidar_check"]["status"] for s in ss)
+    snapshot = {r["snowrecon_id"]: r for r in audit_read(w.ROOT / UTAH)["rows"]}
     for r in rows:
         src = w.pending()[r["id"]]
+        if r["id"] == WEBER:
+            assert src["source"] == UTAH
+            src = snapshot[WEBER]
         assert src["tier"] == r["published"] == "pass" and src["passed"] == r["passed_at_source"]
         assert (
             src["floor_m"] == r["baseline"]["floor_m"]
