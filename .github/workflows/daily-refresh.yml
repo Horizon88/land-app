@@ -59,13 +59,20 @@ jobs:
 
       # A full pass is ~185 pages (~17 min); the script's 9-minute default suits hourly runs and
       # upserts only, so this daily run gets the budget to finish and prune delisted rows.
-      - name: Cyprus houses and villas (top priority; exits 2 and keeps the old rows on a failed search)
-        run: python3 scripts/cyprus_apits.py --max-minutes 30
+      - name: Cyprus houses and villas (top priority; exits 2 and keeps the old rows on a failed search, 3 when blocked)
+        id: cyprus_apits
+        run: |
+          rc=0; python3 scripts/cyprus_apits.py --max-minutes 30 || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
         continue-on-error: true
 
       # Built and plot m² from the detail pages (cached in data/apits_cy_detail.json, resumable), so Cyprus
       # homes compare per built m² instead of per bedroom. After the first fill only new listings are read.
+      # Never after a block: a 403/429 from the crawl (exit 3) skips the detail requests for this run, and
+      # data/apits_cy_blocked.json keeps both scripts away from the site for 12 hours.
       - name: Cyprus built and plot areas (detail pages; stops on a 403/429 and keeps what it read)
+        if: steps.cyprus_apits.outputs.rc != '3'
         run: python3 scripts/cyprus_apits_detail.py --max-minutes 15
         continue-on-error: true
 

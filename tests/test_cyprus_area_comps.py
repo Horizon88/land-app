@@ -39,6 +39,33 @@ class ParseDetail(unittest.TestCase):
         got = detail.parse(page(["Plot size: 220 m<span>2</span>"], "A 40 sq.m basement and 30 m2 of verandas."))
         self.assertEqual(got, {"built": None, "plot": 220, "src": None})
 
+    def test_part_of_the_home_is_never_its_floor_area(self):
+        for text, want in [
+            ("Basement covered area: 40 m². Internal covered area: 195 m².", 195),
+            ("Ground floor covered area 90 m2, first floor covered area 80 m2.", None),
+            ("Covered area of 40 m2 of basement.", None),
+            ("Roof garden covered area 30 m2.", None),
+            ("Internal area 150 m2 and covered area 190 m2.", 150),           # internal beats covered (verandas)
+            ("Covered area 150 m2 and covered area 190 m2.", None),           # ambiguous: left unset
+            ("Internal area 150 m2 and total covered area 190 m2.", 150),     # internal beats a total with verandas
+            ("Covered area 150 m2 and total covered area 190 m2.", 190),      # else one explicit total wins
+            ("Living area: 120 sq.m, covered verandas 40 sq.m.", 120),
+            # Agents' spec lists.
+            ("Plot Size: 514.02 sqm Total covered areas: 198.22 sqm Internal covered area: 183.92 sqm Covered verandas: 14.3 sqm", 183.92),
+            ("Bathrooms: 3Internal Covered Area: 157.7 m²Covered Veranda: 32 m²Covered Garage: 41 m²Total Covered Area: 230.7 m²", 157.7),
+            ("Bedrooms - 5 Bathrooms - 3 Covered Area - 311 m² Plot Size - 795 m²", 311),
+            ("Parking: 1 covered parking space Τotal Covered Area: 217.5 m² Uncovered Area: 34.5 m²", 217.5),
+            ("Internal area 128 m² - Covered area 20 m² - Plot area 141 m²", 128),
+            ("It offers 210 m2 of internal living space on a 600 m2 plot.", 210),
+            ("Approximately 185 m² covered area 300 m² plot", None),              # a number on both sides
+            ("101 m² covered area 18 m² covered veranda 15 m² uncovered", None),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(detail.desc_built(text), want)
+                got = detail.parse(page(["Plot size: 300 m<span>2</span>"], text))
+                self.assertEqual(got["built"], want)
+                self.assertEqual(got["src"], "desc" if want else None)
+
     def test_implausible_areas_are_dropped_and_non_listing_pages_raise(self):
         got = detail.parse(page(["Habitable space: 3 m<span>2</span>", "Plot size: 0 m<span>2</span>"]))
         self.assertEqual((got["built"], got["plot"]), (None, None))
@@ -68,6 +95,36 @@ class ApplyDetail(unittest.TestCase):
         r = villa(4)
         self.assertFalse(cy.apply_detail(r, {"AP4": {"gone": True, "at": "2026-12-31"}}))
 
+    def test_refresh_without_an_area_clears_the_cached_one(self):
+        home = villa(5, view_deg=135)
+        cy.apply_detail(home, {"AP5": {"built": 195.0, "plot": 267.0, "src": "details"}})
+        self.assertEqual(home["living_m2"], 195)
+        self.assertTrue(cy.apply_detail(home, {"AP5": {"built": None, "plot": None, "src": None}}))
+        for k in ("m2", "living_m2", "plot_m2", "area_src"):
+            self.assertNotIn(k, home)
+        land = villa(6, tp="land", t="land", beds=None)
+        cy.apply_detail(land, {"AP6": {"built": None, "plot": 900.0}})
+        cy.apply_detail(land, {"AP6": {"built": None, "plot": None}})
+        self.assertNotIn("m2", land)
+        # A card-stated land area (no area_src) is the crawl's own and stays.
+        card = villa(7, tp="land", t="land", beds=None, m2=552.0, plot_m2=552.0)
+        self.assertFalse(cy.apply_detail(card, {"AP7": {"built": None, "plot": None}}))
+        self.assertEqual(card["m2"], 552)
+
+    def test_refreshed_retained_row_loses_its_discount(self):
+        peers = market(12, view_deg=120)
+        row = villa(1, eur=300_000, view_deg=135)
+        first = {"AP1": {"built": 200.0, "plot": 400.0, "src": "details"}}
+        d = peers + [row]
+        cy.merge(d, {}, {}, first)
+        asked, _, _ = report.report(d, first, ["AP1"])
+        self.assertGreater(asked[0]["disc_pct"], 40)
+        cy.merge(d, {}, {}, {"AP1": {"built": None, "plot": None}})
+        self.assertNotIn("living_m2", row)
+        asked, deep, _ = report.report(d, {"AP1": {"built": None, "plot": None}}, ["AP1"])
+        self.assertIsNone(asked[0]["disc_pct"])
+        self.assertNotIn("AP1", [x["ref"] for x in deep])
+
     def test_merge_reapplies_the_cache_to_rebuilt_and_kept_rows(self):
         old = [villa(1, first_seen="2026-01-01"), villa(2)]
         card = {"ref": "AP1", "u": old[0]["u"], "lat": old[0]["lat"], "lon": old[0]["lon"], "eur": 300000,
@@ -81,6 +138,14 @@ class ApplyDetail(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        patcher = patch.object(cy, "BLOCKED", str(self.tmp / "blocked.json"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def rows(self):
         return [villa(1, view_deg=30), villa(2, view_deg=120), villa(3), villa(4, view_deg=200)]
 
@@ -90,6 +155,11 @@ class Crawl(unittest.TestCase):
         self.assertEqual(got, ["AP4", "AP2", "AP1"])
         got = [cy.ref_of(r["u"]) for r in detail.queue(self.rows(), cache, refs={"AP3"}, today="2026-12-31")]
         self.assertEqual(got, ["AP3"])
+        # A home an older parser found no built area for is read again; land and parsed homes are not.
+        cache = {"AP1": {"built": None, "plot": 300, "at": "2026-12-30"}, "AP2": {"built": None, "at": "2026-12-30", "v": detail.PARSER},
+                 "AP3": {"built": 120, "at": "2026-12-30"}, "AP4": {"gone": True, "at": "2026-12-30"}}
+        got = [cy.ref_of(r["u"]) for r in detail.queue(self.rows(), cache, today="2026-12-31")]
+        self.assertEqual(got, ["AP1"])
 
     def crawl(self, responses, **kw):
         calls, saves, cache = [], [], kw.pop("cache", {})
@@ -109,6 +179,30 @@ class Crawl(unittest.TestCase):
         self.assertEqual((len(calls), read, why), (2, 1, "HTTP 403"))
         self.assertEqual(set(cache), {"AP1"})
         self.assertEqual(saves[-1], cache)
+        self.assertEqual(cy.blocked_recently(), "403")
+
+    def test_a_recorded_block_stops_both_scripts_before_any_request(self):
+        cy.mark_blocked("429")
+        calls = []
+        listings = self.tmp / "listings.json"
+        listings.write_text(json.dumps(self.rows()))
+        with patch.object(cy, "get", lambda *a, **k: calls.append(a) or ""):
+            with self.assertRaises(SystemExit) as e:
+                detail.main(["--no-write", "--out", str(listings), "--cache", str(self.tmp / "c.json")])
+            self.assertEqual(e.exception.code, cy.BLOCKED_EXIT)
+            with self.assertRaises(SystemExit) as e:
+                cy.main(path=str(listings))
+            self.assertEqual(e.exception.code, cy.BLOCKED_EXIT)
+        self.assertEqual(calls, [])
+        # The cooldown ends.
+        self.assertIsNone(cy.blocked_recently(now=json.loads(Path(cy.BLOCKED).read_text())["ts"] + 13 * 3600))
+
+    def test_daily_workflow_skips_detail_requests_after_a_blocked_crawl(self):
+        flow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-refresh.yml").read_text()
+        crawl, rest = flow.split("id: cyprus_apits", 1)
+        step = rest[:rest.index("cyprus_apits_detail.py")]
+        self.assertIn('echo "rc=$rc" >> "$GITHUB_OUTPUT"', step)
+        self.assertIn("if: steps.cyprus_apits.outputs.rc != '3'", step)
 
     def test_limit_gone_and_non_listing_pages(self):
         ok = page(["Habitable space: 100 m<span>2</span>"])
@@ -136,6 +230,27 @@ def market(n=10, start=100, eur_m2=3000, **fields):
         built = 150 + 10 * k
         rows.append(villa(start + k, eur=eur_m2 * built * (0.9 + 0.02 * k), living_m2=built, m2=built, **fields))
     return rows
+
+
+class OtherMarkets(unittest.TestCase):
+    def test_bedroom_cap_changes_cyprus_only(self):
+        def homes(cf):
+            peers = [villa(100 + k, eur=600_000 + 10_000 * k, cf=cf, u=f"https://x.test/{cf}/{k}") for k in range(12)]
+            return peers + [villa(1, eur=250_000, cf=cf, u=f"https://x.test/{cf}/cheap")]
+        def ranked(capped):
+            rows = homes("Cyprus") + homes("Vanuatu")
+            with patch.object(rank, "BED_CAPPED", capped):
+                rank.rank_listings(rows)
+            return {r["u"]: (r["rank_score"], r["rank_tier"], r["rank_reasons"], r.get("comp_basis")) for r in rows}
+        new, old = ranked({"Cyprus"}), ranked(set())
+        others = [u for u in new if "/Vanuatu/" in u]
+        self.assertEqual({u: new[u] for u in others}, {u: old[u] for u in others})
+        self.assertIn("cheaper than", " ".join(new["https://x.test/Vanuatu/cheap"][2]))
+        self.assertIn("3-bed homes", " ".join(new["https://x.test/Vanuatu/cheap"][2]))
+        self.assertLess(new["https://x.test/Cyprus/cheap"][0], old["https://x.test/Cyprus/cheap"][0])
+        # Every Cyprus bedroom-only row explains itself, not just the cheap ones.
+        cyprus = [v for u, v in new.items() if "/Cyprus/" in u]
+        self.assertTrue(all(v[3] == "beds" and any("bedroom comps only" in x for x in v[2]) for v in cyprus))
 
 
 class PerM2Comps(unittest.TestCase):
@@ -178,10 +293,26 @@ class PerM2Comps(unittest.TestCase):
         asked, deep, stats = report.report(peers + [deal, bare], details, ["AP1", "AP2", "AP9"])
         self.assertGreater(asked[0]["disc_pct"], 40)
         self.assertEqual((asked[1]["disc_pct"], asked[1]["basis"]), (None, "no area"))
+        self.assertIn("no discount is computed", asked[1]["caveats"][-1])
+        for s in asked[:2]:
+            self.assertNotIn("None%", report.fmt(s))
         self.assertTrue(asked[2]["missing"])
         self.assertEqual([s["ref"] for s in deep], ["AP1"])
         self.assertNotIn("living_m2", deal)       # the report never edits the inventory
         self.assertEqual(stats["homes_with_built_m2"], 13)
+
+
+class ReportCaveats(unittest.TestCase):
+    def test_flags_and_fallbacks_are_shown(self):
+        base = {"tp": "villa", "living_m2": 100}
+        flagged = dict(base, comp={"discount_pct": 70, "scope": "area", "n": 9}, bench={"flag": "verify price"},
+                       rank_reasons=["⚠ verify price", "🌊 300 m to sea"])
+        self.assertEqual(report.caveats(flagged, 100)[0], "⚠ benchmark says verify price")
+        fallback = dict(base, bench={"disc": 27.4, "lvl": "district", "conf": "high", "n": 95})
+        self.assertEqual(report.per_m2(fallback)[1], "bench:district/high/unbanded")
+        self.assertIn("homes of every size", report.caveats(fallback, 100)[0])
+        beds = {"tp": "villa", "comp_basis": "beds"}
+        self.assertIn("bedroom comps only", report.caveats(beds, None)[0])
 
 
 if __name__ == "__main__":

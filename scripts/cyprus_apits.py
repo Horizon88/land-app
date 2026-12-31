@@ -20,7 +20,8 @@ read from the detail pages (its cache, data/apits_cy_detail.json), and the usual
     keeps every old row it did not see. A time or --limit stop is a healthy hourly outcome
     (exit 0); hitting --max-pages exits 2. Searches never started keep their rows unchanged;
   - failed (a page did not load or had unrecognized cards): keeps its old rows, exits 2.
-A 403/429 stops the run without merging. As a last guard, a merge that would drop more than 20%
+A 403/429 stops the run without merging, records the block in data/apits_cy_blocked.json and exits 3;
+for the next 12 hours this script and cyprus_apits_detail.py make no request at all (exit 3). As a last guard, a merge that would drop more than 20%
 of the apits-cy rows held (10+ held) is refused and nothing is written.
 
 Usage: python3 scripts/cyprus_apits.py [--max-minutes M] [--max-pages N] [--limit N]
@@ -43,6 +44,9 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 DETAILS = os.path.join(ROOT, "data", "apits_cy_detail.json")   # written by cyprus_apits_detail.py
+BLOCKED = os.path.join(ROOT, "data", "apits_cy_blocked.json")  # last 403/429, shared by both APITS scripts
+BLOCK_COOLDOWN_HOURS = 12
+BLOCKED_EXIT = 3              # exit status after (or during the cooldown of) a block
 BASE = "https://www.aplaceinthesun.com"
 SRC = "src:apits-cy"
 EUR_USD = 1.08
@@ -132,10 +136,10 @@ def ref_of(u):
     m = re.search(r"/details/(ap\d+)/", u or "", re.I)
     return m[1].upper() if m else None
 
-def load_details(path=DETAILS):
+def load_details(path=None):
     """The detail-page area cache: {ref: {"built", "plot", "src", "at"} or {"gone", "at"}}."""
     try:
-        with open(path) as f:
+        with open(path or DETAILS) as f:
             return json.load(f)
     except FileNotFoundError:
         return {}
@@ -147,17 +151,52 @@ def apply_detail(row, details):
     hit = details.get(ref_of(row.get("u")) or "")
     if not hit or hit.get("gone"):
         return False
-    before = {k: row.get(k) for k in ("m2", "living_m2", "plot_m2", "ac", "area_src")}
+    fields = ("m2", "living_m2", "plot_m2", "ac", "area_src")
+    before = {k: row.get(k) for k in fields}
     built, plot = hit.get("built"), hit.get("plot")
+    # A refreshed page that no longer states an area clears what an earlier read set (area_src marks
+    # those fields), so a stale floor area can never keep a per-m² discount alive.
+    cached = bool(row.get("area_src"))
     if (row.get("tp") or "land") == "land":
         if plot:
             row.update(m2=plot, plot_m2=plot, ac=round(plot / 4046.86, 3), area_src="details")
+        elif cached:
+            for k in fields: row.pop(k, None)
     else:
         if plot:
             row["plot_m2"] = plot
+        elif cached:
+            row.pop("plot_m2", None)
         if built:
             row.update(living_m2=built, m2=built, area_src=hit.get("src") or "details")
+        elif cached:
+            for k in ("m2", "living_m2", "area_src"): row.pop(k, None)
+        elif plot:
+            row["area_src"] = "details"          # plot_m2 came from the cache: mark it so a refresh can clear it
     return any(row.get(k) != v for k, v in before.items())
+
+
+def blocked_recently(path=None, hours=None, now=None):
+    """The status of a 403/429 from aplaceinthesun.com in the last `hours`, else None. Every APITS
+    script checks this before its first request, so one block stops the source until the cooldown ends."""
+    path, hours = path or BLOCKED, BLOCK_COOLDOWN_HOURS if hours is None else hours
+    try:
+        with open(path) as f:
+            mark = json.load(f)
+        age = (now or time.time()) - float(mark["ts"])
+    except (FileNotFoundError, KeyError, TypeError, ValueError):
+        return None
+    return str(mark.get("status")) if 0 <= age < hours * 3600 else None
+
+
+def mark_blocked(status, path=None, who="cyprus_apits"):
+    path = path or BLOCKED
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"status": str(status), "ts": int(time.time()), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "by": who}, f)
+        f.write("\n")
+    os.replace(tmp, path)
 
 def crawl(slugs, max_pages=MAX_PAGES, deadline=None, limit=None):
     """Read each search in order. Returns (complete, partial, failed, capped):
@@ -187,7 +226,8 @@ def crawl(slugs, max_pages=MAX_PAGES, deadline=None, limit=None):
                 why = "page limit"
         except Blocked as e:
             print(f"cyprus-apits: HTTP {e}, stopping without merging", file=sys.stderr)
-            sys.exit(2)
+            mark_blocked(e)
+            sys.exit(BLOCKED_EXIT)
         except Budget:
             why = "time budget"
         except ValueError as e:
@@ -260,6 +300,9 @@ def load(path):
 
 def main(max_pages=MAX_PAGES, max_minutes=None, limit=None, slugs=None, dry_run=False, path=None):
     path = path or PATH
+    if (status := blocked_recently()):
+        print(f"cyprus-apits: HTTP {status} within the last {BLOCK_COOLDOWN_HOURS} h, not contacting the site", file=sys.stderr)
+        sys.exit(BLOCKED_EXIT)
     deadline = None if max_minutes is None else clock() + 60 * max_minutes
     t0 = clock()
     complete, partial, failed, capped = crawl(list(slugs or TYPES), max_pages, deadline, limit)
