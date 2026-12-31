@@ -3066,3 +3066,27 @@ No DEM1A-measured near miss reached discretion. The DEM5A interval from
 140 m inclusive to 145 m exclusive remains unresolved for 532 roots and
 5,643 assemblies. These counts describe different stages and can overlap.
 See `census.amx_belt_unresolved` and the ranked queue for the 1 m follow-up.
+
+## AMX screen · 山形市, Miyagi, Fukushima
+
+Use `snowrecon_honshu_amx_south.json` for the town funnels, #398 window
+cross-references and ranked 2026 replay requests. The reopening queue keeps
+these in `south_additions` so prior queue positions and resource pins stay
+stable. Deduplicate archive downloads by code. Each town's gzip evidence
+uses local zero-based lot and assembly indexes. Areas are square metres.
+A root and an assembly can cover the same land. Do not add their counts.
+
+The screen uses A13 08 alone for the public boundary. All 2025 forest GIS
+checks await reopening. A13 10 can support ski-through only. Any mapped ski
+area, lift or piste overlap puts the lot on hold. Ownership, affiliation,
+assessed value and registry status still need independent verification.
+No result enters Plot Swipe, Story, access or a registry packet. Travel
+distances use assembly centroids. A missing Morioka route retains its reason
+and snap distance. The snow columns distinguish active v1 from planning v2.
+
+Run `python3 scripts/snowrecon_honshu_amx_south.py` with each step in a new
+process. Start with `control`, then `inputs`, `cells`, `layers`, `census`,
+`measure`. Use `publish` twice from the completed cache, compare SHA-256
+for all products, then run `check` and `cleanup`. Publication replays 月岡
+and 須川. Cleanup keeps shared tiles and survivor coverage. Missing terrain
+and DEM5A spans from 140 m inclusive to 145 m exclusive require follow-up.

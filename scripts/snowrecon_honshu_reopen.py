@@ -142,7 +142,9 @@ def archive_queue():
     for row in product("amx_belt")["queue"]:
         resource = resources.get(row["code"], {})
         ranked.append(dict(**row, source=resource.get("url") or "resolve_after_reopen"))
-    return dict(entries=rows, resources=resources, ranked_additions=ranked)
+    south = [dict(**r, source=resources.get(r["code"], {}).get("url") or "resolve_after_reopen")
+             for r in product("amx_south")["queue"]]
+    return dict(entries=rows, resources=resources, ranked_additions=ranked, south_additions=south)
 
 
 def census():
