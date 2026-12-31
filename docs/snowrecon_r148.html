@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Akaigawa · Road evidence | SnowRecon 148</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1040px;
+      padding: 18px;
+      background: #f2f5f2;
+      color: #183a35;
+      font: 16px/1.55 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header,
+    section {
+      margin: 1rem 0;
+      padding: clamp(14px, 3vw, 32px);
+      border-radius: 15px;
+      background: white;
+      border: 1px solid #d5e1dc;
+    }
+    header {
+      background: #113e39;
+      color: #fff;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.45em 0;
+    }
+    h1 {
+      font: 600 clamp(26px, 5vw, 46px)/1.15 Georgia;
+    }
+    h2 {
+      font-size: 1.24rem;
+    }
+    small {
+      letter-spacing: 0.09em;
+      font-weight: 700;
+    }
+    a {
+      color: #006861;
+    }
+    select,
+    button {
+      width: 100%;
+      padding: 11px;
+      font: inherit;
+      background: white;
+      color: inherit;
+      border: 1px solid #92aaa0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    summary {
+      cursor: pointer;
+      padding: 0.6rem 0;
+      font-weight: 600;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    svg {
+      background: #edf1eb;
+      border-radius: 10px;
+      width: 100%;
+      display: block;
+      margin: 12px 0;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+      width: 100%;
+    }
+    td,
+    th {
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #dee7e3;
+    }
+    th {
+      background: #eaf1ef;
+    }
+    article {
+      padding: 0.6em 0;
+      border-top: 1px solid #d5e1dc;
+    }
+    .muted {
+      color: #48645b;
+      font-size: 0.9rem;
+    }
+    #rows {
+      max-height: 580px;
+      overflow: auto;
+    }
+    #roads path {
+      cursor: pointer;
+    }
+    #detail {
+      background: #edf5f1;
+      padding: 14px;
+      border-radius: 8px;
+    }
+    #error {
+      color: #8b391d;
+    }
+    @media (max-width: 680px) {
+      .split {
+        display: block;
+      }
+      #rows thead {
+        display: none;
+      }
+      #rows tr {
+        display: block;
+        border-bottom: 2px solid #699;
+      }
+      #rows td {
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        gap: 8px;
+      }
+      #rows td:before {
+        content: attr(data-label);
+        font-weight: bold;
+      }
+      body {
+        padding: 9px;
+      }
+    }
+  </style>
+  <header>
+    <small>SNOWRECON &nbsp; / &nbsp; FIELD REVIEW 148</small>
+    <h1>赤井川村 · The last kilometre</h1>
+    <p>
+      216 configurations clear return and snow. All 3,097 bases fail public road
+      reach. The closest qualifying road is 1,940.33 m away.
+    </p>
+  </header>
+  <p id="error">Loading the survey ledger…</p>
+  <section>
+    <h2>01 &nbsp; Road status</h2>
+    <label>OSM highway within 1,000 m<select id="pick"></select></label>
+    <div class="split">
+      <div>
+        <svg
+          id="roads"
+          viewBox="0 0 400 350"
+          aria-label="Nearby ways and qualifying bases, north up"
+        ></svg>
+        <div class="muted">
+          North up · orange selected · grey unknown · green public · brown
+          forestry or farm · red restricted · teal bases. © OpenStreetMap
+          contributors, GSI experimental_rdcl.
+        </div>
+      </div>
+      <div>
+        <p id="way"></p>
+        <p>
+          None of the 40 ways has confirmed statutory access or winter service.
+          All 214 GSI matches within 10 m are 市区町村道等. This mixed class
+          falls outside the gate. Proximity alone cannot establish access.
+        </p>
+      </div>
+    </div>
+    <details>
+      <summary>Feature distances and GSI attributes</summary>
+      <div id="matches"></div>
+    </details>
+    <details>
+      <summary>Primary evidence and availability</summary>
+      <p>
+        赤井川村 pages including council and daily services returned 403.
+        Village recognition and ledger status remain unverified. Hokkaido
+        notices, road pages, forestry and farm material, the regional winter
+        closure list and plowing overview did not establish a match to these
+        ways. A missing match cannot establish private status.
+      </p>
+      <div id="sources"></div>
+    </details>
+  </section>
+  <section>
+    <h2>02 &nbsp; Decision table</h2>
+    <p>
+      Sorted by return median. Each row uses its best qualifying return and the
+      same base for all other figures. Distances are in metres unless marked.
+      The evidence column requires confirmation from a primary source.
+    </p>
+    <label>Inspect a configuration<select id="config"></select></label
+    ><label>Qualifying station and lift pair<select id="pair"></select></label>
+    <p id="detail"></p>
+    <div id="rows"></div>
+    <p>
+      No qualifying base in the 1,000–1,300 m near-miss band. All gate verdicts
+      stay fail. Winter service, legal access and resort ownership remain
+      unverified.
+    </p>
+  </section>
+  <section>
+    <h2>03 &nbsp; Native terrain gaps</h2>
+    <p>
+      191,595 strict sets screened. Whole footprints put 188,413 inside the
+      optimistic road buffer. We deferred 3,182 with no gate road within 1,000
+      m.
+    </p>
+    <p>
+      The 300 m length bound stopped 1,963 sets and the 80 m gain bound stopped
+      183,482 on observable terrain. Of 2,968 searches, 2,698 stopped at lift
+      geometry or profile limits and 104 lacked a measurable profile. No return
+      was measured on those sets. Missing land remains unknown.
+    </p>
+    <p id="result"></p>
+    <button id="toggle" aria-pressed="true">Void-on-route markers</button
+    ><svg
+      id="terrain"
+      viewBox="0 0 400 210"
+      aria-label="Measured base locations"
+    ></svg>
+    <p class="muted">
+      Teal dots mark measured bases. Red rings mark void contact. A missing
+      profile has no route to mark.
+    </p>
+    <details>
+      <summary>Town and distance band counts</summary>
+      <div id="bands"></div>
+    </details>
+    <details>
+      <summary>Inspect a terrain set by ledger row</summary>
+      <label
+        >Row 0–191594
+        <input id="num" type="number" min="0" max="191594" value="159682"
+      /></label>
+      <div id="set"></div>
+    </details>
+    <p>
+      <a id="swipe">共和町 survey in Plot Swipe ↗</a> ·
+      <a href="snowrecon_r147.html">Prior survey</a> ·
+      <a href="snowrecon_r148.json">Full ledger</a>
+    </p>
+  </section>
+  <section>
+    <h2>No lookup recommended</h2>
+    No full pass. No registry requests or expenditure. Which way, if any, should
+    count as access?
+  </section>
+  <script>
+    const $ = (x) => document.getElementById(x),
+      opt = (v, s) => new Option(s, v);
+    function map(points, h) {
+      const xs = points.map((p) => p[0] * Math.cos((43 * Math.PI) / 180)),
+        ys = points.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.max(...ys),
+        scale = Math.min(
+          374 / (Math.max(...xs) - x),
+          (h - 26) / (y - Math.min(...ys)),
+        );
+      return (p) => [
+        13 + scale * (p[0] * Math.cos((43 * Math.PI) / 180) - x),
+        13 + scale * (y - p[1]),
+      ];
+    }
+    function dot([x, y], r = 1, color = "#087b73") {
+      return (
+        '<circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="' +
+        r +
+        '" fill="' +
+        color +
+        '"/>'
+      );
+    }
+    function show(d) {
+      const w = d.ways,
+        st = d.stations,
+        t = d.terrain,
+        ids = Object.keys(w).sort((a, b) => w[a].nearest - w[b].nearest),
+        xy = map(
+          ids.flatMap((k) => w[k].line),
+          350,
+        );
+      for (const k of ids)
+        $("pick").add(
+          opt(
+            k,
+            k +
+              " · " +
+              w[k].tags.highway +
+              " · " +
+              w[k].nearest.toFixed(2) +
+              " m",
+          ),
+        );
+      function draw() {
+        const k = ids.includes(location.hash.slice(1))
+            ? location.hash.slice(1)
+            : ids[0],
+          a = w[k];
+        $("pick").value = k;
+        $("roads").innerHTML =
+          st.map((s) => dot(xy(s.point))).join("") +
+          ids
+            .filter((i) => i !== k)
+            .concat(k)
+            .map(
+              (i) =>
+                '<path data-id="' +
+                i +
+                '" d="M' +
+                w[i].line.map(xy).join(" L") +
+                '" stroke="' +
+                (i === k
+                  ? "#dc5714"
+                  : w[i].status === "unknown"
+                    ? "#758481"
+                    : w[i].status.startsWith("public")
+                      ? "green"
+                      : w[i].status.startsWith("林道")
+                        ? "brown"
+                        : "red") +
+                '" stroke-width="' +
+                (i === k ? 4 : 2) +
+                '" fill="none"/>',
+            )
+            .join("");
+        $("way").textContent =
+          k +
+          " · " +
+          a.status +
+          " · " +
+          a.count +
+          " bases within range. Closest " +
+          a.nearest +
+          " m. Edited " +
+          a.edited +
+          ". Tags present " +
+          JSON.stringify(a.tags) +
+          ". Winter " +
+          a.winter +
+          ".";
+        $("matches").innerHTML = a.gsi
+          .map(
+            (g) =>
+              "<article>" +
+              g.key +
+              " / " +
+              g.index +
+              " · " +
+              g.metres +
+              " m · " +
+              g.rdCtg +
+              " · " +
+              g.state +
+              " · " +
+              g.rnkWidth +
+              " · excluded (" +
+              g.reason +
+              ")</article>",
+          )
+          .join("");
+        document.body.dataset.ready = k;
+      }
+      $("roads").onclick = (e) => {
+        if (e.target.dataset.id) location.hash = e.target.dataset.id;
+      };
+      $("pick").onchange = (e) => (location.hash = e.target.value);
+      onhashchange = draw;
+      for (const [k, v] of Object.entries(d.sources))
+        $("sources").innerHTML +=
+          '<article><a href="' +
+          v.url +
+          '">' +
+          k +
+          "</a> · " +
+          v.checked +
+          " · HTTP " +
+          v.status +
+          " · " +
+          v.finding +
+          "</article>";
+      const cols = [
+        "Set",
+        "Median / p25",
+        "Snow cm · difference / lower / lapse",
+        "GSI · fail",
+        "Nearest OSM / status",
+        "Plowing",
+        "Public evidence (m)",
+        "Niseko / Rusutsu km",
+        "View",
+      ];
+      const snow = (s) => [s.difference, s.lower, s.lapse],
+        view = (x) => x.view.clear.join(", ") || "none confirmed";
+      $("rows").innerHTML =
+        "<table><thead><tr>" +
+        cols.map((s) => "<th>" + s + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        d.rows
+          .map((x, i) => {
+            const [n, m, q] = x.pairs[0],
+              s = st[n],
+              [dist, id] = s.nearest;
+            $("config").add(opt(i, x.id + " · " + m.toFixed(2) + " m"));
+            return (
+              "<tr>" +
+              [
+                '<button data-row="' + i + '">' + x.id + "</button>",
+                m.toFixed(2) + " / " + q.toFixed(2),
+                snow(s)
+                  .map((a) => a.toFixed(2))
+                  .join(" / "),
+                s.road.m.toFixed(2),
+                '<a href="#' +
+                  id +
+                  '">' +
+                  id +
+                  "</a> · " +
+                  w[id].tags.highway +
+                  " · " +
+                  dist.toFixed(2) +
+                  " m · " +
+                  w[id].status,
+                w[id].winter,
+                x.evidence ?? "Unconfirmed",
+                x.km.niseko.toFixed(2) + " / " + x.km.rusutsu.toFixed(2),
+                view(x),
+              ]
+                .map(
+                  (v, j) => '<td data-label="' + cols[j] + '">' + v + "</td>",
+                )
+                .join("") +
+              "</tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table>";
+      function detail() {
+        const x = d.rows[$("config").value],
+          [n, m, q, count, p] = x.pairs[$("pair").value],
+          s = st[n];
+        $("detail").textContent =
+          "Return " +
+          m +
+          " / " +
+          q +
+          " m · " +
+          count +
+          "/16. Snow " +
+          snow(s).join(" / ") +
+          " cm. GSI " +
+          s.road.kind +
+          " " +
+          s.road.m +
+          " m (over by " +
+          (s.road.m - 1000) +
+          " m). Closest gate distance across this set " +
+          st[x.closest].road.m +
+          " m. Nearest highway " +
+          s.nearest[1] +
+          " at " +
+          s.nearest[0] +
+          " m. Eligible OSM " +
+          s.road.way +
+          " at " +
+          s.road.osm +
+          " m. Getting there · " +
+          Object.entries(x.travel)
+            .map(
+              ([k, [name, km]]) => k + " " + name + " " + km.toFixed(1) + " km",
+            )
+            .join(" · ") +
+          ". Operating areas (m) " +
+          JSON.stringify(x.resorts) +
+          ". Clear sight lines · " +
+          view(x);
+      }
+      function choose() {
+        $("pair").replaceChildren(
+          ...d.rows[$("config").value].pairs.map(([n, m, q, c, p], i) =>
+            opt(
+              i,
+              "Base " +
+                n +
+                " · pair " +
+                p +
+                " · " +
+                st[n].road.m.toFixed(2) +
+                " m",
+            ),
+          ),
+        );
+        detail();
+      }
+      $("rows").onclick = (e) => {
+        if (e.target.dataset.row) {
+          $("config").value = e.target.dataset.row;
+          choose();
+          $("config").scrollIntoView();
+        }
+      };
+      $("config").onchange = choose;
+      $("pair").onchange = detail;
+      choose();
+      const measured = Object.values(t.jobs).filter((x) => x.drops),
+        pos = (x) => x.line.line[0],
+        project = map(measured.map(pos), 210),
+        gap = measured.filter((x) => Object.values(x.void).some(Boolean));
+      $("result").textContent =
+        measured.length +
+        " routes measured · " +
+        gap.length +
+        " with void contact. Best median " +
+        Math.max(...measured.map((x) => x.best)) +
+        " m, below the 150 m floor. No filled heights used.";
+      $("terrain").innerHTML =
+        measured.map((x) => dot(project(pos(x)), 3)).join("") +
+        '<g id="void">' +
+        gap.map((x) => dot(project(pos(x)), 5, "red")).join("") +
+        "</g>";
+      $("toggle").onclick = () => {
+        const a = $("toggle").getAttribute("aria-pressed") === "true";
+        $("void").style.display = a ? "none" : "";
+        $("toggle").setAttribute("aria-pressed", String(!a));
+      };
+      $("bands").innerHTML = Object.entries(t.stats)
+        .sort()
+        .map(
+          ([k, v]) =>
+            "<article>" +
+            k +
+            " km band · " +
+            Object.entries(v)
+              .map(([name, n]) => name + " " + n)
+              .join(" · ") +
+            "</article>",
+        )
+        .join("");
+      function inspect() {
+        const j = Number($("num").value),
+          a = t.groups[j];
+        if (!a) return;
+        const e = a.map((i) => t.extrema[i]),
+          z = (k) => e.map((v) => v[k]),
+          code = t.codes[j];
+        $("set").textContent =
+          "Lots (census indices) " +
+          a.join(", ") +
+          " · " +
+          t.town[a[0]] +
+          " · observed public road " +
+          Math.min(...a.map((i) => t.public[i])) +
+          " m · " +
+          (code === 1
+            ? "Deferred, no gate road within 1,000 m"
+            : code === 2
+              ? "Length bound " +
+                Math.hypot(
+                  ...[4, 5].map((k) =>
+                    Math.max(0, Math.max(...z(k + 2)) - Math.min(...z(k)) - 20),
+                  ),
+                ) +
+                " m"
+              : code === 3
+                ? "Gain bound " +
+                  (Math.max(...z(1).filter((x) => x !== null)) -
+                    Math.min(...z(0).filter((x) => x !== null))) +
+                  " m"
+                : JSON.stringify(t.jobs[j]));
+      }
+      $("num").oninput = inspect;
+      inspect();
+      $("swipe").href = "index.html?plot=" + d.closure + "#snowrecon-r145";
+      $("error").hidden = true;
+      draw();
+    }
+    fetch("snowrecon_r148.json")
+      .then((r) => r.json())
+      .then(show)
+      .catch((e) => {
+        $("error").textContent = String(e);
+        throw e;
+      });
+  </script>
+</html>

@@ -2079,6 +2079,17 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_r148():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html"):
+        path = DOCS / ("snowrecon_r148" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "68f116f6efbb0e2b0ba0c856fba34c16b3a806c01413f01eeb6a6dc4103353b0", "Run 148 dossier")
+
+
 def check_r147():
     import hashlib
     digest = hashlib.sha256()
@@ -3632,6 +3643,7 @@ def main():
     check_registry_worklist()
     check_r146()
     check_r147()
+    check_r148()
     check_r145()
     check_hok_b71()
     check_r144()
