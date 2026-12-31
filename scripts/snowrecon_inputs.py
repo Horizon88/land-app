@@ -174,6 +174,8 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
 SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
+HOK_B71 = "docs/snowrecon_hok_b71.json"
+HOK_B71_CENSUS = "docs/snowrecon_hok_b71_census.json"
 R146 = "docs/snowrecon_r146.json"
 R145_CENSUS = "docs/snowrecon_r145_census.json"
 R145 = "docs/snowrecon_r145.json"
@@ -361,6 +363,10 @@ PRODUCTS = {
     SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
                      "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
                      "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
+    HOK_B71_CENSUS: ((R145_CENSUS, R146, "scripts/snowrecon_moj2026.json",
+                      "scripts/snowrecon_hok_b71_exclusions.json", "scripts/snowrecon_hok_b71_exclusions.py",
+                      "scripts/snowrecon_hok_b71_sets.cpp", "scripts/snowrecon_hok_b71.md",
+                      "scripts/snowrecon_hok_b71.py", "scripts/snowrecon_r145.py"), "hok_b71.py"),
     R146: ((R145, R145_CENSUS, DOYU_TABLE, LANDUSE, CRB_STATION, "docs/snowrecon_r146_method.md",
             "scripts/snowrecon_r146.cpp", "scripts/snowrecon_crb.cpp", "scripts/snowrecon_access_sources.json",
             *(f"scripts/snowrecon_{s}.py" for s in ("r146","r146_batch","r146_report","r146_map","r145","r145_measure",
