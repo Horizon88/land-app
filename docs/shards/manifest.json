@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 212386,
- "bytes": 234693881,
+ "bytes": 234614563,
  "tiers": {
   "1": 197388,
   "2": 14998
@@ -11,11 +11,11 @@
  "countries": {
   "Croatia": {
    "rows": 30765,
-   "bytes": 28745733,
+   "bytes": 28666415,
    "tier": 1,
    "shards": [
-    "shards/croatia_01.c50fc619a8975c0606d411c83f1853184881eb3a58659e6a07d5f64418ac911f.json",
-    "shards/croatia_02.c3a8b8672ecbaf2390530dc7e7aefc25227db6ac3e717ba399cf190ad2b68eee.json"
+    "shards/croatia_01.00fa4c2a90e3a6371339d5d6a357533d3586eef05cb3778a9661a89edf198a30.json",
+    "shards/croatia_02.31a97fc0cb013e926c68df816a68a0fca4dd5fd47434877a31fe3c54abcd5fc1.json"
    ]
   },
   "Thailand": {
@@ -550,19 +550,19 @@
  },
  "shards": [
   {
-   "path": "shards/croatia_01.c50fc619a8975c0606d411c83f1853184881eb3a58659e6a07d5f64418ac911f.json",
+   "path": "shards/croatia_01.00fa4c2a90e3a6371339d5d6a357533d3586eef05cb3778a9661a89edf198a30.json",
    "cf": "Croatia",
    "slug": "croatia",
    "rows": 25000,
-   "bytes": 23383188,
+   "bytes": 23313856,
    "tier": 1
   },
   {
-   "path": "shards/croatia_02.c3a8b8672ecbaf2390530dc7e7aefc25227db6ac3e717ba399cf190ad2b68eee.json",
+   "path": "shards/croatia_02.31a97fc0cb013e926c68df816a68a0fca4dd5fd47434877a31fe3c54abcd5fc1.json",
    "cf": "Croatia",
    "slug": "croatia",
    "rows": 5765,
-   "bytes": 5362545,
+   "bytes": 5352559,
    "tier": 1
   },
   {
