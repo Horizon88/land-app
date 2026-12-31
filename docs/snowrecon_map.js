@@ -1465,19 +1465,19 @@
       link.href='snowrecon_us/'+folder+'/'+id+'.json';
       link.textContent=label;
       panel.append(link);
-      const review=body.querySelector('[data-parcel-review]');
-      const blocks=body.querySelector('[data-block-review]');
-      const capacity=body.querySelector('[data-capacity-review]');
-      if (attribute==='data-capacity-review') body.prepend(panel);
-      else if (review && attribute==='data-western-rank') review.after(panel);
-      else if (blocks) blocks.after(panel);
-      else if (capacity) capacity.after(panel);
+      // Fetches can complete in any order. Keep the latest evidence first.
+      const order=['data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
+      const previous=order.slice(0,order.indexOf(attribute)).reverse()
+        .map(key=>body.querySelector('['+key+']')).find(Boolean);
+      if (previous) previous.after(panel);
       else body.prepend(panel);
     });
   }
   const blockReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "UT-SEVIER-5-79-1--5-79-2", "ASM-ID-1A879EAD67FA1217", "NW-ID-RP59N03W010001A", "RICH-UT-RICH-26-24-000-0001", "NW-ID-RP59N02W080002A", "NW-ID-RP62N02W210000A", "NW-ID-RP59N02W040001A", "NW-ID-RP61N01W210010A"]);
   const capacityReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "RICH-UT-RICH-26-24-000-0001", "UT-SANJUAN-27S25E030000", "UT-SEVIER-5-80-1--5-80-2", "UT-SEVIER-4-343-6--4-343-7", "UT-BEAVER-0100100059"]);
+  const utFollowIds=new Set(["UT-WEBER-230440009--230440010", "RICH-UT-RICH-26-24-000-0001", "UT-IRON-D-0316-0319-0000", "RICH-UT-WEBER-230110005", "UT-SEVIER-4-344-1--4-344-7", "UT-SEVIER-5-82-5--5-83-1", "UT-SEVIER-5-80-6", "UT-PIUTE-04-0005-0440"]);
   function showParcelReview(id) {
+    if (utFollowIds.has(id)) showRankPanel(id,'ut-follow','data-ut-follow','Boundary, parcel and terrain evidence');
     if (capacityReviewIds.has(id)) showRankPanel(id,'weber-capacity','data-capacity-review','Layout and source evidence');
     if (blockReviewIds.has(id)) showRankPanel(id,'weber-blocks','data-block-review','Ownership blocks and terrain evidence');
     if (['MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000','CW-ID-RP37N05E120001','ASM-ID-799497B29AD7CDC1','OBW-ID-6F1190BF641EAA5E','IDS-RP41N02E280001','IDS-RP15N04E330006-RP15N04E331805','OBW-ID-C277CE1D6F9E563B'].includes(id))
