@@ -47,11 +47,15 @@ def caveats(r, area):
         # The ranker takes the first pool with enough peers: for a standout view that is the region's
         # view-matched pool, before the town's; otherwise the town had too few same-size peers.
         kind = "plots" if (r.get("tp") or "land") == "land" else "homes"
-        pool = f"{comp.get('n')} same-size {'view-matched ' if comp.get('view') else ''}{kind} across {r.get('rg')}"
-        out.append(f"regional comp: {pool}, not only {r.get('a') or 'its town'}")
+        pool = f"{comp.get('n')} same-size {'view-matched ' if comp.get('view') else ''}{kind} across {r.get('rg')} district"
+        town = (r.get("a") or "").strip()
+        same = town.casefold() == str(r.get("rg") or "").strip().casefold()
+        out.append(f"regional comp: {pool}" + ("" if not town or same else f", not only {town}"))
     if r.get("area_src") == "desc":
         out.append("built m² read from the description")
-    if not area:
+    if not area and (r.get("tp") or "land") == "land":
+        out.append("plot size missing: the listing states no plot area, so no per-m² discount is computed")
+    elif not area:
         if r.get("comp_basis") == "beds":
             note = "bedroom comps only: the listing states no floor area, so no discount is computed"
             if any(x.startswith("⚠ suspiciously cheap") for x in r.get("rank_reasons") or []):
@@ -70,7 +74,8 @@ def summary(r):
             "area_m2": area, "plot_m2": r.get("plot_m2"), "area_src": r.get("area_src"),
             "usd_m2": round(r["usd"] / area) if area else None,
             "disc_pct": found[0] if found else None,
-            "basis": found[1] if found else "beds only" if r.get("comp_basis") == "beds" else "no area" if not area else "none",
+            "basis": found[1] if found else "beds only" if r.get("comp_basis") == "beds" else
+                     ("no plot size" if (r.get("tp") or "land") == "land" else "no area") if not area else "none",
             "n": found[2] if found else None,
             "fair_usd_m2": ((r.get("comp") or {}).get("usd_m2") or (r.get("bench") or {}).get("usd_m2")) if found else None,
             "caveats": caveats(r, area),

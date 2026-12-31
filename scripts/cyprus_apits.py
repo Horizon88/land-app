@@ -82,9 +82,16 @@ def get(url, deadline=None):
         # Another APITS crawler may have been blocked since this one started: never send another request.
         if (status := blocked_recently()): raise Blocked(status)
         p = subprocess.run(["curl", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)), "-m", str(timeout),
-                            "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
-        out, _, status = p.stdout.rpartition("\n")
-        if status in ("403", "429"): raise Blocked(status)
+                            "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True)
+        # The status comes first, from the raw bytes curl appends: a block is recorded and stops the run
+        # however the body is encoded and however much of it arrived (curl 18 / 28 still writes the code).
+        raw = p.stdout if isinstance(p.stdout, bytes) else (p.stdout or "").encode("utf-8", "replace")
+        body, _, code = raw.rpartition(b"\n")
+        status = code.decode("ascii", "replace").strip()
+        if status in ("403", "429"):
+            mark_blocked(status, who="cyprus_apits.get " + url.split("/property/")[-1].split("/")[0])
+            raise Blocked(status)
+        out = body.decode("utf-8", "replace")
         # a transfer cut short (curl 18 partial file, 28 timeout) can still hold some cards: only a finished page counts
         if p.returncode == 0 and out.rstrip().endswith("</html>"):
             if status == "200" and "schema.org/Residence" in out:

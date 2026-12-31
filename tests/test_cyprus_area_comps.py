@@ -60,7 +60,7 @@ class ParseDetail(unittest.TestCase):
             ("Plot Size: 514.02 sqm Total covered areas: 198.22 sqm Internal covered area: 183.92 sqm Covered verandas: 14.3 sqm", 183.92),
             ("Bathrooms: 3Internal Covered Area: 157.7 m²Covered Veranda: 32 m²Covered Garage: 41 m²Total Covered Area: 230.7 m²", 157.7),
             ("Bedrooms - 5 Bathrooms - 3 Covered Area - 311 m² Plot Size - 795 m²", 311),
-            ("Parking: 1 covered parking space Τotal Covered Area: 217.5 m² Uncovered Area: 34.5 m²", 217.5),
+            ("Parking: 1 covered parking space Τotal Covered Area: 217.5 m² Uncovered Area: 34.5 m²", None),  # parking in the lead: unset
             ("Internal area 128 m² - Covered area 20 m² - Plot area 141 m²", 128),
             ("It offers 210 m2 of internal living space on a 600 m2 plot.", 210),
             ("Approximately 185 m² covered area 300 m² plot", None),              # a number on both sides
@@ -70,6 +70,34 @@ class ParseDetail(unittest.TestCase):
             ("Covered area: 40 m² (basement).", None),
             ("40 m² of living space in the basement.", None),
             ("The villa has 180 m2 covered area on the ground floor and first floor.", None),
+            # Round-3 review: the part named through connecting words or a dash, the number-first
+            # order with a part in parentheses, and a number owned by the previous field.
+            ("The basement has an internal area of 40 m². Total covered area 195 m².", 195),
+            ("Basement - Internal area: 40 m². Total covered area: 195 m².", 195),
+            ("40 m² of covered area (garage).", None),
+            ("Plot size: 795 m² Covered area: N/A", None),
+            ("Internal covered area: 180 m² (including the garage).", None),
+            ("The internal covered area is 195 sq.m, plus a 40 sq.m basement and a 267 sq.m plot.", None),
+            ("Internal area 140 m² - Covered veranda 14 m²", 140),                 # dash bullets are judged one at a time
+            ("Landscaped gardens - Internal area 245 m² - Covered veranda 8 m² - Uncovered veranda 15 m²", 245),
+            ("Covered parking - Internal area 166 m² - Covered balcony 21 m²", 166),
+            ("Plot: 410 m² 3 bedrooms 2 bathrooms + guest WC Living area: 168 m² Covered veranda: 38 m²", 168),
+            ("Basement - Internal area 40 m² - Total covered area 195 m²", 195),     # after a one-word part heading
+            ("Guest house internal area: 60 m²", None),
+            ("A home of 3 bedrooms with a covered area of 165 sq.m and a swimming pool.", 165),
+            # Real spec lists: a two-word next item ("Roof Garden: 31.80 m²") is not where the area is,
+            # "Other Covered Areas" is not the home, and "(plus guest WC)" ends before the label.
+            ("Floor Levels: 2 Bedrooms: 4 Bathrooms: 7 Internal Covered Area: 279.52 m² Roof Garden: 31.80 m² "
+             "Other Covered Areas: 28 m² Covered Parking: 20.20 m² Kiosk: 7.48 m² Total Covered Area: 329.18 m²", 279.52),
+            ("Bathrooms – 7 Total covered area - 237.72 m2 Internal covered area - 205.58 m2 Roof Garden - 21.62 m2 "
+             "Other covered areas - 31.00 m2 Covered Parking - 24.55 m2", 205.58),
+            ("Bathrooms: 3 (plus guest WC) Internal Covered Area: 182.40 m² Basement: 45.20 m² Ground Floor: 68.60 m² "
+             "Other Covered Areas: 71.30 m² Storage: 18.70 m² Total Covered Area: 284.60 m²", 182.4),
+            ("Other covered areas: 28 m²", None),
+            # Sentences run together ("19%.Areas:", "NeighbourhoodThe villa") still split.
+            ("Standard VAT in Cyprus is 19%.Areas: Covered Parking - 26 m² Roof Garden - 39 m² Total Covered Area - 254 m² "
+             "NeighbourhoodThe villa features four bedrooms, with a covered internal area of 196 m². It also includes 32 m² "
+             "of covered verandas.", 196),
             # Never the tail of a number.
             ("134,50 m² of living space", None),
             ("Covered area 134,50 m²", None),
@@ -290,6 +318,31 @@ class Crawl(unittest.TestCase):
         self.assertEqual(json.loads(Path(cy.BLOCKED).read_text()), first)
         self.assertIsNone(cy.blocked_recently(now=first["ts"] + 12 * 3600 + 1))
 
+    def test_an_undecodable_or_cut_short_block_still_stops_everything(self):
+        """curl output as bytes: a Latin-1 body, or a truncated UTF-8 character with exit 28, then the status."""
+        bodies = {"403": (b"<html>Acc\xe8s refus\xe9 \xff\xfe</html>", 0), "429": (b"<html>Too many \xe2\x82", 28)}
+        listings = self.tmp / "listings.json"
+        listings.write_text(json.dumps(self.rows()))
+        for status, (body, rc) in bodies.items():
+            for script in ("search", "detail"):
+                with self.subTest(status=status, script=script):
+                    Path(cy.BLOCKED).unlink(missing_ok=True)
+                    calls = []
+                    def run(args, **kw):
+                        calls.append(args[-1])
+                        self.assertNotIn("text", kw)          # decoded only after the status is read
+                        return CompletedProcess(args, rc, body + b"\n" + status.encode())
+                    with patch.object(cy.subprocess, "run", run), patch.object(cy.time, "sleep", lambda s: None), \
+                            patch.object(detail, "sleep", lambda s: None), patch.object(cy, "PATH", str(listings)), \
+                            self.assertRaises(SystemExit) as e:
+                        if script == "search":
+                            cy.main(path=str(listings))
+                        else:
+                            detail.main(["--no-write", "--out", str(listings), "--cache", str(self.tmp / "c.json")])
+                    self.assertEqual((len(calls), e.exception.code), (1, cy.BLOCKED_EXIT))
+                    self.assertEqual(cy.blocked_recently(), status)
+                    self.assertEqual(listings.read_text(), json.dumps(self.rows()))
+
     def test_daily_workflow_skips_detail_requests_after_a_blocked_crawl(self):
         flow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-refresh.yml").read_text()
         crawl, rest = flow.split("id: cyprus_apits", 1)
@@ -434,8 +487,14 @@ class ReportCaveats(unittest.TestCase):
         self.assertIn("bedroom comps only", report.caveats(beds, None)[0])
         regional = dict(base, rg="Paphos", a="Peyia", comp={"discount_pct": 30, "scope": "region", "n": 19, "view": True})
         note = report.caveats(regional, 100)[0]
-        self.assertEqual(note, "regional comp: 19 same-size view-matched homes across Paphos, not only Peyia")
+        self.assertEqual(note, "regional comp: 19 same-size view-matched homes across Paphos district, not only Peyia")
         self.assertNotIn("no same-size", note)
+        same = dict(base, rg="Larnaca", a="larnaca", comp={"discount_pct": 30, "scope": "region", "n": 40})
+        self.assertEqual(report.caveats(same, 100)[0], "regional comp: 40 same-size homes across Larnaca district")
+        plot = {"tp": "land", "rg": "Paphos", "a": "Peyia"}
+        self.assertEqual(report.caveats(plot, None),
+                         ["plot size missing: the listing states no plot area, so no per-m² discount is computed"])
+        self.assertEqual(report.summary(dict(plot, u="https://x/ap1/x", usd=100000))["basis"], "no plot size")
 
     def test_premiums_print_their_size_and_direction(self):
         s = {"ref": "AP1", "code": "CY-1", "name": "Villa", "eur": 710000, "disc_pct": -24.9, "fair_usd_m2": 4900.0,

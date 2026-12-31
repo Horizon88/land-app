@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 4                  # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 8                  # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -52,75 +52,103 @@ sleep = time.sleep
 
 NUM = r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"     # never the tail of "134,50"
 UNIT = r"\s*(?:m²|m2|m\s*<span>\s*2\s*</span>|sq\.?\s*m(?:etres|eters)?\b|sqm\b|square\s+met(?:re|er)s?)"
-DESC_BUILT = re.compile(
-    r"\b(?:internal(?:\s+covered)?|covered(?:\s+internal)?|built|build|living|habitable|indoor)\s+"
-    r"(?:living\s+)?(?:area|space|size)\s*(?:is|of|:|-|totals?|measures?|amounts?\s+to)?\s*(?:approx\.?\s*|approximately\s*|about\s*|circa\s*)?"
-    + NUM + UNIT, re.I)
-
-
-# The same with the number first: "185 m² covered area", "101 m² of internal living space".
-DESC_BUILT_FIRST = re.compile(
-    NUM + UNIT + r"\s+(?:of\s+)?(?P<label>(?:internal(?:\s+covered)?|covered(?:\s+internal)?|built|living|habitable|indoor)\s+"
-    r"(?:living\s+)?(?:area|space))\b", re.I)
-OWN_VALUE = re.compile(r"\s*(?:[:=\-–]|is\b|of\b)\s*\d", re.I)     # "... Internal area: 183 m²": the next item's label
-BARE_VALUE = re.compile(r"\s*\d")                                 # "185 m² covered area 300 m² plot": ambiguous
-# A covered-area figure for one part of the home ("Basement covered area: 40 m²", "ground floor
-# internal area 90 m²", "40 sq.m basement") is not the home's floor area. PART is read in the two words
-# before the label, AFTER right after the unit.
-PART = re.compile(
-    r"\b(?:basements?|cellars?|ground|first|second|upper|lower|top|floors?|levels?|mezzanine|attic|loft|"
-    r"veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|parking|stor(?:e|age)|"
-    r"roof|annexe?|guest|studio|pool|uncovered|semi[- ]covered)\b", re.I)
+# Built area from description text. Two readings, both biased to leave the area unset:
+#  - "Label: value" items (agents' spec lists): only a whole-home label ("Internal covered area",
+#    "Total covered", "Living space") counts, and not when a part of the home is named in the words
+#    leading to the label ("Basement - Internal area: 40 m²") or right after the value ("(garage)").
+#  - Prose: a sentence counts only when it names no part of the home at all ("The basement has an
+#    internal area of 40 m²" is skipped whole), and a number that is another field's value
+#    ("Plot size: 795 m² Covered area: N/A") is never borrowed.
+# Several different figures resolve to the one labelled internal / living (Cyprus "total covered"
+# areas add the covered verandas and garage), else to one total; otherwise nothing is set.
+LABEL = (r"(?:total\s+)?(?:internal(?:\s+covered)?|covered(?:\s+internal)?|built|living|habitable|indoor)"
+         r"(?:\s+living)?\s+(?:area|space|size)s?|total\s+covered(?:\s+areas?)?")
+QUALIFIER = r"(?:approx\.?\s*|approximately\s*|about\s*|circa\s*)?"
+ITEM = re.compile(r"(?<![A-Za-z])(?P<label>" + LABEL + r")\s*(?:[:=]|[-–—])\s*" + QUALIFIER + NUM + UNIT, re.I)
+PROSE = re.compile(r"(?<![A-Za-z])(?P<label>" + LABEL + r")\s+(?:is\s+|of\s+|totals?\s+|measures?\s+|amounts?\s+to\s+)?"
+                   + QUALIFIER + NUM + UNIT, re.I)
+# Number first: "185 m² covered area", "210 m² of internal living space".
+PROSE_FIRST = re.compile(NUM + UNIT + r"\s+(?:of\s+)?(?P<label>" + LABEL + r")(?![A-Za-z])", re.I)
+FIELD_VALUE = re.compile(r"(?:[:=]|[-–—])\s*" + QUALIFIER + r"$", re.I)   # the number is the previous field's value
+OWN_VALUE = re.compile(r"\s*(?:[:=\-–—]|is\b|of\b)\s*\d", re.I)        # the label has its own value
+BARE_VALUE = re.compile(r"\s*\d")                                       # a number on both sides: ambiguous
+PART_WORDS = (r"basements?|cellars?|floors?|levels?|mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|"
+              r"patios?|porch|pergola|garages?|carports?|parking|stor(?:e|age)|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|studio|pool|"
+              r"uncovered|semi[- ]covered|plot|land|garden|yard")
+PART = re.compile(r"\b(?:" + PART_WORDS + r")\b", re.I)
+OTHER = re.compile(r"\b(?:other|additional|extra|remaining|outdoor|external|exterior)\s*$", re.I)   # "Other Covered Areas: 28 m²"
+# Parts that disqualify a whole prose sentence. A plot, garden or pool is named alongside the home's
+# area all the time ("210 m² on a 600 m² plot"), so those only count right after a value (AFTER).
+SENTENCE_PART = re.compile(
+    r"\b(?:basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)s?|floor\s+\d|"
+    r"mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|parking|"
+    r"stor(?:e|age)(?:\s+rooms?)?|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|studio|uncovered|semi[- ]covered)\b", re.I)
+# A part named right after a value, unless it is the next item with its own value ("311 m² Plot Size - 795 m²").
 AFTER = re.compile(
-    r"\s*[(\[]?\s*(?:of\s+(?:the\s+)?|for\s+the\s+|in\s+the\s+)?(?:(?:un)?covered\s+|private\s+|large\s+)?"
-    r"(?:basements?|cellars?|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|garages?|stor(?:e|age)|roof\s*garden|plot|"
-    r"land|garden|annexe?|attic|loft)\b"
-    r"(?!\s*(?:size|area|space)?\s*[:=\-–]?\s*\d)", re.I)       # "311 m² Plot Size - 795 m²" is the next item
-# Where the area is, named after it in either word order: "40 m² of living space in the basement",
-# "covered area: 40 m² (basement)".
-INSIDE = re.compile(
-    r"\s*[(\[,]?\s*(?:(?:in|on|at|of|within)\s+(?:the\s+)?)?(?:basements?|cellars?|lower\s+ground|"
-    r"(?:ground|first|second|upper|lower|top)\s+(?:floor|level)|annexe?|guest\s*(?:house|apartment|suite)|attic|"
-    r"loft|studio|mezzanine)\b(?!\s*(?:area|size)?\s*[:=\-–]?\s*\d)", re.I)    # "... Ground Floor - 110 m²" is the next item
+    r"\s*[(\[,]?\s*(?:(?:of|for|in|on|at|within|including|incl\.?|with)\s+(?:the\s+|a\s+)?)?"
+    r"(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+)?"
+    r"(?:" + PART_WORDS.replace(r"|uncovered|semi[- ]covered", "") + r"|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level))\b"
+    # ...unless it is the next item with its own value: "Plot Size - 795 m²", "Roof Garden: 31.80 m²".
+    r"(?!\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b)?\s*\d|(?:\s+[A-Za-z]+){1,3}\s*(?:[:=]|\s[-–—])\s*\d)", re.I)
 WHOLE = re.compile(r"\b(?:internal|living|habitable|indoor)\b", re.I)
-TOTAL = re.compile(r"\b(?:total|overall|whole|entire)\b", re.I)
+TOTAL = re.compile(r"\b(?:total|overall)\b", re.I)
+BULLET = re.compile(r"\s[-–•]\s(?=[A-Z])")
+# A bullet ending in where-in-the-house heads the next one: "Basement - Internal area 40 m²".
+HEADING = re.compile(r"\b(?:basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)|"
+                     r"annexe?|guest\s*(?:house|apartment|suite|wing)|studio|attic|loft|mezzanine)\s*$", re.I)
+# Sentence ends, also where agents run them together: "19%.Areas:", "NeighbourhoodThe villa".
+SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(?=[A-Z][a-z])")
 
 
-def words_before(text, start, n=2):
-    """The last `n` words before `start` in the same list item or clause."""
-    # A colon stays inside: "Basement: internal area 40 m²" names the basement.
-    head = re.split(r"[.;!?()\[\]|•·,]|\s[-–—]\s|\band\b|\bplus\b|\d", text[max(0, start - 60):start])[-1]
-    return " ".join(head.split()[-n:])
+def run_before(text, start, width=50):
+    """The words leading up to `start` since the last number or sentence end ("Basement - ")."""
+    head = text[max(0, start - width):start]
+    return re.split(r"\d|[.;!?]\s|[()\[\]]", head)[-1]
 
 
 def desc_built(text):
-    """The home's built m² from description sentences, or None when absent or ambiguous. Several
-    whole-home figures resolve to the one labelled internal / living (Cyprus "total covered" areas add
-    the covered verandas and garage), else to the one labelled total; otherwise nothing is set."""
+    """The home's built m² from description text, or None when absent, a part of the home, or ambiguous."""
     text = text.replace("\u03a4", "T")          # a Greek capital tau typed for "Total"
-    seen, ambiguous = [], set()
-    for m in DESC_BUILT_FIRST.finditer(text):
-        if OWN_VALUE.match(text, m.end()):
+    seen = []
+    for m in ITEM.finditer(text):
+        lead = run_before(text, m.start("label"))
+        if PART.search(lead) or OTHER.search(lead) or PART.search(m.group("label")) or AFTER.match(text, m.end()):
             continue
-        if BARE_VALUE.match(text, m.end()):
-            ambiguous.add(m.start("label"))      # a number on both sides of the label: which one is it?
+        if (x := plausible(num(m, 2), BUILT)) is not None:
+            seen.append((x, m.group("label")))
+    # Dash bullets ("- Internal area 245 m² - Covered veranda 8 m²") are judged one at a time, except
+    # after a one-word part heading ("Basement - internal area 40 m²").
+    bullets = []
+    for sentence in SENTENCE_END.split(text):
+        items = BULLET.split(sentence)
+        bullets += [b for i, b in enumerate(items) if not (i and HEADING.search(items[i - 1]))]
+    for sentence in bullets:
+        if SENTENCE_PART.search(sentence):
             continue
-        lead = words_before(text, m.start()) + " " + m.group("label")
-        if not PART.search(lead) and not INSIDE.match(text, m.end()) and (x := plausible(num(m), BUILT)) is not None:
-            seen.append((x, lead))
-    for m in DESC_BUILT.finditer(text):
-        if m.start() in ambiguous:
-            continue
-        lead = words_before(text, m.start()) + " " + m.group(0)[:m.group(0).find(m.group(1))]
-        if PART.search(lead) or AFTER.match(text, m.end()) or INSIDE.match(text, m.end()):
-            continue
-        if (x := plausible(num(m), BUILT)) is not None:
-            seen.append((x, lead))
+        ambiguous = set()
+        for m in PROSE_FIRST.finditer(sentence):
+            if FIELD_VALUE.search(sentence[:m.start()]) or OWN_VALUE.match(sentence, m.end()):
+                continue
+            if BARE_VALUE.match(sentence, m.end()):
+                ambiguous.add(m.start("label"))
+                continue
+            if PART.search(run_before(sentence, m.start())) or PART.search(m.group("label")):
+                continue
+            if (x := plausible(num(m), BUILT)) is not None:
+                seen.append((x, m.group("label")))
+        for m in PROSE.finditer(sentence):
+            if m.start("label") in ambiguous or AFTER.match(sentence, m.end()):
+                continue
+            lead = run_before(sentence, m.start("label"))
+            if PART.search(lead) or OTHER.search(lead):
+                continue
+            if (x := plausible(num(m, 2), BUILT)) is not None:
+                seen.append((x, m.group("label")))
     values = {x for x, _ in seen}
     if len(values) <= 1:
         return values.pop() if values else None
     for kind in (WHOLE, TOTAL):
-        picked = {x for x, lead in seen if kind.search(lead)}
+        picked = {x for x, label in seen if kind.search(label)}
         if len(picked) == 1:
             return picked.pop()
     return None
