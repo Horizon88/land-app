@@ -3358,12 +3358,14 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "scripts/snowrecon_honshu_dem5a_tiles.json": "69efc97f009496ec071f373dd4e9fe955e7f0bda7ee9ce998b9eeeb10b5a2e09",
+    "docs/snowrecon_honshu_dem5a.json": "052f436fc4e668aecdd709c51cb4e1de62fdcaf3bfc9d967b6db812f8db0ea6d",
     "scripts/snowrecon_honshu_amx_sources.json": "031e3ee7a6cadb46dfa7ea4f30ce745f642f4c2bfee06c8e19009b99b1989100",
-    "docs/snowrecon_honshu_amx.json": "dbb9c9f07df83213baa7cad17d26c1fd2a523e1cc96a40d30e62dd2402fa2555",
+    "docs/snowrecon_honshu_amx.json": "7ae0c49373b1cab440686200cc6df45e072e1256b97b881a94ccb530cc731218",
     "scripts/snowrecon_honshu_nishiwaga_tiles.json": "b1cddecea2b1a26c92ab2ba5a6ccad3f87cc8768b3a48914e6b7eca410243cf8",
-    "docs/snowrecon_honshu_cardlots.json": "029d54109dce2f0c8509990a0955b53f3604eed80e15e016b0650dbf1e6df12e",
+    "docs/snowrecon_honshu_cardlots.json": "4e129f9b304cf835a7792c58b55be331bfe5f27300298ecef673029aab97c674",
     "scripts/snowrecon_honshu_sweep_resume_sources.json": "a6c9327b6e23c5df5358ed1e9443a588027936ce0532b7967b19767659592ded",
-    "docs/snowrecon_honshu_sweep.json": "b2125fc76c5b9928a9dec6a57a4cd10e547962d3444fe43514182ff992e6f465",
+    "docs/snowrecon_honshu_sweep.json": "a05a26d89726417a36eecf92dcbdbbd8a51ec8dcbb34d3cc6879c81d15917821",
     "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
     "docs/snowrecon_honshu_sweep_packet.csv": "cd35288b53feaa04b40c7b984b69f8b64b98cb844f8640392d42ba956b2cf8e4",
     "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
@@ -3375,6 +3377,8 @@ HONSHU_CLOSED_DIGESTS = {
 }
 
 def main():
+    import snowrecon_honshu_dem5a as triage
+    triage.public_check()
     import snowrecon_honshu_amx as amx
     amx.check(amx.s.inputs.cached_payload(amx.OUT))
     import snowrecon_honshu_nishiwaga
