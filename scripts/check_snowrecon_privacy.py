@@ -2079,6 +2079,17 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_otaru_r142():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".csv", "_method.md"):
+        path = DOCS / ("snowrecon_otaru_r142" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "b54c426071cd52c290257a5ff903a9ed975b5496cc266e5c8823148dd590d294", "Run 142 dossier")
+
+
 def check_snow_r141():
     """The private lookup request never enters the public survey."""
     import hashlib
@@ -2092,7 +2103,7 @@ def check_snow_r141():
     refs = [ref for x in d["sites"].values() for ref in x["refs"]]
     refs.extend(x["ref"] for x in d["neighbours"]["parcels"].values())
     require(all(set(ref) == {"所在", "地番"} for ref in refs), "Run 141 parcel references")
-    require(digest.hexdigest() == "c766e203d19af9ba779fb17db8edcb5251b3b358fae91423a6828c051f3925c8", "Run 141 evidence")
+    require(digest.hexdigest() == "ebeebab531ebb18a8e23db75ae0977fd058ab211e1e34618542f52192b1ed6d8", "Run 141 evidence")
 
 
 def check_free_base():
@@ -3541,6 +3552,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_otaru_r142()
     check_snow_r141()
     check_free_base()
     check_tbar_road()

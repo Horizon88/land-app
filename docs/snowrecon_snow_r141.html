@@ -190,6 +190,7 @@
   <script src="vendor/leaflet.js"></script>
   <script src="snowrecon_map.js"></script>
   <script>
+    const sobetsu = "Snow evidence (Run 141): Below floor, 129.48–129.49 cm vs 159.41 cm, 8/98 station-years at or above the floor. G02-12 live mesh passes; evidence only.";
     const $ = (s) => document.getElementById(s),
       pick = $("pick"),
       map = L.map("map", { scrollWheelZoom: false }),
@@ -287,6 +288,7 @@
             "caution",
           );
           add(h, "small", x.notice);
+          if (x.town === "壮瞥町") p(h, sobetsu, "caution");
           const stations = Object.keys(x.km).sort((a, b) => x.km[a] - x.km[b]);
           function draw(local) {
             ink.clearLayers();
@@ -607,7 +609,7 @@
               a.lots.length,
               fmt(a.methods[best].adjusted_cm),
               fmt(a.lower),
-              a.verdict,
+              a.town === "壮瞥町" ? sobetsu : a.verdict,
             ];
           }),
         );

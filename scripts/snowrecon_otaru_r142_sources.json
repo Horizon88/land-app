@@ -1,0 +1,42 @@
+{
+  "A09.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A09/A09-18/A09-18_01_GML.zip",
+    "date": "2026-12-31",
+    "sha256": "ca75d823f2406415f6a628aa564a7d848f4b2f3349c74bc050802ea3c94128dc"
+  },
+  "A29.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A29/A29-19/A29-19_01_GML.zip",
+    "date": "2026-12-31",
+    "sha256": "3375b81bf485cd8f59360cc0bce0eef45f170bc39bc35896323d0df110c76f9c"
+  },
+  "A30a5.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A30a5/A30a5-11/A30a5-11_6441-jgd_GML.zip",
+    "date": "2026-12-31",
+    "sha256": "9aa7c5929073165f10a4641e92dad7c1a261d26e47017459adbeb4f6a15cb5ca"
+  },
+  "A3325.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A33/A33-25/A33-25_01_SHP.zip",
+    "date": "2026-12-31",
+    "sha256": "08d2f366e0b463ac43c7ef7678b1b8ea98ffa361bfb45eaa900aa256fbeb8e1a"
+  },
+  "A45shp.zip": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/data/A45/A45-24/A45-24_01_SHP.zip",
+    "date": "2026-12-31",
+    "sha256": "4d02322ab724099d140e805b5d4f8bce5111d0a6686212d2b9399c928a328c00"
+  },
+  "snow": {
+    "url": "https://www.city.otaru.lg.jp/docs/2020111600065/",
+    "date": "2026-12-31",
+    "sha256": "f2a0c7aa3e8a61c9ac076dfd998431da2d31249e5a218cecb129d5550a591323"
+  },
+  "codes": {
+    "url": "https://nlftp.mlit.go.jp/ksj/gml/codelist/UrbanPlanningAreaCd_2019.html",
+    "date": "2026-12-31",
+    "sha256": "f79649f123996e8dfb358b241ce8c22a15806bf10c8691167c039d7d2ff8587e"
+  },
+  "fees": {
+    "url": "https://www1.touki.or.jp/getting-started/",
+    "date": "2026-12-31",
+    "sha256": "f5acd1f743201abb033f8192a1ff4452a54ac3808328fe49a579338cf145c069"
+  }
+}

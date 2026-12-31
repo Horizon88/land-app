@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>見晴町 • Otaru site dossier</title
+  ><link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1080px;
+      padding: 20px;
+      background: #f5f6f1;
+      color: #172f33;
+      font: 16px/1.52 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header,
+    section,
+    details {
+      padding: 18px 0;
+      border-bottom: 1px solid #bdcfca;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.45em 0;
+    }
+    h1 {
+      font: bold clamp(29px, 5vw, 51px) Georgia;
+    }
+    small,
+    a,
+    summary {
+      color: #175f58;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    select,
+    button {
+      font-size: 15px;
+      max-width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #729991;
+      background: white;
+      color: #173639;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="true"] {
+      background: #134f4b;
+      color: white;
+    }
+    #map {
+      height: clamp(330px, 54vh, 560px);
+      background: #e7edeb;
+      overflow-wrap: normal;
+      margin-top: 14px;
+    }
+    #buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .scroll {
+      overflow: auto;
+      margin: 12px 0;
+    }
+    table {
+      background: white;
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      min-width: 108px;
+      padding: 8px;
+      border-bottom: 1px solid #dce6df;
+      overflow-wrap: normal;
+    }
+    th {
+      background: #e3ece7;
+    }
+    .note {
+      background: #fff2d7;
+      border-left: 4px solid #aa5a12;
+      padding: 12px;
+    }
+    .arrow {
+      color: #972918;
+      font-size: 18px;
+      line-height: 16px;
+    }
+    .leaflet-tooltip {
+      font-weight: bold;
+    }
+    #tag {
+      color: #9d4113;
+      font-weight: bold;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+    a {
+      font-weight: 650;
+    }
+    @media (max-width: 500px) {
+      body {
+        padding: 13px;
+      }
+      td {
+        min-width: 88px;
+      }
+    }
+  </style>
+  <header>
+    <small>SNOWRECON　/　142　 ·　 SITE DOSSIER</small>
+    <h1>小樽市 見晴町</h1>
+    <div id="tag"></div>
+    <p>
+      One location, eight Supported configurations. Run 141’s seven successful
+      neighbour shapes include two of the three original sites. Adding the
+      original four-lot seed gives eight distinct lot sets.
+    </p>
+    <select id="pick" aria-label="Configuration"></select>
+  </header>
+  <section id="summary"></section>
+  <div id="map"></div>
+  <div id="buttons"></div>
+  <small
+    >North up · green lots · red lift · blue return · gold cat routes · dashed
+    black straight road leg. Tap a lot for its number. Zoom out for regional
+    hazards. Orange cells show release angles and arrows point downhill.</small
+  >
+  <main id="evidence"></main>
+  <footer>
+    <p>
+      <a href="snowrecon_otaru_r142.json">Full measurements</a> ·
+      <a href="snowrecon_otaru_r142.csv">Shortlist lot references</a> ·
+      <a href="snowrecon_otaru_r142_method.md">Selection rule</a>
+    </p>
+  </footer>
+  <script src="vendor/leaflet.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      map = L.map("map", { preferCanvas: true, attributionControl: false }),
+      ink = L.layerGroup().addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    function add(parent, tag, text, cls) {
+      const n = document.createElement(tag);
+      n.textContent = text ?? "";
+      if (cls) n.className = cls;
+      parent.append(n);
+      return n;
+    }
+    function table(parent, head, rows) {
+      const t = add(add(parent, "div", "", "scroll"), "table");
+      for (const [i, row] of [head, ...rows].entries()) {
+        const tr = add(t, "tr");
+        for (const text of row) add(tr, i ? "td" : "th", text);
+      }
+    }
+    const lat = ([x, y]) => [y, x],
+      designation = (i) =>
+        ["Primary", "Alternate 1", "Alternate 2"][i] || "Other " + (i + 1);
+    fetch("snowrecon_otaru_r142.json")
+      .then((r) => r.json())
+      .then((d) => {
+        const ref = (i) => d.parcels[i].ref.地番,
+          ids = d.rows.map((x) => x.id),
+          pick = $("pick");
+        d.rows.forEach(
+          (x, i) =>
+            (add(
+              pick,
+              "option",
+              designation(i) +
+                " · " +
+                x.id.slice(0, 12) +
+                " · " +
+                x.lots.length +
+                " lots",
+            ).value = x.id),
+        );
+        pick.onchange = () => (location.hash = pick.value);
+        function render() {
+          let id = location.hash.slice(1) || ids[0],
+            i = ids.indexOf(id),
+            x = d.rows[i];
+          const h = $("summary"),
+            e = $("evidence"),
+            b = $("buttons");
+          for (const node of [h, e, b]) node.replaceChildren();
+          ink.clearLayers();
+          delete document.body.dataset.ready;
+          pick.value = id;
+          if (!x) {
+            $("tag").textContent = "Unknown configuration. Choose a site.";
+            return;
+          }
+          $("tag").textContent = x.notice;
+          const line = (parent, text) => add(parent, "p", text),
+            section = (title) => {
+              const n = add(e, "details");
+              add(n, "summary", title);
+              return n;
+            };
+          add(h, "h2", designation(i) + " · " + x.lots.map(ref).join(" + "));
+          const stats = add(h, "div", "", "stats");
+          for (const [name, v] of [
+            ["Return median", x.median + " m"],
+            ["Snow estimate", x.snow + " cm"],
+            ["Road reach", x.road + " m"],
+          ]) {
+            const box = add(stats, "span", name + " ");
+            add(
+              box,
+              "strong",
+              Number.parseFloat(v).toFixed(2) + " " + v.split(" ")[1],
+            );
+          }
+          line(
+            h,
+            "Supported · G02-22 difference, lower bound " +
+              x.lower +
+              " cm against 159.41 cm. Paired error 2.5733 cm, bias 0.0246 cm across 49 folds.",
+          );
+          add(
+            h,
+            "p",
+            "Only " +
+              x.years.hits +
+              " of 103 adjusted station-years reached the floor (15–17 across the site). Meshes may include held-out stations, so leave-one-out error may understate uncertainty.",
+            "note",
+          );
+          line(
+            h,
+            "Six approaches intersect A33 warning zones. The primary and first alternate avoid them. The four-lot primary matches the five-lot b0c30781c359 on median, exposure and road reach. It needs one fewer lot. All other options have a lower median.",
+          );
+          add(h, "a", "Station evidence ↗").href =
+            "snowrecon_snow_r141.html#" + id;
+          function toggle(name, layer, on = false) {
+            const btn = add(b, "button", name);
+            function set(v) {
+              btn.setAttribute("aria-pressed", String(v));
+              if (v) ink.addLayer(layer);
+              else ink.removeLayer(layer);
+            }
+            btn.onclick = () => set(!ink.hasLayer(layer));
+            set(on);
+          }
+          function outline(keys, color) {
+            return L.featureGroup(
+              keys.map((j) =>
+                L.geoJSON(d.parcels[j].geometry, {
+                  style: { color, weight: 2, fillOpacity: 0.12 },
+                }).bindTooltip(ref(j)),
+              ),
+            );
+          }
+          const lots = outline(x.lots, "#127459");
+          toggle("Lots", lots, true);
+          toggle("Neighbours", outline(Object.keys(x.neighbours), "#697792"));
+          const lines = L.featureGroup();
+          for (const [k, path] of Object.entries(x.paths))
+            L.polyline(path.map(lat), {
+              weight: 3,
+              color:
+                { lift: "#d13117", return: "#1858bc", road: "#162b2f" }[k] ||
+                "#b07606",
+              dashArray: k === "road" ? "5 4" : null,
+            })
+              .bindTooltip(k)
+              .addTo(lines);
+          L.circleMarker(lat(x.point), {
+            radius: 6,
+            color: "#142933",
+            fillOpacity: 1,
+          })
+            .bindTooltip("Base / station")
+            .addTo(lines);
+          toggle("Routes", lines, true);
+          toggle(
+            "Hazards",
+            L.geoJSON(Object.values(d.hazards), {
+              style: { color: "#9a316b" },
+            }),
+            true,
+          );
+          const cells = L.layerGroup();
+          x.terrain.cells.forEach(([lon, y, a], index) => {
+            L.circle([y, lon], {
+              radius: 1.6,
+              stroke: false,
+              fillColor: "#df5824",
+              fillOpacity: 0.6,
+            }).addTo(cells);
+            if (index % 45 === 0)
+              L.marker([y, lon], {
+                interactive: false,
+                icon: L.divIcon({
+                  className: "arrow",
+                  html:
+                    '<div style="transform:rotate(' +
+                    Number(a) +
+                    'deg)">↑</div>',
+                }),
+              }).addTo(cells);
+          });
+          toggle("Release cells", cells);
+          map.fitBounds(lots.getBounds().extend(lines.getBounds()), {
+            padding: [15, 15],
+          });
+          add(e, "h2", "Access needs verification");
+          const road = x.access,
+            gs = road.gsi;
+          line(
+            e,
+            "Lift base and CR-B station coincide. OSM " +
+              road.highway +
+              " way " +
+              road.way +
+              " is " +
+              road.distance_m +
+              " m away. Nearest cached GSI public class " +
+              gs.rdCtg +
+              " (" +
+              gs.rnkWidth +
+              ") at " +
+              gs.distance_m +
+              " m. " +
+              Object.values(d.rdcl).filter((v) => v === "not cached").length +
+              " of " +
+              Object.keys(d.rdcl).length +
+              " tiles missing. This cannot confirm a public connection.",
+          );
+          line(
+            e,
+            "Public access across the strip unverified. Road status and winter service unknown. The municipal snow-clearing directory does not establish service on this leg. A straight connection does not establish a driveable route.",
+          );
+          if (x.questions.includes("Mapped hazard"))
+            add(
+              e,
+              "p",
+              "A33 warning zone crosses the approach. Check the leg lengths below before considering access.",
+              "note",
+            );
+          line(e, "Open questions · " + x.questions.join(" · "));
+          let n = section("Whole site · lift, return and crossing lots");
+          line(
+            n,
+            "T-bar " +
+              x.lift.length_m +
+              " m, gain " +
+              x.lift.gain_m +
+              " m. CR-B median " +
+              x.median +
+              " m, p25 " +
+              x.p25 +
+              " m.",
+          );
+          table(
+            n,
+            ["Lot", "Roles", "Low m", "High m"],
+            x.lots.map((j) => [
+              ref(j),
+              x.roles[j].join(", "),
+              d.parcels[j].z_min,
+              d.parcels[j].z_max,
+            ]),
+          );
+          table(
+            n,
+            [
+              "Leg",
+              "Lots crossed (m) · * outside",
+              "Unmapped m",
+              "A33 crossing m",
+            ],
+            Object.entries(x.dependencies).map(([k, v]) => [
+              k,
+              v.lots
+                .map((q) => (q.external ? "*" : "") + q.地番 + " · " + q.m)
+                .join(" / "),
+              v.unmapped_m,
+              v.hazard_m,
+            ]),
+          );
+          line(
+            n,
+            "Crossings identify possible rights needed. Unmapped lengths have no confirmed land class. No outside lot is assumed available.",
+          );
+          n = section("Slope warning · release angles and exposure");
+          line(
+            n,
+            x.steep +
+              "% over 35°, longest " +
+              x.longest +
+              " m. Both cat legs and the return avoid sustained >35° cells on the 16 site grids, counting touches. Outside-site travel needs field review. Steep exposure above return " +
+              x.above_return +
+              " m², lift " +
+              x.above_lift +
+              " m².",
+          );
+          line(
+            n,
+            "DEM1A at 3 m · 30–45° cells higher than the nearest route cell within 100 m, including outside the property. Arrows show local downslope direction only. This screen cannot predict avalanche runout. Coverage " +
+              x.terrain.coverage * 100 +
+              "%.",
+          );
+          table(
+            n,
+            ["Leg", "Release screen m²"],
+            Object.entries(x.terrain.release_m2),
+          );
+          n = section("Forest, agriculture and zoning · m²");
+          line(
+            n,
+            "All selected lots remain clearable under the survey rules. 保安林 (hoan) is a stop. A13 kokuyu is national forest. 道有林 uses confirmed municipal absence in the prefectural table. Existing accept_a13_outside handling is unchanged.",
+          );
+          line(
+            n,
+            "A13 private_plan is 5条森林. Clearing over 1 ha typically needs 林地開発許可. Check " +
+              x.lots
+                .filter((j) => d.parcels[j].zones.private_plan > 0)
+                .map(ref)
+                .join(", ") +
+              ". 市街化調整区域 requires local review. No permission is assumed.",
+          );
+          for (const j of x.lots) {
+            const q = d.parcels[j];
+            table(
+              n,
+              ["Lot " + ref(j), q.kind + " · m²"],
+              Object.entries({ ...q.zones, ...q.cover }),
+            );
+          }
+          n = section("Getting there · straight-line km");
+          line(
+            n,
+            "The first three categories all resolve to Sapporo Okadama Airport. No cached road distances available.",
+          );
+          table(
+            n,
+            ["Category", "Destination", "km"],
+            Object.entries(x.travel).map(([k, v]) => [k, ...v]),
+          );
+          n = section("Resorts, buildings and rule 10");
+          line(
+            n,
+            "Nearest mapped ski boundary " +
+              x.ski_m +
+              " m, piste or lift " +
+              x.piste_m +
+              " m. Zero area overlap and no piste or lift intersection. OpenSkiMap status is a snapshot.",
+          );
+          table(
+            n,
+            ["Area", "Status", "Distance m"],
+            x.resorts.map((v) => [v.name, v.status, v.distance_m]),
+          );
+          line(
+            n,
+            "No mapped buildings on site. OSM building ways only, no cached GSI building layer. Subdivision mapping not available. Resort, club, parent and developer affiliation, assessed value and sale status unknown. No registry request or grouping.",
+          );
+          table(
+            n,
+            [
+              "Region",
+              "Building ways",
+              "Per ha",
+              "m²",
+              "Residential, commercial or construction polygons (OSM way IDs)",
+            ],
+            Object.entries(x.density).map(([k, v]) => [
+              k,
+              v.count,
+              v.per_ha,
+              v.m2,
+              v.development_ways.join(", ") || "None mapped",
+            ]),
+          );
+          n = section(
+            "Adjoining lots · " +
+              Object.keys(x.neighbours).length +
+              " here, 18 across eight sites",
+          );
+          line(
+            n,
+            "All 18 re-derived within 5 m. Eight positive gaps include 325-1 and 325-2 only on bcc1f064d406. No road or waterway crosses the shortest gap segments in the mapped ways. Strip status unknown. Zero gap and zero edge indicate point contact. The wider 167 parcel remains ski-through only due to hoan.",
+          );
+          table(
+            n,
+            [
+              "Lot",
+              "Possible roles",
+              "Edge m",
+              "Gap m",
+              "Overlap m²",
+              "Kind / blocks",
+              "Elevation m",
+              "Building m²",
+              "Road distance / inside m",
+              "Ski / piste m",
+            ],
+            Object.entries(x.neighbours).map(([j, q]) => {
+              const v = d.parcels[j];
+              return [
+                ref(j),
+                q.roles.join(", ") || "None by elevation or road",
+                q.shared_m,
+                q.gap_m + (q.strip ? " unknown" : ""),
+                q.overlap_m2,
+                v.kind + " " + v.blocks.join(", "),
+                v.z_min + " – " + v.z_max,
+                v.building_m2,
+                v.road_m + " / " + v.road_inside_m,
+                v.area_m + " / " + v.piste_m,
+              ];
+            }),
+          );
+          n = section("All 18 neighbours · contact index");
+          const all = new Set(d.rows.flatMap((t) => Object.keys(t.neighbours)));
+          table(
+            n,
+            [
+              "Lot",
+              "Kind",
+              "Contacts · site / edge m / gap m / overlap m²",
+              "Protected forest m²",
+            ],
+            [...all].map((j) => [
+              ref(j),
+              d.parcels[j].kind,
+              d.rows
+                .filter((t) => t.neighbours[j])
+                .map((t) => {
+                  const y = t.neighbours[j];
+                  return [
+                    t.id.slice(0, 12),
+                    y.shared_m,
+                    y.gap_m,
+                    y.overlap_m2,
+                  ].join(" / ");
+                })
+                .join(" • "),
+              d.parcels[j].zones.hoan,
+            ]),
+          );
+          n = section("Selection · exact differences from primary");
+          line(
+            n,
+            "First unequal column decides. Positive return deficit means less vertical. Other differences are alternative minus primary.",
+          );
+          table(
+            n,
+            [
+              "Configuration",
+              "Questions Δ",
+              "Median deficit m",
+              "Exposure Δ m²",
+              "Road Δ m",
+              "Lots Δ",
+            ],
+            d.rows.map((t) => [t.id.slice(0, 12), ...t.delta]),
+          );
+          line(
+            n,
+            "159 add/swap trials, including 19 six-lot proposals above the five-lot cap. 120 distinct in-cap shapes. No lift search hit its cap. No additional pair search in this dossier.",
+          );
+          table(
+            n,
+            [
+              "Parent",
+              "Added",
+              "Removed",
+              "Decision",
+              "Reason",
+              "Median Δ m",
+              "Pieces / gaps m",
+              "Lift profiles tested",
+            ],
+            d.trials.map((t) => [
+              t.parent.slice(0, 12),
+              ref(t.add),
+              t.remove ? ref(t.remove) : "—",
+              t.status || "untested",
+              t.reason || t.stop,
+              t.delta?.median ?? "—",
+              t.stop
+                ? "—"
+                : d.trial_evidence[t.shape].pieces +
+                  " / " +
+                  d.trial_evidence[t.shape].gaps_m.join(", "),
+              d.trial_evidence[t.shape]?.profiled ?? "—",
+            ]),
+          );
+          n = section("Sources · dates and SHA-256");
+          line(
+            n,
+            "Dates record verification or source retrieval. Vintages appear in filenames. OSM © OpenStreetMap contributors. Hazard overlays use MLIT A33 and the A30a5 mesh. The mesh is not an avalanche inventory.",
+          );
+          for (const [k, v] of Object.entries(d.sources)) {
+            let el = add(n, v.url ? "a" : "b", k + " · " + v.date);
+            if (v.url) el.href = v.url;
+            line(n, v.sha256);
+          }
+          line(
+            n,
+            "MOJ 01203 · " + d.archive.bytes + " bytes · " + d.archive.sha256,
+          );
+          document.body.dataset.ready = id;
+        }
+        onhashchange = render;
+        render();
+      })
+      .catch((err) => {
+        $("tag").textContent = "Evidence could not be loaded.";
+        throw err;
+      });
+  </script>
+</html>
