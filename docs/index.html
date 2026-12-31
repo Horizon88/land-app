@@ -1306,7 +1306,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const entry=slopeEvidence[id];
     if(!entry)return '';
     const alternatives=entry.alternatives.length?`<details><summary>Compare slopes · ${entry.alternatives.length} layouts</summary>${entry.alternatives.map(line=>'<p>'+escHtml(line)+'</p>').join('')}</details>`:'';
-    return `<section class="snow-metrics" data-us-exposure style="overflow-wrap:anywhere"><strong>Terrain exposure</strong> · ${escHtml(entry.summary)}${alternatives}</section>`;
+    return `<section class="snow-metrics" data-us-exposure style="overflow-wrap:anywhere"><strong>Terrain exposure</strong> · ${escHtml(entry.summary)}${entry.block?`<details data-block-comparison><summary>Same-owner block comparison</summary>${entry.block.map(line=>'<p>'+escHtml(line)+'</p>').join('')}</details>`:''}${alternatives}</section>`;
   }
   const neighbourEvidence=await readJSON('snowrecon_us/neighbour-evidence.json').catch(()=>({}));
   Object.assign(neighbourEvidence,await readJSON('snowrecon_us/blocks-ut-nv-id.json').catch(()=>({})));
