@@ -27,7 +27,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.fill('#search','040570001');
  assert.equal(await page.locator('#changes details').count(),4);
  await page.fill('#search','');
- await page.check('#held');
+ assert.equal(await page.locator('#changes summary').filter({hasText:'Discretion with steep review · Check avalanche exposure'}).count(),6);
+ await page.selectOption('#held','hold');
+ assert.match(await page.innerText('#page'),/of 60$/);
+ assert.equal(await page.locator('#changes summary').filter({hasText:'Held · '}).count(),6);
+ await page.selectOption('#held','all');
  assert.match(await page.innerText('#page'),/of 577$/);
  assert.deepEqual(errors,[]);
  console.log(width,'OK');

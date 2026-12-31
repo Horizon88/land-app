@@ -39,7 +39,8 @@ def test_m1():
         )
 
     for miss in (1.78, 1.780029296875, 5, 5.0000000001, 5.74):
-        assert verdict(miss) == "fail"
+        assert verdict(miss, discretion_with_steep_review=False) == "fail"
+        assert verdict(miss) == ("discretion_with_steep_review" if miss <= 5 else "fail")
         flag = dict(discretion_with_steep_review=True)
         assert verdict(miss, **flag) == (
             "discretion_with_steep_review" if miss <= 5 else "fail"
@@ -52,7 +53,7 @@ def test_m1():
     assert not gate.steep_discretion(
         dict(d["inputs"], ski_ac_above_floor=None), True, True, True
     )
-    assert not gate.steep_discretion(d["inputs"], True, True)
+    assert gate.steep_discretion(d["inputs"], True, True)
 
 
 @pytest.mark.parametrize("flag", [True, False])
