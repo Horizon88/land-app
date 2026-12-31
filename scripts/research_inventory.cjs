@@ -56,7 +56,7 @@ async function inventory() {
         return snowCatalog().map(({id,rows})=>{
           const options=rows.map(rankedOption), groups=landRank.lands(options);
           return {id,options:options.map(o=>({
-            id:o.r.snowrecon_id,score:o.total,blocked:o.blocked,fields:o.facts,sources:o.sources,
+            id:o.r.snowrecon_id,searchOnly:!!o.searchOnly,wholeLots:o.r.surveyArea?.lots.length,score:o.searchOnly?null:o.total,blocked:o.blocked,fields:o.facts,sources:o.sources,
             survey:o.survey,ceiling:o.ceiling,concern:o.concern,steepReview:o.steepReview,
             landStatus:o.landStatus,routeDrop:o.routeDrop,country:o.r.cf,location:o.r.review?.town||o.r.review?.area||o.r.metrics?.municipality||
               snowValues.get(o.r.snowrecon_id)?.area||o.r.rg,hidden:!!o.r.rejected&&o.survey?.status!=='failed'
@@ -91,7 +91,7 @@ async function inventory() {
           largest[id]=Math.max(0,...shown.map(g=>g.length));
           for(const [index,group] of shown.entries()){
             const head=group[0];
-            leaders.push(head);
+            if(!head.searchOnly) leaders.push(head);
             for(const [i,o] of group.entries()){
               if(!liked.has(o.r.snowrecon_id)) continue;
               validation.push({id,rank:index+1,leader:head.r.snowrecon_id,option:i+1,options:group.length,
@@ -110,6 +110,13 @@ async function inventory() {
         return {report,top,validation,tabs,largest};
       }
       return snowCatalog().map(({id,rows})=>[id,rows.map(row=>{
+        if(row.surveyArea||landRank.searchOnly(row)){
+          const a=row.surveyArea, o=rankedOption(row);
+          return [SnowReconMap.plotId(row),row.lat,row.lon,a?.geometry||null,
+            {tier:o.searchOnly?'search area':o.blocked?'Not a lead':'whole lots',
+             lots:o.facts.lots??null,area:a?.area??null,vertical:o.facts.vertical??null,
+             back:o.facts.back??null,vote:row.u}];
+        }
         const values=snowValues.get(row.snowrecon_id);
         return [SnowReconMap.plotId(row),row.lat,row.lon,
           row.plotGeometry||row.westGeometry||row.review?.geometry||values?.geometry||null,

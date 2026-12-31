@@ -29,7 +29,9 @@ assert.equal(rows.length,2);
         assert.ok((await note.innerText()).includes(lines[id]),id);
         if(id.startsWith('OBW-')){
           const story=await page.locator('.snow-story').first().innerText();
-          assert.match(story,/149\.9532470703125 m, 0\.0467529296875 m short of 150 m/);
+          assert.match(story,/1 m lidar return drops 149\.95 m, 0\.05 m short of 150 m/);
+          assert.doesNotMatch(story,/150\.38|Failed intermediate checks|\d+\.\d{3,}/);
+          assert.match(await note.innerText(),/return 149\.9532470703125 m — 0\.0467529296875 m under 150 m/);
           assert.match(story,/discretionary review only/);
           assert.doesNotMatch(story,/passed the terrain screen/);
           assert.ok(lines[id].includes('return 149.9532470703125 m'));

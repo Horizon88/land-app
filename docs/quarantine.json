@@ -9726,7 +9726,22 @@
   "pano_deg": 0,
   "relief_m": 8,
   "view_v": 3,
-  "view_score": 66
+  "view_score": 66,
+  "first_seen": "2026-10-26",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 17,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -9762,7 +9777,22 @@
   "pano_deg": 0,
   "relief_m": 11,
   "view_v": 3,
-  "view_score": 35
+  "view_score": 35,
+  "first_seen": "2026-10-26",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 15,
+  "rank_tier": "weak"
  },
  {
   "cf": "Costa Rica",
@@ -11052,11 +11082,21 @@
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
   "ski_lifts": 3,
-  "cat_vert": 105,
-  "cat_vert3": 124,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
-  "cat_score": 9
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 30,
+  "distress_breakdown": [
+   [
+    "on-market \u2265365d",
+    30
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11085,11 +11125,21 @@
   "coast_km": null,
   "ski_km": null,
   "ski_r": "",
-  "cat_vert": 8,
-  "cat_vert3": 35,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
-  "cat_score": 5
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11341,7 +11391,7 @@
   "rb": "src:mirr",
   "source": "Mirr Ranch Group",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-18",
   "loc_approx": false,
   "state": "WY",
   "m2": 36178928.4,
@@ -11350,7 +11400,15 @@
   "upm": 0.097,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "days_on_market": 13,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11409,7 +11467,7 @@
   "rb": "src:livewater",
   "source": "Live Water Properties",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-18",
   "loc_approx": false,
   "state": "WA",
   "m2": 202343000.0,
@@ -11418,7 +11476,15 @@
   "upm": 0.043,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "days_on_market": 13,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "Paraguay",
@@ -11504,7 +11570,7 @@
   "m2": 8400000.0,
   "plot_m2": 8400000.0,
   "ac": 2075.683,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 16.32,
   "ski_km": null,
   "ski_r": "",
@@ -11568,7 +11634,7 @@
   "m2": 3500000.0,
   "plot_m2": 3500000.0,
   "ac": 864.868,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 10.28,
   "ski_km": null,
   "ski_r": "",
@@ -11600,7 +11666,7 @@
   "m2": 11490000.0,
   "plot_m2": 11490000.0,
   "ac": 2839.238,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 28.78,
   "ski_km": null,
   "ski_r": "",
@@ -11632,7 +11698,7 @@
   "m2": 3000000.0,
   "plot_m2": 3000000.0,
   "ac": 741.315,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 3.91,
   "ski_km": null,
   "ski_r": "",
@@ -11673,7 +11739,7 @@
   "plot_m2": 1200000.0,
   "ac": 296.526,
   "v": "coastal",
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 0.1,
   "ski_km": null,
   "ski_r": "",
@@ -11713,10 +11779,18 @@
   "m2": 7500000.0,
   "plot_m2": 7500000.0,
   "ac": 1853.289,
-  "first_seen": "2026-12-24",
+  "first_seen": "2026-12-31",
   "coast_km": 2.39,
   "ski_km": null,
   "ski_r": "",
+  "view_deg": 5,
+  "view_near_km": 6.09,
+  "elev_m": 80,
+  "prom_m": -18,
+  "pano_deg": 0,
+  "relief_m": 195,
+  "view_v": 3,
+  "view_score": 5,
   "upm": 0.018
  },
  {
@@ -11745,10 +11819,18 @@
   "m2": 50000000.0,
   "plot_m2": 50000000.0,
   "ac": 12355.258,
-  "first_seen": "2026-12-24",
+  "first_seen": "2026-12-31",
   "coast_km": 2.39,
   "ski_km": null,
   "ski_r": "",
+  "view_deg": 5,
+  "view_near_km": 6.09,
+  "elev_m": 80,
+  "prom_m": -18,
+  "pano_deg": 0,
+  "relief_m": 195,
+  "view_v": 3,
+  "view_score": 5,
   "upm": 0.011
  },
  {
@@ -11777,7 +11859,7 @@
   "m2": 4500000.0,
   "plot_m2": 4500000.0,
   "ac": 1111.973,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "coast_km": 10.28,
   "ski_km": null,
   "ski_r": "",
@@ -11809,7 +11891,7 @@
   "m2": 40000000.0,
   "plot_m2": 40000000.0,
   "ac": 9884.207,
-  "first_seen": "2026-12-24",
+  "first_seen": "2026-12-31",
   "coast_km": 39.46,
   "ski_km": null,
   "ski_r": "",
@@ -11841,7 +11923,7 @@
   "m2": 3087700.0,
   "plot_m2": 3087700.0,
   "ac": 762.987,
-  "first_seen": "2026-12-24",
+  "first_seen": "2026-12-31",
   "coast_km": 16.68,
   "ski_km": null,
   "ski_r": "",
@@ -12622,7 +12704,7 @@
   "source": "PanamaRE",
   "foreign_note": "Panama: territorial tax - foreign-source income untaxed; no tax on foreign dividends/interest. Foreigners can hold titled freehold in their own name or via a company; restrictions within 10 km of borders and on some islands; many beach/island plots are ROP rights-of-possession, not titled - insist on titled land. Transfer tax 2%, annual property tax with primary-home exemption up to USD 120k.",
   "foreign_friction": 0,
-  "first_seen": "2026-12-30",
+  "first_seen": "2026-12-31",
   "loc_approx": false,
   "m2": 1400000,
   "plot_m2": 1400000,
@@ -12631,6 +12713,22 @@
   "coast_km": 2.98,
   "ski_km": null,
   "ski_r": "",
+  "view_deg": 165,
+  "view_near_km": 2.87,
+  "elev_m": 32,
+  "prom_m": 31,
+  "pano_deg": 0,
+  "relief_m": 89,
+  "view_v": 3,
+  "view_score": 56,
+  "days_on_market": 0,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 8,
+  "rank_tier": "weak",
   "upm": 0.057
  }
 ]

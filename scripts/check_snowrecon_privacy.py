@@ -2043,7 +2043,7 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "4f75be55010cdfecb4b12be4263e7ce7fc21b7584f2f3d76798081ceac34a412", "Run 131 evidence")
+    require(digest.hexdigest() == "06a08e554691886ec3f4c5b351fb6e2dd88fde1fe4f5b8f88aff2caa8dd6aca7", "Run 131 evidence")
 
 
 def check_registry_worklist():
@@ -2059,7 +2059,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "59d93251f4109db94b10c4356e7ae587a062d7346b07d33a1c62fc45fdc360bf", "registry worklist review")
+    require(digest.hexdigest() == "cb8a93a5dbc6ea07a339b2a1fb68559dc1ccbd135e01f948c01608f1c204a6a9", "registry worklist review")
 
 
 def check_p1_wholesite():
@@ -2076,7 +2076,7 @@ def check_p1_wholesite():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "ac8c4d6d299091383ba9c879540f43a112e2a2a7249b095c0fc2016734dfac54", "Run 133 evidence")
+    require(digest.hexdigest() == "daab598ae612a78a6804b5d4f87866268d5071bdf0cfc942cb0da224a853fbe0", "Run 133 evidence")
 
 
 def check_day1():
@@ -2118,7 +2118,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "b53a5dece08da7e88c7413b88094d26dfed2b698b20199719e3b843bf1610be4", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "12f53f6e4ffe3a39fbcc65d61d7808ddd89e2b1bf9426df168ad1a0e94c79243", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2139,7 +2139,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "ec91218ad1e81697a9bccebd2e8c779873720f6a923ab097c0f5483768785b51", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "0a4f8a4a33cd494f7e8d0befe128993dd743f68698dd54c2d618c6120a8ed49e", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2198,7 +2198,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "84683f74ab3946745353bd9d331976ec78b793184975f3990262886c044bab7e", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "7317c92bf1e6214dc913073f2e57c6ba63376c9bab704bc1f442461c820be862", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2219,7 +2219,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "e10600fd7c49131318e75bdb3248f3ae01611a2106e4f392982cef378e0b2787", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "f68f240f1e7f6ca72101e94adaf8560a8fb0e28a98767e34cac3be1e9b0247ec", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3289,6 +3289,9 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "docs/snowrecon_honshu_sweep.json": "fc78f54ba1fabbcbb3098dd3a21a6ff3c53e9716026cfbca57b6d74a6063dc9c",
+    "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
+    "docs/snowrecon_honshu_sweep_packet.csv": "cd35288b53feaa04b40c7b984b69f8b64b98cb844f8640392d42ba956b2cf8e4",
     "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
     "docs/snowrecon_honshu_rules.json": "40b7baccdc72a6d83303a6af957ddcd0a9d915558ef1d4b7f203b15508bb71aa",
     "scripts/snowrecon_honshu_rules_sources.json": "c1089ec9b6a9e3fdad382001d949eed51ea2e8a09d55aa74aa0062a75f35913d",
@@ -3298,6 +3301,8 @@ HONSHU_CLOSED_DIGESTS = {
 }
 
 def main():
+    from snowrecon_honshu_sweep import public_check as check_sweep
+    check_sweep()
     from snowrecon_honshu_closed import check_public as check_closed
     check_closed()
     import snowrecon_tsukioka as tsukioka

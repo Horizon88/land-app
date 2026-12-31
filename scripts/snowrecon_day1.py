@@ -250,8 +250,8 @@ SOURCES = (
 )
 
 SOURCE_PINS = {
-    "docs/snowrecon_niseko_coast.json": "77d5746c017e82a4ec11f9c9f25d0ae35d30f3189ea7d1e2d5663a67eec132fd",
-    "docs/snowrecon_furano_rusutsu_fringe.json": "a6fdeafa17c700e7c1a5f0dc49d4d8f24a319a36eaa8977255518f505d8666fc",
+    "docs/snowrecon_niseko_coast.json": "f5044b1508296a6d53e925a9a8b6dfc4d88e51e7b2ad309afe8639ef43972def",
+    "docs/snowrecon_furano_rusutsu_fringe.json": "e69ee286926727d2fbf44e3fb3462982606bf175fba49620385b471753d1ab64",
     "docs/snowrecon_fewlot_niseko_ring.json": "d0181d0c820c784189e32fbbcfef7f04da993742ae9c167743e5a34cf0ec454f",
     "docs/snowrecon_fewlot_furano.json": "c203ce3cf33f14388bfe1034193400b362b768f048b6732750c2a44f5648a947",
     "docs/snowrecon_sapporo_fewlot_ops.json": "55c6c4982d5f2c0ffa1c8a1b290c4a089b056488f4d84cab69ed7ff89ef937d4",
@@ -265,7 +265,7 @@ SOURCE_PINS = {
     "docs/snowrecon_candidate_book.json": "361ed63468317ab6e4a013b84615ea1a264a970121575e13e4be63ab33cc2845",
     "docs/snowrecon_candidate_book_v2.json": "5a132fd4db38d4dbbdd0d13dd9ed8acf4a1e78ecd08fc062bbbb18bae0cdae42",
     "docs/snowrecon_decisions.json": "1b2d73d10ea107bf186e98fcf98c1ba14c58284586fae458bba30aaefd39f346",
-    "docs/snowrecon_hb035_tomamu.json": "e7710a35588dd43040a39d5ac3c2a53d98ee8800764c106afb04e17b4bd88be3",
+    "docs/snowrecon_hb035_tomamu.json": "b78c4c07bdcc1eefc5b874956704b4a5952fefa34385ffe713eeb82d1a5545e4",
 }
 SCRATCH = Path("/tmp/sr130")
 A13_SHA = "1bd1bb84f0840a1829a92406de21dc4fe2965170e6ae12e4778d5dc3f6475d9a"

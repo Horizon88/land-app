@@ -8,6 +8,59 @@
 
 ---
 
+## Northern Tohoku root sweep
+
+The sweep recovered HON-EDGE-01 with its stored figures. All 272 terrain
+passes share 月岡 622-1. Three combinations need only two lots. Keep
+622-2 as the selected base, with 652-8 and 652-10 as alternatives. The
+registry packet groups inclusion-minimal base sets by assembly. Of the
+272 passes, 230 have a modelled terrain route. None has a sustained steep
+warning. There are no discretion cases and no new independent sites.
+
+Of 185,800 distinct assemblies, 109,610 were screened, including 24,582
+with incomplete DEM evidence. Resume the 76,190 deferred assemblies in
+西和賀町 (788), 西川町 (9,356) and 鶴岡市 (66,046) before calling coverage
+complete. Further work depends on the 19 unavailable archives when CKAN
+returns, 公図 for the 38 arbitrary-coordinate windows and pending policy
+decisions. No policy changed.
+
+This is a terrain screen. Title, ownership grouping, winter access,
+easements and sale status are unknown. Check prefectural forest via
+registry. No contact. Only base lots enter the packet. Protected neighbours
+are for natural ski-through pending a private-land check. No cuts, lifts or
+works there. The cat line tests terrain only.
+
+The 31 towns have 2,715 qualifying town-cell intersections. Cells crossing
+borders count in each town. 山形市 lacks a local copy of its pinned archive,
+so its 30 qualifying cells have unknown prior coverage and remain unsearched.
+Elsewhere “searched now” means the lot index was intersected and root
+eligibility checked. A cell may have no numbered lots or have deferred roots.
+“Before” requires a lot fingerprint in prior Honshu products. Of 40,456
+eligible roots, 35,254 stopped at the root plus first-ring relief screen
+and 5,202 entered the beam. DEM10B is provisional. A return_bound row has
+five connected spans below 135 m (3 m origin and four 5 m grids), proving
+the 16-grid p25 cannot reach discretion. The largest of those five is an
+upper bound. Provisional DEM rows list required tiles and cannot pass.
+
+The JSON defines positional columns. Lot indices are zero-based positions
+in the pinned town lot derivative. Edges give two indices and shared metres,
+with 10 m required. Second-ring distances over 300 m are out of scope.
+Under-size pairs list index and exact square metres for the root filter.
+Links point into each town’s assemblies. Each beam depth records generated
+and retained counts. Evidence omits trailing nulls. Look up snow by low
+cell and tiles by index in tile_sets. Selection groups shared lots
+transitively and prefers fewer lots. Deferred roots retain order and cell
+links. The 4,000-tile guard conservatively counts reused tiles too. In
+西和賀町 the next mosaic alone spans 6,624 tiles.
+
+Run `python3 scripts/snowrecon_honshu_sweep.py publish` with the pinned
+external TOHOKU_SWEEP cache, then `check`. The ledger's sweep command
+imports rows separately to preserve the old deck. Upstream stages are
+prepare, cells, roots, grow, control, measure and pin for a newly reviewed snapshot.
+Only --fetch-gsi enables missing tile requests. Source credit goes to MOJ
+2026, MLIT, Forestry Agency, GSI, JMA, OpenSkiMap and © OpenStreetMap
+contributors.
+
 ## Honshu · Tsukioka decision pack (HON-EDGE-01)
 
 Terrain pass · registry hold. The two lots have a connected return of 165.6226249382113 m.

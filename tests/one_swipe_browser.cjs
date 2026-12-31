@@ -56,7 +56,9 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
         const fail=card.locator('.snow-body > .snow-story > .honshu-fail:first-child');
         assert.equal(await fail.count(),Number(row.class===3),id);
         if(id==='HON-010') assert.equal(await fail.innerText(),'Fails: 42% national forest, 55% protection forest; inside operating Shinshu-Matsumoto Nomugitoge Ski Resort (野麦峠スキー場)');
-        assert.equal(await card.locator('.land-score').count(),1);
+        const survey=await card.locator('.search-only').count();
+        assert.equal(await card.locator('.land-score').count(),1-survey);
+        if(survey) assert.match(await card.locator('.search-only').innerText(),/lot boundaries unknown/);
         assert.ok(await card.locator('.snow-access').count(),id);
         const sizes=await card.locator('.honshu-reason').evaluateAll(els=>els.map(el=>[el.scrollWidth-el.clientWidth,el.clientHeight/parseFloat(getComputedStyle(el).lineHeight)]));
         assert.ok(sizes.every(([overflow,lines])=>overflow<=0&&lines<=2.05),id+' '+JSON.stringify(sizes));
@@ -188,7 +190,7 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
         assert.match(await card.locator('#snowVerdict').innerText(),/Not a lead/);
       }
       await open('index.html?plot=SR-OSA-B01#snowrecon-japan');
-      assert.equal(await card.locator('.land-block').count(),0);
+      assert.match(await card.locator('.land-block').innerText(),/Protection forest/);
       assert.match(await card.locator('.land-review').innerText(),/mapped abandoned/);
       await open('index.html?plot=R93-1a6410910877#snowrecon-top-picks');
       assert.match(await card.locator('.land-score summary').innerText(),/55.3/);

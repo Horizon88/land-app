@@ -228,6 +228,12 @@ STORY_US = (
 )
 STORY_FACTS = tuple(f"data/snowrecon_story_facts_{region}.json" for region in ("jp","us"))
 PRODUCTS = {
+    "docs/snowrecon_search_areas.json": ((
+        PLOTS, "data/snowrecon_decks.json", "docs/snowrecon_score_roads.json", MESH, PERMITS, LANDUSE,
+        "docs/snowrecon_snowline.json", DOYU_TABLE, "scripts/snowrecon_moj2026.json",
+        *(f"scripts/snowrecon_{name}.py" for name in (
+            "search_areas", "japan", "forest", "terrain", "snowline", "lidar", "score_roads",
+            "parcels_src", "routes", "dem", "core", "permits", "permit_rules", "landuse"))), "search_areas.py /path/to/hokkaido.osm.pbf"),
     STORY: ((*STORY_US, "docs/snowrecon_candidate_book_v2.json", "docs/snowrecon_terrain.json", "scripts/snowrecon_story.py", "scripts/snowrecon_story_sources.json",
              "scripts/snowrecon_story_wind.py","scripts/snowrecon_story_wind.json",
              "docs/snowrecon_us/dd-mt.json","docs/snowrecon_us/sweetgrass/sweetgrass.json",
@@ -833,6 +839,10 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    "docs/snowrecon_honshu_sweep.json": (("scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_sweep_sources.json",
+            "docs/snowrecon_honshu_sweep_packet.csv", "scripts/snowrecon_honshu_rules.py", "docs/snowrecon_honshu_edge.json",
+            "docs/snowrecon_honshu_mojgaps.json", HONSHU_LEDGER, HONSHU_CORRIDORS_B, KOKUYU_2025,
+            "data/snowrecon_snowline.json", HONSHU_GATES), "honshu_sweep.py publish"),
     "docs/snowrecon_tsukioka.json": (("scripts/snowrecon_tsukioka.py", "scripts/snowrecon_tsukioka_sources.json",
             "docs/snowrecon_honshu_edge.json", "scripts/snowrecon_honshu_edge_sources.json",
             "scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json",
@@ -1446,6 +1456,8 @@ def book95_bytes(raw, root, paths):
 
 
 PROJECTIONS = {
+    ("docs/snowrecon_search_areas.json", "docs/snowrecon_snowline.json"):
+        json_projection(lambda data: data["regions"]["North44"]["floor_v2"]),
     (None, BOOK95): book95_bytes,
     (None, "data/snowrecon_handoff_batch.csv"): gate_csv,
     (None, PREVIEW_CSV): gate_csv,

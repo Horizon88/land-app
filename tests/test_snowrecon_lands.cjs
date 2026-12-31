@@ -257,3 +257,92 @@ test('Sweet Grass recommendation belongs only to the connected Base + East layou
   const west=option({cf:'USA'},{scoreEvidence:{lidar:lidar['MB-40111707101010000']}});
   assert.match(west.survey.label,/1357.4 m over 1000 m/);
 });
+
+const areas=require('../docs/snowrecon_search_areas.json');
+const {wholeFacts,searchOnly}=require('../docs/snowrecon_lands.js');
+function north(id){
+  const surveyArea=areas[id];
+  return option({cf:'Japan',snowrecon_id:id,deck:'north44',surveyArea,
+    metrics:{road_public_m:91,vertical_m:256,parcel_count_main:1}},wholeFacts(surveyArea));
+}
+
+test('Esashi measures the whole cadastral lot, not the 215 ha scan',()=>{
+  const x=north('N44-10');
+  assert.deepEqual(x.labels,['歌登毛登別 1548-1']);
+  assert.equal(x.r.surveyArea.window.type,'Polygon');
+  assert.equal(Math.round(x.r.surveyArea.area/10000),1068);
+  assert.deepEqual([x.facts.road,x.facts.vertical,x.facts.back,x.facts.steep,x.facts.run],[3.31,406,138.43,8.16,63]);
+  assert.deepEqual([x.total,x.ceiling],[62.3,79.3]);
+  assert.match(x.blocked,/11.57 m short/);
+  assert.equal(x.survey.status,'partial');
+  assert.equal(north('N44-19').r.surveyArea.geometry.type,'MultiPolygon');
+});
+
+test('search windows never earn points or absorb lot votes and sort above resort holds only',()=>{
+  const x=north('N44-04'),y=north('N44-10');
+  assert.equal(x.searchOnly,true);
+  assert.deepEqual(x.facts,{});
+  assert.equal(x.total,0);
+  assert.equal(x.outlines.length,0);
+  assert.equal(x.r.surveyArea.window.type,'Polygon');
+  assert.equal(searchOnly({deck:'honshu',t:'OSM footprint, not a parcel'}),true);
+  assert.equal(searchOnly({deck:'resort-belt',resolution:'parcel'}),false);
+  const held={...x,resort:'operating'};
+  assert.deepEqual(lands([held,x,y]).map(g=>g[0]),[y,x,held]);
+  const sets=lands(Object.keys(areas).filter(k=>k.startsWith('N44-')).map(north));
+  assert.equal(sets.length,14);
+  assert.deepEqual(sets.find(g=>g.length===2).map(o=>o.r.snowrecon_id).sort(),['N44-03','N44-12']);
+  assert.equal(sets.filter(g=>g[0].searchOnly).length,3);
+});
+
+test('full precision forest intersections retain the five metre boundary rule',()=>{
+  for(const id of ['SR-OSA-B01','MP-01']){
+    const f=areas._forest[id];
+    const reason=blockReason({cf:'Japan'},{forestRecheck:f,hoan_pct:f.hoan,kokuyu_pct:f.kokuyu});
+    assert.equal(reason,id==='MP-01'?'':'Protection forest');
+  }
+});
+
+test('North44 publishes only geometry and parcel references for lots and keeps holes',()=>{
+  const cards=require('../data/snowrecon_decks.json').cards.filter(r=>r.deck==='north44');
+  assert.equal(cards.length,15);
+  for(const row of cards){
+    const area=areas[row.snowrecon_id];
+    assert.deepEqual(area.lots.map(l=>l.label),row.metrics.chiban_main);
+    for(const lot of area.lots){
+      assert.deepEqual(Object.keys(lot).sort(),['geometry','key','label']);
+      assert.deepEqual(Object.keys(lot.geometry).sort(),['coordinates','type']);
+      assert.equal(lot.key.split('/').slice(1).join(' ').trim(),lot.label);
+    }
+  }
+  assert.equal(areas['N44-06'].geometry.coordinates.length,4);
+  assert.equal(areas['N44-24'].window.coordinates.length,4);
+});
+
+test('whole-lot zoning and land use stay independent of window values and scoring',()=>{
+  const a=areas['N44-10'], v=wholeFacts(a);
+  assert.equal(v.permits.nouyouchi_pct.toFixed(5),'1.22741');
+  assert.equal(v.permits.farmland_ha.toFixed(3),'0.163');
+  assert.equal(v.permits.forestplan_ha.toFixed(2),'1065.29');
+  assert.equal(v.permits.rinchi_permit,true);
+  assert.equal(v.permits.permit_profile,'standard');
+  assert.equal(v.permits.toshi,false);
+  assert.deepEqual([v.jp_landuse.status,v.jp_landuse.water_m2,v.jp_landuse.dam_point],['none',0,false]);
+  assert.match(north('N44-10').blocked,/Near miss · return 138.43 m · 11.57 m short of 150 m/);
+  assert.match(north('N44-19').blocked,/snow floor · Near miss · return 147.26 m/);
+  assert.equal(wholeFacts(areas['N44-04']).permits,undefined);
+  const plots=Object.values(areas).filter(a=>a.lots?.length);
+  assert.equal(plots.filter(a=>a.permits.rinchi_permit).length,12);
+  assert.equal(plots.filter(a=>a.permits.nouyouchi_pct>0.05).length,5);
+  assert.equal(plots.filter(a=>a.landuse.status==='notice').length,2);
+  const blocked={...a,terrain:{...a.terrain,back:180},landuse:{...a.landuse,status:'blocked',water_block:true}};
+  const result=option({cf:'Japan',surveyArea:blocked},wholeFacts(blocked));
+  assert.match(result.blocked,/protected land/);
+});
+
+test('Honshu edge uses the two full Tsukioka parcel polygons',()=>{
+  const e=require('../docs/snowrecon_honshu_edge.json').card;
+  assert.equal(e.id,'HON-EDGE-01');
+  assert.equal(e.registry,'hold');
+  assert.deepEqual(e.lots.map(p=>[p.地番,p.geometry.type]),[['622-2','Polygon'],['622-1','Polygon']]);
+});
