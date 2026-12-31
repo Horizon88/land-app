@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lift and access survey · SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #f3f5f2;
+      color: #133934;
+      font:
+        15px/1.5 -apple-system,
+        system-ui;
+      max-width: 780px;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.8px;
+      margin: 4px 0;
+    }
+    small {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #476c61;
+    }
+    select,
+    section,
+    button {
+      border: 1px solid #c9d6cd;
+      background: white;
+      color: inherit;
+      border-radius: 9px;
+      font: inherit;
+      padding: 10px;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 7px;
+    }
+    section {
+      margin: 6px 0 10px;
+      overflow-wrap: anywhere;
+    }
+    strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    #map {
+      height: clamp(290px, 41vh, 470px);
+      background: #dce5df;
+      border-radius: 10px;
+    }
+    #key {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    button {
+      font-size: 13px;
+      padding: 7px;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+    }
+    a {
+      color: #006552;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 9px 0;
+    }
+    details {
+      border-top: 1px solid #dbe3df;
+    }
+    #note {
+      font-size: 14px;
+      margin: 6px 0 14px;
+    }
+    #summary {
+      border-left: 5px solid #c56b26;
+    }
+    b {
+      color: #914a16;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 10px 0 4px;
+    }
+  </style>
+  <header>
+    <small>SNOWRECON &nbsp; / &nbsp; HOKKAIDO 139</small>
+    <h1>Lift and road access</h1>
+    <p id="note">Loading the survey…</p>
+  </header>
+  <select id="group" aria-label="Survey group"></select
+  ><select id="pick" aria-label="Measurement"></select>
+  <section id="summary"></section>
+  <div id="map" aria-label="Whole lots, lift and return"></div>
+  <div id="key"></div>
+  <section id="detail"></section>
+  <a href="../data/snowrecon_tbar_road_ledger.csv">All measurements</a>
+  ·
+  <a href="../data/snowrecon_tbar_road_review.csv">Review lots</a>
+  ·
+  <a href="../data/snowrecon_tbar_road.csv">Lookup</a>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      map = L.map("map", { scrollWheelZoom: false }),
+      layers = L.featureGroup().addTo(map);
+    SnowReconMap.topoLayer(true).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    const add = (root, tag, text) => {
+      const n = document.createElement(tag);
+      n.textContent = text;
+      root.append(n);
+      return n;
+    };
+    const label = (l) => l.ref.所在 + " " + l.ref.地番;
+    function overlay(name, color, item, show = true) {
+      const b = add(el("key"), "button", name);
+      b.style.borderLeft = "6px solid " + color;
+      function toggle(on) {
+        b.setAttribute("aria-pressed", String(on));
+        if (on) layers.addLayer(item);
+        else layers.removeLayer(item);
+      }
+      b.onclick = () => toggle(!layers.hasLayer(item));
+      toggle(show);
+      return item;
+    }
+    function draw(name, color, features, weight = 3, show = true) {
+      if (!features.length) return;
+      return overlay(
+        name,
+        color,
+        L.geoJSON(features, {
+          style: { color, weight, fillOpacity: 0.1 },
+          pointToLayer: (_, ll) =>
+            L.circleMarker(ll, {
+              color: "white",
+              fillColor: color,
+              fillOpacity: 1,
+              radius: 6,
+              weight: 2,
+            }),
+        }),
+        show,
+      );
+    }
+    const line = (name, color, coords, w) =>
+      coords?.length > 1 &&
+      draw(name, color, [{ type: "LineString", coordinates: coords }], w);
+    const dot = (name, color, coordinates) =>
+      draw(name, color, [{ type: "Point", coordinates }]);
+    Promise.all(
+      ["tbar_road", "crb_station"].map((k) =>
+        fetch("snowrecon_" + k + ".json").then((r) => r.json()),
+      ),
+    )
+      .then(([v, d]) => {
+        const group = el("group"),
+          pick = el("pick"),
+          info = el("detail"),
+          summary = el("summary");
+        const lifts = Object.keys(v.lifts),
+          roads = Object.keys(v.roads),
+          families = lifts.filter(
+            (i) =>
+              d.rows[i].needs.length === 1 &&
+              d.rows[i].needs[0] === "tbar_flag" &&
+              d.rows[i].status === "conditional",
+          );
+        const menus = {
+          fit: ["Known fit", ["fit"]],
+          family: ["Lift-only families", families],
+          lift: ["All lift checks", lifts],
+          growth: ["Growth trials", v.variants.map((_, j) => String(j))],
+          road: ["Road misses", roads],
+        };
+        for (const [k, [name, list]] of Object.entries(menus))
+          group.add(new Option(name + " · " + list.length, k));
+        el("note").textContent =
+          "No live passes. One known layout fits a lift and still needs a snow policy decision. Survey only.";
+        const id = (k, n) => (k === "fit" ? "fit" : k + "-" + n);
+        function select(k, n) {
+          if (group.value !== k || !pick.options.length) {
+            group.value = k;
+            pick.replaceChildren();
+            for (const num of menus[k][1]) {
+              const y = k === "growth" ? v.variants[num] : null,
+                x = k === "fit" ? v.fit.site : d.rows[y ? y.seed : num];
+              const title =
+                k === "fit"
+                  ? "美瑛町 · 置杵牛 8548"
+                  : x.town +
+                    " · " +
+                    (y ? y.lots : x.lot_count) +
+                    " lots · " +
+                    (k === "road"
+                      ? v.roads[num].road_m.toFixed(1) + " m"
+                      : (y ? y.lift : v.lifts[num]).reason) +
+                    " · " +
+                    num;
+              pick.add(new Option(title, num));
+            }
+          }
+          pick.value = n;
+        }
+        function show() {
+          let [k, n] = location.hash.slice(1).split("-");
+          if (!Object.hasOwn(menus, k) || !menus[k][1].includes(n)) {
+            k = "fit";
+            n = "fit";
+          }
+          select(k, n);
+          layers.clearLayers();
+          for (const node of [el("key"), info, summary]) node.replaceChildren();
+          const fit = k === "fit",
+            trial = k === "growth" ? v.variants[n] : null,
+            road = v.roads[k === "road" ? n : ""],
+            a = fit ? v.fit.site : d.rows[trial ? trial.seed : n],
+            t = a.station,
+            parts = fit ? v.fit.parcels : d.parcels,
+            tracks = fit ? v.fit.tracks : d.tracks;
+          const q = fit
+              ? a.lift
+              : trial
+                ? trial.lift
+                : road
+                  ? road.lift
+                  : v.lifts[n],
+            p = road ? road.station : t.point,
+            added = trial ? trial.added : a.added || [],
+            keys = [...new Set([...a.lots, ...added])];
+          add(
+            summary,
+            "small",
+            a.town +
+              " · " +
+              keys.length +
+              " LOTS · " +
+              (fit
+                ? "SNOW REVIEW"
+                : road
+                  ? "ROAD HOLD"
+                  : trial
+                    ? "GROWTH"
+                    : "LIFT CHECK"),
+          );
+          add(
+            summary,
+            "strong",
+            road
+              ? road.road_m.toFixed(2) + " m to road"
+              : q.reason === "fit"
+                ? q.length_m.toFixed(2) + " m lift"
+                : q.reason === "coverage"
+                  ? "DEM gap"
+                  : q.reason +
+                    " · " +
+                    q.margin.toFixed(2) +
+                    " " +
+                    q.unit +
+                    " short",
+          );
+          if (t)
+            add(
+              summary,
+              "div",
+              (trial ? "Seed " : "") +
+                "CR-B " +
+                t.median +
+                " [" +
+                t.p25 +
+                "] m · " +
+                t.votes +
+                "/16",
+            );
+          if (fit)
+            add(
+              summary,
+              "b",
+              "G02-22 only · JMA estimate " +
+                a.jma.evidence.adjusted_cm.toFixed(2) +
+                " cm",
+            );
+          if (q && !q.line && q.reason === "clearance")
+            add(
+              summary,
+              "div",
+              "Base fails the 10 m setback before a lift line can start.",
+            );
+          const lotLayer = draw(
+            "Base",
+            "#126752",
+            keys
+              .filter((z) => !added.includes(z))
+              .map((z) => parts[z].geometry),
+          );
+          const bounds = lotLayer.getBounds();
+          const extra = draw(
+            "Added",
+            "#a44508",
+            added.map((z) => parts[z].geometry),
+          );
+          if (extra) bounds.extend(extra.getBounds());
+          for (const [name, o, c] of [
+            ["Steep · red above return", a.terrain?.overlay, "#8020dc"],
+            ["Above lift", a.lift_overlay, "#c44"],
+          ])
+            if (o)
+              overlay(
+                name,
+                c,
+                L.imageOverlay(o.url, o.bounds, { opacity: 0.78 }),
+                name !== "Above lift",
+              );
+          for (const [i, key] of (a.cat || []).entries())
+            line(
+              i ? "Cat uphill" : "Cat approach",
+              "#d59513",
+              tracks[key].path,
+              3,
+            );
+          line("Return", "#007eac", t?.reference?.path, 5);
+          line("Runout", "#e94c89", t?.reference?.runout, 4);
+          line(q?.reason === "fit" ? "Lift" : "Attempt", "#6d27b0", q?.line, 4);
+          const dest = road ? road.road : t.road;
+          line("Road distance", "#33465d", [p, dest], 2);
+          dot("Road", "#33465d", dest);
+          dot("Station", "#b22b4d", p);
+          if (road) bounds.extend([...dest].reverse());
+          map.fitBounds(bounds, { padding: [12, 12], animate: false });
+          const para = (text) => add(info, "p", text),
+            fold = (name) => {
+              const box = add(info, "details", "");
+              add(box, "summary", name);
+              return box;
+            };
+          if (trial)
+            para(
+              "Added area " +
+                trial.area_pct +
+                "%. Return, exposure, access and travel refer to the seed. Only a fitted lift triggers a full site recheck.",
+            );
+          para(
+            keys
+              .map((z) => (added.includes(z) ? "+ " : "") + label(parts[z]))
+              .join(" · "),
+          );
+          if (q) {
+            if (q.reason === "coverage")
+              para(
+                "Missing DEM cells in " +
+                  q.keys.map((z) => z.join("/")).join(", "),
+              );
+            else
+              para(
+                "Clearance " +
+                  q.clearance_m +
+                  " m. " +
+                  (q.reason === "fit"
+                    ? "Fit"
+                    : q.reason + " miss " + q.margin + " " + q.unit) +
+                  ".",
+              );
+            if (q.line)
+              para(
+                "Length " +
+                  q.length_m +
+                  " m · gain " +
+                  q.gain_m +
+                  " m · average " +
+                  q.avg_deg +
+                  "° · pitch " +
+                  q.min_deg +
+                  "° to " +
+                  q.max_deg +
+                  "° · cross-slope " +
+                  q.cross_deg +
+                  "°.",
+              );
+          }
+          if (road) {
+            para(
+              "OSM " +
+                road.osm.highway +
+                " · " +
+                road.osm.distance_m +
+                " m. " +
+                (road.gsi
+                  ? "GSI " +
+                    road.gsi.rdCtg +
+                    " · " +
+                    road.gsi.distance_m +
+                    " m."
+                  : "No eligible GSI segment in the window.") +
+                " " +
+                road.absent +
+                " of " +
+                road.tiles.length +
+                " tiles returned 404. Access growth stopped at " +
+                road.growth_stop +
+                ".",
+            );
+            if (road.snow)
+              para(
+                "G02-12 " +
+                  road.snow["G02-12"].cm +
+                  " cm against " +
+                  road.snow["G02-12"].v1.required_cm +
+                  " cm.",
+              );
+          } else
+            para(
+              "Road " +
+                t.road_m +
+                " m. Straight-line distance does not establish legal or winter access.",
+            );
+          if (a.jma) {
+            const e = a.jma.evidence;
+            add(info, "h2", "Snow at the base");
+            para(
+              "Elevation-adjusted JMA depth " +
+                e.adjusted_cm +
+                " cm · fit SE " +
+                e.se_cm +
+                " cm. Information only.",
+            );
+            for (const [src, o] of Object.entries(e.normals))
+              para(
+                src +
+                  " · " +
+                  o.cm +
+                  " cm against " +
+                  o.required_cm +
+                  " cm. Adjusted margin " +
+                  o.adjusted_margin_cm +
+                  " cm.",
+              );
+            const box = fold("JMA stations");
+            for (const z of e.stations)
+              add(
+                box,
+                "p",
+                z.station +
+                  " · " +
+                  z.km +
+                  " km · " +
+                  z.elevation +
+                  " m · " +
+                  (z.cm ?? "unknown") +
+                  " cm · " +
+                  z.period,
+              );
+          }
+          if (a.terrain)
+            para(
+              a.terrain.steep_pct +
+                "% above 35° · longest sustained " +
+                a.terrain.longest_16_m +
+                " m · exposure above return " +
+                a.terrain.above_m2 +
+                " m²" +
+                (fit ? " · above lift " + a.above_lift_m2 + " m²" : "") +
+                ". " +
+                (a.warning || ""),
+            );
+          if (a.ring) {
+            const box = fold("Neighbour and overlap checks");
+            for (const z of [...new Set([...keys, ...Object.keys(a.ring)])]) {
+              const l = parts[z];
+              add(
+                box,
+                "p",
+                label(l) +
+                  " · " +
+                  l.kind +
+                  " · " +
+                  l.area +
+                  " m² · " +
+                  (l.road ? "road contact" : "no contact") +
+                  Object.entries(l.overlaps)
+                    .map(
+                      ([name, v]) =>
+                        " · " +
+                        name +
+                        " " +
+                        v[0] +
+                        " m², " +
+                        v[1] +
+                        "%, " +
+                        v[2] +
+                        " m wide",
+                    )
+                    .join(""),
+              );
+            }
+          }
+          para(
+            "Nearest mapped ski area " +
+              Math.min(...keys.map((z) => parts[z].area_m)) +
+              " m. " +
+              v.rule10,
+          );
+          para(
+            "Base lifts · " +
+              Object.entries(a.km)
+                .map(([z, x]) => z + " " + x.toFixed(2) + " km")
+                .join(" · "),
+          );
+          para(
+            "Getting there · " +
+              Object.entries(a.travel)
+                .map(([z, x]) => z + " " + x.toFixed(2) + " km")
+                .join(" · "),
+          );
+          if (!fit && !trial && !road) {
+            const plan = v.plans[n],
+              box = fold("Growth · " + plan.attempts.length + " trials");
+            if (plan.stop) add(box, "p", plan.stop);
+            for (const i of plan.attempts) {
+              const z = v.variants[i];
+              add(
+                add(box, "p", ""),
+                "a",
+                z.lots + " lots · " + z.lift.reason + " · " + i,
+              ).href = "#growth-" + i;
+            }
+          }
+          add(
+            fold("Method"),
+            "p",
+            v.method + " Access lines show distance only.",
+          );
+        }
+        group.onchange = () => {
+          pick.replaceChildren();
+          location.hash = id(group.value, menus[group.value][1][0]);
+          show();
+        };
+        pick.onchange = () => (location.hash = id(group.value, pick.value));
+        window.onhashchange = show;
+        show();
+      })
+      .catch((e) => {
+        el("note").textContent = "Survey unavailable";
+        throw e;
+      });
+  </script>
+</html>
