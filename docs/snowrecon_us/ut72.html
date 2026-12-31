@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah · Davis and Cache | SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f1;color:#192f34;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;padding:24px 16px 60px;margin:auto}header{padding:14px 0 22px}small,b,label{font-weight:650}small{letter-spacing:.09em;text-transform:uppercase;color:#32675e}h1,h2,p{margin:6px 0 12px}h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.04em}h2{font-size:24px}article,section{background:white;border-radius:14px;padding:20px;min-width:0;border:1px solid #d8dfda;overflow-wrap:anywhere}#pairs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}section{margin-top:18px}strong{font-size:23px;display:block;color:#95401c;font-variant-numeric:tabular-nums}svg{width:100%;display:block;background:#eff4f3;border-radius:8px}details{border-top:1px solid #d9e1dc;padding:11px 0}summary{cursor:pointer;font-weight:650}summary::marker{color:#277162}details,figcaption,footer{font-size:14px}figcaption{padding:6px 0 12px}a{color:#176054}li{margin-bottom:8px}ul{padding-left:18px}footer{margin:24px 0}#error{color:#973520}
+</style>
+<main>
+<header><small>SnowRecon / Utah · 31 Dec 2026</small><h1>Two returns below 150 m</h1>
+No new lead. Davis is within the 5 m discretion band. Cache falls outside it. Both remain on hold.</header>
+<div id="error" role="alert"></div><div id="pairs"></div>
+<section><h2>Davis additions</h2><p>These are geometry comparisons. Common ownership is unknown. Neither changes the pair’s verdict.</p><div id="extra"></div></section>
+<section><h2>Ten pending layouts revisited</h2><p>Seven now have native 1 m measurements. Salt Lake used the state 1 m DEM after two controls matched. Seven miss the return threshold. The eighth falls short on capacity. Two have state tiles but lack matching controls.</p><div id="follow"></div></section>
+<footer>Sources · <a href="../../data/ut72/verdict.md">Decision rules</a> · <a href="../../data/ut72/README.md">Methods</a> · <a href="ut71.html">Original screen</a> · <a href="../../data/ut72/review.json">Measurements</a>
+<p>Exposure is a terrain screen. It cannot forecast avalanches. Travel figures are straight-line distances. Mapped roads do not establish legal access or winter service. No current sale or listing status was verified.</p></footer>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function load(name){const r=await fetch('../../data/'+name+'.json');if(!r.ok)throw Error(name);return r.json()}
+function travel(v){return '<p>'+Object.entries({strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City 50k+',city100k:'City 100k+'}).map(([k,n])=>n+' '+v[k]+' km').join(' · ')+'</p>'}
+function routes(t,shapes){
+ const polys=Object.values(shapes).flatMap(g=>g.type==='Polygon'?g.coordinates:g.coordinates.flat());
+ const pts=polys.flat(),x=pts.map(a=>a[0]),y=pts.map(a=>a[1]),l=Math.min(...x),h=Math.max(...y),cos=Math.cos(h*Math.PI/180);
+ const w=(Math.max(...x)-l)*cos,b=h-Math.min(...y),s=Math.min(330/w,185/b);
+ const draw=(line,color,fill,width)=>'<polyline points="'+line.map(([a,z])=>[(a-l)*cos*s+(360-w*s)/2,(h-z)*s+(215-b*s)/2].join(',')).join(' ')+'" stroke="'+color+'" stroke-width="'+width+'" fill="'+fill+'"/>';
+ return '<svg viewBox="0 0 360 215" role="img" aria-label="North up. Parcel outlines, cat route and return">'+polys.map(p=>draw(p,'#6d8883','#d9e7de',1)).join('')+draw(t.routes.cat.line.polyline,'#15519b','none',2.5)+draw(t.routes.return.line.polyline,'#b14712','none',2.5)+'</svg><figcaption>North up · <b style="color:#15519b">Blue cat route</b> · <b style="color:#b14712">Orange return</b></figcaption>'
+}
+function terrain(t){
+ const a=t.exposure.avalanche_exposure;
+ return '<p>Supported vertical '+t.gates.floor.value+' m · '+t.days+' days · road gap '+t.road_m+' m.</p><p>Above 35° on '+t.steep_pct+'% of the site. Longest section '+t.steep_max_run_m+' m. '+(t.routes.cat.clear&&t.routes.return.clear?'The mapped cat route and return both avoid sustained steep terrain.':'Route review required.')+'</p><p>Potential avalanche exposure above the return within '+a.reach_m+' m covers '+a.area_m2+' m². Maximum slope '+a.steepest_deg+'°.</p>'
+}
+const notes={
+ Davis:'Both lots are tax exempt. Owner type and common ownership are unknown. The county portal requires verification. No building footprint mapped on either lot. Building records are incomplete. Only 040570001 flags high value. Winter service unknown.',
+ Cache:'One family trust or estate block. Both lots flag high value. Lot 16-021-0002 has 134.4169451984472 m² of mapped buildings. Lot 16-021-0001 has a house count of one but a vacant tax class and no mapped building. Verify on site. No county plow route intersects the pair. Winter service unknown.'
+};
+function row(k,v){
+ const t=v.terrain;
+ let reason=k.startsWith('Davis')?'The western extension lacks full native coverage.':'The state Heber–Uintah project lacks two matching controls.';
+ return '<details><summary>'+k.replace('|',' · ').replaceAll('+',' + ')+' — '+v.verdict+'</summary><p>Own floor '+v.fit.floor_m+' m · Rule 10 unresolved.</p>'+(v.grid.source?'<p>UGRC Central Utah 2018 · 6939 native gaps. The point cloud failed 91 of 13,116 controls.</p>':'')+(t?'<p>Return '+t.return_m+' m · '+(t.margin_m<0?'short by '+(-t.margin_m):'above threshold by '+t.margin_m)+' m.</p>'+terrain(t):'<p>'+v.grid.missing+' required cells missing from accepted sources. '+reason+'</p>')+travel(v.getting_there_km)+'</details>'
+}
+async function show(){
+ const [report,cards,near,aff]=await Promise.all(['ut72/review','ut71/cards','ut72/contacts','ut72/affiliation'].map(load));
+ for(const [k,v] of Object.entries(report.pairs)){
+ const [c,ids]=k.split('|'),r=cards[k],t=r.terrain;
+ const rows=near[c].map(a=>{
+ const rel=a.private?(c==='Davis'?'ownership unknown':aff.lots[a.parcel].block===1?'same owner · point only':'different block'):'non-private';
+ return '<li>'+a.county+' '+a.parcel+' · '+rel+'<br>'+Object.entries(a.contacts).map(([id,x])=>id+' · edge '+x.shared_m+' m · gap '+x.gap_m+' m · overlap depth '+x.depth_m+' m').join('<br>')+'</li>'
+ }).join('');
+ by('pairs').innerHTML+='<article><small>'+v.verdict+'</small><h2>'+c+' County</h2>'+ids.replace('+',' + ')+'<strong>'+t.return_m+' m return</strong><p>'+(-t.margin_m)+' m short</p>'+routes(t,v.outlines)+terrain(t)+'<p>'+notes[c]+'</p><p>Mapped conservation easements cover 0% on each lot in PAD-US, Utah and NCED. Recorded terms, access rights and sale status unknown.</p><p><b>Rule 10 unresolved.</b> No operating map or subdivision trigger. '+(c==='Cache'?'No match against 77 resort references or the Utah exempt list. The only additional common-owner lot touches at a point.':'Owner and mailing comparisons unavailable. Lot 040560001 has a 40.99519440495165 m PAD-US overlap width. Lot 040580011 touches at a point.')+' Indirect ownership remains unverified.</p><details><summary>'+v.contacts+' adjoining or nearby lots</summary><ul>'+rows+'</ul></details><details><summary>Getting there</summary>'+travel(r.getting_there_km)+'</details></article>'
+ }
+ for(const [k,v] of Object.entries(report.follow))by(k.startsWith('Davis')?'extra':'follow').innerHTML+=row(k,v)
+}
+show().catch(e=>by('error').textContent='Evidence unavailable. '+e.message)
+</script></html>
