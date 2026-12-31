@@ -98,3 +98,63 @@ def test_packets_privacy():
             r"(?i)owner_?(name|address|city|zip)|subdivision_name|certificateofsurvey|registry_number|[\w.-]+@[\w.-]+|/Users/",
             p.read_text(),
         )
+
+
+def test_high_lot_ring():
+    from ring import alt, high, private, six
+
+    expected = set(
+        "13187114101020000 13187114301010000 13187116101010000 13187122101010000 13187121101020000 13187123101010000".split()
+    )
+    report = read(D / "ring.json")
+    assert set(report["lots"]) == set(six) == expected
+    assert len(report["ledger"]) == 15 and report["ledger"] == alt["ledger"]
+    assert alt["recorded_block"]["status"] == "same_owner"
+    assert report["boundary"][high]["sources"]["pad"]["width_m"] > 5
+    assert report["boundary"][private]["sources"]["pad"]["width_m"] > 5
+    assert report["grid"]["missing"] == 0
+    for i, row in report["lots"].items():
+        assert row["contacts"] == report["ledger"][i]["contacts"]
+        contact = row["contacts"][high]
+        assert (contact["type"] == "corner") == (contact["shared_m"] == 0)
+        assert row["ceiling_m"] == row["peak_m"] - report["floor_m"]
+        assert not row["rule10"]["built"] and not row["rule10"]["high_assessed_value"]
+        assert row["reason"]
+        if i != private:
+            assert (
+                row["type"] == "Exempt Property"
+                and row["manager"] == "USFS (federal fee)"
+            )
+            assert row["forest_overlap_m2"]["Bitterroot National Forest"] > 0
+        else:
+            assert row["block"] == "selected" and row["type"] == "Vacant Land"
+            assert row["rule10"]["cadastral_affiliation"] == "no_match"
+            assert row["private_ceiling_m"] >= 145
+
+
+def test_private_groups():
+    from ring import alt, private
+
+    report = read(D / "ring.json")
+    assert len(report["layouts"]) == 51
+    assert sum("travel" in r for r in report["layouts"].values()) == 8
+    extension = "+".join(sorted([*ids, private]))
+    assert (
+        report["layouts"][extension]["return_m"]
+        == alt["extensions"][extension]["return_m"]
+    )
+    assert len([k for k in report["layouts"] if k.count("+") < 3]) == 7
+    for k, r in report["layouts"].items():
+        lots = k.split("+")
+        assert private in lots and len(lots) <= 5 and not r["promote"]
+        assert r["status"] == "boundary_review"
+        assert all(report["ledger"][i]["block"] == "selected" for i in lots)
+        if "reason" in r:
+            assert len(lots) > 3 or r["ceiling_m"] < 145
+        else:
+            assert len(r["travel"]) == 7
+            assert r["fit"]["floor_m"] == report["floor_m"]
+            assert r["return_m"] == r["gates"]["intermediate"]["value"]
+    for file in [D / "ravalli.md", Path("docs/snowrecon_us/o19-alt.json")]:
+        text = file.read_text()
+        assert "HTTP 500" in text and "7.01468137438901" in text and private in text

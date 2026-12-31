@@ -29,6 +29,12 @@ def prerequisite(rule):
 
 def run():
     prerequisite(read(D / "rule10.json"))
+    from ring import alt
+
+    block = alt["recorded_block"]
+    assert block["status"] == "same_owner" and block["classes"] == dict.fromkeys(
+        ids, "other"
+    )
     Q.mkdir(exist_ok=True)
     geo = {i: sh.geometry.shape(g) for i, g in read(WORK / "geo").items()}
     assert sorted(geo) == ids
@@ -57,8 +63,8 @@ def run():
         layout=key,
         date=t.DAY,
         rule7="checked",
-        owner_type="pending (UsaB)",
-        owner_count=None,
+        owner_type="other (precise type unknown)",
+        owner_count=1,
         deeds="not_available_public",
         recorder="https://ravalli.us/129/Clerk-Recorder",
         recorder_http=404,
