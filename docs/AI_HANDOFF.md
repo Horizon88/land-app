@@ -8,6 +8,379 @@
 
 ---
 
+## AMX screen and 西和賀 completion
+
+This supersedes the disk stop recorded below. All 788 remaining 西和賀町
+assemblies now have a result. DEM1A has gaps on 670. Of the rest, 69 have
+insufficient connected relief and 49 fail relief. The apparent 572.46 m
+DEM5A span at index 11732 becomes 572.96 m on DEM1A, but the two parts are
+67,242.88849586756 m apart. Their individual spans are 1.0200000000000387 m
+and 9.840000000000032 m. That elevation difference cannot be skied as one run.
+The 7,100 hashes include empty files for GSI 404s. The manifest records
+missing pixels per tile and the original disk decision. After hash verification,
+removing the 6,852 private files freed 350,833,800 bytes. The post-cleanup
+reading was 64,538,820 KiB free. Use
+`python3 scripts/snowrecon_honshu_sweep.py resume --town 03366` to replay
+the measured rows. Add `--fetch-gsi` only to reacquire and remeasure the
+private tiles. Keep shared tiles. The town's original 2026 lot order is fixed.
+
+The 2024-04-18 AMX screen covers all 102 other municipalities in 02/03/05/06.
+Of 34,491 town-cell intersections, 1,616 in 40 towns qualify. 北上市 has
+3, 奥州市 19 and 一関市 13. None of their 90 numbered lots reached growth.
+Across all towns 71,835 distinct numbered lots intersect the qualifying
+cells. The ledger uses a town-local zero-based lot index and records
+district, number, fude feature ID, area in UTM 54N and mapped development.
+A null number is a neighbour excluded from assembly. Counts per cell
+distinguish other districts and unnumbered or non-public coordinates.
+Do not sum cell counts as unique lots. No registry grouping.
+
+There are 4,959 growing roots and 154,104 distinct assemblies. Edges record
+shared metres including point contacts. Growth uses the sweep's 10 m shared
+edge, second ring within 300 m, beam of 16 and five-lot ceiling. Each root
+lists the numbers generated and kept at each depth. The 42,655 DEM5A
+assembly stops leave 111,449 DEM1A attempts. The 3,920 new tiles fit the
+6,000 limit. Missing coverage remains unknown. A return bound uses five
+weak grids to rule out even discretion. The full test uses sixteen grids.
+The mapped building and residential screen cannot establish resort control,
+assessed value, winter access or sale status. These remain unknown.
+
+The 月岡 control reproduces 622-2 and 622-1 in AMX. Area differences from
+the current outlines are −18.912465005515514 and +10.133526159654139 m²
+respectively. Both exceed 1 m². Never substitute these older shapes for
+the pinned XML. HON-EDGE-01 remains on registry and prefectural-forest
+hold. Its checklist is unsent.
+
+Run `python3 scripts/snowrecon_honshu_amx.py` with stages `towns`, `screen`,
+`census`, `buildings`, `grow`, `plan`, `measure`, then `publish` against the
+preserved caches. Only `screen`, `census` and `plan` use `--fetch` for missing
+terrain or z14 ranges. `verify` checks the external sources, `check` checks
+the committed ledger and `queue` prints the ordered XML requests.
+No AMX result enters Plot Swipe, the order, Story, Getting there or a
+registry packet. A live result requires matching 2026 XML, geometry and
+lot-list comparisons, remeasurement and a separate admission decision.
+
+No new site. No AMX screen pass or discretion. The queue is empty.
+The 111,449 attempts include 36,515 with DEM gaps, 37,906 relief stops,
+1,126 disconnected relief stops, 4,747 low points off base, 1,466 road
+stops, 9,461 unverified and 2,183 failed snow checks, 18,028 weak-grid
+bounds and 17 full return failures. Of those 17 the strongest median
+(06323, assembly 9348) was 125.01638972990543 m, short by 24.983610270094573 m.
+Its p25 was 117.04698985602776 m, short by 22.953010143972236 m. No
+single-miss exception applies. All 1,759 measured relief misses within 5 m
+have a separate exact shortfall even when another gate blocks the site.
+
+The MOJ catalogue returned 503 at 02:04:09 and 02:56:39 UTC on 31 December
+2026. No 2026 promotion. Next options are 公図 for the 38 arbitrary-coordinate
+windows, the 月岡 action checklist for Edmund, and pending policy decisions.
+
+## Nishiwaga and Tsukioka actions
+
+HON-EDGE-01 is one terrain pass on registry and prefectural-forest hold.
+The selected base remains 622-2. The other bases are 652-38 + 652-8,
+652-37 + 652-8 and 652-10 + 652-38. All depend on natural ski-through on
+622-1. The comparison shows the exact sweep measurements for each assembly.
+The selected base is 84.51826718875895 m from E48 in that screen. A road gap
+does not establish a legal winter entry. No mapped opening has been confirmed.
+
+The six whole-lot checks found zero mapped ski overlap, OSM buildings or
+OSM residential area. Subdivision, resort ownership, assessed value, winter
+access and sale status remain unknown. No owner grouping. The downloadable
+14-row checklist is unsent. Keep all replies outside the repo. Only status
+and ISO date may change. Even twelve clear registry and forest responses
+require human review. The packet cannot mark the site verified.
+
+Use `python3 scripts/snowrecon_honshu_nishiwaga.py publish` to replay the
+pinned PBF, ski index and MOJ lot cache. Omit `publish` for offline validation
+of the committed evidence. The linked action JSON extends the card at load time
+without changing the edge geometry, order, Story, access or registry inputs.
+
+Before the AMX screen, the 西和賀町 download guard required 6,501,172 KiB. Available space was
+5,742,796 KiB at the decision, 758,376 KiB short after cleanup. The manifest
+records each removed Run 94 scratch path and its bytes, both CKAN 503 probes
+and the disk readings. No tile requests. All 788 assemblies starting at 11732
+were deferred for disk space. The prior per-assembly budget ledger remains the
+source for 7,100 union tiles and 6,852 additional tiles. The provisional 572.46 m
+span over 80 DEM5A pixels is resolved above. No new site.
+
+## Honshu inventory lot outlines
+
+The 36 numbered HON cards show 1,358 lot records (867 outline and 491 shared-edge neighbours).
+Only HON-003, HON-011 and HON-020 reach 99% mapped coverage. HON-033 has
+44.05963177133767% numbered coverage and 55.94036822866233% unexplained.
+It and all 32 OSM footprints are search areas. Of those footprints 21 have no
+mapped lots. These are inventory records only. No new leads, clearing rights
+or common ownership are inferred. Registry and prefectural-forest checks remain open.
+
+Pinned MOJ 2026 XML replay covered 34 cards. HON-007 and HON-018 retain the
+historical inventory because their local XML archives were unavailable.
+The earlier municipal filter clipped the search to buffered outline windows.
+Replaying around whole outline lots recovered 23 neighbours entirely outside
+those windows. No outline lots or common geometries changed.
+
+| Card | Historical | Current | Outline | Neighbours |
+| --- | ---: | ---: | ---: | ---: |
+| HON-003 | 45 | 56 | 15 | 41 |
+| HON-005 | 16 | 17 | 5 | 12 |
+| HON-009 | 7 | 18 | 2 | 16 |
+
+Each addition has a measured area and shared edge in the table. Terrain refers to the
+historical group with the longest measured return. Groups over five lots remain
+diagnostics. The avalanche screen follows downslope drainage to the return.
+Ski features include mapped runs and lifts buffered by 30 m. They alone do not
+prove operation or ownership. HON-020's marker is inside the operating Karuizawa
+resort. Eight lots have OSM buildings. Assessed value is unknown.
+
+Coverage allocates numbered lots first, then national forest (2025 GIS in 03, 05,
+06 and A13 2015 elsewhere), mapped road or water polygons, then unexplained.
+Unplaced arbitrary sheets have counts only and zero allocated area. No AMX
+fallback was fetched under the disk guard. 西和賀町 retains all 788 deferred
+assemblies. Their union needs 6,852 additional tiles out of 7,100, over the 1,500 cap.
+
+Use `python3 scripts/snowrecon_honshu_cardlots.py prepare` with the pinned offline
+inputs, `publish` for a cache-only rebuild and `check` for the committed snapshot.
+Labels and deferred tile counts live in this product so the deck order, Story,
+Getting there, sweep verdicts and registry packet stay unchanged.
+
+## Honshu sweep resume
+
+One site, no new independent site. All 272 qualifying assemblies use the
+same ski-through lot, 西川町 大字月岡 622-1. Keep HON-EDGE-01 on registry
+hold with 622-2 selected. No verified plots or discretion cases. The top
+three bases are 652-38 + 652-8, 652-37 + 652-8 and 652-10 + 652-38.
+These are alternatives, never a proposal to buy the whole block. Each
+contains the low. Rank up to three lots first, then up to three base lots,
+then gentler median base slope, shorter road gap, larger usable base,
+greater relief, connected return, median and p25. A road gap is no proof
+of entry or winter access. Title, sale, easements, club interests, built-out
+subdivision and assessed value remain unknown. No ownership grouping
+before registry. No contact. Verify prefectural forest via registry.
+
+The 48 lots have zero mapped overlap with the combined OpenSkiMap areas
+(including closed areas), runs, lifts and OSM ski features. GSI's vector
+tile lacked a building layer. No building was mapped in the OSM extract.
+The selected footprint still uses its own Getting-there and Morioka distances.
+On each 3 m grid, steep share and longest D8 run use >35°. The avalanche
+screen counts in-site pixels >30° draining by steepest descent to a shortest
+shared-edge path between the connected return extremes. It excludes off-site
+terrain and does not establish avalanche safety. Avoidance refers to sustained
+steep terrain. A modelled cat line establishes no right to clear trees.
+
+The resume processed 75,402 assemblies in saved order. 西川町 and 鶴岡市
+finished all 9,356 and 66,046. 西和賀町 retains 788 at zero-based index
+11,732. Its next 6,624-tile mosaic exceeds the shared budget. Coverage is
+185,012 of 185,800, including provisional results. The Morioka group did
+not need a resume and has no positive tier. The single CKAN probe on
+2026-12-30 at 15:52:45 UTC returned 503. 山形市 and the 19 unavailable
+windows still need archives. Other unlocks include 公図 for the 38 arbitrary
+sheet windows, the 月岡 registry checks and pending policy decisions.
+
+In the sweep JSON, crossref lists overlapping cells and zero-based assembly
+indices by town for all 158 geodesic 2 km windows. Tested means a lot
+intersects the window, even if its low lies outside it. Best is the furthest
+stage reached, with town and index breaking ties. Prior stops remain visible.
+The upgrade section addresses the original provisional cohort. DEM arrays
+hold index, source zoom (15 DEM5A or 14 DEM10B), 5 m relief, 16-grid
+median (null when relief already stops it), stop and, if selected, snow cm
+and road m at the final provisional grid low. Of 24,582, 833 stopped on
+relief and 23,107 on median. The other 642 all lack DEM1A pixels. Rechecks
+give code, index, missing pixel count and counts by tile, sorted by snow
+margin then road. Snow arrays give index, measured low mesh, G02-22 cm and
+verdict. All 6,886 remained marginal (162–182 cm).
+
+Use `python3 scripts/snowrecon_honshu_sweep.py` with stages `resume`,
+`upgrade`, `consolidate` for the external checkpoints. Only add `--fetch-gsi`
+when acquiring missing GSI inputs. Keep the original sweep pins. Rebuild
+the edge and offline order after pinning, then refresh their dependents.
+The `publish` stage checks pins and rebuilds offline. Run `check` to audit.
+
+## Northern Tohoku root sweep (before resume)
+
+The sweep recovered HON-EDGE-01 with its stored figures. All 272 terrain
+passes share 月岡 622-1. Three combinations need only two lots. Keep
+622-2 as the selected base, with 652-8 and 652-10 as alternatives. The
+registry packet groups inclusion-minimal base sets by assembly. Of the
+272 passes, 230 have a modelled terrain route. None has a sustained steep
+warning. There are no discretion cases and no new independent sites.
+
+Of 185,800 distinct assemblies, 109,610 were screened, including 24,582
+with incomplete DEM evidence. Resume the 76,190 deferred assemblies in
+西和賀町 (788), 西川町 (9,356) and 鶴岡市 (66,046) before calling coverage
+complete. Further work depends on the 19 unavailable archives when CKAN
+returns, 公図 for the 38 arbitrary-coordinate windows and pending policy
+decisions. No policy changed.
+
+This is a terrain screen. Title, ownership grouping, winter access,
+easements and sale status are unknown. Check prefectural forest via
+registry. No contact. Only base lots enter the packet. Protected neighbours
+are for natural ski-through pending a private-land check. No cuts, lifts or
+works there. The cat line tests terrain only.
+
+The 31 towns have 2,715 qualifying town-cell intersections. Cells crossing
+borders count in each town. 山形市 lacks a local copy of its pinned archive,
+so its 30 qualifying cells have unknown prior coverage and remain unsearched.
+Elsewhere “searched now” means the lot index was intersected and root
+eligibility checked. A cell may have no numbered lots or have deferred roots.
+“Before” requires a lot fingerprint in prior Honshu products. Of 40,456
+eligible roots, 35,254 stopped at the root plus first-ring relief screen
+and 5,202 entered the beam. DEM10B is provisional. A return_bound row has
+five connected spans below 135 m (3 m origin and four 5 m grids), proving
+the 16-grid p25 cannot reach discretion. The largest of those five is an
+upper bound. Provisional DEM rows list required tiles and cannot pass.
+
+The JSON defines positional columns. Lot indices are zero-based positions
+in the pinned town lot derivative. Edges give two indices and shared metres,
+with 10 m required. Second-ring distances over 300 m are out of scope.
+Under-size pairs list index and exact square metres for the root filter.
+Links point into each town’s assemblies. Each beam depth records generated
+and retained counts. Evidence omits trailing nulls. Look up snow by low
+cell and tiles by index in tile_sets. Selection groups shared lots
+transitively and prefers fewer lots. Deferred roots retain order and cell
+links. The 4,000-tile guard conservatively counts reused tiles too. In
+西和賀町 the next mosaic alone spans 6,624 tiles.
+
+Run `python3 scripts/snowrecon_honshu_sweep.py publish` with the pinned
+external TOHOKU_SWEEP cache, then `check`. The ledger's sweep command
+imports rows separately to preserve the old deck. Upstream stages are
+prepare, cells, roots, grow, control, measure and pin for a newly reviewed snapshot.
+Only --fetch-gsi enables missing tile requests. Source credit goes to MOJ
+2026, MLIT, Forestry Agency, GSI, JMA, OpenSkiMap and © OpenStreetMap
+contributors.
+
+## Honshu · Tsukioka decision pack (HON-EDGE-01)
+
+Terrain pass · registry hold. The two lots have a connected return of 165.6226249382113 m.
+The 622-2 base spans at most 178.47151202795092 m against a 300 m T-bar minimum.
+622-1 is travel-only. No clearing or construction is assumed. The ground supports a
+1.2418813844421341 km climb entirely inside the two lots, but neither endpoint is
+mapped open. Ministry vegetation polygons (map creation year 2000, survey date
+unknown) and the annotated GSI aerial cannot establish winter tree spacing.
+The 981 m return trace on 622-1 is a path through the measured patch, not a surveyed trail.
+
+The road 84.51826718875066 m away is E48, with no confirmed entry. Winter access,
+sale, easements, grouping and ski-through rights remain unknown. Check prefectural forest
+via registry. One unsent inquiry covers both lots. No contact was made.
+
+Excluding protection forest leaves 215865.01544284326 m² of 622-1. The diagnostic
+combined footprint after the national cut returns 132.83108877897473 m, short by
+17.16891122102527 m. Never admit this as a base without a new decision and legal review.
+
+The card joins the decision pack by footprint key. The shared Story inventory and
+Getting there distances are unchanged. See `scripts/snowrecon_tsukioka_sources.json`
+for the search log, including failed requests. Rebuild offline with the pinned
+Honshu Gassan and rule-refresh caches and the named snapshots in `TSUKIOKA_CACHE`
+(default `~/.cache/snowrecon/tsukioka`). Run `python3 scripts/snowrecon_tsukioka.py --roads`
+to derive roads.json from the pinned Tohoku extract, then `python3 scripts/snowrecon_tsukioka.py`.
+Check with `python3 -m pytest tests/test_snowrecon_tsukioka.py` and
+`node tests/honshu_edge_browser.cjs`.
+## Honshu · closed-resort follow-up
+
+Close the **tested** closed-resort roots as a source of five-lot leads. Of 44 attempts
+from 13 windows, 40 stopped on relief, two on base size and two on a protected low.
+The best measured span was 28.950000000000017 m on three lots. No pass or discretion.
+This is a bounded search around low points using the previous neighbour tables and
+beam, not a claim about every five-lot combination on each mountain.
+
+All 28 incomplete attempts now have a complete surface. Four used GSI DEM5A.
+For 24, both DEM5A and DEM1A were incomplete, so DEM10B is provisional.
+The best recovered span was 16.460000000000036 m. The relief guard stops
+below 145 m, before any return, snow or access claim.
+
+The archive hold remains provisional. After three spaced catalogue passes,
+27 lookups were unavailable. Two known resource links redirected to a notice.
+Of 84 windows, 55 of 65 checked lacked a numbered low (84.62%). If all 19
+unchecked windows have one, the gap falls to 55/84 (65.48%). Reopen those
+19 on receipt of pinned archives and recalculate the 70% stop before growing lots.
+
+OpenSkiMap runs and lifts extend the earlier resort screen, retaining the 30 m
+line corridor and >10% per-lot overlap rule. Among 764 previously incomplete
+alternatives, 133 have mapped resort land, 601 clear this map screen and 30
+remain unresolved. A mapped hit can exclude a site even with missing lots.
+No mapped clearance establishes title. No grouping before registry lookup.
+All other holds, including prefectural forest, remain in force.
+
+See `docs/snowrecon_honshu_retry.json` for per-lot overlaps, tile gaps, exact
+shortfalls and request history. The offline builder is
+`python3 scripts/snowrecon_honshu_retry.py`. To repeat the outage study use
+a fresh external `HONSHU_RETRY` directory, run
+`python3 scripts/snowrecon_honshu_retry_archives.py` three times at least ten
+minutes apart, then run the builder with `--scan` using the pinned #398 and #407
+caches. A new archive or viable relief requires a new analysis before publication.
+Review the evidence before updating its privacy digest.
+
+
+## Honshu rule refresh · 30 December 2026
+
+**HON-EDGE-01, 西川町 大字月岡, passes the terrain screen and stays on registry hold.**
+The two lots form one site. Only 622-2 is a base. A12 06 and A13 08/10 each cover
+0 m² there. On 622-1, 18,573.670682340846 m² is protection forest. Keep it
+natural ski-through only, subject to rights. Both lots have zero mapped resort
+overlap and no land-use stop. The 2025 national overlap on 622-1 is
+83.80670527484541 m², at most 2.1149620322425555 m deep. The ≤5 m allowance
+applies only to public boundaries. Protection forest remains excluded from bases.
+
+After removing that overlap the DEM1A low remains on 622-2. Relief is
+281.250395591783 m, return 165.6226249382113 m, median 151.20971710564777 m
+and p25 145.4875212716246 m. Steep run 48 m, maximum 64 m. Both snow tests
+pass at 269 cm (G02-12) and 251 cm (G02-22). Nearest road is 84.51826718875066 m.
+Registry, common ownership, prefectural forest, canopy, winter access, easements,
+sale, cat route and lift feasibility remain open. No title or operating rights inferred.
+Consult [the unsent packet](snowrecon_honshu_rules_packet.csv) base first.
+
+The [replay](snowrecon_honshu_rules.json) keeps old stops by source row and index.
+Over-cap alternatives stay out. Missing footprints cannot establish resort clearance.
+The five alternative bases share 622-1 and are not separate leads. Check the
+[earlier survey](snowrecon_honshu_closed.json) for all original low points.
+The new per-window review supersedes its global stop. Seven numbered lows and
+six road-strip alternatives received whole-lot neighbour checks. Of 44 attempts,
+28 lack full DEM5A coverage, 12 miss relief, two roots are too small and two
+are protected. No new closed-resort lead. District-only numbers for the 38
+arbitrary-coordinate windows are survey requests, never parcel matches.
+The 19 missing windows remain untested. Network retries are pending.
+
+Run python3 scripts/snowrecon_honshu_rules.py --scan with the pinned external
+caches to refresh measurements. Rebuild honshu_edge, honshu_order --offline,
+honshu_closed publish, honshu_rules and story in that order using the
+snowrecon_ scripts. Check the reviewed digests after inspecting the changes.
+
+## Honshu closed resorts · 30 December 2026
+
+**Provisional survey hold.** Of 84 windows reaching parcel checks, 65 had the low point's municipal
+archive. 55/65 (84.62%) checked lows had no numbered public-coordinate lot.
+The other 19 windows are untested. If all have lots, the gap rate is 55/84 (65.48%),
+below 70%. If none do, it is 74/84 (88.10%). Retry those 19 windows before
+treating the hold as final. The checked sample alone triggered the provisional stop. Stop before growth,
+routing and return tests. No assemblies, new cards, passes or discretion decisions.
+Keep the registry on hold and prefectural forest and snow unverified. Use
+[survey requests](snowrecon_honshu_closed_packet.csv) for 地積測量図 / 公図.
+Districts locate requests only. Never infer a 地番, move the low or align arbitrary sheets.
+
+The [screen](snowrecon_honshu_closed.json) combines 126 abandoned OpenSkiMap areas,
+36 HON leads and zero in-region Wikidata P576 points. Four merges leave 158 windows.
+70 stopped on snow, one lacked snow, one lacked DEM and two were wholly national
+forest. Northern Tohoku lost 21 of 37 to snow. Morioka Highland reached only 60 cm
+but 国設八幡平 reached 285 cm. Window maxima and observed DEM5A extrema are
+screening evidence only. See valid pixel counts for holes.
+
+29 of 56 municipalities had usable pinned archives. 25 catalogue requests returned
+503 and two downloads were not archives. Of 166,806 parcel-window intersections,
+139,832 were under 1,000 m². Only ten numbered lots covered a measured low, three
+under size. None duplicated a ledger fingerprint. The 55 gaps include six road-strip
+alternatives within 50 m, 38 arbitrary-coordinate district matches, ten public coverage
+gaps and one unresolved. See the exact offsets and losses before any resurvey.
+
+[The operator](https://web.archive.org/web/20221026041254/https://www.echovalley.co.jp/news/175/)
+reported HON-013 suspended in October 2022. Reopening is unconfirmed.
+[Kawasaki's council minutes, pp. 16–19](https://www.town.kawasaki.miyagi.jp/uploaded/attachment/9619.pdf)
+confirm HON-018 closed after 2023–24. Both stay class 3 on forest alone.
+Operating polygons in the screen describe map labels only.
+
+With the pinned external cache run `python3 scripts/snowrecon_honshu_closed.py scan`,
+then repeat with `publish` and `check`. Only `fetch` requests fresh source inputs
+and proposes new pins. Review availability and hashes before changing the manifest.
+After retrying the failed archives, recompute the gap rate. At 70% or below,
+resume with whole-lot adjacency
+and at most five lots. Group by common ownership only after registry confirmation.
+
 ## Honshu boundary review · 29 December 2026
 
 [Open HON-EDGE-01 in Plot Swipe](index.html?plot=HON-EDGE-01#snowrecon-honshu) · [Measurements and ledger audit](snowrecon_honshu_edge.json)

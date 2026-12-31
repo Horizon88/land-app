@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Return to base · SnowRecon</title>
+  <link href="vendor/leaflet.css" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #101e28;
+      color: #edf6f7;
+      font: 15px/1.5 system-ui;
+      max-width: 740px;
+      padding: 16px;
+    }
+    header,
+    nav,
+    .metrics,
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: #80e5d3;
+    }
+    h1 {
+      margin: 12px 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.7px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 20px 0 8px;
+    }
+    button,
+    select,
+    summary {
+      font: inherit;
+      color: inherit;
+      background: #203845;
+      border: 1px solid #466472;
+      border-radius: 9px;
+      padding: 9px;
+      cursor: pointer;
+    }
+    select {
+      flex: 1;
+      min-width: 0;
+    }
+    button {
+      min-width: 42px;
+    }
+    p {
+      margin: 8px 0 12px;
+    }
+    p,
+    small,
+    .row span {
+      color: #bbd1d9;
+    }
+    small {
+      display: block;
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    .metrics div {
+      background: #1b3441;
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    .metrics b {
+      font-size: 21px;
+    }
+    .row {
+      padding: 8px 0;
+      border-bottom: 1px solid #29434f;
+      align-items: flex-start;
+    }
+    .row b {
+      text-align: right;
+      max-width: 65%;
+      overflow-wrap: anywhere;
+    }
+    #map {
+      height: clamp(290px, 39vh, 460px);
+      background: #223946;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    #key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #key button {
+      font-size: 13px;
+      padding: 7px;
+    }
+    button[aria-pressed="false"] {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    details {
+      margin: 10px 0;
+    }
+    summary {
+      font-weight: 600;
+    }
+    article {
+      padding: 10px;
+      background: #182c37;
+      margin: 8px 0;
+      border-radius: 10px;
+    }
+    a,
+    .a {
+      color: #6de9d1;
+    }
+    .hold {
+      color: #ffce77;
+    }
+    main {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header><span>SnowRecon / 136</span><span>Survey only</span></header>
+  <h1>Continuous return to base</h1>
+  <nav>
+    <button id="prev" aria-label="Previous">←</button
+    ><select id="pick" aria-label="Layout"></select
+    ><button id="next" aria-label="Next">→</button>
+  </nav>
+  <main>
+    <section id="overview">Loading measured returns…</section>
+    <div id="map"></div>
+    <div id="key"></div>
+    <section id="evidence"></section>
+    <h2>Getting there · km</h2>
+    <div id="travel"></div>
+    <h2>Sweet Grass benchmark</h2>
+    <div id="benchmark"></div>
+    <h2>Return comparison</h2>
+    <p>
+      Only the 15–25° descent earns vertical. The uncredited runout must reach
+      the recorded base without climbing and stay under 35°. Plot Swipe now scores CR-B at the selected base. A pass here covers return alone.
+    </p>
+    <p>
+      A full pass requires a median of at least 150 m and a lower quartile of at
+      least 135 m across 16 grids in Japan or 8 in the US. No US grid search ran
+      here. A single stored lidar profile establishes only a lower bound. Below
+      150 m the result stays pending. At or above 150 m the separate lower-bound
+      status carries no quartile test.
+    </p>
+    <details id="review">
+      <summary>Discretion review · single profiles within 5 m of 150 m</summary>
+      <div id="bounds"></div>
+    </details>
+    <select id="list" aria-label="List" style="width: 100%"></select>
+    <div id="effects"></div>
+    <a href="../data/snowrecon_crb_effect.csv">Full CSV</a> ·
+    <a href="snowrecon_crb.json">Survey JSON</a> ·
+    <a href="snowrecon_crb.md">Method</a>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "unknown")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      fmt = (x) => (Number.isFinite(x) ? x.toFixed(2) : "—"),
+      row = (a, b) =>
+        '<div class="row"><span>' +
+        esc(a) +
+        "</span><b>" +
+        esc(b) +
+        "</b></div>",
+      fold = (a, b) =>
+        "<details><summary>" + esc(a) + "</summary>" + b + "</details>",
+      overlap = (s) =>
+        Object.entries(s?.overlaps || {})
+          .map(([k, v]) =>
+            row(k, v[0] + " m² · " + v[1] + "% · " + v[2] + " m wide"),
+          )
+          .join(""),
+      geo = (coords) => ({ type: "LineString", coordinates: coords }),
+      map = L.map("map", { preferCanvas: true, scrollWheelZoom: false });
+    let data, ids, groups;
+    function draw(id) {
+      const x = data.cards[id],
+        ref = x.reference,
+        entry = data.entries.find((o) => o.id === id);
+      $("pick").value = id;
+      history.replaceState(null, "", "#" + id);
+      $("overview").innerHTML =
+        "<p>" +
+        esc(x.scope) +
+        '</p><div class="metrics">' +
+        [
+          ["Median", x.median],
+          ["p25", x.p25],
+          ["D1 context", entry?.D1_context ? +entry.D1_context : null],
+        ]
+          .map(
+            ([k, v]) =>
+              "<div><small>" + k + " · m</small><b>" + fmt(v) + "</b></div>",
+          )
+          .join("") +
+        '</div><p class="hold">' +
+        esc(
+          x.reason ||
+            "Median " +
+              (x.median < 150
+                ? fmt(150 - x.median) + " m short"
+                : "at cutoff or higher") +
+              " · p25 " +
+              (x.p25 < 135
+                ? fmt(135 - x.p25) + " m short"
+                : "at cutoff or higher"),
+        ) +
+        "</p>";
+      if (groups) groups.remove();
+      groups = L.layerGroup().addTo(map);
+      $("key").replaceChildren();
+      function layer(name, color, features, style = {}, enabled = true) {
+        const ls = features.filter(Boolean);
+        if (!ls.length) return;
+        const g = L.geoJSON(ls, {
+          style: { color, weight: 3, fillOpacity: 0.34, ...style },
+          pointToLayer: (_, p) =>
+            L.circleMarker(p, { color, radius: 5, fillOpacity: 1 }),
+        });
+        const b = document.createElement("button");
+        b.textContent = name;
+        b.style.color = color;
+        function toggle(on) {
+          if (on) groups.addLayer(g);
+          else groups.removeLayer(g);
+          b.setAttribute("aria-pressed", String(on));
+        }
+        b.onclick = () => toggle(!groups.hasLayer(g));
+        toggle(enabled);
+        $("key").append(b);
+        return g;
+      }
+      layer("Steep", "#bd91ff", x.steep || [], { weight: 0 });
+      layer("Above route", "#ff7858", x.above || [], {
+        weight: 0,
+        fillOpacity: 0.85,
+      });
+      layer(
+        "Lots",
+        "#a9c7db",
+        x.lots.map((l) => l.geometry),
+        { weight: 1, fill: false },
+        false,
+      );
+      const outline = layer("Outline", "#fff", [x.geometry], {
+        weight: 2,
+        fill: false,
+      });
+      layer("Road", "#b9c7d9", [x.road?.geometry], { dashArray: "4 4" });
+      layer("Cat", "#66baff", [x.cat], { dashArray: "5 4" });
+      if (ref?.path.length) {
+        layer("Runout", "#ffd077", [geo(ref.runout)], { weight: 5 });
+        layer("Descent", "#59ffcf", [geo(ref.path)], { weight: 6 });
+      }
+      if (x.base)
+        layer("Base", "#ff90ac", [{ type: "Point", coordinates: x.base }]);
+      map.fitBounds(outline.getBounds(), { padding: [10, 10], animate: false });
+      const lots = x.lots
+        .map(
+          (l, n) =>
+            "<article><b>" +
+            (n + 1) +
+            " · " +
+            esc(l.ref?.["所在"]) +
+            " " +
+            esc(l.ref?.["地番"]) +
+            "</b>" +
+            row("Land", l.screen?.kind) +
+            row("Land use", l.screen?.land) +
+            row("Area · m²", l.area) +
+            row("Overlap · m²", l.overlap) +
+            row("Share · %", l.share_pct ?? (100 * l.overlap) / l.area) +
+            row("Road contact", l.screen?.road) +
+            row("Audit", l.audit ?? "see source") +
+            overlap(l.screen) +
+            "</article>",
+        )
+        .join("");
+      $("evidence").innerHTML =
+        (ref
+          ? "<p>Map shows " +
+            fmt(ref.m) +
+            " m credited on " +
+            (x.phase
+              ? "the strongest grid (" +
+                x.phase[0] +
+                " m, offset " +
+                x.phase[1] +
+                ")"
+              : "the 3 m reference grid") +
+            ". Yellow connects to the base without credit.</p>"
+          : "") +
+        (x.former
+          ? "<p>" + esc(x.former.name) + " · " + esc(x.register) + "</p>"
+          : "") +
+        (x.known_patch_bound
+          ? row(
+              "Known-cell patch lower bound · context only",
+              x.known_patch_bound.median + " m",
+            )
+          : "") +
+        (x.missing
+          ? row("Missing keys", x.missing.map((k) => k.join("/")).join(" · "))
+          : "") +
+        row("Easy way back · recorded base / 15", entry?.back_points) +
+        row("Road · m", x.road.m) +
+        row("Steep share · %", fmt(x.steep_pct)) +
+        row("Longest steep section · m", fmt(x.longest_m)) +
+        row("Steep ground above route · m²", x.above_m2) +
+        "<p>Red marks steep cells above the line within 100 m. Avalanche safety is unknown. " +
+        esc(x.use) +
+        ".</p>" +
+        (ref
+          ? fold(
+              "Exact measurements",
+              row("Median", x.median) +
+                row("Shortfall · m", Math.max(0, 150 - x.median)) +
+                row("p25", x.p25) +
+                row("Shortfall · m", Math.max(0, 135 - x.p25)) +
+                row("Coverage", x.coverage),
+            )
+          : "") +
+        overlap(x.screen) +
+        fold(
+          "Parcels and neighbours · " + x.lots.length,
+          lots || "See source inventory",
+        ) +
+        (x.options
+          ? fold(
+              "Station options · " + x.options.length,
+              x.options
+                .map((o) =>
+                  row(
+                    o.indices.map((j) => j + 1).join(" + "),
+                    o.result?.median != null
+                      ? o.result.median + " m · p25 " + o.result.p25
+                      : o.reason,
+                  ),
+                )
+                .join(""),
+            )
+          : "");
+      $("travel").innerHTML = Object.entries(x.travel)
+        .map(([k, v]) => row(k, v))
+        .join("");
+    }
+    function effects() {
+      const rows = data.entries.filter((o) => o.list === $("list").value);
+      $("effects").innerHTML = rows
+        .map((o) =>
+          fold(
+            o.id + " · " + o.crb,
+            row("Earlier lane", o.live) +
+              row("D0", o.D0) +
+              row("Tier", o.tier) +
+              row("Easy way back / 15", o.back_points) +
+              row("Median or bound", o.median_m) +
+              row("p25", o.p25_m) +
+              "<p>" +
+              esc(o.reason) +
+              " " +
+              esc(o.near) +
+              "</p>",
+          ),
+        )
+        .join("");
+    }
+    fetch("snowrecon_crb.json")
+      .then((r) => r.json())
+      .then((d) => {
+        data = d;
+        ids = Object.keys(d.cards);
+        ids.forEach((i) => $("pick").add(new Option(i, i)));
+        $("pick").onchange = () => draw($("pick").value);
+        for (const [id, step] of [
+          ["prev", -1],
+          ["next", 1],
+        ])
+          $(id).onclick = () =>
+            draw(
+              ids[($("pick").selectedIndex + step + ids.length) % ids.length],
+            );
+        const b = d.benchmark["base-north-west"];
+        $("benchmark").innerHTML =
+          "<p>" +
+          esc(b.lots.join(" + ")) +
+          "</p>" +
+          row("Base + North + West", fmt(b.D1) + " m · " + b.status) +
+          row(
+            "Base + East",
+            fmt(d.benchmark["base-east"].D1) +
+              " m · " +
+              d.benchmark["base-east"].status,
+          ) +
+          fold(
+            "Missing native grids",
+            b.missing.map((k) => "<p>" + esc(k) + "</p>").join(""),
+          );
+        $("bounds").innerHTML = d.profile_review
+          .map((i) => {
+            const o = d.entries[i];
+            return row(o.id, o.crb + " · " + o.near);
+          })
+          .join("");
+        for (const k of new Set(d.entries.map((o) => o.list)))
+          $("list").add(new Option(k, k));
+        $("list").onchange = effects;
+        effects();
+        window.onhashchange = () =>
+          draw(
+            ids.includes(location.hash.slice(1))
+              ? location.hash.slice(1)
+              : ids[0],
+          );
+        window.onhashchange();
+      });
+  </script>
+</html>

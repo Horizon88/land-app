@@ -1,6 +1,6 @@
 # Montana forest edges
 
-[Open Gallatin in Plot Swipe](../../../index.html?plot=FSE-12-MT-E0EBF246D0D6F66C#snowrecon-fs-edge). This search adds 22 distinct sites. Four pass with 1 m confirmation and two pass on 10 m terrain where the USGS 1 m product index was empty. Five need steep terrain review, one qualifies for discretion, seven fall short on capacity, and three await usable lidar. No previous deck changes tier.
+[Open Gallatin in Plot Swipe](../../../index.html?plot=FSE-12-MT-E0EBF246D0D6F66C#snowrecon-fs-edge). This search adds 22 distinct sites. Four pass with 1 m confirmation. Two are pending lidar because the USGS 1 m product index was empty. Five need steep terrain review, one qualifies for discretion, seven fall short on capacity, and three await usable lidar. No previous deck changes tier.
 
 | County | Parcel IDs | Terrain evidence | Vertical above floor (m) | Return (m) |
 | --- | --- | --- | ---: | ---: |
@@ -8,8 +8,8 @@
 | Park | 49025928301010000 + 49025928370100000 + 49025929201010000 + 49025930401010000 | 1 m | 370.8686221190628 | 204.08251953125 |
 | Missoula | 04197735101020000 | 1 m | 274.5489972592802 | 168.9306640625 |
 | Meagher | 47169803101010000 + 47169810101010000 + 47169811201010000 | 1 m | 223.40943677738233 | 183.85595703125 |
-| Jefferson | 51120319101010000 | 10 m only | 303.82245801976524 | 236.06799522384517 |
-| Powell | 28148610101010000 | 10 m only | 164.84250474041755 | 210.14889256569495 |
+| Jefferson | 51120319101010000 | pending lidar (no 1 m coverage) | 303.82245801976524 | 236.06799522384517 |
+| Powell | 28148610101010000 | pending lidar (no 1 m coverage) | 164.84250474041755 | 210.14889256569495 |
 
 The Meagher pass is 354.21346069017704 m from a mapped road and has no verified private connection. A mapped road cell elsewhere does not establish legal access or winter service. The Madison discretion return measures 145.1939697265625 m, exactly 4.8060302734375 m short of 150 m. The five steep reviews have a mapped cat and return avoiding steep cells, with a penalty and a warning. They do not count as passes.
 

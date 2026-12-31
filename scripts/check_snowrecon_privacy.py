@@ -2043,7 +2043,24 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "e06bce1270b39a984bd7548fb4128994dab2444a1d58f3e1e28fe8a93a9ed856", "Run 131 evidence")
+    require(digest.hexdigest() == "06a08e554691886ec3f4c5b351fb6e2dd88fde1fe4f5b8f88aff2caa8dd6aca7", "Run 131 evidence")
+
+
+def check_p1_bnb():
+    """Only the reviewed public parcel and survey evidence may ship."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_p1_bnb.json", DOCS / "snowrecon_p1_bnb.html",
+                 DOCS.parent / "data/snowrecon_p1_bnb.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run134").iterdir())
+    require(0 < len(images) <= 5, "Run 134 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "0692d793bdcaaa94995eb4a9969528990e2c02e746028fdcce7104080fc0471b", "Run 134 evidence")
 
 
 def check_registry_worklist():
@@ -2059,7 +2076,59 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "75075f6ad0fde23e8cf49eeaec3d430873bd89f33f399ceba1bbbe661ca8a7fd", "registry worklist review")
+    require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
+
+
+def check_crb_belt():
+    """Pin only reviewed survey data, exports and the five phone captures."""
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_crb_belt"
+    for path in (DOCS / (name + ".json"), DOCS / (name + ".html"),
+                 DOCS.parent / "data" / (name + ".csv"), DOCS.parent / "data" / (name + "_ledger.csv")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run137").iterdir())
+    require(0 < len(images) <= 5, "Run 137 phone evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 350000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "5a0a71acd6caf2b15cc17d9bd2633e3ded2b2ca1f89b702d2946bb676b7a65ef", "Run 137 evidence")
+
+
+def check_crb():
+    """Pin the reviewed survey, list evidence and phone captures together."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_crb.json", DOCS / "snowrecon_crb.html",
+                 DOCS / "snowrecon_crb.md", DOCS.parent / "data/snowrecon_crb_effect.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run136").iterdir())
+    require(0 < len(images) <= 6, "Run 136 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "fedd1b0b7bbb398e3746c0f04b81e07731046e70efc425a987dda03961035efe", "Run 136 evidence")
+
+
+def check_return_definition():
+    """Pin the reviewed survey, list evidence and phone captures together."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_return_definition.json", DOCS / "snowrecon_return_definition.html",
+                 DOCS / "snowrecon_return_definition.md", DOCS.parent / "data/snowrecon_return_definition_effect.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run135").iterdir())
+    require(0 < len(images) <= 6, "Run 135 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "f407713b75856902fcba39146139b8511fca49f24bfc49c4a8938d761439700e", "Run 135 evidence")
 
 
 def check_p1_wholesite():
@@ -2076,7 +2145,7 @@ def check_p1_wholesite():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "bc4a5caa9d1e86456ecfdf678f49b4c5c991a2206d96721382994d974735592b", "Run 133 evidence")
+    require(digest.hexdigest() == "daab598ae612a78a6804b5d4f87866268d5071bdf0cfc942cb0da224a853fbe0", "Run 133 evidence")
 
 
 def check_day1():
@@ -2118,7 +2187,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "3b2a69942fde73915b5b8d408248df4c7cb30ae68711a349d8b072c452c21762", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "12f53f6e4ffe3a39fbcc65d61d7808ddd89e2b1bf9426df168ad1a0e94c79243", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2139,7 +2208,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "a326fc9768f7a9d3358b0c89403d32692e6d3f682b4e990c9458d6449496821d", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "0a4f8a4a33cd494f7e8d0befe128993dd743f68698dd54c2d618c6120a8ed49e", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2198,7 +2267,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "663ab3d816cd8d650b98f75d20af5dd1056a0d8644dba504a43420bc111df9cc", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "7317c92bf1e6214dc913073f2e57c6ba63376c9bab704bc1f442461c820be862", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2219,7 +2288,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "55abf1dd1af6049d801a1e8ba1e3320b6f779df298c77d8dfe6d8e22ae231c15", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "f68f240f1e7f6ca72101e94adaf8560a8fb0e28a98767e34cac3be1e9b0247ec", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3288,7 +3357,43 @@ def check_wy_rescreen():
                 "Wyoming lowered-floor evidence " + name)
 
 
+HONSHU_CLOSED_DIGESTS = {
+    "scripts/snowrecon_honshu_amx_sources.json": "031e3ee7a6cadb46dfa7ea4f30ce745f642f4c2bfee06c8e19009b99b1989100",
+    "docs/snowrecon_honshu_amx.json": "dbb9c9f07df83213baa7cad17d26c1fd2a523e1cc96a40d30e62dd2402fa2555",
+    "scripts/snowrecon_honshu_nishiwaga_tiles.json": "b1cddecea2b1a26c92ab2ba5a6ccad3f87cc8768b3a48914e6b7eca410243cf8",
+    "docs/snowrecon_honshu_cardlots.json": "029d54109dce2f0c8509990a0955b53f3604eed80e15e016b0650dbf1e6df12e",
+    "scripts/snowrecon_honshu_sweep_resume_sources.json": "a6c9327b6e23c5df5358ed1e9443a588027936ce0532b7967b19767659592ded",
+    "docs/snowrecon_honshu_sweep.json": "b2125fc76c5b9928a9dec6a57a4cd10e547962d3444fe43514182ff992e6f465",
+    "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
+    "docs/snowrecon_honshu_sweep_packet.csv": "cd35288b53feaa04b40c7b984b69f8b64b98cb844f8640392d42ba956b2cf8e4",
+    "docs/snowrecon_honshu_rules_packet.csv": "f2cc08f00e5ce207b480dc9d8207acae37640b83fa3e6377fd991c41e9b1200c",
+    "docs/snowrecon_honshu_rules.json": "38fe7bd42c11d49a8210e1f60cc7089f2ccf771471fd17b79eaa2d4e4edea808",
+    "scripts/snowrecon_honshu_rules_sources.json": "c1089ec9b6a9e3fdad382001d949eed51ea2e8a09d55aa74aa0062a75f35913d",
+    "scripts/snowrecon_honshu_closed_sources.json": "8d2d772828560d0eeea24c3b275d3ea6c891fb7c1ddbf07c911ec1471022862d",
+    "docs/snowrecon_honshu_closed.json": "510ffd0a61c946ae7f093f18a57f0f3f146a4035bfa9694434b3d5c930d5f423",
+    "docs/snowrecon_honshu_closed_packet.csv": "9a0de35051ef3209b3ead72fbc27133cf0abf4d7c8f68359c192a1ac5818a6e0",
+}
+
 def main():
+    import snowrecon_honshu_amx as amx
+    amx.check(amx.s.inputs.cached_payload(amx.OUT))
+    import snowrecon_honshu_nishiwaga
+    snowrecon_honshu_nishiwaga.check()
+    import snowrecon_honshu_cardlots as cardlots
+    cardlots.check(cardlots.inputs.cached_payload(cardlots.OUT))
+    from snowrecon_honshu_sweep import public_check as check_sweep
+    check_sweep()
+    from snowrecon_honshu_closed import check_public as check_closed
+    check_closed()
+    import snowrecon_tsukioka as tsukioka
+    tsukioka.check(tsukioka.inputs.cached_payload(tsukioka.OUT))
+    import snowrecon_honshu_retry as retry
+    retry.check(retry.inputs.cached_payload(retry.OUT))
+    import snowrecon_honshu_rules as rules
+    rules.check(rules.inputs.cached_payload(rules.OUT))
+    import hashlib
+    for name, expected in HONSHU_CLOSED_DIGESTS.items():
+        require(hashlib.sha256((DOCS.parent/name).read_bytes()).hexdigest()==expected, "Honshu gap evidence")
     from check_snowrecon_story import check as check_story
     check_story()
     from check_ak_owner_blocks import check as check_ak_blocks
@@ -3328,7 +3433,11 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_crb_belt()
+    check_crb()
+    check_return_definition()
     check_p1_wholesite()
+    check_p1_bnb()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()

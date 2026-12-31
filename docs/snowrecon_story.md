@@ -11,7 +11,7 @@ Each research lane supplies a JSON object with `_schema` equal to 1 and a `plots
 | sales | Array of reviewed year, kind, url and retrieved records. Kinds are sale, municipal tender, auction or listing. |
 | current_use | value, as_of and sources |
 | easements | value and sources |
-| history_note | Optional paraphrase, at most 140 characters, supported by the resort sources |
+| history_note | Optional paraphrase, at most 140 characters, supported by the resort or location sources |
 
 Use `{"unknown":true,"searched":[...]}` for unresolved facts, with at least two distinct source URLs actually searched. Missing evidence never establishes an absence of sales, rights or restrictions. Each sources array contains URL, title, kind and ISO retrieval date under keys `url`, `title`, `kind`, `retrieved`. No personal or operator names, street locations or contact details. A resort name identifies a facility. A municipal facility does not establish title to nearby parcels.
 
@@ -23,7 +23,11 @@ The visible summary uses three or four sentences. Whole metres are for reading o
 
 The top block uses the same ID and tab as Getting there. The warning and unscored explanation on Honshu are the existing display-order findings. A disused lift identifies a piece of infrastructure. Its mapped status need not match the surrounding resort. Neither the resort name nor the municipal facility's management history establishes ownership of a particular parcel. Sale, transfer, easement and operating details remain unknown outside the cited evidence.
 
-The Japan research file covers 365 IDs. The [site log](evidence/site_story_jp/README.md) lists the searches and their limits. HON-013 and HON-018 carry conflicting status reports. Sweet Grass has separate reviewed background. An unknown result means the evidence does not establish the fact. No private title records were accessed.
+The Japan research file covers 365 IDs. The [site log](evidence/site_story_jp/README.md) lists the searches and their limits. The archived operator suspension notice for HON-013 and Kawasaki council closure record for HON-018 take precedence over the operating map labels. Sweet Grass has separate reviewed background. An unknown result means the evidence does not establish the fact. No private title records were accessed.
+
+The [US research log](evidence/site_story_us/README.md) covers 705 IDs and 706 footprints. A named resort means the marker falls within its mapped boundary. The opening year refers to the facility. Map overlaps warrant a deed check even for a small sliver. Only the three-lot Sweet Grass card carries the reported exchange history. No sale was confirmed.
+
+Run `python3 scripts/snowrecon_story_us.py --check` to reproduce the US facts, citations and log offline. The public map pins hash the sorted list of SHA-256 digests of the geometry objects, using sorted JSON keys and compact separators at both steps. This excludes response ordering and service metadata. Live search counts are stored separately as dated observations.
 
 | Card text | Evidence |
 | --- | --- |

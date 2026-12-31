@@ -1211,7 +1211,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 3137.0400257829338,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 235.53249079067018,
@@ -1241,7 +1249,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 235.5324907907063,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 647.4073847296728,
@@ -1266,7 +1282,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 647.4073847299841,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 1828.990069344316,
@@ -1298,7 +1322,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 1828.9900693450395,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 9.362539923122263,
@@ -1322,7 +1354,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 0,
+          "share": 0.0,
+          "source": null,
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction match at threshold"
+        }
       },
       {
         "length_m": 504.2429710635884,
@@ -1352,7 +1392,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 504.2429710636872,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 22.02178888872592,
@@ -1377,7 +1425,15 @@
         "drafts": [
           "morgan_roads.md"
         ],
-        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance."
+        "reason": "No verified dedication or permission to cross. No verified plow assignment or gate clearance.",
+        "framework": {
+          "match_m": 22.02178888883406,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       },
       {
         "length_m": 19.317673181101956,
@@ -1402,7 +1458,15 @@
         "reason": "Priority route only. Confirm location against UDOT seasonal closure gates before crediting winter service.",
         "drafts": [
           "morgan_roads.md"
-        ]
+        ],
+        "framework": {
+          "match_m": 19.317673181101956,
+          "share": 1,
+          "source": "UGRC",
+          "jurisdiction": "unknown",
+          "confidence": "insufficient",
+          "reason": "no jurisdiction class"
+        }
       }
     ],
     "unknown_km": 6.403914943702896,
@@ -1484,7 +1548,11 @@
     },
     "county_sources": [
       "Morgan"
-    ]
+    ],
+    "framework_queries": {
+      "UGRC": "UT-MORGAN-00-0000-2053--00-0000-2111.UGRC",
+      "UDOT": "UT-MORGAN-00-0000-2053--00-0000-2111.UDOT"
+    }
   },
   "legal_access": {
     "date": "2026-12-30",

@@ -1,0 +1,1807 @@
+{
+  "inputs": {
+    "hokkaido.osm.pbf": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268"
+  },
+  "roads": {
+    "B02": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 22,
+      "way": 117139919
+    },
+    "B03": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 386,
+      "way": 1167532214
+    },
+    "B3-01": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 1169864294
+    },
+    "B3-06": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 109968240
+    },
+    "E01-02": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 115311638
+    },
+    "E01-04": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 160697767
+    },
+    "E06-08": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 138720456
+    },
+    "E14-04": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 160697387
+    },
+    "E18-10": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 194642476
+    },
+    "FN-01": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 3,
+      "way": 205866502
+    },
+    "FN-02": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 3,
+      "way": 1463147133
+    },
+    "FN-03": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 205775368
+    },
+    "FN-04": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 2,
+      "way": 205865272
+    },
+    "FN-05": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 7,
+      "way": 205775294
+    },
+    "FN-06": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 8,
+      "way": 205774967
+    },
+    "FN-07": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 39,
+      "way": 194642450
+    },
+    "FN-08": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 8,
+      "way": 205777592
+    },
+    "FN-09": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 15,
+      "way": 205774956
+    },
+    "FN-10": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 600,
+      "way": 205777188
+    },
+    "FN-11": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 29,
+      "way": 205777707
+    },
+    "FN-12": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 205775399
+    },
+    "FN-13": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 521,
+      "way": 205775424
+    },
+    "FN-14": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 6,
+      "way": 205775116
+    },
+    "FN-15": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 15,
+      "way": 205774768
+    },
+    "FN-16": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 9,
+      "way": 205777188
+    },
+    "FN-17": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 65,
+      "way": 205777640
+    },
+    "FN-18": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 9,
+      "way": 205777188
+    },
+    "FN-19": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 54,
+      "way": 205774745
+    },
+    "FN-20": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 205866502
+    },
+    "HON-001": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-002": {
+      "basis": "context_line",
+      "kind": "secondary",
+      "m": 0
+    },
+    "HON-003": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-004": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 1783
+    },
+    "HON-005": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-006": {
+      "basis": "context_line",
+      "kind": "secondary",
+      "m": 0
+    },
+    "HON-007": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-008": {
+      "basis": "context_line",
+      "kind": "trunk",
+      "m": 0
+    },
+    "HON-009": {
+      "basis": "context_line",
+      "kind": "primary",
+      "m": 0
+    },
+    "HON-010": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 1258
+    },
+    "HON-011": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-012": {
+      "basis": "context_line",
+      "kind": "primary",
+      "m": 0
+    },
+    "HON-013": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 730
+    },
+    "HON-014": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 131
+    },
+    "HON-015": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 233
+    },
+    "HON-016": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 13
+    },
+    "HON-017": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 2083
+    },
+    "HON-018": {
+      "basis": "context_line",
+      "kind": "motorway",
+      "m": 0
+    },
+    "HON-019": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-020": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-021": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 290
+    },
+    "HON-022": {
+      "basis": "context_line",
+      "kind": "primary",
+      "m": 0
+    },
+    "HON-023": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-024": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-025": {
+      "basis": "context_line",
+      "kind": "secondary",
+      "m": 0
+    },
+    "HON-026": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-027": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 5
+    },
+    "HON-028": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 0
+    },
+    "HON-029": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-030": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 0
+    },
+    "HON-031": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-032": {
+      "basis": "context_line",
+      "kind": "primary",
+      "m": 0
+    },
+    "HON-033": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HON-034": {
+      "basis": "context_line",
+      "kind": "trunk",
+      "m": 49
+    },
+    "HON-035": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "HON-036": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "HR-N1": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 59,
+      "way": 115311041
+    },
+    "HR-N2": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 42,
+      "way": 934183281
+    },
+    "HR-N6": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 138720456
+    },
+    "HR-N7": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 115308240
+    },
+    "HR1-01": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 160231340
+    },
+    "HR1-04": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 160232144
+    },
+    "HR1-08": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 146998448
+    },
+    "HR1-15": {
+      "basis": "osm_line",
+      "kind": "trunk",
+      "m": 101,
+      "way": 131761662
+    },
+    "HR1-16": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 146998825
+    },
+    "HR1-17": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 7,
+      "way": 146998433
+    },
+    "HR4-02": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 160231220
+    },
+    "HR4-06": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 161982168
+    },
+    "IB1-02": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 0,
+      "way": 208931357
+    },
+    "MP-01": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 109997279
+    },
+    "MP-02": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 216491940
+    },
+    "MP-03": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 842161656
+    },
+    "MP-04": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 226197440
+    },
+    "MP-05": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 111901051
+    },
+    "MP-06": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 109997589
+    },
+    "MP-07": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 115307901
+    },
+    "MP-08": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 366,
+      "way": 111900953
+    },
+    "MP-09": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 141,
+      "way": 205775136
+    },
+    "MP-10": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 216491970
+    },
+    "MP-12": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 115307861
+    },
+    "MP-13": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 307,
+      "way": 109854384
+    },
+    "MP-14": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 113,
+      "way": 151864624
+    },
+    "MP-15": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 439,
+      "way": 115312504
+    },
+    "MP-16": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 78,
+      "way": 201090653
+    },
+    "MP-17": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 144,
+      "way": 160127174
+    },
+    "MP-18": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 1324,
+      "way": 110007448
+    },
+    "MP-19": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 137,
+      "way": 157631021
+    },
+    "MP-20": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 2,
+      "way": 157631056
+    },
+    "MP-21": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 161982168
+    },
+    "MT-O07": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O08": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 34
+    },
+    "MT-O09": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O10": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 794
+    },
+    "MT-O100": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O101": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O103": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O107": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O109": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O112": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O118": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 167
+    },
+    "MT-O120": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 827
+    },
+    "MT-O122": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O129": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 0
+    },
+    "MT-O13": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 2153
+    },
+    "MT-O130": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O133": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 190
+    },
+    "MT-O136": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O137": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O139": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O14": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O141": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O144": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O150": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O151": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O152": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O153": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O154": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O156": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O157": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O158": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O159": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O16": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O160": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O162": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O163": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O169": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 202
+    },
+    "MT-O17": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O170": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O171": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O173": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O174": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O176": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 1
+    },
+    "MT-O177": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O178": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O181": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O182": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O184": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 127
+    },
+    "MT-O19": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O195": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O196": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O199": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O20": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O200": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 213
+    },
+    "MT-O201": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O203": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O204": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 91
+    },
+    "MT-O206": {
+      "basis": "context_line",
+      "kind": "trunk",
+      "m": 0
+    },
+    "MT-O208": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O211": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O212": {
+      "basis": "context_line",
+      "kind": "motorway",
+      "m": 427
+    },
+    "MT-O213": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O214": {
+      "basis": "context_line",
+      "kind": "secondary",
+      "m": 0
+    },
+    "MT-O215": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O216": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O217": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O22": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O23": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O25": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 91
+    },
+    "MT-O26": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O27": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O28": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 2819
+    },
+    "MT-O31": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 263
+    },
+    "MT-O33": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O35": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 533
+    },
+    "MT-O37": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O38": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O39": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O40": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O45": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 361
+    },
+    "MT-O46": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O48": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O49": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O50": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O58": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O62": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O64": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 39
+    },
+    "MT-O69": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O70": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O71": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O72": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 94
+    },
+    "MT-O73": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-O78": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O79": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O80": {
+      "basis": "context_line",
+      "kind": "tertiary",
+      "m": 0
+    },
+    "MT-O84": {
+      "basis": "context_line",
+      "kind": "residential",
+      "m": 0
+    },
+    "MT-O86": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O87": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 41
+    },
+    "MT-O90": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-O91": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U02": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U06": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U08": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U09": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U10": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-U11": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "MT-U19": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "MT-U26": {
+      "basis": "context_line",
+      "kind": "track",
+      "m": 0
+    },
+    "N44-02": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 9,
+      "way": 158235818
+    },
+    "N44-03": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 151739379
+    },
+    "N44-04": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 284,
+      "way": 158233900
+    },
+    "N44-06": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 53,
+      "way": 151971829
+    },
+    "N44-07": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 851,
+      "way": 158234972
+    },
+    "N44-08": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 0,
+      "way": 225396315
+    },
+    "N44-09": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 566,
+      "way": 152008066
+    },
+    "N44-10": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 91,
+      "way": 869906643
+    },
+    "N44-11": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 374,
+      "way": 151734916
+    },
+    "N44-12": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 151736030
+    },
+    "N44-14": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 151972029
+    },
+    "N44-18": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 108,
+      "way": 151817516
+    },
+    "N44-19": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 140111033
+    },
+    "N44-24": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 209532237
+    },
+    "N44-28": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 140107222
+    },
+    "NT1-12": {
+      "basis": "context_line",
+      "kind": "unclassified",
+      "m": 1263
+    },
+    "NT3-08": {
+      "basis": "context_line",
+      "kind": "motorway",
+      "m": 0
+    },
+    "ORID-001": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-002": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 399
+    },
+    "ORID-003": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 6
+    },
+    "ORID-004": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-005": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-006": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-007": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 345
+    },
+    "ORID-008": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 162
+    },
+    "ORID-009": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-010": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 1412
+    },
+    "ORID-011": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 194
+    },
+    "ORID-012": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 245
+    },
+    "ORID-013": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-014": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-015": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-016": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 6787
+    },
+    "ORID-017": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-018": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-019": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 1330
+    },
+    "ORID-020": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-021": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 9
+    },
+    "ORID-022": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-023": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 516
+    },
+    "ORID-024": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 774
+    },
+    "ORID-025": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 671
+    },
+    "ORID-026": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 792
+    },
+    "ORID-027": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-028": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 763
+    },
+    "ORID-029": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-030": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-031": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "ORID-032": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 888
+    },
+    "ORID-033": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 239
+    },
+    "ORID-034": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-035": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 497
+    },
+    "ORID-036": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 11
+    },
+    "ORID-037": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 332
+    },
+    "ORID-038": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 0
+    },
+    "ORID-039": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 1617
+    },
+    "ORID-043": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 0
+    },
+    "PF-002": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 366,
+      "way": 111784090
+    },
+    "PF-003": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 480,
+      "way": 226196858
+    },
+    "PF-012": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 7,
+      "way": 157630981
+    },
+    "PF-021": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 115308520
+    },
+    "PF-022": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 6,
+      "way": 115310540
+    },
+    "PF-193": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 156486142
+    },
+    "PF-195": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 151865433
+    },
+    "PF-215": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 226201436
+    },
+    "PF-221": {
+      "basis": "osm_line",
+      "kind": "trunk",
+      "m": 5,
+      "way": 364276735
+    },
+    "PF-233": {
+      "basis": "osm_line",
+      "kind": "trunk",
+      "m": 0,
+      "way": 364276743
+    },
+    "PF-236": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 124200220
+    },
+    "RN-01": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 109855965
+    },
+    "RN-02": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 842161656
+    },
+    "RN-03": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 70,
+      "way": 201598383
+    },
+    "RN-04": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 183,
+      "way": 117014839
+    },
+    "RN-05": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 109854439
+    },
+    "RN-06": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 114897784
+    },
+    "RN-07": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 117013437
+    },
+    "RN-08": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 4,
+      "way": 842163213
+    },
+    "RN-09": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 5,
+      "way": 201598862
+    },
+    "RN-10": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 426694242
+    },
+    "RN-11": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 115309789
+    },
+    "RN-12": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 0,
+      "way": 109967979
+    },
+    "RN-13": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 579,
+      "way": 932668763
+    },
+    "RN-14": {
+      "basis": "osm_line",
+      "kind": "secondary",
+      "m": 0,
+      "way": 1175806719
+    },
+    "RN-15": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 26,
+      "way": 109853625
+    },
+    "RN-16": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 109968831
+    },
+    "RN-17": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 0,
+      "way": 109853417
+    },
+    "RN-18": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 109968188
+    },
+    "RN-19": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 17,
+      "way": 226197611
+    },
+    "RN-20": {
+      "basis": "osm_line",
+      "kind": "trunk",
+      "m": 60,
+      "way": 678307203
+    },
+    "RUBY-001": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 1798
+    },
+    "RUBY-002": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 3
+    },
+    "RUBY-003": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 0
+    },
+    "RUBY-004": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 2481
+    },
+    "RUBY-005": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 4079
+    },
+    "RUBY-006": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 4497
+    },
+    "RUBY-007": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 5451
+    },
+    "RUBY-008": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 2996
+    },
+    "RUBY-009": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 4113
+    },
+    "RUBY-010": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 862
+    },
+    "RUBY-011": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 2901
+    },
+    "RUBY-012": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 1031
+    },
+    "RUBY-013": {
+      "basis": "point",
+      "kind": "tertiary",
+      "m": 1759
+    },
+    "RUBY-014": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 3278
+    },
+    "RUBY-015": {
+      "basis": "point",
+      "kind": "residential",
+      "m": 2167
+    },
+    "RUBY-016": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 3097
+    },
+    "RUBY-017": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 2098
+    },
+    "RUBY-018": {
+      "basis": "point",
+      "kind": "unclassified",
+      "m": 7410
+    },
+    "SR-OG035": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 10,
+      "way": 859474003
+    },
+    "SR-OG055": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 0,
+      "way": 144183225
+    },
+    "SR-OG058": {
+      "basis": "osm_line",
+      "kind": "primary",
+      "m": 0,
+      "way": 176757228
+    },
+    "SR-OG063": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 164690177
+    },
+    "SR-OG082": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 111784044
+    },
+    "SR-OSA-A13": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 164978550
+    },
+    "SR-OSA-B01": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 160697767
+    },
+    "T07": {
+      "basis": "osm_line",
+      "kind": "trunk",
+      "m": 284,
+      "way": 678536706
+    },
+    "W1-01": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 226177190
+    },
+    "W1-02": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 226180649
+    },
+    "W1-03": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 124205602
+    },
+    "W1-04": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 124205506
+    },
+    "W1-05": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 124204314
+    },
+    "W1-07": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 124199989
+    },
+    "W1-08": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 10,
+      "way": 124200251
+    },
+    "W1-10": {
+      "basis": "osm_line",
+      "kind": "tertiary",
+      "m": 38,
+      "way": 194641988
+    },
+    "W4-01": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 160127810
+    },
+    "W5-07": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 216491970
+    },
+    "W7-01": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 201089192
+    },
+    "W7-02": {
+      "basis": "osm_line",
+      "kind": "unclassified",
+      "m": 0,
+      "way": 113535249
+    },
+    "W7-03": {
+      "basis": "osm_line",
+      "kind": "track",
+      "m": 0,
+      "way": 201089235
+    },
+    "W7-05": {
+      "basis": "osm_line",
+      "kind": "residential",
+      "m": 0,
+      "way": 113532440
+    }
+  }
+}

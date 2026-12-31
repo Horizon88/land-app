@@ -69,6 +69,10 @@ async function check(browser, width, height) {
     assert.equal(await page.innerText("#rmCount"),count+" footprints");
   }
   if (phone) await page.click(".rm-sheet");
+  await page.fill("#rmSearch", "B3-");
+  assert.match(await page.locator("#rmResults button").first().innerText(),/^B3-01/);
+  await page.fill("#rmSearch", "PF-021");
+  assert.match(await page.innerText("#rmResults"),/All matches blocked.*Not a lead/s);
   await page.fill("#rmSearch", id);
   await page.click("#rmResults button");
   await page.waitForSelector("#researchToggle");

@@ -1,0 +1,39 @@
+{
+  "ASM-ID-EE6E217113BBA2B7": [
+    "USGS 1 m · 148.89697265625 m return · 259.71254608540426 m above floor · 3.2926784938333498 days",
+    "Over 35° on 2.9349584242963513% · longest 78.0 m · potential exposure 12,321 m². Terrain proxy only.",
+    "Discretion on the published floor only. Return 1.10302734375 m short. Two owner groups and no fresh floor fit. High assessment on 48N01E211400.",
+    "Comparison only. Resort affiliation, legal and winter access, deed terms and sale status remain unverified."
+  ],
+  "MB-49043036101010000-49043131301010000": [
+    "USGS 1 m · 213.2430419921875 m return · 448.2745766469661 m above floor · 5.974677805742031 days",
+    "Over 35° on 4.160788248696689% · longest 62.48528137423857 m · potential exposure 2,748 m². Terrain proxy only.",
+    "Montana Conservation Easements covers 99.99989282362141% of 49043036101010000 and 99.99999999999615% of 49043131301010000. Likely restricts development. Terms unverified.",
+    "Existing pair retained. Built-on flag on 49043131301010000. The mapped road confers no right.",
+    "Comparison only. Resort affiliation, legal and winter access, deed terms and sale status remain unverified."
+  ],
+  "PNW-53053-0718291000": [
+    "USGS 1 m · pending lidar. 2,658,447 of 2,658,447 cells missing including the 5 m buffer.",
+    "Zero USGS products. No qualifying point-cloud control. County business field empty. Ownership unresolved.",
+    "Comparison only. Resort affiliation, legal and winter access, deed terms and sale status remain unverified."
+  ],
+  "MT-O139": [
+    "USGS 1 m · 96.81103515625 m return · 222.89765109415225 m above floor · 5.6201207825503765 days",
+    "Over 35° on 0.4829208057069599% · longest 9.0 m · potential exposure 1,069 m². Terrain proxy only.",
+    "Full parcel diagnostic only. Return 53.18896484375 m short. Public layer overlap depth 620.418034587347 m excludes this layout.",
+    "Comparison only. Resort affiliation, legal and winter access, deed terms and sale status remain unverified."
+  ],
+  "MT-O184": [
+    "USGS 1 m · pending lidar. 322,501 of 664,264 cells missing including the 5 m buffer.",
+    "Public layer overlap depth 6.421400758898095 m exceeds 5 m. No qualifying same-owner addition.",
+    "Comparison only. Resort affiliation, legal and winter access, deed terms and sale status remain unverified."
+  ],
+  "WEC-41017-1710000000103": [
+    "Rule 10 · unresolved. Operating boundaries unverified.",
+    "5 of 5 lots had no match against one exact active candidate registration. Other affiliations remain unknown."
+  ],
+  "NV-ELKO-7070007-7080091": [
+    "Rule 10 · unresolved. Operating boundaries unverified.",
+    "Nevada bulk business records require login and purchase. Manual checks pending."
+  ]
+}

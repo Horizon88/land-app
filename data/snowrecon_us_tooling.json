@@ -1,0 +1,12 @@
+{
+  "pdal": {
+    "prefix": "~/.cache/snowrecon/pdal-env",
+    "executable": "~/.cache/snowrecon/pdal-env/bin/pdal",
+    "version": "2.10.2",
+    "channel": "conda-forge",
+    "package": "libpdal-core",
+    "platform": "osx-arm64",
+    "verified_readers": ["readers.ept", "readers.copc", "readers.las"],
+    "install_free_kib": {"before": 6041008, "after": 5677852}
+  }
+}

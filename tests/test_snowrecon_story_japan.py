@@ -18,12 +18,13 @@ def test_japan_regenerates_without_previous_japan_outputs():
     assert rebuilt["sources"] == manifest["sources"]
     assert facts == json.loads(jp.FACTS.read_bytes())
     assert len(facts["plots"]) == 365
-    assert len(rebuilt["sources"]) - len(base) == 658
+    assert len(rebuilt["sources"]) - len(base) == 660
     assert len(notes["histories"]) == 148
     assert len(notes["wikidata"]["rows"]) == 384
-    assert len(notes["documents"]) == 53
-    for pid in ("HON-013", "HON-018"):
-        assert "Current operation is unverified" in facts["plots"][pid]["history_note"]["text_en"]
+    assert len(notes["documents"]) == 55
+    for pid, status in (("HON-013", "suspended"), ("HON-018", "closed")):
+        use = facts["plots"][pid]["current_use"]
+        assert use["value"] == status and use["sources"][0]["kind"] in ("operator", "municipal")
 
 
 def test_history_drops_worker_but_detects_content_change():
@@ -53,7 +54,7 @@ def test_snapshots_match_published_counts_and_cannot_support_claims():
     assert len(expected) == 454
     for key in ("jp_bit", "jp_ksi"):
         expected[notes["searches"][key][0]] = dict(town_text_hits=0)
-    sources = json.loads(jp.MANIFEST.read_bytes())["sources"]
+    sources = {k: v for k, v in json.loads(jp.MANIFEST.read_bytes())["sources"].items() if k.startswith("jp_")}
     assert {s["url"]: s["snapshot"] for s in sources.values() if "snapshot" in s} == expected
     for s in sources.values():
         if "snapshot" in s:

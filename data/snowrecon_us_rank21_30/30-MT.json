@@ -1,0 +1,108 @@
+{
+  "source": "https://gis.dnrc.mt.gov/arcgis/rest/services/DNRALL/Cadastral/FeatureServer/0",
+  "parents": [
+    "04209408101010000"
+  ],
+  "ledger": {
+    "04209404101010000": {
+      "block": 1,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "04209405101010000": {
+      "block": 1,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 403.4010021561967,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04209408101010000": {
+      "block": 2,
+      "contacts": {}
+    },
+    "04209408101020000": {
+      "block": 3,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 670.9655824742837,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04209408101040000": {
+      "block": 4,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 997.1715845964708,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04209408201010000": {
+      "block": 5,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "04209408201020000": {
+      "block": 5,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 295.2110608704569,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04209408201030000": {
+      "block": 6,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 129.41497063896182,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04209409101010000": {
+      "block": 1,
+      "contacts": {
+        "04209408101010000": {
+          "gap_m": 0.0,
+          "shared_m": 810.7665429884888,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    }
+  }
+}

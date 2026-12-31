@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const root = path.resolve('docs');
 const {rows} = JSON.parse(fs.readFileSync(path.join(root,'snowrecon_us/owner-blocks/west/id/layouts.json')));
-const benchmark = rows.find(r=>r.tier==='pass'&&!r.known_site_variant);
+const benchmark = rows.find(r=>r.snowrecon_id==='OBW-ID-D3FC52A63B4DA93F');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -24,8 +24,8 @@ const benchmark = rows.find(r=>r.tier==='pass'&&!r.known_site_variant);
         await page.waitForSelector('#snowMap path.review-member[stroke="#ffffff"]');
         await page.waitForSelector('#snowMap path.study-return');
         await page.waitForSelector('#snowMap path.private-road');
-        const text=await page.innerText('#triageCard');
-        assert.ok(text.includes(row.tier)&&text.includes(String(row.return_m)));
+        const text=await page.innerText("#triageCard");
+        assert.ok(text.toLowerCase().includes(row.tier)&&text.includes(String(row.return_m)),row.snowrecon_id+" "+row.tier+" "+row.return_m);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         return text;
       };
@@ -43,8 +43,8 @@ const benchmark = rows.find(r=>r.tier==='pass'&&!r.known_site_variant);
           row===rich?'common ownership unknown':'company or llc',row===rich?'16.91 km':'no verified plow connection']) assert.ok(lines.includes(label),label);
         assert.ok((await panel.locator('a').getAttribute('href')).endsWith(row.snowrecon_id+'.json'));
       }
-      const text=await page.innerText('#triageCard');
-      for(const label of ['149.95263671875 m','0.04736328125 m short','Same-owner block','confirmed','winter access',String(benchmark.vertical_m)]) assert.ok(text.includes(label),label);
+      const text=await page.innerText("#triageCard");
+      for(const label of ['149.95263671875 m','0.04736328125 m short','Same-owner block','weakened','149.9532470703125 m','0.0467529296875 m short','winter access',String(benchmark.vertical_m)]) assert.ok(text.includes(label),label);
       await page.locator('#snowPinBtn').click();
       await page.locator('#snowMap').click({position:{x:170,y:120},force:true});
       await page.locator('.snow-pin-input').fill('Review approach');

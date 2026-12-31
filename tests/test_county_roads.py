@@ -36,7 +36,7 @@ def test_scope_and_no_other_diligence_changes():
     }
     assert (
         hashlib.sha256(json.dumps(rest, sort_keys=True).encode()).hexdigest()
-        == "832ca294dcf483fb2369d2753111e8e5608b51a6e7d513b392f47ed3cabee4b9"
+        == "1a7552474ad371622c3a96678a3dc01b31b4f8bda79a0a214896ec8c131a3d43"
     )
     assert all(set(sites[k]) == fields for k in cards)
     assert all(

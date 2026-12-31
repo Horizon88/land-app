@@ -255,6 +255,11 @@ def record(code, lots, origin, site=None):
     )
 
 
+def closed_holds():
+    """Keep unassembled survey requests separate from ranked parcel hypotheses."""
+    return inputs.cached_payload(inputs.HONSHU_CLOSED)["rows"]
+
+
 def ingest():
     sources = inputs.cached_payload(inputs.HONSHU_RESORTS)["sites"]
     known = set(b.MANIFEST) | {
@@ -1529,13 +1534,15 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "step", choices=("ingest", "measure", "grow", "packet", "uncap", "corridors", "r2", "publish")
+        "step", choices=("ingest", "measure", "grow", "packet", "uncap", "corridors", "r2", "publish", "sweep")
     )
     parser.add_argument("--towns", action="store_true", help="include the northern extension during measure")
     args = parser.parse_args()
     step = args.step
     CACHE.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("SNOWRECON_DEM_CACHE", str(CACHE / "dem"))
+    if step == "sweep":
+        return save("sweep.json", inputs.cached_payload("docs/snowrecon_honshu_sweep.json")["rows"])
     check_sources()
     # The B helpers consult this process-local cached dictionary. Extend only during
     # this CLI run. The shared manifest and fitted policy remain untouched.

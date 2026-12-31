@@ -1,5 +1,15 @@
-import {screenLand,resortLast} from './snowrecon_us/land-status.js';
-export {screenLand,resortLast};
+import {screenLand as globalScreen,resortLast,resort} from './snowrecon_us/land-status.js';
+import rule10 from './snowrecon_us/rule10-us34/cards.js';
+export {resortLast};
+export {rule10Notice} from './snowrecon_us/rule10-us34/notice.js';
+
+export function screenLand(tab,v) {
+  globalScreen(tab,v);
+  const review=rule10[v.snowrecon_id||v.id];
+  // Local evidence can block a lead but never clear the national screen.
+  if(review?.land_status===resort) v.land_status=resort;
+  return v;
+}
 export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
@@ -167,13 +177,14 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       notices.set(tab,totals.seeds+' seeds · '+totals.routed+' extensions · '+totals.passes+' passes. Rejected examples show the measured routes and failed gates.');
     }
     if(tab==='fs-edge'){
-      const [{registerAccess},access,west,montana,deep,north,idCounties,...states]=await Promise.all([
+      const [{registerAccess},access,west,montana,deep,north,idCounties,south,...states]=await Promise.all([
         import('./snowrecon_access.js'),readJSON('snowrecon_us/fs-edge/access.json'),
         readJSON('snowrecon_us/fs-edge/ornvut-access.json'),
         readJSON('snowrecon_us/fs-edge/mt/access.json'),readJSON('snowrecon_us/fs-edge/deep-3.json'),
         readJSON('snowrecon_us/fs-edge/wa-north-access.json'),
         readJSON('snowrecon_us/fs-edge/id-counties/access.json'),
-        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
+        readJSON('snowrecon_us/fs-edge/wa-south/access.json'),
+        ...['id','wy','ut','or','nv','mt','co','wa-north','id-counties','wa-south'].map(st=>readJSON('snowrecon_us/fs-edge/'+st+'.json'))
       ]);
       // Each access shard indexes its own points array.
       const plots={...access.plots};
@@ -192,7 +203,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
         plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
       }
       points.push(...idCounties.points);
+      for(const [id,record] of Object.entries(south.plots)){
+        plots[id]=record.map((value,i)=>i%2 ? value : value+points.length);
+      }
+      points.push(...south.points);
       const rows=states.flatMap(s=>s.rows.concat(s.improvements||[]));
+      const lidar=await readJSON('snowrecon_us/fs-edge/mt/lidar-complete.json');
+      for(const row of rows) if(lidar[row.snowrecon_id]) row.routeCheck=lidar[row.snowrecon_id];
       // #355 predates the Utah shard. Prefer its native card when present.
       const ut=deep.monte_cristo;
       if(!rows.some(v=>v.snowrecon_id===ut.snowrecon_id)){
@@ -205,7 +222,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return rows.map(row=>deep.lines[row.snowrecon_id]?
         {...row,dd_lines:deep.lines[row.snowrecon_id],dd_date:deep.date}:row).map(v=>({
         ...listingFor(v),review:v,plotGeometry:v.geometry,members:v.parcel_shapes,
-        studyRoutes:{ski:v.descent,road:v.cat_line}
+        studyRoutes:{ski:v.routeCheck?.descent??v.descent,road:v.routeCheck?.cat??v.cat_line}
       }));
     }
     if(tab==='owner-blocks'||tab==='owner-windows'){
@@ -218,6 +235,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       ]);
       const rows=shards.flatMap(s=>s.rows);
       if(tab==='owner-blocks'){
+        const close=await readJSON('snowrecon_us/sweetgrass/close.json');
+        for(const v of rows) if(close.variants[v.snowrecon_id]) v.sweetEvidence=close.variants[v.snowrecon_id];
         const north=await readJSON('snowrecon_us/owner-blocks/west/id/lidar-north.json');
         rows.push(...north.rows);
         for(const v of rows) v.northLidar=north.lines[v.snowrecon_id];
@@ -241,6 +260,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     if(tab==='clearwater'){
       const areas=await readJSON('snowrecon_us/owner-windows/ski-areas.json');
       for(const v of data.rows) v.skiAreas=areas[v.snowrecon_id];
+    }
+    if(tab==='swan-bigbelt'){
+      const blocks=await readJSON('snowrecon_us/broadwater/cards.json');
+      for(const row of data.rows) if(blocks[row.snowrecon_id]) row.broadwater=blocks[row.snowrecon_id];
     }
     if(tab==='central-mt'){
       const {reviewRow}=await import('./snowrecon_us/sweetgrass/sweetgrass.js');
@@ -321,9 +344,11 @@ export function summary(r){
       'FSE-32-MT-4143A39BE946148E':'Neighbour review · 2 same-owner neighbours, 4 layouts including the original. No USGS 1 m coverage to verify improvement.'
     }[v.snowrecon_id];
     const lines=[v.area+' · '+v.parcel,
+      ...(v.routeCheck?[v.routeCheck.line]:[]),
       ...(neighbours?[neighbours]:[]),
       ...(v.lidar_followup?[v.lidar_followup]:[]),
-      (v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
+      (v.tier==='pending_lidar' && v.lidar_class==='no_lidar' ? 'pending lidar (no 1 m coverage)' :
+       v.lidar_audit ? 'Published '+v.tier.replaceAll('_',' ') :
         (v.lidar_followup?'Published layout · ':'')+v.tier.replaceAll('_',' ')+' · '+(v.lidar_followup&&v.lidar_class.startsWith('not checked')?'10 m map and metrics':'lidar '+v.lidar_class.replaceAll('_',' ')))+' · block '+v.block_id,
       v.block_basis ? v.lots.length+' lot'+(v.lots.length===1?'':'s')+' · '+v.block_basis+' · title unverified' :
       v.lots.length===1?'Single parcel · title unverified':v.same_owner?'Same-owner block · title unverified':'Contiguity only · ownership unknown'];
@@ -351,7 +376,8 @@ export function summary(r){
       'Teal descent · dashed gold cat route · longest steep run '+v.steep_max_run_m+' m',
       ...(v.dd_lines ? ['Due diligence · '+v.dd_date, ...v.dd_lines] :
         [(v.own_type==='private'||v.owner_type==='private'?'Source class private. Owner type, ':'Owner type, ')+'exchange and deed limits, easements, winter access and sale status unknown.']));
-    for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
+    if(v.snowrecon_id.includes('-WA-') && v.strips.length) lines.push('Private class unverified · public overlap removed before terrain screening');
+    for(const strip of v.strips) lines.push(strip.parcel+' · removed public strip '+(strip.max_width_m!=null?strip.max_width_m+' m wide · ':'')+strip.max_depth_m+' m deep · '+strip.area_m2+' m²');
     return lines;
   }
   if(v.terrain_class && v.snowrecon_id?.startsWith('AKB-')){
@@ -379,7 +405,7 @@ export function summary(r){
     if(v.northLidar) lines.push(v.northLidar);
     if(v.northLidar?v.lidar_class==='confirmed_with_steep_review':!v.gates.steep.pass && v.cat_clear && v.return_clear) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push((v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+    lines.push((v.currentLidar?'Lidar · ':v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · '+(v.crbBound?'CR-B ≥':'15–25° return ')+v.return_m+' m',
       (v.cat_line.length && v.descent.length?'Teal descent · dashed gold cat route · ':'')+'Longest steep run '+v.steep_max_run_m+' m',
       'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
@@ -397,10 +423,11 @@ export function summary(r){
       const resort=({1254863688:'Big Sky Resort',1461424414:'Yellowstone Club'})[hit.way]||('ski area '+hit.way);
       lines.push('Existing use warning · '+hit.pct.toFixed(2)+'% overlaps mapped '+resort+' (OpenStreetMap). Verify rights and availability.');
     }
+    if(v.sweetEvidence) lines.push('Owner type · '+v.sweetEvidence.owner_type.replaceAll('_',' ')+' · No verified public approach. Winter access and sale status unknown. Resort check pending.');
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
     if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+    lines.push('Above floor '+v.vertical_m+' m · '+(v.crbBound?'CR-B ≥':'15–25° return ')+v.return_m+' m',
       '25–35° terrain '+v.pct_25_35.toFixed(2)+'% · exposure ≥35° '+v.pct_35_plus.toFixed(2)+'%',
       'Longest sustained-slope run '+v.steep_max_run_m+' m · 100 m limit',
       (v.cat_line.length && v.descent.length?'Teal return · dashed gold cat route':'Incomplete route evidence')+' · '+v.days.toFixed(2)+' days without refill',
@@ -434,6 +461,7 @@ export function summary(r){
   const assembly=/^(PNA|OW2|OW3)-/.test(r.snowrecon_id);
   const days=x=>Number.isFinite(x)?x.toFixed(2)+' days':'unverified';
   const lines=[v.area+(v.parcel?' · '+v.parcel:''),v.tier+(v.binding_gate?' · '+v.binding_gate:'')];
+  if(v.broadwater) lines.push(...v.broadwater);
   if(v.ranchAudit){
     const a=v.ranchAudit;
     lines.push('Absaroka rescreen · report only',
@@ -465,7 +493,9 @@ export function summary(r){
   if(r.priorSite && v.tier!=='Not a lead') lines.push((v.growth==="return"?"Extension of an earlier pass site":"Extension of an existing #240 pass site")+" · "+r.priorSite);
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
-  if(miss || v.tier==='discretion'||v.shortfall_m!=null){
+  if(v.currentLidar){
+    lines.push('Lidar · above floor '+metres(v.vert_above_snowline_m)+(v.crbBound?' · CR-B ≥':' · return ')+metres(v.return_15_25_m));
+  } else if(miss || v.tier==='discretion'||v.shortfall_m!=null){
     const measured={floor:v.vert_above_snowline_m,vertical:v.drop,intermediate:v.return_15_25_m};
     const value=Number(miss?.measured_m??miss?.value??measured[gate]);
     const cutoff=Number(miss?.cutoff_m??miss?.minimum??miss?.threshold??150);
@@ -486,7 +516,7 @@ export function summary(r){
     const needs={'mesh_src=G02-22':'G02-22 normals',return_graded:'Graded return',graded:'Graded return',
       'verify-doyu':'Registry check required',tbar_flag:'T-bar exception',Kamikawa:'Kamikawa v2'};
     lines.push(v.needs.map(n=>needs[n]||n).join(' · ')+' · access and ownership unverified',
-      'Relief '+metres(v.relief)+' · median return '+metres(v.median)+' · road '+metres(v.road_m));
+      'Relief '+metres(v.relief)+' · median connected slope span '+metres(v.median)+' · road '+metres(v.road_m));
     if(v.graded?.some(Number.isFinite)) lines.push('Graded return (3 / 5 m) '+v.graded.map(metres).join(' / '));
     if(Array.isArray(v.capacity)) for(const c of v.capacity)
       lines.push('T'+c.tier+(c.informational?' (context only)':'')+' · capacity '+days(c.capacity_days)+' · refill '+days(c.storm_days));
@@ -506,7 +536,7 @@ export function summary(r){
       lines.push('USFS frontage '+v.usfs_shared_m+' m · '+(v.usfs_adjacent?'USFS within 50 m':'No USFS within 50 m')+(v.inholding?' · inholding':''));
     if(v.pilot_capacity_days!=null) lines.push('Pilot capacity '+days(v.pilot_capacity_days));
     if(v.station) lines.push('Station '+v.station+' · snow line uncertainty ± '+metres(v.se_m));
-    if(v.gates) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
+    if(v.gates && !v.currentLidar) lines.push(Object.entries(v.gates).map(([key,value])=>key+' '+(value==null?'?':value?'✓':'✕')).join(' · '));
   }
   return lines;
 }

@@ -17,17 +17,50 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.goto(url,{waitUntil:'domcontentloaded'});
     const lead=page.locator('#honshuEdge');
     await lead.waitFor();
-    // With no passes, the boundary review leads the Honshu inventory.
+    // The terrain pass remains subject to registry checks.
     assert.match(await page.innerText('.snow-progress'),/^1 of 37 · HON-EDGE-01/);
-    const label='National forest boundary-review exception · 2 lots';
+    const label='Terrain pass · registry hold · 2 lots';
     assert.ok((await lead.innerText()).includes(label));
     assert.doesNotMatch(await lead.innerText(),/discretion/i);
-    assert.match(await lead.innerText(),/Fails the 10 m national forest clearance rule/);
+    assert.match(await lead.innerText(),/≤5 m, allowed/);
     for(const value of ['281.25','165.62','151.21','145.49'])
       assert.ok((await lead.innerText()).includes(value+' m'));
     assert.match(await page.innerText('#edgeEvidence'),/national_10m_through/);
-    assert.match(await lead.innerText(),/84 m², up to 2\.11 m deep/);
-    assert.match(await lead.innerText(),/105.4 m and fails/);
+    assert.match(await lead.innerText(),/2\.1149620322425555 m deep, 83\.80670527484541 m²/);
+    assert.match(await lead.innerText(),/84\.51826718875066 m away/);
+    assert.match(await lead.innerText(),/ownership grouping unknown/);
+    assert.match(await lead.innerText(),/not winter driving time/);
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    const options=page.locator('#edgeOptions');
+    await options.locator('summary').click();
+    assert.equal(await options.locator('p b').count(),4);
+    const packData=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_honshu_tsukioka_actions.json')));
+    const optionText=await options.innerText();
+    assert.match(optionText,/Selected · 622-2 with 622-1/);
+    for(const o of packData.options) for(const k of ['base_m2','road_m','relief_m','return_m','median_m','p25_m'])
+      assert.ok(optionText.includes(String(o[k])));
+    assert.equal(await options.locator('#edgeLotChecks > div').count(),6);
+    assert.equal(await options.locator('a[download]').getAttribute('href'),'snowrecon_honshu_tsukioka_actions.csv');
+    const travel=await page.locator('.snow-access').first().textContent();
+    for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 100k+'])
+      assert.ok(travel.includes(label));
+    assert.match(await lead.innerText(), /168.3619126293256 km direct.*226.74015452439136 km by road/);
+    assert.match(await options.innerText(),/Avalanche exposure/);
+    assert.ok(await options.evaluate(e=>e.scrollWidth<=e.clientWidth && document.body.scrollWidth<=innerWidth));
+    await options.locator('summary').click();
+    const pack=page.locator('#tsukiokaEvidence');
+    await page.locator('.tsukioka-risk').waitFor();
+    assert.match(await page.innerText('.tsukioka-risk'), /snowcat.*622-1/);
+    assert.match(await page.innerText('[data-story="HON-EDGE-01"]'), /expressway with no confirmed entry/);
+    assert.match(await lead.innerText(), /E48 expressway · no confirmed entry/);
+    for(const summary of await pack.locator('summary').all()) await summary.click();
+    const photo=pack.locator('img');
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate(img=>img.decode());
+    assert.match(await pack.innerText(), /132\.83108877897473 m/);
+    assert.match(await pack.innerText(), /verify via registry/);
+    assert.equal(await pack.locator('a[href="undefined"]').count(),0);
+    assert.ok(await pack.evaluate(e=>e.scrollWidth<=e.clientWidth && document.body.scrollWidth<=innerWidth));
     const evidence=await page.innerText('#edgeEvidence');
     assert.match(evidence,/unconfirmed/);
     assert.match(evidence,/no clearing/);
@@ -50,7 +83,7 @@ module.exports = async function checkEdge(browser, width=375) {
     await page.locator('#snowMap .snow-pin').waitFor();
     await page.click('#snowKeeps');
     const kept=page.locator('[data-jump]').filter({hasText:'HON-EDGE-01'});
-    assert.ok((await kept.innerText()).includes(label+' · registry hold'));
+    assert.ok((await kept.innerText()).includes(label));
     assert.doesNotMatch(await kept.innerText(),/discretion/i);
     await kept.click();
     await lead.waitFor();
@@ -67,3 +100,14 @@ module.exports = async function checkEdge(browser, width=375) {
     throw e;
   } finally { await page.close(); }
 };
+
+if (require.main === module) {
+  (async () => {
+    const browser = await require("playwright").chromium.launch({channel:"chrome"});
+    try {
+      for (const width of [390, 1280]) await module.exports(browser, width);
+    } finally {
+      await browser.close();
+    }
+  })().catch(error => { console.error(error); process.exitCode = 1; });
+}

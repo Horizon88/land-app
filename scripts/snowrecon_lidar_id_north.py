@@ -129,7 +129,7 @@ def past():
 
 
 def existing(v):
-    if v["lidar_class"] in west.CLASSES[:2]:
+    if v["lidar_class"] in west.CLASSES[:2] or (v["tier"] == "discretion" and special(v) and v["lidar_class"] == "weakened"):
         return "card", None
     for x in reversed(past()):
         if set(x["lots"]) == set(v["lots"]) and x["floor_m"] == v["floor_m"]:
@@ -371,6 +371,8 @@ def resolve(work, v):
             )
         }
         check.update(status=card["lidar_class"])
+        if card.get("shortfall"):
+            check.update(shortfall=card["shortfall"])
         row.update(
             source=str((ob.OUT / "id/layouts.json").relative_to(ROOT)),
             dem=layouts("ID")[uid]["lidar_source"],
@@ -446,7 +448,7 @@ def line(row):
     text = f'1 m lidar · {status.replace("_"," ")} · {check["return_m"]} m return · {check["days"]:.2f} days'
     if check.get("shortfall"):
         text += f' · {-check["shortfall"]["margin"]} m short · discretion only'
-    if row["method"] == "card":
+    if row["method"] == "card" and not check.get("shortfall"):
         text += " · existing #325 check"
     return text + " · R0 unchanged"
 

@@ -148,7 +148,7 @@ async function withBrowser(t, run){
     const page = pages.find(p => p.id===created.targetId) || pages[pages.length-1];
     const tab = await attach(page.webSocketDebuggerUrl);
     tab.targetId = created.targetId;
-    await tab.send('Page.navigate', {url: origin+'/index.html?t='+Date.now()+Math.random()+'#snowrecon-multiparcel'});
+    await tab.send('Page.navigate', {url: origin+'/index.html?plot=MP-01&t='+Date.now()+Math.random()+'#snowrecon-multiparcel'});
     await ready(tab);
     if(clear){
       await tab.evaled(`localStorage.clear(); sessionStorage.clear();`);

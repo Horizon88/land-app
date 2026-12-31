@@ -78,7 +78,7 @@ function assessment(r, snow) {
   return "Keep this unverified until the outstanding checks are complete.";
 }
 
-function sentences(r, conflict) {
+function sentences(r, conflict, diligence) {
   const m = r.metric,
     f = r.facts || {},
     h = f.history_note?.text_en || "";
@@ -155,11 +155,18 @@ function sentences(r, conflict) {
               : "The snow assessment still depends on proposed rule changes.",
     ];
   }
+  if (diligence?.id === "HON-EDGE-01" && diligence.registry === "hold")
+    return [
+      "The connected slope band on these two Tsukioka forest lots spans " + dropText(diligence.transport.return_m) + ". A continuous descent is unverified.",
+      "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
+      "The road about " + metres(diligence.winter.road_m) + " away is an expressway with no confirmed entry here.",
+      "Winter access, ski-through rights and prefectural forest status remain unconfirmed.",
+    ];
   if (r.unscored && !r.ways.length)
     return [
-      "The Tsukioka parcel has a mapped road about " + metres(m.road) + " away.",
-      "The gentler return drops " + dropText(m.back) + ".",
-      "Keep it under review until a survey resolves the forest boundary.",
+      "The two Tsukioka forest lots have a mapped road about " + metres(m.road) + " away.",
+      m.back==null?"Continuous return unknown.":"The gentler return drops " + dropText(m.back) + ".",
+      "The narrow national forest overlap is within the limit. Registry rights, prefectural forest and canopy still need checking.",
     ];
   if (r.unscored) {
     const intro = name
@@ -200,13 +207,14 @@ function sentences(r, conflict) {
         ? "A land-use notice needs checking."
         : "Previous use and sale history are unconfirmed.";
   const verdict = assessment(r, snow);
+  const access=m.roadKind==="track"?"mapped track":"mapped road";
   const road =
     m.road != null
       ? m.road === 0
-        ? " touches a mapped road."
+        ? " touches a "+access+"."
         : m.road < 1
-          ? " is less than a metre from a mapped road."
-          : " is about " + metres(m.road) + " from a mapped road."
+          ? " is less than a metre from a "+access+"."
+          : " is about " + metres(m.road) + " from a "+access+"."
       : null;
   const intro =
     "This site" +
@@ -221,6 +229,26 @@ function sentences(r, conflict) {
         : r.aspect
           ? "The slope gets " + sun[r.aspect.octant] + "."
           : "";
+  if (h.startsWith("Mapped location: ")) {
+    const location = h.slice("Mapped location: ".length).replaceAll(" / ", " and ");
+    const mapped = f.easements?.value === "mapped overlap, recording unverified";
+    const placeLine = name
+      ? "The marker falls inside the mapped boundary of " +
+        name +
+        ", which opened in " +
+        f.resort.opened +
+        "."
+      : "This site in " + location + (road || " has no confirmed road distance.");
+    const risk =
+      f.easements?.value === "boundary alignment review"
+        ? "Check the survey because a tiny overlap on the easement map may reflect boundary misalignment."
+        : mapped
+          ? "A mapped easement overlaps the site, but its deed terms are unverified."
+          : name
+            ? "Ski rights and sale availability are unknown."
+            : use;
+    return [placeLine, terrain, risk, verdict].filter(Boolean);
+  }
   return [intro, terrain, use, verdict].filter(Boolean);
 }
 export function storyBlock(data, esc) {
@@ -229,14 +257,32 @@ export function storyBlock(data, esc) {
     const row = data.plots[id];
     if (!row?.operating.inside) return "";
     const use = row.facts?.current_use?.value;
-    if (use === "suspension reported, reopening unknown") return "suspension";
-    if (use === "reported closed despite map status") return "closure";
+    if (use === "suspended" || use === "suspension reported, reopening unknown") return "suspension";
+    if (use === "closed" || use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "", status, resortHold = false) {
+  function render(id, tab, reasons = "", status, resortHold = false, diligence, active, layout) {
     const notice = landNotice(status);
-    const r = data.variants[id]?.[tab] || data.plots[id];
+    let r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
+    const snowHold=r.metric.blocker?.includes("snow hold");
+    // A reviewed 1 m return supersedes the earlier continuous-descent estimate for this layout.
+    const lidarNearMiss = !active?.crb && layout?.snowrecon_id === id && layout.lidar_class === "weakened" &&
+      layout.tier === "discretion" && layout.return_m >= 145 && layout.return_m < 150 &&
+      layout.return_m === r.metric.back && r.metric.tier === "discretion";
+    if(active && !lidarNearMiss){
+      const {road,vertical,back}=active.facts;
+      const metric={...r.metric,road,back,roadKind:active.roadKind,drop:r.unscored?r.metric.drop:vertical};
+      if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
+        metric.blocker=active.blocked||'Continuous return unknown';
+        metric.tier=active.blocked?'fail':'unverified';
+      }
+      if(active.crb && !metric.blocker?.includes("snow hold")){
+        metric.tier=active.blocked?'Not a lead':active.pending?'Return unverified':'CR-B return passes';
+        metric.blocker=active.blocked||active.returnLabel;
+      }
+      r={...r,metric};
+    }
     const m = r.metric,
       a = r.aspect,
       n = r.nomugi,
@@ -255,12 +301,34 @@ export function storyBlock(data, esc) {
         ? "Municipal resort · company operator"
         : r.sweet
           ? "Ranch entity · PAD-US overlap " + r.sweet.pad_m2 + " m²"
-          : "Owner type " + (f.owner_type?.value || "unknown"),
+          : f.owner_type?.sources?.[0]?.kind === "blm"
+            ? "BLM map classifies the site as private · title unverified"
+            : "Owner type " + (f.owner_type?.value || "unknown"),
       "sale " +
         (Array.isArray(f.sales) ? f.sales.map((s) => s.year + " " + s.kind).join(", ") : "unknown"),
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
-    const story = sentences(r, conflict(id));
+    const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
+    if (lidarNearMiss) {
+      const back = layout.return_m;
+      story[1] = "The 1 m lidar return drops " + back.toFixed(2) + " m, " +
+        (150 - back).toFixed(2) + " m short of 150 m.";
+    } else if(active && !r.sweet && !r.nomugi && !r.unscored){
+      const back=active.facts.back;
+      const line=back==null?'A continuous 15–25° descent is unverified.':
+        'The continuous 15–25° return drops '+(+back.toFixed(2))+' m.';
+      const vertical=active.facts.vertical;
+      story[1]=Number.isFinite(vertical)?'Usable vertical '+(+vertical.toFixed(2))+' m. '+line:line;
+      if(active.blocked && status!==resort) story[story.length-1]=active.blocked+'.';
+    }
+    if(active?.crb && !r.nomugi && !r.sweet && !r.unscored){
+      story[1]=active.returnLabel+'.';
+      if(story.length>2 && !m.blocker?.includes("snow hold") && !conflict(id))
+        story[story.length-1]=active.blocked?active.blocked+'.':
+          active.pending?'Return unverified. A detailed elevation survey is still needed.':
+          active.crb.needs?'Conditional alternative base. Check snow, lift and winter access.':'Check access rights and winter conditions.';
+    }
+    if(snowHold && active?.crb) story[story.length-1]='Newer snow figures fall short, so this site remains unverified.';
     if (status === resort) story.splice(2);
     if (status === unchecked && (m.tier === "pass" || m.blocker === "6 gates verified"))
       story[story.length-1] = "Check ownership before treating this site as a lead.";
@@ -279,7 +347,7 @@ export function storyBlock(data, esc) {
     if (r.sweet && m.road != null) more.push("Road distance " + m.road + " m.");
     if (r.sweet)
       more.push(
-        "Three-lot survey: " +
+        "Earlier three-lot survey: " +
           r.sweet.vertical +
           " m above the snow line, " +
           r.sweet.return_m +
@@ -301,7 +369,7 @@ export function storyBlock(data, esc) {
       );
     if (r.candidate)
       more.push(
-        "Natural return median " +
+        "Connected slope span median " +
           r.candidate.median +
           " m. Required changes: " +
           r.candidate.needs.join(", "),
@@ -309,7 +377,9 @@ export function storyBlock(data, esc) {
     for (const hit of [r.operating, r.former]) {
       const a = data.areas[hit.id];
       more.push(
-        "OpenSkiMap · " +
+        (hit === r.operating && hit.inside && ["suspended", "closed"].includes(f.current_use?.value)
+          ? "Outdated OpenSkiMap label · "
+          : "OpenSkiMap · ") +
           a.status +
           " · " +
           (a.name || "name unknown") +
@@ -391,7 +461,7 @@ export function storyBlock(data, esc) {
       );
     if (r.restrictions?.sweet_restriction)
       more.push("Restriction flagged. Verify deed and access before proceeding.");
-    if (m.back != null && !r.sweet && (m.drop != null || m.high != null || m.road != null))
+    if (!active?.crb && m.back != null && !r.sweet && (m.drop != null || m.high != null || m.road != null))
       more.push("Measured return " + m.back + " m.");
     if (
       r.restrictions?.cat_clear &&
@@ -400,7 +470,7 @@ export function storyBlock(data, esc) {
     )
       more.push(
         "Longest steep run " +
-          r.restrictions.steep_max_run_m +
+          (active?.facts.run ?? r.restrictions.steep_max_run_m) +
           " m. Mapped cat and return paths avoid it.",
       );
     if (a) more.push(a.source + " · " + a.cells + " cells at 15–35° · " + a.dx + " × " + a.dy + " m.");
@@ -449,5 +519,5 @@ export function storyBlock(data, esc) {
       formerStatus:data.areas[row?.former?.id]?.status
     };
   }
-  return { render, conflict, skiArea };
+  return { render, conflict, skiArea, listFor:id=>data.plots[id]?.tab };
 }

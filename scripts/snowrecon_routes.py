@@ -10,7 +10,7 @@ import os
 import numpy as np
 from shapely.geometry import Point, shape
 from snowrecon_core import read_tile, tile_xy
-from snowrecon_context import ROADS, road_ok, to_metres
+from snowrecon_context import ROADS, road_geom, road_ok, to_metres
 from snowrecon_dem import GSI, TERRARIUM, fetch
 from snowrecon_inputs import ROUTES, cached_payload, stamped
 from snowrecon_shard import encode, write_routes
@@ -25,10 +25,15 @@ def plots():
             if f["properties"]["deck"] != "resort-belt"}
 
 
-def road_record(lot, point, kind, basis):
+def road_record(lot, point, kind, basis, line=None):
+    from shapely.ops import nearest_points
     c = lot.centroid
-    edge = to_metres(lot.boundary, c.y, c.x)
-    distance = edge.distance(to_metres(Point(point), c.y, c.x))
+    area = to_metres(lot, c.y, c.x)
+    road = to_metres(line if line is not None else Point(point), c.y, c.x)
+    distance = area.distance(road)
+    if line is not None:
+        pt = nearest_points(area, road)[1]
+        point = [c.x + pt.x / (111320 * math.cos(math.radians(c.y))), c.y + pt.y / 110540]
     return dict(point=point, road_class=kind, distance_m=round(distance), basis=basis)
 
 
@@ -50,7 +55,7 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
     for pid, lot in lots.items():
         row = context.get(pid, {})
         if row.get("osm_road_class") in ROADS and row.get("road_pt"):
-            points[pid] = road_record(lot, row["road_pt"], row["osm_road_class"], "context")
+            points[pid] = road_record(lot, row["road_pt"], row["osm_road_class"], "context", road_geom(row))
         else:
             missing[pid] = lot
 
@@ -87,12 +92,12 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
             local = shapely.transform(
                 lines[indices], lambda xy: (xy - [c.x, c.y]) * scale
             )
-            edge = to_metres(lot.boundary, c.y, c.x)
-            distances = shapely.distance(edge, local)
+            area = to_metres(lot, c.y, c.x)
+            distances = shapely.distance(area, local)
             j = distances.argmin()
             if distances[j] < best.get(pid, 12000):
                 best[pid] = distances[j]
-                pt = nearest_points(edge, local[j])[1]
+                pt = nearest_points(area, local[j])[1]
                 point = ([c.x, c.y] + np.array([pt.x, pt.y]) / scale).tolist()
                 points[pid] = road_record(lot, point, classes[indices[j]], "routes_osm")
         print(region, len(points), flush=True)

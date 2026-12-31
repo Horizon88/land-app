@@ -1,0 +1,82 @@
+{
+  "HON-010": {
+    "decision": "rejected",
+    "reason": "inside operating 野麦峠 resort; unscored; 42% national / 55% protection forest",
+    "national": 42,
+    "protection": 55,
+    "status": "operating",
+    "resort": "野麦峠スキー場"
+  },
+  "HON-EDGE-01": {
+    "decision": "current lead",
+    "registry": "hold",
+    "lots": [
+      "622-2",
+      "622-1"
+    ],
+    "tier": "pass",
+    "requires_clear": [
+      "registry",
+      "forest"
+    ],
+    "alternatives": [
+      [
+        "652-38",
+        "652-8"
+      ],
+      [
+        "652-37",
+        "652-8"
+      ],
+      [
+        "652-10",
+        "652-38"
+      ]
+    ]
+  },
+  "amx": {
+    "control": [
+      {
+        "地番": "622-2",
+        "地番区域": "西村山郡西川町_大字月岡___",
+        "fude": 37931349,
+        "amx_m2": 7285.507366877447,
+        "moj2026_m2": 7304.419831882962,
+        "delta_m2": -18.912465005515514,
+        "symmetric_difference_m2": 111.43627156272487
+      },
+      {
+        "地番": "622-1",
+        "地番区域": "西村山郡西川町_大字月岡___",
+        "fude": 37943608,
+        "amx_m2": 234448.81965134377,
+        "moj2026_m2": 234438.68612518412,
+        "delta_m2": 10.133526159654139,
+        "symmetric_difference_m2": 830.6588036684809
+      }
+    ],
+    "samples": [
+      {
+        "code": "03206",
+        "x": 14604,
+        "y": 6248,
+        "index": 0,
+        "mvt": "GpsBCgRmdWRlEiII+vSwCxIGAAABAQICGAMiEQmMLIYYKkgoDAYLGA8eVS8PGgnluqfmqJnns7saDOWcsOeVquWMuuWfnxoG5Zyw55WqIhMKEeWFrOWFseW6p+aomTEw57O7Ii0KK+WMl+S4iuW4gl/lkozos4DnlLrlsqnltI7mlrDnlLBf77yR5Zyw5YmyX18iBQoDMjI5KIAgeAI="
+      },
+      {
+        "code": "03215",
+        "x": 14599,
+        "y": 6253,
+        "index": 0,
+        "mvt": "Gp0BCgRmdWRlEi8I4u/dCRIGAAABAQICGAMiHgnwBIomQvABrgG7AZADGS6XAo8CBiEAG04vBLMBDxoJ5bqn5qiZ57O7GgzlnLDnlarljLrln58aBuWcsOeVqiITChHlhazlhbHluqfmqJkxMOezuyIkCiLlpaXlt57luIJf6IOG5rKi6Iul5p+zX1/lrZfmqKrlsrNfIgMKATQogCB4Ag=="
+      },
+      {
+        "code": "03209",
+        "x": 14598,
+        "y": 6262,
+        "index": 0,
+        "mvt": "GpkBCgRmdWRlEi0Iq4TdCRIGAAABAQICGAMiHAnYO+4CUmZaCRBLJ1MTMygIUh58EwhBwwE8Xw8aCeW6p+aomeezuxoM5Zyw55Wq5Yy65Z+fGgblnLDnlaoiEwoR5YWs5YWx5bqn5qiZMTDns7siIQof5LiA6Zai5biCX+WOs+e+jueUul9f5a2X6aCI5bedXyIECgIxMyiAIHgC"
+      }
+    ]
+  }
+}

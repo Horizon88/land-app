@@ -167,6 +167,12 @@ def build():
         canopy="unconfirmed",
         source="GSI seamlessphoto",
     )
+    import snowrecon_honshu_rules as rules
+    review = rules.edge_result(card, g.read(rules.EVIDENCE)["edge"])
+    review.update(snow_12_cm=m["snow_cm"], snow_status=m["snow_status"],
+                  snow_12_v1=m["snow_g02_12_v1"], snow_12_v2=m["snow_g02_12_v2"])
+    card.update(tier=review["tier"], first_stop="registry_hold", rule_refresh=review)
+    card["site"] = g.read(Path("scripts/snowrecon_honshu_sweep_resume_sources.json"))["card"]
     return dict(card=card, ledger=audit(ledger), forest_credit=ledger["forest_credit"])
 
 
