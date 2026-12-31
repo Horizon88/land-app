@@ -1226,6 +1226,47 @@
     if (summary) summary.textContent = 'Above-floor vertical · '+(v.vert_above_snowline_m==null?'unverified':v.vert_above_snowline_m+' m');
   }
 
+  let easementLabels;
+  function showEasementLabel(id) {
+    const card=document.querySelector?.('#triageCard');
+    if (!card || typeof fetch !== 'function') return;
+    easementLabels ??= fetch('snowrecon_us/easement-labels/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    easementLabels.then(rows=>{
+      if (id!==currentId || !card.isConnected || !Object.hasOwn(rows,id) ||
+          card.querySelector('[data-easement-label]')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.easementLabel=id;
+      panel.style.overflowWrap='anywhere';
+      const [first,...rest]=rows[id];
+      panel.textContent=first;
+      if (rest.length) {
+        const details=document.createElement('details');
+        const summary=document.createElement('summary');
+        summary.textContent='Easement comparison';
+        details.append(summary);
+        for (const line of rest) {
+          const p=document.createElement('p');
+          p.textContent=line;
+          details.append(p);
+        }
+        panel.append(details);
+      }
+      // A historical single-source figure can read as an all-layer clearance.
+      for (const line of card.querySelectorAll('[data-sale-title] div')) {
+        if (line.textContent.includes('Mapped easement share ')) {
+          line.textContent=first.includes('terms unverified —') && line.textContent.includes('Mapped easement share 0.00%')
+            ? line.textContent.replace('Mapped easement share 0.00%.','See conservation layers for current coverage.')
+            : 'Earlier title screen · '+line.textContent;
+        }
+      }
+      const anchor=card.querySelector('.snow-access, [data-lead-title], [data-sale-title]');
+      if (anchor) anchor.after(panel);
+      else card.append(panel);
+    });
+  }
+
   let topLeadData;
   function topLead(id) {
     if (!/^(UT-|NV-ELKO-|FSE-)/.test(id)) return null;
@@ -1273,6 +1314,7 @@
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
     showTopLead(id);
+    showEasementLabel(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
