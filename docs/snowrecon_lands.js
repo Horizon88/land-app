@@ -470,8 +470,11 @@ export function alternatives(group,current){
   return context;
 }
 
-export function panel(group,current,rank,mark,esc){
+export function panel(group,current,rank,mark,esc,lidarNote){
   const {r,total,ceiling,parts,blocked}=current;
+  // Display the exact option’s follow-up without changing its scoring inputs or group rank.
+  const surveyLabel=current.survey.status==='none' && lidarNote?.startsWith('DOGAMI 3 ft lidar')
+    ? lidarNote : current.survey.label;
   if(current.searchOnly) return `<section class="land-panel search-only">
     <strong>Search area, lot boundaries unknown</strong>
     <div>Unranked · no cadastral outline. No lot or purchase points. Area, forest and terrain for the lot are unknown. Any survey below describes only the search area.</div>
@@ -511,7 +514,7 @@ export function panel(group,current,rank,mark,esc){
     </details>
     ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
     ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
-    <div class="land-lidar">${esc(current.survey.label)}</div>
+    <div class="land-lidar">${esc(surveyLabel)}</div>
     ${current.preferred?'<div class="land-review">Recommended road layout · Base + East. Verify the easement and winter access.</div>':''}
     ${current.routeDrop!=null?`<small>V2 routed drop ${current.routeDrop} m · before snow-floor checks</small>`:''}
     ${current.concern?`<div class="land-review">${esc(current.concern)}</div>`:''}

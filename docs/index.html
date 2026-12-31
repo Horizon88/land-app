@@ -8075,7 +8075,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'} option`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${r.candidate?CandidateBook.picker(r.candidate,escHtml,deck):snowFilterBar(deck,r)}</div>
       <div class="snow-body">
-        ${landRank.panel(groupOptions,active,snowIdx+1,snowMark,escHtml)}
+        ${landRank.panel(groupOptions,active,snowIdx+1,snowMark,escHtml,typeof lidarUpdates==='undefined'?null:lidarUpdates[pid]?.[0])}
         ${r.surveyArea?'':snowStory?.render(pid,snowTab,honshuReasons(r),r.land_status,resortHold,r.edge?.diligence,active)||reviews.landNotice(r.land_status)||honshuReasons(r)}
         ${slides?slidesPane:mapPane}
         ${r.surveyArea?wholeLandChecks(r):details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
