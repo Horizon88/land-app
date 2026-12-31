@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return routes · Montana &amp; Wyoming | SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3ec;color:#163832;font:16px/1.5 system-ui}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+section,header,article{border-radius:14px;padding:22px;margin-bottom:12px;overflow-wrap:anywhere}
+header{background:#113e38;color:white}
+small{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+h1{font:clamp(33px,5vw,52px)/1.05 Georgia;margin:12px 0}
+h2,p{margin:0 0 9px}
+h2{font-size:19px}
+section{background:#dfe9dc}
+article{background:white;border:1px solid #d9e1dc}
+article.pinned{outline:3px solid #b57523}
+article small{color:#815020}
+.track{margin:10px 0 18px;background:#50706a;height:9px;border-radius:9px;position:relative}
+.track:after{content:"";position:absolute;left:93.333%;height:17px;top:-4px;border-right:2px solid #ffe3ad}
+.bar{height:100%;background:#a4dbbc;border-radius:9px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+button,input,select{color:inherit;font:inherit;border:1px solid #708e81;border-radius:9px;padding:10px;background:white;max-width:100%;min-width:0}
+input{flex:1 1 210px}button,summary,select{cursor:pointer}
+summary{font-weight:600;padding:6px 0}
+a{color:inherit}
+article a{float:right}
+details,#count{font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#more{margin:10px auto}
+@media(max-width:690px){#cards{grid-template-columns:1fr}section,article,header{padding:16px}}
+</style>
+<main>
+<header>
+<small>SnowRecon · Montana &amp; Wyoming / 31 Dec 2026</small>
+<h1>Where the return runs short</h1>
+<p>No eligible layout reached the 140 m cutoff for lidar. The bars show vertical drop along a connected 15–25° descent, ending at or above the layout’s snow floor.</p>
+<div id="bars"></div>
+<small>0–150 m · gold mark at 140 m</small>
+</header>
+<section>
+<h2>Could the Montana pair gain a return lot?</h2>
+<p>The original pair has 300.8021847277755 m of supported vertical and 89.38623046875 m of return on lidar. The adjoining same-owner lot shares 802.7431048364989 m of boundary.</p>
+<p>On the 10 m grid, the <a href="#MT-35452707+35452709">pair</a> returned 80.7214931129547 m and the <a href="#MT-35452707+35452709+35458181">three lots</a> returned 91.72036483576767 m. No qualifying downhill edge crossed from the pair into the added lot.</p>
+<details><summary>Coverage and exclusions</summary>
+<p>486 screened lots, 15 anchors and 86 neighbour checks cover 527 distinct records. The ranking includes single lots and connected same-owner groups of up to five lots. Two comparisons reached 140 m only after clipping. Both include state overlaps 15.989116170625994 m and 9.317758158983658 m wide, above the 5 m limit.</p>
+<p>Twenty Wyoming records have unresolved surface management geometry (HTTP 500). Two operating ski lots remain excluded and two nearby lots remain on review. No new lidar, BLM or state-trust parcel search followed the stop rule.</p>
+<p>All results are 10 m rankings only. Deed limits, easements, winter access, sale status, zoning and unverified affiliations remain unknown. <a href="returns.json">Complete table</a> · <a href="../../../data/snowrecon_us_return71/records.json">Parcel checks</a> · <a href="../inholdings70/index.html">Earlier lidar evidence</a></p>
+</details></section>
+<nav><select id="group" aria-label="Layout group"><option value="all">All layouts</option><option value="ok">Eligible</option><option value="held">Held or unavailable</option><option value="ski">Operating review</option></select>
+<select id="state" aria-label="State"><option value="">MT + WY</option><option>MT</option><option>WY</option></select>
+<input type="search" id="search" placeholder="Find a parcel ID" aria-label="Parcel ID"></nav>
+<p id="count" aria-live="polite">Loading return routes…</p>
+<div id="cards"></div><button id="more" hidden>Show more</button>
+</main>
+<script>
+const el=id=>document.getElementById(id),unit=v=>v==null?'unavailable':v+' m';
+async function start(){
+ const {ranked,layouts}=await (await fetch('returns.json')).json();
+ const eligible=new Set(ranked);
+ for(const st of ['MT','WY']){
+  const v=layouts[ranked.find(k=>k.startsWith(st))];
+  el('bars').innerHTML+='<b>'+st+' · '+unit(v.proxy_m)+'</b> best eligible<div class="track"><div class="bar" style="width:'+100*v.proxy_m/150+'%"></div></div>'
+ }
+ const keys=Object.keys(layouts).sort((a,b)=>Number(!!Object.keys(layouts[a].operating).length)-Number(!!Object.keys(layouts[b].operating).length));
+ function card(k){
+  const v=layouts[k],f=v.fit,t=v.getting_there_km;
+  const status=[...new Set([...Object.values(v.operating),...Object.values(v.holds),...(v.disconnected?['disconnected after clipping']:[]),...(v.sma_unresolved?['SMA geometry unavailable']:[])])].join(' · ')||v.reason;
+  const bounds=Object.entries(v.over_limit_m).flatMap(([i,g])=>Object.entries(g).map(([s,x])=>v.lots[v.objects.indexOf(i)]+' · '+s+' width '+unit(x.width_m)+', depth '+unit(x.depth_m))).join('<br>');
+  return `<article id="${k}"><a href="#${k}">Pin</a><small>${k.slice(0,2)} · 10 m proxy</small>
+  <h2>${unit(v.proxy_m)}</h2><p>${v.lots.join(' + ')}</p><p>${status}</p>
+  ${bounds?'<p>'+bounds+'</p>':''}
+  <details><summary>Floor, descent and travel</summary><p>Block ${v.block} · ${[...new Set(v.classes)].join(', ').replaceAll('_',' ')}</p>
+  ${f?`<p>${f.n} stations · r² ${f.r2} · snow floor ${unit(f.floor_m)}. ${v.line?'From '+unit(v.start_m)+' to '+unit(v.end_m)+' over '+unit(v.length_m)+'.':''}</p>`:''}
+  ${v.margin_m==null?'':'<p>Margin to lidar cutoff '+unit(v.margin_m)+' · to 150 m '+unit(v.return_margin_m)+'</p>'}
+  ${t?`<p>Airstrip ${t.strip} km · public airport ${t.public} km · airline ${t.airline} km · major ${t.major} km. Town ${t.town} km · city 50k+ ${t.city50k} km · city 100k+ ${t.city100k} km.</p>`:'No private footprint for travel.'}</details></article>`
+ }
+ let limit=20;
+ function show(){
+  const g=el('group').value,s=el('state').value,q=el('search').value.trim();
+  const matches=keys.filter(k=>k.startsWith(s)&&layouts[k].lots.some(i=>i.includes(q))&&(g==='all'||(g==='ski'?Object.keys(layouts[k].operating).length:eligible.has(k)===(g==='ok'))));
+  el('count').textContent=matches.length+' layouts · '+matches.filter(k=>eligible.has(k)).length+' eligible for ranking';
+  el('cards').innerHTML=matches.slice(0,limit).map(card).join('');
+  el('more').hidden=matches.length<=limit
+ }
+ for(const id of ['group','state','search'])el(id).oninput=()=>{limit=20;show()};
+ el('more').onclick=()=>{limit+=40;show()};
+ function pin(){
+  const k=location.hash.slice(1);
+  if(keys.includes(k)){el('group').value='all';el('state').value='';el('search').value='';limit=Math.max(20,keys.indexOf(k)+1);show();el(k).classList.add("pinned");el(k).scrollIntoView()}else show()
+ }
+ window.addEventListener('hashchange',pin);pin()
+}
+start().catch(e=>{el('count').textContent='Could not load the return table.';throw e})
+</script></html>
