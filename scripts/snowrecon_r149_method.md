@@ -1,0 +1,9 @@
+# Run 149 · preregistered Akaigawa survey
+
+Restrict analysis to Run 148 qualifying configurations and bases, their one to three member subsets and contacts within five metres. Join configurations transitively by any qualifying bases at most 50 m apart or two shared member hashes. Check against the B71 exclusions and active census. No new search cells.
+
+Prefer the smallest qualifying one to three member cover per component. Retain the smallest four or five member fallback if necessary. Exhaust free-base lift fits and reuse unchanged native CR-B, strict snow and public-road tests. No discretion when road also misses. For each candidate line and the classified GSI network, minimize measured base distance, then prefer higher return median, in-band return grade, clear view, fewer lots and stable identifiers. Keep up to three distinct sites, with distance and return deltas. Show nearby mapped ways as hypothetical only. Forest or farm access requires documentary authority and permit review.
+
+The loop decision supersedes the pending-choice wording. A sole road miss is “road review” with measured confirmed distance, while the normal GSI road gate still fails beyond 1,000 m. Never a pass or lead. Resort or club land is “not a lead: resort or club land” and comes last. Registry and diligence checks remain pending. No live changes. Retain 小樽 wait and 伊達 hold.
+
+Use pinned Runs 142–148, local cadastral archives, native DEM1A, GSI road and terrain caches, Hokkaido OSM, OpenSkiMap, access builder, forest and hazard overlays and Run 143 A4. Record unavailable layers. Retry village publications once per URL, check alternate free official publications, prefectural forestry, farm, plowing and fee pages. One retry on other network errors. No payment, login, sign-up, registry request or G空間. Limit GSI to two concurrent requests, use cached data first and reserve five GiB. Keep lookup planning outside the checkout. No personal information.
