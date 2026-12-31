@@ -50,7 +50,7 @@ def test_steep_and_capacity():
     assert root["return_m"] > 150
 
 
-def test_geometry_only():
+def test_geometry_only(tmp_path, monkeypatch):
     site = row(c.IRON)
     assert site["outcome"] == "ownership_unverified"
     pair = "D-0316-0319-0000+D-0342-0000-0000"
@@ -62,6 +62,7 @@ def test_geometry_only():
         v["assessment"] == "ownership_unverified" for v in site["layouts"].values()
     )
     assert "ironcountyut.gov" not in Path(c.__file__).read_text()
+    monkeypatch.setattr(c.u, "W", tmp_path)
     with patch.object(c.mt, "metered") as http:
         http.return_value.raise_for_status.side_effect = RuntimeError("403")
         with pytest.raises(RuntimeError, match="403"):
