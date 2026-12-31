@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forest edges · Montana and Wyoming | SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173732;background:#f4f4ec;font:16px/1.5 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px}header,article,section{border-radius:16px;padding:22px}header{background:#103f38;color:#fff;display:grid;align-items:center;grid-template-columns:3fr 2fr;gap:20px}h1,h2,p{margin:0 0 10px}h1{font:clamp(32px,5vw,52px)/1.05 Georgia}h2{font-size:21px}small{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}header small{color:#bde6bc}canvas{width:100%;display:block}section{background:#e2ebdf;margin:12px 0}a{color:inherit}#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article{background:white;border:1px solid #d9e3d8;overflow-wrap:anywhere}article small{color:#934320}strong{font-size:26px;font-weight:600}summary,button{cursor:pointer}summary{font-weight:600;padding:8px 0}button{padding:10px 16px;border:1px solid #75978e;background:white;border-radius:24px;color:#16413a;font:inherit;margin:4px 5px 4px 0}button[aria-pressed=true]{background:#155749;color:white}nav{margin:16px 0}meter{width:100%;height:16px}details{font-size:14px}article:target{outline:3px solid #cc8e45}article p{font-variant-numeric:tabular-nums}.sub{color:#516961;font-size:14px}@media(max-width:720px){header,#cards{grid-template-columns:1fr}header,article,section{padding:16px}canvas{max-width:260px;margin:auto}}
+</style>
+<main>
+<header><div><small>SnowRecon / USFS · 31 Dec 2026</small><h1>Montana &amp; Wyoming forest edges</h1>
+<p>None of 12 lidar layouts reached a 150 m return. The longest fell 46.21484375 m short.</p>
+<small>486 parcels · 15 anchors · 86 neighbour checks</small></div>
+<div><canvas width="680" height="480" aria-label="Qualified snow cells across Montana and Wyoming with measured locations in gold"></canvas><small>Green · R0 mask &nbsp; Gold · lidar layouts</small></div></header>
+<section id="audit">Loading measurements…</section>
+<nav aria-label="Filter by state"></nav><div id="cards"></div>
+<p class="sub">Keep and Pass record a personal choice on this device. Pins link directly to the evidence. No tiers or claims change.</p>
+</main>
+<script>
+const get=async p=>(await fetch(p)).json(), el=s=>document.querySelector(s), fmt=n=>n.toLocaleString('en-US'), yes=v=>v==null?'unknown':v?'yes':'no';
+const dir='../../../data/snowrecon_us_inholdings70/';
+function map(polys,rows){
+ const c=el('canvas').getContext('2d'),xy=([x,y])=>[(x+116.5)*53,(49.5-y)*53];
+ c.fillStyle='#99d2aa';
+ for(const g of polys)for(const poly of g.type==='Polygon'?[g.coordinates]:g.coordinates){
+ c.beginPath();for(const ring of poly){ring.forEach((p,j)=>j?c.lineTo(...xy(p)):c.moveTo(...xy(p)));c.closePath()}c.fill('evenodd')}
+ c.fillStyle='#ffc064';for(const {fit:f} of Object.values(rows)){c.beginPath();c.arc(...xy([f.lon,f.lat]),6,0,7);c.fill()}
+}
+function card([id,v]){
+ const r=v.lidar,x=r.exposure.avalanche_exposure,t=v.getting_there_km,f=v.fit;
+ const unit=(n)=>n==null?'unknown':n+' m';
+ const lots=Object.entries(v.rule10).map(([pid,a])=>`<p><b>${pid}</b> · ${a.recorded_class.replaceAll('_',' ')}. Mapped ski terrain ${unit(a.openskimap.nearest_m)} away. IRS ${a.irs_eo.replaceAll('_',' ')}. Cadastral match ${a.cadastral?.match??'unknown'}. Subdivision field present ${yes(a.subdivision)}, improved ${yes(a.improved)}, high value ${yes(a.high_value)}.</p>`).join('');
+ return `<article id="${id}"><small>${v.state} · ${v.status}</small><h2><a href="#${id}">${v.lots.join(' + ')}</a></h2>
+ <strong>${r.return_m} m</strong> return <meter min="0" max="150" value="${r.return_m}"></meter>
+ <p>Short by ${-r.margin_m} m · ${r.vertical_m.toFixed(2)} m above floor · ${r.days.toFixed(2)} days</p>
+ <p class="sub">Road gap ${r.road_m.toFixed(2)} m · return base to road ${unit(r.base_road_gap_m)}<br>Cat clear ${yes(r.routes.cat.clear)} · descent clear ${yes(r.routes.return.clear)}</p>
+ <details><summary>Snow, high corner &amp; exposure</summary>
+ <p>${f.n} stations · r² ${f.r2} · floor ${unit(f.floor_m)} · supported vertical ${unit(r.vertical_m)} · ${r.days} days.</p>
+ ${Object.entries(v.details).map(([i,d])=>`<p>Object ${i} · highest private edge cell ${unit(d.high?.elevation_m)}. Forest gaps ${unit(d.high?.pad_m)} PAD-US and ${unit(d.high?.sma_m)} SMA.</p>`).join('')}
+ <p>Above 35° · ${r.steep_pct}% of footprint. Longest section ${unit(r.steep_max_run_m)}. Avalanche exposure above return ${x?.area_m2??'unknown'} m² / ${x?.share_pct??'unknown'}%. Steepest ${x?.steepest_deg??'unknown'}°.</p></details>
+ <details><summary>Land checks &amp; getting there</summary>${lots}<p>Deed and exchange limits, easements, zoning, plowing and sale status unknown. Road distance does not establish legal access.</p>
+ <p>Airstrip ${t.strip} km · public airport ${t.public} km · airline ${t.airline} km · major ${t.major} km. Town ${t.town} km · city 50k+ ${t.city50k} km · 100k+ ${t.city100k} km.</p></details>
+ <button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></article>`
+}
+async function start(){
+ const [{summary,layouts},mt,wy]=await Promise.all(['cards.json','MT.geojson','WY.geojson'].map(get));
+ map([mt,wy],layouts);
+ el('#audit').innerHTML='<h2>Where snow qualifies</h2><p>Each 2 km node needs at least six stations within 60 km and r² ≥ 0.4. Each layout gets a fresh fit. The 10 m screen only selects comparisons.</p>'+Object.entries(summary).map(([st,s])=>`<p><b>${st}</b> · ${fmt(s.qualified)} / ${fmt(s.nodes)} nodes · ${fmt(s.reasons.triage)} screened · ${fmt(s.reasons['previously inventoried'])} cited. <a href="${st}.geojson">Mask</a> ${['','-inventory','-triage','-rings'].map((k,i)=>`<a href="${dir+st+k}.json">${['Fits','Inventory','Triage','Neighbours'][i]}</a>`).join(' · ')}</p>`).join('')+
+ '<details><summary>Four boundary holds</summary>'+Object.values(summary).flatMap(s=>Object.entries(s.held).map(([id,l])=>`<p>${id} · ${Object.entries(l).filter(([,v])=>v.width_m>5).map(([k,v])=>k+' width '+v.width_m+' m')}</p>`)).join('')+'</details><a href="cards.json">Full measurements and routes</a>';
+ const order=['affiliation unresolved','operating land review','not a lead: resort or club land'];
+ el('#cards').innerHTML=Object.entries(layouts).sort(([,a],[,b])=>order.indexOf(a.status)-order.indexOf(b.status)||b.lidar.return_m-a.lidar.return_m).map(card).join('');
+ for(const a of document.querySelectorAll('article')){
+ const k='inholdings70.'+a.id,buttons=a.querySelectorAll('button');
+ const paint=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',localStorage.getItem(k)===b.textContent));
+ buttons.forEach(b=>b.onclick=()=>{localStorage.getItem(k)===b.textContent?localStorage.removeItem(k):localStorage.setItem(k,b.textContent);paint()});paint()}
+ for(const st of ['All','MT','WY']){const b=document.createElement('button');b.textContent=st;el('nav').append(b);b.onclick=()=>{document.querySelectorAll('article').forEach(a=>a.hidden=st!=='All'&&!a.id.startsWith(st));document.querySelectorAll('nav button').forEach(v=>v.setAttribute('aria-pressed',v===b))}}
+ el('nav button').click();document.getElementById(location.hash.slice(1))?.scrollIntoView()
+}
+start().catch(e=>{el('#audit').textContent='Unable to load the evidence. Reload to retry.';throw e})
+</script></html>
