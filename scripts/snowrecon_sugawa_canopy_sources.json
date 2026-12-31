@@ -1,0 +1,17 @@
+{
+  "source": {
+    "title": "Meta and World Resources Institute (2024). High Resolution Canopy Height Maps. Source imagery © 2016 Maxar.",
+    "dataset": "https://registry.opendata.aws/dataforgood-fb-forests/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "accessed": "2026-12-31",
+    "acquisition_start": "2017-07-21",
+    "acquisition_end": "2017-10-27",
+    "tile": "133000321",
+    "resolution_m": 1,
+    "prefix": "s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/"
+  },
+  "sha256": {
+    "chm/133000321.tif": "6bc6722800465dfd993938c4f6c1f8eb1ae9390959966c490dca471ed659ac62",
+    "metadata/133000321.geojson": "71f28030868910f6a2085c43d34c63599b8ce02453339434cb0b88dbb9c56d5b"
+  }
+}

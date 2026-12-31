@@ -8,6 +8,62 @@
 
 ---
 
+## 須川 readiness
+
+**HON-SW-3946e2f5 remains on hold.** Four lots in 魚沼市 須川 remain the best
+footprint. Under the v2 planning screen the terrain result is discretion.
+G02-22 230 cm passes Tohoku v2 (172.0 cm) and fails active v1
+(236.36210584218333 cm) by 6.36210584218333 cm. G02-12 at 205 cm also
+fails v1 and passes v2. Hokuriku-Shinetsu passes as a diagnostic only.
+No policy or live deck change. The direct review link opens a staged report
+in Plot Swipe. Story and access registration still await clearance.
+
+**Neighbours.** Keep base lots 1095-1 and 1098-9 with ski-through lots
+1098-11 and 1098-12. No clearing, buildings or lifts on ski-through land.
+The low point lies on the base, 508.6021885049522 m from the road.
+DEM1A relief is 567.1570580085016 m. Return measures 162.71571664046058 m,
+median 159.36768470033894 m, p25 137.33823020012505 m, a 2.6617697998749463 m miss.
+All five adjoining lots with at least 10 m of shared edge have expansion
+checks. Of 262 subsets of up to five lots containing 40-1 or 1087-1,
+203 lacked a connected chain of 10 m edges and six lacked a base.
+The remaining 53 yielded 20 low points outside the base, two relief stops,
+16 weak return bounds, 14 failed returns and one discretion variant.
+Adding 1087-1 leaves p25 unchanged and increases road distance to
+612.7809761271391 m. Adding 40-1 puts the low point outside the base.
+The original and follow-up measurements are separate in the belt sweep JSON.
+
+**Canopy closed · field avalanche review required.** Meta/WRI 1 m imagery
+from 2017-07-21 shows 146/146 return pixels under 2 m on the ski-through
+section, but only 109/1318 on the cat climb and 106/1010 on the modelled
+descent. These traces intersect 1098-12 only. Both upper lots have whole-lot
+estimates. Ski-through very likely needs clearing where clearing is prohibited.
+A site visit decides. The terrain-only climb and return avoid sustained steep
+cells. Above 35° the share is 44.19184676202472% and the longest section
+is 102.63961030678932 m. Above the return, 136197 m² exceed 30° with a
+206.22034611053297 m run. The tested T-bar fails clearance.
+
+**Beside former 越後アクシオム, land history unknown.** The abandoned point
+is 1.7948466645852768 km from the low point. Geofabrik ways, OpenSkiMap
+lifts and pistes and GSI photos establish no defensible former boundary.
+All nine lots are unmapped against the former footprint. The nearest
+operating polygon is 3705.404890441545 m from the four lots. No mapped
+buildings or residential overlap. Resort affiliation, subdivision,
+assessed value, sale status, winter access and common ownership are unknown.
+No grouping before registry lookup. The combined Honshu actions CSV keeps
+the existing 月岡 rows and ten unsent 須川 checks. No inquiries were sent.
+
+**Getting there.** Direct distances from the footprint centroid are
+30.023445631546075 km to Tanaka Airstrip, 74.9033356235488 km to Niigata
+Airport (public, scheduled and major), 7.90297907438117 km to 魚沼市
+and 23.542784798598152 km to 長岡市.
+
+**Coarse band.** All 1,350 assemblies were checked. No new site.
+DEM1A stopped 896 at relief, 154 at return, 114 at low point and two at
+road access. The 184 incomplete assemblies (147 with absent tiles and 37
+nodata cases) are listed by town, index and fingerprint for 1 m follow-up.
+The 204 root-only coarse flags remain separate. The earlier close-out counts
+below describe the original search before this follow-up.
+
 ## Honshu close-out
 
 **魚沼市 須川 · HON-SW-3946e2f5 · discretion · steep terrain review · registry hold.**

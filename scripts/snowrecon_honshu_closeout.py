@@ -235,6 +235,129 @@ def sensitivity(rows, edges, paired):
     return results
 
 
+def readiness(belt):
+    import snowrecon_sugawa as u
+    import snowrecon_sugawa_resort_history as history
+    from decimal import Decimal
+    from snowrecon_access import distance
+
+    follow = belt["sugawa"]
+    u.check_actions(follow)
+    row = next(r for r in belt["rows"] if r["site"] == u.CORE)
+    canopy = inputs.cached_payload(u.CANOPY)
+    former = inputs.cached_payload(u.HISTORY)
+    access = inputs.cached_payload(u.ACCESS)
+    rules = history.screen(former, row["lot_indices"])
+    fit = u.s.FITS[0]
+    floor = fit["mesh_cm_star"]
+    observed = row["snow_g02_22_cm"]
+    gap = Decimal(str(floor)) - Decimal(str(observed))
+    policy = inputs.policy()
+    active = policy.get("regions", {}).get("Tohoku", policy["SNOWRECON_FLOOR_POLICY"])
+    u.b.require(
+        active == "v1"
+        and gap > 0
+        and row["snow_g02_22_v2"] == "pass"
+        and row["snow_g02_22_v1"] == "fail"
+    )
+    snow = dict(
+        active=active,
+        v1_cm=floor,
+        v2_cm=fit["floor_v2"]["threshold"],
+        shortfall_cm=str(gap),
+        line=f"G02-22 {observed} cm: passes Tohoku v2 ({fit['floor_v2']['threshold']} cm), fails the active v1 floor ({floor} cm) by {gap} cm; G02-12 {row['snow_g02_12_cm']} cm.",
+        regional_diagnostic=dict(
+            region="Hokuriku-Shinetsu", floor_cm=158.5, se_cm=11.45, verdict=u.b.diagnostic(observed)
+        ),
+        editions={k: v for k, v in row.items() if k.startswith("snow_g02")},
+    )
+    combos = follow["combinations"]
+    ring = []
+    for i in follow["neighbours"]:
+        lot = follow["lots"][str(i)]
+        ids = set(follow["core"]) | {i}
+        match = next((r for indices, r in combos if set(indices) == ids), None)
+        if match is None:
+            t = next(t for t in belt["towns"] if t["code"] == u.CODE)
+            match = next(r for _, indices, r in t["assemblies"] if set(indices) == ids)
+        ring.append(
+            dict(
+                index=i,
+                rule10=history.screen(former, ids),
+                area=lot["所在"],
+                number=lot["地番"],
+                role=lot["role"],
+                shared_m=[length for _, j, length, *_ in row["neighbours"] if j == i],
+                expansion={
+                    k: v
+                    for k, v in match.items()
+                    if k
+                    in (
+                        "tier",
+                        "first_stop",
+                        "low_on_base",
+                        "relief_m",
+                        "return_m",
+                        "median_m",
+                        "p25_m",
+                        "road_m",
+                        "misses",
+                    )
+                },
+            )
+        )
+    band = belt["band_140_145"]
+    stops = Counter(r["first_stop"] for *_, r in band)
+    requests = defaultdict(list)
+    for code, n, key, r in band:
+        if r["first_stop"] == "no_dem1a" or r["first_stop"].startswith("deferred_"):
+            requests[code].append([n, key, r["first_stop"]])
+    return dict(
+        id=u.CORE,
+        registry="hold",
+        status="story_regen_pending",
+        terrain_tier=row["tier"],
+        verdict=(
+            rules["verdict"]
+            if rules["excluded"]
+            else "Active snow floor failed · v2 planning discretion only"
+        ),
+        sort_last=rules["excluded"],
+        snow=snow,
+        rule10=rules,
+        operating_m=min(x["operating_area_m"] for x in row["rule10"]),
+        former_point_from_low_km=distance(row["low"], former["point"]["coordinates"][:2]),
+        former_lots=former["lots"],
+        assessed_value="unknown",
+        ownership="unknown",
+        lots=[follow["lots"][str(i)] for i in follow["core"]],
+        neighbours=sorted(ring, key=lambda n: (n["rule10"]["excluded"], n["index"])),
+        combination_stops=dict(Counter(r["first_stop"] for _, r in combos)),
+        terrain=follow["control"],
+        routes=row["routes"],
+        warning="field avalanche review required",
+        canopy=dict(
+            classification=canopy["ski_through_canopy"],
+            source=canopy["source"],
+            lines=canopy["lines"],
+            warning=(
+                "Ski-through very likely needs clearing, which is not allowed. Site visit decides."
+                if canopy["ski_through_canopy"] == "closed"
+                else "Site visit decides."
+            ),
+        ),
+        access=access,
+        band=dict(
+            roots=sum(r[2] == BAND for t in belt["towns"] for r in t["roots"]),
+            assemblies=len(band),
+            stops=dict(stops),
+            requests=dict(requests),
+            gap_classes=gap_classes(r["coverage"] for *_, r in band if r["first_stop"] == "no_dem1a"),
+            basis="Follow-up to the original coarse screen. Counts below in first_stops and unmeasured preserve #504.",
+        ),
+    )
+
+
 def build():
     sweep = read("sweep")
     belt = read("belt_sweep")
@@ -310,6 +433,7 @@ def build():
                     )
                 )
     return dict(
+        sugawa=readiness(belt),
         terrain_holds=[
             {
                 k: r[k]

@@ -1,0 +1,194 @@
+{
+  "_inputs": {
+    "scripts/snowrecon_honshu_amx.py": "088d35ec8a79e9dcce97289df42688b04c17a1e191173262f27d49a739517120",
+    "scripts/snowrecon_honshu_belt_sweep.py": "f9c87f147116002bf846e8af81f473da04296715ce8630f2aeb98e8de704c595",
+    "scripts/snowrecon_honshu_order.py": "22d6f0c5d036bb4fb32d1361579cac2ef590f6e9f7e65e77218435a27843ab84",
+    "scripts/snowrecon_honshu_sweep.py": "161c457b90626289bc6b89eb6342eaefe44ab845db8a6cece4586e3eac8d3e11",
+    "scripts/snowrecon_sugawa_resort_history.py": "a1d403219acf457e492fac2952ea34e8a9ea93cf590866031d7e2f1dbbdfaea3",
+    "scripts/snowrecon_sugawa_resort_history_sources.json": "24d558509f4c8e3dd6c23817b2dc03d08c97dbd31e4063159c4d53c75cc519d2"
+  },
+  "distances": "Minimum whole-lot distance in EPSG:32654; point is not a boundary.",
+  "finding": "Possible run scars cannot be separated reliably from other clearings and tracks. No mapped connection to Axiom or defensible perimeter. Check for lift remnants on site and ask 魚沼市 for former resort plans and land records. Registry review pending.",
+  "footprint": null,
+  "lots": [
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 206404,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3333.2102729648636,
+      "original": false,
+      "point_distance_m": 1351.5905026929663,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222846,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3611.851625263116,
+      "original": false,
+      "point_distance_m": 1682.310551918976,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222848,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3678.7220029188306,
+      "original": false,
+      "point_distance_m": 1744.9219413408289,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222855,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3901.5916993679116,
+      "original": true,
+      "point_distance_m": 1837.8098274650765,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222856,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 2822.40548893134,
+      "original": false,
+      "point_distance_m": 1610.8793060604264,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222858,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 4149.333294216544,
+      "original": true,
+      "point_distance_m": 2039.495635020849,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222859,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3728.0366960745787,
+      "original": true,
+      "point_distance_m": 1489.1438155619808,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 222867,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3705.404890441545,
+      "original": true,
+      "point_distance_m": 1706.3566836801072,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    },
+    {
+      "assessed_value": "unknown",
+      "buildings": 0,
+      "index": 223712,
+      "operating_area_id": "dad423758a960bf437b02a307a0695c74903cdbb",
+      "operating_area_m": 3770.3402565398155,
+      "original": false,
+      "point_distance_m": 2375.168528744728,
+      "residential_m2": 0.0,
+      "resort_or_club_ownership": "unknown",
+      "subdivision": "unknown",
+      "verdict": "unmapped"
+    }
+  ],
+  "openskimap_id": "3c8ed6f366d609eb587d525045e34c1edae86a36",
+  "openskimap_run_or_lift_hits": 0,
+  "osm_way_hits": 0,
+  "point": {
+    "coordinates": [
+      139.00004906014408,
+      37.28999257632917
+    ],
+    "type": "Point"
+  },
+  "scanned": {
+    "lifts": 33533,
+    "runs": 234278
+  },
+  "search_bounds": [
+    138.97705078125,
+    37.26530995561874,
+    139.04296875,
+    37.30027528134431
+  ],
+  "site": "HON-SW-3946e2f5",
+  "sources": {
+    "geofabrik": {
+      "credit": "© OpenStreetMap contributors, ODbL via Geofabrik",
+      "scope": "Aerialway, piste and winter_sports ways including lifecycle tags; belt building and residential layers from the same extract.",
+      "timestamp": "2026-12-26T21:21:21Z",
+      "url": "https://download.geofabrik.de/asia/japan/chubu-261226.osm.pbf"
+    },
+    "gsi": {
+      "airphoto": "2004 onward: a clearing at the point, with visible mosaic seams.",
+      "catalogue": "https://maps.gsi.go.jp/layers_txt/layers1.txt",
+      "credit": "国土地理院 地理院地図 年代別の写真",
+      "dates": "Layer periods and fiscal years, not individual shutter dates.",
+      "gazo1": "1974–1978: open slopes east of the valley; mosaic seams.",
+      "gazo2": "1979–1983: HTTP 404 for all six z14 tiles.",
+      "gazo3": "1984–1986: HTTP 404 for all six z14 tiles.",
+      "gazo4": "1987–1990: HTTP 404 for all six z14 tiles.",
+      "nendophoto2013": "2013: open ground at the point and a switchback track uphill to the east.",
+      "nendophoto2014": "2014: partial valley coverage misses the point.",
+      "nendophoto2019": "2019: partial mountain coverage misses the point.",
+      "nendophoto2021": "2021: clearing and switchbacks still visible, more vegetation; partial coverage.",
+      "tiles": "https://maps.gsi.go.jp/xyz/{layer}/{z}/{x}/{y}.{ext}",
+      "z14": "x 14517–14519, y 6360–6361",
+      "z16": "x 58072–58075, y 25441–25443 (2013 and 2021)"
+    },
+    "openskimap": {
+      "lifts": "https://tiles.openskimap.org/geojson/lifts.geojson",
+      "lifts_modified": "2026-12-31T05:50:03Z",
+      "runs": "https://tiles.openskimap.org/geojson/runs.geojson",
+      "runs_modified": "2026-12-31T05:50:07Z",
+      "scope": "OpenSkiMap, including OSM and Skimap.org. Spatial search plus Axiom ID globally.",
+      "ski_areas": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
+      "ski_areas_cached": "2026-12-30"
+    },
+    "parcels": {
+      "archive": "15225-1106-2026.zip",
+      "edition": "2026",
+      "source": "法務省 登記所備付地図データ 魚沼市"
+    },
+    "reviewed": "2026-12-31"
+  },
+  "status": "abandoned"
+}

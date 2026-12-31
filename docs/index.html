@@ -275,6 +275,14 @@
   .tsukioka img{display:block;width:100%;max-width:640px;border-radius:8px}
   .tsukioka figcaption{font-size:12px;margin-top:6px;color:#ccd6df}
   .tsukioka summary,.tsukioka a{color:#9fd4ff;cursor:pointer;padding:6px 0}
+  #sugawaPreview{color:#e9f2ff;background:#121e2d;border:1px solid #42566a;border-radius:16px;width:min(540px,92vw);max-height:88dvh;box-sizing:border-box;padding:18px;line-height:1.5;overflow-wrap:anywhere}
+  #sugawaPreview::backdrop{background:#07111cba}
+  #sugawaPreview form{position:sticky;top:0;float:right}
+  #sugawaPreview h2{margin:0 0 8px}
+  #sugawaPreview h3{color:#ffd393;font-size:17px;margin:16px 0 4px}
+  #sugawaPreview p{margin:6px 0 10px}
+  #sugawaPreview details{padding:10px 0;border-block:1px solid #374a60;margin-top:12px}
+  #sugawaPreview a,#sugawaPreview summary{color:#9cd7ff;cursor:pointer}
   .tsukioka-risk{color:#ffcd83;border-left:3px solid #ffb744;padding:5px 9px;margin-bottom:6px;background:#33291f;font-weight:700}
   #edgeEvidence{border-left:3px solid #ffc774;padding-left:10px}
   #edgeEvidence details{margin-top:8px;overflow-wrap:anywhere}
@@ -7923,6 +7931,53 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
 
   let decisionEvidence=false;
+  // Explicit evidence preview only. This record has no live swipe inventory entry.
+  let sugawaOpened=false;
+  async function sugawaPreview(){
+    if(sugawaOpened||new URLSearchParams(location.search).get('review')!=='HON-SW-3946e2f5') return;
+    sugawaOpened=true;
+    const dialog=document.createElement('dialog');
+    dialog.id='sugawaPreview';
+    dialog.setAttribute('aria-labelledby','sugawaTitle');
+    dialog.innerHTML='<form method="dialog"><button class="btn">Close</button></form><h2 id="sugawaTitle">魚沼市 須川</h2><article>Loading terrain evidence…</article>';
+    document.body.append(dialog);
+    dialog.showModal();
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    const article=dialog.querySelector('article');
+    try{
+      const {sugawa:d}=await readJSON('snowrecon_honshu_closeout.json');
+      if(d.id!=='HON-SW-3946e2f5'||d.status!=='story_regen_pending') throw Error();
+      const t=d.terrain, c=d.canopy, a=d.access.distances;
+      const line=(label,value)=>`<p><strong>${escHtml(label)}</strong> ${escHtml(String(value))}</p>`;
+      const trip=(key,label)=>line(label,a[key].map(v=>v.label+' '+v.km+' km').join(' · '));
+      const trace=(key,label)=>{
+        const v=c.lines[key];
+        return line(label,`${v.ski_through_canopy} · ${v.under_2m_pixels}/${v.pixels} pixels under 2 m · longest gap ${v.longest_under_2m_m} m`);
+      };
+      article.innerHTML=`<small>STAGED REVIEW · ${escHtml(d.id)} · REGISTRY HOLD</small>
+        <h3>${escHtml(d.verdict)}</h3>
+        <p>${escHtml(d.snow.line)} Both editions fail v1 and pass v2. Hokuriku-Shinetsu passes as a diagnostic only.</p>
+        <p>Four lots · ${escHtml(d.lots.map(l=>l.地番).join(' + '))}. The low point is on the base, ${t.road_m} m from a mapped road. Winter access is unknown.</p>
+        <p>Return p25 is ${t.p25_m} m, ${t.misses[0].shortfall_m} m below 140 m. Neither additional neighbour improves it.</p>
+        <h3>Canopy · ${escHtml(c.classification)}</h3>
+        <p>${escHtml(c.warning)} The return looks open where sampled, but the climb and modelled descent cross dense cover.</p>
+        <details><summary>Canopy measurements</summary>
+        ${trace('return','Return')}${trace('cat','Cat climb')}${trace('descent','Descent')}
+        <p>Only 1098-12 intersects these traces. No trace samples on 1098-11. <a href="snowrecon_sugawa_canopy.json">Meta/WRI 1 m · imagery 2017-07-21 · CC BY 4.0</a></p></details>
+        <h3>Steep terrain · ${escHtml(d.warning)}</h3>
+        <p>Above 35° · ${t.steep_pct}% of the site, longest section ${t.run35_m} m. Above the return, ${t.above30_m2} m² exceed 30° with a ${t.above30_run_m} m run.</p>
+        <details><summary>Route and neighbour checks</summary>
+        <p>Relief ${t.relief_m} m · return ${t.return_m} m · median ${t.median_m} m. The connected return and terrain-only cat route avoid the steep cells. Cat climb ${t.cat_terrain_only.km} km, maximum ${t.cat_terrain_only.max_deg}°. The T-bar fails ${escHtml(t.tbar.reason)}.</p>
+        ${d.neighbours.map(r=>line(r.area+' '+r.number,r.shared_m.join(' + ')+' m shared · '+(r.rule10.excluded?r.rule10.verdict:(r.expansion.tier||r.expansion.first_stop.replaceAll('_',' '))))).join('')}
+        <a href="snowrecon_honshu_closeout.json">Measured lines and exact figures</a></details>
+        <h3>Resort history</h3>
+        <p>${escHtml(d.rule10.warning||d.rule10.reason)}. The abandoned ski-area point is ${d.former_point_from_low_km} km from the low point. The nearest operating area is ${d.operating_m} m from the lots. No mapped buildings. Ownership, subdivision and assessed value are unknown.</p>
+        <a href="snowrecon_sugawa_resort_history.json">Source dates and lot checks</a>
+        <details><summary>Getting there · direct from centroid</summary>
+        ${trip('airstrip','Airstrip')}${trip('public','Public')}${trip('airline','Scheduled')}${trip('major','Major')}${trip('town','Nearby')}${trip('50k','50k+')}${trip('100k','100k+')}</details>
+        <p><a download href="snowrecon_honshu_actions.csv">Honshu checklist · unsent</a></p>`;
+    }catch(e){article.textContent='The staged evidence could not be loaded.';}
+  }
   async function drawSnow(openTab){
     if(openTab){
       const request=++snowRequest;
@@ -8002,6 +8057,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${snowTab==='decisions'?'<button class="btn" id="snowEvidence">'+(decisionEvidence?'Return to swipe':'Decision evidence')+'</button>':''}
       ${snowBaseDeck(snowTab).some(r=>r.rejected)?'<label class="rejection-choice"><input id="snowRejected" type="checkbox" '+(rejectedOnly?'checked':'')+'> Rejected examples only</label>':''}`;
     const bindTabs=()=>{
+      if(snowTab==='honshu') void sugawaPreview();
       const rejected=triageCard.querySelector('.rejection-choice');
       const filters=triageCard.querySelector('#snowFilters');
       if (rejected && filters) filters.querySelector('summary').after(rejected);
