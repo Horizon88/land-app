@@ -1,0 +1,488 @@
+{
+  "source": "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/PropertyInformation_Hosted/FeatureServer/0",
+  "ids": [
+    "02012101000",
+    "02012103000"
+  ],
+  "queried": 36,
+  "contacts": {
+    "02002132000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 2.177072278145804,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      },
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 300.1370456925455,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02002140000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 98.14409903618885,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012101000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 401.3994527151972,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012103000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 401.3994527151972,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012104000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 397.7710657159188,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012113000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 146.4235731347653,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012115000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 24.506640694957735,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012121000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 93.46093726399464,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012122000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 91.67261193745327,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      },
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 102.67305797493498,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012131000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 224.13308837927678,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02012132000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 158.03396758154648,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02015118000": {
+      "02012103000": {
+        "gap_m": 0.0,
+        "shared_m": 202.08480198101998,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02043107000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 99.32003983707763,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02043110000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 54.86790444042929,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02043111000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 57.462355941671106,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02043112000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 48.773992785008346,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02043113000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 48.77439054669634,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      },
+      "02012103000": {
+        "gap_m": 2.1770721443927052,
+        "shared_m": 0.0,
+        "overlap_m2": 0.0,
+        "type": "gap"
+      }
+    },
+    "02056105000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 88.49630146671748,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    },
+    "02056106000": {
+      "02012101000": {
+        "gap_m": 0.0,
+        "shared_m": 288.5153079899928,
+        "overlap_m2": 0.0,
+        "type": "edge"
+      }
+    }
+  },
+  "flags": {
+    "02002132000": {
+      "block": 1,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1499.0929581010869
+      },
+      "rule10": "unresolved"
+    },
+    "02002140000": {
+      "block": 2,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1223.628666176617
+      },
+      "rule10": "unresolved"
+    },
+    "02012101000": {
+      "block": 3,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1812.5921497316729
+      },
+      "rule10": "unresolved"
+    },
+    "02012103000": {
+      "block": 3,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1462.3329399246263
+      },
+      "rule10": "unresolved"
+    },
+    "02012104000": {
+      "block": 4,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1852.0347767480232
+      },
+      "rule10": "unresolved"
+    },
+    "02012113000": {
+      "block": 5,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2126.8003071375733
+      },
+      "rule10": "unresolved"
+    },
+    "02012115000": {
+      "block": 6,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2106.4002109724875
+      },
+      "rule10": "unresolved"
+    },
+    "02012121000": {
+      "block": 7,
+      "land_class": "private",
+      "irs_eo": "owner_fields_missing",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2076.4311939861827
+      },
+      "rule10": "unresolved"
+    },
+    "02012122000": {
+      "block": 8,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2015.3467466774164
+      },
+      "rule10": "unresolved"
+    },
+    "02012131000": {
+      "block": 9,
+      "land_class": "private",
+      "irs_eo": "owner_fields_missing",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1479.8097610991363
+      },
+      "rule10": "unresolved"
+    },
+    "02012132000": {
+      "block": 10,
+      "land_class": "private",
+      "irs_eo": "owner_fields_missing",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1332.4272850065747
+      },
+      "rule10": "unresolved"
+    },
+    "02015118000": {
+      "block": 11,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1252.4772197222494
+      },
+      "rule10": "unresolved"
+    },
+    "02043107000": {
+      "block": 12,
+      "land_class": "private",
+      "irs_eo": "owner_fields_missing",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1981.8345938266455
+      },
+      "rule10": "unresolved"
+    },
+    "02043110000": {
+      "block": 13,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1904.2365952535213
+      },
+      "rule10": "unresolved"
+    },
+    "02043111000": {
+      "block": 14,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1863.9404035168034
+      },
+      "rule10": "unresolved"
+    },
+    "02043112000": {
+      "block": 15,
+      "land_class": "private",
+      "irs_eo": "owner_fields_missing",
+      "building_positive": false,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1818.6757349290008
+      },
+      "rule10": "unresolved"
+    },
+    "02043113000": {
+      "block": 16,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 1773.3928382935849
+      },
+      "rule10": "unresolved"
+    },
+    "02056105000": {
+      "block": 17,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2110.8947664282077
+      },
+      "rule10": "unresolved"
+    },
+    "02056106000": {
+      "block": 18,
+      "land_class": "private",
+      "irs_eo": "no_match (142 orgs compared)",
+      "building_positive": true,
+      "plat_present": true,
+      "zoning_present": true,
+      "openskimap": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 2146.304446398886
+      },
+      "rule10": "unresolved"
+    }
+  },
+  "groups": {
+    "02012101000": {
+      "reason": "no_R0_floor",
+      "terrain": null
+    },
+    "02012103000": {
+      "reason": "no_R0_floor",
+      "terrain": {
+        "return_m": 153.1600341796875,
+        "dry_days": 1.219103403867748,
+        "dem": "lidar",
+        "cat_clear": true,
+        "return_clear": true,
+        "steep_max_run_m": 12.727922061357857,
+        "pct_ge35": 0.45350624039578724,
+        "road_m": 3.2431159239722063,
+        "failed": [
+          "capacity"
+        ]
+      }
+    },
+    "02012101000+02012103000": {
+      "reason": "no_R0_floor",
+      "terrain": {
+        "return_m": 153.15997314453125,
+        "dry_days": 1.4217191126616693,
+        "dem": "lidar",
+        "cat_clear": true,
+        "return_clear": true,
+        "steep_max_run_m": 12.727922061357857,
+        "pct_ge35": 0.993578092814734,
+        "road_m": 0.0,
+        "failed": [
+          "capacity"
+        ]
+      }
+    }
+  },
+  "same_owner": true,
+  "status": "same_owner"
+}

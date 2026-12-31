@@ -1,0 +1,45 @@
+{
+  "AKB-ANCHORAGE-02012101000-02012103000": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 7, r\u00b2 = 0.33872380773015465. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only.",
+    "Rule 10 unresolved \u00b7 nearest OpenSkiMap footprint from borough parcels 1462.3329399246263 m. No match among 142 IRS organizations. Verify permit boundaries, subdivision and affiliations.",
+    "Same recorded block \u00b7 no matching addition among 17 neighbours. Anchorage 2015 lidar \u00b7 1.4217191126616693 terrain-only days, below 3. Snow capacity unknown.",
+    "Deeds, easement permissions, winter road rights and sale status unknown."
+  ],
+  "AKB-ANCHORAGE-02016102000-02022102000-02022103000-02027104000-02046101000": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 7, r\u00b2 = 0.33872380773015465. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ],
+  "AKB-KENAI-19102027-19102038-19113021-19113040-19113056": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 3, r\u00b2 = 0.8937685256448592. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only.",
+    "Rule 10 unresolved \u00b7 nearest OpenSkiMap footprint from borough parcels 27233.749746777805 m. No match among 142 IRS organizations. Verify permit boundaries, subdivision and affiliations.",
+    "High assessed value flag \u00b7 parcel 19113056 meets an absolute assessment threshold.",
+    "Multi-owner assemblage \u00b7 3 recorded blocks. IfSAR return 148.93002319335938 m, 1.069976806640625 m short. No 1 m source found in 3DEP or Alaska DGGS. Survey and access unverified.",
+    "Deeds, easement permissions, winter road rights and sale status unknown."
+  ],
+  "AKB-KENAI-23111026": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 0, r\u00b2 = unavailable. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ],
+  "AKB-FAIRBANKS-331961-587869": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 0, r\u00b2 = unavailable. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only.",
+    "Rule 10 unresolved \u00b7 nearest OpenSkiMap footprint from borough parcels 2640.043532497161 m. Mailing comparison incomplete. Verify permit boundaries, subdivision and affiliations.",
+    "Different recorded blocks. Lidar return 141.53439331054688 m, 8.465606689453125 m short. Capacity also falls short.",
+    "Deeds, easement permissions, winter road rights and sale status unknown."
+  ],
+  "AKB-FAIRBANKS-199117-665725": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 1, r\u00b2 = unavailable. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ],
+  "AKB-MATSU-66912-77049": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 0, r\u00b2 = unavailable. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only.",
+    "Rule 10 unresolved \u00b7 nearest OpenSkiMap footprint from borough parcels 3696.257146011747 m. Mailing comparison incomplete. Verify permit boundaries, subdivision and affiliations.",
+    "Matching block in the older borough snapshot only. Current service timed out. DGGS Matsu 2011 DTM appears in one parcel envelope only. Resolution and controls unverified. IfSAR cannot establish a pass.",
+    "Deeds, easement permissions, winter road rights and sale status unknown."
+  ],
+  "AKB-MATSU-85243": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 0, r\u00b2 = unavailable. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ],
+  "AKB-VALDEZ-71260030041-71260030051": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 2, r\u00b2 = 1.0000000000000002. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ],
+  "AKB-VALDEZ-71250040020-71250040030": [
+    "AK-0 unverified \u00b7 no R0 floor. GHCN within 60 km \u00b7 n = 2, r\u00b2 = 1.0000000000000002. Need 6 stations and r\u00b2 \u2265 0.4. Terrain context only."
+  ]
+}

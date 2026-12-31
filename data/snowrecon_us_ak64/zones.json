@@ -1,0 +1,80 @@
+{
+  "anchorage": {
+    "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/Subdivisions_Hosted/FeatureServer/0": {
+      "02012101000": {
+        "hits": 3,
+        "resort_indicator": false
+      },
+      "02012103000": {
+        "hits": 3,
+        "resort_indicator": false
+      }
+    },
+    "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/Zoning/FeatureServer/0": {
+      "02012101000": {
+        "hits": 1,
+        "resort_indicator": false
+      },
+      "02012103000": {
+        "hits": 1,
+        "resort_indicator": false
+      }
+    },
+    "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/Zoning/FeatureServer/1": {
+      "02012101000": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "02012103000": {
+        "hits": 0,
+        "resort_indicator": false
+      }
+    }
+  },
+  "kenai": {
+    "https://services.arcgis.com/ba4DH9pIcqkXJVfl/arcgis/rest/services/City_of_Homer_Zoning/FeatureServer/0": {
+      "19102027": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19102038": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113021": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113040": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113056": {
+        "hits": 0,
+        "resort_indicator": false
+      }
+    },
+    "https://services.arcgis.com/ba4DH9pIcqkXJVfl/arcgis/rest/services/Seward_Subdivisions/FeatureServer/0": {
+      "19102027": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19102038": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113021": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113040": {
+        "hits": 0,
+        "resort_indicator": false
+      },
+      "19113056": {
+        "hits": 0,
+        "resort_indicator": false
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-31",
+  "stats": {
+    "ski_areas": {
+      "url": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
+      "kept": 11090,
+      "dropped": 1321,
+      "bytes": 21449022,
+      "regional_shapes": 18,
+      "sha256": "54df686fe5d9ea271bfcf824dd445fe68347bb2e44afcb41b8ebcb83fd9f4b9d"
+    },
+    "lifts": {
+      "url": "https://tiles.openskimap.org/geojson/lifts.geojson",
+      "kept": 31103,
+      "dropped": 2430,
+      "bytes": 128708657,
+      "regional_shapes": 15,
+      "sha256": "64de9acd7b46d3d484b28287d8634ff4a33114138926eb472d3694f34d50112f"
+    },
+    "runs": {
+      "url": "https://tiles.openskimap.org/geojson/runs.geojson",
+      "kept": 234278,
+      "dropped": 0,
+      "bytes": 874968593,
+      "regional_shapes": 1481,
+      "sha256": "bc5a4729e6aa5bbc8f835485b0e5585236c221c0bfa1f4ed75096baa01484754"
+    }
+  },
+  "buffer_m": 25,
+  "extract": {
+    "AK": {
+      "url": "https://www.irs.gov/pub/irs-soi/eo_ak.csv",
+      "date": "2026-12-31",
+      "http": 200,
+      "bytes": 1013659,
+      "sha256": "c0d5a4b628a850235fdfcdc7d3640599bd814c2140bc58a0b90f1b796753c1d3",
+      "selected": 142
+    }
+  },
+  "selection": "SUBSECTION 07 or NTEE N68 winter sports or normalized NAME equal to operating OpenSkiMap area or operator. ICO and agent alone never qualify.",
+  "sites": {
+    "02012101000": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 1811.5536787036986
+    },
+    "02012103000": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 1461.3832351039448
+    },
+    "19102027": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 28691.154626878364
+    },
+    "19102038": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 30277.348248850445
+    },
+    "19113021": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 27672.153008907124
+    },
+    "19113040": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 27999.62975318527
+    },
+    "19113056": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 27233.68991939201
+    },
+    "331961": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 3042.8759736250668
+    },
+    "587869": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 2640.235685978769
+    },
+    "66912": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 4337.962680819531
+    },
+    "77049": {
+      "inside": false,
+      "within_5m": false,
+      "nearest_m": 3697.4160360659444
+    }
+  }
+}

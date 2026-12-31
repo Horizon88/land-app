@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {option,lands}=require('../../docs/snowrecon_lands.js');
+const fs=require('node:fs');
+const id='MB-25033610101010000-25033611101010000-25033614101010000';
+const line=fs.readFileSync('docs/snowrecon_us/land-screen.js','utf8').split('\n').find(s=>s.includes('"'+id+'"'));
+const [,land_status]=JSON.parse(line.trim().replace(/,$/,''));
+const held=option({cf:'USA',snowrecon_id:id,land_status},{parcel:id.slice(3).replaceAll('-','+'),road_m:0});
+const liked=option({cf:'USA',snowrecon_id:'MT-4794AFC2C63919B1'},{parcel:'40111705101010000+40111707101010000+40111708101010000'});
+assert.equal(held.resort,'operating');
+assert.equal(lands([held,liked]).at(-1)[0].r.snowrecon_id,id);

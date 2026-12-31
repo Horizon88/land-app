@@ -1,0 +1,220 @@
+{
+  "kenai": {
+    "site": "AKB-KENAI-19102027-19102038-19113021-19113040-19113056",
+    "tnm": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "products": 0,
+    "pixel_identity": "no native tiles",
+    "portal": "https://elevation.alaska.gov/query.json",
+    "login_required": false,
+    "catalog": "https://elevation.alaska.gov/project.json",
+    "datasets": [
+      {
+        "project_id": 152,
+        "bytes": 214466560,
+        "dataset_id": 807,
+        "files": 2,
+        "project_name": "Arctic DEM AK (5m Mosaics)",
+        "dataset_name": "DSM Mosaic Tiles (5 meter)"
+      },
+      {
+        "project_id": 152,
+        "bytes": 514385920,
+        "dataset_id": 808,
+        "files": 1,
+        "project_name": "Arctic DEM AK (5m Mosaics)",
+        "dataset_name": "DSM Strips (2 meter)"
+      },
+      {
+        "project_id": 49,
+        "bytes": 59590907,
+        "dataset_id": 1403,
+        "files": 2,
+        "project_name": "IFSAR",
+        "dataset_name": "Contours"
+      },
+      {
+        "project_id": 49,
+        "bytes": 81372443,
+        "dataset_id": 151,
+        "files": 2,
+        "project_name": "IFSAR",
+        "dataset_name": "DSM "
+      },
+      {
+        "project_id": 49,
+        "bytes": 81268907,
+        "dataset_id": 152,
+        "files": 2,
+        "project_name": "IFSAR",
+        "dataset_name": "DTM"
+      },
+      {
+        "project_id": 49,
+        "bytes": 296088,
+        "dataset_id": 1022,
+        "files": 2,
+        "project_name": "IFSAR",
+        "dataset_name": "Hydro"
+      },
+      {
+        "project_id": 49,
+        "bytes": 101092394,
+        "dataset_id": 153,
+        "files": 2,
+        "project_name": "IFSAR",
+        "dataset_name": "ORI"
+      }
+    ],
+    "lidar_dtm": [],
+    "lot_envelope_hits": {},
+    "coverage": "no DTM footprint",
+    "controls": [],
+    "accepted": false,
+    "status": "no_1m_source",
+    "reason": "No 3DEP 1 m product. DGGS returned IfSAR and Arctic DEM only."
+  },
+  "matsu": {
+    "site": "AKB-MATSU-66912-77049",
+    "tnm": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "products": 0,
+    "pixel_identity": "no native tiles",
+    "portal": "https://elevation.alaska.gov/query.json",
+    "login_required": false,
+    "catalog": "https://elevation.alaska.gov/project.json",
+    "datasets": [
+      {
+        "project_id": 152,
+        "bytes": 345313280,
+        "dataset_id": 807,
+        "files": 1,
+        "project_name": "Arctic DEM AK (5m Mosaics)",
+        "dataset_name": "DSM Mosaic Tiles (5 meter)"
+      },
+      {
+        "project_id": 152,
+        "bytes": 4350976000,
+        "dataset_id": 808,
+        "files": 3,
+        "project_name": "Arctic DEM AK (5m Mosaics)",
+        "dataset_name": "DSM Strips (2 meter)"
+      },
+      {
+        "project_id": 53,
+        "bytes": 414373165,
+        "dataset_id": 148,
+        "files": 1,
+        "project_name": "Bradfield to Behms 2014",
+        "dataset_name": "Ortho NIR"
+      },
+      {
+        "project_id": 58,
+        "bytes": 414373165,
+        "dataset_id": 340,
+        "files": 1,
+        "project_name": "Chickaloon Pass 2001",
+        "dataset_name": "DSM"
+      },
+      {
+        "project_id": 58,
+        "bytes": 707875142,
+        "dataset_id": 371,
+        "files": 2,
+        "project_name": "Chickaloon Pass 2001",
+        "dataset_name": "ORI"
+      },
+      {
+        "project_id": 49,
+        "bytes": 40554498,
+        "dataset_id": 1403,
+        "files": 1,
+        "project_name": "IFSAR",
+        "dataset_name": "Contours"
+      },
+      {
+        "project_id": 49,
+        "bytes": 55335439,
+        "dataset_id": 151,
+        "files": 1,
+        "project_name": "IFSAR",
+        "dataset_name": "DSM "
+      },
+      {
+        "project_id": 49,
+        "bytes": 55291052,
+        "dataset_id": 152,
+        "files": 1,
+        "project_name": "IFSAR",
+        "dataset_name": "DTM"
+      },
+      {
+        "project_id": 49,
+        "bytes": 60229,
+        "dataset_id": 1022,
+        "files": 1,
+        "project_name": "IFSAR",
+        "dataset_name": "Hydro"
+      },
+      {
+        "project_id": 49,
+        "bytes": 73661810,
+        "dataset_id": 153,
+        "files": 1,
+        "project_name": "IFSAR",
+        "dataset_name": "ORI"
+      },
+      {
+        "project_id": 25,
+        "bytes": 363865134,
+        "dataset_id": 76,
+        "files": 3,
+        "project_name": "Matsu 2011",
+        "dataset_name": "All Points"
+      },
+      {
+        "project_id": 25,
+        "bytes": 505564793,
+        "dataset_id": 77,
+        "files": 1,
+        "project_name": "Matsu 2011",
+        "dataset_name": "DTM"
+      },
+      {
+        "project_id": 25,
+        "bytes": 366051959,
+        "dataset_id": 78,
+        "files": 1,
+        "project_name": "Matsu 2011",
+        "dataset_name": "DTM Hillshade"
+      },
+      {
+        "project_id": 25,
+        "bytes": 34876,
+        "dataset_id": 193,
+        "files": 1,
+        "project_name": "Matsu 2011",
+        "dataset_name": "Metadata"
+      }
+    ],
+    "lidar_dtm": [
+      {
+        "project_id": 25,
+        "bytes": 505564793,
+        "dataset_id": 77,
+        "files": 1,
+        "project_name": "Matsu 2011",
+        "dataset_name": "DTM"
+      }
+    ],
+    "lot_envelope_hits": {
+      "66912": [],
+      "77049": [
+        77
+      ]
+    },
+    "coverage": "DTM 77 in the 77049 envelope only, pixel coverage and spacing unverified",
+    "controls": [],
+    "accepted": false,
+    "status": "no_1m_source",
+    "reason": "No 3DEP 1 m product. DGGS Matsu 2011 DTM 77 has no verified pixel identity or two independent controls. Metadata 193 is for point clouds. No mosaic without R0."
+  }
+}
