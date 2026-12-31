@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>The public road test · Hokkaido 147</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #152f37;
+      font: 16px/1.55 system-ui;
+      overflow-wrap: anywhere;
+    }
+    main,
+    header {
+      max-width: 1040px;
+      margin: auto;
+      padding: 22px 16px;
+    }
+    header {
+      background: #153d43;
+      color: white;
+      border-radius: 0 0 18px 18px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-size: clamp(31px, 5vw, 54px);
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+    }
+    h2 {
+      line-height: 1.15;
+      font-size: 22px;
+    }
+    small {
+      letter-spacing: 0.12em;
+      font-weight: 650;
+      color: #bfeadf;
+    }
+    a,
+    summary {
+      color: #12645d;
+      font-weight: 650;
+    }
+    section,
+    details {
+      background: white;
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid #dae1dd;
+      margin-bottom: 16px;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+    }
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #aabeb8;
+      border-radius: 9px;
+      padding: 9px;
+      color: inherit;
+      background: white;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      font-size: 14px;
+      margin: 1px;
+    }
+    button[aria-pressed="true"] {
+      background: #185456;
+      color: white;
+    }
+    svg {
+      display: block;
+      background: #edf1f1;
+      border-radius: 10px;
+      margin: 12px 0;
+      width: 100%;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #stats div {
+      flex: 1;
+      min-width: 125px;
+      background: #234f53;
+      border-radius: 8px;
+      padding: 9px;
+      color: #c6ded8;
+      font-size: 13px;
+    }
+    b {
+      display: block;
+      font-size: 24px;
+      color: white;
+    }
+    #closure article {
+      border-top: 1px solid #d3e0dc;
+      padding: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    p,
+    li,
+    article {
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #dae1dd;
+      text-align: left;
+      padding: 6px 2px;
+    }
+    td:last-child {
+      text-align: right;
+    }
+    #legend {
+      font-size: 13px;
+      color: #345864;
+    }
+    #evidence {
+      margin: 12px 0 0;
+    }
+    #evidence strong {
+      color: #995522;
+    }
+    @media (min-width: 800px) {
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 18px;
+      }
+      header,
+      main {
+        padding: 32px;
+      }
+    }
+  </style>
+
+  <header>
+    <small>HOKKAIDO　 /　 SURVEY 147</small>
+    <h1>Can the return reach a public road?</h1>
+    <p id="intro">Loading the strict-zone survey…</p>
+    <div id="stats"></div>
+  </header>
+  <main>
+    <section>
+      <h2>From the lift base to the road</h2>
+      <div id="road"></div>
+      <p>
+        Only lift bases with a qualifying continuous return and all three snow
+        estimates advance to GSI. The public-road limit is 1,000 m. Above that
+        through 1,300 m is a near miss. OSM is shown for comparison. A mapped
+        approach cannot establish legal or winter access.
+      </p>
+      <details>
+        <summary>Inspect measured bases</summary>
+        <select id="base" aria-label="Qualifying lift base"></select>
+        <div id="detail"></div>
+      </details>
+    </section>
+    <div class="grid">
+      <section>
+        <h2>48 terrain transects</h2>
+        <div id="buttons">
+          <button aria-pressed="true">Coverage</button
+          ><button aria-pressed="true">Claims</button
+          ><button aria-pressed="true">Roads</button>
+        </div>
+        <svg
+          id="map"
+          viewBox="0 0 400 325"
+          aria-label="Terrain transects, reopened land and tested lift bases"
+        ></svg>
+        <p id="legend">
+          Green lines have complete DEM1A samples. Orange lines contain gaps.
+          Purple circles mark transects touching reopened lots. Dark dots locate
+          lift bases checked against public roads. The outer ring marks the
+          selected cell. North is up.
+        </p>
+        <p>
+          The first 20 cells retain Run 146 distance order. Lines can cross
+          several parcels or reach outside the eligible land. They are terrain
+          context only.
+        </p>
+      </section>
+      <section>
+        <h2>Inspect a cell</h2>
+        <label for="pick">Mesh · distance to the nearer centre</label
+        ><select id="pick"></select>
+        <div id="evidence"></div>
+      </section>
+    </div>
+    <section>
+      <h2>Coverage and remaining pairs</h2>
+      <div id="coverage"></div>
+    </section>
+    <details>
+      <summary>Claims by source and land checks</summary>
+      <div id="claims"></div>
+    </details>
+    <details>
+      <summary>Measurement ledger</summary>
+      <div id="stops"></div>
+    </details>
+    <details>
+      <summary>Ten 共和町 configurations · discretion and neighbours</summary>
+      <p>
+        All have five lots. Adding one or two gives six or seven, above the cap.
+        No eligible addition exists for a relief or road test. Grouping in Japan
+        requires a registry lookup. None was requested.
+      </p>
+      <div id="closure"></div>
+    </details>
+
+    <section>
+      <h2>Criteria for Edmund</h2>
+      <div id="decision"></div>
+      <p>
+        Hectares cover the sampled potential cells. Categories can overlap.
+        Unknown counts mean the rule applied before assemblies were built. The
+        wide count is a prior inventory outside this survey. No Furano cell met
+        the strict rule.
+      </p>
+      <p>
+        小樽 waits. 伊達 remains on hold. The snow zone, 159.41 cm floor, 道有林
+        hold and road limit are unchanged. No registry lookups are proposed. US
+        checks 6 and 7 do not apply here.
+      </p>
+      <strong
+        >These are Edmund’s criteria. Which, if any, should change?</strong
+      >
+    </section>
+    <a href="snowrecon_r147.json">Full ledger</a> ·
+    <a href="snowrecon_r146.html">Earlier survey</a> ·
+    <a href="snowrecon_r145.html">Snow evidence</a>
+    <p>
+      GSI, MLIT, MOJ, Hokkaido, JMA, © OpenStreetMap contributors and Copernicus
+      DEM GLO-30 (© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH
+      2014–2018, provided under COPERNICUS by the European Union and ESA).
+    </p>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r147.json")).json(),
+      cells = d.context.areas,
+      top = [
+        ...d.top,
+        ...Object.keys(cells)
+          .filter((k) => !d.top.includes(k))
+          .sort((a, b) => cells[a].near - cells[b].near),
+      ],
+      F = (n) => n.toLocaleString("en-US"),
+      table = (a) =>
+        "<table>" +
+        a
+          .map(([k, v]) => "<tr><td>" + k + "</td><td>" + v + "</td></tr>")
+          .join("") +
+        "</table>",
+      items = (o) => table(Object.entries(o)),
+      bases = d.stations
+        .filter((x) => x.road)
+        .sort((a, b) => (a.road.m ?? Infinity) - (b.road.m ?? Infinity)),
+      first = bases[0],
+      best = d.cases[d.highest[0][1]];
+    $("intro").textContent =
+      "No measured pass. The highest return median was " +
+      best.best +
+      " m. The closest qualifying base was " +
+      first.road.m +
+      " m from a classified public road.";
+    $("stats").innerHTML = [
+      ["New shapes", d.claimsTotal],
+      ["Lift checks", Object.keys(d.cases).length],
+      ["Return passes", d.counts["return passes"]],
+      ["Road passes", 0],
+    ]
+      .map(([k, v]) => "<div><b>" + F(v) + "</b>" + k + "</div>")
+      .join("");
+    $("road").innerHTML = table([
+      ["Closest GSI road", first.road.m + " m · " + first.road.kind],
+      ["Over the limit", -first.road.margin + " m"],
+      ["OSM at the same base", first.road.osm + " m"],
+      ["Distinct tested bases", F(bases.length)],
+      [
+        "Highest median · mean / P90 grade",
+        best.grade.mean + "° / " + best.grade.p90 + "°",
+      ],
+      ["Configurations within 1,000–1,300 m", d.counts["road near miss"] || 0],
+    ]);
+    $("base").innerHTML = bases
+      .map(
+        (x, i) =>
+          '<option value="' +
+          i +
+          '">' +
+          (i + 1) +
+          " · " +
+          (x.road.m?.toFixed(2) ?? "Unknown") +
+          " m · " +
+          x.code +
+          "</option>",
+      )
+      .join("");
+    function detail() {
+      const a = bases[+$("base").value],
+        r = a.road;
+      $("detail").innerHTML = table([
+        ["Base", a.point.join(", ")],
+        ["Best median at this base", a.median + " m"],
+        ["Lower quartile", a.p25 + " m"],
+        ["Votes", a.votes + " of 16"],
+        ["Ledger row", a.configuration],
+        ["GSI", r.m === null ? "Unknown" : r.m + " m"],
+        ["OSM", r.osm + " m"],
+        [
+          "Live / lower / lapse (cm)",
+          [a.mesh["G02-12"], a.lower, a.lapse].join(" / "),
+        ],
+        ["Result", r.status],
+      ]);
+    }
+    $("base").onchange = detail;
+    detail();
+    const xy = ([x, y]) => [(x - 140.59) * 900, (43.16 - y) * 1210],
+      dot = (pt, r, color) =>
+        '<circle cx="' +
+        pt[0] +
+        '" cy="' +
+        pt[1] +
+        '" r="' +
+        r +
+        '" fill="' +
+        color +
+        '"/>',
+      pts = [
+        ...Object.values(cells).flatMap((x) => x.line.slice(0, 2)),
+        ...bases.map((x) => x.point),
+      ].map(xy),
+      xs = pts.map((p) => p[0]),
+      ys = pts.map((p) => p[1]);
+    $("map").setAttribute(
+      "viewBox",
+      [
+        Math.min(...xs) - 15,
+        Math.min(...ys) - 15,
+        Math.max(...xs) - Math.min(...xs) + 30,
+        Math.max(...ys) - Math.min(...ys) + 30,
+      ].join(" "),
+    );
+    $("map").innerHTML =
+      '<g id="gCoverage">' +
+      Object.values(cells)
+        .map(
+          (x) =>
+            '<path d="M' +
+            xy(x.line[0]) +
+            " L" +
+            xy(x.line[1]) +
+            '" stroke="' +
+            (x.missingSamples ? "#be6823" : "#168361") +
+            '" stroke-width="3"/>',
+        )
+        .join("") +
+      '</g><g id="gClaims">' +
+      Object.values(cells)
+        .filter((x) =>
+          Object.values(x.contacts).some((v) => v[0] === "reopened"),
+        )
+        .map((x) => dot(xy(x.line[0]), 3, "#9667ae"))
+        .join("") +
+      '</g><g id="gRoads">' +
+      bases.map((x) => dot(xy(x.point), 1.6, "#123642")).join("") +
+      '</g><circle id="here" r="10" fill="none" stroke="#152f37" stroke-width="1.8"/>';
+    for (const btn of $("buttons").children)
+      btn.onclick = () => {
+        let on = btn.getAttribute("aria-pressed") === "true";
+        $("g" + btn.textContent).style.display = on ? "none" : "";
+        btn.setAttribute("aria-pressed", !on);
+      };
+    $("pick").innerHTML = top
+      .map(
+        (i, j) =>
+          '<option value="' +
+          i +
+          '">' +
+          (j + 1) +
+          " · " +
+          i +
+          " · " +
+          cells[i].near.toFixed(2) +
+          " km</option>",
+      )
+      .join("");
+    function show() {
+      const id = top.includes(location.hash.slice(1))
+          ? location.hash.slice(1)
+          : top[0],
+        x = cells[id],
+        [u, v] = xy(x.line[0]);
+      $("here").setAttribute("cx", u);
+      $("here").setAttribute("cy", v);
+      $("pick").value = id;
+      $("evidence").innerHTML =
+        table([
+          ["Line length", x.length + " m"],
+          ["Original drop", x.line[0][2] - x.line[1][2] + " m"],
+          [
+            "DEM1A endpoint drop",
+            x.nativeDrop === null ? "Unknown" : x.nativeDrop + " m",
+          ],
+          ["Missing 1 m samples", x.missingSamples + " of " + x.nativeSamples],
+          ["Prior assemblies", F(x.sets)],
+          ["New assemblies", F(x.additional?.sets || 0)],
+        ]) +
+        "<details><summary>Lot contacts and outcomes</summary>" +
+        table(
+          Object.entries(x.contacts).map(([i, t]) => [
+            i.slice(0, 12),
+            t[0] + " · " + t[1] + " m",
+          ]),
+        ) +
+        items(x.counts) +
+        (x.additional
+          ? items({
+              missing: x.additional.missing,
+              low: x.additional.low,
+              ...x.additional.outcomes,
+            })
+          : "") +
+        "</details>";
+      document.body.dataset.ready = id;
+    }
+    window.onhashchange = show;
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    $("coverage").innerHTML =
+      table([
+        ["Original unresolved sets", F(d.coverage.unresolved)],
+        ["Shared DEM1A keys checked", d.coverage.keys.length],
+        ["Resolved", 0],
+        ["Original configurations exhausted", F(Object.keys(d.capped).length)],
+        [
+          "Additional lift pairs",
+          F(Object.values(d.capped).reduce((n, x) => n + x.tested - 200, 0)),
+        ],
+        [
+          "Best original queue median",
+          Math.max(...Object.values(d.capped).map((x) => x.best)) + " m",
+        ],
+      ]) +
+      "<p>All 101 refreshed tiles matched the archived bytes. Missing pixels remain unknown. Every original capped set ran out of pairs. Of 51 new shapes with more than 200 pairs, 50 were exhausted and one reached the 2,000-pair limit. Its last 19 pairs remain untested.</p>";
+    $("claims").innerHTML =
+      table(
+        Object.entries(d.priorClaims).map(([k, n]) => [
+          k,
+          k === "backlog 105 parent"
+            ? F(n) +
+              " parent lots · " +
+              F(d.graph.new) +
+              " reopened · " +
+              F(d.claimsTotal) +
+              " new sets"
+            : F(n) + " retained · 0 new sets",
+        ]),
+      ) +
+      "<p>Live inventories, pending decisions and reserved trials stay claimed. Parent membership alone no longer blocks a new shape. The strict-zone land screen found the following outcomes.</p>" +
+      items(d.land);
+    $("stops").innerHTML =
+      items({ ...d.claimCoverage, ...d.counts }) +
+      "<p>Counts include intermediate stages. A single vertical shortfall up to 5 m needs all other gates. No road credit is inferred for a return shortfall.</p>";
+    $("decision").innerHTML = d.decision
+      .map(
+        ([k, ha, n, m, r]) =>
+          "<h3>" +
+          k +
+          "</h3>" +
+          table([
+            ["Hectares", ha ?? "Unknown"],
+            ["Sets", n === null ? "Unknown" : F(n)],
+            ["Best unlocked return", m === null ? "Unknown" : m + " m"],
+            ["Road status", r],
+          ]),
+      )
+      .join("");
+    $("closure").innerHTML = Object.entries(d.closures)
+      .map(
+        ([id, x]) =>
+          '<article><a href="index.html?plot=' +
+          id +
+          '#snowrecon-r145">' +
+          id.slice(0, 12) +
+          " · Plot Swipe ↗</a><br>Return " +
+          x.median +
+          " m (" +
+          x.margins.median +
+          " m), p25 " +
+          x.p25 +
+          " m (" +
+          x.margins.p25 +
+          " m), road " +
+          x.road +
+          " m (" +
+          x.margins.road +
+          " m). No discretion. Five lots · zero additions.<details><summary>" +
+          Object.keys(x.contacts).length +
+          " contacts</summary>" +
+          table(
+            Object.entries(x.contacts).map(([i, t]) => [
+              i.slice(0, 12),
+              t.status + " · " + t.gap + " m",
+            ]),
+          ) +
+          "</details></article>",
+      )
+      .join("");
+    show();
+  </script>
+</html>
