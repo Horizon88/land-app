@@ -146,6 +146,44 @@ class ParseDetail(unittest.TestCase):
                 self.assertEqual(got["built"], want)
                 self.assertEqual(got["src"], "desc" if want else None)
 
+    def assert_description_area(self, description, built):
+        got = detail.parse(page(["Plot size: 220 m<span>2</span>"], description))
+        self.assertEqual(got, {"built": built, "plot": 220, "src": "desc" if built else None})
+
+    def test_garage_capacity_is_not_a_separate_measurement(self):
+        for capacity in ("2 cars", "two cars"):
+            with self.subTest(capacity=capacity):
+                self.assert_description_area(
+                    f"Internal area: 40 m² (garage for {capacity}). Total covered area: 195 m².", 195)
+        for part in ("2-car garage", "separate garage", "garage + storage", "garage plus storage",
+                     "garage for 2 cars, storage: 5 m²", "garage excluding storage"):
+            with self.subTest(part=part):
+                self.assert_description_area(f"Covered area: 40 m² ({part}).", None)
+        self.assert_description_area("Internal area: 195 m² (garage for 2 cars: 40 m²).", 195)
+        self.assert_description_area("Internal area: 195 m² (40 m² double garage).", 195)
+
+    def test_garage_heading_survives_vehicle_count(self):
+        self.assert_description_area("Garage: 2 cars, internal area: 40 m². Total covered area: 195 m².", 195)
+        self.assert_description_area("Garage: 2 cars, internal area: 40 m².", None)
+        self.assert_description_area("Garage: 2 vehicles, internal area: 40 m². Total covered area: 195 m².", 195)
+        for field in ("Parking: 2 spaces", "Covered parking: 2 cars", "Garage: 2 cars"):
+            with self.subTest(field=field):
+                self.assert_description_area(f"{field} Internal area: 195 m² Total covered area: 260 m²", 195)
+
+    def test_pool_house_exclusion_or_breakdown_in_prose(self):
+        for text in ("The villa has an internal area of 195 m² (excluding the pool house).",
+                     "The villa has an internal area of 195 m² excluding the pool house.",
+                     "Internal area: 195 m² (excluding the pool house).",
+                     "The villa has an internal area of 195 m² (pool house: 40 m²).",
+                     "The villa has an internal area of 195 m², pool house: 40 m².",
+                     "The villa has 195 m² of living space (excluding the pool house).",
+                     "The villa has 195 m² of living space (plus a 40 m² pool house)."):
+            for suffix in ("", " Total covered area: 260 m²."):
+                with self.subTest(description=text + suffix):
+                    self.assert_description_area(text + suffix, 195)
+        self.assert_description_area("The pool house has an internal area of 40 m² (excluding the garage).", None)
+        self.assert_description_area("The villa has an internal area of 40 m² (pool house).", None)
+
     def test_space_grouped_thousands_in_the_details_list(self):
         got = detail.parse(page(["Plot size: 1&nbsp;795 m<span>2</span>", "Habitable space: 1 250 m<span>2</span>"]))
         self.assertEqual((got["built"], got["plot"]), (1250, 1795))
@@ -160,6 +198,12 @@ class ParseDetail(unittest.TestCase):
 
 
 class ApplyDetail(unittest.TestCase):
+    def test_matching_reference_outside_cyprus_is_untouched(self):
+        row = villa(1, cf="Malta")
+        before = row.copy()
+        self.assertFalse(cy.apply_detail(row, {"AP1": {"built": 195, "plot": 267, "src": "desc"}}))
+        self.assertEqual(row, before)
+
     def test_home_gets_built_area_and_keeps_its_lot_apart(self):
         r = villa(1)
         self.assertTrue(cy.apply_detail(r, {"AP1": {"built": 195.0, "plot": 267.0, "src": "details"}}))

@@ -161,6 +161,8 @@ def apply_detail(row, details):
     A refreshed page that no longer states an area clears what an earlier read set, together with
     what the cleaner derived from it (upm from m2, ac from the lot): clean_listings.py recomputes
     those only while their source exists, so a stale $/m² or acreage would otherwise stay published."""
+    if row.get("cf") != "Cyprus":
+        return False
     hit = details.get(ref_of(row.get("u")) or "")
     if not hit or hit.get("gone"):
         return False

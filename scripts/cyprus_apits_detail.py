@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 11                 # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 12                 # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -59,8 +59,8 @@ UNIT = r"\s*(?:m²|m2|m\s*<span>\s*2\s*</span>|sq\.?\s*m(?:etres|eters)?\b|sqm\b
 #  - "Label: value" items (agents' spec lists): only a whole-home label ("Internal covered area",
 #    "Total covered", "Living space") counts, and not when a part of the home is named in the words
 #    leading to the label ("Basement - Internal area: 40 m²") or right after the value ("(garage)").
-#  - Prose: a sentence counts only when it names no part of the home at all ("The basement has an
-#    internal area of 40 m²" is skipped whole), and a number that is another field's value
+#  - Prose: apart from an exclusion or breakdown after the value, a sentence must name no part of the
+#    home ("The basement has an internal area of 40 m²" is skipped), and another field's value
 #    ("Plot size: 795 m² Covered area: N/A") is never borrowed.
 # Several different figures resolve to the one labelled internal / living (Cyprus "total covered"
 # areas add the covered verandas and garage), else to one total; otherwise nothing is set.
@@ -103,17 +103,40 @@ AFTER = re.compile(
     r"(?:" + PLACE_WORDS + r")\b" + NEXT_ITEM +
     r"|\s*,?\s*(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+|double\s+)?"
     r"(?:" + PLACE_WORDS + r"|plot|land|garden|yard)\b" + NEXT_ITEM, re.I)
-# Parentheses right after a value say what it measures when they name a place and nothing else:
-# "(pool house)", "(in the covered garage)", "(incl. garage)". A separate measurement ("(garage: 40 m²)",
-# "(ground floor: 100 m², first floor: 95 m²)") or an exclusion ("(excluding the covered garage)") does not.
+# A capacity ("garage for 2 cars") or modifier ("separate garage") still describes the measured
+# place. Only an explicit exclusion or the place's own area makes it a separate detail.
 PAREN = re.compile(r"\s*[(\[]([^)\]]{0,80})")
 PLACE = re.compile(r"\b(?:" + PLACE_WORDS + r")\b", re.I)
-EXCLUDED = re.compile(r"\b(?:excl(?:uding|udes?|\.)?|not\s+including|without|plus|separate(?:ly)?|apart\s+from|except)\b|\+", re.I)
+EXCLUDED = re.compile(r"\s*,?\s*(?:excl(?:uding|udes?)?|not\s+including|without|apart\s+from|except)\b\.?", re.I)
+NEXT_PLACE = re.compile(r"\s*,?\s*(?:the\s+|a\s+)?(?:covered\s+)?(?:" + PLACE_WORDS + r")\b", re.I)
+AREA_AFTER = re.compile(r"(?:\s+for\s+\d+\s+(?:cars?|vehicles?))?\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b|of\b)?\s*"
+                        + QUALIFIER + NUM_FIELD + UNIT, re.I)
+AREA_BEFORE = re.compile(NUM_FIELD + UNIT + r"\s+(?:of\s+)?(?:(?:covered|double|separate)\s+)?$", re.I)
 
 
-def qualified(text, end):
+def qualified(text, end, *, prose=False):
+    """Does a component qualify this figure, or (in prose) occur elsewhere in its sentence?"""
+    if prose and SENTENCE_PART.search(text, 0, end):
+        return True
     m = PAREN.match(text, end)
-    return bool(m and PLACE.search(m.group(1)) and not re.search(r"\d", m.group(1)) and not EXCLUDED.search(m.group(1)))
+    if m:
+        note = m.group(1)
+        places = list(PLACE.finditer(note))
+        if places:
+            if not EXCLUDED.match(note) and any(
+                    not AREA_AFTER.match(note, p.end()) and not AREA_BEFORE.search(note, 0, p.start())
+                    for p in places):
+                return True
+            # Skip only this figure's own breakdown or exclusion.
+            end = m.end()
+    elif prose:
+        # The same detail can follow without parentheses: "195 m² excluding the pool house"
+        # or "195 m², pool house: 40 m²". Check the rest of the sentence as usual.
+        exclusion = EXCLUDED.match(text, end)
+        place = NEXT_PLACE.match(text, exclusion.end() if exclusion else end)
+        if place and (exclusion or AREA_AFTER.match(text, place.end())):
+            end = place.end()
+    return prose and bool(SENTENCE_PART.search(text, end))
 
 
 WHOLE = re.compile(r"\b(?:internal|living|habitable|indoor)\b", re.I)
@@ -133,7 +156,8 @@ SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(
 # Where a label's lead-in starts: after a "label: value" item ("Bathrooms: 3", "Parking: 2 spaces"), a
 # value with a unit or a sentence end. A count under a place heading is not an item end: "Basement: 2 rooms,
 # internal area: 40 m²" still names the basement.
-COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|spaces?)\b"
+GARAGE = re.compile(r"\bgarages?\s*$", re.I)
+COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|vehicles?|spaces?)\b"
 ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?P<count>\s*" + COUNT + r")?(?:" + UNIT + r")?|\d" + UNIT
                       + r"|[.;!?](?:\s|$)", re.I)
 
@@ -142,9 +166,16 @@ def run_before(text, start, width=60):
     """The words leading up to `start` since the previous "label: value" item or sentence end:
     "Basement (", "Basement: 2 rooms, ", "Garage - ", but not "Bathrooms: 3" or "Parking: 2 spaces"."""
     head = text[max(0, start - width):start]
-    ends = [m.end() for m in ITEM_END.finditer(head)
-            if not (m.group("count") and HEADING.search(head[:m.start()]))]
-    return head[ends[-1]:] if ends else head
+    last = 0
+    for m in ITEM_END.finditer(head):
+        if m.group("count"):
+            heading = head[last:m.start()]
+            # "Garage: 2 cars, internal area: ..." continues the garage item. Without
+            # the comma the capacity is a completed field, as with "Parking: 2 spaces".
+            if HEADING.search(heading) or (GARAGE.search(heading) and head[m.end():].lstrip().startswith(",")):
+                continue
+        last = m.end()
+    return head[last:]
 
 
 def desc_built(text):
@@ -166,8 +197,6 @@ def desc_built(text):
         bullets += [b for i, b in enumerate(items)
                     if not (i and (HEADING.search(items[i - 1]) or SHORT_HEADING.search(items[i - 1])))]
     for sentence in bullets:
-        if SENTENCE_PART.search(sentence):
-            continue
         ambiguous = set()
         for m in PROSE_FIRST.finditer(sentence):
             if FIELD_VALUE.search(sentence[:m.start()]) or OWN_VALUE.match(sentence, m.end()):
@@ -175,12 +204,13 @@ def desc_built(text):
             if BARE_VALUE.match(sentence, m.end()):
                 ambiguous.add(m.start("label"))
                 continue
-            if PART.search(run_before(sentence, m.start())) or PART.search(m.group("label")) or qualified(sentence, m.end()):
+            if (PART.search(run_before(sentence, m.start())) or PART.search(m.group("label"))
+                    or qualified(sentence, m.end(), prose=True)):
                 continue
             if (x := plausible(num(m), BUILT)) is not None:
                 seen.append((x, m.group("label")))
         for m in PROSE.finditer(sentence):
-            if m.start("label") in ambiguous or AFTER.match(sentence, m.end()) or qualified(sentence, m.end()):
+            if m.start("label") in ambiguous or AFTER.match(sentence, m.end()) or qualified(sentence, m.end(), prose=True):
                 continue
             lead = run_before(sentence, m.start("label"))
             if PART.search(lead) or OTHER.search(lead):
