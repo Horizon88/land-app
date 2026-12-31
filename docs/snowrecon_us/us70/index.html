@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Utah and northern Idaho</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px 72px;max-width:1024px;background:#f2f5f1;color:#162f32;font:16px/1.48 system-ui;overflow-wrap:anywhere}header{background:#143637;color:#fff;padding:clamp(18px,4vw,40px);border-radius:18px}h1{font:normal clamp(30px,6vw,54px)/1.06 Georgia;margin:14px 0}h2{margin:34px 0 12px}strong,summary{font-weight:650}small{display:block;font-size:14px;line-height:1.55}header small{letter-spacing:2px;color:#bde4cf}nav{display:flex;gap:14px;flex-wrap:wrap;margin:15px 0}a{color:#00635d;text-underline-offset:3px}details,aside{background:white;border:1px solid #d8e2dd;border-radius:12px;margin:10px 0;padding:14px}aside{border-left:5px solid #c98832}summary{cursor:pointer}summary small{font-weight:450;color:#536464;margin-top:4px}article{padding:14px 0;border-top:1px solid #ccd9d6;margin-top:14px}article p{margin:6px 0}details[open]>summary{color:#096159}.warn{color:#844015}.muted{color:#526968}#ut,#id{font-variant-numeric:tabular-nums}.num{font-family:ui-monospace,monospace;font-size:14px}footer{margin-top:28px}
+</style>
+<header><small>SNOWRECON &nbsp; / &nbsp; FIELD NOTES 20.70</small><h1>Utah and northern Idaho</h1>Snow floors, public boundaries and 1 m terrain. No new leads or changes to rankings.</header>
+<nav><a href="#utah">Utah</a><a href="#idaho">Idaho</a><a href="nodes.json">Snow stations &amp; nodes</a><a href="mask.geojson">Mask</a><a href="triage.json">Triage</a><a href="index.json">Full evidence</a><a href="disk.json">Disk log</a></nav>
+<aside><strong>Cache County · rank 669</strong><p>The original pair returns 134.48681640625 m. Replacing 17-009-0004 with 17-008-0002 gives 183.798828125 m on two adjoining lots with the same recorded ownership. Eight options meet the terrain gates.</p>
+The two-lot option already appears in the earlier block ledger. State building flags disagree with the county record. An IRS mailing-unit match falls outside the screened club subset. Verify affiliation and improvements before pursuing. <a href="#r669">Inspect the options</a></aside>
+<h2 id="utah">Utah · 24 of 25 meet R0</h2><p>Rank 591 misses the 0.4 fit threshold. Six parent layouts need boundary review. Prior returns appear separately when the new window gives a different result.</p><div id="ut"></div>
+<h2 id="idaho">Idaho · 15 blocks</h2><p>11,593 of 29,519 grid nodes qualify. Of 1,742 parcel candidates, 24 met the 10 m screen. Blocks are ordered by relief above the local floor, with resort land last. Coarse relief alone cannot qualify a lead.</p><div id="id"></div>
+<footer><h2>Coverage and limits</h2><p id="coverage"></p>R0 uses at least six GHCN snow stations within 60 km and r² ≥ 0.4. Each measured layout uses its own floor. Road distance measures map proximity only. Legal and winter access, title and swap limits, easement terms and sale status remain unknown. Check recorded instruments, county road maintenance and current listings. Operating ski maps can flag a conflict but cannot establish independence.</footer>
+<script>
+const text=(el,tag,s,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=s;el.append(n);return n}
+const travel=(el,t)=>text(el,'small','Getting there · km · '+Object.entries(t).map(([k,v])=>({strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'50k',city100k:'100k'}[k]||k)+' '+v).join(' · '),'muted')
+const fit=f=>'n '+f.n+' · r² '+f.r2+' · floor '+(f.floor_m==null?'unavailable':f.floor_m+' m')
+function layout(el,j,v,extra=''){
+ const a=document.createElement('article');el.append(a)
+ text(a,'strong',extra+j+' · '+v.status)
+ text(a,'small',fit(v.fit))
+ if(v.return_m!=null){
+ text(a,'p','Return '+v.return_m+' m · margin '+v.margin_m+' m · vertical above floor '+v.vertical_m+' m · '+v.days+' days · road '+v.road_m+' m')
+ const e=v.exposure.avalanche_exposure
+ text(a,'small','Over 35° '+v.steep_pct+'% · longest run '+v.steep_max_run_m+' m · exposure above return '+(e?e.area_m2+' m²':'unavailable')+' · clear cat / return '+v.clear.cat+' / '+v.clear.return)
+ if(v.steep_max_run_m>=100)text(a,'small','Steep terrain review. Check the mapped cat route and return.','warn')
+ if(v.high_corner)text(a,'small','Highest 1 m cell along public edge '+(v.high_corner.high_m==null?'unavailable':v.high_corner.high_m+' m'))
+ const misses=Object.entries(v.gates).filter(([k,g])=>!g.pass&&k!=='steep').map(([k,g])=>k+' '+g.margin)
+ if(misses.length)text(a,'small','Gate margins · '+misses.join(' · '),'warn')
+ const link=text(a,'a','Mapped lines');link.href=v.lines
+ }
+ if(v.citation)text(a,'small','Earlier exact set · '+v.citation)
+ travel(a,v.travel_km)
+}
+function card(r){
+ const ut=r.rank!=null,el=document.createElement('details')
+ document.getElementById(ut?'ut':'id').append(el)
+ if(ut)el.id='r'+r.rank
+ const s=text(el,'summary',(ut?r.rank+' · '+r.county:r.county+' · '+r.root)+' — '+r.status)
+ text(s,'small',fit(ut?r:r.triage.fit))
+ if(ut)text(el,'p',r.id,'num')
+ else text(el,'p','10 m relief '+r.triage.relief_m+' m · connected 15–25° span '+r.triage.span_m+' m · '+r.reason)
+ travel(el,r.travel_km)
+ if(r.comparison_only)text(el,'p','Parent comparison only. Common ownership or eligibility is unconfirmed.','warn')
+ if(r.identity)text(el,'p','Ownership check · '+r.identity)
+ if(r.prior)text(el,'small','Prior parent return '+r.prior.return_m+' m')
+ const keys=new Set([...(r.lots||[r.root]),...Object.keys(r.layouts||{}).flatMap(j=>j.split('+'))])
+ for(const j of keys){
+ const v=r.contacts?.[j];if(!v)continue
+ text(el,'p',j+' · '+(v.kind||'unknown')+' · '+v.reason+' · built / improved '+(v.built??v.improved??'unknown')+' · market USD '+(v.market??'unknown')+(v.high_value?' · HIGH VALUE':''),'num')
+ if(v.operating)text(el,'small','Operating ski terrain · nearest '+(v.operating.gap_m??'unknown')+' m · overlap '+(v.operating.overlap_m2??'unknown')+' m²')
+ for(const [key,q] of Object.entries(v.cuts||{}))if(q.area_m2)text(el,'small',key.toUpperCase()+' · '+q.area_m2+' m² · '+q.depth_m+' m deep · '+q.status,'warn')
+ }
+ if(r.areas_m2)text(el,'small','Separate pieces in m² · '+r.areas_m2.join(' / '))
+ const rows=Object.entries(r.layouts||{})
+ for(const [j,v] of rows.filter(([,v])=>v.status!=='reserve').sort(([a,x],[b,y])=>Number(b===r.parent)-Number(a===r.parent)||Number(y.status.startsWith('terrain met'))-Number(x.status.startsWith('terrain met'))||a.length-b.length))layout(el,j,v)
+ for(const [i,p] of (r.components||[]).entries())for(const [j,v] of Object.entries(p.layouts))layout(el,j,v,'Piece '+(i+1)+' · ')
+ const reserve=rows.filter(([,v])=>v.status==='reserve')
+ if(reserve.length)text(el,'p',reserve.length+' four- or five-lot reserves in full evidence. Unmeasured.')
+}
+fetch('index.json').then(r=>r.json()).then(d=>{
+ d.utah.forEach(card);d.idaho.forEach(card)
+ document.querySelector('#coverage').textContent='Prior ledgers account for 4,240 county parcel records. Blaine and Valley had timed-out batches. Empty county returns leave coverage unknown. In Blaine, 153 footprints had no 10 m cell centre inside. '+d.meter.bytes+' bytes metered.'
+})
+</script></html>
