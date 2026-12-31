@@ -1695,6 +1695,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(e?.tier!=='pass' || e.first_stop!=='registry_hold' || e.rule_refresh?.registry!=='hold' || e.registry!=='hold' || e.lots.length!==2) return;
     const d=await readJSON('snowrecon_tsukioka.json').catch(()=>null);
     if(d?.key===e.key && d.registry==='hold' && d.partial?.verdict==='requires_subdivision_or_partial_clearing_review') e.diligence=d;
+    const choices=await readJSON('snowrecon_honshu_tsukioka_actions.json').catch(()=>null);
+    if(choices?.selected===e.key && choices.registry==='hold' && choices.options?.length===4) e.site=choices;
     const [lon,lat]=e.cut.low;
     const name='西川町 大字月岡 '+e.lots.map(p=>p.地番).join(' + ');
     honshuEdge={snowrecon_id:e.id,code:e.id,deck:'honshu',tier:'registry_hold',cf:'Japan',rg:'Honshu',
@@ -4118,14 +4120,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function edgeOptions(site){
     if(!site) return '';
-    return `<details id="edgeOptions" style="overflow-wrap:anywhere"><summary>Compare the top 3 bases · ${site.count} options for one site</summary>
-      <p>All include the low point. Sites with up to three lots come first, then gentler bases and shorter road gaps. Road distance does not establish access.</p>
-      ${site.options.map(o=>`<p><b>${o.base.map(i=>escHtml(site.lots[i].地番)).join(' + ')} with 622-1 · ${o.lots.length} lots</b><br>
+    return `<details id="edgeOptions" style="overflow-wrap:anywhere"><summary>Compare ${site.options.length} bases · ${site.count} options for one site</summary>
+      <p>Each option combines a base with the same natural ski-through on 622-1. The low point is on the base in each case. Road distance does not establish access.</p>
+      ${site.options.map(o=>`<p><b>${o.key===site.selected?'Selected · ':'Alternative · '}${o.base.map(i=>escHtml(site.lots[i].地番)).join(' + ')} with 622-1 · ${o.lots.length} lots</b><br>
       Base ${o.base_m2} m² · median slope ${o.base_slope_deg}° · road gap ${o.road_m} m<br>
       Relief ${o.relief_m} m · connected return ${o.return_m} m · 16-grid median ${o.median_m} m · p25 ${o.p25_m} m<br>
       Above 35° · ${o.steep_pct}% · longest run ${o.run35_m} m. Snowcat avoids sustained steep slopes: ${o.cat_avoids?'yes':'unconfirmed'}. Return avoids them: ${o.return_avoids?'yes':'unconfirmed'}.<br>
       Avalanche exposure screen · ${o.above30_m2} m² above 30° draining to the return · longest run ${o.above30_run_m} m.</p>`).join('')}
-      <p>No mapped resort overlap or OSM buildings found. GSI building coverage unavailable. Club ownership, subdivision status and assessed value unknown. Registry hold applies to every option.</p>
+      ${site.screen?`<div id="edgeLotChecks"><strong>Six whole lots · mapped evidence</strong>
+        ${Object.entries(site.screen).map(([i,x])=>`<div>${escHtml(site.lots[i].地番)} · resort overlap ${x.resort_fraction*100}% · OSM buildings ${x.buildings} · mapped residential area ${x.residential_m2} m²</div>`).join('')}</div>`:''}
+      <p>GSI building coverage unavailable. Resort or club ownership, subdivision status, assessed value and sale status unknown. Registry and prefectural forest checks are open for all four bases.</p>
+      <a download href="snowrecon_honshu_tsukioka_actions.csv">Download the six-lot checklist (CSV)</a>
+      <p>Check title and forest status for each lot. Confirm legal winter entry and plowing with the town. On site, check canopy spacing and whether a snowcat can climb without clearing.</p>
       <a href="snowrecon_honshu_sweep.json" target="_blank" rel="noopener">All options and lot checks (large JSON)</a></details>`;
   }
   function edgeSummary(e){
@@ -4175,7 +4181,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <p>The ${link('plowplan','town winter plan')} names 月岡入間線 and 月岡山岸線. The ${link('plowmap','clearing map')} does not establish winter access here.</p>
       <p>Prefectural forest · verify via registry. ${link('dataset','Yamagata catalogue')} · ${link('forest5','regional plan changes')} · ${link('p1','forest records')}. Both G空間 searches returned 503.</p>
       <p>Sale and easements unknown. ${link('sale','Town disposals')} · ${link('auctionsearch','KSI auctions')} · ${link('court','Yamagata court schedule')} · ${link('news','news search')}. Public searches are incomplete.</p>
-      <p>One unsent inquiry for 622-2 and 622-1 · 甲区 class only · 乙区 地上権 / 分収. No registry search or contact.</p>
+      <p>The six-lot checklist covers 甲区 class only and 乙区 地上権 / 分収 / 地役権. No inquiry sent.</p>
       <a href="snowrecon_tsukioka.json" target="_blank" rel="noopener">Measurements and sources</a></details>
     </section>`;
   }
