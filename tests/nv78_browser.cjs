@@ -20,6 +20,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await rows.filter({hasText:'Steep terrain and avalanche warning'}).count(),21);
  const text=await page.innerText('main');
  assert(!/undefined|NaN|null/.test(text));
+ assert.equal(await page.locator('#excluded p').filter({hasText:'not a lead: resort or club land'}).count(),4);
+ assert.equal(await page.locator('#groups li').count(),30);
+ for(const id of ['16-014-0001','16-011-0005'])assert((await page.innerText('#groups')).includes(id+' + 16-014-0002 · pending'));
+ assert.match(await rows.first().innerText(),/entity match no · full mailing match no/);
  assert.match(await rows.first().innerText(),/167.487060546875/);
  for(const name of ['Keep','Pin','Pass'])await rows.first().getByRole('button',{name}).click();
  await page.reload();

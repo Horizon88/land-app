@@ -119,3 +119,35 @@ def test_footprints():
         if a.get("ski_gap_m", 6) <= 5:
             assert a["land"] == "operating land review"
         assert a["land"] != "clear"
+
+
+def test_cache_ring_and_rule10():
+    ledger = get("lots.json.gz")
+    checks = ledger["cache_checks"]
+    groups = ledger["cache_extensions"]
+    excluded = r["cache_review"]["excluded"]
+    assert len(excluded) == 4 and list(checks)[-4:] == excluded
+    assert all(
+        checks[i]["entity_match"] and checks[i]["land"] == gate.EXCLUDED
+        for i in excluded
+    )
+    assert not set(excluded).intersection(i for k in groups for i in k.split("+"))
+    assert len(groups) == 30 and list(groups) == r["cache_review"]["groups"]
+    assert len(checks) == 19 and all(a["comparable"] for a in checks.values())
+    assert r["cache_review"]["controls"] >= 77
+    for key, row in lots.items():
+        if not key.startswith("UT|Cache|"):
+            continue
+        i = key.split("|")[-1]
+        assert not checks[i]["entity_match"] and not checks[i]["mailing_match"]
+        assert row["land"] == "unresolved"
+        for edge in row["neighbours"]:
+            if edge["connected"] and edge["comparison"] == "same_owner":
+                assert "+".join(sorted([i, edge["parcel"]])) in groups
+    for i in ["16-014-0001", "16-011-0005"]:
+        assert groups[i + "+16-014-0002"]["ring_only"] == [i]
+    assert "16-011-0005+16-014-0001+16-014-0002" in groups
+    assert all(
+        a["result"].startswith("pending") and a["land"] == "unresolved"
+        for a in groups.values()
+    )

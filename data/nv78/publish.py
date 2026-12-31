@@ -47,6 +47,51 @@ def backup():
     )
 
 
+def refresh_cache():
+    """Apply the same ring and affiliation checks to the archived terrain run."""
+    from blocks78 import cache_groups, cache_land
+
+    ledger = read(D / "lots.json.gz")
+    report = read(D / "report.json")
+    checks = read(W / "cache")
+    checks = dict(sorted(checks.items(), key=lambda pair: pair[1]["confirmed_match"]))
+    for result in checks.values():
+        result["land"] = cache_land([result])
+    for key, row in ledger["lots"].items():
+        if not key.startswith("UT|Cache|"):
+            continue
+        pid = key.split("|")[-1]
+        row["flags"].update({k: v for k, v in checks[pid].items() if k != "land"})
+        for edge in row["neighbours"]:
+            if edge["county"] == "Cache" and edge["parcel"] in checks:
+                edge["land"] = checks[edge["parcel"]]["land"]
+        row["neighbours"].sort(key=lambda edge: edge.get("land") == gate.EXCLUDED)
+        row["land"] = cache_land([checks[pid]])
+        if row["land"] == "unresolved" and (
+            row["ski_gap_m"] <= 5 or row["flags"].get("plat_signal")
+        ):
+            row["land"] = gate.land_status(near=True)
+        if key in report["cards"]:
+            report["cards"][key] = row
+    groups = cache_groups(ledger["lots"], ledger["cache_extensions"], checks)
+    ledger.update(cache_extensions=groups, cache_checks=checks)
+    report["cache_review"] = dict(
+        controls=read(W / "control-count"),
+        groups=list(groups),
+        meter=meter(W),
+        excluded=[i for i, v in checks.items() if v["land"] == gate.EXCLUDED],
+    )
+    for file, data in [("lots.json.gz", ledger), ("report.json", report)]:
+        publish(
+            file,
+            **{
+                k: v
+                for k, v in data.items()
+                if k not in ("pin", "sha256", "discretion_with_steep_review")
+            }
+        )
+
+
 def build():
     backup()
     rows = {}
@@ -218,3 +263,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+    refresh_cache()

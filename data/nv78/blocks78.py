@@ -69,3 +69,56 @@ def options():
 
 if __name__ == "__main__":
     fetch()
+
+
+def cache_groups(rows, existing, checks):
+    """Include ring-only neighbours even when they have no corridor of their own."""
+    graph = defaultdict(set)
+    roots = set()
+    for key, row in rows.items():
+        if not key.startswith("UT|Cache|"):
+            continue
+        root = key.split("|")[-1]
+        roots.add(root)
+        for edge in row["neighbours"]:
+            if (
+                edge["connected"]
+                and edge["comparison"] == "same_owner"
+                and edge["county"] == "Cache"
+                and edge["parcel"]
+            ):
+                other = edge["parcel"]
+                graph[root].add(other)
+                graph[other].add(root)
+
+    groups = {}
+    for middle, neighbours in graph.items():
+        for size in (1, 2):
+            for others in combinations(sorted(neighbours), size):
+                ids = sorted([middle, *others])
+                key = "+".join(ids)
+                missing = [i for i in ids if i not in roots]
+                entry = existing.get(
+                    key,
+                    dict(
+                        result="pending_checks",
+                        reason="Needs per-lot boundaries, connected footprint, own R0 and native lidar",
+                    ),
+                ).copy()
+                entry["ring_only"] = missing
+                entry["land"] = cache_land([checks[i] for i in ids])
+                groups[key] = entry
+    assert existing.keys() <= groups.keys()
+    return dict(
+        sorted(
+            groups.items(), key=lambda item: (item[1]["land"] == gate.EXCLUDED, item[0])
+        )
+    )
+
+
+def cache_land(checks):
+    if any(v.get("confirmed_match") for v in checks):
+        return gate.EXCLUDED
+    if any(v["affiliation_signal"] or "ski_or_club" in v["irs"] for v in checks):
+        return gate.land_status(near=True)
+    return gate.land_status()

@@ -19,6 +19,11 @@ table{font:14px/1.4 system-ui;width:100%;border-collapse:collapse}th,td{padding:
 <p>21 native 1 m measurements · 20 terrain failures · one steep terrain review · no new leads</p>
 <section><strong>Cache · 16-014-0002</strong>
 <p>The 167.487060546875 m return and cat route avoid sustained steep terrain. The site still has a 120 m stretch above 35°. Check avalanche exposure, buildings and high market value. Resort affiliation remains unresolved.</p></section>
+<details id="cache"><summary>Cache · same-owner pairs and trios</summary>
+<p id="matches"></p>
+<p>Mapped gaps to Powder Mountain are 369.6831550583858 m for 16-014-0003, 581.7824705887673 m for 16-015-0007 and 1979.9724593511633 m for 16-014-0002. Proximity alone cannot establish affiliation.</p>
+<p>16-014-0001 and 16-011-0005 share edges with 16-014-0002. Combinations adding neighbours outside the corridor set need boundary checks, an own-footprint floor and 1 m lidar. Existing fits still need lidar.</p>
+<ul id="groups"></ul></details>
 <h2>Parcel coverage</h2>
 <p>Full lookup on 572 Nevada leaders and the top 40 uncited Utah leaders. Other terrain remains sampled. No region is closed.</p>
 <section><table><thead><tr><th>Range</th><th>Kept</th><th>Queried</th><th>Lots¹</th><th>Blocks</th><th>1 m</th></tr></thead><tbody></tbody></table>
@@ -33,6 +38,7 @@ table{font:14px/1.4 system-ui;width:100%;border-collapse:collapse}th,td{padding:
 <p>Keep, Pass and Pin save local preferences only. They never change a terrain verdict.</p>
 <select id="filter" aria-label="Filter layouts"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select>
 <div id="cards"></div>
+<section id="excluded"></section>
 <a href="../../data/nv78/report.json">Measurement evidence</a> · <a href="../../data/nv78/lots.json.gz">Adjoining lots</a>
 </main>
 <script>
@@ -41,6 +47,13 @@ const val=b=>b==null?'unknown':b?'yes':'no';
 async function show(){
  const d=await (await fetch('../../data/nv78/report.json')).json();
  if(!d.discretion_with_steep_review)throw Error('Unexpected module state');
+ $('#matches').textContent='Terrain diagnostic only. The four Cache sites had no entity or full mailing match against '+d.cache_review.controls+' resort, parent and development controls. Rule 10 remains unresolved.';
+ for(const id of d.cache_review.excluded){
+ const p=document.createElement('p');p.textContent=id+' · not a lead: resort or club land · Powder Mountain entity match on a separately owned neighbour.';$('#excluded').append(p);
+ }
+ for(const group of d.cache_review.groups){
+ const item=document.createElement('li');item.textContent=group.replaceAll('+',' + ')+' · pending';$('#groups').append(item);
+ }
  for(const [name,a] of Object.entries(d.ranges)){
  const tr=$('tbody').insertRow();for(const v of [name,...Object.values(a)])tr.insertCell().textContent=v;
  }
@@ -63,7 +76,8 @@ async function show(){
  line('p','Avoids sustained steep terrain · cat '+val(l.safe.cat)+' · return '+val(l.safe.return));
  line('p','R0 '+a.fit.floor_m+' m · n '+a.fit.n+' · r² '+a.fit.r2);
  if(a.corner)line('p',a.corner.within_5m?'Forest edge · '+a.corner.elevation_m+' m elevation, '+a.corner.distance_m+' m from mapped forest':'No mapped forest edge within 5 m');
- line('p',a.identity.replaceAll('_',' ')+' · Rule 10 unresolved');
+ line('p',a.identity.replaceAll('_',' ')+' · Rule 10 '+a.land);
+ if(k.startsWith('UT|Cache|'))line('p','Terrain diagnostic only · entity match '+val(a.flags.entity_match)+' · full mailing match '+val(a.flags.mailing_match));
  if(a.flags)line('p','Built '+val(a.flags.built)+' · high '+(k.startsWith('UT')?'market':'assessed')+' value '+val(a.flags.high_market??a.flags.high_assessed));
  line('p','Mapped road '+l.inputs.road_m+' m. Rule 7 still needs title, easement, legal and winter access, and sale checks.');
  line('p','Distance in km · strip '+t.strip+' · public '+t.public+' · airline '+t.airline+' · major '+t.major+' · town '+t.town+' · 50k '+t.city50k+' · 100k '+t.city100k);
