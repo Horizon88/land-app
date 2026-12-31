@@ -342,6 +342,11 @@ def return_grade(drop, track):
     return math.degrees(math.atan2(drop, sh.LineString(track).length))
 
 
+def coarse_reason(halo):
+    # Coarse relief can understate the native drop. Preserve the discretion band.
+    return "unresolved_near_miss" if halo >= 140 else "return below 145 m"
+
+
 def scan(key, pts):
     from itertools import groupby
 
@@ -413,7 +418,7 @@ def scan(key, pts):
             "DEM void"
             if rec["void"] == len(pts)
             else (
-                "return below 145 m"
+                coarse_reason(rec["halo"])
                 if rec["halo"] < 145
                 else "no sampled lift" if not rec["lift"] else "no common base"
             )

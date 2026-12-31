@@ -2098,7 +2098,7 @@ def check_hok_b71_r2():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "f9ff6d5d54934db3bd25fc5a898ca226dcf81bb36ae160a5f1a7ff2a5ba1a3a3", "B71 road survey")
+    require(digest.hexdigest() == "cc33d3c17b7b1c39ae282412a48e5a9972f5c3da1ee7b3ba61d1ae3e8040fda2", "B71 road survey")
 
 
 def check_hok_b71():

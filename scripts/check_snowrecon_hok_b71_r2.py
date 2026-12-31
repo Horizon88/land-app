@@ -50,7 +50,13 @@ def check():
     assert len(items) == len(ledger["profiles"]) == len(ledger["covers"]) == 14503
     assert ledger["rank"] == sorted(range(len(items)), key=lambda i: h.rank(items[i]))
     by = Counter(x["mesh"] for x in items)
+    assert d["cells"]["unresolved_near_miss"] == 166
+    assert d["cells"]["return below 145 m"] == 1607
     for k, v in zone.items():
+        if v["reason"] == "return below 145 m":
+            assert v["halo"] < 140, k
+        if v["reason"] == "unresolved_near_miss":
+            assert 140 <= v["halo"] < 145, k
         assert (v["m"] > 1300) == (v["reason"] == "no mapped road within 1,300 m")
         assert by[k] == v.get("triple", 0)
     assert d["newDEM"] <= 3000 and d["newRoad"] <= 400
