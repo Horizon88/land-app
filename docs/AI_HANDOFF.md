@@ -2997,3 +2997,33 @@ For each of 29 stop towns, select the 50 smallest SHA-256 fingerprints of number
 **Licence and limits.** 出典 [林野庁 国有林GISデータ 2025年度版](https://www.geospatial.jp/ckan/dataset/5eaf3f41-1a61-44b9-8155-fa46eb375a58), [PDL 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0). SnowRecon processed these data independently. The Forestry Agency does not endorse these results. The terms and important information allow attributed adaptations. Publish only aggregate results and per-lot flags or distances from this source. No national polygons, compartment IDs or registry personal data. The specification encodes 官行造林地 in positions 11–14 of the 23-digit 小班 ID. No positive code was observed within 10 m. The supplied code table does not establish separate 部分林 status. All mapped national areas block, including mapped contract land. Unmapped contracts remain unresolved. These maps establish neither surveyed boundaries, access nor private title.
 
 **Replay.** Use the #179 external ledger, MOJ and DEM caches with SNOWRECON_LEDGER_CACHE, SNOWRECON_MOJ_CACHE and SNOWRECON_DEM_CACHE. Set KOKUYU_CACHE to a separate private directory with the pinned archives, a p1 link to the snowbelt cache and A's pinned JSON as mojgaps.json. Source hashes, including the specification, code workbook, terms, important information, PDL, eight GIS ZIPs, eight A45 ZIPs, derived lot inputs, road extracts and terrain tiles, are in scripts/snowrecon_kokuyu2025_sources.json. Empty tile files record HTTP 404. Run python3 scripts/snowrecon_kokuyu2025.py with inventory, measure, terrain, verify, assemble and publish in sequence. Use fresh intermediate caches if inputs change. For cache-only publication use publish with the pinned public.json and mojgaps.json snapshots and the #179 publication cache. The live ledger and original packet are regression checked separately from the new evidence.
+
+## G空間 reopening
+
+Phase 0 is offline. The [AIGID notice](https://aigid.jp/2026/12/3563/) gives a planned
+shutdown from 29 December 2026 00:00 through 3 January 2027 24:00 JST, with gradual
+reopening. There have been no new probes or downloads in this phase.
+
+Run `python3 scripts/snowrecon_honshu_reopen.py queue` from the checkout to regenerate
+the queue, source hashes and public report. Use `check` for exact comparison and
+`dry-run` on the pinned local caches for both DEM1A controls. The latter blocks outbound
+connections. 月岡 and 須川 remain on hold. No ledger intake, Story or access changes
+are due until there are new measured rows.
+
+- The queue has 49 entries pointing to 29 municipality resources. Resource entries
+  reference zero-based row positions. Fetch once per code, including every touching
+  missing code. Four ZIPs have prior pins. Resolve the other 25 by catalogue search.
+  A previous query or a shutdown notice cannot supply archive bytes. HON-018 remains
+  excluded. Keep both local lot tables labelled Search area pending ≥99% numbered coverage.
+- The census plan covers 20,974 belt, 36,515 AMX and 184 additional incomplete assemblies.
+  Nagano accounts for 1,030 belt gaps. Iwate remains in the planned searches even
+  with no current gaps. Retry GIS Gifu separately. No non-GSI surface can promote a site.
+- The manual `probe` command permits one non-redirecting package search from
+  3 January 2027 18:00 JST and at most once every six hours thereafter. Use one host.
+  Attempts and responses are recorded under `~/.cache/snowrecon/honshu-reopen/probes.jsonl`.
+  A valid CKAN search response with HTTP 200 ends probing. Carry that log into the
+  Phase 1 report before fetching. No scheduler or fetch job is installed.
+- After reopening, verify archive hashes and sizes, stop below 5.5 GiB before each
+  archive, limit requests to one per second and preserve shared tiles. Record every
+  unavailable or changed archive. Keep registry holds and require calibration before
+  any alternate lidar screen. If still suspended on 5 January JST, retain Phase 0 alone.

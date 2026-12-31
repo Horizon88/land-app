@@ -478,6 +478,7 @@ def build():
         first_stops=stops,
         unmeasured=pools_by_source,
         unlock=dict(
+            reopening="snowrecon_honshu_reopen.json",
             elevation="1 m data or survey for unmeasured.amx and unmeasured.belt_sweep no_dem1a. "
             "Priority towns are 十日町市, 津南町, 白川村 and 飛騨市. AMX still requires MOJ 2026.",
             archives="MOJ 2026 when accessible for 山形市 and unmeasured.windows.unavailable.",
