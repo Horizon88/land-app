@@ -2079,6 +2079,23 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_return_definition():
+    """Pin the reviewed survey, list evidence and phone captures together."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_return_definition.json", DOCS / "snowrecon_return_definition.html",
+                 DOCS / "snowrecon_return_definition.md", DOCS.parent / "data/snowrecon_return_definition_effect.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run135").iterdir())
+    require(0 < len(images) <= 6, "Run 135 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "9f72f380a82f0d6c120a69deb3ba53399d733b3a3a636661f72ab81c69da8e65", "Run 135 evidence")
+
+
 def check_p1_wholesite():
     """Only the reviewed public parcel and survey evidence may ship."""
     import hashlib
@@ -3371,6 +3388,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_return_definition()
     check_p1_wholesite()
     check_p1_bnb()
     check_day1()

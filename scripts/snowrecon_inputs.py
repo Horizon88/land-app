@@ -172,6 +172,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+RETURN_DEFINITION = "docs/snowrecon_return_definition.json"
 P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
 P1_BNB = "docs/snowrecon_p1_bnb.json"
@@ -344,6 +345,18 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    RETURN_DEFINITION: ((P1_WHOLESITE, "docs/snowrecon_return_scale.json", "docs/snowrecon_candidate_book.json",
+                         "docs/snowrecon_access.json", "docs/snowrecon_plots.geojson", "docs/snowrecon_score_roads.json",
+                         "docs/snowrecon_us/sweetgrass/close.json", "docs/snowrecon_us/sweetgrass/sweetgrass.json",
+                         "scripts/snowrecon_moj2026.json", "scripts/snowrecon_return_definition.py",
+                         "scripts/snowrecon_return_paths.cpp", "scripts/research_inventory.cjs",
+                         "data/snowrecon_outlines.geojson", "docs/snowrecon_score_sources.json",
+                         *(f"data/snowrecon_us_{n}.json" for n in ("lidar_west", "lidar_pending_west", "lidar_audit_idwanv",
+                           "lidar_id_north", "lidar_fsedge_idwy", "lidar_fsedge_ut", "evidence_gaps", "lidar_blocks_wywaut",
+                           "lidar_id_south_nv", "benewah_lidar", "lidar_audit_mtwy", "r2_route_detail")),
+                         "scripts/snowrecon_terrain.py", "scripts/snowrecon_lidar.py",
+                         "data/snowrecon_return_definition_effect.csv"),
+                        "return_definition.py --calibrate --sites N44-10,SR-OSA-B01,MP-01,N44-04,R93-1a6410910877 --lists all --max-new-tiles 3000"),
     P1_WHOLESITE: ((VIEW_FIRST, LANDUSE, CAPACITY_SOURCES, G02_22, "data/snowrecon_snowline.json",
                     "data/snowrecon_p1_wholesite.csv", "scripts/snowrecon_access_sources.json",
                     "scripts/snowrecon_site_rules_v3.json", "scripts/snowrecon_us_gates.json",
