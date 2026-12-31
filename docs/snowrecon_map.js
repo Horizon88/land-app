@@ -1466,7 +1466,7 @@
       link.textContent=label;
       panel.append(link);
       // Fetches can complete in any order. Keep the latest evidence first.
-      const order=['data-ut63','data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
+      const order=['data-ut65','data-ut63','data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
       const previous=order.slice(0,order.indexOf(attribute)).reverse()
         .map(key=>body.querySelector('['+key+']')).find(Boolean);
       if (previous) previous.after(panel);
@@ -1477,7 +1477,9 @@
   const capacityReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "RICH-UT-RICH-26-24-000-0001", "UT-SANJUAN-27S25E030000", "UT-SEVIER-5-80-1--5-80-2", "UT-SEVIER-4-343-6--4-343-7", "UT-BEAVER-0100100059"]);
   const utFollowIds=new Set(["UT-WEBER-230440009--230440010", "RICH-UT-RICH-26-24-000-0001", "UT-IRON-D-0316-0319-0000", "RICH-UT-WEBER-230110005", "UT-SEVIER-4-344-1--4-344-7", "UT-SEVIER-5-82-5--5-83-1", "UT-SEVIER-5-80-6", "UT-PIUTE-04-0005-0440"]);
   const ut63Ids=new Set(["RICH-UT-WEBER-230110005", "RICH-UT-RICH-26-24-000-0001", "UT-SEVIER-4-343-3--4-343-4", "UT-WASATCH-00-0013-3368", "UT-WASATCH-00-0020-1820--00-0020-1821", "UT-SEVIER-5-2-14--5-2-3"]);
+  const ut65Ids=new Set(["RICH-UT-WEBER-230110005", "UT-SEVIER-4-275-5", "UT-SUMMIT-PCH-2-D", "UT-WASATCH-00-0007-8597", "UT-SEVIER-5-80-8--5-80-9", "UT-SANJUAN-27S25E060000--27S25E062400", "UT-SANPETE-6238--6239", "UT-SEVIER-4-158-1--4-158-6", "UT-SEVIER-5-79-4--5-80-7"]);
   function showParcelReview(id) {
+    if (ut65Ids.has(id)) showRankPanel(id,'ut65','data-ut65','House, terrain and resort evidence');
     if (ut63Ids.has(id)) showRankPanel(id,'ut63','data-ut63','Utah checks and outstanding questions');
     if (utFollowIds.has(id)) showRankPanel(id,'ut-follow','data-ut-follow','Boundary, parcel and terrain evidence');
     if (capacityReviewIds.has(id)) showRankPanel(id,'weber-capacity','data-capacity-review','Layout and source evidence');
