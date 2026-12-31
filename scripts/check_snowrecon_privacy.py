@@ -2046,6 +2046,23 @@ def check_forest_review():
     require(digest.hexdigest() == "e06bce1270b39a984bd7548fb4128994dab2444a1d58f3e1e28fe8a93a9ed856", "Run 131 evidence")
 
 
+def check_p1_bnb():
+    """Only the reviewed public parcel and survey evidence may ship."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_p1_bnb.json", DOCS / "snowrecon_p1_bnb.html",
+                 DOCS.parent / "data/snowrecon_p1_bnb.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner|address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run134").iterdir())
+    require(0 < len(images) <= 5, "Run 134 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "fb51ed50d721ae142dd6d166a3b352d78ff20da487a328da308bc97b4ce6498a", "Run 134 evidence")
+
+
 def check_registry_worklist():
     import hashlib
     files = [DOCS / "snowrecon_registry_worklist.json", DOCS / "snowrecon_registry_worklist.html",
@@ -3353,6 +3370,7 @@ def main():
     check_forest_review()
     check_registry_worklist()
     check_p1_wholesite()
+    check_p1_bnb()
     check_day1()
     check_furano_rusutsu_fringe()
     check_niseko_coast()
