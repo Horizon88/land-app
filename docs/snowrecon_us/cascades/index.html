@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascades snow floors · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ed;color:#183532;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 18px}header,section{margin-bottom:20px}
+small,label{font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:11px}
+h1,h2,p{margin:0 0 10px}h1{font:normal clamp(32px,6vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:7px 0 12px}
+h2{font-size:20px}p{max-width:62ch}article{background:#153936;color:white;padding:17px;border-radius:14px}
+select{appearance:auto;background:white;font:inherit;padding:8px;border:0;border-radius:6px;color:#183532;width:100%;margin-top:5px}
+canvas{display:block;width:100%;height:360px;cursor:crosshair;margin:12px 0;touch-action:pan-y}
+.legend{font-size:13px;display:flex;gap:14px}.legend span:before{content:'';display:inline-block;width:9px;height:9px;background:#ffc66a;margin-right:6px}.legend span+span:before{background:#92b6ab}
+aside{padding:18px 0}#count{font-size:20px;font-weight:650;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#details{border-bottom:1px solid #b2c3b5;padding-bottom:16px;margin-bottom:18px;overflow-wrap:anywhere}
+#details div{font:14px/1.65 ui-monospace,monospace}summary{cursor:pointer;font-weight:600}details{font-size:14px;margin-top:9px}
+a{color:inherit}footer{font-size:13px;color:#46645d}strong{color:#005f54}button{font:inherit;background:none;color:inherit;border:1px solid #7a9d90;border-radius:6px;padding:6px 12px}
+@media(min-width:740px){section{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}canvas{height:465px}aside{padding-top:6px}}
+</style></head>
+<body><main>
+<header><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; 31 Dec 2026</small>
+<h1>Cascades snow floors</h1>
+<p>17,490 of 41,185 grid points have enough snow evidence to check terrain. <strong>15 layouts selected for lidar.</strong></p></header>
+<section><article>
+<label for="county">2 km grid · north up</label>
+<select id="county"><option value="-1">All 23 counties</option></select>
+<p id="count">Loading grid…</p>
+<canvas id="map" tabindex="0" aria-label="Grid point inspector. Tap a point or use arrow keys to move."></canvas>
+<div class="legend"><span>Qualifying fit</span><span>Insufficient fit</span></div>
+</article><aside>
+<div id="details" aria-live="polite"></div>
+<h2>From snow to terrain</h2>
+<p>817 search windows along public land returned 2,543 distinct parcel IDs including eight adjoining lots. We cited 1,632 prior records. Of 104 new candidates, 36 exceeded the 5 m public-land limit on the second map.</p>
+<p>The 10 m return ranks layouts only. Nine lots intersect or come within 5 m of operating ski terrain. They cannot be leads.</p>
+<details><summary>Eastern Oregon recheck</summary><p>All 159 Baker layouts include lot 10S35E09DD02402. BLM maps a 36.731961292613676 m overlap. Dropping the lot or trimming the overlap left 221 footprints. The largest vertical above a snow floor was 38.092934851609016 m. None reached the 150 m minimum.</p></details>
+<details><summary>How to read the grid</summary>
+<p>Select a county to zoom in. Tap a point to inspect the station fit. A qualifying fit requires at least six GHCN SNOTEL records within 60 km, a positive slope and r² of at least 0.4. Each layout gets a separate fit at its own centroid.</p>
+<p>Grid squares show the search area. They establish neither land ownership nor ski suitability. The 10 m terrain check cannot establish a pass.</p></details>
+</aside></section>
+<h2>Return checks · 1 m lidar</h2>
+<p>Ordered by the 10 m return estimate. Ownership and resort affiliation remain unverified. No layout is a lead.</p>
+<div id="cards" style="overflow-wrap:anywhere"></div><footer>USGS 3DEP · NOAA GHCN · PAD-US · TIGER/Line &nbsp; / &nbsp; <a href="../../index.html#snowrecon">Plot Swipe</a></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),select=document.querySelector('select');
+fetch('grid.json').then(r=>r.json()).then(({names,nodes,fits,ghcn})=>{
+ names.forEach((n,i)=>select.add(new Option(n,i)));
+ let rows,chosen,scale,x0,y0;
+ const qualified=r=>!!fits[r[3]][2];
+ function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+  const xs=rows.map(r=>r[0]),ys=rows.map(r=>r[1]);
+  const a=Math.min(...xs),b=Math.min(...ys),c=Math.max(...xs),d=Math.max(...ys);
+  scale=Math.min((w-18)/(c-a+1),(h-18)/(d-b+1));
+  x0=(w-(a+c)*scale)/2;y0=(h+(b+d)*scale)/2;
+  for(const r of rows){
+   ctx.fillStyle=qualified(r)?'#ffc66a':'#92b6ab';
+   const s=scale*.92;ctx.fillRect(x0+r[0]*scale-s/2,y0-r[1]*scale-s/2,s,s);
+  }
+  const [x,y,i,index]=chosen,[n,r2,floor,ids]=fits[index];
+  ctx.beginPath();ctx.arc(x0+x*scale,y0-y*scale,7,0,Math.PI*2);
+  ctx.lineWidth=4;ctx.strokeStyle='#153936';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();
+  const info=document.getElementById('details');
+  info.innerHTML='<small>Selected node · '+names[i]+'</small><h2>'+(floor?'Snow floor '+Number(floor).toFixed(1)+' m':'No qualifying floor')+'</h2><div>'+n+' stations · r² '+(r2||'undefined')+'</div><div>UTM 10N · '+x*2000+' E · '+y*2000+' N</div>';
+  if(ids){
+   const list=document.createElement('details');
+   list.innerHTML='<summary>Stations and exact fit</summary>';
+   const p=document.createElement('p');p.textContent=(floor?floor+' m · ':'')+ids.split('|').map(k=>ghcn[k]).join(', ');list.append(p);info.append(list);
+  }
+ }
+ function update(){
+  rows=nodes.filter(r=>select.value==='-1'||r[2]===Number(select.value));
+  const ok=rows.filter(qualified);
+  chosen=(ok.length?ok:rows)[Math.floor((ok.length||rows.length)/2)];
+  document.getElementById('count').textContent=ok.length.toLocaleString('en-US')+' of '+rows.length.toLocaleString('en-US')+' qualify';
+  draw();
+ }
+ function pick(x,y){
+  let best=Infinity;
+  for(const r of rows){const d=(x-r[0])**2+(y-r[1])**2;if(d<best){chosen=r;best=d}}
+  draw();
+ }
+ canvas.onclick=e=>pick((e.offsetX-x0)/scale,(y0-e.offsetY)/scale);
+ canvas.onkeydown=e=>{
+  const move={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+  if(move){e.preventDefault();pick(chosen[0]+move[0],chosen[1]+move[1])}
+ };
+ select.onchange=update;window.addEventListener('resize',draw);update();
+}).catch(()=>document.getElementById('count').textContent='Grid unavailable. Reload to retry.');
+fetch('cards.json').then(r=>r.json()).then(cards=>{
+ for(const [i,c] of cards.entries()){
+  const box=document.createElement('details'),head=document.createElement('summary');
+  const m=c.result,a=c.travel;
+  head.textContent=(i+1)+'. '+(c.key.startsWith('53037')?'Kittitas':'Whatcom')+' · '+c.proxy.toFixed(1)+' m estimate → '+(m.missing?'coverage gap':m.return_m.toFixed(1)+' m return');
+  box.append(head);
+  const add=text=>{const p=document.createElement('p');p.textContent=text;box.append(p)};
+  add(c.key.split('+').join(' + '));
+  if(m.missing)add(m.missing+' of '+m.required+' cells missing.');
+  else {
+   add('Estimate '+c.proxy+' m. Lidar return '+m.return_m+' m. Margin '+m.margin_m+' m. Vertical above '+c.floor+' m floor is '+m.vertical_m+' m. Road gap '+m.road_m+' m. Capacity '+m.days+' days.');
+   add('Above 35° on '+m.steep_pct+'% of terrain. Longest run '+m.steep_max_run_m+' m. Avalanche exposure above return '+(m.exposure.avalanche_exposure?.area_m2??'unknown')+' m². Clear cat route '+c.clear.cat+'. Clear return '+c.clear.return+'.');
+  }
+  add('Improvement / high value by lot · '+c.flags.map(f=>(f.improved??'unknown')+' / '+(f.high_value??'unknown')).join(', '));
+  add('Owner type, title restrictions, easements, winter access and sale status unknown.');
+  add('Getting there · km to airstrip '+a.strip+', public airport '+a.public+', airline airport '+a.airline+', major airport '+a.major+', town '+a.town+', city 50k '+a.city50k+', city 100k '+a.city100k);
+  box.open=i===0;document.querySelector('#cards').append(box);
+ }
+});
+</script></body></html>
