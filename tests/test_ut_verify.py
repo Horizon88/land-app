@@ -136,15 +136,15 @@ def test_floor_and_exact_citations():
     )
 
 
-def test_weber_pending_resort_affiliation():
+def test_weber_resort_exclusion():
     row = record(u.UT[0])
     result = row["rule10"]
-    assert result["status"] == "unresolved" and not result["lead"]
+    assert result["status"] == "not a lead: resort or club land" and not result["lead"]
     assert result["complete_references"] == 77 and result["reference_plats"] == 26
     assert result["lots"]["230440010"]["mail_unit_match"]
     assert all(v["house_count"] == 1 for v in result["lots"].values())
     assert all(result["lots"][i]["high_value"] for i in row["lots"])
     assert u.read(u.OUT / "handoff.json")[row["id"]]["rule10"] == result
     text = " ".join(u.read(u.OUT / "cards.json")[row["id"]]["lines"])
-    assert "Rule 10 unresolved" in text and "162 m" in text and "OpenStreetMap" in text
-    assert "negotiations" not in text and "shared mailing" in text
+    assert "not a lead: resort or club land" in text and "162 m" in text and "OpenStreetMap" in text
+    assert "negotiations" not in text and "Full county mailing" in text

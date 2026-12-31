@@ -1013,6 +1013,7 @@ PRODUCTS = {
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "carson.py"),
     "docs/snowrecon_us/utah/index.json": (("scripts/snowrecon_utah.py", "scripts/check_utah.py",
+        "docs/snowrecon_us/ut-verify/UT-WEBER-230440009--230440010.json",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "utah.py"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,

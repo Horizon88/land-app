@@ -1,6 +1,6 @@
 # Parcel checks and Idaho route gaps · 31 December 2026
 
-This audit adds evidence to nine existing Plot Swipe cards. No new lead, rank, tier or lidar claim. Travel distances refer to the displayed parent. Legal access, winter maintenance, title, easements, sale and resort checks remain separate from terrain. See handoff.json for the due diligence queue.
+This audit adds evidence to nine existing Plot Swipe cards. The Rule 10 follow-up excludes the Weber pair and moves it last. No terrain gate or lidar claim changes. Travel distances refer to the displayed parent. Legal access, winter maintenance, title, easements, sale and resort checks remain separate from terrain. See handoff.json for the due diligence queue.
 
 ## Utah and Montana
 
@@ -26,6 +26,6 @@ Run `python -m pytest -q tests/test_ut_verify.py tests/test_rank_w_mt_ut.py test
 
 ## Weber affiliation follow-up
 
-Run `python scripts/snowrecon_weber_screen.py` after publish with the same scratch meter. The county index returned 77 distinct comparison parcels for seven public resort, club and development search terms. Comparison uses the full normalized mailing field, preserving unit numbers. No identical recorded name or match to the 26 resort-related UGRC subdivision labels was found. Parcel 230440010 shares a mailing field with a development search result. This could reflect a shared agent. The 162 m polygon gap comes from the independent #481 review. Affiliation, unindexed holding companies and recorded plat restrictions remain unresolved. No acquisition recommendation.
+Run `python scripts/snowrecon_weber_screen.py` after publish with the same scratch meter. The county index returned 77 distinct comparison parcels for seven public resort, club and development search terms. Comparison uses the full normalized mailing field, preserving unit numbers. No identical recorded name or match to the 26 resort-related UGRC subdivision labels was found. Parcel 230440010 shares a mailing field with a development search result. The full mailing match excludes the site as resort or club land. Reopen only if an unrelated shared agent or manager is verified. The 162 m polygon gap comes from the independent #481 review. Affiliation, unindexed holding companies and recorded plat restrictions remain unresolved. No acquisition recommendation.
 
 UGRC reports one house per ID, including repeated rows for 230440012 counted once. This is a built-on warning with no verified building area. County current taxes supply market values. The absolute high-value flag starts at $1 million. Relative valuation is unverified.

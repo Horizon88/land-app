@@ -152,19 +152,22 @@ def apply_review():
     cards = read(OUT / "cards.json")
     handoff = read(OUT / "handoff.json")
     assert result["lots"].keys() == site["records"].keys()
+    assert any(v["mail_unit_match"] for v in result["lots"].values())
+    result["status"] = "not a lead: resort or club land"
+    result["reopen"] = "Only if verified as an unrelated shared agent or manager."
     site["rule10"] = result
     handoff[PLOT]["rule10"] = result
     lines = cards[PLOT]["lines"][:2]
     lines.extend(
         [
             "Weber County confirms three different company records. UGRC combines three geometry records for 230440012.",
-            "Rule 10 unresolved · 162 m outside the Powder Mountain polygon (OpenStreetMap, rounded in the independent #481 review). No lead.",
+            "Rule 10 · not a lead: resort or club land. 162 m from Powder Mountain (OpenStreetMap polygon, rounded in the independent #481 review). Reopen only if a verified check shows an unrelated shared agent or manager.",
             f"Checked {result['complete_references']} county records with mailing units and {result['reference_plats']} resort subdivision labels. Parent control and recorded plats still need verification.",
         ]
     )
     for pid, v in result["lots"].items():
         flag = (
-            "Possible affiliation · shared mailing address with a development search result, including any unit. "
+            "Full county mailing address matches a Powder Mountain development record, including any unit. "
             if v["mail_unit_match"]
             else ""
         )
@@ -193,6 +196,24 @@ def apply_review():
     )
 
 
+def refresh_deck():
+    import json
+
+    from check_utah import check_utah, classify, resort_match
+    from snowrecon_inputs import stamped
+    name = "docs/snowrecon_us/utah/index.json"
+    path = n.ROOT / name
+    data = read(path)
+    for i, v in enumerate(sorted(data["rows"], key=resort_match), 1):
+        v.update(classify(v), deck_rank=i)
+    data["rows"].sort(key=resort_match)
+    data.pop("_inputs", None)
+    data = stamped(name, data)
+    check_utah(data)
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+
+
 if __name__ == "__main__":
     save(W / "screen", screen())
     apply_review()
+    refresh_deck()
