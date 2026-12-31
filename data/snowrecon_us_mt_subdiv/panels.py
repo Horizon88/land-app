@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+from iron_return import shortfall
 
 D = Path(__file__).parent
 
@@ -24,13 +25,14 @@ cards["UT-IRON-D-0316-0319-0000"] = [
     f"Ownership and resort affiliation unverified. Parent flagged at ${values.pop():,} assessed value. Both layouts have 0% mapped easement across NCED, UGRC and PAD-US. Deed terms, road rights, winter service and sale unknown."
 ]
 assert all(v == "unresolved" for k, v in mt["layouts"].items() if k != "control")
+terrain = json.loads(Path("docs/snowrecon_us/rank-w-mt-ut/UT-IRON-D-0316-0319-0000.json").read_text())["layouts"]
 for k, r in ut["layouts"].items():
     travel = r["travel"]
-    margin = r["margin_m"]
+    assert terrain[k]["return_m"] == r["return_m"]
     cards["UT-IRON-D-0316-0319-0000"].extend(
         [
             f"{k} · {r['return_m']} m return"
-            + (f" · {-margin} m short, discretion only" if margin < 0 else "")
+            + shortfall(r["return_m"], terrain[k]["gates"])
             + f" · mapped road gap {r['crossing']['gap_m']} m.",
             f"Distances in km · strip {travel['strip']}, public {travel['public']}, airline {travel['airline']}, major {travel['major']}, town {travel['town']}, city 50k {travel['city50k']}, city 100k {travel['city100k']}.",
         ]
