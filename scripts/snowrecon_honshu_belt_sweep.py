@@ -1,8 +1,11 @@
 """Whole MOJ lots in Chubu. Only DEM1A can support a terrain verdict.
 
 Run control, cells, replay, layers, grow, fine, publish, check and cleanup in order
-in separate processes. Only cells, precache, grow and fine can fetch GSI tiles. Publication
+in separate processes. Only cells, precache, grow, fine and resume can fetch GSI tiles. Publication
 is offline and checks the fixed inventory of terrain hashes before replacing data.
+For the #499 continuation seed W as noted at BASE_SHA, then run control,
+resume --town 15225, publish-resume, check and cleanup. Use the pinned access
+source cache and openpyxl during publication. No shared inventory is written.
 """
 
 from functools import lru_cache
@@ -185,7 +188,11 @@ class Town(s.Town):
         return dict(
             span_m=width,
             provisional=gap,
-            stop="grow" if (width or 0) >= 145 else "dem_gap" if gap or width is None else coarse_stop(width),
+            stop=(
+                "grow"
+                if (width or 0) >= 145
+                else "dem_gap" if gap or width is None else coarse_stop(width)
+            ),
         )
 
 
@@ -289,6 +296,107 @@ def diagnostic(cm):
     return s.climate.verdict(cm, 158.5, 11.45)
 
 
+def measure_group(t, ids, usable, coverage, pieces):
+    r = a.measure(t, ids, usable, coverage)
+    if r["first_stop"] == "no_dem":
+        parts = defaultdict(list)
+        for i in ids:
+            for k, v in pieces(i).items():
+                parts[k].append(v)
+        r.update(first_stop="no_dem1a", coverage=gaps.breakdown(parts))
+    if "cell" in r:
+        r["regional_v2"] = diagnostic(r["snow_g02_22_cm"])
+    return r
+
+
+def queue(t, d):
+    manifest = read(SOURCES)["sources"]
+    c = t.code
+    for path in (
+        P / (c + ".lots"),
+        W / (c + ".growth"),
+        W / (c + ".fine"),
+        W / (c + ".road"),
+        s.K / "15.gis",
+        W / "ski.json",
+        W / "buildings.json",
+    ):
+        require(s.sha(path) == manifest[path.name])
+    original = read(W / (c + ".fine"))["rows"]
+    require(len(original) == len(d["groups"]) == 44861)
+    indices = [i for i, r in enumerate(original) if r["first_stop"] == "deferred_budget"]
+    require(len(indices) == 20145 and indices[0] == 19321)
+    return indices
+
+
+def resume(c):
+    import json
+
+    require(c == "15225")
+    deadline = time.monotonic() + 10800
+    t = Town(c)
+    s.road_tree = lambda: roads(c)
+    d = read(W / (c + ".growth"))
+    indices = queue(t, d)
+    t.info = {int(i): v for i, v in d["info"].items()}
+    usable = lru_cache(None)(t.usable)
+    coverage = lru_cache(None)(lambda i: a.coverage(usable(i)))
+    pieces = lru_cache(None)(lambda i: gaps.pieces(usable(i)))
+    log = W / "uonuma.jsonl"
+    start = W / "uonuma.start"
+    if not start.exists():
+        write(start, time.time())
+    deadline = min(deadline, time.monotonic() + 10800 - (time.time() - read(start)))
+    finished = [json.loads(line)[0] for line in log.open()] if log.exists() else []
+    require(finished == indices[: len(finished)])
+    new = {p.name for p in a.DEM.glob("*.png")}
+    require(len(new) <= 6000)
+    pos = len(finished)
+    reason = None
+    with log.open("a") as f:
+        while pos < len(indices):
+            if time.monotonic() >= deadline - 5:
+                reason = "time"
+                break
+            if a.disk() < 6.5 * 2**20:
+                reason = "disk"
+                break
+            missing = set()
+            pending = []
+            for n in indices[pos : pos + 200]:
+                poly = sh.union_all([usable(i) for i in d["groups"][n]])
+                need = {k for k in s.keys(poly, 17) if not a.existing(k).is_file()}
+                if len(new) + len(missing | need) > 6000:
+                    reason = "tiles"
+                    break
+                pending.append(n)
+                missing.update(need)
+                if len(missing) >= 150:
+                    break
+            if time.monotonic() + len(missing) * 0.3 + 30 >= deadline:
+                reason = "time"
+                break
+            acquire(missing)
+            new.update(a.NAME(k) for k in missing)
+            for n in pending:
+                if time.monotonic() >= deadline - 5:
+                    reason = "time"
+                    break
+                ids = d["groups"][n]
+                r = measure_group(t, ids, usable, coverage, pieces)
+                key = s.ledger.fingerprint(c, [t.labels[i] for i in ids])
+                if r.get("tier"):
+                    print("candidate", n, key, r, flush=True)
+                print(
+                    json.dumps([n, key, r], allow_nan=False, separators=(",", ":")), file=f, flush=True
+                )
+                pos += 1
+            print(pos, len(new), a.disk(), flush=True)
+            if reason:
+                break
+    write(W / "uonuma.end", dict(reason=reason, count=pos, tiles=sorted(new), hashes=s.DEM))
+
+
 def fine(c):
     deadline = time.monotonic() + 2700
     t = Town(c)
@@ -320,15 +428,7 @@ def fine(c):
             if time.monotonic() >= deadline:
                 break
             ids = d["groups"][n]
-            r = a.measure(t, ids, usable, coverage)
-            if r["first_stop"] == "no_dem":
-                parts = defaultdict(list)
-                for i in ids:
-                    for k, v in pieces(i).items():
-                        parts[k].append(v)
-                r.update(first_stop="no_dem1a", coverage=gaps.breakdown(parts))
-            if "cell" in r:
-                r["regional_v2"] = diagnostic(r["snow_g02_22_cm"])
+            r = measure_group(t, ids, usable, coverage, pieces)
             if r.get("tier"):
                 print("candidate", c, n, ids, r, flush=True)
             rows[n] = r
@@ -655,7 +755,300 @@ def publish():
     if Path(SOURCES).exists():
         require(read(SOURCES) == sources)
     write(Path(SOURCES), sources)
-    Path(PACKET).write_text(s.packet(rows))
+    Path(PACKET).write_text(packet(rows))
+    write(Path(OUT), s.inputs.stamped(OUT, data))
+
+
+# Frozen #499 inputs. Seed original.json and original.sources with git show
+# 9bc2132edd8d1b70edb65ab2ece3948b9693c609:<OUT or SOURCES> in W.
+BASE_SHA = "296c0a51ac6edda5ce4e16c55f6446250425c9c83c89a833a6d3bfc4f3448608"
+BASE_SOURCES = "9ba35fd100cb025eae25fc2b3c27ac23826eac30f33a51415bc192d44bdf847e"
+QUEUE_SHA = "86f20a6aa2a36b707bf4c24dcecb075809ba02c9b1f81f97ed7b13f710691669"
+
+
+def check_resume(t, sources):
+    import hashlib
+
+    meta = sources["uonuma"]
+    require(set(meta) == {"base", "manifest", "indices", "measured", "reason", "tiles", "log"})
+    require(meta["base"] == BASE_SHA and meta["manifest"] == BASE_SOURCES)
+    indices = meta["indices"]
+    groups = t["assemblies"]
+    require(len(groups) == 44861 and len(indices) == 20145 and indices == sorted(set(indices)))
+    sequence = "".join(f"{n}:{groups[n][0]}\n" for n in indices)
+    require(hashlib.sha256(sequence.encode()).hexdigest() == QUEUE_SHA)
+    require(len(meta["tiles"]) <= 6000 and set(meta["tiles"]) <= set(sources["private"]))
+    done = meta["measured"]
+    require(0 <= done <= len(indices))
+    pending = indices[done:]
+    require(
+        (not pending and meta["reason"] is None)
+        or (pending and meta["reason"] in ("disk", "time", "tiles"))
+    )
+    require(
+        [n for n, (_, _, r) in enumerate(groups) if r["first_stop"].startswith("deferred_")] == pending
+    )
+    require(all(groups[n][2]["reason"] == meta["reason"] for n in pending))
+    require(all("tier" not in groups[n][2] for n in indices if groups[n][2]["first_stop"] != "registry"))
+    require(len(meta["log"]) == 64 and all(c in "0123456789abcdef" for c in meta["log"]))
+
+
+def route_evidence(poly, row):
+    import snowrecon_tsukioka as ts
+    import numpy as np
+    from collections import deque
+
+    src = s.mosaic(s.lidar.tile_bounds(poly, 17))
+    z, dst, mask = s.lidar.resample(poly, *src[:2], 3)
+    _, masks = s.g.c.terrain.diagnose(z, mask, 3, "DEM1A")
+    safe = mask & ~masks["steep"]
+    crs = s.core.local_crs(poly)
+    cat = ts.route(z, safe, dst, ts.extrema(z, mask), s.core.to_metres(poly, crs))
+    require(cat is not None and ts.efficiency(cat, z, dst) == row["cat_terrain_only"])
+    # Trace the same four-connected avoiding component tested by sweep.context.
+    band = masks["return"]
+    start, finish = ts.extrema(z, band)
+    allowed = band & safe
+    require(allowed[start] and allowed[finish])
+    todo = deque([start])
+    prev = {start: None}
+    while todo and finish not in prev:
+        i, j = todo.popleft()
+        for p in [(i + 1, j), (i, j + 1), (i - 1, j), (i, j - 1)]:
+            if 0 <= p[0] < z.shape[0] and 0 <= p[1] < z.shape[1] and allowed[p] and p not in prev:
+                prev[p] = (i, j)
+                todo.append(p)
+    path = [finish]
+    while path[-1] != start:
+        path.append(prev[path[-1]])
+    return {
+        k: sh.geometry.mapping(s.core.from_metres(ts.line(line, dst), crs))
+        for k, line in (("cat", cat), ("connected_return", path))
+    }
+
+
+def review_sites(t):
+    import snowrecon_access as access
+
+    rows = []
+    footprints = {}
+    code = t["code"]
+    town = Town(code)
+    town.info = {r[0]: dict(zip(LOT, r[1:])) for r in t["lots"]}
+    group_index = {tuple(ids): j for j, (_, ids, _) in enumerate(t["assemblies"])}
+    tree = s.resorts()
+    order = s.c.order
+    areas, props = order.area_index(order.extract(order.CACHE, True))
+    # Only operating polygons in the local region. Distances are lot-edge to mapped boundary.
+    near = areas.query(sh.box(*sh.total_bounds(town.gs)).buffer(1))
+    operating = sh.STRtree(s.core.to_metres(areas.geometries[near], 32654))
+    for n, (key, ids, r) in enumerate(t["assemblies"]):
+        if not r.get("tier"):
+            continue
+        checks = []
+        parcels = []
+        neighbours = []
+        for i in ids:
+            label = town.labels[i]
+            info = town.info[i]
+            parcels.append(
+                dict(所在=label["所在"], 地番=label["地番"], through=info["role"] == "ski_through")
+            )
+            m = s.core.to_metres(town.gs[i], 32654)
+            j = operating.nearest(m)
+            distance = m.distance(operating.geometries[j])
+            require(
+                distance > 0
+                and s.rules.share(m, tree) == info["resort"] == 0
+                and not info["residential_m2"]
+            )
+            checks.append(
+                dict(
+                    index=i,
+                    operating_area=props[near[j]]["name"],
+                    operating_area_id=props[near[j]]["id"],
+                    operating_area_m=distance,
+                    mapped_resort_fraction=info["resort"],
+                    buildings=info["buildings"],
+                    residential_m2=info["residential_m2"],
+                    subdivision="unknown",
+                    resort_or_club_ownership="unknown",
+                    assessed_value="unknown",
+                    verdict="outside mapped resort; registry hold",
+                )
+            )
+            town.adj(i)
+            for other, length in sorted(town.edges[i].items()):
+                if other in ids:
+                    continue
+                role = town.lot(other)["role"]
+                expansion = group_index.get(tuple(sorted([*ids, other])))
+                reason = (
+                    "point contact"
+                    if length == 0
+                    else (
+                        "shared edge under 10 m"
+                        if length < 10
+                        else (
+                            role
+                            if role not in ("base", "ski_through")
+                            else (
+                                "lot limit"
+                                if len(ids) == 5
+                                else (
+                                    "measured expansion"
+                                    if expansion is not None
+                                    else "lot screened; combination outside saved growth"
+                                )
+                            )
+                        )
+                    )
+                )
+                neighbours.append([i, other, length, role, reason, expansion])
+        row = s.ledger.record(code, parcels, ORIGIN)
+        require(row["key"] == key)
+        footprints[key] = sh.union_all(town.gs[ids])
+        row.update(
+            r,
+            index=n,
+            lot_indices=ids,
+            area_m2=sum(town.info[i]["area"] for i in ids),
+            verified=False,
+            pref_forest="verify via registry",
+            ownership_grouping="unknown",
+            dem="DEM1A",
+            registry_hold=True,
+            rule10=checks,
+            neighbours=neighbours,
+            winter_access="unknown",
+            sale_status="unknown",
+            card_pending="story_regen_pending",
+            steep_review="steep terrain review" if r.get("warning") == "steep_penalty" else None,
+            routes=route_evidence(sh.union_all([town.usable(i) for i in ids]), r),
+        )
+        rows.append(row)
+    s.select(rows, footprints)
+    if rows:
+        d = Path.home() / ".cache/snowrecon/story/access"
+        access.sources(d)
+        deck = [(k, None, None, sh.geometry.mapping(g)) for k, g in footprints.items()]
+        travel = access.build(d, [("honshu", deck)])
+        for row in rows:
+            key = row["key"]
+            values = travel["plots"][key]
+            row["getting_there"] = dict(
+                centroid=[round(v, 7) for v in access.origin(footprints[key])],
+                direct_km=[
+                    [kind, travel["points"][i], km / 10]
+                    for kind, i, km in zip(
+                        (
+                            "strip",
+                            "public",
+                            "public",
+                            "airline",
+                            "airline",
+                            "major",
+                            "town",
+                            "town",
+                            "town",
+                            "50k",
+                            "100k",
+                        ),
+                        values[::2],
+                        values[1::2],
+                    )
+                ],
+            )
+    return rows
+
+
+def packet(rows):
+    """Keep the base requests and include each selected ski-through lot on hold."""
+    import csv
+    import io
+
+    out = io.StringIO()
+    out.write(s.packet(rows))
+    writer = csv.writer(out, lineterminator="\n")
+    for row in rows:
+        if row["site"]:
+            for lot in row["parcels"]:
+                if lot["through"]:
+                    writer.writerow(
+                        [
+                            row["site"],
+                            row["key"],
+                            "ski-through",
+                            row["code"],
+                            lot["所在"],
+                            lot["地番"],
+                            "甲区 classification / 乙区 地上権・分収 / 県有林 / 保安林",
+                        ]
+                    )
+    return out.getvalue()
+
+
+def publish_resume():
+    """Offline overlay. Only the original ordered queue can receive measurements."""
+    import json
+
+    require(s.sha(W / "original.json") == BASE_SHA and s.sha(W / "original.sources") == BASE_SOURCES)
+    data = read(W / "original.json")
+    data.pop("_inputs")
+    control = read(W / "regression.json")
+    s.regression([control])
+    require(control == data["control"])
+    sources = read(W / "original.sources")
+    t = next(t for t in data["towns"] if t["code"] == "15225")
+    groups = t["assemblies"]
+    indices = [i for i, (_, _, r) in enumerate(groups) if r["first_stop"] == "deferred_budget"]
+    end = read(W / "uonuma.end")
+    log = W / "uonuma.jsonl"
+    count = 0
+    with log.open() as f:
+        for line in f:
+            n, key, row = json.loads(line)
+            require(n == indices[count] and groups[n][0] == key)
+            groups[n][2] = row
+            count += 1
+    require(count == end["count"])
+    pending = set(indices[count:])
+    for n in pending:
+        groups[n][2] = dict(
+            first_stop="deferred_disk" if end["reason"] == "disk" else "deferred_budget",
+            reason=end["reason"],
+        )
+    roots = {i for i, _, _, links, *_ in t["roots"] if pending.intersection(links)}
+    for cell in t["cells"].values():
+        if "deferred_roots" in cell:
+            cell["deferred_roots"] = [i for i in cell["deferred_roots"] if i in roots]
+    t["funnel"] = summary(t)
+    print(t["funnel"])
+    sources["uonuma"] = dict(
+        base=BASE_SHA,
+        manifest=BASE_SOURCES,
+        indices=indices,
+        measured=count,
+        reason=end["reason"],
+        tiles=end["tiles"],
+        log=s.sha(log),
+    )
+    hashes = end["hashes"]
+    for n in end["tiles"]:
+        require(Path(n).name == n and n.endswith(".png"))
+        hashes.setdefault(n, s.sha(a.DEM / n))
+    for n, h in hashes.items():
+        require(Path(n).name == n and sources["tiles"].get(n, h) == h)
+        path = next(d / n for d in (W, a.DEM, *s.DIRS) if (d / n).is_file())
+        require(s.sha(path) == h)
+        sources["tiles"][n] = h
+    sources["private"] = sorted(set(sources["private"]) | set(end["tiles"]))
+    data["rows"] = review_sites(t)
+    check(data, sources)
+    if "uonuma" in read(SOURCES):
+        require(read(SOURCES) == sources)
+    write(Path(SOURCES), sources)
+    Path(PACKET).write_text(packet(data["rows"]))
     write(Path(OUT), s.inputs.stamped(OUT, data))
 
 
@@ -671,7 +1064,9 @@ def check(data, sources):
             for kind, ident in data["invalid_osm"]
         )
     )
-    require(set(sources) == {"sources", "tiles", "control", "private"})
+    require(set(sources) - {"uonuma"} == {"sources", "tiles", "control", "private"})
+    if "uonuma" in sources:
+        check_resume(next(t for t in data["towns"] if t["code"] == "15225"), sources)
     import re
 
     for category in ("sources", "tiles", "control"):
@@ -778,16 +1173,47 @@ def check(data, sources):
                     s.rules.vertical(r["relief_m"], r["median_m"], r["p25_m"])
                     == (r["tier"], r["misses"])
                 )
-    require(not data["rows"])
+    if "uonuma" in sources:
+        check_sites(data["rows"], next(t for t in data["towns"] if t["code"] == "15225"))
     require(tiers == {r["key"] for r in data["rows"]})
     require(sum(len(t["cells"]) for t in data["towns"]) == 12017)
     require(sum(len(t["assemblies"]) for t in data["towns"]) == 74894)
 
 
+def check_sites(rows, t):
+    import hashlib
+
+    # Restrict nested public data (including directions and per-lot checks)
+    # to the reviewed, owner-free projection of the source records.
+    require(hashlib.sha256(s.ledger.encode(rows).encode()).hexdigest() == SITE_PIN)
+    for row in rows:
+        key, ids, r = t["assemblies"][row["index"]]
+        require(key == row["key"] == s.ledger.fingerprint(t["code"], row["parcels"]))
+        require(ids == row["lot_indices"] == [lot["index"] for lot in row["rule10"]])
+        require(all(row[k] == v for k, v in r.items()))
+        require(row["registry"] == {"status": "hold"} and not row["verified"])
+        require(row["card_pending"] == "story_regen_pending" and row["neighbours"])
+        require(
+            all(
+                lot["operating_area_m"] > 0 and lot["mapped_resort_fraction"] == 0
+                for lot in row["rule10"]
+            )
+        )
+        require(
+            {v[0] for v in row["getting_there"]["direct_km"]}
+            == {"strip", "public", "airline", "major", "town", "50k", "100k"}
+        )
+        require(row["site"] == ("HON-SW-" + key[:8] if key == row["selected"] else None))
+
+
+SITE_PIN = "6d84c1e8ba43d2baa7b2a9aacb73ec7d04c31ac734cba09be72fea2b9b4aa06f"
+
+
 def public_check():
     d = s.inputs.cached_payload(OUT)
+    require("uonuma" in read(SOURCES))
     check(d, read(SOURCES))
-    require(Path(PACKET).read_text() == s.packet(d["rows"]))
+    require(Path(PACKET).read_text() == packet(d["rows"]))
 
 
 def run_fine():
@@ -808,7 +1234,7 @@ def cleanup():
             [t.gs[i] for i, p in enumerate(t.labels) if s.ledger.identity(r["code"], p) in labels]
         )
         retained.update(a.NAME(k) for z in (15, 17) for k in s.keys(geom, z))
-    for n in sources["private"]:
+    for n in sources["uonuma"]["tiles"]:
         if n in retained:
             continue
         path = a.DEM / n
@@ -850,13 +1276,17 @@ if __name__ == "__main__":
         precache=precache,
         grow=grow_all,
         fine=run_fine,
+        resume=lambda: resume(args.town),
         publish=publish,
         check=public_check,
         cleanup=cleanup,
     )
+    stages["publish-resume"] = publish_resume
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=stages)
-    step = parser.parse_args().step
+    parser.add_argument("--town", choices=["15225"])
+    args = parser.parse_args()
+    step = args.step
     if step not in ("control", "check"):
         setup()
     stages[step]()

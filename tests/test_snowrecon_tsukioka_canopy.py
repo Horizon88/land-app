@@ -54,7 +54,9 @@ def test_canopy_only_changes_visit_note(monkeypatch, selection, share, expected)
 
     def packet(site):
         tasks = actions.tasks(site)
-        assert tasks[-1][-1].endswith("canopy model: " + expected)
+        note = ("canopy model closed on all four routes; visit should confirm"
+                if expected == "closed" else "canopy model: " + expected)
+        assert tasks[-1][-1].endswith(note)
         rows = [list(actions.FIELDS)] + [[*task, "not_sent", "2026-12-31"] for task in tasks]
         return actions.status(site, rows)
 

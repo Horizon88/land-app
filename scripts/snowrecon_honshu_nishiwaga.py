@@ -109,9 +109,15 @@ def tasks(site):
     roads = evidence["winter"]["roads"]
     (way,) = [r["way"] for r in roads if r["highway"] == "residential"]
     (ref,) = [r["ref"] for r in roads if r["highway"] == "motorway"]
-    canopy = sweep.read("docs/snowrecon_tsukioka_canopy.json")["options"][0]
+    options = sweep.read("docs/snowrecon_tsukioka_canopy.json")["options"]
+    canopy = options[0]
     if canopy["key"] != selected["key"]:
         raise ValueError("Canopy option mismatch")
+    note = (
+        "canopy model closed on all four routes; visit should confirm"
+        if len(options) == 4 and all(o["ski_through_canopy"] == "closed" for o in options)
+        else f"canopy model: {canopy['ski_through_canopy']}"
+    )
     paths = evidence["canopy"]["lines"]
     rows.extend(
         [
@@ -129,7 +135,7 @@ def tasks(site):
                 "622-1",
                 "natural ski-through",
                 "site visit",
-                f"With permission check canopy spacing on the {paths['return']['inside_m']} m return and {paths['cat_terrain_only']['inside_m']} m climb. Locate entry and any open snowcat line requiring no clearing. canopy model: {canopy['ski_through_canopy']}",
+                f"With permission check canopy spacing on the {paths['return']['inside_m']} m return and {paths['cat_terrain_only']['inside_m']} m climb. Locate entry and any open snowcat line requiring no clearing. {note}",
             ),
         ]
     )
