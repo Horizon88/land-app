@@ -158,7 +158,10 @@ function sentences(r, conflict, diligence) {
   if (diligence?.id === "HON-EDGE-01" && diligence.registry === "hold")
     return [
       "The connected slope band on these two Tsukioka forest lots spans " + dropText(diligence.transport.return_m) + ". A continuous descent is unverified.",
-      "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
+      diligence.canopyModel?.estimate === "closed"
+        ? "The base is too short for a T-bar. Meta/WRI estimates closed canopy on the return and climb across " +
+          diligence.canopyModel.lot + " from " + diligence.canopyModel.acquired + " imagery. Check tree spacing on site."
+        : "The base is too short for a T-bar, and the aerial shows no continuous opening for a snowcat.",
       "The road about " + metres(diligence.winter.road_m) + " away is an expressway with no confirmed entry here.",
       "Winter access, ski-through rights and prefectural forest status remain unconfirmed.",
     ];
@@ -484,12 +487,17 @@ export function storyBlock(data, esc) {
       notice + reasons +
       lines.join(" ") +
       "<details><summary>Sources (" +
-      (cite.size + Number(!!r.sweet)) +
+      (cite.size + Number(!!r.sweet) + Number(!!diligence?.canopyModel)) +
       ") &amp; history</summary>" +
       (r.sweet
         ? '<a href="' +
           esc(r.sweet.project) +
           '" target="_blank" rel="noopener noreferrer">USFS Custer Gallatin project 56687 · South Crazy Mountains Land Exchange</a>'
+        : "") +
+      (diligence?.canopyModel
+        ? '<a href="' + esc(diligence.canopyModel.source) +
+          '" target="_blank" rel="noopener noreferrer">Meta/WRI · High Resolution Canopy Height Maps · CC BY 4.0</a>' +
+          '<a href="snowrecon_tsukioka_canopy.json" target="_blank" rel="noopener">Route samples and canopy heights</a>'
         : "") +
       more.map((s) => "<p>" + esc(s) + "</p>").join("") +
       Array.from(cite, (k) => {

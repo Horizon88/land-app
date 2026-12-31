@@ -3396,6 +3396,11 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "docs/snowrecon_honshu_belt_sweep.json": "296c0a51ac6edda5ce4e16c55f6446250425c9c83c89a833a6d3bfc4f3448608",
+    "docs/snowrecon_honshu_belt_sweep_packet.csv": "056ccad93562e76ab1c7a55c8e7c662ea5347f4ddffff065ca54090dc18d9577",
+    "scripts/snowrecon_honshu_belt_sweep_sources.json": "9ba35fd100cb025eae25fc2b3c27ac23826eac30f33a51415bc192d44bdf847e",
+    "docs/snowrecon_tsukioka_canopy.json": "f6cadeb8bb5c9e4407ff7f34b2db3aabbb65408cf1dfb7eecc654e1e01ffbbe9",
+    "scripts/snowrecon_tsukioka_canopy_sources.json": "f4e2f0701f82960e0a06185c7760acc765c1b3a98b14a3c80cdb76a53cd95a76",
     "scripts/snowrecon_honshu_dem5a_tiles.json": "69efc97f009496ec071f373dd4e9fe955e7f0bda7ee9ce998b9eeeb10b5a2e09",
     "docs/snowrecon_honshu_dem5a.json": "052f436fc4e668aecdd709c51cb4e1de62fdcaf3bfc9d967b6db812f8db0ea6d",
     "scripts/snowrecon_honshu_amx_sources.json": "031e3ee7a6cadb46dfa7ea4f30ce745f642f4c2bfee06c8e19009b99b1989100",
@@ -3415,6 +3420,10 @@ HONSHU_CLOSED_DIGESTS = {
 }
 
 def main():
+    import snowrecon_honshu_belt_sweep as belt_sweep
+    import snowrecon_tsukioka_canopy as canopy
+    belt_sweep.public_check()
+    canopy.check(belt_sweep.s.inputs.cached_payload(canopy.OUT))
     import snowrecon_honshu_dem5a as triage
     triage.public_check()
     import snowrecon_honshu_amx as amx
