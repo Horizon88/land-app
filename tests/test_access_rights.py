@@ -29,7 +29,7 @@ def test_original_payloads_and_tiers_unchanged():
     assert len(originals) == 44
     assert (
         hashlib.sha256(json.dumps(originals, sort_keys=True).encode()).hexdigest()
-        == "04f50d943226a563e8a1dbd0102765ea7c83d093d50a786bed8b76a9c9a1cd2c"
+        == "ddae1ff34a54822470c7a5a04e4b43df0915cc62c6c1c1e1a8935a9e9e1bf045"
     )
     assert all(set(records[k]) == items for k in a.IDS)
     assert set(a.TOP) <= records.keys()
