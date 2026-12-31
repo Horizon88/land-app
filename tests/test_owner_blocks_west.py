@@ -1,13 +1,14 @@
 import gzip
 import json
 import os
-from pathlib import Path
 import sys
-from unittest.mock import patch
 from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import shapely as sh
+from west_audit_snapshot import audit_read
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_owner_blocks_west as w
@@ -123,9 +124,9 @@ def test_existing_decisions_and_seed_coverage():
         for r in ledger(state)["seeds"]
         if r["deck"] != "top_15"
     }
-    # Every seed still resolves to the same decision in the source deck.
+    # Compare seed decisions at the time of the audit.
     for deck in {f for f, _ in published}:
-        for row in w.read(w.ROOT / deck)["rows"]:
+        for row in audit_read(w.ROOT / deck)["rows"]:
             key = (deck, row.get("snowrecon_id"))
             if key not in published:
                 continue

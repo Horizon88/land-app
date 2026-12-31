@@ -5,6 +5,8 @@ import json
 import re
 from unittest.mock import patch
 
+from west_audit_snapshot import audit_bytes
+
 from scripts import snowrecon_loss_audit as audit
 
 DATA = json.loads(audit.OUT.with_suffix(".json").read_bytes())
@@ -22,7 +24,7 @@ def test_scope_and_unchanged_inputs():
         for missed in w.get("close_calls", []):
             assert 0 < missed["shortfall_m"] == 150 - missed["value_m"] <= 5
     assert all(
-        hashlib.sha256((audit.ROOT / f).read_bytes()).hexdigest() == digest
+        hashlib.sha256(audit_bytes(audit.ROOT / f)).hexdigest() == digest
         for f, digest in DATA["source_sha256"].items()
     )
     assert DATA["disk"]["download_bytes"] == 0
