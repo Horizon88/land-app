@@ -75,7 +75,9 @@ async function test(engine, width) {
         }
       }
     }
-    for (const panel of (await page.locator("details:not([open]) summary").all()).reverse())
+    for (const panel of (
+      await page.locator("details:not([open]) summary").all()
+    ).reverse())
       await panel.click();
     await ready(other);
     const keys = Object.keys(v.sites).filter(

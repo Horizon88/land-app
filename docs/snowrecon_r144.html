@@ -258,7 +258,7 @@
             s.covered.length +
             " contribute matched years. Held-out error is " +
             fmt(s.rmse) +
-            " cm RMSE against a 30 cm limit. The diagnostic medians fall below 159.41 cm, in the direction of the station evidence. The sample and error both miss the pre-registered requirements. Neither model is independently confirmed.",
+            " cm RMSE against a 30 cm limit. The base medians fall below 159.41 cm. At 小樽 and 伊達 they lean toward the station estimates. The sample and error both miss the pre-registered requirements. Neither model is independently confirmed.",
           "note",
         );
         p(
@@ -467,6 +467,14 @@
             ". The G02-22 and station disagreement remains unresolved.",
         );
         n = group("Calibration and continuing observations");
+        p(
+          n,
+          "The 2020 fit is unstable. A single day changes its prediction by 10.89 cm. Several years have a negative slope, and 2026 has only one matched station, so there is no fit. Blank predictions do not count as failures.",
+        );
+        p(
+          n,
+          "The site samples use 50 m around the DEM1A base, middle return vertex and upper endpoint, clipped to the lots. Stations use 150 m. Tree counts use the WorldCover class at each 20 m pixel centre. The midpoint of the last clear snow and next clear ground date estimates melt-out.",
+        );
         table(
           n,
           ["Spring", "Stations", "Intercept / slope"],
@@ -514,11 +522,20 @@
               a.p25 +
               "] · " +
               x.votes +
-              "/16 votes. Yōtei margin " +
-              (x.view.margins?.yotei ?? "unknown") +
-              " m.",
+              "/16 votes. View margins in metres · " +
+              Object.entries(x.view.margins)
+                .map(([k, v]) => k + " " + (v ?? "unknown"))
+                .join(" · "),
           );
           const r = row.access;
+          const tiles = Object.values(region.rdcl);
+          p(
+            n,
+            tiles.filter(([status]) => status === 404).length +
+              " of " +
+              tiles.length +
+              " GSI tiles returned 404. A missing line does not establish a missing road. The mapped network trace is undirected and cannot establish permission or driving directions.",
+          );
           p(
             n,
             "Lift base → mapped road " +
