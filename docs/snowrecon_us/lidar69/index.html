@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Western lidar recheck · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#172f35;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:30px clamp(14px,4vw,48px)}
+header{padding:12px 0 24px;max-width:740px}small,footer{color:#486367}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.03em;margin:14px 0}
+h2{font-size:21px;margin:30px 0 8px}a{color:#096a63}strong{color:#006657}
+summary,.head{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center;gap:8px;padding:14px}
+summary{cursor:pointer;min-height:52px}summary b:before{content:'＋ ';color:#08776e}details[open] summary b:before{content:'− '}
+details{background:#fff;border-bottom:1px solid #d3e1de;overflow-wrap:anywhere}
+details[open]{box-shadow:inset 3px 0 #08776e}summary:hover,details[open] summary{background:#e4efeb}
+.head{color:#486367;font-size:13px;font-weight:600}
+section{padding:0 18px 16px;font-size:15px}p{margin:10px 0}ul{padding-left:20px}li{margin:7px 0}footer{margin:30px 0;font-size:14px}
+@media(max-width:650px){.head{display:none}summary{grid-template-columns:1fr 1fr;font-size:14px}summary b{grid-column:1/-1;font-size:17px}summary span:before{display:block;content:attr(data-label);color:#486367;font-size:12px}summary span:last-child{grid-column:1/-1}details{margin:8px 0;border-radius:7px}}
+</style>
+<main>
+<header><small>SNOWRECON &nbsp; / &nbsp; 31 DEC 2026</small>
+<h1>Western lidar recheck</h1>
+<p><strong>13 sites remain pending.</strong> No new usable 1 m source was found in the checked indexes. No terrain or resort clearance was issued.</p>
+<p>Coverage shows the largest single USGS project envelope over each required grid. Even 100% can include empty pixels. Open a row for the earlier valid-cell evidence and the reason work stopped.</p>
+<small>Washington DNR returned 403. The USGS EPT index returned 404, so the public catalog mirror supplied a secondary check.</small></header>
+<div id="sites">Loading evidence…</div>
+<h2>Utah snow floors</h2>
+<p>25 sites after rank 560. The station fit requires at least six stations and R² ≥ 0.4. A snow floor alone establishes no terrain result.</p>
+<div id="ut"></div>
+<footer><a href="index.json">Full precision and source records</a> · <a href="../../snowrecon_access.md">Travel methods</a></footer>
+</main>
+<script>
+function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function table(id,labels,rows,values,explain){
+ const root=document.getElementById(id);root.textContent='';
+ const head=el('div','',root);head.className='head';labels.forEach(x=>el('span',x,head));
+ for(const r of rows){
+  const row=el('details','',root),s=el('summary','',row);
+  values(r).forEach((v,i)=>el(i?'span':'b',v,s).dataset.label=labels[i]);
+  const box=el('section','',row);el('small',r.id,box);explain(r,box);
+  const t=r.travel_km;
+  el('p',`Getting there · straight-line km — airstrip ${t.strip}, public airport ${t.public}, airline ${t.airline}, major hub ${t.major}, town ${t.town}, city 50k+ ${t['50k']}, city 100k+ ${t['100k']}.`,box)
+ }
+}
+const pct=groups=>groups.length?Math.max(...groups.map(g=>g.coverage_pct)).toFixed(2)+'%':'None';
+fetch('index.json').then(r=>r.json()).then(data=>{
+ table('sites',['Site','DEM envelope','Point cloud','Newest USGS date'],data.sites,r=>[r.label,pct(r.dem),pct(r.lpc),r.newest_publication||'None'],(r,b)=>{
+  el('p',r.reason,b);
+  const v=r.prior;
+  if(v.required)el('p',`Earlier ${v.grid_m} m analysis grid · ${v.missing} of ${v.required} cells missing.`,b);
+  el('p',`Own footprint · ${r.fit.n} stations · R² ${r.fit.r2} · ${r.fit.floor_m===null?'no floor':r.fit.floor_m+' m floor'}`,b);
+  el('strong','Index coverage · '+r.required+' required 1 m cells',b);
+  const list=el('ul','',b);
+  for(const kind of ['dem','lpc','ept'])for(const g of r[kind])el('li',`${kind.toUpperCase()} · ${g.project} · ${g.coverage_cells??g.cells} cells · ${g.coverage_pct}% · ${g.dates?.join(', ')||'publication unknown'}`,list);
+  if(r.state.not_checked)el('li',r.state.not_checked+' · not checked '+(r.state.error||''),list);
+  else for(const g of r.state)el('li',g.project+' · '+(g.dataset||g.status+' · '+g.coverage_pct+'%'),list)
+ });
+ table('ut',['Rank','Stations','R²','Floor'],data.utah.sites,r=>[r.rank,r.n,r.r2.toFixed(4),r.floor_m===null?'No floor':r.floor_m.toFixed(2)+' m'],(r,b)=>el('p','R² '+r.r2+' · '+(r.floor_m===null?'below 0.4':r.floor_m+' m'),b));
+}).catch(()=>document.getElementById('sites').textContent='Evidence unavailable. Open the source records below.');
+</script></html>
