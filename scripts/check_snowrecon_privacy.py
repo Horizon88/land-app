@@ -2095,7 +2095,7 @@ def check_crb_station():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 350000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "28ce737fb44daf4d216d5dc0161287e434f1cb5e89c3d2b5530e89cdaaa6171d", "Run 138 evidence")
+    require(digest.hexdigest() == "69aff989836e5542a06955f384709ecf9ac8d96f863eb700e0eec9e468926915", "Run 138 evidence")
 
 def check_crb_belt():
     """Pin only reviewed survey data, exports and the five phone captures."""

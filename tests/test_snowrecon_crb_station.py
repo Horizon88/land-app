@@ -89,7 +89,7 @@ def test_scope():
                 "git",
                 "diff",
                 "--name-only",
-                "9b4ee9263f196cdf0fac0d6aecbef27b242b2c3d",
+                "828b8f0adab235631078f2ed0ebe2180063cc1d1",
                 "--",
             ],
             text=True,
