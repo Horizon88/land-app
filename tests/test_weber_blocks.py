@@ -147,3 +147,13 @@ def test_scoped_privacy_and_meter():
                 "unknown",
                 "family_trust_or_estate",
             }
+
+
+def test_rule10_exclusion_follows_lot():
+    row = site(b.PLOT)
+    status = "not a lead: resort or club land"
+    assert row["rule10"] == row["comparison"]["rule10"] == status
+    for key, v in row["layouts"].items():
+        assert not v["lead"]
+        assert (v["rule10"] == status) == ("230440010" in key.split("+"))
+    assert b.read(b.OUT / "handoff.json")[b.PLOT]["excluded_blocks"] == ["2"]

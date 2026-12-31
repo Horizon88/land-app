@@ -603,7 +603,6 @@ def ranked(r):
             parent = read(prev.OUT / (PLOT + ".json"))
             comparison = parent["layouts"][parent["best"]]
             assert not same_block(parent["best"], d["contacts"])
-            data["rule10"] = "unresolved"
             data["comparison"] = {
                 "label": "multi_owner_assemblage (3 blocks)",
                 "same_owner": False,
@@ -615,7 +614,7 @@ def ranked(r):
             data["best"] = {str(i): best(values, i) for i in range(1, 4)}
             lines = (
                 lines[:2]
-                + ["Three separate blocks · Rule 10 unresolved, no lead."]
+                + ["Three separate blocks"]
                 + [
                     f"Block {i} · " + summary(key, values[key])
                     for i, key in data["best"].items()
@@ -630,6 +629,26 @@ def ranked(r):
                 "Two different parent records. Earlier lot sets retained. Rule 10 unresolved.",
             )
     return data, lines
+
+
+def screen_blocks(row, lines, handoff):
+    evidence = read(u.OUT / (PLOT + ".json"))["rule10"]
+    matched = {i for i, v in evidence["lots"].items() if v["mail_unit_match"]}
+    assert matched == {"230440010"}
+    status = evidence["status"]
+    row["rule10"] = handoff["rule10"] = status
+    row["comparison"]["rule10"] = handoff["comparison"]["rule10"] = status
+    for key, v in row["layouts"].items():
+        v["rule10"] = status if matched.intersection(key.split("+")) else "unverified"
+        v["lead"] = False
+    handoff["excluded_blocks"] = [
+        i for i, key in row["best"].items() if matched.intersection(key.split("+"))
+    ]
+    lines[2] = (
+        "Block 2 and the three-block comparison · "
+        + status
+        + ". Lot 230440010 shares a full county mailing address with a Powder Mountain development record. Blocks 1 and 3 remain unverified."
+    )
 
 
 def publish():
@@ -669,9 +688,9 @@ def publish():
                 handoff[k] = {
                     "lead": False,
                     "blocks": row["best"],
-                    "rule10": "unresolved",
                     "comparison": row["comparison"],
                 }
+                screen_blocks(row, lines, handoff[k])
             elif row.get("handoff"):
                 handoff[k] = {
                     "lead": False,
