@@ -16,6 +16,7 @@ export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 export const regions = {
   'hok-b71':'Hokkaido · Steep belt survey',
   'r145':'Hokkaido · Snow agreement misses',
+  'r149':'Hokkaido · Akaigawa road review',
   'otaru-r143':'Hokkaido · Snow and access survey',
   'yubari-ring':'Yubari · MOJ lots',
   'sapporo-verified':'Sapporo · Whole lots',
@@ -56,6 +57,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
 japan.add('furano-amx');
 japan.add('hok-b71');
 japan.add('r145');
+japan.add('r149');
 japan.add('otaru-r143');
 japan.add('yubari-ring');
 japan.add('sapporo-verified');
@@ -134,6 +136,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
+    if(tab==='r149') return (await import('./snowrecon_r149.js')).cards(readJSON);
     if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
     if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
