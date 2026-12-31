@@ -320,7 +320,8 @@ def exposure(z, mask, ret, angle):
         u, v = [np.take(ids, range(k, z.shape[axis] - 1 + k), axis=axis) for k in (0, 1)]
         ok = ret.flat[u] & ret.flat[v]
         edges.extend(zip(u[ok], v[ok]))
-    i, j = zip(*edges)
+    # A single return pixel has no neighbours but is still a drainage seed.
+    i, j = zip(*edges) if edges else ([], [])
     graph = csr_matrix((np.ones(len(i)), (i, j)), shape=(z.size, z.size))
     _, pred = dijkstra(graph, directed=False, indices=ids[a], return_predecessors=True)
     drains = np.zeros_like(mask)
@@ -463,7 +464,7 @@ def crossref(towns):
             for j in {j for i in group for j in lots[i]}:
                 field = "deferred" if stop == "deferred_budget" else "tested"
                 results[ids[j]][field].setdefault(code, []).append(n)
-    stages = "registry steep return return_bound snow_unverified_g02_22 snow_fail_g02_22 road relief low_outside_base provisional_dem relief_prescreen".split()
+    stages = "registry steep return return_bound snow_unverified_g02_22 snow_fail_g02_22 road relief low_outside_base provisional_dem no_dem disconnected_relief relief_prescreen".split()
     for k, r in results.items():
         tests = [
             (stages.index(towns[c]["assemblies"][i][2]), c, i)

@@ -1324,6 +1324,8 @@ def publish():
     import snowrecon_honshu_resume as continuation
 
     continuation.enrich(data)
+    from snowrecon_honshu_amx import apply_nishi
+    apply_nishi(data)
     check(data)
     guard()
     (inputs.ROOT / PACKET).write_text(packet(rows))
@@ -1454,7 +1456,7 @@ def check(data):
             reconcile(all(roles[i] in ("base", "ski_through") for i in ids))
             if stop == "registry":
                 positives.add(key)
-            if stop == "provisional_dem":
+            if stop in ("provisional_dem", "no_dem"):
                 reconcile(bool(t["tile_sets"][extra[ROW_FIELDS.index("tiles")]]))
             if stop == "return_bound":
                 reconcile(len(extra[11]) == 5 and max(extra[11]) == extra[12] < 135)
@@ -1549,8 +1551,19 @@ def main():
         ],
     )
     parser.add_argument("codes", nargs="*")
+    parser.add_argument("--town", choices=["03366"])
     parser.add_argument("--fetch-gsi", action="store_true")
     args = parser.parse_args()
+    if args.town:
+        if args.stage != "resume":
+            parser.error("--town applies only to resume")
+        import snowrecon_honshu_amx as amx
+        if args.fetch_gsi:
+            amx.fetch()
+            amx.nishiwaga()
+            amx.nishi_manifest()
+        amx.update_sweep()
+        return
     FETCH = args.fetch_gsi
     configure()
     if args.stage in ("resume", "upgrade", "consolidate", "crossref"):
