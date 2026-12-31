@@ -233,8 +233,8 @@ def sort_key(v):
     return (v["land"] == EXCLUDED, -(v["rank_m"] or 0))
 
 
-def steep_discretion(row, cat_clear, descent_clear, discretion_with_steep_review=False):
-    """Optional terrain comparison. Site eligibility remains in decision()."""
+def steep_discretion(row, cat_clear, descent_clear, discretion_with_steep_review=True):
+    """Terrain review only. Site eligibility remains in decision()."""
     if (
         discretion_with_steep_review
         and row["steep_sustained"]
@@ -242,7 +242,7 @@ def steep_discretion(row, cat_clear, descent_clear, discretion_with_steep_review
         and descent_clear
         and row["transport"]
     ):
-        # Compare only. Preserve all original gates and the exact margin.
+        # Preserve all original gates and the exact margin.
         reviewed = us.evaluate(dict(row, steep_sustained=False))
         return reviewed["tier"] == "discretion"
     return False
@@ -257,7 +257,7 @@ def decision(
     cat_clear,
     descent_clear,
     land,
-    discretion_with_steep_review=False
+    discretion_with_steep_review=True
 ):
     """S4–6. No alternate scoring or changes to the shared gates."""
     if land == EXCLUDED:

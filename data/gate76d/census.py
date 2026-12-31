@@ -71,10 +71,20 @@ def scan():
     save(Path(".west/d76/matches"), matches)
 
 
+def screened_lots():
+    screen = Path("docs/snowrecon_us/land-screen.js").read_text()
+    blocks = re.findall(
+        r'\["MB-([0-9-]+)", "operating resort or private club land"', screen
+    )
+    assert blocks
+    return {lot for block in blocks for lot in block.split("-")}
+
+
 def report():
     from itertools import groupby
     from collections import Counter
 
+    excluded = screened_lots()
     records = []
     for name, group in groupby(read(Path(".west/d76/matches")), lambda r: r[0]):
         data = read(Path(name))
@@ -119,6 +129,13 @@ def report():
                 hold = state
             elif not change:
                 hold = "route or gate evidence insufficient"
+            lots = v.get("lots", v.get("parcels"))
+            if not isinstance(lots, list) or not all(isinstance(z, str) for z in lots):
+                lots = []
+            matches = sorted(excluded.intersection(z.split(":")[-1] for z in lots))
+            terrain_hold = hold
+            if matches:
+                hold = gate.EXCLUDED
             item = dict(
                 source=name,
                 path=path,
@@ -128,10 +145,17 @@ def report():
                 new="discretion_with_steep_review" if not hold else old,
                 hold=hold,
             )
-            lots = v.get("lots", v.get("parcels"))
-            if lots and all(isinstance(z, str) for z in lots):
+            if matches:
+                item.update(
+                    land=gate.EXCLUDED,
+                    reason="Operating resort or private club land in land-screen.js · "
+                    + " + ".join(matches),
+                    terrain_hold=terrain_hold,
+                )
+            if lots:
                 item["lots"] = lots
             records.append(item)
+    records.sort(key=lambda r: r.get("land") == gate.EXCLUDED)
     print(Counter(a["hold"] for a in records))
     save(
         D / "comparison.json",

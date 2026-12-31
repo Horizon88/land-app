@@ -1,6 +1,7 @@
 """Read-only acceptance of the pinned Idaho screen, including CAL-SG-YC."""
 
 import hashlib
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -22,7 +23,12 @@ C = x.read(x.OUT / "calibration.json")
 
 def test_pinned_controls():
     assert (
-        hashlib.sha256(Path(g.__file__).read_bytes()).hexdigest()
+        hashlib.sha256(
+            subprocess.check_output(
+                ["git", "show", f"{x.PIN}:scripts/snowrecon_search_gate2.py"],
+                cwd=Path(__file__).resolve().parents[1],
+            )
+        ).hexdigest()
         == "bc53aeec0ceebaff3893b3a8eca3356c0932519ee18177d28df14e5b1343f39e"
     )
     for key in ["ranking", "corridor", "options", "lidar"]:

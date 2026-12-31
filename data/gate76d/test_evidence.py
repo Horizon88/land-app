@@ -49,6 +49,15 @@ def test_report():
     assert len(c["records"]) == 577
     changes = [r for r in c["records"] if r["old"] != r["new"]]
     assert len(changes) == 517
+    excluded = [r for r in c["records"] if r.get("land")]
+    assert excluded == c["records"][-6:]
+    assert all(
+        r["land"] == r["hold"] == "not a lead: resort or club land"
+        and r["terrain_hold"] and r["new"] == "fail"
+        for r in excluded
+    )
+    assert sum("25033614101010000" in r["reason"] for r in excluded) == 1
+    assert sum("25033601101010000 + 25033602101010000" in r["reason"] for r in excluded) == 5
     assert all(
         0 < r["shortfall_m"] <= 5
         and not r["hold"]

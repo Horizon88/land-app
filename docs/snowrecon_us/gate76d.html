@@ -4,20 +4,20 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#17393b;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}main{max-width:960px;margin:auto;padding:20px 15px 55px}header{background:#11383f;color:white;padding:25px 20px;border-radius:15px}small{letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#9adaca}h1{font-size:clamp(28px,5vw,46px);line-height:1.13;letter-spacing:-.04em;margin:12px 0}h2{font-size:23px;line-height:1.25;margin:32px 0 10px}p{margin:8px 0}a{color:#07664f}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}article,details,aside{background:white;border-radius:12px;border:1px solid #d3deda;padding:14px;overflow-wrap:anywhere}details{margin:7px 0}summary{cursor:pointer;font-weight:650}strong{display:block;font-size:22px;letter-spacing:-.03em}aside{border-left:4px solid #c38636;margin:14px 0}button,input{font:inherit;border-radius:8px;padding:9px;max-width:100%}input{width:100%;border:1px solid #788e8c}button{background:#13534e;color:white;border:none;cursor:pointer}button:disabled{opacity:.4}nav{display:flex;gap:10px;align-items:center;justify-content:space-between}footer{margin-top:28px}#error{color:#922}
 </style>
-<main><header><small>SnowRecon / USA · v20.76</small><h1>Return and snow-floor review</h1>Steep terrain comparison only · Default off<br>No changes to published tiers, scores or claims.</header>
+<main><header><small>SnowRecon / USA · v20.76</small><h1>Return and snow-floor review</h1>M1 enabled · Terrain review only<br>No changes to published tiers, scores or claims.</header>
 <h2>Utah · two return gaps</h2>
-<section><article><b>Davis</b><strong>1.780029296875 m short</strong>Both mapped routes avoid sustained steep terrain. With M1 enabled the pair and one extension qualify for discretion review with a steep warning.</article>
+<section><article><b>Davis</b><strong>1.780029296875 m short</strong>Both mapped routes avoid sustained steep terrain. Discretion with steep review · Check avalanche exposure above the return on both the pair and its measured extension.</article>
 <article><b>Cache</b><strong>5.7373046875 m short</strong>The pair misses the discretion limit by 0.7373046875 m. The only additional same-owner neighbour touches at a point.</article></section>
 <aside><b>Rule 10 unresolved</b><p>Davis has no mapped ski intersection. The county parcel endpoint returned HTTP 403. Without comparable ownership and mailing records, the IRS and resort reference checks remain open. The Davis extensions test geometry only.</p></aside>
 <div id="utah"></div>
 <p>Davis 040560001 exceeds 5 m on all three public layers. 040580011 touches at a point. Check the high valuation on 040570001 and the Cache building discrepancy. Recorded restrictions, legal winter access and sale status are unknown.</p>
 <a href="ut72.html">Maps and due diligence</a> · <a href="us72/README.md">Separate Cache 669 block</a>
-<h2>M1 · What would change?</h2>
+<h2>M1 · Terrain review queue</h2>
 <p id="totals"></p>
-<p>The comparison keeps each source measurement, including repeated layouts. Only a single shortfall of at most 5 m can qualify. A sustained steep section still needs a clear mapped cat route and a clear descent or return.</p>
+<p>Each source measurement stays visible, including repeated layouts. These records are not leads. Check due diligence, travel and resort or club ties under Rules 7, 9 and 10. Only a single shortfall of at most 5 m can qualify. A sustained steep section still needs a clear mapped cat route and a clear descent or return.</p>
 <label for="search">Find a parcel or source file</label>
 <input id="search" type="search" placeholder="Parcel ID or file">
-<p><label><input type="checkbox" style="width:auto" id="held"> Include unchanged holds</label></p>
+<p><label>Show <select id="held"><option value="queue">Review queue</option><option value="hold">Held with reasons</option><option value="all">All records</option></select></label></p>
 <div id="changes"></div><nav><button id="back">Previous</button><span id="page"></span><button id="next">Next</button></nav>
 <h2>M2 · Alaska station coverage</h2>
 <p>The corrected join reproduces 6–10 GHCN stations per Kenai footprint. All 1,281 options meet the station and floor screen. All remain AK-0 unverified and pending lidar. USGS returned no 1 m products. The two Alaska lidar projects in the search envelope missed the footprints.</p>
@@ -38,9 +38,12 @@ function card(id,title,lines){
  for(const text of lines.filter(Boolean)){const p=document.createElement('p');p.textContent=text;d.append(p)}
  el(id).append(d)
 }
+const warning='Discretion with steep review · Check avalanche exposure above the return';
+const requirements='Review only. Rules 7, 9 and 10 still apply.';
+const label=value=>value==='discretion_with_steep_review'?warning:value;
 function site(id,k,v){
  const m=v.lidar||v,ret=v.return_m??m.inputs?.return_15_25_m,a=v.travel;
- card(id,k.replaceAll('|',' · ').replaceAll('+',' + ')+' — '+(v.new||v.result),[
+ card(id,k.replaceAll('|',' · ').replaceAll('+',' + ')+' — '+label(v.new||v.result),[
  'Own floor '+v.fit.floor_m+' m · n = '+v.fit.n+' · r² '+v.fit.r2,
  ret==null?'Missing '+(v.native_missing||v.grid.missing)+' required cells':'Return '+ret+' m · short by '+(150-ret)+' m',
  ret!=null&&('Steep share '+m.steep_pct+'% · longest section '+m.longest_m+' m · both routes clear of sustained steep terrain '+(m.safe.cat&&m.safe.return?'yes':'no')),
@@ -58,13 +61,13 @@ Promise.all(['summary','comparison','anchors','nevada','2-native'].map(async n=>
  const a=document.createElement('article'),ret=v.inputs.return_15_25_m;
  a.innerHTML='<b>'+k.split('|').pop()+'</b><strong>'+ret+' m</strong>'+(150-ret)+' m short · Rule 10 unresolved';el('salt').append(a)
  }
- el('totals').textContent=d.changes+' saved gate records would change from fail to discretion with steep review. '+(c.records.length-d.changes)+' stay on hold.'
+ el('totals').textContent=d.changes+' records require discretion with steep review. '+(c.records.length-d.changes)+' stay on hold.'
  let pos=0;
  function render(){
  const q=el('search').value.toLowerCase();
- const rows=c.records.filter(r=>(!r.hold||el('held').checked)&&[r.source,...r.path,...(r.lots||[])].join(' ').toLowerCase().includes(q))
+ const rows=c.records.filter(r=>(el('held').value==='all'||!!r.hold===(el('held').value==='hold'))&&[r.source,...r.path,...(r.lots||[])].join(' ').toLowerCase().includes(q))
  el('changes').replaceChildren()
- for(const r of rows.slice(pos,pos+6))card('changes',(r.lots||r.path.slice(0,-1)).join(' · ')+' — '+r.shortfall_m+' m short',[r.old+' → '+r.new,r.hold,r.source+' / '+r.path.join(' / ')])
+ for(const r of rows.slice(pos,pos+6))card('changes',(r.lots||r.path.slice(0,-1)).join(' · ')+' — '+r.shortfall_m+' m short · '+(r.hold?'Held · '+r.hold:warning),[r.gate+' · '+r.old+' → '+label(r.new),...(r.land?[r.reason,r.terrain_hold].filter(Boolean):[requirements]),r.source+' / '+r.path.join(' / ')])
  el('page').textContent=rows.length?(pos+1)+'–'+Math.min(pos+6,rows.length)+' of '+rows.length:'No matches'
  el('back').disabled=pos===0;el('next').disabled=pos+6>=rows.length
  }

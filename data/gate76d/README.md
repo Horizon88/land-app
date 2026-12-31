@@ -2,7 +2,7 @@
 
 [Phone report](../../docs/snowrecon_us/gate76d.html) · [Comparison](comparison.json) · [Coverage and meters](summary.json) · [Remaining windows](remaining.json)
 
-The worktree started at #571 and moved onto 57a967a04e118177e4816c3e129939ffc2cb98fb after #571 merged. Published tiers, scores, claims and rankings are unchanged. No candidate is promoted. The comparison requires supervisor review.
+The worktree started at #571 and moved onto 57a967a04e118177e4816c3e129939ffc2cb98fb after #571 merged. Published tiers, scores, claims and rankings are unchanged. No candidate is promoted. M1 is enabled by default. The 517 records form a review queue. Rules 7, 9 and 10 still apply before any lead.
 
 ## Shared module
 
@@ -10,9 +10,9 @@ The worktree started at #571 and moved onto 57a967a04e118177e4816c3e129939ffc2cb
 
 All [Kenai options](kenai.json.gz) remain AK-0 unverified and pending lidar. The [USGS query](catalog.json) found no 1 m product. The [Alaska catalog](dggs.json) found projects 2 and 185 in the envelope but no lidar DTM intersecting the union of the 241 usable lot footprints with 5 m buffers. No IfSAR substitution or AWDB request.
 
-**Steep terrain.** The keyword discretion_with_steep_review defaults to false. Positive Rule 10 matches, floor holds, incomplete native data and public-boundary holds still take precedence. With both routes clear and mapped transport, a second evaluation omits only the sustained-steep penalty. The existing discretion logic must then return discretion. A second numerical miss, missing evidence, a shortfall above 5 m or no supported ski area cannot qualify. The original gates stay intact.
+**Steep terrain.** The keyword discretion_with_steep_review defaults to true. Positive Rule 10 matches, floor holds, incomplete native data and public-boundary holds still take precedence. With both routes clear and mapped transport, a second evaluation omits only the sustained-steep penalty. The existing discretion logic must then return discretion. A second numerical miss, missing evidence, a shortfall above 5 m or no supported ski area cannot qualify. The original gates stay intact.
 
-The comparison scans 4,281 tracked JSON, GeoJSON and JSONL files including gzip archives at the base. It retains 577 records with the complete numeric gate vector, a steep miss and exactly one eligible shortfall no greater than 5 m. Of those, 517 change from raw fail to discretion_with_steep_review in a terrain-only comparison. Another 60 remain on hold for route, boundary or lidar evidence. Each entry identifies its source path and unrounded shortfall. Repeated measurements and different floor fits are intentional. A single property can have multiple records. Older evidence without a complete gate vector cannot be reconstructed. This comparison does not establish current land eligibility or alter any prior decision.
+The comparison scans 4,281 tracked JSON, GeoJSON and JSONL files including gzip archives at the base. It retains 577 records with the complete numeric gate vector, a steep miss and exactly one eligible shortfall no greater than 5 m. Of those, 517 change from raw fail to discretion_with_steep_review in a terrain-only comparison. Another 60 remain on hold. Six match operating resort or private club land in the Montana block screen. These exclusions appear last with the matching lots and original terrain reasons. Each entry identifies its source path and unrounded shortfall. Repeated measurements and different floor fits are intentional. A single property can have multiple records. Older evidence without a complete gate vector cannot be reconstructed. This comparison does not establish current land eligibility or alter any prior decision.
 
 Sweet Grass was checked on the cached grid in both modes. The first, north and west lots surface together at a 2236.420707153126 m floor, 482.558837890625 m return and 804.4054647218741 m supported vertical. The lower return endpoint remains admissible. Yellowstone Club is excluded and sorted last.
 
@@ -22,7 +22,7 @@ Sweet Grass was checked on the cached grid in both modes. The first, north and w
 
 | Layout | Own floor, m | 1 m return, m | Shortfall, m | Review |
 |---|---:|---:|---:|---|
-| Davis 040570001 + 040580022 | 2209.165456531988 | 148.219970703125 | 1.780029296875 | Discretion with steep warning in comparison only |
+| Davis 040570001 + 040580022 | 2209.165456531988 | 148.219970703125 | 1.780029296875 | Discretion with steep warning in the review queue |
 | Add 040580021 | 2209.165456531988 | 148.219970703125 | 1.780029296875 | No return gain |
 | Add 040590001 | 2249.368111141132 | Unknown | Unknown | 553,913 missing native cells |
 | Cache 16-021-0001 + 16-021-0002 | 2154.1252752411683 | 144.2626953125 | 5.7373046875 | Outside discretion |
