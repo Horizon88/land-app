@@ -177,6 +177,7 @@ SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
 HOK_B71 = "docs/snowrecon_hok_b71.json"
 HOK_B71_CENSUS = "docs/snowrecon_hok_b71_census.json"
 R146 = "docs/snowrecon_r146.json"
+R148 = "docs/snowrecon_r148.json"
 R147 = "docs/snowrecon_r147.json"
 R145_CENSUS = "docs/snowrecon_r145_census.json"
 R145 = "docs/snowrecon_r145.json"
@@ -372,6 +373,12 @@ PRODUCTS = {
                       "scripts/snowrecon_hok_b71_exclusions.json", "scripts/snowrecon_hok_b71_exclusions.py",
                       "scripts/snowrecon_hok_b71_sets.cpp", "scripts/snowrecon_hok_b71.md",
                       "scripts/snowrecon_hok_b71.py", "scripts/snowrecon_r145.py"), "hok_b71.py"),
+    R148: ((R147, R146, R145, R145_CENSUS, LANDUSE, VIEW_FIRST, HOK_B71_CENSUS,
+            "scripts/snowrecon_hok_b71_exclusions.json", "scripts/snowrecon_r148_method.md",
+            "scripts/snowrecon_r146.cpp", "scripts/snowrecon_crb.cpp",
+            *(f"scripts/snowrecon_{name}.py" for name in ("r148", "r148_terrain", "r148_report",
+            "r147", "r147_roads", "r146", "r146_batch", "r145_measure", "tbar", "free_base",
+            "continuous_return", "lidar", "scan", "routes", "access", "yubari_ring", "backlog_105"))), "r148_report.py"),
     R147: ((R146, R145, R145_CENSUS, CACHE_COMPLETE, BACKLOG_105, CAPACITY_NEW_SITES, LIFT_GROWTH,
             CRB_STATION, FREE_BASE, SNOW_R141, OTARU_R142, OTARU_R143, LANDUSE,
             "scripts/snowrecon_r147_method.md", "scripts/snowrecon_r147.cpp", "scripts/snowrecon_r146.cpp",
