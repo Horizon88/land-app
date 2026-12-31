@@ -1377,6 +1377,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   Object.assign(lidarUpdates,await readJSON('snowrecon_us/rank-mt53.json').catch(()=>({})));
   Object.assign(lidarUpdates,await readJSON('snowrecon_us/wa-ranks.json').catch(()=>({})));
   Object.assign(lidarUpdates,await readJSON('snowrecon_us/rank-mt55.json').catch(()=>({})));
+  const mt58=await readJSON('snowrecon_us/rank-mt58.json').catch(()=>({}));
+  for(const [id,lines] of Object.entries(mt58))lidarUpdates[id]=[...lines,...(lidarUpdates[id]||[])];
   for(const [id,lines] of Object.entries(lidarUpdates))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const rankedEvidence=await readJSON('snowrecon_us/rank21-30.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(rankedEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
