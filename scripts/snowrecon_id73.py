@@ -1033,6 +1033,7 @@ def publish():
     save(
         OUT / "index.json",
         {
+            "regional_verdict": "pending_regate",
             "counts": counts,
             "top": rows,
             "blocks": plans,

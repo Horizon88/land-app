@@ -1,6 +1,8 @@
 # Northern Idaho return corridors · 20.73
 
-Six native lidar layouts fell short. The best three-lot return and the four-lot reserve both reach 143.494384765625 m. The 6.505615234375 m deficit exceeds the 5 m discretion band. No lead, claim, tier, or scoring change. The [phone report](index.html) opens without loading the large [terrain layer](corridors.geojson).
+**Northern Idaho · `pending_regate` (v20.74).** The R0 mask excluded the Sweet Grass benchmark. These measurements apply only to the six layouts tested.
+
+Six native lidar layouts fell short. The best three-lot return and the four-lot reserve both reach 143.494384765625 m. The 6.505615234375 m deficit exceeds the 5 m discretion band. Claims, tiers and scoring are unchanged. The [phone report](index.html) opens without loading the large [terrain layer](corridors.geojson).
 
 ## Calibration before land
 
