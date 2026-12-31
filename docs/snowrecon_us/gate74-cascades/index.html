@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEARCH-GATE-2 · Oregon and Washington</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#183a34;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 18px 48px}h1{font:normal clamp(36px,6vw,60px)/1.03 Georgia;margin:14px 0;letter-spacing:-.04em}
+small,label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}p{max-width:65ch;margin:9px 0}
+section{display:grid;gap:18px;margin:24px 0}article{background:#123933;color:#fcfcf7;padding:20px;border-radius:16px;min-width:0}
+select,button{font:inherit;color:inherit;background:transparent;border:1px solid #71908a;padding:10px;border-radius:7px;cursor:pointer}
+select{width:100%;margin-top:6px;background:white;color:#153832}nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button:disabled{opacity:.4}h2{margin:6px 0;font-size:22px}aside{min-width:0;padding:8px 0;overflow-wrap:anywhere}
+strong{color:#8c441b}dl{display:grid;grid-template-columns:auto auto;margin:12px 0;font-size:15px}
+dt,dd{padding:7px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-weight:650;margin:0}
+summary{cursor:pointer;font-weight:600}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px}footer{border-top:1px solid #bacac0;padding-top:12px}
+@media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
+</style></head>
+<body><main><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; SEARCH-GATE-2</small>
+<h1>Returns below the snow floor</h1>
+<p>The snow floor applies to the upper slopes. A descent can finish below it. The new search recovered Sweet Grass, with 482.56 m of return on lidar.</p>
+<p id="result"></p>
+<p><strong>Partial coverage.</strong> These 10 m estimates rank routes for investigation. Only a site’s own snow fit and lidar can establish terrain suitability.</p>
+<section><article><label for="pick">Terrain rank · county · vertical</label>
+<select id="pick"></select><svg viewBox="0 0 350 224" role="img" aria-label="Descent in plan view, north up. White marks the top and gold marks the base."></svg>
+<nav><button id="back">Previous</button><span id="count"></span><button id="next">Next</button></nav></article>
+<aside id="details" aria-live="polite">Loading terrain…</aside></section>
+<h2>Earlier lidar checks</h2>
+<p>All 15 Washington layouts reproduced their measured returns. The longest was 89.96 m against a 150 m minimum. In Deschutes the two-lot comparison retained 261.41 m. Its terrain result alone cannot establish a lead.</p>
+<details><summary id="near">Snow-floor near misses</summary>
+<p>Each entry needs at least six stations and r² of 0.4 for R0. These records stay open for review.</p>
+<div id="fits" style="overflow-wrap:anywhere"></div></details>
+<footer>USGS 3DEP · GHCN SNOTEL · PAD-US · BLM Surface Management Agency · County parcels · OpenSkiMap
+<p>Operating terrain exclusions appear last. Distance alone cannot establish ownership or clear a resort check.</p></footer>
+</main><script>
+const $=id=>document.getElementById(id),pick=$('pick');
+function trace(path){
+ const factor=Math.cos(path[0][1]*Math.PI/180);
+ const xs=path.map(p=>p[0]*factor),ys=path.map(p=>-p[1]);
+ const mid=v=>(Math.max(...v)+Math.min(...v))/2;
+ const scale=Math.min(300/(Math.max(...xs)-Math.min(...xs)),160/(Math.max(...ys)-Math.min(...ys)));
+ const x=mid(xs),y=mid(ys),pts=xs.map((v,i)=>[175+(v-x)*scale,102+(ys[i]-y)*scale]);
+ const dot=(p,color)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+color+'"/>';
+ document.querySelector('svg').innerHTML='<path d="M20 34V16l-5 7m5-7 5 7" fill="none" stroke="white"/><polyline points="'+pts.join(' ')+'" stroke="#ffcd76" stroke-width="3" fill="none"/>'+dot(pts[0],'white')+dot(pts.at(-1),'#ffcd76')+'<g fill="white" font-size="14"><text x="15" y="50">N</text><text x="12" y="212">● Top</text><text x="338" y="212" text-anchor="end" fill="#ffcd76">● Base</text></g>';
+}
+fetch('cards.json').then(r=>r.json()).then(({rows,near,regions})=>{
+ $('result').textContent=regions.eor.toLocaleString()+' eastern Oregon routes and '+regions.cascades.toLocaleString()+' Cascades routes met the terrain screen. '+rows.filter(r=>r.land==='public corridor').length+' of the 40 shortlisted routes lie entirely on public land according to both federal maps.';
+ $('near').textContent=Object.keys(near).length+' snow-floor near misses';
+ for(const [key,{rank,fit}] of Object.entries(near)){
+  const item=document.createElement('p');
+  item.textContent=(rank?'#'+rank:'Chelan')+' · '+key.split('/')[1]+' · n = '+fit.n+', r² = '+(fit.r2??'unknown')+' · '+fit.stations.map(v=>v.ghcn).join(', ');
+  $('fits').append(item);
+ }
+ rows.forEach((r,i)=>pick.add(new Option('#'+r.ordinal+' · '+r.county_name+' · '+r.return_m.toFixed(1)+' m',i)));
+ function show(i){
+  pick.selectedIndex=i;
+  const r=rows[i];
+  trace(r.path);
+  $('count').textContent=(i+1)+' of '+rows.length;
+  $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
+  $('details').innerHTML='<small>'+(r.region==='eor'?'Eastern Oregon':'Cascades')+' · '+r.land+'</small><h2>'+r.county_name+' County</h2><strong>'+r.rule10+'</strong>'+
+  (r.land==='map disagreement'?'<p>PAD-US covers the line. BLM leaves '+r.sma_uncovered_m+' m uncovered. No parcel contains the base or half the line.</p>':'')+
+  (r.base_fit?'<p>Base '+r.base_lot+' · '+r.base_fit.status+' · n = '+r.base_fit.n+', r² = '+r.base_fit.r2+'. Recorded improvements $'+r.improvement.toLocaleString()+'. Common ownership unknown.</p>':'')+
+  (r.boundary?'<p>Public overlap depth exceeds 5 m on the base lot. PAD-US measured '+r.boundary.sources.pad.depth_m+' m and BLM measured '+r.boundary.sources.sma.depth_m+' m.</p>':'')+
+  (r.tribal_coverage.length?'<p>The full route lies within a mapped tribal area. Title remains unverified.</p>':'')+
+  '<dl>'+[['Return drop',r.return_m],['Median estimate',r.rank_m],['25–45° rise',r.upper_m],['Upper high point',r.high_m],['Local snow floor',r.floor_m],['Base elevation',r.bottom_m],['Operating terrain gap',r.operating_distance_m]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v.toFixed(1)+' m</dd>').join('')+'</dl>'+
+  '<details><summary>Exact measurements</summary>'+
+  (r.getting_there_km?'<p>Getting there · '+Object.entries(r.getting_there_km).map(([k,v])=>k+' '+v+' km').join(' · ')+'</p>':'')+'<p>'+r.return_m+' m return from '+r.top_m+' m to '+r.bottom_m+' m. Upper rise '+r.upper_m+' m within 500 m. Nearest qualifying node floor '+r.floor_m+' m from '+r.n+' stations, r² '+r.r2+'. Operating terrain gap '+r.operating_distance_m+' m.</p><p>'+(r.parcel_retry?'Parcel check pending ('+r.parcel_retry+')':r.intersections.length+' parcel intersections')+'. '+(r.sma_retry?'Federal check pending ('+r.sma_retry+')':r.sma.join(', '))+'.</p></details>';
+ }
+ pick.onchange=()=>show(pick.selectedIndex);$('next').onclick=()=>show(pick.selectedIndex+1);$('back').onclick=()=>show(pick.selectedIndex-1);show(0)
+}).catch(()=>$('details').textContent='Could not load terrain. Reload to retry.');
+</script></body></html>

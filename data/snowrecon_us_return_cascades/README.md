@@ -1,8 +1,6 @@
 # Return-first search in eastern Oregon and the Cascades
 
-**Regional verdict pending_regate (v20.74)**
-
-The earlier mask excluded the Sweet Grass benchmark. Regional conclusions are suspended until the corrected search runs.
+**Historical screen.** [SEARCH-GATE-2](../snowrecon_us_gate74_cascades/README.md) supersedes the regional verdict. The old mask missed Sweet Grass. Coverage remains partial.
 
 [Phone inspector](../../docs/snowrecon_us/return-cascades/index.html) · 31 December 2026
 
