@@ -2080,16 +2080,22 @@ def check_registry_worklist():
 
 
 def check_crb_station():
-    """Run 138 is limited to the three public control diagnostics."""
+    """Pin only reviewed survey data, exports and the five phone captures."""
     import hashlib
     digest = hashlib.sha256()
-    for suffix in ("json", "html"):
-        path = DOCS / ("snowrecon_crb_station." + suffix)
+    name = "snowrecon_crb_station"
+    for path in (DOCS / (name + ".json"), DOCS / (name + ".html"),
+                 DOCS.parent / "data" / (name + ".csv"), DOCS.parent / "data" / (name + "_ledger.csv"),
+                 DOCS.parent / "data" / (name + "_review.csv")):
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "699c09020d33f19fb4cd0905c5af1885adec93366b7008a1880574da058574f2", "Run 138 control evidence")
-
+    images = sorted((DOCS / "evidence/run138").iterdir())
+    require(0 < len(images) <= 5, "Run 138 phone evidence")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 350000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "28ce737fb44daf4d216d5dc0161287e434f1cb5e89c3d2b5530e89cdaaa6171d", "Run 138 evidence")
 
 def check_crb_belt():
     """Pin only reviewed survey data, exports and the five phone captures."""
