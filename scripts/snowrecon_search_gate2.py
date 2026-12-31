@@ -1,6 +1,9 @@
 """SEARCH-GATE-2. Coordinates in metres. Grid hints never enter the route graph."""
 
+from functools import lru_cache
+import json
 import numpy as np
+import snowrecon_ak_snowfit as ak
 import shapely as sh
 from shapely.ops import transform
 from pyproj import Geod
@@ -23,8 +26,40 @@ def floor_status(f):
     return "no_R0_floor"
 
 
+@lru_cache(None)
+def _ak_inventory():
+    # us.inventory filters by the lower-48 state list. Join the separately
+    # reviewed AK observations by station triplet, preserving their fit order.
+    base = json.loads(ak.OUT.read_text())
+    observations = json.loads(
+        ak.OUT.with_name("snowrecon_us_ak_snowfit_2.json").read_text()
+    )
+    locations = {s["id"]: s for s in base["stations"]}
+    return [
+        {**locations[s["id"]], **s}
+        for s in observations["stations"]
+        if s["eligible"] and s["source"] == "ghcn" and s["ghcn_id"].startswith("USS")
+    ]
+
+
 def site_fit(geometry):
     """Use each final clipped WGS84 footprint, never a parent or grid fit."""
+    point = geometry.centroid
+    if point.y > 50:  # Alaska is the only US state north of 50°.
+        stations = _ak_inventory()
+        # Same WGS84 distance and radius as the Alaska inventory, after
+        # transforming the usable EPSG:3338 footprint to WGS84.
+        f = ak.local(stations, point.y, point.x)
+        ids = {s["id"]: s["ghcn_id"] for s in stations}
+        return dict(
+            lat=point.y,
+            lon=point.x,
+            n=f["n"],
+            stations=[dict(id=i, ghcn=ids[i]) for i in f["stations"]],
+            r2=f["r2"],
+            floor_m=f["floor_m"],
+            status=floor_status(f),
+        )
     f = footprint_fit(geometry)
     return dict(f, status=floor_status(f))
 
@@ -198,7 +233,32 @@ def sort_key(v):
     return (v["land"] == EXCLUDED, -(v["rank_m"] or 0))
 
 
-def decision(row, fit, *, native_verified, lots, cat_clear, descent_clear, land):
+def steep_discretion(row, cat_clear, descent_clear, discretion_with_steep_review=False):
+    """Optional terrain comparison. Site eligibility remains in decision()."""
+    if (
+        discretion_with_steep_review
+        and row["steep_sustained"]
+        and cat_clear
+        and descent_clear
+        and row["transport"]
+    ):
+        # Compare only. Preserve all original gates and the exact margin.
+        reviewed = us.evaluate(dict(row, steep_sustained=False))
+        return reviewed["tier"] == "discretion"
+    return False
+
+
+def decision(
+    row,
+    fit,
+    *,
+    native_verified,
+    lots,
+    cat_clear,
+    descent_clear,
+    land,
+    discretion_with_steep_review=False
+):
     """S4–6. No alternate scoring or changes to the shared gates."""
     if land == EXCLUDED:
         return land
@@ -218,6 +278,8 @@ def decision(row, fit, *, native_verified, lots, cat_clear, descent_clear, land)
         and descent_clear
     ):
         return "steep terrain review"
+    if steep_discretion(row, cat_clear, descent_clear, discretion_with_steep_review):
+        return "discretion_with_steep_review"
     if result["tier"] == "pass" and not (
         cat_clear and descent_clear and land == "clear"
     ):
