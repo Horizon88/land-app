@@ -1,8 +1,6 @@
 # Eastern Oregon snow-floor search
 
-**Regional verdict pending_regate (v20.74)**
-
-The earlier mask excluded the Sweet Grass benchmark. Regional conclusions are suspended until the corrected search runs.
+**Historical screen.** [SEARCH-GATE-2](../snowrecon_us_gate74_cascades/README.md) supersedes the regional verdict. The old mask missed Sweet Grass. Coverage remains partial.
 
 [Open the grid inspector](../../docs/snowrecon_us/eor-mask/index.html). Checked 2026-12-31. No layout advanced to lidar in the earlier screen. The highest usable vertical on a new individual lot was 68.33710715756706 m on Baker 10S35VE00300. That is 81.66289284243294 m below 150 m. These are 10 m screening results only. No passes, lead cards, claims, scores or tiers were added.
 
