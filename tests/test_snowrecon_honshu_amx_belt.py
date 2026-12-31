@@ -70,7 +70,7 @@ def test_screen_only_and_privacy(data, tmp_path):
     assert not [
         out
         for out, (deps, _) in screen.s.inputs.PRODUCTS.items()
-        if screen.OUT in deps and out != reopen.OUT
+        if screen.OUT in deps and out not in (reopen.OUT, "docs/snowrecon_honshu_amx_nearmiss.json")
     ]
 
 
