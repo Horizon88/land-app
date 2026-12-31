@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
 SNOW_R141 = "docs/snowrecon_snow_r141.json"
 FREE_BASE = "docs/snowrecon_free_base.json"
 TBAR_ROAD = "docs/snowrecon_tbar_road.json"
@@ -351,8 +352,11 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
+                     "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
+                     "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
     SNOW_R141: ((FREE_BASE, TBAR_ROAD, POLICY, LANDUSE, G02_22,
-                  "data/snowrecon_r141_observations.json", "docs/snowrecon_snow_r141_method.md",
+                  SNOW_OBS_R141, "docs/snowrecon_snow_r141_method.md",
                   "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_trials_r141.py",
                   "scripts/snowrecon_pool_r141.py", "scripts/snowrecon_free_base.py",
                   "scripts/snowrecon_crb_station.py", "scripts/snowrecon_crb_belt.py",

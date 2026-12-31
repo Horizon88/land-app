@@ -2092,7 +2092,7 @@ def check_snow_r141():
     refs = [ref for x in d["sites"].values() for ref in x["refs"]]
     refs.extend(x["ref"] for x in d["neighbours"]["parcels"].values())
     require(all(set(ref) == {"所在", "地番"} for ref in refs), "Run 141 parcel references")
-    require(digest.hexdigest() == "dd720302b79c900cd74fc33179720c5078471ad57b40e744a866ecd5afafb26e", "Run 141 evidence")
+    require(digest.hexdigest() == "c766e203d19af9ba779fb17db8edcb5251b3b358fae91423a6828c051f3925c8", "Run 141 evidence")
 
 
 def check_free_base():

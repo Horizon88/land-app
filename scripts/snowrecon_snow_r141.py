@@ -277,7 +277,8 @@ def evaluate(a, raw, loo):
 
 
 def observations():
-    return json.loads((r.ROOT / "data/snowrecon_r141_observations.json").read_bytes())
+    product = r.inputs.SNOW_OBS_R141
+    return r.inputs.payload(product, json.loads((r.ROOT / product).read_bytes()))
 
 
 def evidence(raw, neighbour):
@@ -354,6 +355,18 @@ def main():
     from functools import lru_cache
     import snowrecon_trials_r141 as b
     import snowrecon_pool_r141 as c
+
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--observations", action="store_true")
+    if parser.parse_args().observations:
+        product = r.inputs.SNOW_OBS_R141
+        raw = extract()
+        if (r.ROOT / product).exists():
+            assert raw == observations(), "source drift, review before replacing pins"
+        r.save(r.ROOT / product, r.inputs.stamped(product, raw))
+        return
 
     with r.guard(), patch.object(b.lidar, "load", b.belt.load), patch.object(
         core, "transformer", lru_cache(96)(core.transformer)

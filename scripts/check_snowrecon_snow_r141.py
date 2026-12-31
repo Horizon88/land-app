@@ -85,6 +85,7 @@ def native(data):
 
 def check():
     d = r.read("snow_r141")
+    assert not changes(r.inputs.SNOW_OBS_R141)
     assert not changes(r.inputs.SNOW_R141)
     census = c.census()
     assert census == d["census"] and census["widened"]
