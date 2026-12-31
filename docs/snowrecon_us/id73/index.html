@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Idaho return corridors</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px 72px;max-width:1024px;background:#f2f5f1;color:#162f32;font:16px/1.48 system-ui;overflow-wrap:anywhere}header{background:#143637;color:#fff;padding:clamp(18px,4vw,40px);border-radius:18px}h1{font:normal clamp(30px,6vw,54px)/1.06 Georgia;margin:14px 0}h2{margin:34px 0 12px}strong,summary{font-weight:650}small{display:block;font-size:14px;line-height:1.55}header small{letter-spacing:2px;color:#bde4cf}nav{display:flex;gap:14px;flex-wrap:wrap;margin:15px 0}a{color:#00635d;text-underline-offset:3px}details,aside{background:white;border:1px solid #d8e2dd;border-radius:12px;margin:10px 0;padding:14px}aside{border-left:5px solid #c98832}summary{cursor:pointer}summary small{font-weight:450;color:#536464;margin-top:4px}article{padding:14px 0;border-top:1px solid #ccd9d6;margin-top:14px}article p{margin:6px 0}details[open]>summary{color:#096159}.warn{color:#844015}.muted{color:#526968}#ut,#id{font-variant-numeric:tabular-nums}.num{font-family:ui-monospace,monospace;font-size:14px}footer{margin-top:28px}
+</style>
+<style>
+button{background:#e0efe8;color:#143637;padding:10px 16px;border:1px solid #8eada0;border-radius:8px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#143637;color:white}
+article{padding:16px;background:white;border-radius:12px;margin:14px 0}
+article small{margin-top:7px}
+.controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+details{margin:8px 0}summary{cursor:pointer}
+</style>
+<header><small>SNOWRECON &nbsp; / &nbsp; IDAHO &nbsp; / &nbsp; 20.73</small>
+<h1>Where the return runs short</h1>
+Six layouts measured on 1 m lidar. The best return reaches 143.494384765625 m, missing the 150 m gate by 6.505615234375 m. No new lead.</header>
+<nav><a href="#blocks">Layouts</a><a href="#top">Top 40</a><a href="corridors.geojson">All corridors</a><a href="index.json">Evidence</a><a href="meter.json">Disk &amp; transfer</a></nav>
+<h2>From terrain to parcels</h2>
+<p>11,593 snow nodes yielded 6,994 distinct bottoms. We cited 39 earlier footprints. Of the 40 longest remaining corridors, 27 were public only, 11 had no qualifying parcel and two reached the block review. A corridor is a coarse screen only.</p>
+<details><summary>How much did lidar change the result?</summary>
+<p>Across four Idaho controls, the 1 m return was 49–90% of the longest coarse return before the upper test. At Sweet Grass the qualified 405.627197265625 m path crosses the measured 482.558837890625 m benchmark route. <a href="calibration.json">Exact controls</a></p></details>
+<h2 id="blocks">Parcel checks</h2>
+<p>Keep, Pass and Pin save your review on this device. They do not change a terrain result. Ownership class is shown where available. Deed restrictions, easements, winter access, affiliation and sale status remain unverified.</p>
+<section id="cards"></section>
+<h2 id="top">Top 40 · coarse returns</h2>
+<section id="rows"></section>
+<script>
+const text=(el,tag,s,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=s;el.append(n);return n}
+const travel=(el,t)=>text(el,'small','Getting there · km · '+Object.entries(t).map(([k,v])=>({strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'50k',city100k:'100k'}[k]||k)+' '+v).join(' · '),'muted')
+const fit=f=>'n '+f.n+' · r² '+f.r2+' · floor '+(f.floor_m==null?'unavailable':f.floor_m+' m')
+function layout(el,j,v,extra=''){
+ const a=document.createElement('article');el.append(a)
+ text(a,'strong',extra+j+' · '+v.status)
+ text(a,'small',fit(v.fit))
+ if(v.return_m!=null){
+ text(a,'p','Return '+v.return_m+' m · margin '+v.margin_m+' m · vertical above floor '+v.vertical_m+' m · '+v.days+' days · road '+v.road_m+' m')
+ const e=v.exposure.avalanche_exposure
+ text(a,'small','Over 35° '+v.steep_pct+'% · longest run '+v.steep_max_run_m+' m · exposure above return '+(e?e.area_m2+' m²':'unavailable')+' · clear cat / return '+v.clear.cat+' / '+v.clear.return)
+ if(v.steep_max_run_m>=100)text(a,'small','Steep terrain review. Check the mapped cat route and return.','warn')
+ if(v.high_corner)text(a,'small','Highest 1 m cell along public edge '+(v.high_corner.high_m==null?'unavailable':v.high_corner.high_m+' m'))
+ const misses=Object.entries(v.gates).filter(([k,g])=>!g.pass&&k!=='steep').map(([k,g])=>k+' '+g.margin)
+ if(misses.length)text(a,'small','Gate margins · '+misses.join(' · '),'warn')
+ const link=text(a,'a','Mapped lines');link.href=v.lines
+ }
+ if(v.citation)text(a,'small','Earlier exact set · '+v.citation)
+ travel(a,v.travel_km)
+}
+function controls(el,id){
+ const bar=text(el,'div','','controls'), key='id73:'+id
+ const state=JSON.parse(localStorage.getItem(key)||'{}')
+ const update=()=>{for(const b of bar.children)b.setAttribute('aria-pressed',String(b.textContent==='Pin'?!!state.pin:state.choice===b.textContent))}
+ for(const action of ['Keep','Pass','Pin']){
+  text(bar,'button',action).onclick=()=>{
+   if(action==='Pin')state.pin=!state.pin
+   else state.choice=action
+   localStorage.setItem(key,JSON.stringify(state));update()
+  }
+ }
+ update()
+}
+fetch('index.json').then(r=>r.json()).then(data=>{
+ for(const d of data.blocks){
+  const el=text(document.querySelector('#cards'),'section','')
+  const lot=d.contacts[d.root]
+  text(el,'h3',d.county+' · block '+d.block+' · '+d.root)
+  text(el,'p',lot.kind.replaceAll('_',' ')+' · '+(lot.market==null?'value unknown':'gross value $'+lot.market.toLocaleString('en-US'))+' · improvements unknown')
+  text(el,'p',d.block===2?'The base parcel alone lacks forest contact. Same-record neighbours reach the edge. The earlier singleton returned '+d.prior.return_m+' m.':d.reason)
+  for(const [s,c] of Object.entries(lot.cuts))text(el,'small',s.toUpperCase()+' · overlap '+c.area_m2+' m² · depth '+c.depth_m+' m · '+c.status.replaceAll('_',' '))
+  travel(el,d.travel_km)
+  for(const [j,v] of Object.entries(d.layouts)){
+   layout(el,j,v,v.reserve?'Reserve · ':'')
+   if(v.lines){
+    const a=el.lastElementChild
+    text(a,'small','Clear routes · '+Object.entries(v.clear).map(([k,b])=>k+' '+(b?'yes':'no')).join(' · '))
+    controls(a,j)
+   }
+  }
+ }
+ for(const v of data.top){
+  const el=text(document.querySelector('#rows'),'details','')
+  text(el,'summary',v.rank+' · '+Object.keys(v.services).join(', ')+' · '+v.return_m+' m')
+  text(el,'p',v.land+' · '+v.length_m+' m long · '+v.outside_public_m+' m outside mapped public land')
+  text(el,'small','Top '+v.top_m+' m · base '+v.bottom_m+' m · '+fit(v))
+  text(el,'small','Upper '+v.upper_m+' m · steep share '+v.steep_pct+'%')
+  for(const l of v.lots)text(el,'p',l.parcel+' · '+l.length_m+' m on lot · '+(l.base?'contains base':'without base')+' · PAD depth '+l.overlap.depth_m+' m · '+l.reason)
+ }
+})
+</script>
