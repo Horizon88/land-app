@@ -66,12 +66,18 @@ export async function attach(map, region, id, fallback, host = map) {
     host.on('add remove', sync);
     sync();
   }
+  const stage = map.getContainer().closest('.map-deck');
+  stage?.addEventListener('parcel-visibility', refresh, {signal});
   const active = new Map();
   let revision = 0;
   async function refresh() {
     // A queued moveend can fire after Leaflet removes the map panes.
     if (signal.aborted) return;
     const token = ++revision;
+    if (stage?.classList.contains('hide-parcels')) {
+      message('');
+      return;
+    }
     const bounds = map.getBounds().pad(0.12);
     const visible = map.getZoom() >= 11;
     const keys = visible ? tiles.filter(([,x,y,X,Y]) =>

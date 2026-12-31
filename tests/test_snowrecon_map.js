@@ -2252,3 +2252,20 @@ test('Bitterroot swipe loads its own cadastral lines and fits the highlighted pl
   assert.deepEqual(layers,[['MultiLineString',1.35],['Polygon',3]]);
   assert.equal(fits,1);
 });
+
+test('land overlays default to context only and stay in this tab across presets and links', () => {
+  const local = memoryStorage(), session = memoryStorage();
+  function open(tab) {
+    const {api, sandbox} = client(local);
+    sandbox.sessionStorage = tab;
+    return api;
+  }
+  const api = open(session);
+  const flags = ({parcels,parks,stateLand}) => [parcels,parks,stateLand];
+  assert.deepEqual(flags(api.readLayers()), [true,false,false]);
+  api.saveLayers({...api.readLayers(), parcels:false, parks:true});
+  assert.deepEqual(flags(open(session).readLayers('#snowrecon?layers=route')), [false,true,false]);
+  api.saveLayers({...api.withPreset(api.readLayers(),'clean'),stateLand:true});
+  assert.deepEqual(flags(open(session).readLayers()), [false,true,true]);
+  assert.deepEqual(flags(open(memoryStorage()).readLayers()), [true,false,false]);
+});
