@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Terrain before roads · Hokkaido 146</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #152f37;
+      font: 16px/1.55 system-ui;
+      overflow-wrap: anywhere;
+    }
+    main,
+    header {
+      max-width: 1040px;
+      margin: auto;
+      padding: 22px 16px;
+    }
+    header {
+      background: #153d43;
+      color: white;
+      border-radius: 0 0 18px 18px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-size: clamp(31px, 5vw, 54px);
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+    }
+    h2 {
+      line-height: 1.15;
+      font-size: 22px;
+    }
+    small {
+      letter-spacing: 0.12em;
+      font-weight: 650;
+      color: #bfeadf;
+    }
+    a,
+    summary {
+      color: #12645d;
+      font-weight: 650;
+    }
+    section,
+    details {
+      background: white;
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid #dae1dd;
+      margin-bottom: 16px;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+    }
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #aabeb8;
+      border-radius: 9px;
+      padding: 9px;
+      color: inherit;
+      background: white;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      font-size: 14px;
+      margin: 1px;
+    }
+    button[aria-pressed="true"] {
+      background: #185456;
+      color: white;
+    }
+    svg {
+      display: block;
+      background: #edf1f1;
+      border-radius: 10px;
+      margin: 12px 0;
+      width: 100%;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #stats div {
+      flex: 1;
+      min-width: 125px;
+      background: #234f53;
+      border-radius: 8px;
+      padding: 9px;
+      color: #c6ded8;
+      font-size: 13px;
+    }
+    b {
+      display: block;
+      font-size: 24px;
+      color: white;
+    }
+    #closure article {
+      border-top: 1px solid #d3e0dc;
+      padding: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    p,
+    li,
+    article {
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #dae1dd;
+      text-align: left;
+      padding: 6px 2px;
+    }
+    td:last-child {
+      text-align: right;
+    }
+    #legend {
+      font-size: 13px;
+      color: #345864;
+    }
+    #evidence {
+      margin: 12px 0 0;
+    }
+    #evidence strong {
+      color: #995522;
+    }
+    @media (min-width: 800px) {
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 18px;
+      }
+      header,
+      main {
+        padding: 32px;
+      }
+    }
+  </style>
+  <header>
+    <small>HOKKAIDO　 /　 SURVEY 146</small>
+    <h1>Terrain before roads</h1>
+    <p id="intro">Rechecking the two unfinished queues…</p>
+    <div id="stats"></div>
+  </header>
+  <main>
+    <div class="grid">
+      <section>
+        <h2>Snow zone and terrain</h2>
+        <div id="buttons">
+          <button aria-pressed="true">Prescreen</button
+          ><button aria-pressed="true">Potential</button
+          ><button aria-pressed="true">Blockers</button>
+        </div>
+        <svg
+          id="map"
+          viewBox="0 0 410 304"
+          aria-label="Western Hokkaido terrain and parcel constraints"
+        ></svg>
+        <p id="legend">
+          Dark dots mark lots reaching the native queue in the strict snow zone.
+          Green marks a sampled fall line of at least 150 m at 15–25°. Amber
+          marks cells with a recorded land hold. A dark ring locates the
+          selected area. North is up.
+        </p>
+        <p>
+          The map shows the strict zone near Niseko and Rusutsu. No Furano cell
+          passed the strict snow tests. These 1 km mesh cells describe terrain,
+          not parcel boundaries or leads.
+        </p>
+      </section>
+      <section>
+        <h2>20 nearest areas to inspect</h2>
+        <label for="pick">Distance to Niseko or Rusutsu</label
+        ><select id="pick"></select>
+        <div id="evidence"></div>
+      </section>
+    </div>
+    <section>
+      <h2>Where the search stopped</h2>
+      <div id="stops"></div>
+    </section>
+    <details>
+      <summary>Potential cells · blocking hectares</summary>
+      <div id="areas"></div>
+      <p>
+        Hectares are clipped whole-lot footprints. Within each category
+        overlapping parcels count once. A lift failure applies to one
+        configuration. Its land may also appear in an alternative. Don’t sum
+        across categories. No classified-road test was reached.
+      </p>
+    </details>
+    <details>
+      <summary>Municipal forest holds and earlier claims</summary>
+      <div id="forest"></div>
+    </details>
+    <details>
+      <summary>Ten 共和町 configurations · discretion and neighbours</summary>
+      <p>
+        All have five lots. Adding one or two gives six or seven, above the cap.
+        No eligible addition exists for a relief or road test. Grouping in Japan
+        requires a registry lookup. None was requested.
+      </p>
+      <div id="closure"></div>
+    </details>
+    <details>
+      <summary>Controls and interpretation</summary>
+      <div id="checks"></div>
+      <p>
+        Coarse relief is an optimistic estimate across the connected parcel
+        graph, including an 18 m buffer. We checked the native elevation range
+        before rejecting low estimates. A void is unresolved. Lift bounds relax
+        the inset to its enclosing rectangle. An actual lift must stay inside
+        the inset.
+      </p>
+      <p>
+        Terrain cells use 33 × 33 sample centres and monotone transects along
+        rows, columns and diagonals. The shortlist uses the line with the
+        greatest screened length in each qualifying cell. A mesh line cannot
+        establish CR-B continuity, a legal crossing, steep-terrain avoidance,
+        winter access or resort affiliation. No feedback was inferred from the
+        earlier surveys.
+      </p>
+    </details>
+    <p>
+      Which blocker would you relax first: road reach above 1,000 m, the 道有林
+      hold, or the snow zone (towards the wide rule or Furano)?
+    </p>
+    <a href="snowrecon_r146.json">Measurement ledger</a> ·
+    <a href="snowrecon_r146_method.md">Method</a> ·
+    <a href="snowrecon_r145.html">Snow evidence</a>
+    <p>
+      GSI, MLIT, MOJ, Hokkaido, JMA, © OpenStreetMap contributors and
+      Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 and © Airbus Defence and
+      Space GmbH 2014–2018, provided under COPERNICUS by the European Union and
+      ESA).
+    </p>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r146.json")).json(),
+      { cells, top } = d.mesh,
+      F = (n) => n.toLocaleString("en-US"),
+      sum = (k) => Object.values(d.counts).reduce((s, v) => s + (v[k] || 0), 0),
+      table = (a) =>
+        "<table>" +
+        a
+          .map(([k, v]) => "<tr><td>" + k + "</td><td>" + v + "</td></tr>")
+          .join("") +
+        "</table>",
+      items = (o) => table(Object.entries(o));
+    $("intro").textContent =
+      "No qualifying return. The best median was " +
+      d.highest[0][0] +
+      " m against 150 m. No configuration reached the road test.";
+    $("stats").innerHTML = [
+      ["Sets reviewed", 587095],
+      ["Native lift checks", d.ledger.length - sum("void")],
+      ["Lift fits", sum("fit")],
+      ["Road tiles requested", d.limits.newRoad],
+    ]
+      .map(([k, v]) => "<div><b>" + F(v) + "</b>" + k + "</div>")
+      .join("");
+    const xy = (u, v) => [(u - 140.24) * 384, (43.23 - v) * 526],
+      point = (c) =>
+        xy(
+          100 + (c.slice(2, 4) * 80 + c[5] * 10 + Number(c[7]) + 0.5) / 80,
+          (c.slice(0, 2) * 80 + c[4] * 10 + Number(c[6]) + 0.5) / 120,
+        );
+    const entries = Object.entries(cells);
+    $("map").innerHTML =
+      [
+        ["Potential", "#17826b", (x) => x.drop >= 150],
+        [
+          "Blockers",
+          "#cf8237",
+          (x) =>
+            Object.keys(x.ha || {}).some(
+              (k) =>
+                !["screen clear", "fit", "land", "cross", "void"].includes(k),
+            ),
+        ],
+        ["Prescreen", "#152f37", (x) => x.prescreenLots > 0],
+      ]
+        .map(
+          ([k, color, show]) =>
+            '<g id="g' +
+            k +
+            '">' +
+            entries
+              .filter(([c, x]) => show(x))
+              .map(([c, x]) => {
+                const [u, v] = point(c);
+                if (k === "Prescreen")
+                  return '<circle cx="' + u + '" cy="' + v + '" r="1.55"/>';
+                return (
+                  '<rect x="' +
+                  (u - 2.3) +
+                  '" y="' +
+                  (v - 2.05) +
+                  '" width="4.6" height="4.1" fill="' +
+                  color +
+                  '"/>'
+                );
+              })
+              .join("") +
+            "</g>",
+        )
+        .join("") +
+      '<circle id="here" r="7" fill="none" stroke="#152f37" stroke-width="2"/>';
+    for (const btn of $("buttons").children)
+      btn.onclick = () => {
+        let on = btn.getAttribute("aria-pressed") === "true";
+        $("g" + btn.textContent).style.display = on ? "none" : "";
+        btn.setAttribute("aria-pressed", !on);
+      };
+    $("pick").innerHTML = top
+      .map(
+        (i, j) =>
+          '<option value="' +
+          i +
+          '">' +
+          (j + 1) +
+          " · " +
+          i +
+          " · " +
+          cells[i].near.toFixed(2) +
+          " km</option>",
+      )
+      .join("");
+    function show() {
+      const id = top.includes(location.hash.slice(1))
+          ? location.hash.slice(1)
+          : top[0],
+        x = cells[id],
+        p = x.candidate,
+        [u, v] = point(id);
+      $("here").setAttribute("cx", u);
+      $("here").setAttribute("cy", v);
+      $("pick").value = id;
+      $("evidence").innerHTML =
+        "<p>" +
+        p.drop +
+        " m drop at " +
+        p.line[2] +
+        "°. <strong>" +
+        x.outside_m +
+        " m of " +
+        x.length_m +
+        " m outside screened lots.</strong></p><p>Samples · " +
+        p.samples[0] +
+        " DEM1A, " +
+        p.samples[1] +
+        " coarse GSI, " +
+        p.samples[2] +
+        " Copernicus.</p>" +
+        table(Object.entries(x.ha).map(([k, v]) => [k, v.toFixed(3) + " ha"])) +
+        "<details><summary>Getting there · straight line</summary>" +
+        table(
+          Object.entries(x.travel).map(([k, [name, km]]) => [
+            k + " · " + name,
+            km.toFixed(2) + " km",
+          ]),
+        ) +
+        "</details>";
+      document.body.dataset.ready = id;
+    }
+    window.onhashchange = show;
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    $("stops").innerHTML =
+      table([
+        ["Queue from Run 145", "34,983"],
+        ["Earlier incomplete terrain", "552,112"],
+        ["Native range below 145 m", F(d.below)],
+        ["Native coverage incomplete", F(d.missing + sum("void"))],
+        ...[
+          "land",
+          "cross",
+          "pitch",
+          "average",
+          "short",
+          "gain",
+          "lattice points",
+          "fit",
+          "complete",
+          "bases",
+          "capped",
+        ].map((k) => [k, F(sum(k))]),
+      ]) +
+      "<p>Zero sets passed the return, so none advanced to snow qualification or road checks. Complete counts sets with all 16 return grids. Bases count distinct tested starts within each configuration. Capped counts sets with more than 200 fitting pairs. No new DEM tiles were needed.</p>";
+    $("areas").innerHTML = table(
+      Object.entries(d.hectares)
+        .map(([k, v]) => [k, v.toFixed(3) + " ha"])
+        .concat([["Road reach", "untested"]]),
+    );
+    $("forest").innerHTML =
+      '<p>Hokkaido suspended <a href="' +
+      d.forest.page +
+      '">forest downloads</a> for maintenance. OSM did not establish coverage. All 21,768 lots remain held.</p>' +
+      table(
+        Object.entries(d.forest.towns).map(([k, x]) => [
+          k,
+          x.held + " held · " + x.released + " released",
+        ]),
+      ) +
+      "<h3>Earlier claims</h3>" +
+      items(d.claims);
+    $("closure").innerHTML = Object.entries(d.closures)
+      .map(
+        ([id, x]) =>
+          '<article><a href="index.html?plot=' +
+          id +
+          '#snowrecon-r145">' +
+          id.slice(0, 12) +
+          " · Plot Swipe ↗</a><br>Return " +
+          x.median +
+          " m (" +
+          x.margins.median +
+          " m), p25 " +
+          x.p25 +
+          " m (" +
+          x.margins.p25 +
+          " m), road " +
+          x.road +
+          " m (" +
+          x.margins.road +
+          " m). No discretion. Five lots · zero additions.<details><summary>" +
+          Object.keys(x.contacts).length +
+          " contacts</summary>" +
+          table(
+            Object.entries(x.contacts).map(([i, t]) => [
+              i.slice(0, 12),
+              t.status + " · " + t.gap + " m",
+            ]),
+          ) +
+          "</details></article>",
+      )
+      .join("");
+    $("checks").innerHTML = table(
+      Object.entries(d.controls).map(([k, v]) => [k, v.relief + " m relief"]),
+    );
+    show();
+  </script>
+</html>
