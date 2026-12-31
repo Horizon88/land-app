@@ -1,0 +1,30 @@
+{
+  "AK-MOA-D9A9220DB6A9525A": [
+    "Rank 460 \u00b7 AK-0 unverified. 7 of 37 GHCN stations within 60 km \u00b7 r\u00b2 0.33872380773015465, below 0.4. No snow floor or lidar measurement.",
+    "Distances in km \u00b7 airstrip 8.4, public airport 17.4, airline 18.8, major 19.7, town 27.9, 50k city 27.9, 100k city 27.9."
+  ],
+  "AK-MOA-5F67FD5B1B93292F": [
+    "Rank 484 \u00b7 AK-0 unverified. 7 of 37 GHCN stations within 60 km \u00b7 r\u00b2 0.00024442792459404415, below 0.4. No snow floor or lidar measurement.",
+    "Distances in km \u00b7 airstrip 3.0, public airport 3.0, airline 48.9, major 53.5, town 27.2, 50k city 27.2, 100k city 27.2."
+  ],
+  "AK-MOA-FF6F686961D194B8": [
+    "Rank 491 \u00b7 AK-0 unverified. 7 of 37 GHCN stations within 60 km \u00b7 r\u00b2 0.33872380773015465, below 0.4. No snow floor or lidar measurement.",
+    "Distances in km \u00b7 airstrip 7.9, public airport 18.0, airline 18.2, major 19.3, town 27.6, 50k city 27.6, 100k city 27.6."
+  ],
+  "AK-MOA-332BFF46279C2931": [
+    "Rank 520 \u00b7 AK-0 unverified. 7 of 37 GHCN stations within 60 km \u00b7 r\u00b2 0.33872380773015465, below 0.4. No snow floor or lidar measurement.",
+    "Distances in km \u00b7 airstrip 8.0, public airport 18.0, airline 18.1, major 19.6, town 26.8, 50k city 26.8, 100k city 26.8."
+  ],
+  "RICH-UT-WEBER-230110017": [
+    "Five-lot follow-up \u00b7 all 42 options return 145.732666015625 m, 4.267333984375 m short. Discretion only. Rank 151 touches at a corner on 230110010 and has a different recorded block."
+  ],
+  "MT-U19": [
+    "Five-lot follow-up \u00b7 35 options. The limiting gate is the 15\u201325\u00b0 return. Best 144.5655517578125 m, 5.4344482421875 m short. No same-owner recovery."
+  ],
+  "MT-U08": [
+    "Only 13117733101030000 retains a floor. Capacity 0.0 days. Neither the other single nor the pair qualifies for measurement. No same-owner recovery."
+  ],
+  "ASM-MT-25DD0E4B1540D163": [
+    "No qualifying 1 m source \u00b7 zero USGS DEM tiles. Powell QL2 passed only one of two controls. The second return differed by 0.935302734375 m. Phase 6 has no published DEM."
+  ]
+}

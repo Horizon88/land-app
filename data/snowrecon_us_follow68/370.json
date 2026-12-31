@@ -1,0 +1,3892 @@
+{
+  "rank": 370,
+  "best": "13127432101010000+13127432101040000",
+  "outcome": "no_same_owner_recovery",
+  "layouts": {
+    "13127432101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 1473196,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 114.3934326171875,
+      "margin_m": -35.6065673828125,
+      "relief_m": 322.473388671875,
+      "steep_pct": 2.5259853896407196,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 160571,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 13619,
+          "share_pct": 0.9424424337837136,
+          "footprint_cells": 1445075,
+          "steepest_deg": 49.703857421875,
+          "drop_m": 1.9259033203125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 175.36831671412187,
+          "threshold": 150,
+          "margin": 25.36831671412187,
+          "pass": true,
+          "ski_ac": 156.3791580292068
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 114.3934326171875,
+          "threshold": 150,
+          "margin": -35.6065673828125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.796853721766248,
+          "threshold": 3,
+          "margin": 0.796853721766248,
+          "pass": true
+        },
+        "vertical": {
+          "value": 322.473388671875,
+          "threshold": 150,
+          "margin": 172.473388671875,
+          "pass": true
+        }
+      },
+      "days": 3.796853721766248,
+      "vertical_m": 175.36831671412187,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11153866643824,
+        46.05561219137861
+      ],
+      "travel_km": {
+        "strip": 6.3,
+        "public": 21.8,
+        "airline": 95.6,
+        "major": 323.3,
+        "town": 6.3,
+        "city50k": 91.2,
+        "city100k": 297.6
+      },
+      "source": "#532"
+    },
+    "13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 169034,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 142.9691162109375,
+      "margin_m": -7.0308837890625,
+      "relief_m": 185.3314208984375,
+      "steep_pct": 0.04475023773563797,
+      "steep_max_run_m": 4.242640687119286,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 17877,
+        "replay_run_m": 4.242640687119286,
+        "avalanche_exposure": {
+          "area_m2": 6475,
+          "share_pct": 4.023388469807498,
+          "footprint_cells": 160934,
+          "steepest_deg": 44.86009979248047,
+          "drop_m": 147.167236328125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 185.3314208984375,
+          "threshold": 150,
+          "margin": 35.3314208984375,
+          "pass": true,
+          "ski_ac": 36.28149473929802
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 142.9691162109375,
+          "threshold": 150,
+          "margin": -7.0308837890625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 0.8335511293500358,
+          "threshold": 3,
+          "margin": -2.166448870649964,
+          "pass": false
+        },
+        "vertical": {
+          "value": 185.3314208984375,
+          "threshold": 150,
+          "margin": 35.3314208984375,
+          "pass": true
+        }
+      },
+      "days": 0.8335511293500358,
+      "vertical_m": 185.3314208984375,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10464795042007,
+        46.051998342565646
+      ],
+      "travel_km": {
+        "strip": 6.7,
+        "public": 22.2,
+        "airline": 96.0,
+        "major": 323.2,
+        "town": 6.6,
+        "city50k": 91.6,
+        "city100k": 298.3
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 3538078,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 115.77099609375,
+      "margin_m": -34.22900390625,
+      "relief_m": 452.1270751953125,
+      "steep_pct": 5.61867676146898,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.009037809028512997,
+        "sustained_cells": 35,
+        "analysis_cells": 387262,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 2623,
+          "share_pct": 0.0752598948255164,
+          "footprint_cells": 3485256,
+          "steepest_deg": 37.97256088256836,
+          "drop_m": 17.2447509765625,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 175.36831671412187,
+          "threshold": 150,
+          "margin": 25.36831671412187,
+          "pass": true,
+          "ski_ac": 225.97095240104161
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 115.77099609375,
+          "threshold": 150,
+          "margin": -34.22900390625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.486528143825373,
+          "threshold": 3,
+          "margin": 2.486528143825373,
+          "pass": true
+        },
+        "vertical": {
+          "value": 452.1270751953125,
+          "threshold": 150,
+          "margin": 302.1270751953125,
+          "pass": true
+        }
+      },
+      "days": 5.486528143825373,
+      "vertical_m": 175.36831671412187,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12292510694652,
+        46.05459962024167
+      ],
+      "travel_km": {
+        "strip": 5.5,
+        "public": 21.9,
+        "airline": 95.8,
+        "major": 322.7,
+        "town": 5.5,
+        "city50k": 91.4,
+        "city100k": 297.0
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101020000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 1794040,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 322.473388671875,
+      "steep_pct": 2.2521213974466785,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 196215,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.23104169792996831,
+          "footprint_cells": 1765915,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 175.36831671412187,
+          "threshold": 150,
+          "margin": 25.36831671412187,
+          "pass": true,
+          "ski_ac": 197.04627907878404
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.784243037942049,
+          "threshold": 3,
+          "margin": 1.784243037942049,
+          "pass": true
+        },
+        "vertical": {
+          "value": 322.473388671875,
+          "threshold": 150,
+          "margin": 172.473388671875,
+          "pass": true
+        }
+      },
+      "days": 4.784243037942049,
+      "vertical_m": 175.36831671412187,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11310341381002,
+        46.05594239871212
+      ],
+      "travel_km": {
+        "strip": 6.3,
+        "public": 21.8,
+        "airline": 95.6,
+        "major": 323.3,
+        "town": 6.2,
+        "city50k": 91.2,
+        "city100k": 297.5
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101030000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2126559,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 114.3934326171875,
+      "margin_m": -35.6065673828125,
+      "relief_m": 365.9620361328125,
+      "steep_pct": 1.7475126252297943,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 232273,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 13619,
+          "share_pct": 0.6514983649156243,
+          "footprint_cells": 2090412,
+          "steepest_deg": 49.703857421875,
+          "drop_m": 1.9259033203125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 218.85696417505937,
+          "threshold": 150,
+          "margin": 68.85696417505937,
+          "pass": true,
+          "ski_ac": 246.0354151654125
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 114.3934326171875,
+          "threshold": 150,
+          "margin": -35.6065673828125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.7866688509128705,
+          "threshold": 3,
+          "margin": 1.7866688509128705,
+          "pass": true
+        },
+        "vertical": {
+          "value": 365.9620361328125,
+          "threshold": 150,
+          "margin": 215.9620361328125,
+          "pass": true
+        }
+      },
+      "days": 4.7866688509128705,
+      "vertical_m": 218.85696417505937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11181781148107,
+        46.05338684907388
+      ],
+      "travel_km": {
+        "strip": 6.2,
+        "public": 22.0,
+        "airline": 95.9,
+        "major": 323.1,
+        "town": 6.2,
+        "city50k": 91.5,
+        "city100k": 297.7
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 1634136,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 369.5972900390625,
+      "steep_pct": 2.2774141486595534,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 178448,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.004669961376306111,
+          "footprint_cells": 1606009,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 192.6606527685048
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.687010126754396,
+          "threshold": 3,
+          "margin": 0.687010126754396,
+          "pass": true
+        },
+        "vertical": {
+          "value": 369.5972900390625,
+          "threshold": 150,
+          "margin": 219.5972900390625,
+          "pass": true
+        }
+      },
+      "days": 3.687010126754396,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11084820741355,
+        46.05525007886082
+      ],
+      "travel_km": {
+        "strip": 6.4,
+        "public": 21.8,
+        "airline": 95.7,
+        "major": 323.3,
+        "town": 6.3,
+        "city50k": 91.3,
+        "city100k": 297.7
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127433101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2769149,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 114.3934326171875,
+      "margin_m": -35.6065673828125,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.490812053317833,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 302788,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 13619,
+          "share_pct": 0.49977321400524616,
+          "footprint_cells": 2725036,
+          "steepest_deg": 49.703857421875,
+          "drop_m": 1.9259033203125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 407.1449115120452
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 114.3934326171875,
+          "threshold": 150,
+          "margin": -35.6065673828125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.142535024033976,
+          "threshold": 3,
+          "margin": 2.142535024033976,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 5.142535024033976,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10222339517959,
+        46.05645353440186
+      ],
+      "travel_km": {
+        "strip": 7.0,
+        "public": 21.8,
+        "airline": 95.5,
+        "major": 323.8,
+        "town": 7.0,
+        "city50k": 91.1,
+        "city100k": 298.1
+      },
+      "source": "#532"
+    },
+    "13127432101030000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 830420,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 142.9691162109375,
+      "margin_m": -7.0308837890625,
+      "relief_m": 283.6614990234375,
+      "steep_pct": 0.012279663760479578,
+      "steep_max_run_m": 4.242640687119286,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 89579,
+        "replay_run_m": 4.242640687119286,
+        "avalanche_exposure": {
+          "area_m2": 6475,
+          "share_pct": 0.8030798577649451,
+          "footprint_cells": 806271,
+          "steepest_deg": 44.86009979248047,
+          "drop_m": 147.167236328125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 125.93775187550375
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 142.9691162109375,
+          "threshold": 150,
+          "margin": -7.0308837890625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 2.4101120796242403,
+          "threshold": 3,
+          "margin": -0.5898879203757597,
+          "pass": false
+        },
+        "vertical": {
+          "value": 283.6614990234375,
+          "threshold": 150,
+          "margin": 133.6614990234375,
+          "pass": true
+        }
+      },
+      "days": 2.4101120796242403,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11088699675568,
+        46.04912080818945
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 22.5,
+        "airline": 96.4,
+        "major": 322.7,
+        "town": 6.0,
+        "city50k": 92.0,
+        "city100k": 298.1
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000+13127432101020000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 3850917,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 452.1270751953125,
+      "steep_pct": 5.230949667301953,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.008276070805332627,
+        "sustained_cells": 35,
+        "analysis_cells": 422906,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.10719645537054241,
+          "footprint_cells": 3806096,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 175.36831671412187,
+          "threshold": 150,
+          "margin": 25.36831671412187,
+          "pass": true,
+          "ski_ac": 266.6380734506189
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.473917460001173,
+          "threshold": 3,
+          "margin": 3.473917460001173,
+          "pass": true
+        },
+        "vertical": {
+          "value": 452.1270751953125,
+          "threshold": 150,
+          "margin": 302.1270751953125,
+          "pass": true
+        }
+      },
+      "days": 6.473917460001173,
+      "vertical_m": 175.36831671412187,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.1226912397624,
+        46.05483818736847
+      ],
+      "travel_km": {
+        "strip": 5.5,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 322.8,
+        "town": 5.6,
+        "city50k": 91.4,
+        "city100k": 297.0
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000+13127432101030000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 4187442,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 115.77099609375,
+      "margin_m": -34.22900390625,
+      "relief_m": 495.61572265625,
+      "steep_pct": 4.741548356733862,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.007625870438640068,
+        "sustained_cells": 35,
+        "analysis_cells": 458964,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 2623,
+          "share_pct": 0.06350177807399567,
+          "footprint_cells": 4130593,
+          "steepest_deg": 37.97256088256836,
+          "drop_m": 17.2447509765625,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 218.85696417505937,
+          "threshold": 150,
+          "margin": 68.85696417505937,
+          "pass": true,
+          "ski_ac": 315.6272095372473
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 115.77099609375,
+          "threshold": 150,
+          "margin": -34.22900390625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.140591310306936,
+          "threshold": 3,
+          "margin": 3.140591310306936,
+          "pass": true
+        },
+        "vertical": {
+          "value": 495.61572265625,
+          "threshold": 150,
+          "margin": 345.61572265625,
+          "pass": true
+        }
+      },
+      "days": 6.140591310306936,
+      "vertical_m": 218.85696417505937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12128758887562,
+        46.05363161367221
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 22.0,
+        "airline": 95.9,
+        "major": 322.7,
+        "town": 5.6,
+        "city50k": 91.5,
+        "city100k": 297.1
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 3699018,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 499.2509765625,
+      "steep_pct": 5.372723929318086,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.008639010314978317,
+        "sustained_cells": 35,
+        "analysis_cells": 405139,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.002056941629481733,
+          "footprint_cells": 3646190,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 262.25244714033965
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.018811129714093,
+          "threshold": 3,
+          "margin": 2.018811129714093,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 5.018811129714093,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.1221184433376,
+        46.05448481266562
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 21.9,
+        "airline": 95.8,
+        "major": 322.8,
+        "town": 5.6,
+        "city50k": 91.4,
+        "city100k": 297.0
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000+13127433101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 4834031,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 115.77099609375,
+      "margin_m": -34.22900390625,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 4.19601155097747,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.006610271606617071,
+        "sustained_cells": 35,
+        "analysis_cells": 529479,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 2623,
+          "share_pct": 0.05504471254929209,
+          "footprint_cells": 4765217,
+          "steepest_deg": 37.97256088256836,
+          "drop_m": 17.2447509765625,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 476.73670588388006
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 115.77099609375,
+          "threshold": 150,
+          "margin": -34.22900390625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.021529774609273,
+          "threshold": 3,
+          "margin": 3.021529774609273,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 6.021529774609273,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11453949911163,
+        46.05535274325272
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.8,
+        "airline": 95.7,
+        "major": 323.2,
+        "town": 6.1,
+        "city50k": 91.3,
+        "city100k": 297.4
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101030000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2895306,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 142.9691162109375,
+      "margin_m": -7.0308837890625,
+      "relief_m": 499.2509765625,
+      "steep_pct": 5.6009106143485,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.01106649381857274,
+        "sustained_cells": 35,
+        "analysis_cells": 316270,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 6475,
+          "share_pct": 0.22747617033415635,
+          "footprint_cells": 2846452,
+          "steepest_deg": 44.86009979248047,
+          "drop_m": 147.167236328125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 195.52954624733857
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 142.9691162109375,
+          "threshold": 150,
+          "margin": -7.0308837890625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 3.741913082583937,
+          "threshold": 3,
+          "margin": 0.741913082583937,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 3.741913082583937,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12529632099448,
+        46.05253374311734
+      ],
+      "travel_km": {
+        "strip": 5.2,
+        "public": 22.1,
+        "airline": 96.0,
+        "major": 322.4,
+        "town": 5.2,
+        "city50k": 91.7,
+        "city100k": 297.0
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101020000+13127432101030000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2447403,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 365.9620361328125,
+      "steep_pct": 1.6505111657714888,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 267917,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.1692067025760891,
+          "footprint_cells": 2411252,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 218.85696417505937,
+          "threshold": 150,
+          "margin": 68.85696417505937,
+          "pass": true,
+          "ski_ac": 286.7025362149898
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.577855930437346,
+          "threshold": 3,
+          "margin": 2.577855930437346,
+          "pass": true
+        },
+        "vertical": {
+          "value": 365.9620361328125,
+          "threshold": 150,
+          "margin": 215.9620361328125,
+          "pass": true
+        }
+      },
+      "days": 5.577855930437346,
+      "vertical_m": 218.85696417505937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11292666789365,
+        46.053924809002645
+      ],
+      "travel_km": {
+        "strip": 6.2,
+        "public": 22.0,
+        "airline": 95.8,
+        "major": 323.1,
+        "town": 6.1,
+        "city50k": 91.4,
+        "city100k": 297.6
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101020000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 1954980,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 369.5972900390625,
+      "steep_pct": 2.0678026269080583,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 214092,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0038923652035006374,
+          "footprint_cells": 1926849,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 233.32777381808205
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.4652701657458636,
+          "threshold": 3,
+          "margin": 1.4652701657458636,
+          "pass": true
+        },
+        "vertical": {
+          "value": 369.5972900390625,
+          "threshold": 150,
+          "margin": 219.5972900390625,
+          "pass": true
+        }
+      },
+      "days": 4.4652701657458636,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11239724516662,
+        46.05561300591008
+      ],
+      "travel_km": {
+        "strip": 6.3,
+        "public": 21.8,
+        "airline": 95.6,
+        "major": 323.3,
+        "town": 6.3,
+        "city50k": 91.3,
+        "city100k": 297.6
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101020000+13127433101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 3089993,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.4410575832072618,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 338432,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.1339516119500597,
+          "footprint_cells": 3045876,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 447.8120325616225
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.6561902077556905,
+          "threshold": 3,
+          "margin": 2.6561902077556905,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 5.6561902077556905,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10411183723687,
+        46.05655635282001
+      ],
+      "travel_km": {
+        "strip": 6.9,
+        "public": 21.7,
+        "airline": 95.5,
+        "major": 323.7,
+        "town": 6.9,
+        "city50k": 91.1,
+        "city100k": 298.0
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101030000+13127432101040000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2283489,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 369.5972900390625,
+      "steep_pct": 1.6258245052968219,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 250150,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0033313404514454907,
+          "footprint_cells": 2251346,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 282.31690990471054
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.402791337073878,
+          "threshold": 3,
+          "margin": 2.402791337073878,
+          "pass": true
+        },
+        "vertical": {
+          "value": 369.5972900390625,
+          "threshold": 150,
+          "margin": 219.5972900390625,
+          "pass": true
+        }
+      },
+      "days": 5.402791337073878,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11130530048963,
+        46.053287596823225
+      ],
+      "travel_km": {
+        "strip": 6.3,
+        "public": 22.1,
+        "airline": 95.9,
+        "major": 323.1,
+        "town": 6.2,
+        "city50k": 91.5,
+        "city100k": 297.8
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101030000+13127433101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 3422512,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 114.3934326171875,
+      "margin_m": -35.6065673828125,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.206173729605597,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 374490,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 13619,
+          "share_pct": 0.4040799045090855,
+          "footprint_cells": 3370373,
+          "steepest_deg": 49.703857421875,
+          "drop_m": 1.9259033203125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 496.80116864825095
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 114.3934326171875,
+          "threshold": 150,
+          "margin": -35.6065673828125,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.274958466916901,
+          "threshold": 3,
+          "margin": 3.274958466916901,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 6.274958466916901,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10417997548528,
+        46.05491225816317
+      ],
+      "travel_km": {
+        "strip": 6.8,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 323.5,
+        "town": 6.8,
+        "city50k": 91.3,
+        "city100k": 298.1
+      },
+      "source": "#532"
+    },
+    "13127432101010000+13127432101040000+13127433101010000": {
+      "status": "measured",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "required": 2930083,
+      "missing": 0,
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.4101944396800399,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 320665,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.002598779613093691,
+          "footprint_cells": 2885970,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 443.4264062513432
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.600796572061759,
+          "threshold": 3,
+          "margin": 2.600796572061759,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 5.600796572061759,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10235858875645,
+        46.05620511221298
+      ],
+      "travel_km": {
+        "strip": 7.0,
+        "public": 21.8,
+        "airline": 95.6,
+        "major": 323.7,
+        "town": 6.9,
+        "city50k": 91.1,
+        "city100k": 298.1
+      },
+      "source": "#532"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000": {
+      "required": 4500281,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 495.61572265625,
+      "steep_pct": 4.473239413838838,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.007076310937146184,
+        "sustained_cells": 35,
+        "analysis_cells": 494608,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.09165587800602637,
+          "footprint_cells": 4451433,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 218.85696417505937,
+          "threshold": 150,
+          "margin": 68.85696417505937,
+          "pass": true,
+          "ski_ac": 356.29433058682463
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.931778389831413,
+          "threshold": 3,
+          "margin": 3.931778389831413,
+          "pass": true
+        },
+        "vertical": {
+          "value": 495.61572265625,
+          "threshold": 150,
+          "margin": 345.61572265625,
+          "pass": true
+        }
+      },
+      "days": 6.931778389831413,
+      "vertical_m": 218.85696417505937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12120565436179,
+        46.05390537161669
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 22.0,
+        "airline": 95.8,
+        "major": 322.7,
+        "town": 5.6,
+        "city50k": 91.5,
+        "city100k": 297.1
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101040000": {
+      "required": 4011857,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 499.2509765625,
+      "steep_pct": 5.020611048974212,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.00794041512490273,
+        "sustained_cells": 35,
+        "analysis_cells": 440783,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0018905831314610679,
+          "footprint_cells": 3967030,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 302.9195681899169
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 5.797071168705561,
+          "threshold": 3,
+          "margin": 2.797071168705561,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 5.797071168705561,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.1219593058798,
+        46.05472298782848
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 322.8,
+        "town": 5.6,
+        "city50k": 91.4,
+        "city100k": 297.0
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127433101010000": {
+      "required": 5146870,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 3.995590340509942,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.0061933419804184224,
+        "sustained_cells": 35,
+        "analysis_cells": 565123,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.0802193133108811,
+          "footprint_cells": 5086057,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 517.4038269334574
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.535184958330987,
+          "threshold": 3,
+          "margin": 3.535184958330987,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 6.535184958330987,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11489348731833,
+        46.05548376102976
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.8,
+        "airline": 95.7,
+        "major": 323.2,
+        "town": 6.1,
+        "city50k": 91.3,
+        "city100k": 297.4
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127432101040000": {
+      "required": 4344372,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 499.2509765625,
+      "steep_pct": 4.565463120830633,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.0073399728630717575,
+        "sustained_cells": 35,
+        "analysis_cells": 476841,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0017476296898516542,
+          "footprint_cells": 4291527,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 351.90870427654534
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.734592340033575,
+          "threshold": 3,
+          "margin": 3.734592340033575,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 6.734592340033575,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12066362157971,
+        46.05357036788502
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 22.0,
+        "airline": 95.9,
+        "major": 322.7,
+        "town": 5.6,
+        "city50k": 91.5,
+        "city100k": 297.2
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127433101010000": {
+      "required": 5483395,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 115.77099609375,
+      "margin_m": -34.22900390625,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 3.696058258660869,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.005821873944785347,
+        "sustained_cells": 35,
+        "analysis_cells": 601181,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 2623,
+          "share_pct": 0.0484793239287511,
+          "footprint_cells": 5410554,
+          "steepest_deg": 37.97256088256836,
+          "drop_m": 17.2447509765625,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 566.3929630200857
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 115.77099609375,
+          "threshold": 150,
+          "margin": -34.22900390625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 7.153953217492197,
+          "threshold": 3,
+          "margin": 4.153953217492197,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 7.153953217492197,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11428946181441,
+        46.05452392492958
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.9,
+        "airline": 95.8,
+        "major": 323.1,
+        "town": 6.1,
+        "city50k": 91.4,
+        "city100k": 297.5
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101040000+13127433101010000": {
+      "required": 4994965,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 4.060428678958484,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.006394375872375566,
+        "sustained_cells": 35,
+        "analysis_cells": 547356,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0015224868259214952,
+          "footprint_cells": 4926151,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 513.0182006231781
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.479791322637056,
+          "threshold": 3,
+          "margin": 3.479791322637056,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 6.479791322637056,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.1142163701228,
+        46.05524316444603
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.8,
+        "airline": 95.7,
+        "major": 323.2,
+        "town": 6.1,
+        "city50k": 91.3,
+        "city100k": 297.5
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "required": 3220146,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 142.9691162109375,
+      "margin_m": -7.0308837890625,
+      "relief_m": 499.2509765625,
+      "steep_pct": 5.136766369056076,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.009945611711952351,
+        "sustained_cells": 35,
+        "analysis_cells": 351914,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 6475,
+          "share_pct": 0.20443331401083323,
+          "footprint_cells": 3167292,
+          "steepest_deg": 44.86009979248047,
+          "drop_m": 147.167236328125,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 236.19666729691585
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 142.9691162109375,
+          "threshold": 150,
+          "margin": -7.0308837890625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 4.5201731215754055,
+          "threshold": 3,
+          "margin": 1.5201731215754055,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 4.5201731215754055,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12477506364444,
+        46.053029716516306
+      ],
+      "travel_km": {
+        "strip": 5.3,
+        "public": 22.1,
+        "airline": 95.9,
+        "major": 322.5,
+        "town": 5.3,
+        "city50k": 91.6,
+        "city100k": 297.0
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "required": 2604333,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 369.5972900390625,
+      "steep_pct": 1.5500675311588066,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 285794,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0029158077992804564,
+          "footprint_cells": 2572186,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 322.9840309542878
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.181051376065346,
+          "threshold": 3,
+          "margin": 3.181051376065346,
+          "pass": true
+        },
+        "vertical": {
+          "value": 369.5972900390625,
+          "threshold": 150,
+          "margin": 219.5972900390625,
+          "pass": true
+        }
+      },
+      "days": 6.181051376065346,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11240871338774,
+        46.05380428043349
+      ],
+      "travel_km": {
+        "strip": 6.2,
+        "public": 22.0,
+        "airline": 95.8,
+        "major": 323.1,
+        "town": 6.1,
+        "city50k": 91.5,
+        "city100k": 297.7
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127433101010000": {
+      "required": 3743356,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.1898550229924854,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 410134,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.11053277066373574,
+          "footprint_cells": 3691213,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 537.4682896978283
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.788613650638616,
+          "threshold": 3,
+          "margin": 3.788613650638616,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 6.788613650638616,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10556822141884,
+        46.05513107580241
+      ],
+      "travel_km": {
+        "strip": 6.7,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 323.5,
+        "town": 6.7,
+        "city50k": 91.3,
+        "city100k": 298.0
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127432101010000+13127432101020000+13127432101040000+13127433101010000": {
+      "required": 3250927,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.371001013165539,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 356309,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.002338772799136837,
+          "footprint_cells": 3206810,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 484.0935273009205
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.114451755783473,
+          "threshold": 3,
+          "margin": 3.114451755783473,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 6.114451755783473,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10413874006369,
+        46.05632762619214
+      ],
+      "travel_km": {
+        "strip": 6.9,
+        "public": 21.8,
+        "airline": 95.5,
+        "major": 323.7,
+        "town": 6.8,
+        "city50k": 91.1,
+        "city100k": 298.0
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127432101010000+13127432101030000+13127432101040000+13127433101010000": {
+      "required": 3579436,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.153257027221963,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 392367,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.002123859522833897,
+          "footprint_cells": 3531307,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 533.082663387549
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.733220014944685,
+          "threshold": 3,
+          "margin": 3.733220014944685,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 6.733220014944685,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10420130162946,
+        46.05477946775149
+      ],
+      "travel_km": {
+        "strip": 6.8,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 323.5,
+        "town": 6.7,
+        "city50k": 91.3,
+        "city100k": 298.1
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "required": 4657211,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 499.2509765625,
+      "steep_pct": 4.318760549089242,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.006829468179556475,
+        "sustained_cells": 35,
+        "analysis_cells": 512485,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.001626063147186683,
+          "footprint_cells": 4612367,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 222.49221808130937,
+          "threshold": 150,
+          "margin": 72.49221808130937,
+          "pass": true,
+          "ski_ac": 392.57582532612264
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 7.512852379025043,
+          "threshold": 3,
+          "margin": 4.512852379025043,
+          "pass": true
+        },
+        "vertical": {
+          "value": 499.2509765625,
+          "threshold": 150,
+          "margin": 349.2509765625,
+          "pass": true
+        }
+      },
+      "days": 7.512852379025043,
+      "vertical_m": 222.49221808130937,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.12062795180617,
+        46.05383883488187
+      ],
+      "travel_km": {
+        "strip": 5.6,
+        "public": 22.0,
+        "airline": 95.8,
+        "major": 322.8,
+        "town": 5.6,
+        "city50k": 91.5,
+        "city100k": 297.2
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000+13127433101010000": {
+      "required": 5796234,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 120.7874755859375,
+      "margin_m": -29.2125244140625,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 3.546186157892671,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.005496015388843089,
+        "sustained_cells": 35,
+        "analysis_cells": 636825,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 4080,
+          "share_pct": 0.07118687007035286,
+          "footprint_cells": 5731394,
+          "steepest_deg": 49.75828170776367,
+          "drop_m": 22.2781982421875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 607.060084069663
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 120.7874755859375,
+          "threshold": 150,
+          "margin": -29.2125244140625,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 7.667608401213911,
+          "threshold": 3,
+          "margin": 4.667608401213911,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 7.667608401213911,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11461759366226,
+        46.05468659076308
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 323.1,
+        "town": 6.1,
+        "city50k": 91.4,
+        "city100k": 297.5
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101040000+13127433101010000": {
+      "required": 5307804,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 3.874442538593482,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.006003430531732418,
+        "sustained_cells": 35,
+        "analysis_cells": 583000,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.001429390673626084,
+          "footprint_cells": 5246991,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 553.6853216727553
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 6.993446506358769,
+          "threshold": 3,
+          "margin": 3.993446506358769,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 6.993446506358769,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11457926079287,
+        46.05537686463727
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.8,
+        "airline": 95.7,
+        "major": 323.2,
+        "town": 6.1,
+        "city50k": 91.3,
+        "city100k": 297.4
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127432101040000+13127433101010000": {
+      "required": 5640319,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 613.8658447265625,
+      "steep_pct": 3.590616711196689,
+      "steep_max_run_m": 102.0,
+      "exposure": {
+        "steep_share_pct": 0.005653751344785142,
+        "sustained_cells": 35,
+        "analysis_cells": 619058,
+        "replay_run_m": 102.0,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0013461394873326479,
+          "footprint_cells": 5571488,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 602.6744577593838
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 1,
+          "threshold": 0,
+          "margin": -1.0,
+          "pass": false
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 7.6122147655199806,
+          "threshold": 3,
+          "margin": 4.6122147655199806,
+          "pass": true
+        },
+        "vertical": {
+          "value": 613.8658447265625,
+          "threshold": 150,
+          "margin": 463.8658447265625,
+          "pass": true
+        }
+      },
+      "days": 7.6122147655199806,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.11401097871948,
+        46.054450976616344
+      ],
+      "travel_km": {
+        "strip": 6.1,
+        "public": 21.9,
+        "airline": 95.8,
+        "major": 323.1,
+        "town": 6.1,
+        "city50k": 91.4,
+        "city100k": 297.5
+      },
+      "source": "same 1 m grid, expanded layout"
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127432101040000+13127433101010000": {
+      "required": 3900280,
+      "missing": 0,
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      },
+      "road_m": 0.0,
+      "return_m": 144.5655517578125,
+      "margin_m": -5.4344482421875,
+      "relief_m": 484.212158203125,
+      "steep_pct": 1.1420267236122434,
+      "steep_max_run_m": 76.36753236814714,
+      "exposure": {
+        "steep_share_pct": 0.0,
+        "sustained_cells": 0,
+        "analysis_cells": 428011,
+        "replay_run_m": 76.36753236814714,
+        "avalanche_exposure": {
+          "area_m2": 75,
+          "share_pct": 0.0019469661983304376,
+          "footprint_cells": 3852147,
+          "steepest_deg": 35.61191177368164,
+          "drop_m": 0.0711669921875,
+          "min_deg": 30,
+          "max_deg": 50,
+          "reach_m": 50,
+          "source_cell_m": 1,
+          "flow": "D8",
+          "sustained_m": 100
+        }
+      },
+      "status": "measured",
+      "assessment": "fail",
+      "shortfall": null,
+      "gates": {
+        "floor": {
+          "value": 337.1070862453719,
+          "threshold": 150,
+          "margin": 187.1070862453719,
+          "pass": true,
+          "ski_ac": 573.7497844371262
+        },
+        "road": {
+          "value": 0.0,
+          "threshold": 1000,
+          "margin": 1000.0,
+          "pass": true
+        },
+        "steep": {
+          "value": 0,
+          "threshold": 0,
+          "margin": -0.0,
+          "pass": true
+        },
+        "intermediate": {
+          "value": 144.5655517578125,
+          "threshold": 150,
+          "margin": -5.4344482421875,
+          "pass": false
+        },
+        "transport": {
+          "value": 1,
+          "threshold": 1,
+          "margin": 0.0,
+          "pass": true
+        },
+        "capacity": {
+          "value": 7.246875198666397,
+          "threshold": 3,
+          "margin": 4.246875198666397,
+          "pass": true
+        },
+        "vertical": {
+          "value": 484.212158203125,
+          "threshold": 150,
+          "margin": 334.212158203125,
+          "pass": true
+        }
+      },
+      "days": 7.246875198666397,
+      "vertical_m": 337.1070862453719,
+      "clear": {
+        "return": true,
+        "cat": true,
+        "tracked": true
+      },
+      "centroid": [
+        -114.10552977672708,
+        46.05500020460928
+      ],
+      "travel_km": {
+        "strip": 6.7,
+        "public": 21.9,
+        "airline": 95.7,
+        "major": 323.5,
+        "town": 6.7,
+        "city50k": 91.3,
+        "city100k": 298.0
+      },
+      "source": "same 1 m grid, expanded layout"
+    }
+  }
+}

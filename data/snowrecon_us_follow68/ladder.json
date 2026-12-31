@@ -1,0 +1,73 @@
+{
+  "status": "no_1m_source (exact)",
+  "native_tiles": 0,
+  "native_pixel_check": "no tile",
+  "state_tiles": 77,
+  "powell_controls": [
+    {
+      "quad": "46113c1",
+      "offset": [
+        2400,
+        3120
+      ],
+      "bounds": [
+        342394.00001536915,
+        5126646.000052815,
+        342634.00001536915,
+        5126886.000052815
+      ],
+      "valid": 6400,
+      "datum": 2278.347900390625,
+      "reference": {
+        "vert_above_floor_m": 35.372314453125,
+        "return_m": 9.807373046875,
+        "steep_max_run_m": 0.0
+      },
+      "observed": {
+        "vert_above_floor_m": 35.440673828125,
+        "return_m": 9.424072265625,
+        "steep_max_run_m": 0.0
+      },
+      "delta": {
+        "vert_above_floor_m": 0.068359375,
+        "return_m": -0.38330078125
+      },
+      "same_steep": true,
+      "accepted": true
+    },
+    {
+      "quad": "46113c1",
+      "offset": [
+        3360,
+        0
+      ],
+      "bounds": [
+        343354.00001536915,
+        5129766.000052815,
+        343594.00001536915,
+        5130006.000052815
+      ],
+      "valid": 6400,
+      "datum": 2072.255126953125,
+      "reference": {
+        "vert_above_floor_m": 153.014892578125,
+        "return_m": 35.7275390625,
+        "steep_max_run_m": 72.12489168102785
+      },
+      "observed": {
+        "vert_above_floor_m": 152.90869140625,
+        "return_m": 36.662841796875,
+        "steep_max_run_m": 67.88225099390856
+      },
+      "delta": {
+        "vert_above_floor_m": -0.106201171875,
+        "return_m": 0.935302734375
+      },
+      "same_steep": true,
+      "accepted": false
+    }
+  ],
+  "phase6_clouds": 37,
+  "phase6": "in progress, no downloadable DEM",
+  "accepted_cells": 0
+}

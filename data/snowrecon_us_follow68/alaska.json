@@ -1,0 +1,62 @@
+{
+  "AK-MOA-D9A9220DB6A9525A": {
+    "rank": 460,
+    "n": 7,
+    "r2": 0.33872380773015465,
+    "stations": [
+      "1035:AK:SNTL",
+      "1070:AK:SNTL",
+      "1103:AK:SNTL",
+      "946:AK:SNTL",
+      "954:AK:SNTL",
+      "955:AK:SNTL",
+      "966:AK:SNTL"
+    ],
+    "status": "AK-0 unverified"
+  },
+  "AK-MOA-5F67FD5B1B93292F": {
+    "rank": 484,
+    "n": 7,
+    "r2": 0.00024442792459404415,
+    "stations": [
+      "1035:AK:SNTL",
+      "1070:AK:SNTL",
+      "1103:AK:SNTL",
+      "946:AK:SNTL",
+      "954:AK:SNTL",
+      "955:AK:SNTL",
+      "956:AK:SNTL"
+    ],
+    "status": "AK-0 unverified"
+  },
+  "AK-MOA-FF6F686961D194B8": {
+    "rank": 491,
+    "n": 7,
+    "r2": 0.33872380773015465,
+    "stations": [
+      "1035:AK:SNTL",
+      "1070:AK:SNTL",
+      "1103:AK:SNTL",
+      "946:AK:SNTL",
+      "954:AK:SNTL",
+      "955:AK:SNTL",
+      "966:AK:SNTL"
+    ],
+    "status": "AK-0 unverified"
+  },
+  "AK-MOA-332BFF46279C2931": {
+    "rank": 520,
+    "n": 7,
+    "r2": 0.33872380773015465,
+    "stations": [
+      "1035:AK:SNTL",
+      "1070:AK:SNTL",
+      "1103:AK:SNTL",
+      "946:AK:SNTL",
+      "954:AK:SNTL",
+      "955:AK:SNTL",
+      "966:AK:SNTL"
+    ],
+    "status": "AK-0 unverified"
+  }
+}
