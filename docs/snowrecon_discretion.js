@@ -106,7 +106,7 @@
       style:{...api.STYLE.base,className:inner?'dr-lot':'dr-neighbor',weight:inner?1.7:1,opacity:inner?1:.65,fill:false}
     });
     for(const id of row.neighbors) lotShape(id,false).addTo(parcels);
-    for(const lot of row.lots) lotShape(lot.fingerprint,true).addTo(parcels);
+    for(const lot of row.lots) lotShape(lot.fingerprint,true).addTo(map);
     const area=L.geoJSON(row.geometry,{style:{className:"map-outline",color:api.STYLE.base.color,weight:3,fillColor:'#7de3ce',fillOpacity:.22}});
     map.fitBounds(area.getBounds(),{padding:[9,9]});
     area.addTo(map);
