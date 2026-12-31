@@ -100,15 +100,65 @@ def test_privacy():
         raw,
         re.I,
     )
-    assert hashlib.sha256(raw).hexdigest() == "9d47d30b5fe8c09a35ac39d881c68e50fe1b83ff1ffb2b8f956cdee4c80aa06c"
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "35841bd87bd5b68231c5e7ab635f775d903078f0df019cc5119cc665aff52d95"
+    )
+
 
 def test_statewide_and_unit():
     assert REVIEW["osm"]["candidates"] > 4
     assert "no affiliation radius" in REVIEW["osm"]["scope"]
-    tags = {"addr:" + k: k for k in ("housenumber", "street", "city", "state", "postcode", "unit")}
+    tags = {
+        "addr:" + k: k
+        for k in ("housenumber", "street", "city", "state", "postcode", "unit")
+    }
     a = s.postal_reference(tags)
     b = s.postal_reference(dict(tags, **{"addr:unit": "other"}))
     assert a and a != b
-    assert s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=a)) == "address"
-    assert s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=b)) is None
-    assert p.verdict([{"outcome":"clear"}, {"outcome":"unresolved"}]) == "unresolved"
+    assert (
+        s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=a))
+        == "address"
+    )
+    assert (
+        s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=b)) is None
+    )
+    assert p.verdict([{"outcome": "clear"}, {"outcome": "unresolved"}]) == "unresolved"
+
+
+def test_retry_and_public_filters(monkeypatch):
+    import retry
+
+    assert {
+        "Spanish Peaks Mountain Club",
+        "Moonlight Basin",
+        "CrossHarbor",
+        "Maverick Mountain",
+        "Whitefish Mountain",
+    } <= set(s.SUPPLEMENT)
+    records = REVIEW["osm"]["directory"]
+    assert records["rows"] == records["mailing_fields"] == 7
+    assert records["brands"] == 6
+    assert all(
+        row["rule10"]["directory_match"] is None for row in L[p.TRIO]["lots"].values()
+    )
+    src = p.read(p.OUT / "retry.json")["sources"]
+    assert src["search"]["attempts"] == [403]
+    for k in ("catalog", "service", "archive", "geodatabase"):
+        assert src[k]["attempts"] == ["ConnectTimeout"] * 3
+
+    class Response:
+        content = b"Business Name,PageCount,Mailing Address\nUNREQUESTED,1,TOKEN"
+
+        def raise_for_status(self):
+            pass
+
+    def get(url, params, timeout):
+        assert url == s.DIRECTORY
+        assert params == {
+            "Business Name": ",".join(x for x in s.SUPPLEMENT if "," not in x)
+        }
+        return Response()
+
+    monkeypatch.setattr(s, "guarded", get)
+    assert s.directory()[1]["status"] == "incomplete"
