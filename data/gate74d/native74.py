@@ -57,13 +57,13 @@ def products(p):
     return sorted(urls, key=lambda a: ("one_meter" in a, a))
 
 
-def run():
+def run(selected=None):
     keys = ranked()
     print(keys, flush=True)
     mosaic.W = WORK
     with ThreadPoolExecutor(5) as pool:
         # First completed tranche, before later probe results arrived.
-        for k in [
+        for k in selected if selected is not None else [
             "Tooele|06-003-0-0009",
             "Tooele|06-010-0-0015",
             "Tooele|06-010-0-0023",

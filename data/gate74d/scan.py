@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from functools import lru_cache
 import hashlib
 
-CAL = pinned()["corridor"]["calibration"]
+CAL = read(OUT / "calibration.json")["corridor"]["calibration"]
 
 
 @lru_cache(None)
@@ -110,6 +110,7 @@ def process(path):
 
 
 if __name__ == "__main__":
+    pinned()
     from multiprocessing import get_context
 
     paths = sorted(WORK.glob("locked-*.tif"), key=lambda p: p.stat().st_mtime)

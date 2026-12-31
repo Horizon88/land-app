@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Return and snow-floor review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#17393b;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}main{max-width:960px;margin:auto;padding:20px 15px 55px}header{background:#11383f;color:white;padding:25px 20px;border-radius:15px}small{letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#9adaca}h1{font-size:clamp(28px,5vw,46px);line-height:1.13;letter-spacing:-.04em;margin:12px 0}h2{font-size:23px;line-height:1.25;margin:32px 0 10px}p{margin:8px 0}a{color:#07664f}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}article,details,aside{background:white;border-radius:12px;border:1px solid #d3deda;padding:14px;overflow-wrap:anywhere}details{margin:7px 0}summary{cursor:pointer;font-weight:650}strong{display:block;font-size:22px;letter-spacing:-.03em}aside{border-left:4px solid #c38636;margin:14px 0}button,input{font:inherit;border-radius:8px;padding:9px;max-width:100%}input{width:100%;border:1px solid #788e8c}button{background:#13534e;color:white;border:none;cursor:pointer}button:disabled{opacity:.4}nav{display:flex;gap:10px;align-items:center;justify-content:space-between}footer{margin-top:28px}#error{color:#922}
+</style>
+<main><header><small>SnowRecon / USA · v20.76</small><h1>Return and snow-floor review</h1>Steep terrain comparison only · Default off<br>No changes to published tiers, scores or claims.</header>
+<h2>Utah · two return gaps</h2>
+<section><article><b>Davis</b><strong>1.780029296875 m short</strong>Both mapped routes avoid sustained steep terrain. With M1 enabled the pair and one extension qualify for discretion review with a steep warning.</article>
+<article><b>Cache</b><strong>5.7373046875 m short</strong>The pair misses the discretion limit by 0.7373046875 m. The only additional same-owner neighbour touches at a point.</article></section>
+<aside><b>Rule 10 unresolved</b><p>Davis has no mapped ski intersection. The county parcel endpoint returned HTTP 403. Without comparable ownership and mailing records, the IRS and resort reference checks remain open. The Davis extensions test geometry only.</p></aside>
+<div id="utah"></div>
+<p>Davis 040560001 exceeds 5 m on all three public layers. 040580011 touches at a point. Check the high valuation on 040570001 and the Cache building discrepancy. Recorded restrictions, legal winter access and sale status are unknown.</p>
+<a href="ut72.html">Maps and due diligence</a> · <a href="us72/README.md">Separate Cache 669 block</a>
+<h2>M1 · What would change?</h2>
+<p id="totals"></p>
+<p>The comparison keeps each source measurement, including repeated layouts. Only a single shortfall of at most 5 m can qualify. A sustained steep section still needs a clear mapped cat route and a clear descent or return.</p>
+<label for="search">Find a parcel or source file</label>
+<input id="search" type="search" placeholder="Parcel ID or file">
+<p><label><input type="checkbox" style="width:auto" id="held"> Include unchanged holds</label></p>
+<div id="changes"></div><nav><button id="back">Previous</button><span id="page"></span><button id="next">Next</button></nav>
+<h2>M2 · Alaska station coverage</h2>
+<p>The corrected join reproduces 6–10 GHCN stations per Kenai footprint. All 1,281 options meet the station and floor screen. All remain AK-0 unverified and pending lidar. USGS returned no 1 m products. The two Alaska lidar projects in the search envelope missed the footprints.</p>
+<p>All 70 lower-48 fit hashes matched, including Sweet Grass. Its three lots returned 482.558837890625 m with 804.4054647218741 m supported vertical. Yellowstone Club remains excluded.</p>
+<h2>Nevada · native lidar</h2><p>Both Ruby retries succeeded. The two East Humboldt layouts containing 8340014 remain incomplete after widening the query and checking three projects. Common ownership is unverified.</p><div id="nv"></div>
+<h2>Additional Utah checks</h2>
+<p>Salt Lake returns on complete native grids</p>
+<section id="salt"></section>
+<p>Weber 160080007 lacks 131,395 cells. Adding same-owner 160090003 leaves 801,890 required cells missing. Both await lidar. Cache 11-095-0015 shares an edge with same-owner 11-015-0001, but its 7.332454367096609 m PAD-US overlap exceeds 5 m. Neither block is cleared.</p>
+<h2>Regional coverage</h2><p id="scope"></p><section id="regions"></section><p id="queries"></p>
+<p>Corridors rank terrain for follow-up. The parcel sample covers quadrant leaders and the highest-ranked corridors in each batch. No regional exclusion follows from this sample.</p>
+<footer><a href="../../data/gate76d/README.md">Methods and limits</a> · <a href="../../data/gate76d/comparison.json">Gate comparisons</a> · <a href="../../data/gate76d/summary.json">Coverage and disk log</a></footer><p role="alert" id="error"></p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function card(id,title,lines){
+ const d=document.createElement('details'),s=document.createElement('summary');s.textContent=title;d.append(s);
+ for(const text of lines.filter(Boolean)){const p=document.createElement('p');p.textContent=text;d.append(p)}
+ el(id).append(d)
+}
+function site(id,k,v){
+ const m=v.lidar||v,ret=v.return_m??m.inputs?.return_15_25_m,a=v.travel;
+ card(id,k.replaceAll('|',' · ').replaceAll('+',' + ')+' — '+(v.new||v.result),[
+ 'Own floor '+v.fit.floor_m+' m · n = '+v.fit.n+' · r² '+v.fit.r2,
+ ret==null?'Missing '+(v.native_missing||v.grid.missing)+' required cells':'Return '+ret+' m · short by '+(150-ret)+' m',
+ ret!=null&&('Steep share '+m.steep_pct+'% · longest section '+m.longest_m+' m · both routes clear of sustained steep terrain '+(m.safe.cat&&m.safe.return?'yes':'no')),
+ m.exposure?.avalanche_exposure&&('Above-return exposure '+m.exposure.avalanche_exposure.area_m2+' m²'),
+ 'Rule 10 · '+v.land+' · '+v.basis,
+ 'Straight-line km · airstrip '+a.strip+' · public '+a.public+' · airline '+a.airline+' · major '+a.major+' · town '+a.town+' · 50k '+a.city50k+' · 100k '+a.city100k])
+}
+Promise.all(['summary','comparison','anchors','nevada','2-native'].map(async n=>{
+ const r=await fetch('../../data/gate76d/'+n+'.json');if(!r.ok)throw Error(n);return r.json()
+})).then(([d,c,u,n,native])=>{
+ for(const [k,v] of Object.entries(u.layouts))site('utah',k,v)
+ for(const [k,v] of Object.entries(n))site('nv',k,v)
+ for(const [k,v] of Object.entries(native)){
+ if(!v.inputs)continue
+ const a=document.createElement('article'),ret=v.inputs.return_15_25_m;
+ a.innerHTML='<b>'+k.split('|').pop()+'</b><strong>'+ret+' m</strong>'+(150-ret)+' m short · Rule 10 unresolved';el('salt').append(a)
+ }
+ el('totals').textContent=d.changes+' saved gate records would change from fail to discretion with steep review. '+(c.records.length-d.changes)+' stay on hold.'
+ let pos=0;
+ function render(){
+ const q=el('search').value.toLowerCase();
+ const rows=c.records.filter(r=>(!r.hold||el('held').checked)&&[r.source,...r.path,...(r.lots||[])].join(' ').toLowerCase().includes(q))
+ el('changes').replaceChildren()
+ for(const r of rows.slice(pos,pos+6))card('changes',(r.lots||r.path.slice(0,-1)).join(' · ')+' — '+r.shortfall_m+' m short',[r.old+' → '+r.new,r.hold,r.source+' / '+r.path.join(' / ')])
+ el('page').textContent=rows.length?(pos+1)+'–'+Math.min(pos+6,rows.length)+' of '+rows.length:'No matches'
+ el('back').disabled=pos===0;el('next').disabled=pos+6>=rows.length
+ }
+ el('back').onclick=()=>{pos-=6;render()};el('next').onclick=()=>{pos+=6;render()}
+ el('search').oninput=el('held').onchange=()=>{pos=0;render()};render()
+ el('scope').textContent=d.screened.toLocaleString('en-US')+' of 3,805 windows screened, up from 355.'
+ for(const [s,v] of Object.entries(d.regions)){
+ const a=document.createElement('article');a.innerHTML='<b>'+s+' · '+v.screened+' / '+v.scheduled+' windows</b><strong>'+v.terminals.toLocaleString('en-US')+' terminals</strong>'+v.kept.toLocaleString('en-US')+' retained starts';el('regions').append(a)}
+ el('queries').textContent=d.queries+' new corridor probes · '+d.query_errors+' query errors. Of 72 new anchors, 66 lack an R0 floor, two have boundary holds, three missed the lidar gates and one needs lidar.'
+}).catch(e=>el('error').textContent='Evidence unavailable. '+e.message)
+</script></html>

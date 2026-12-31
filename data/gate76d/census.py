@@ -71,10 +71,6 @@ def scan():
     save(Path(".west/d76/matches"), matches)
 
 
-if __name__ == "__main__":
-    scan()
-
-
 def report():
     from itertools import groupby
     from collections import Counter
@@ -145,3 +141,8 @@ def report():
             records=records,
         ),
     )
+
+
+if __name__ == "__main__":
+    scan()
+    report()
