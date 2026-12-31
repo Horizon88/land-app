@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "epsg": 32611,
+    "bounds": [
+      724446,
+      5094000,
+      725388,
+      5095062
+    ],
+    "windows": [
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MT_RavalliGraniteCusterPowder_2019_B19/TIFF/USGS_1M_11_x72y510_MT_RavalliGraniteCusterPowder_2019_B19.tif",
+        "window": [
+          4452,
+          4944,
+          943,
+          1063
+        ],
+        "missing": 0
+      }
+    ],
+    "free": 13749702656,
+    "missing": 0,
+    "sha256": "d22e8ec7e756c104f67d82fd31f11b5ce35b2febfed3a53b2900eb4c44a5fca9"
+  },
+  "high": {}
+}

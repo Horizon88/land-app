@@ -1,0 +1,26 @@
+{
+  "roots": [
+    "06121126101010000",
+    "06121126401010000"
+  ],
+  "lots": {
+    "06121126101010000": {
+      "block": 1,
+      "kind": "company_or_llc",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved"
+    },
+    "06121126401010000": {
+      "block": 2,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved"
+    }
+  }
+}

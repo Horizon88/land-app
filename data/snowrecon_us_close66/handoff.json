@@ -1,0 +1,301 @@
+[
+  {
+    "rank": 356,
+    "layout": "230110003+230110017",
+    "added": [
+      "230110003"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.5,
+      "public": 25.8,
+      "airline": 43.9,
+      "major": 66.0,
+      "town": 24.0,
+      "city50k": 39.9,
+      "city100k": 64.6
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110007+230110017",
+    "added": [
+      "230110007"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.1,
+      "major": 66.1,
+      "town": 24.2,
+      "city50k": 40.0,
+      "city100k": 64.7
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110015+230110017",
+    "added": [
+      "230110015"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.1,
+      "major": 66.1,
+      "town": 24.2,
+      "city50k": 40.1,
+      "city100k": 64.7
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110017+230110026",
+    "added": [
+      "230110026"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.1,
+      "public": 25.3,
+      "airline": 43.7,
+      "major": 65.4,
+      "town": 23.8,
+      "city50k": 39.6,
+      "city100k": 64.0
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110017+230110032",
+    "added": [
+      "230110032"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.5,
+      "public": 25.8,
+      "airline": 44.0,
+      "major": 65.9,
+      "town": 24.1,
+      "city50k": 40.0,
+      "city100k": 64.5
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110003+230110007+230110017",
+    "added": [
+      "230110003",
+      "230110007"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.0,
+      "major": 66.1,
+      "town": 24.1,
+      "city50k": 40.0,
+      "city100k": 64.8
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110003+230110015+230110017",
+    "added": [
+      "230110003",
+      "230110015"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.1,
+      "major": 66.1,
+      "town": 24.1,
+      "city50k": 40.0,
+      "city100k": 64.7
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110003+230110017+230110026",
+    "added": [
+      "230110003",
+      "230110026"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.1,
+      "public": 25.4,
+      "airline": 43.6,
+      "major": 65.4,
+      "town": 23.8,
+      "city50k": 39.6,
+      "city100k": 64.1
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110003+230110017+230110032",
+    "added": [
+      "230110003",
+      "230110032"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.5,
+      "public": 25.8,
+      "airline": 43.9,
+      "major": 66.0,
+      "town": 24.0,
+      "city50k": 39.9,
+      "city100k": 64.6
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110007+230110015+230110017",
+    "added": [
+      "230110007",
+      "230110015"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.7,
+      "public": 26.1,
+      "airline": 44.2,
+      "major": 66.2,
+      "town": 24.3,
+      "city50k": 40.2,
+      "city100k": 64.8
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110007+230110017+230110026",
+    "added": [
+      "230110007",
+      "230110026"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.2,
+      "public": 25.5,
+      "airline": 43.8,
+      "major": 65.5,
+      "town": 23.9,
+      "city50k": 39.7,
+      "city100k": 64.1
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110007+230110017+230110032",
+    "added": [
+      "230110007",
+      "230110032"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.1,
+      "major": 66.1,
+      "town": 24.2,
+      "city50k": 40.1,
+      "city100k": 64.7
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110015+230110017+230110026",
+    "added": [
+      "230110015",
+      "230110026"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.2,
+      "public": 25.4,
+      "airline": 43.8,
+      "major": 65.5,
+      "town": 23.9,
+      "city50k": 39.7,
+      "city100k": 64.1
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110015+230110017+230110032",
+    "added": [
+      "230110015",
+      "230110032"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.6,
+      "public": 25.9,
+      "airline": 44.1,
+      "major": 66.0,
+      "town": 24.2,
+      "city50k": 40.1,
+      "city100k": 64.6
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110017+230110023+230110026",
+    "added": [
+      "230110023",
+      "230110026"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 4.8,
+      "public": 25.0,
+      "airline": 43.4,
+      "major": 65.1,
+      "town": 23.6,
+      "city50k": 39.4,
+      "city100k": 63.7
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  },
+  {
+    "rank": 356,
+    "layout": "230110017+230110026+230110032",
+    "added": [
+      "230110026",
+      "230110032"
+    ],
+    "reason": "discretion",
+    "travel": {
+      "strip": 5.1,
+      "public": 25.3,
+      "airline": 43.7,
+      "major": 65.4,
+      "town": 23.8,
+      "city50k": 39.7,
+      "city100k": 64.0
+    },
+    "pending": "Title, winter service, sale, legal access and resort affiliation unresolved"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "370": [
+    {
+      "source_epsg": 26911,
+      "tile": "USGS_1M_11_x72y511_MT_RavalliGraniteCusterPowder_2019_B19.tif",
+      "row": 939,
+      "col": 0,
+      "native_m": 1409.779296875,
+      "grid_m": 1409.779296875
+    }
+  ],
+  "396": [
+    {
+      "source_epsg": 26911,
+      "tile": "USGS_1M_11_x72y510_MT_RavalliGraniteCusterPowder_2019_B19.tif",
+      "row": 531,
+      "col": 0,
+      "native_m": 1239.02587890625,
+      "grid_m": 1239.02587890625
+    }
+  ],
+  "356": [
+    {
+      "source_epsg": 26912,
+      "tile": "USGS_1M_12_x45y457_UT_FEMA_FS_FlamingGorge_2020_B20.tif",
+      "row": 1876,
+      "col": 2271,
+      "native_m": 2340.86328125,
+      "grid_m": 2340.86328125
+    },
+    {
+      "source_epsg": 26912,
+      "tile": "USGS_1M_12_x46y457_UT_FEMA_FS_FlamingGorge_2020_B20.tif",
+      "row": 1876,
+      "col": 5123,
+      "native_m": 2436.569580078125,
+      "grid_m": 2436.569580078125
+    }
+  ]
+}

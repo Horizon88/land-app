@@ -1,0 +1,465 @@
+{
+  "roots": [
+    "13117733101030000",
+    "13117733101040000"
+  ],
+  "lots": {
+    "13117733101030000": {
+      "block": 1,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 1613.9120768372945,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13117733101040000": {
+      "block": 1,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 1613.9120768372945,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 1223.2423685004776,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 3013.9922739089357,
+          "depth_m": 4.900359329422447,
+          "width_m": 4.900436461777016
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13107404101010000": {
+      "block": 1,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 1593.1101709867962,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 3281.482468896824,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 14261.738293877526,
+          "depth_m": 9.569202569566873,
+          "width_m": 9.587860475721136
+        },
+        "DNRC": {
+          "area_m2": 8.73237944565866,
+          "depth_m": 0.005539451211808127,
+          "width_m": 0.005540030030056543
+        }
+      },
+      "reason": "boundary review"
+    },
+    "13107405101010000": {
+      "block": 2,
+      "kind": "company_or_llc",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117732101030000": {
+      "block": 3,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117732401010000": {
+      "block": 4,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        },
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 400.2209774532716,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117732401020000": {
+      "block": 5,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 492.9902653032609,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117733101010000": {
+      "block": 6,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 89.64775238426938,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 409.35155235554066,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117733101020000": {
+      "block": 6,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 409.37922313279546,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 413.7417460173685,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 61.58320838436786,
+          "depth_m": 1.0737396487477149,
+          "width_m": 1.078926661176602
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117733201010000": {
+      "block": 3,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 548.7617746499501,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117733201020000": {
+      "block": 3,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13117733101030000": {
+          "gap_m": 0.0,
+          "shared_m": 393.682274266464,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13117734101010000": {
+      "block": 7,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "review",
+      "contacts": {
+        "13117733101040000": {
+          "gap_m": 0.0,
+          "shared_m": 1214.9577260755696,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 7290.041281144436,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 2454670.6223702994,
+          "depth_m": 620.9593067115917,
+          "width_m": 1241.9124280505482
+        },
+        "DNRC": {
+          "area_m2": 104101.71786200933,
+          "depth_m": 88.57210920645548,
+          "width_m": 103.83651248663759
+        }
+      },
+      "reason": "different or unverified block"
+    }
+  },
+  "layouts": {
+    "13117733101030000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13117733101040000": {
+      "status": "no_R0_floor",
+      "fit": {
+        "floor_m": null,
+        "n": 7,
+        "r2": 0.3415782766857998,
+        "stations": [
+          "381:MT:SNTL",
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13117733101030000+13117733101040000": {
+      "status": "no_R0_floor",
+      "fit": {
+        "floor_m": null,
+        "n": 7,
+        "r2": 0.3415782766857998,
+        "stations": [
+          "381:MT:SNTL",
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    }
+  }
+}
