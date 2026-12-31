@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Nevada and Southcentral Alaska</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.52 system-ui;background:#f1f5f4;color:#163339;margin:0}main{max-width:960px;margin:auto;padding:24px 16px 60px}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(33px,5vw,56px);margin:12px 0}h2{margin-top:32px}h3{margin:0 0 12px;font-size:21px}a,summary{color:#00675f}summary{cursor:pointer;padding:8px 0}small,b,label{font-weight:650}small{color:#236966;letter-spacing:.06em}article,section{padding:18px;background:white;border-radius:16px;box-shadow:0 2px 5px #002b350d;min-width:0;overflow-wrap:anywhere}section{margin-top:16px}select{display:block;font:inherit;padding:9px;width:100%;border-radius:8px;color:inherit;background:white}canvas{display:block;width:100%;height:250px;touch-action:manipulation}output{display:block;font-variant-numeric:tabular-nums;background:#eef6f5;padding:10px;border-radius:8px}.cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}p{max-width:74ch}article p{font-size:15px}article strong{color:#934717}footer{margin-top:24px}#error{color:#922}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; REGIONAL SCREEN &nbsp; / &nbsp; 20.70</small>
+<h1>Nevada &amp; Southcentral Alaska</h1>
+<p><b>No new leads.</b> All six Nevada layouts lie below their local snow floors. Two Kenai parcels have enough relief, but neither offers 150 m of connected vertical return on 15–25° terrain in the 10 m grid.</p>
+<p id="error" role="alert"></p>
+<section class="grid">
+<div><h3>Where the snow fit holds</h3>
+<label for="range">Select a 2 km grid</label><select id="range"></select>
+<p id="count"></p>
+<p>Teal nodes have at least six GHCN snow stations within 60 km and r² ≥ 0.4. Grey nodes fall short. North is up. Tap a node for its fit.</p>
+<a href="../../data/snowrecon_us_mask70/mask.geojson">Qualified polygons</a> · <a href="../../data/snowrecon_us_mask70/ak0b.geojson">Nine Alaska cells</a></div>
+<div><canvas aria-label="Snow floor grid"></canvas><output></output></div>
+</section>
+<h2>Kenai · AK-0 unverified</h2>
+<p>134 edge parcels, 1,281 connected options including singles. Of these, 1,279 fell short on relief. Both remaining lots have only non-private neighbours. USGS lists no native 1 m products for either footprint. Lidar remains pending.</p>
+<div class="cards" id="AK"></div>
+<h2>Nevada · below the snow floor</h2>
+<p>120 earlier records are cited in the ledger. Two Independence parcels need boundary review. Federal overlap widths were 6.071485549810387 m and 6.119500862069318 m. Elko ownership is unavailable, so the combinations below are geometric only.</p>
+<div class="cards" id="NV"></div>
+<section><h3>What remains unknown</h3>
+<p>Rule 10 remains unresolved. Operating ski polygons and IRS club records can flag a conflict. A missing match cannot establish clearance. A mapped road gives no assurance of legal access or winter maintenance. Title, exchanges, easements, sale status, development and assessed value remain unknown.</p>
+<p>These are 10 m screening figures. Steep share is a warning. Sustained exposure, avalanche terrain above a return, cat routes and capacity require further evidence. No layout advanced to a pass.</p>
+<div id="files"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),dir='../../data/snowrecon_us_mask70/';
+const load=async name=>{let r=await fetch(dir+name+'.json');if(!r.ok)throw Error(name);return r.json()};
+const names=['Airstrip','Public airport','Airline airport','Major airport','Town','City 50k+','City 100k+'];
+function card(k,r,s){
+ const el=document.createElement('article'),f=r.fit;
+ const metrics=[['Snow floor',f.floor_m],['Highest cell',r.high_m],['Relief above floor',r.relief_m],['Return span',r.return_span_m],['Mapped road gap',r.road_m]];
+ el.innerHTML='<small>'+ (s==='AK'?'KENAI':k.startsWith('65')?'RUBY':'EAST HUMBOLDT')+'</small><h3>'+k.split('+').join(' + ')+'</h3><strong>'+ (r.reason==='short return'?(150-r.return_span_m)+' m short on return':'Below floor by '+(f.floor_m-r.high_m)+' m')+'</strong><dl>'+metrics.map(([a,v])=>'<dt>'+a+'</dt><dd>'+v+' m</dd>').join('')+'</dl><p>'+f.n+' stations · r² '+f.r2+'<br>Above 35° · '+(100*r.steep_share).toFixed(2)+'%<br>'+(s==='NV'?'Ownership unverified':'Private parcel')+' · Rule 10 '+r.rule10+'</p><details><summary>Getting there · straight line</summary><dl>'+Object.values(r.getting_there_km).map((v,i)=>'<dt>'+names[i]+'</dt><dd>'+v+' km</dd>').join('')+'</dl></details>';
+ $('#'+s).append(el)
+}
+async function start(){
+ const options=$('select'),groups=new Map();
+ for(let s of ['NV','AK']){
+ const {nodes}=await load(s),rows=await load(s+'-triage');
+ for(const n of nodes){if(!groups.has(n.range))groups.set(n.range,[]);groups.get(n.range).push(n)}
+ for(let [k,r] of Object.entries(rows))if(s==='NV'||r.relief_m>=150)card(k,r,s);
+ $('#files').innerHTML+='<p>'+s+' · '+['','-final','-triage'].map((suffix,i)=>'<a href="'+dir+s+suffix+'.json">'+['Nodes','Parcel ledger','All layouts'][i]+'</a>').join(' · ')+'</p>'
+ }
+ for(let k of groups.keys())options.add(new Option(k,k));
+ const canvas=$('canvas'),ctx=canvas.getContext('2d');
+ function draw(){
+ const rows=groups.get(options.value),ok=n=>n.n>=6&&n.r2>=.4&&n.floor_m!=null;
+ $('#count').textContent=rows.filter(ok).length+' of '+rows.length+' nodes qualify.';
+ const x=rows.map(n=>n.x/2000),y=rows.map(n=>n.y/2000),w=canvas.width=canvas.clientWidth*2,h=canvas.height=500;
+ const step=Math.min(w/(Math.max(...x)-Math.min(...x)+2),h/(Math.max(...y)-Math.min(...y)+2));
+ const points=rows.map((n,i)=>[w/2+step*(x[i]-(Math.max(...x)+Math.min(...x))/2),h/2-step*(y[i]-(Math.max(...y)+Math.min(...y))/2),n]);
+ function show(point){
+ for(let [a,b,n] of points){ctx.fillStyle=n===point?'#c56128':ok(n)?'#007a73':'#dbe2e1';ctx.fillRect(a-step*.44,b-step*.44,step*.88,step*.88)}
+ $('output').textContent=point.n+' stations · r² '+(point.r2??'unknown')+' · '+(point.floor_m==null?'No floor':point.floor_m+' m')+' · '+point.lat.toFixed(5)+', '+point.lon.toFixed(5);
+ }
+ show(rows.find(ok)||rows[0]);
+ canvas.onclick=e=>{let dist=([a,b])=>Math.hypot(e.offsetX*2-a,e.offsetY*2-b);show(points.reduce((p,q)=>dist(p)<dist(q)?p:q)[2])}
+ }
+ options.onchange=draw;window.onresize=draw;draw()
+}
+start().catch(e=>$('#error').textContent='Could not load the evidence file. '+e.message);
+</script>
+</html>
