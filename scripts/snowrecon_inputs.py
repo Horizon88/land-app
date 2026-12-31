@@ -174,6 +174,7 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
 SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
+R144 = "docs/snowrecon_r144.json"
 OTARU_R143 = "docs/snowrecon_otaru_r143.json"
 OTARU_R142 = "docs/snowrecon_otaru_r142.json"
 SNOW_R141 = "docs/snowrecon_snow_r141.json"
@@ -357,6 +358,12 @@ PRODUCTS = {
     SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
                      "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
                      "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
+    R144: ((OTARU_R143, OTARU_R142, SNOW_OBS_R141, LANDUSE, PERMITS, DOYU_TABLE,
+            "docs/snowrecon_r144_method.md", "scripts/snowrecon_r144.py",
+            "scripts/snowrecon_r144_daily.py", "scripts/snowrecon_r144_melt.py",
+            "scripts/snowrecon_otaru_r143.py", "scripts/snowrecon_moj2026.json",
+            "scripts/snowrecon_access_sources.json", "scripts/snowrecon_scan.py",
+            "scripts/snowrecon_access.py", "scripts/snowrecon_lidar.py"), "r144.py"),
     OTARU_R143: ((OTARU_R142, SNOW_R141, SNOW_OBS_R141, FREE_BASE, TBAR_ROAD,
                   CRB_STATION, CRB_BELT, VIEW_FIRST, DOYU_TABLE, LANDUSE, PERMITS,
                   "docs/snowrecon_otaru_r143_method.md", "scripts/snowrecon_otaru_r143.py",

@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>伊達・小樽・赤井川 • Snow evidence</title
+  ><link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1080px;
+      padding: 20px;
+      background: #f5f6f1;
+      color: #172f33;
+      font: 16px/1.52 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header,
+    section,
+    details {
+      padding: 18px 0;
+      border-bottom: 1px solid #bdcfca;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.45em 0;
+    }
+    h1 {
+      font: bold clamp(29px, 5vw, 51px) Georgia;
+    }
+    small,
+    a,
+    summary {
+      color: #175f58;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    select,
+    button {
+      font-size: 15px;
+      max-width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #729991;
+      background: white;
+      color: #173639;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="true"] {
+      background: #134f4b;
+      color: white;
+    }
+    #map {
+      height: clamp(330px, 54vh, 560px);
+      background: #e7edeb;
+      overflow-wrap: normal;
+      margin-top: 14px;
+    }
+    #buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .scroll {
+      overflow: auto;
+      margin: 12px 0;
+    }
+    table {
+      background: white;
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      min-width: 108px;
+      padding: 8px;
+      border-bottom: 1px solid #dce6df;
+      overflow-wrap: normal;
+    }
+    th {
+      background: #e3ece7;
+    }
+    .note {
+      background: #fff2d7;
+      border-left: 4px solid #aa5a12;
+      padding: 12px;
+    }
+    .arrow {
+      color: #972918;
+      font-size: 18px;
+      line-height: 16px;
+    }
+    .leaflet-tooltip {
+      font-weight: bold;
+    }
+    #tag {
+      color: #9d4113;
+      font-weight: bold;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+    a {
+      font-weight: 650;
+    }
+    @media (max-width: 500px) {
+      body {
+        padding: 13px;
+      }
+      td {
+        min-width: 88px;
+      }
+    }
+  </style>
+  <header>
+    <small>SNOWRECON / 144　 ·　 HOKKAIDO FIELD REVIEW</small>
+    <h1>Can the snow estimate hold up?</h1>
+    <label
+      >Survey location
+      <select id="pick"></select
+    ></label>
+  </header>
+  <section id="summary"></section>
+  <div id="map"></div>
+  <div id="buttons"></div>
+  <small id="key"></small>
+  <main id="e"></main>
+  <footer>
+    <p>
+      <a href="snowrecon_r144_method.md">Pre-registered methods</a> ·
+      <a href="snowrecon_r144.json">Exact measurements and pins</a> ·
+      <a href="snowrecon_snow_r141.html">Station controls</a>
+    </p>
+  </footer>
+  <script src="vendor/leaflet.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      e = $("e"),
+      h = $("summary"),
+      pick = $("pick"),
+      buttons = $("buttons");
+    const map = L.map("map", { preferCanvas: true, attributionControl: false }),
+      layers = L.layerGroup().addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    function add(parent, tag, text, cls) {
+      let n = document.createElement(tag);
+      n.textContent = text ?? "";
+      if (cls) n.className = cls;
+      parent.append(n);
+      return n;
+    }
+    const p = (n, x) => add(n, "p", x),
+      link = (n, x, url) => (add(n, "a", x).href = url),
+      lat = ([x, y]) => [y, x],
+      fmt = (x) => (x == null ? "unknown" : x.toFixed(2));
+    function group(title, open = false) {
+      const n = add(e, "details");
+      n.open = open;
+      add(n, "summary", title);
+      return n;
+    }
+    function table(n, labels, rows) {
+      const t = add(add(n, "div", "", "scroll"), "table");
+      for (const [i, row] of [labels, ...rows].entries()) {
+        const tr = add(t, "tr");
+        for (const cell of row) add(tr, i ? "td" : "th", cell ?? "—");
+      }
+    }
+    function toggle(name, layer, on = false) {
+      const btn = add(buttons, "button", name);
+      function show(v) {
+        btn.setAttribute("aria-pressed", String(v));
+        if (v) layers.addLayer(layer);
+        else layers.removeLayer(layer);
+      }
+      btn.onclick = () => show(!layers.hasLayer(layer));
+      show(on);
+    }
+    Promise.all(
+      [
+        "snowrecon_r144.json",
+        "snowrecon_otaru_r142.json",
+        "snowrecon_otaru_r143.json",
+      ].map((url) => fetch(url).then((r) => r.json())),
+    ).then(([d, old, prev]) => {
+      const date = d.regions["01233"],
+        aka = d.regions["01409"],
+        s = d.snow;
+      const all = [
+        ...date.rows.slice(0, 3),
+        { data: old.rows[0] },
+        ...aka.rows,
+        ...date.rows.slice(3),
+      ];
+      const labels = [
+        "伊達 · Primary",
+        "伊達 · Alt 1",
+        "伊達 · Alt 2",
+        "小樽 · 見晴町",
+        "赤井川 · Backup",
+      ];
+      all.forEach(
+        ({ data: x }, i) =>
+          (add(
+            pick,
+            "option",
+            (labels[i] || "伊達 · Comparison") + " · " + x.id.slice(0, 12),
+          ).value = x.id),
+      );
+      pick.onchange = () => (location.hash = pick.value);
+      function render() {
+        for (const n of [e, h, buttons, $("key")]) n.replaceChildren();
+        layers.clearLayers();
+        const row =
+          all.find((r) => r.data.id === location.hash.slice(1)) ||
+          (!location.hash && all[0]);
+        if (!row) {
+          p(h, "Unknown shape. Select a site.");
+          return;
+        }
+        const x = row.data,
+          id = (pick.value = x.id),
+          ot = id === d.otaru,
+          region = ot ? null : x.town === "伊達市" ? date : aka,
+          a = ot ? x : x.history[x.selected],
+          paths = ot
+            ? x.paths
+            : { ...x.paths, road: [a.point, row.access.endpoint] },
+          terrain = ot ? prev.terrain : region.terrain,
+          segments = terrain.segments[id],
+          base = s.points[id + "/base"];
+        add(h, "small", "SURVEY ONLY · NO POLICY CHANGE");
+        add(h, "h2", "Open (methods disagree)");
+        add(
+          h,
+          "p",
+          "The station test needs 40 stations. Only " +
+            s.stations.length +
+            " have annual observations in the pinned sample. " +
+            s.covered.length +
+            " contribute matched years. Held-out error is " +
+            fmt(s.rmse) +
+            " cm RMSE against a 30 cm limit. The base medians fall below 159.41 cm. At 小樽 and 伊達 they lean toward the station estimates. The sample and error both miss the pre-registered requirements. Neither model is independently confirmed.",
+          "note",
+        );
+        p(
+          h,
+          "Wait for at least 40 stations, six usable winters at this base and held-out RMSE ≤30 cm. The daily JMA series is supporting evidence only.",
+        );
+        const road = ot ? x.road : x.road_m;
+        p(
+          h,
+          x.lots.length +
+            " lots · return " +
+            fmt(a.median) +
+            " m [p25 " +
+            fmt(a.p25) +
+            "] · road " +
+            fmt(road) +
+            " m · " +
+            fmt(1000 - road) +
+            " m inside limit",
+        );
+        p(
+          h,
+          ot
+            ? "Run 143 difference median 232.2932451040333 cm vs matched lapse 136.39093975702414 cm."
+            : "Mesh estimate " +
+                a.depth +
+                " cm · " +
+                x.notice +
+                " · " +
+                (x.view.clear.join(", ") || "no confirmed view") +
+                " · nearest target " +
+                Math.min(...Object.values(x.km)) +
+                " km",
+        );
+        p(
+          h,
+          "Legal access and winter service unverified. Affiliation, sale and assessed value unknown. No owner grouping before registry verification.",
+        );
+        link(
+          h,
+          "Open in Plot Swipe ↗",
+          "index.html?plot=" + id + "#snowrecon-otaru-r143",
+        );
+        const lots = ot ? old.parcels : region.parcels;
+        const outline = L.featureGroup(
+          x.lots.map((i) =>
+            L.geoJSON(lots[i].geometry, {
+              style: { color: "#245649", weight: 2, fillOpacity: 0.15 },
+            }).bindTooltip(i.slice(0, 10)),
+          ),
+        );
+        toggle("Site", outline, true);
+        const route = L.featureGroup(
+          Object.entries(paths).map(([k, xy]) =>
+            L.polyline(xy.map(lat), {
+              color:
+                k === "road"
+                  ? "#191f33"
+                  : k === "lift"
+                    ? "#c54c29"
+                    : k === "return"
+                      ? "#0264bd"
+                      : "#62408e",
+              weight: k.startsWith("cat") ? 2 : 4,
+            }).bindTooltip(k),
+          ),
+        );
+        toggle("Routes", route, true);
+        if (!ot) {
+          toggle(
+            "Neighbours",
+            L.layerGroup(
+              Object.keys(row.contacts)
+                .filter((i) => row.contacts[i].gap_m <= 5)
+                .map((i) =>
+                  L.geoJSON(lots[i].geometry, {
+                    style: { color: "#608895", weight: 1 },
+                  }).bindTooltip(i.slice(0, 10)),
+                ),
+            ),
+            true,
+          );
+          toggle(
+            "Strips",
+            L.layerGroup(
+              Object.values(row.strips).map((v) =>
+                L.geoJSON(v.geometry, {
+                  style: { color: "#ff1292", weight: 4 },
+                }).bindTooltip(v.status + " · " + v.width + " m"),
+              ),
+            ),
+          );
+          toggle(
+            "Road",
+            L.layerGroup(
+              row.access.legs.map((v) =>
+                L.polyline(v.geometry.map(lat), {
+                  color: "#00776c",
+                  dashArray: "5 4",
+                }).bindTooltip(v.highway + " · " + v.gsi),
+              ),
+            ),
+            true,
+          );
+          toggle(
+            "A33 / A30a5",
+            L.layerGroup(
+              Object.values(region.hazards).map((g) =>
+                L.geoJSON(g, { style: { color: "#995422" } }),
+              ),
+            ),
+          );
+        }
+        const exposure = L.layerGroup();
+        for (const [k, v] of Object.entries(segments)) {
+          for (const pt of v.cells)
+            L.circleMarker(lat(pt), {
+              radius: 2,
+              color: "#dd791b",
+              stroke: false,
+              fillOpacity: 0.6,
+            }).addTo(exposure);
+          if (v.path.length)
+            L.polyline(v.path.map(lat), { color: "#a22463" })
+              .bindTooltip(k + " · " + v.longest_m + " m")
+              .addTo(exposure);
+        }
+        toggle("Avalanche", exposure);
+        const snow = L.layerGroup();
+        for (const name of ["base", "return", "upper"]) {
+          const v = s.points[id + "/" + name];
+          L.circle(lat(v.point), {
+            radius: 50,
+            color: "#116584",
+            weight: 2,
+            dashArray: "4 4",
+          })
+            .bindTooltip(name + " · " + v.summary.n + " model years", {
+              permanent: true,
+              direction: "top",
+            })
+            .addTo(snow);
+        }
+        toggle("Melt-out", snow, true);
+        map.fitBounds(outline.getBounds().extend(route.getBounds()), {
+          padding: [22, 22],
+        });
+        $("key").textContent =
+          "Blue return · red lift · purple cat · black approach · teal onward road. Rings show sampling radii clipped to the site for measurement. Orange release cells and pink longest paths indicate exposure.";
+        let n = group("Independent snow test", true);
+        p(
+          n,
+          "Sentinel-2 L2A · 2019–26 springs. One low-cloud scene per available window (1–25 Mar, 26 Mar–30 Apr, May–Jun), excluding scenes with ≥20% no-data. Additional dates target missing early snow and poorly separated melt dates in 2019–20, 2022 and 2025–26. NDSI ≥0.4, SCL 4/5/6/11. Open pixel centres preferred using ESA WorldCover 2021. All-tree samples remain canopy-obscured. Gaps can span weeks. Diagnostic predictions only.",
+        );
+        p(
+          n,
+          s.n +
+            " held-out predictions · bias " +
+            s.bias +
+            " cm · RMSE " +
+            s.rmse +
+            " cm. Negative bias means underprediction. Each season fits a line only with distinct melt days. Missing brackets or fits stay missing.",
+        );
+        table(
+          n,
+          [
+            "Band / DEM1A m",
+            "Tree pixels",
+            "Model years / 8",
+            "Median / P10 cm",
+            "Share ≥159.41 cm",
+          ],
+          ["base", "return", "upper"].map((k) => {
+            const t = s.points[id + "/" + k],
+              q = t.summary;
+            return [
+              k + " · " + (t.elevation_m || []).join("–"),
+              t.cover.trees + "/" + t.cover.n,
+              q.n,
+              q.n ? q.median + " / " + q.p10 : null,
+              q.share,
+            ];
+          }),
+        );
+        table(
+          n,
+          [
+            "Spring",
+            "Last snow / ground at base",
+            "Gap days",
+            "Melt day",
+            "Diagnostic cm",
+          ],
+          Object.entries(base.melt).map(([y, v]) => [
+            y,
+            v.reason || v.last + " → " + v.ground,
+            v.gap,
+            v.day,
+            v.prediction,
+          ]),
+        );
+        p(
+          n,
+          "Usable winters short of six by " +
+            Math.max(0, 6 - base.summary.n) +
+            ". The G02-22 and station disagreement remains unresolved.",
+        );
+        n = group("Calibration and continuing observations");
+        p(
+          n,
+          "The 2020 fit is unstable. A single day changes its prediction by 10.89 cm. Several years have a negative slope, and 2026 has only one matched station, so there is no fit. Blank predictions do not count as failures.",
+        );
+        p(
+          n,
+          "The site samples use 50 m around the DEM1A base, middle return vertex and upper endpoint, clipped to the lots. Stations use 150 m. Tree counts use the WorldCover class at each 20 m pixel centre. The midpoint of the last clear snow and next clear ground date estimates melt-out.",
+        );
+        table(
+          n,
+          ["Spring", "Stations", "Intercept / slope"],
+          Object.entries(s.models).map(([k, v]) => [
+            k,
+            v.train.join(", "),
+            v.model?.join(" / "),
+          ]),
+        );
+        p(
+          n,
+          "JMA 解析積雪深 · " +
+            d.day1.utc +
+            " UTC · depth class lower bounds. The daily series started on 31 Dec 2026 and is scheduled through March 2027 on the local Mac.",
+        );
+        table(
+          n,
+          ["Base or station", "Lower bound cm"],
+          d.day1.tiles.flatMap((t) =>
+            Object.entries(t.rows)
+              .filter(([i]) => i === id + "/base" || !i.includes("/"))
+              .map(([i, v]) => [
+                i.includes("/") ? "Selected base" : i,
+                v.lower_cm,
+              ]),
+          ),
+        );
+        p(
+          n,
+          "Managed-site, non-standard reports · ONZE 60 cm, Rusutsu West 55 cm, East 60 cm, Isola 65 cm. No identifiable gauge point, so elevation cannot be assigned from a lift. Nakayama listed no numeric depth. No verified archive with gauge elevations. MLIT lists a depth search, the telemeter rejected access, and the basin survey URL was unavailable.",
+        );
+        if (!ot) {
+          n = group("Whole site and access", true);
+          p(
+            n,
+            "T-bar " +
+              x.lift.length_m +
+              " m · gain " +
+              x.lift.gain_m +
+              " m · cross-slope " +
+              x.lift.cross_deg +
+              "°. Return " +
+              a.median +
+              " m [p25 " +
+              a.p25 +
+              "] · " +
+              x.votes +
+              "/16 votes. View margins in metres · " +
+              Object.entries(x.view.margins)
+                .map(([k, v]) => k + " " + (v ?? "unknown"))
+                .join(" · "),
+          );
+          const r = row.access;
+          const tiles = Object.values(region.rdcl);
+          p(
+            n,
+            tiles.filter(([status]) => status === 404).length +
+              " of " +
+              tiles.length +
+              " GSI tiles returned 404. A missing line does not establish a missing road. The mapped network trace is undirected and cannot establish permission or driving directions.",
+          );
+          p(
+            n,
+            "Lift base → mapped road " +
+              road +
+              " m. Margin " +
+              row.margin +
+              " m. Then " +
+              r.m +
+              " m along mapped ways to within " +
+              r.match_m +
+              " m of " +
+              r.public.rdCtg +
+              ". Nearest public-class line " +
+              r.nearest.distance_m +
+              " m straight from base. The 1 km test measures the first leg only.",
+          );
+          p(
+            n,
+            "伊達 dispatch guidance uses roughly 10 cm of snowfall and traffic conditions. No segment-specific confirmation. 赤井川 page unavailable. No matched winter closure or evidence of rights. The approach is a measurement line, not an established road.",
+          );
+          table(
+            n,
+            ["Leg", "Unmapped m", "Off-site lots", "Off-site lengths m"],
+            Object.entries(row.dependencies).map(([k, v]) => [
+              k,
+              v.unmapped_m,
+              Object.keys(v.outside).length,
+              Object.values(v.outside).join(" · "),
+            ]),
+          );
+          table(
+            n,
+            [
+              "Way / m",
+              "Highway",
+              "Surface / access",
+              "GSI / offset m",
+              "Winter",
+            ],
+            r.legs.map((v) => [
+              v.way + " / " + v.m,
+              v.highway,
+              [v.surface || "unknown", v.access || "unknown"].join(" / "),
+              v.gsi + " / " + v.gsi_m,
+              v.winter,
+            ]),
+          );
+          n = group(
+            "Lots and neighbours · " + Object.keys(row.contacts).length,
+          );
+          p(
+            n,
+            "All contacts through 5 m are reviewed. Greater gaps in the 30 m ring are listed separately. Roles refer to the measured routes. Frontage distances are to mapped centrelines, with legal frontage unknown.",
+          );
+          table(
+            n,
+            [
+              "Lot / role",
+              "Shared / gap m",
+              "Overlap m²",
+              "Band m",
+              "Kind / blocks / review",
+              "Buildings m²",
+              "Road / public m",
+              "Ski m",
+            ],
+            [...x.lots, ...Object.keys(row.contacts)].map((i) => {
+              const t = lots[i],
+                v = row.contacts[i];
+              return [
+                i.slice(0, 12) +
+                  " · " +
+                  (v
+                    ? v.reason + " " + (v.roles || []).join(", ")
+                    : x.roles[i].join(", ")),
+                v ? v.shared_m + " / " + v.gap_m : "site",
+                v?.overlap_m2,
+                t?.band?.join("–"),
+                t
+                  ? [t.kind, ...t.blocks, ...t.review].join(" · ")
+                  : "outside 5 m",
+                t?.building_m2,
+                t ? t.road_gap_m + " / " + t.public_gap_m : null,
+                t?.nearest_ski[0],
+              ];
+            }),
+          );
+          p(
+            n,
+            "Overlap in m². The pinned prefectural forest code table excludes these municipalities. No new forest geometry inferred.",
+          );
+          table(
+            n,
+            ["Lot", "Land layer", "m²"],
+            x.lots.flatMap((i) =>
+              Object.entries(prev.backup.lots[i].zones).map(([k, v]) => [
+                i.slice(0, 12),
+                k,
+                v,
+              ]),
+            ),
+          );
+          if (!Object.keys(row.strips).length)
+            p(n, "No positive gap through 5 m. All adjacent lots touch.");
+          for (const [i, v] of Object.entries(row.strips))
+            p(
+              n,
+              i.slice(0, 12) +
+                " · " +
+                v.status +
+                " · a third mapped parcel covers the midpoint. Width " +
+                v.width +
+                " m · length " +
+                v.length +
+                " m · area " +
+                v.area +
+                " m² · unmapped " +
+                v.unmapped_m2 +
+                " m². Needs 公図/registry to confirm. " +
+                Object.entries(v.overlap_m)
+                  .map(([k, m]) => k + " " + m + " m")
+                  .join(" · "),
+            );
+          n = group("Resort and club review");
+          table(
+            n,
+            ["Operating area", "Distance m"],
+            row.resorts.map(([m, name]) => [name, m]),
+          );
+          p(
+            n,
+            "Area overlap " +
+              x.overlap_m2 +
+              " m² · piste / lift intersection " +
+              row.intersection_m["piste:type"] +
+              " / " +
+              row.intersection_m.aerialway +
+              " m. Residential way hits " +
+              row.residential_ways.length +
+              ". No mapped subdivision identified. Resort or club landholding and development affiliations remain unknown.",
+          );
+          table(
+            n,
+            ["Buildings", "Count", "Per ha", "m²"],
+            Object.entries(x.building).map(([k, v]) => [
+              k,
+              v.count,
+              v.per_ha,
+              v.m2,
+            ]),
+          );
+          const q = d.lookup[region === date ? "01233" : "01409"];
+          p(
+            n,
+            "Private plan only. " +
+              q.primary +
+              " primary lots · " +
+              q.selected +
+              " across shortlist · " +
+              q.total +
+              " with access dependencies, ¥" +
+              q.yen +
+              " at ¥330 each. No requests made.",
+          );
+        }
+        n = group("Steep terrain and avalanche exposure");
+        p(
+          n,
+          x.steep +
+            "% above 35° · longest " +
+            x.longest +
+            " m. Baseline above return / lift " +
+            (x.return_exposure ?? x.above_return) +
+            " / " +
+            (x.lift_exposure ?? x.above_lift) +
+            " m². Steep land warrants review. DEM1A window voids " +
+            100 * terrain.void_share +
+            "%. US-specific lidar and pre-report requirements are not applicable.",
+        );
+        p(
+          n,
+          "30–45° release cells, full D8 catchments and 20° alpha. No forest discount. No reach in this model cannot establish safety.",
+        );
+        table(
+          n,
+          ["Route", "Release m²", "Max °", "Longest reach m", "A33 / A30a5 m"],
+          Object.entries(segments).map(([k, v]) => [
+            k,
+            v.release_m2,
+            v.max_slope,
+            v.reaches ? v.longest_m : "none",
+            row.hazards?.[k]
+              ? Object.values(row.hazards[k]).reverse().join(" / ")
+              : null,
+          ]),
+        );
+        n = group("Getting there");
+        table(
+          n,
+          ["Type", "Facility", "Straight km"],
+          Object.entries(x.travel).map(([k, v]) => [k, ...v]),
+        );
+        p(n, "No cached driving route verified.");
+        n = group("Why this 伊達 selection");
+        p(
+          n,
+          "Snow and additional open issues tie. The larger road margin decides. Deltas below are relative to the primary. No new preference from Edmund was recorded.",
+        );
+        table(
+          n,
+          [
+            "Shape",
+            "Margin m",
+            "Δ margin m",
+            "Δ return m",
+            "Δ exposure m²",
+            "Δ lots",
+          ],
+          date.rows.map((v) => [
+            v.data.id.slice(0, 12),
+            v.margin,
+            -v.delta[1],
+            -v.delta[2],
+            v.delta[3],
+            v.delta[4],
+          ]),
+        );
+        p(
+          n,
+          "The Run 143 reference 0dbbaa5f22b6 measures 980.3310139085881 m, just 19.67 m inside the road limit.",
+        );
+        n = group("赤井川 backup · all 24");
+        p(
+          n,
+          "All first five in distance and view order need return discretion. The first without discretion also received the satellite test and full review. No Below determination, so no new pool or 寿都 search.",
+        );
+        table(
+          n,
+          [
+            "Rank / shape",
+            "Nearest km / views",
+            "Shortfall m, median / p25",
+            "Base model years",
+            "Hold",
+          ],
+          d.screen.map((v, i) => [
+            i + 1 + " · " + v.id.slice(0, 12),
+            Math.min(...Object.values(v.km)) + " · " + v.view.clear.join(", "),
+            v.short.join(" / "),
+            s.points[v.id + "/base"]?.summary.n ?? "outside sample",
+            v.stops.length ? "return discretion" : "mesh",
+          ]),
+        );
+        n = group("Sources and reproducibility");
+        p(
+          n,
+          "Exact observations, every runout length, annual predictions, station errors and SHA-256 pins for ordered asset byte ranges are in the measurements file. No policy or ranking changes.",
+        );
+        for (const [k, v] of Object.entries(d.pins))
+          if (!k.startsWith("16-"))
+            link(add(n, "div"), k + " · " + v.status, v.url);
+        document.body.dataset.ready = id;
+      }
+      window.addEventListener("hashchange", render);
+      render();
+    });
+  </script>
+</html>
