@@ -133,7 +133,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       const belt=await import('./snowrecon_hok_b71.js');
       const road=await import('./snowrecon_hok_b71_r2.js');
       const gaps=await import('./snowrecon_hok_b71_r3.js');
-      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON)];
+      const blocks=await import('./snowrecon_hok_b71_r4.js');
+      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='r149') return (await import('./snowrecon_r149.js')).cards(readJSON);
