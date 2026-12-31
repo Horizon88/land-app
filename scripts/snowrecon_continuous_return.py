@@ -1,4 +1,4 @@
-"""CR-B. Experimental, with the live connected-span policy left intact."""
+"""CR-B grid survey and historical comparison. Plot Swipe consumes snowrecon_live_crb."""
 
 import argparse, csv, ctypes, json, math, subprocess
 from functools import lru_cache

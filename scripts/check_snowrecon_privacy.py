@@ -2094,7 +2094,7 @@ def check_crb_belt():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 350000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "058543aeeafab44333a538e720eb9befe51f0caf57873389ff010a7ccbc8795c", "Run 137 evidence")
+    require(digest.hexdigest() == "5a0a71acd6caf2b15cc17d9bd2633e3ded2b2ca1f89b702d2946bb676b7a65ef", "Run 137 evidence")
 
 
 def check_crb():
@@ -2111,7 +2111,7 @@ def check_crb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "7f36252a49deb61ce8b8f826704b4ab4902d1dbdd1b6079fba2c88113e686705", "Run 136 evidence")
+    require(digest.hexdigest() == "fedd1b0b7bbb398e3746c0f04b81e07731046e70efc425a987dda03961035efe", "Run 136 evidence")
 
 
 def check_return_definition():
@@ -2128,7 +2128,7 @@ def check_return_definition():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "2b82121142683bc66e4506fca0571b9857f17fbefb3900e8a295c05809ab7150", "Run 135 evidence")
+    require(digest.hexdigest() == "f407713b75856902fcba39146139b8511fca49f24bfc49c4a8938d761439700e", "Run 135 evidence")
 
 
 def check_p1_wholesite():

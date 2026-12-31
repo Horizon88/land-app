@@ -405,7 +405,7 @@ export function summary(r){
     if(v.northLidar) lines.push(v.northLidar);
     if(v.northLidar?v.lidar_class==='confirmed_with_steep_review':!v.gates.steep.pass && v.cat_clear && v.return_clear) lines.push('Steep terrain review · mapped cat and return avoid sustained >35° cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push((v.currentLidar?'Lidar · ':v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+    lines.push((v.currentLidar?'Lidar · ':v.blockLidar?'10 m screen · ':'')+'Above floor '+v.vertical_m+' m · '+(v.crbBound?'CR-B ≥':'15–25° return ')+v.return_m+' m',
       (v.cat_line.length && v.descent.length?'Teal descent · dashed gold cat route · ':'')+'Longest steep run '+v.steep_max_run_m+' m',
       'Upper '+v.upper_lot+' · return '+v.return_lot+' · road '+v.road_lot,
       'R0 floor '+v.floor_m+' m · road '+v.road_m.toFixed(1)+' m · '+v.days.toFixed(2)+' days without refill',
@@ -427,7 +427,7 @@ export function summary(r){
     if(v.sweet_restriction) lines.push('South Crazy exchange · reported commercial development restriction except one recreation cabin. Verify the easement and 1.03-acre reservation.');
     if(v.gates.steep.pass===false && v.cat_clear && v.return_clear) lines.push('Warning · steep terrain review · sustained steep terrain. Mapped cat and return avoid the sustained cells. Avalanche safety unknown.');
     if(v.shortfall) lines.push(v.shortfall.gate+' '+v.shortfall.value+' m · '+(-v.shortfall.margin)+' m short of '+v.shortfall.threshold+' m');
-    lines.push('Above floor '+v.vertical_m+' m · 15–25° return '+v.return_m+' m',
+    lines.push('Above floor '+v.vertical_m+' m · '+(v.crbBound?'CR-B ≥':'15–25° return ')+v.return_m+' m',
       '25–35° terrain '+v.pct_25_35.toFixed(2)+'% · exposure ≥35° '+v.pct_35_plus.toFixed(2)+'%',
       'Longest sustained-slope run '+v.steep_max_run_m+' m · 100 m limit',
       (v.cat_line.length && v.descent.length?'Teal return · dashed gold cat route':'Incomplete route evidence')+' · '+v.days.toFixed(2)+' days without refill',
@@ -494,7 +494,7 @@ export function summary(r){
   const miss=v.miss||v.calibration?.shortfall;
   const gate=miss?.gate||v.shortfall_gate||v.binding_gate;
   if(v.currentLidar){
-    lines.push('Lidar · above floor '+metres(v.vert_above_snowline_m)+' · return '+metres(v.return_15_25_m));
+    lines.push('Lidar · above floor '+metres(v.vert_above_snowline_m)+(v.crbBound?' · CR-B ≥':' · return ')+metres(v.return_15_25_m));
   } else if(miss || v.tier==='discretion'||v.shortfall_m!=null){
     const measured={floor:v.vert_above_snowline_m,vertical:v.drop,intermediate:v.return_15_25_m};
     const value=Number(miss?.measured_m??miss?.value??measured[gate]);

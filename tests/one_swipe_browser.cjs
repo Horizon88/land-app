@@ -88,28 +88,29 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       await page.goto(origin+'index.html?plot=NO-SUCH-PLOT',{waitUntil:'domcontentloaded'});
       await card.locator('[role=alert]').waitFor();
       assert.match(await card.innerText(),/NO-SUCH-PLOT was not found/);
-      for(const [id,vertical,back,road] of [['B3-06',56.9,34.7,0],['B3-01',195.2,0,0]]){
-        await open('index.html?plot='+id+'#snowrecon-japan');
-        assert.ok((await card.locator('.land-panel').innerText()).includes('vertical '+vertical+' m · return '+back+' m · road '+road+' m'));
-        const story=await card.locator('.snow-story').innerText();
-        assert.ok(story.includes('drops '+back+' m'),story);
-        assert.match(story,id==='B3-01'?/touches a mapped track/:/touches a mapped road/);
-        assert.equal(await card.locator('.land-lidar').innerText(),'No lidar check');
-      }
+      await open('index.html#snowrecon-japan');
+      assert.match(await progress.innerText(),/1 of 60 · B3-01/);
+      assert.match(await card.locator('.land-panel').innerText(),/vertical 195.2 m · return 175.59 m · road 118 m/);
+      assert.match(await card.locator('.snow-story').innerText(),/CR-B 175.59 m/);
+      await open('index.html?plot=B3-06#snowrecon-japan');
+      assert.match(await card.locator('.land-panel').innerText(),/vertical 56.9 m · return unknown · road 0 m/);
+      await open('index.html#snowrecon-clear');
+      assert.match(await card.locator('.land-list-notice').innerText(),/all blocked/);
+      assert.doesNotMatch(await card.locator('.land-score summary').innerText(),/Land #/);
       for(const [id,hash,height,back,run,days,status] of [
-        ['NW-MT-56439508101010000','west-us',550.37,120.39,15,3.28,/120\.4 m · 29\.6 m short/],
-        ['NW-ID-RP57N03W030001A','west-us',467.8,261.61,58.15,5.24,/Passed lidar check/],
-        ['IDS-43N07E020200','id-sweep',579.65,141.13,69,4.15,/141\.1 m · 8\.9 m short/],
-        ['IDS-43N07E100200','id-sweep',500.98,118.03,101.82,4.15,/118\.0 m · 32\.0 m short.*101\.8 m · 1\.8 m over/],
-        ['MT-O101','us',null,228.7,41,7.71,/No lidar check/]
+        ['NW-MT-56439508101010000','west-us',550.37,'≥120.16 m',15,3.28,/return superseded by CR-B/],
+        ['NW-ID-RP57N03W030001A','west-us',467.8,'≥259.99 m',58.15,5.24,/Passed lidar check/],
+        ['IDS-43N07E020200','id-sweep',579.65,'≥138.45 m',69,4.15,/return superseded by CR-B/],
+        ['IDS-43N07E100200','id-sweep',500.98,'≥116.57 m',101.82,4.15,/101\.8 m · 1\.8 m over/],
+        ['MT-O101','us',null,'unknown',41,7.71,/No lidar check/]
       ]){
         await open('index.html?plot='+id+'#snowrecon-'+hash);
         const panel=card.locator('.land-panel');
         const visible=await panel.innerText();
-        assert.ok(visible.includes('return '+back+' m'),visible);
+        assert.ok(visible.includes('return '+back),visible);
         assert.ok(visible.includes(height==null?'V2 routed drop 246.1 m':'vertical '+height+' m'),visible);
         assert.match(await panel.locator('.land-lidar').innerText(),status);
-        assert.equal(await panel.locator('.land-block').count(),id.startsWith('IDS-')||id.startsWith('NW-MT')?1:0);
+        assert.equal(await panel.locator('.land-block').count(),id==='IDS-43N07E100200'?1:0);
         await panel.locator('.land-score summary').click();
         const breakdown=await panel.locator('.land-score').innerText();
         assert.ok(breakdown.includes(' · '+run+' m · '),breakdown);
@@ -120,7 +121,7 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       await open('index.html?plot='+liked+'#snowrecon-owner-blocks');
       const picker=card.locator('#landPick');
       await controls();
-      assert.match(await progress.innerText(),/1 of 54 · MT-4794AFC2C63919B1/);
+      assert.match(await progress.innerText(),/1 of 52 · MT-4794AFC2C63919B1/);
       const choose=async id=>{
         await picker.locator('summary').click();
         const buttons=picker.locator('button');
@@ -131,11 +132,11 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       };
       const selected=picker.locator('[aria-pressed=true]');
       assert.ok((await selected.textContent()).includes(liked));
-      assert.match(await selected.textContent(),/401117.*\+.*401117.*ha.*57.3/s);
+      assert.match(await selected.textContent(),/401117.*\+.*401117.*ha.*57.2/s);
       assert.match(await card.locator('#landLot').textContent(),/401117/);
       assert.equal(await card.locator('.land-block').count(),0);
       assert.match(await card.locator('.land-review').innerText(),/Steep terrain review/);
-      assert.match(await card.locator('.land-score summary').innerText(),/This option 57.3.*best option on this land/);
+      assert.match(await card.locator('.land-score summary').innerText(),/This option 57.2.*best option on this land/);
       assert.match(await card.locator('#landLot option').nth(1).innerText(),/40111705101010000/);
       await card.locator('.land-score summary').click();
       assert.equal(await card.locator('.land-score > div').count(),15);
@@ -148,24 +149,24 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       await card.locator('#snowNotes').fill('Proposed assembly');
       await choose();
       assert.match(await card.locator('.land-review').innerText(),/Recommended road layout · Base \+ East/);
-      assert.match(await card.locator('.land-score summary').innerText(),/This option 67\.9/);
-      assert.doesNotMatch(await card.locator('.land-score summary').innerText(),/57.3/);
+      assert.match(await card.locator('.land-score summary').innerText(),/This option 67\.8/);
+      assert.doesNotMatch(await card.locator('.land-score summary').innerText(),/57.2/);
       await controls();
       assert.equal(await card.locator('.land-block').count(),0);
       assert.notEqual(await card.locator('.map-outline').first().getAttribute('d'),firstMap);
-      assert.match(await progress.innerText(),/1 of 54 · MB-/);
+      assert.match(await progress.innerText(),/1 of 52 · MB-/);
       assert.equal(await card.locator('#snowNotes').inputValue(),'');
       await choose(liked);
       assert.equal(await card.locator('#snowNotes').inputValue(),'Proposed assembly');
       await card.locator('#triSkip').click();
       await open('index.html#snowrecon-owner-blocks');
-      assert.match(await progress.innerText(),/1 of 54 · MB-/);
+      assert.match(await progress.innerText(),/1 of 52 · MB-/);
       assert.doesNotMatch(await progress.innerText(),/Passed/);
       await choose(liked);
       assert.match(await progress.innerText(),/Passed option/);
       await card.locator('#triKeep').click();
       await open('index.html#snowrecon-owner-blocks');
-      assert.match(await progress.innerText(),/2 of 54/);
+      assert.match(await progress.innerText(),/2 of 52/);
       await card.locator('#snowKept').click();
       await card.locator('[data-jump]').first().click();
       assert.ok((await progress.innerText()).includes(liked));
@@ -193,7 +194,8 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       assert.match(await card.locator('.land-block').innerText(),/Protection forest/);
       assert.match(await card.locator('.land-review').innerText(),/mapped abandoned/);
       await open('index.html?plot=R93-1a6410910877#snowrecon-top-picks');
-      assert.match(await card.locator('.land-score summary').innerText(),/55.3/);
+      assert.match(await card.locator('.land-score summary').innerText(),/52.7/);
+      assert.match(await card.locator('.land-panel').innerText(),/CR-B 178.36 m.*Conditional alternative.*Recorded base.*fails · 0 m.*road 310.75 m/s);
       assert.equal(await card.locator('.land-block').count(),0);
       await open('index.html?plot=HON-EDGE-01#snowrecon-honshu');
       assert.equal(await card.locator('.land-block').count(),0);
@@ -230,8 +232,8 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       if(hash==='#snowrecon-idwy-assemblies-3') assert.match(await progress.innerText(),/ID3-WY-/);
       if(tab==='mt-assemblies-2') assert.match(await progress.innerText(),/ASM-MT-/);
       if(tab==='top-picks'){
-        assert.match(await progress.innerText(),/1 of 18 · R93-1a6410910877/);
-        assert.match(await card.locator('.snow-metrics').first().innerText(),/2 lots/);
+        assert.match(await progress.innerText(),/1 of 18 · R93-7601a57e109d/);
+        assert.match(await card.locator('.land-panel').innerText(),/CR-B 168.72 m/);
       }
       console.log(viewport.width,hash,await progress.innerText());
     }
@@ -258,7 +260,7 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
       }else if(id===pnw || id.startsWith('REC-')) await waitForWhiteParcelRings(page);
       if(url.includes('capacity_new_sites')){
         assert.equal(await card.locator('#snowRegionTab').inputValue(),'capacity-new-sites');
-        assert.match(await progress.innerText(),/1 of 13/);
+        assert.match(await progress.innerText(),/2 of 13/);
         assert.match(await card.locator('.snow-metrics').last().innerText(),/T3 .context only./);
       }
       await card.locator('#snowMap .leaflet-overlay-pane path').first().waitFor({state:'attached'});
@@ -287,8 +289,8 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
     await page.evaluate(id=>localStorage.setItem('snowrecon_utah_keeps_v1',JSON.stringify([id])),utah.snowrecon_id);
     await open('snowrecon_us/utah/index.html?plot='+utah.snowrecon_id+'#snowrecon-utah');
     assert.match(await progress.innerText(),/Kept/);
-    assert.match(await card.locator('.land-panel').innerText(),/vertical 150\.02 m · return 107\.07 m/);
-    assert.match(await card.locator('.land-panel').innerText(),/Failed lidar check · return/);
+    assert.match(await card.locator('.land-panel').innerText(),/vertical 150\.02 m · return ≥106\.79 m/);
+    assert.match(await card.locator('.land-panel').innerText(),/Failed floor checks/);
     assert.doesNotMatch(await card.locator('.snow-metrics').last().innerText(),/149\.83 m|-[\d.]+ m short/);
     await card.locator('#triSkip').click();
     await card.locator('#snowBack').click();
@@ -299,7 +301,7 @@ async function check(browser,viewport,honshuOnly=false,landsOnly=false){
     assert.ok((await progress.innerText()).includes(id));
     if (await page.locator('details:not([open]):has(#snowRejected)').count()) await page.locator('details:has(#snowRejected) > summary').click();
     await card.locator('#snowRejected').uncheck();
-    assert.match(await progress.innerText(),/1 of 17 · PNW-53061-27082500100100/);
+    assert.match(await progress.innerText(),/1 of 17 · PNW-53033-1221099001/);
     assert.deepEqual(errors,[]);
     console.log(viewport.width,all.size,'routes, legacy links, deep links, Keep, note and pin OK');
    } finally {

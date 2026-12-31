@@ -1,5 +1,7 @@
 # Continuous return decision • Japan and USA
 
+The following calibration is historical. [CR-B](snowrecon_crb.md) now governs live cards in both countries.
+
 ## Calibration protocol fixed before measurement
 
 Use the 48 positive and 56 negative controls from Run 82. Keep the connected-span baseline (D0), continuous descent (D1), descent with short breaks (D2) and graded tracks (D3) separate. Apply the unchanged 150 m median and 135 m lower-quartile thresholds. Record a single vertical miss within 5 m separately. Count only natural passes for calibration.

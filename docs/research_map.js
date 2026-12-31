@@ -22,12 +22,10 @@ const fmt = (v, unit) =>
 const area = (p) =>
   p.area == null ? "—" : (p.area / 10000).toFixed(1) + " ha";
 const label = (p) => landLabel(p.land_status, p.tier) || "review";
-const tier = (p) =>
-  label(p) === "pass"
-    ? "pass"
-    : ["near", "discretion"].includes(p.tier)
-      ? "near"
-      : "review";
+const liveOrder = (a,b) => a.priority-b.priority || b.score-a.score || a.id.localeCompare(b.id);
+const notice = rows => rows.length && rows.every(p=>p.priority>=3) ? " · All blocked" : "";
+const returnText = p => p.back==null?"CR-B unknown":"CR-B "+(p.bound?"≥":"")+p.back.toFixed(2)+" m";
+const tier = (p) => p.priority===0 ? "pass" : p.priority===1 ? "pending" : "review";
 const regionMatch = (p, name) =>
   name === "All" || (name === "USA" ? p.lon < 0 :
     name === p.tab || name.split("/").includes(p.region));
@@ -42,7 +40,7 @@ const summary = (p) =>
     fmt(p.lots, p.lots === 1 ? " lot" : " lots"),
     area(p),
     fmt(p.vertical, " m vertical"),
-    fmt(p.back, " m return"),
+    returnText(p),
     label(p),
   ].join(" · ");
 
@@ -118,7 +116,7 @@ export async function openResearch({
           <div id="rmResults"></div>
           <div class="rm-fields">
             <label>Region<select id="rmRegion"></select></label>
-            <label>Tier<select id="rmTier"><option value="">All tiers</option><option value="pass">Pass</option><option value="near">Near-miss</option><option value="review">Review</option></select></label>
+            <label>Tier<select id="rmTier"><option value="">All tiers</option><option value="pass">Pass</option><option value="pending">Pending</option><option value="review">Review</option></select></label>
             <label>Min vertical (m)<input id="rmVertical" type="number" min="0" inputmode="numeric" placeholder="Any"></label>
             <label>Plot Swipe<select id="rmVotes"><option value="">Show all</option><option value="both">Hide Kept + Passed</option><option value="keep">Hide Kept</option><option value="pass">Hide Passed</option></select></label>
           </div>
@@ -136,7 +134,8 @@ export async function openResearch({
     </div>`;
   document.body.append(root);
   const $ = (selector) => root.querySelector(selector);
-  const [index, tabs, travel] = await Promise.all([
+  const [live, index, tabs, travel] = await Promise.all([
+    readJSON("snowrecon_live_map.json"),
     readJSON("research/index.json"),
     readJSON("snowrecon_tabs.json").catch(() => ({ lists: {} })),
     readJSON("snowrecon_access.json").catch(() => null),
@@ -182,7 +181,10 @@ export async function openResearch({
       "</small>"
     );
   }
-  const plots = index.plots.map(unpack),
+  const plots = index.plots.map(unpack).map(p=>{
+      const [priority,tier,score,vertical,back,bound]=live[p.tab+":"+p.id]||[1,"Unverified",0,null,null,false];
+      return {...p,priority,tier,score,vertical,back,bound};
+    }).sort(liveOrder),
     byKey = new Map(plots.map((p) => [keyOf(p), p]));
   for (const tab of ["utah", "carson", "plateaus"]) {
     try {
@@ -539,7 +541,7 @@ export async function openResearch({
         ["Lots", p.lots ?? "—"],
         ["Area", area(p)],
         ["Vertical", fmt(p.vertical, " m")],
-        ["Return", fmt(p.back, " m")],
+        ["Return", returnText(p)],
       ]
         .map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`)
         .join("")}</div>
@@ -581,14 +583,14 @@ export async function openResearch({
             : sort === "airline"
               ? airline(a) - airline(b)
               : a.region.localeCompare(b.region);
-        return Number(a.tier==="Not a lead") - Number(b.tier==="Not a lead") || diff || a.id.localeCompare(b.id);
+        return a.priority-b.priority || diff || a.id.localeCompare(b.id);
       });
   }
   function entry(p, remove) {
     const row = document.createElement("div");
     row.className = "rm-entry";
     const distance = airline(p);
-    row.innerHTML = `<div class="rm-row"><button>${esc(p.id)}<small>${esc(p.region)} · ${p.land_status ? esc(label(p))+" · " : ""}${fmt(p.vertical, " m")}${Number.isFinite(distance) ? " · ✈ " + (distance / 10).toFixed(1) + " km" : ""}</small></button></div>`;
+    row.innerHTML = `<div class="rm-row"><button>${esc(p.id)}<small>${esc(p.region)} · ${esc(label(p))+" · "}${fmt(p.vertical, " m")}${Number.isFinite(distance) ? " · ✈ " + (distance / 10).toFixed(1) + " km" : ""}</small></button></div>`;
     row.querySelector("button").onclick = () => {
       if (!visible.includes(p)) reset();
       select(p, true);
@@ -606,7 +608,7 @@ export async function openResearch({
   }
   function renderList() {
     const picks = sorted();
-    $("#rmTitle").textContent = "Research · " + picks.length;
+    $("#rmTitle").textContent = "Research · " + picks.length + notice(picks);
     $(".rm-sheet").textContent =
       "Filters & research (" +
       picks.length +
@@ -657,7 +659,7 @@ export async function openResearch({
     );
     $("#rmCount").textContent =
       visible.length.toLocaleString("en-US") + " footprints";
-    $("#rmTotal").textContent = visible.length + " shown";
+    $("#rmTotal").textContent = visible.length + " shown" + notice(visible);
     if (selected && !visible.includes(selected)) {
       selected = null;
       renderDetail();
@@ -671,6 +673,7 @@ export async function openResearch({
       ? visible.filter((p) => p.id.toLowerCase().includes(q)).slice(0, 12)
       : [];
     $("#rmResults").replaceChildren(...results.map((p) => entry(p, false)));
+    if (notice(results)) $("#rmResults").prepend("All matches blocked");
     if (q && !results.length)
       $("#rmResults").textContent = "No matches in current filters";
   };

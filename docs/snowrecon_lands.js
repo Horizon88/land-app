@@ -83,7 +83,8 @@ export function measurements(r,v,count){
 export const precedence=[
   'Fresh tracks: exact-layout lidar capacity for four riders wins over earlier models. The same six laps per day apply to all options.',
   'Vertical: use the exact layout’s lidar drop above the floor, then V2 routed drop where the floor clears, then the local above-floor estimate or floor-cleared relief.',
-  'Return: use a continuous 15–25° descent from lidar, V2 or a measured downhill route. Connected slope patches and graded tracks earn no return points. North44 whole lots use 30 m downhill chords. Japanese route profiles use consecutive 10 m steps on one route, a stricter test than US 30 m downhill chords.',
+  'Return: CR-B in both countries. Continuous downhill 10 m chords at 15° to under 25°, followed by a connected, non-climbing runout under 35° to the base. Require 150 m median and 135 m lower quartile. Single lidar routes are lower bounds. Unknowns earn zero.',
+  'Alternative bases need a 3 ha base, agreement on at least 75% of grids, a road within 1 km and connected mapped cat routes up to 25° from road to base to summit. Score the same station throughout.',
   'Road: use the layout audit or nearest mapped line to the plot area. Intersections count as zero. Context lists include eligible tracks. A point-only fallback may overstate distance. Winter access is unverified.',
   'Steepness: prefer exact-layout lidar, then V2 steep share, then mapped terrain. Use the lidar slope mix where measured. Percentages and sustained run lengths are independent. A measured zero counts.'
 ];
@@ -168,7 +169,7 @@ export function resolveMeasurements(r,v,count){
 // alone (including Japan's natural-route profiles) do not certify all gates.
 function lidarVerdict(v,sources,jpLidar){
   const a=v.scoreEvidence?.lidar;
-  const misses=a?.failed?.filter(k=>k!=='steep'||!steepReview(v));
+  const misses=a?.failed?.filter(k=>!v.crb||k!=='intermediate').filter(k=>k!=='steep'||!steepReview(v));
   const checks={
     road:['Road',a?.road,1000,'m'],intermediate:['Return',a?.back,150,'m'],floor:['Above floor',a?.vertical,150,'m'],
     capacity:['Fresh tracks',a?.days,3,'days'],steep:['Steep run',a?.run,100,'m']
@@ -182,8 +183,9 @@ function lidarVerdict(v,sources,jpLidar){
       (key==='steep'||key==='road'?' over ':' short of ')+limit+' '+unit;
   }).join(' · ');
   if(misses?.length) return {status:'failed',label:'Failed lidar check · '+gaps(misses)};
+  if(v.crb&&a?.failed?.includes('intermediate')) return {status:'partial',label:'Lidar terrain checked · return superseded by CR-B'};
   if(a?.status==='weakened'){
-    const keys=Object.keys(checks).filter(k=>k!=='steep'&&checks[k][1]<checks[k][2]);
+    const keys=Object.keys(checks).filter(k=>(!v.crb||k!=='intermediate')&&k!=='steep'&&checks[k][1]<checks[k][2]);
     return {status:'review',label:'Lidar check · discretion only · '+gaps(keys)};
   }
   if(a?.status?.startsWith('confirmed')||a?.failed?.length&&misses.length===0){
@@ -266,14 +268,14 @@ export function blockReason(r,v){
   if(status==='overlap') return 'Mapped ski-area overlap · ownership unverified';
   const forest=forestReview(r,v);
   if(forest.blocked) return forest.blocked;
-  const exempt=key=>(key==='steep'&&steepReview(v))||(key==='jp_base'&&forest.concern);
+  const exempt=key=>(v.crb&&['return','intermediate','return_m'].includes(key))||(key==='steep'&&steepReview(v))||(key==='jp_base'&&forest.concern);
   const misses=v.scoreEvidence?.lidar?.failed;
   if(misses && (!misses.length||misses.some(k=>!exempt(k)))){
     const labels={intermediate:'return',floor:'above-floor vertical',steep:'steepness'};
     return 'Failed lidar check'+(misses.length?' · '+misses.filter(k=>!exempt(k)).map(k=>labels[k]||k).join(', '):'');
   }
   if(v.failure) return v.failure;
-  if(v.miss?.metric) return 'Below '+v.miss.metric+' requirement';
+  if(v.miss?.metric&&!exempt(v.miss.metric)) return 'Below '+v.miss.metric+' requirement';
   if(v.snow?.['G02-22']?.verdict==='fail') return 'Snow floor';
   const failures=Array.isArray(v.failed)?v.failed.filter(k=>!exempt(k)):[];
   if(failures.length) return 'Failed checks · '+failures.join(', ');
@@ -361,7 +363,7 @@ function wholeOption(r,v){
   const forest=forestReview({cf:'Japan'},v);
   const failures=[];
   if(t.floor==='fail') failures.push('snow floor');
-  if(Number.isFinite(t.back)&&t.back<150){
+  if(!v.crb&&Number.isFinite(t.back)&&t.back<150){
     // Keep the Hokkaido 10 m return warning and the requested Esashi exception.
     // This describes only the return. Other failures still apply.
     const near=150-t.back<=10 || (r.snowrecon_id==='N44-10'&&t.back===138.43);
@@ -437,7 +439,63 @@ export function sameLand(a,b){
   if([...b.kinds].some(k=>a.kinds.has(k))) return false;
   return a.polys.some(p=>b.polys.some(q=>overlap(p,q)));
 }
-const priority=o=>o.resort==='owned'||o.resort==='operating'?3:o.searchOnly?2:o.blocked?1:0;
+// A single stored profile proves a minimum, never a maximum. No legacy fallback.
+export function returnCheck(c){
+  if(c.back==null) return null;
+  if(c.bound) return c.back>=150?true:null;
+  return c.back>=150 && c.q>=135;
+}
+export function liveOption(o,record){
+  if(o.searchOnly) return o;
+  const c=record.alt||record, f=o.facts;
+  o.crb=c;
+  const num=x=>+x.toFixed(2);
+  const loc=b=>b.slice().reverse().map(n=>n.toFixed(6)).join(', ');
+  const status=returnCheck(c);
+  f.back=c.back;
+  o.sources.back=c.bound?'CR-B · single lidar route, lower bound':c.back!=null?'CR-B · lidar grid median':'CR-B unmeasured';
+  if('road' in c){
+    f.road=c.road;
+    o.roadKind=c.kind;
+    o.sources.road=record.alt?'Alternative station · mapped road':'Recorded station · OSM';
+  }
+  if(record.alt){
+    for(const key of ['vertical','cat','lift','depth','steep','run','view','storm','days']){
+      f[key]=c[key];
+      o.sources[key]=key==='depth'?'G02-22':c[key]!=null?'Alternative station survey':'';
+    }
+    o.routeDrop=null;
+    o.baseNote='Conditional alternative · '+loc(c.base)+' · mapped cat legs from road to base and summit. Check snow model (G02-22), surface lift, access rights and winter use. Recorded base '+loc(record.base)+' fails · '+num(record.back)+' m return, road '+num(record.road)+' m.';
+  }else o.baseNote=c.base?'Recorded base · '+loc(c.base):c.bound?'Recorded route endpoint · grid search unavailable':'CR-B base unverified';
+  if(o.r.surveyArea && Number.isFinite(o.r.surveyArea.terrain.back)){
+    const old=o.r.surveyArea.terrain.back;
+    o.baseNote+=' · Earlier whole-lot screen only · '+(old<150&&old>=138?'Near miss · ':'')+'return '+old+' m'+(old<150?' · '+num(150-old)+' m short of 150 m':'');
+  }
+  o.pending=status===null;
+  if(record.hold){
+    o.resort='operating';
+    o.blocked ||= 'Resort or club hold';
+  }
+  if(record.control) o.blocked ||= 'Archive assembly exceeds five lots · smaller layout unverified';
+  if(status===false){
+    const gap=c.back<150?num(150-c.back)+' m short of 150 m':'lower quartile below 135 m';
+    o.blocked ||= 'CR-B return '+num(c.back)+' m · '+gap;
+  }
+  if(c.road>1000) o.blocked ||= 'Station beyond 1 km from road';
+  o.returnLabel=c.back==null?'CR-B unknown':c.bound?'CR-B ≥'+num(c.back)+' m · single lidar route, lower bound':
+    'CR-B '+num(c.back)+' m · lidar median · lower quartile '+num(c.q)+' m · '+(status?'return passes':'return fails');
+  Object.assign(o,score(f));
+  if(c.bound) o.parts.find(p=>p.key==='back').value='≥'+num(c.back)+' m';
+  return o;
+}
+export const priority=o=>['owned','operating','overlap'].includes(o.resort)?4:o.blocked?3:o.searchOnly?2:o.pending?1:0;
+export const eligible=o=>priority(o)===0;
+export const category=o=>o.blocked?'Not a lead':o.searchOnly?'Search area':o.pending?'Return unverified':o.crb?.bound?'Lower-bound pass':o.crb?.needs?'Conditional':'CR-B pass';
+export function listNotice(heads){
+  if(!heads.length||heads.some(eligible)) return '';
+  return heads.every(o=>o.blocked)?'No eligible lands · all blocked':'No eligible lands · check unresolved evidence';
+}
+
 export function compare(a,b){
   return priority(a)-priority(b)||b.total-a.total||
     a.r.snowrecon_id.localeCompare(b.r.snowrecon_id);
@@ -494,7 +552,7 @@ export function panel(group,current,rank,mark,esc,lidarNote){
     <summary>${group.length} options · cyan selection, dashed alternatives</summary>
     <div>${group.map((o,i)=>`<button type="button" data-option="${i}" aria-pressed="${o===current}">
       <b>${esc(o.labels.join(' + ')||'Lot numbers unknown')}</b><br>
-      ${o.preferred?'Recommended · Base + East · ':''}${size(o.r)} · ${o.total}/100 ${o.blocked?' · Not a lead':''} ${mark(o.r)}
+      ${o.preferred?'Recommended · Base + East · ':''}${size(o.r)} · ${o.total}/100 ${' · '+category(o)} ${mark(o.r)}
       <br><small>${esc(o.r.snowrecon_id)}</small></button>`).join('')}</div></details>`:'';
   const price=Number.isFinite(r.lp)&&r.lp>0&&r.cur?esc(r.cur)+' '+r.lp.toLocaleString('en-US'):
     Number.isFinite(r.usd)&&r.usd>0?'$'+r.usd.toLocaleString('en-US'):'unknown';
@@ -509,12 +567,13 @@ export function panel(group,current,rank,mark,esc,lidarNote){
       <div>Relief ${t.relief_m==null?'unknown':t.relief_m+' m'} · snow floor ${esc(t.floor||'unknown')} · over 35° ${pct(t.pct_35p)}</div>
       <small>Whole-lot measurements · dashed line shows the search area, not a lot.</small></div>`:''}
     ${choices}
-    <details class="land-score"><summary>This option <strong>${total}<small>/100</small></strong> · Land #${rank}${current!==group[0]?' · best option on this land '+group[0].total:''} · Breakdown</summary>
+    <details class="land-score"><summary>This option <strong>${total}<small>/100</small></strong> · ${eligible(current)?'Land #'+rank:category(current)}${current!==group[0]?' · best option on this land '+group[0].total:''} · Breakdown</summary>
     ${parts.map(p=>`<div><b>${p.label} · ${p.points}/${p.max}</b> · ${p.value}${current.sources[p.key]?' · '+current.sources[p.key]:''}<br>${p.why}</div>`).join('')}
     </details>
     ${ceiling>total?`<small>Unknowns earn zero · could reach up to ${ceiling}</small>`:''}
     ${blocked?`<div class="land-block"><b>Not a lead</b> · ${esc(blocked)}</div>`:''}
-    <div class="land-lidar">${esc(surveyLabel)}</div>
+    ${current.crb?'<div class="land-crb">'+esc(current.returnLabel)+'<br>'+esc(current.baseNote)+'</div>':''}
+    <div class="land-lidar">${esc(current.crb?(current.survey.status==='none'&&current.crb.back!=null?'Lidar return only · other checks unverified':'Earlier site screen · '+current.survey.label):surveyLabel)}</div>
     ${current.preferred?'<div class="land-review">Recommended road layout · Base + East. Verify the easement and winter access.</div>':''}
     ${current.routeDrop!=null?`<small>V2 routed drop ${current.routeDrop} m · before snow-floor checks</small>`:''}
     ${current.concern?`<div class="land-review">${esc(current.concern)}</div>`:''}

@@ -415,7 +415,7 @@ def catalog():
                 T / name,
                 json.loads(
                     subprocess.check_output(
-                        ["node", "scripts/research_inventory.cjs", *args]
+                        ["node", "scripts/research_inventory.cjs", "--original-screen", *args]
                     )
                 ),
             )
