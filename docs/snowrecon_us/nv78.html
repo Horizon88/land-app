@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Nevada and Utah corridor checks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#153742;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main{width:min(100%,910px);margin:auto;padding:24px 14px 60px}
+small,summary{font-weight:650}h1{letter-spacing:-.04em;line-height:1.06;font-size:clamp(34px,5vw,52px);margin:12px 0}
+h2{font-size:22px;margin:28px 0 8px}h3{margin:4px 0;font-size:19px}p{margin:8px 0}
+article,section,details{background:white;border-radius:12px;padding:16px;margin:12px 0;border:1px solid #cee0dd}
+article:first-child{border-top:5px solid #cb7818}article p{font-variant-numeric:tabular-nums}
+strong{color:#92500c}button,select,a{color:#13595a;font:inherit}button,select{border-radius:9px;border:1px solid #9cbab4;background:white;padding:9px;min-height:44px;margin:3px}
+button[aria-pressed=true]{background:#115551;color:white}summary,button,select{cursor:pointer}
+table{font:14px/1.4 system-ui;width:100%;border-collapse:collapse}th,td{padding:7px 2px;text-align:right;border-bottom:1px solid #ccd}th:first-child,td:first-child{text-align:left;width:30%}
+@media(max-width:450px){table{font-size:12px}section{padding:9px}}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; USA &nbsp; · &nbsp; 20.78 &nbsp; · &nbsp; M1 ON</small>
+<h1>Nevada and Utah<br>corridor checks</h1>
+<p>21 native 1 m measurements · 20 terrain failures · one steep terrain review · no new leads</p>
+<section><strong>Cache · 16-014-0002</strong>
+<p>The 167.487060546875 m return and cat route avoid sustained steep terrain. The site still has a 120 m stretch above 35°. Check avalanche exposure, buildings and high market value. Resort affiliation remains unresolved.</p></section>
+<details id="cache"><summary>Cache · same-owner pairs and trios</summary>
+<p id="matches"></p>
+<p>Mapped gaps to Powder Mountain are 369.6831550583858 m for 16-014-0003, 581.7824705887673 m for 16-015-0007 and 1979.9724593511633 m for 16-014-0002. Proximity alone cannot establish affiliation.</p>
+<p>16-014-0001 and 16-011-0005 share edges with 16-014-0002. Combinations adding neighbours outside the corridor set need boundary checks, an own-footprint floor and 1 m lidar. Existing fits still need lidar.</p>
+<ul id="groups"></ul></details>
+<h2>Parcel coverage</h2>
+<p>Full lookup on 572 Nevada leaders and the top 40 uncited Utah leaders. Other terrain remains sampled. No region is closed.</p>
+<section><table><thead><tr><th>Range</th><th>Kept</th><th>Queried</th><th>Lots¹</th><th>Blocks</th><th>1 m</th></tr></thead><tbody></tbody></table>
+<p>¹ Distinct Nevada parcels or private Utah parcels. Nevada queries cover every leader with its bottom or at least half its length off mapped public land.</p></section>
+<details><summary>East Humboldt · 113,341 cells still missing</summary>
+<p>Both layouts containing 8340014 stay pending_lidar_final. East Central covered 527 missing cells and Upper Humboldt 663. Neither met 99% coverage. Three native projects and 15 directories checked. No coarse fill.</p></details>
+<details><summary>Floor near misses · exact fits</summary><div id="near"></div></details>
+<details><summary>Previous checks and remaining work</summary>
+<p>Davis is 1.780029296875 m short and Cache is 5.7373046875 m short. Cache 669 and previously recorded Utah lots remain cited. R2-NV-8090013 still lacks an R0 floor. Kenai has 1,281 qualifying fits, all AK-0 unverified with no mapped 1 m coverage in the checked inventories.</p>
+<p>Two operating-map hits need review on Elko 7070902 and 7070006. A map hit alone cannot establish resort ownership or clear an operating boundary.</p></details>
+<h2>Measured layouts</h2>
+<p>Keep, Pass and Pin save local preferences only. They never change a terrain verdict.</p>
+<select id="filter" aria-label="Filter layouts"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select>
+<div id="cards"></div>
+<section id="excluded"></section>
+<a href="../../data/nv78/report.json">Measurement evidence</a> · <a href="../../data/nv78/lots.json.gz">Adjoining lots</a>
+</main>
+<script>
+const $=s=>document.querySelector(s), tag='snowrecon.nv78.', cards=$('#cards');
+const val=b=>b==null?'unknown':b?'yes':'no';
+async function show(){
+ const d=await (await fetch('../../data/nv78/report.json')).json();
+ if(!d.discretion_with_steep_review)throw Error('Unexpected module state');
+ $('#matches').textContent='Terrain diagnostic only. The four Cache sites had no entity or full mailing match against '+d.cache_review.controls+' resort, parent and development controls. Rule 10 remains unresolved.';
+ for(const id of d.cache_review.excluded){
+ const p=document.createElement('p');p.textContent=id+' · not a lead: resort or club land · Powder Mountain entity match on a separately owned neighbour.';$('#excluded').append(p);
+ }
+ for(const group of d.cache_review.groups){
+ const item=document.createElement('li');item.textContent=group.replaceAll('+',' + ')+' · pending';$('#groups').append(item);
+ }
+ for(const [name,a] of Object.entries(d.ranges)){
+ const tr=$('tbody').insertRow();for(const v of [name,...Object.values(a)])tr.insertCell().textContent=v;
+ }
+ for(const [k,v] of Object.entries(d.near)){
+ const p=document.createElement('p');p.textContent=k+' · n '+v.n+' · r² '+v.r2;$('#near').append(p);
+ }
+ function render(){
+ cards.replaceChildren();
+ for(const [k,a] of Object.entries(d.cards).sort(([,a],[,b])=>Number(a.lidar.status==='fail')-Number(b.lidar.status==='fail')||b.rank-a.rank)){
+ const state=JSON.parse(localStorage.getItem(tag+k)||'{}'),filter=$('#filter').value;
+ if(filter==='Pinned'?!state.pin:filter!=='All'&&filter!==state.vote)continue;
+ const l=a.lidar,t=a.travel,article=document.createElement('article');
+ function line(type,text){const el=document.createElement(type);el.textContent=text;article.append(el)}
+ line('small',a.area+' · '+l.status);
+ line('h3',k.split('|').slice(1).join(' · '));
+ line('p','Return '+l.inputs.return_15_25_m+' m · '+l.inputs.vert_above_floor_m+' m above floor');
+ line('p','Gates needing review · '+Object.entries(l.gates).filter(([,v])=>!v.pass).map(([g,v])=>g+' ('+v.value+' vs '+v.threshold+')').join(', '));
+ line('strong','Steep terrain and avalanche warning');
+ line('p',l.steep_pct+'% above 35° · longest '+l.longest_m+' m · exposure '+l.exposure.avalanche_exposure.share_pct+'%');
+ line('p','Avoids sustained steep terrain · cat '+val(l.safe.cat)+' · return '+val(l.safe.return));
+ line('p','R0 '+a.fit.floor_m+' m · n '+a.fit.n+' · r² '+a.fit.r2);
+ if(a.corner)line('p',a.corner.within_5m?'Forest edge · '+a.corner.elevation_m+' m elevation, '+a.corner.distance_m+' m from mapped forest':'No mapped forest edge within 5 m');
+ line('p',a.identity.replaceAll('_',' ')+' · Rule 10 '+a.land);
+ if(k.startsWith('UT|Cache|'))line('p','Terrain diagnostic only · entity match '+val(a.flags.entity_match)+' · full mailing match '+val(a.flags.mailing_match));
+ if(a.flags)line('p','Built '+val(a.flags.built)+' · high '+(k.startsWith('UT')?'market':'assessed')+' value '+val(a.flags.high_market??a.flags.high_assessed));
+ line('p','Mapped road '+l.inputs.road_m+' m. Rule 7 still needs title, easement, legal and winter access, and sale checks.');
+ line('p','Distance in km · strip '+t.strip+' · public '+t.public+' · airline '+t.airline+' · major '+t.major+' · town '+t.town+' · 50k '+t.city50k+' · 100k '+t.city100k);
+ for(const v of ['Keep','Pass','Pin']){
+ const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(v==='Pin'?!!state.pin:state.vote===v));
+ b.onclick=()=>{if(v==='Pin')state.pin=!state.pin;else state.vote=state.vote===v?'':v;localStorage.setItem(tag+k,JSON.stringify(state));render()};article.append(b);
+ }
+ cards.append(article);
+ }
+ if(!cards.childElementCount)cards.textContent='No matching layouts.';
+ }
+ $('#filter').onchange=render;render();
+}
+show().catch(e=>cards.textContent='Could not load evidence. '+e.message)
+</script></html>
