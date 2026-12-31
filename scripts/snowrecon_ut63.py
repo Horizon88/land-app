@@ -8,6 +8,7 @@ import requests
 import snowrecon_lot_flags as lf
 import snowrecon_ut_follow as f
 from snowrecon_easement_labels import label
+from snowrecon_us34_follow import postal
 from snowrecon_ut_follow import W, b, mt, n, prev, read, save, screen, sh, transform, u
 
 OUT = f.OUT.parent / "ut63"
@@ -241,8 +242,6 @@ def comparison(pair, refs):
 
 def tuple_key(street, citystate, zip_code):
     import re
-
-    from snowrecon_us34_follow import postal
 
     tokens = postal(citystate or "").split()
     z = str(zip_code or "").strip()
