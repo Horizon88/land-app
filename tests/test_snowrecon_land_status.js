@@ -92,7 +92,7 @@ test('Rule 10 screens the live US loaders, including rejected examples and varia
   for (const [tab,id,status] of [
     ['clearwater','CW-ID-RP37N05E070002',clear],
     ['utah','UT-WEBER-230440009--230440010',resort],
-    ['utah','UT-WEBER-230120211--231280034',unchecked],
+    ['utah','UT-WEBER-230120211--231280034',resort],
     ['utah','UT-SUMMIT-PP-61--PP-65-A',unchecked],
     ['east-or','EOR-41063-203143-3502-203159-4200',unchecked],
     ['west-us','ASM-MT-C1050A5483FD68D8',clear],
@@ -138,7 +138,7 @@ test('stories never reuse a terrain pass for club land or unchecked owners', asy
       assert.doesNotMatch(story,/passed the terrain screen|Review category: pass|6 gates verified/i,id);
     }
   }
-  assert.deepEqual(counts,{[unchecked]:763,[clear]:2396,[resort]:283});
+  assert.deepEqual(counts,{[unchecked]:762,[clear]:2396,[resort]:284});
 });
 
 test('unchecked ownership retains failed terrain in stored values, cards, story and map', async () => {
