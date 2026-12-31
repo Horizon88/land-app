@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Station survey · SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      background: #f4f6f1;
+      color: #142f31;
+      font: 15px/1.5 system-ui;
+      max-width: 720px;
+      padding: 18px;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #466860;
+    }
+    h1 {
+      margin: 3px 0;
+      font-size: 26px;
+    }
+    p {
+      margin: 8px 0;
+    }
+    select {
+      background: white;
+      padding: 10px;
+      width: 100%;
+      font: inherit;
+      border: 1px solid #80958d;
+      border-radius: 8px;
+      color: inherit;
+    }
+    #map {
+      height: clamp(245px, 38vh, 420px);
+      border-radius: 12px;
+      background: #30484c;
+    }
+    section {
+      margin: 12px 0;
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    #notice {
+      background: #ffe8c9;
+      padding: 10px;
+      border-radius: 8px;
+      color: #703a0e;
+    }
+    #key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      margin: 7px 0;
+    }
+    i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 4px;
+      border-radius: 3px;
+      border: 1px solid #3455;
+    }
+    details {
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      font-weight: 650;
+    }
+    hr {
+      border: 0;
+      border-bottom: 1px solid #ddd;
+    }
+    strong {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -1px;
+    }
+    section {
+      overflow-wrap: anywhere;
+    }
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+    select {
+      min-width: 0;
+    }
+    button {
+      padding: 7px;
+      background: white;
+      border: 1px solid #bdcbc1;
+      border-radius: 5px;
+      color: inherit;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.55;
+    }
+    a {
+      color: #00645b;
+    }
+    #key {
+      gap: 5px;
+    }
+    #notice {
+      background: #dfeee6;
+      font-size: 14px;
+    }
+  </style>
+  <header>
+    <small>SNOWRECON / HOKKAIDO · 138</small>
+    <h1>Return to base</h1>
+    <p id="notice" role="status">Loading the station survey…</p>
+  </header>
+  <nav>
+    <select id="filter" aria-label="Show layouts"></select
+    ><select id="pick" aria-label="Choose layout"></select>
+  </nav>
+  <section id="results"></section>
+  <div id="map" aria-label="Return and station map"></div>
+  <div id="key"></div>
+  <section id="detail"></section>
+  <p>
+    <a href="../data/snowrecon_crb_station_ledger.csv">All measurements</a> ·
+    <a href="../data/snowrecon_crb_station_review.csv">Review CSV</a> ·
+    <a href="../data/snowrecon_crb_station.csv">Lookup CSV</a>
+  </p>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      map = L.map("map", { scrollWheelZoom: false }),
+      group = L.featureGroup().addTo(map);
+    SnowReconMap.topoLayer(true).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    const pick = el("pick"),
+      filter = el("filter"),
+      key = el("key"),
+      detail = el("detail");
+    function add(root, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      root.append(node);
+      return node;
+    }
+    function fold(title) {
+      const box = add(detail, "details", "");
+      add(box, "summary", title);
+      return box;
+    }
+    function layer(name, color, layer, on = true) {
+      const bt = add(key, "button", name);
+      bt.style.borderLeft = "7px solid " + color;
+      const toggle = (flag) => {
+        bt.setAttribute("aria-pressed", String(flag));
+        if (flag) group.addLayer(layer);
+        else group.removeLayer(layer);
+      };
+      bt.onclick = () => toggle(!group.hasLayer(layer));
+      toggle(on);
+      return layer;
+    }
+    function draw(name, color, data, type, weight = 3, on = true) {
+      if (!data || !data.length) return;
+      const shapes = type ? { type, coordinates: data } : data;
+      return layer(
+        name,
+        color,
+        L.geoJSON(shapes, {
+          style: { color, weight, fillOpacity: 0.04 },
+          pointToLayer: (_, ll) =>
+            L.circleMarker(ll, {
+              radius: 6,
+              weight: 2,
+              color: "white",
+              fillColor: color,
+              fillOpacity: 1,
+            }),
+        }),
+        on,
+      );
+    }
+    const pair = (a) => a.median + " [" + a.p25 + "] m",
+      point = (p) => p.slice(0, 2).reverse().join(", "),
+      label = (l) => l.ref.所在 + " " + l.ref.地番;
+    fetch("snowrecon_crb_station.json")
+      .then((res) => res.json())
+      .then((d) => {
+        const rows = new Map(),
+          controls = Object.keys(d.controls);
+        for (const x of d.rows)
+          if (
+            (x.roles && !rows.has(x.shape)) ||
+            (x.roles && !x.duplicate &&
+              d.cards.includes(x.shape) &&
+              ["conditional", "pass", "discretion"].includes(x.status))
+          )
+            rows.set(x.shape, x);
+        const choices = [...new Set([...d.cards, ...rows.keys()])];
+        const name = (id) => {
+          if (controls.includes(id)) return id + " · control";
+          const x = rows.get(id);
+          return (
+            x.lot_count +
+            (x.lot_count === 1 ? " lot · " : " lots · ") +
+            x.town +
+            " · " +
+            x.station.median.toFixed(2) +
+            " m · " +
+            x.status +
+            " · " +
+            id.slice(0, 9)
+          );
+        };
+        const sets = new Map([
+          ["Survey", d.cards],
+          ["With T-bar", d.cards.filter((k) => rows.get(k).terrain.lift)],
+          ["Controls", controls],
+          [
+            "Shortfalls",
+            choices.filter(
+              (k) => rows.get(k).station.return_status === "discretion",
+            ),
+          ],
+          ["All rechecks", choices],
+        ]);
+        for (const [k, v] of sets)
+          if (v.length) filter.add(new Option(k + " (" + v.length + ")", k));
+        function menu(id) {
+          if (!sets.get(filter.value)?.includes(id))
+            filter.value = controls.includes(id)
+              ? "Controls"
+              : d.cards.includes(id)
+                ? "Survey"
+                : "All rechecks";
+          pick.replaceChildren();
+          for (const k of sets.get(filter.value))
+            pick.add(new Option(name(k), k));
+          pick.value = id;
+        }
+        function show() {
+          const hash = location.hash.slice(1),
+            id =
+              controls.includes(hash) || rows.has(hash)
+                ? hash
+                : d.cards[0] || controls[0];
+          menu(id);
+          group.clearLayers();
+          key.replaceChildren();
+          detail.replaceChildren();
+          const c = d.controls[id],
+            x = rows.get(id),
+            a = c || x,
+            b = c ? c.best : x.station,
+            ref = b.reference;
+          el("notice").textContent =
+            hash && hash !== id
+              ? "Unknown layout. Showing the first survey record."
+              : "1,249 footprints · 405 previous additions · " +
+                (d.rows.length - 1654).toLocaleString("en-US") +
+                " downhill additions. Overlapping layouts are alternatives. No policy changes.";
+          const result = el("results");
+          result.replaceChildren();
+          add(
+            result,
+            "small",
+            c
+              ? "CONTROL · " + id
+              : x.town +
+                  " · " +
+                  x.lot_count +
+                  (x.lot_count === 1 ? " LOT · " : " LOTS · ") +
+                  x.status.toUpperCase(),
+          );
+          add(result, "strong", b.median.toFixed(2) + " m");
+          add(result, "div", "Median [p25] · " + pair(b));
+          add(
+            result,
+            "div",
+            "Old vote " +
+              (c ? c.old_votes + "/16" : x.old_votes == null ? "unmeasured" : x.old_votes + "/16") +
+              " → continuous return " +
+              b.votes +
+              "/16",
+          );
+          if (c) add(result, "div", "Recorded · " + pair(c.recorded));
+          else {
+            add(
+              result,
+              "div",
+              x.stops.length
+                ? "Held · " + x.stops.join(", ")
+                : "Needs · " + (x.needs.join(", ") || "no policy change"),
+            );
+            if (x.shortfalls.some(Boolean))
+              add(
+                result,
+                "div",
+                "Shortfall · median " +
+                  x.shortfalls[0] +
+                  " m · p25 " +
+                  x.shortfalls[1] +
+                  " m",
+              );
+            if (x.warning) add(result, "b", x.warning);
+            if (x.status === "conditional") add(result, "small", "Survey only · policy review required");
+          }
+          let bounds;
+          if (c) bounds = draw("Footprint", "#fff", [c.geometry]).getBounds();
+          else {
+            const shapes = x.lots.map((k) => ({
+              type: "Feature",
+              geometry: d.parcels[k].geometry,
+              properties: {
+                roles: x.roles[k],
+                label: label(d.parcels[k]) + " · " + x.roles[k].join(" / "),
+              },
+            }));
+            const lots = L.geoJSON(shapes, {
+              style: (f) => ({
+                color: f.properties.roles.includes("base") ? "#07574c" : "#573082",
+                weight: 2.5,
+                fillOpacity: 0.11,
+              }),
+              onEachFeature: (f, l) =>
+                l.bindTooltip(
+                  add(
+                    document.createDocumentFragment(),
+                    "span",
+                    f.properties.label,
+                  ),
+                ),
+            });
+            layer("Lots · green base", "#07574c", lots);
+            bounds = lots.getBounds();
+            const ring = Object.keys(x.ring).map((k) => d.parcels[k]);
+            for (const [category, color] of [
+              ["clearable", "#5a8871"],
+              ["review", "#bb7606"],
+              ["held", "#b24b47"],
+            ])
+              draw(
+                category + " neighbours",
+                color,
+                ring
+                  .filter(
+                    (l) =>
+                      (l.kind === "clearable"
+                        ? "clearable"
+                        : l.kind === "sliver_review"
+                          ? "review"
+                          : "held") === category,
+                  )
+                  .map((l) => l.geometry),
+                null,
+                1,
+              );
+            const o = x.terrain.overlay;
+            if (o)
+              layer(
+                ">35° · red above",
+                "#8020dc",
+                L.imageOverlay(o.url, o.bounds, { opacity: 0.86 }),
+              );
+            for (const [j, k] of x.cat.entries())
+              draw(
+                j ? "Cat uphill" : "Cat approach",
+                "#ffc059",
+                d.tracks[k].path,
+                "LineString",
+                3,
+              );
+            if (x.terrain.lift) draw("T-bar", "#7366ff", [x.terrain.lift]);
+          }
+          draw("Return", "#03edd2", ref.path, "LineString", 5);
+          draw("Runout", "#ff5fb5", ref.runout, "LineString", 4);
+          draw("Road", "#344aba", b.road, "Point");
+          if (c || x.old_base)
+            draw(
+              "Recorded",
+              "#fb8034",
+              c ? c.recorded.point : x.old_base,
+              "Point",
+            );
+          draw("Station", "#00715c", b.point, "Point");
+          map.fitBounds(bounds, { padding: [12, 12] });
+          const para = (s) => add(detail, "p", s);
+          para("Station · " + point(b.point));
+          para("Road " + b.road_m + " m · Clearable base " + b.base_ha + " ha");
+          if (c) {
+            para("Maximum old vote across candidates · " + c.prior_max + "/16");
+            if (id === "HB-035")
+              para(
+                "The recorded measurement must match. No eligible alternative may pass. Both checks hold.",
+              );
+            const list = fold("All " + c.trials.length + " station tests");
+            for (const t of c.trials)
+              add(
+                list,
+                "p",
+                point(t.point) +
+                  " · " +
+                  t.gate +
+                  " · " +
+                  pair(t) +
+                  " · road " +
+                  t.road_m +
+                  " m · votes " +
+                  t.old_votes +
+                  " → " +
+                  t.votes,
+              );
+          } else {
+            if (!x.old_base)
+              para(
+                "No qualifying old station mapped here. Old votes refer to the previous search.",
+              );
+            if (x.alternative_to) {
+              const link = add(
+                detail,
+                "a",
+                "Overlapping layout · see preferred option",
+              );
+              link.href = "#" + x.alternative_to;
+            }
+            for (const k of x.lots)
+              add(
+                detail,
+                "p",
+                label(d.parcels[k]) + " · " + x.roles[k].join(" / "),
+              );
+            para(
+              "Relief " +
+                x.relief +
+                " m · " +
+                x.terrain.steep_pct +
+                "% over 35° on the reference grid. Longest sustained section across grids " +
+                x.terrain.longest_16_m +
+                " m. Uphill exposure " +
+                x.terrain.above_m2 +
+                " m² within 100 m of the return.",
+            );
+            para(
+              "Cat grades · " +
+                x.cat
+                  .map((k) =>
+                    d.tracks[k].max_grade != null
+                      ? d.tracks[k].max_grade + "°"
+                      : "unverified",
+                  )
+                  .join(" / "),
+            );
+            para(
+              "Snow · " +
+                ["G02-12", "G02-22"]
+                  .map(
+                    (k) =>
+                      k +
+                      " " +
+                      (x.snow[k].cm ?? "unknown") +
+                      " cm · floor " +
+                      x.snow[k].v1.required_cm +
+                      " cm",
+                  )
+                  .join(" / "),
+            );
+            if (x.seams.length)
+              for (const seam of x.seams) para("Internal overlap · " + seam.width_m + " m wide");
+            if (x.view)
+              para(
+                "Bare-earth sight lines · " +
+                  (x.view.clear.join(", ") || "none confirmed") +
+                  " · trees unmodelled",
+              );
+            para(
+              "Base lifts · " +
+                Object.entries(x.km)
+                  .map(([k, v]) => k + " " + v.toFixed(2) + " km")
+                  .join(" · "),
+            );
+            const ring = fold(
+              "Lot checks and " + Object.keys(x.ring).length + " neighbours",
+            );
+            for (const k of [...x.lots, ...Object.keys(x.ring)]) {
+              const l = d.parcels[k],
+                z = x.ring[k];
+              add(
+                ring,
+                "p",
+                label(l) +
+                  " · " +
+                  l.kind +
+                  " · " +
+                  l.area +
+                  " m² · " +
+                  (l.road ? "road contact" : "no road contact") +
+                  (z
+                    ? " · gap " + z.gap_m + " m · shared " + z.shared_m + " m"
+                    : "") +
+                  Object.entries(l.overlaps)
+                    .map(
+                      ([n, v]) =>
+                        " · " +
+                        n +
+                        " " +
+                        v[0] +
+                        " m², " +
+                        v[1] +
+                        "%, width " +
+                        v[2] +
+                        " m",
+                    )
+                    .join(""),
+              );
+            }
+          }
+          para(
+            "Getting there · " +
+              Object.entries(a.travel)
+                .map(([k, v]) => k + " " + v + " km")
+                .join(" · "),
+          );
+          para(
+            "Mapped ski area " +
+              a.ski_m +
+              " m away. " +
+              (c ? c.rule10 : d.rule10),
+          );
+          add(fold("How the test works"), "p", d.decision + " " + d.method);
+        }
+        filter.onchange = () => {
+          location.hash = sets.get(filter.value)[0];
+          show();
+        };
+        pick.onchange = () => (location.hash = pick.value);
+        window.onhashchange = show;
+        show();
+      })
+      .catch((err) => {
+        el("notice").textContent = "Survey unavailable · " + err.message;
+        console.error(err);
+      });
+  </script>
+</html>
