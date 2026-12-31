@@ -1,0 +1,1 @@
+{"lots":"04209408101010000","scope":"unclipped terrain comparison only","result":{"required":664264,"missing":322501,"fit":{"floor_m":null,"n":8,"r2":0.343517236384404,"stations":["349:MT:SNTL","410:MT:SNTL","588:ID:SNTL","604:MT:SNTL","657:MT:SNTL","667:MT:SNTL","783:MT:SNTL","901:MT:SNTL"]},"road_m":7.271214641327688,"status":"pending_lidar"}}

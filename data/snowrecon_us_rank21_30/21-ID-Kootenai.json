@@ -1,0 +1,249 @@
+{
+  "source": "https://services1.arcgis.com/igNkUJZ7SGoMjDNi/arcgis/rest/services/ParcelsFull_KC/FeatureServer/7",
+  "parents": [
+    "48N01E211400",
+    "48N01E215000",
+    "48N01E217200",
+    "48N01E217800"
+  ],
+  "ledger": {
+    "48N01E155600": {
+      "block": 1,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "48N01E169999": {
+      "block": 2,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 1635.9337462019707,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E177400": {
+      "block": 2,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "48N01E209999": {
+      "block": 2,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 806.3231842083192,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 806.3223768119612,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E211400": {
+      "block": 3,
+      "contacts": {
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 807.7523697889662,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217200": {
+          "gap_m": 0.0,
+          "shared_m": 406.1080375896597,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217800": {
+          "gap_m": 0.0,
+          "shared_m": 406.10816074181935,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E215000": {
+      "block": 4,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 807.7523697889662,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217800": {
+          "gap_m": 0.0,
+          "shared_m": 805.6606434937207,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E217200": {
+      "block": 4,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 406.1080375896597,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217800": {
+          "gap_m": 0.0,
+          "shared_m": 805.3175362718582,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E217800": {
+      "block": 3,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 406.10816074181935,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 805.6606434937207,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217200": {
+          "gap_m": 0.0,
+          "shared_m": 805.3175362718582,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E223000": {
+      "block": 3,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 402.4183253032036,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E225600": {
+      "block": 4,
+      "contacts": {
+        "48N01E211400": {
+          "gap_m": 0.0,
+          "shared_m": 402.5984575463836,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217200": {
+          "gap_m": 0.0,
+          "shared_m": 805.016256621283,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E275600": {
+      "block": 4,
+      "contacts": {
+        "48N01E217200": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "48N01E280100": {
+      "block": 4,
+      "contacts": {
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 401.00036942224887,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217200": {
+          "gap_m": 0.0,
+          "shared_m": 400.99729669891406,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "48N01E217800": {
+          "gap_m": 0.0,
+          "shared_m": 401.0034551524184,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E283200": {
+      "block": 3,
+      "contacts": {
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 400.99967703047196,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "48N01E291400": {
+      "block": 3,
+      "contacts": {
+        "48N01E215000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    }
+  }
+}

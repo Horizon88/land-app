@@ -1,0 +1,11 @@
+{
+  "dataset": "tckn-sxa6",
+  "date": "2026-12-31",
+  "lots": {
+    "1610000001011": "no_match (candidates 1)",
+    "1710000000100": "no_match (candidates 1)",
+    "1710000000101": "no_match (candidates 1)",
+    "1710000000103": "no_match (candidates 1)",
+    "1710000000104": "no_match (candidates 1)"
+  }
+}

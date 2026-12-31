@@ -1,0 +1,132 @@
+{
+  "source": "https://gis.dnrc.mt.gov/arcgis/rest/services/DNRALL/Cadastral/FeatureServer/0",
+  "parents": [
+    "04243314101010000"
+  ],
+  "ledger": {
+    "04243310101010000": {
+      "block": 1,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "04243311101010000": {
+      "block": 1,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1617.3120194822652,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243312101010000": {
+      "block": 1,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "04243313101010000": {
+      "block": 2,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1211.2236258289543,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243313101030000": {
+      "block": 2,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 403.74321933877064,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243314101010000": {
+      "block": 2,
+      "contacts": {}
+    },
+    "04243314101020000": {
+      "block": 1,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1214.395927872006,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243315101010000": {
+      "block": 3,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 811.27516902788,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243323101010000": {
+      "block": 2,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1211.7792519140169,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "04243323101030000": {
+      "block": 3,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "04243324101010000": {
+      "block": 2,
+      "contacts": {
+        "04243314101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    }
+  }
+}
