@@ -1732,7 +1732,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(e?.tier!=='pass' || e.first_stop!=='registry_hold' || e.rule_refresh?.registry!=='hold' || e.registry!=='hold' || e.lots.length!==2) return;
     const d=await readJSON('snowrecon_tsukioka.json').catch(()=>null);
     if(d?.key===e.key && d.registry==='hold' && d.partial?.verdict==='requires_subdivision_or_partial_clearing_review') e.diligence=d;
-    const choices=await readJSON('snowrecon_honshu_tsukioka_actions.json').catch(()=>null);
+    const [choices,canopy]=await Promise.all(['snowrecon_honshu_tsukioka_actions.json','snowrecon_tsukioka_canopy.json']
+      .map(file=>readJSON(file).catch(()=>null)));
+    if(e.diligence && canopy?.id===e.id && canopy.options?.[0]?.key===e.key && canopy.lot==='622-1' &&
+       canopy.source?.dataset==='https://registry.opendata.aws/dataforgood-fb-forests/')
+      e.diligence={...d,canopyModel:{lot:canopy.lot,acquired:canopy.source.acquisition_start,
+        estimate:canopy.options[0].ski_through_canopy,source:canopy.source.dataset}};
     if(choices?.selected===e.key && choices.registry==='hold' && choices.options?.length===4) e.site=choices;
     const [lon,lat]=e.cut.low;
     const name='西川町 大字月岡 '+e.lots.map(p=>p.地番).join(' + ');

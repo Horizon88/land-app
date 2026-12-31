@@ -1542,7 +1542,7 @@ def main():
     CACHE.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("SNOWRECON_DEM_CACHE", str(CACHE / "dem"))
     if step == "sweep":
-        return save("sweep.json", inputs.cached_payload("docs/snowrecon_honshu_sweep.json")["rows"])
+        return save("sweep.json", inputs.cached_payload("docs/snowrecon_honshu_sweep.json")["rows"] + inputs.cached_payload("docs/snowrecon_honshu_belt_sweep.json")["rows"])
     check_sources()
     # The B helpers consult this process-local cached dictionary. Extend only during
     # this CLI run. The shared manifest and fitted policy remain untouched.

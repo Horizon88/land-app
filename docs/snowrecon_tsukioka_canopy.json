@@ -1,0 +1,181 @@
+{
+  "_inputs": {
+    "docs/snowrecon_honshu_sweep.json": "a05a26d89726417a36eecf92dcbdbbd8a51ec8dcbb34d3cc6879c81d15917821",
+    "docs/snowrecon_tsukioka.json": "72160fdb155385dd87787b2670e75d87cba4dd0d781a64adb8e3b3aa57f39754",
+    "scripts/snowrecon_honshu_sweep.py": "161c457b90626289bc6b89eb6342eaefe44ab845db8a6cece4586e3eac8d3e11",
+    "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
+    "scripts/snowrecon_routes.py": "8f2b70db1d447528232a5248b6d4ea39f5012960e90ae7ec5d1df0c7f55cb26c",
+    "scripts/snowrecon_terrain.py": "e9925a0d3bcd5c3d68b15ff5e70e150d560cdf8e78458718c4cea4b018bf9a69",
+    "scripts/snowrecon_tsukioka.py": "18eafcb5696d2866cfe2329d5a4cfd26ed4b2a44a9927d119abcb9a895c6a0ea",
+    "scripts/snowrecon_tsukioka_canopy.py": "977638ee370e5ed40505443fdad55d8d88f315d1098953988905b5cdb849936b",
+    "scripts/snowrecon_tsukioka_canopy_sources.json": "f4e2f0701f82960e0a06185c7760acc765c1b3a98b14a3c80cdb76a53cd95a76"
+  },
+  "advisory": "Model estimate only. Check spacing on site. No change to terrain tiers or holds.",
+  "id": "HON-EDGE-01",
+  "lot": "622-1",
+  "method": "Distinct native pixels crossed for positive length on each clipped line. Linear height percentiles p10/p25/p50/p75/p90 in metres. Continuous runs use traversed UTM lengths split at pixel boundaries. The option takes the lower of the return and climb classes.",
+  "options": [
+    {
+      "base": [
+        "622-2"
+      ],
+      "climb": {
+        "height_percentiles_m": [
+          2.0,
+          7.0,
+          10.0,
+          13.0,
+          16.0
+        ],
+        "length_m": 1126.5369829555361,
+        "longest_under_2m_m": 72.46566201687352,
+        "pixels": 1472,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 129,
+        "under_2m_share": 0.08763586956521739
+      },
+      "key": "11c8354c85af1725336a7ddad1a20db615fc668f15151bb2f24e04e56080f357",
+      "return": {
+        "height_percentiles_m": [
+          3.0,
+          6.0,
+          8.0,
+          11.0,
+          14.0
+        ],
+        "length_m": 981.0,
+        "longest_under_2m_m": 18.67165915059219,
+        "pixels": 1068,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 50,
+        "under_2m_share": 0.04681647940074907
+      },
+      "ski_through_canopy": "closed"
+    },
+    {
+      "base": [
+        "652-38",
+        "652-8"
+      ],
+      "climb": {
+        "height_percentiles_m": [
+          1.0,
+          7.0,
+          10.0,
+          13.0,
+          16.0
+        ],
+        "length_m": 761.4349972469242,
+        "longest_under_2m_m": 72.46566201687352,
+        "pixels": 1004,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 102,
+        "under_2m_share": 0.10159362549800798
+      },
+      "key": "08bd0721358f7180e5cc907aa20f735ebf6ec1f622d5e1dd82b4d9984b3bd4cb",
+      "return": {
+        "height_percentiles_m": [
+          3.0,
+          6.0,
+          8.0,
+          11.0,
+          14.0
+        ],
+        "length_m": 981.0000000270666,
+        "longest_under_2m_m": 18.67165915059219,
+        "pixels": 1068,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 50,
+        "under_2m_share": 0.04681647940074907
+      },
+      "ski_through_canopy": "closed"
+    },
+    {
+      "base": [
+        "652-37",
+        "652-8"
+      ],
+      "climb": {
+        "height_percentiles_m": [
+          1.0,
+          7.0,
+          10.0,
+          13.0,
+          16.0
+        ],
+        "length_m": 761.4349972464885,
+        "longest_under_2m_m": 72.46566201687352,
+        "pixels": 1002,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 102,
+        "under_2m_share": 0.10179640718562874
+      },
+      "key": "b1543d38793ff8466217c41bffb9af307ddb654a87b88150de39b0bf4d0b07a0",
+      "return": {
+        "height_percentiles_m": [
+          3.0,
+          6.0,
+          8.0,
+          11.0,
+          14.0
+        ],
+        "length_m": 981.0000000270666,
+        "longest_under_2m_m": 18.67165915059219,
+        "pixels": 1068,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 50,
+        "under_2m_share": 0.04681647940074907
+      },
+      "ski_through_canopy": "closed"
+    },
+    {
+      "base": [
+        "652-10",
+        "652-38"
+      ],
+      "climb": {
+        "height_percentiles_m": [
+          3.0,
+          7.0,
+          10.0,
+          13.0,
+          16.0
+        ],
+        "length_m": 1062.071681040367,
+        "longest_under_2m_m": 72.46566201687352,
+        "pixels": 1402,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 102,
+        "under_2m_share": 0.07275320970042796
+      },
+      "key": "8fa9e64e05c30641d81d875fc6e9a58a7b2d3f08f4804f16dff60c706421a2f8",
+      "return": {
+        "height_percentiles_m": [
+          3.0,
+          6.0,
+          8.0,
+          11.0,
+          14.0
+        ],
+        "length_m": 981.0000000270666,
+        "longest_under_2m_m": 18.67165915059219,
+        "pixels": 1068,
+        "ski_through_canopy": "closed",
+        "under_2m_pixels": 50,
+        "under_2m_share": 0.04681647940074907
+      },
+      "ski_through_canopy": "closed"
+    }
+  ],
+  "source": {
+    "accessed": "2026-12-31",
+    "acquisition_end": "2018-11-04",
+    "acquisition_start": "2018-11-04",
+    "dataset": "https://registry.opendata.aws/dataforgood-fb-forests/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "prefix": "s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/",
+    "resolution_m": 1,
+    "tile": "133000311",
+    "title": "Meta and World Resources Institute (2024). High Resolution Canopy Height Maps. Source imagery © 2016 Maxar."
+  }
+}

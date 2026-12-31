@@ -31,6 +31,7 @@ module.exports = async function checkEdge(browser, width=375) {
     assert.match(await lead.innerText(),/ownership grouping unknown/);
     assert.match(await lead.innerText(),/not winter driving time/);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.getByText(/Meta\/WRI estimates closed canopy.*622-1.*2018-11-04/).first().waitFor();
     const options=page.locator('#edgeOptions');
     await options.locator('summary').click();
     assert.equal(await options.locator('p b').count(),4);
