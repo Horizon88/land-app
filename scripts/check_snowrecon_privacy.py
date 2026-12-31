@@ -3358,7 +3358,7 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
-    "docs/snowrecon_honshu_belt_sweep.json": "8ced8bed3a58df9fb599a75e6e0e4fd8cedf6d6e15d20fc40e36f05bafb24944",
+    "docs/snowrecon_honshu_belt_sweep.json": "296c0a51ac6edda5ce4e16c55f6446250425c9c83c89a833a6d3bfc4f3448608",
     "docs/snowrecon_honshu_belt_sweep_packet.csv": "056ccad93562e76ab1c7a55c8e7c662ea5347f4ddffff065ca54090dc18d9577",
     "scripts/snowrecon_honshu_belt_sweep_sources.json": "9ba35fd100cb025eae25fc2b3c27ac23826eac30f33a51415bc192d44bdf847e",
     "docs/snowrecon_tsukioka_canopy.json": "f6cadeb8bb5c9e4407ff7f34b2db3aabbb65408cf1dfb7eecc654e1e01ffbbe9",

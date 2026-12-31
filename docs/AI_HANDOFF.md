@@ -10,7 +10,8 @@
 
 ## Snowbelt root sweep and 月岡 canopy
 
-The 26 pinned Chubu towns produced **no new terrain pass or discretion site**.
+Among DEM1A measurements in 26 pinned Chubu towns, no near miss qualified
+for discretion and no assembly passed.
 The 12,017 town-cell records include 3,407 qualifying records. We checked whole
 numbered lots, including those crossing cell edges. 36,020 eligible base lots
 yielded 2,028 roots with at least 145 m of measured DEM5A span including their
@@ -19,8 +20,10 @@ one to five lots. DEM5A only screened terrain. A weak return bound means five
 of the sixteen grids were already below 135 m, enough to rule out discretion.
 
 Coverage is incomplete. **20,145 魚沼市 assemblies reached the 45-minute limit**
-and 17,736 assemblies lacked complete DEM1A. The remaining 37,013 stopped
-at other checks. See `snowrecon_honshu_belt_sweep.json` for indexed assemblies,
+and 17,736 assemblies lacked complete DEM1A. Another 1,350 assemblies and 204 roots with DEM5A spans
+from 140 m to below 145 m are unresolved near misses. The coarse model
+underestimated relief by up to about 4 m in calibration. The remaining
+35,663 assemblies stopped at other checks. See `snowrecon_honshu_belt_sweep.json` for indexed assemblies,
 root links, missing tile areas, partial screens and deferred roots per cell.
 `searched_now` means the lot inventory was checked, even for empty cells.
 `searched_before` means a numbered lot in the cell appears in a prior assembly.

@@ -185,7 +185,7 @@ class Town(s.Town):
         return dict(
             span_m=width,
             provisional=gap,
-            stop="grow" if (width or 0) >= 145 else "dem_gap" if gap else "relief_prescreen",
+            stop="grow" if (width or 0) >= 145 else "dem_gap" if gap or width is None else coarse_stop(width),
         )
 
 
@@ -342,7 +342,7 @@ def fine(c):
             and width < 145
             and all(h["pixels"] and not h["missing"] for h, _ in map(t.height, ids))
         ):
-            rows.append(dict(first_stop="relief_prescreen", span_m=width))
+            rows.append(dict(first_stop=coarse_stop(width), span_m=width))
             continue
         rows.append(dict(first_stop="deferred_budget", reason="time"))
         if time.monotonic() >= deadline:
@@ -416,6 +416,32 @@ def history(old):
         result = b.measure(code, parcels, old["land"], ratio, False)
     require(result["first_stop"] == old["first_stop"] and ratio == old["coverage1"])
     return dict(first_stop=result["first_stop"], dem=result["dem"], coverage1=ratio)
+
+
+def coarse_stop(span):
+    # #480 observed up to 4.037578556077136 m of relief error. Preserve
+    # the full five-metre review band without conferring a terrain tier.
+    return "unresolved_near_miss" if 140 <= span < 145 else "relief_prescreen"
+
+
+def classify_band(t):
+    # Also supports the frozen #499 measurement cache, after private tile cleanup.
+    for root in t["roots"]:
+        if root[2] in ("relief_prescreen", "unresolved_near_miss"):
+            root[2] = coarse_stop(root[1])
+    for _, _, r in t["assemblies"]:
+        if r["first_stop"] in ("relief_prescreen", "unresolved_near_miss"):
+            r["first_stop"] = coarse_stop(r["span_m"])
+    t["funnel"] = summary(t)
+
+
+def reclassify():
+    data = read(OUT)
+    for t in data["towns"]:
+        classify_band(t)
+    data.pop("_inputs")
+    check(data, read(SOURCES))
+    write(Path(OUT), s.inputs.stamped(OUT, data))
 
 
 def summary(town):
@@ -595,7 +621,7 @@ def publish():
     towns = []
     for c in sorted(arcs, key=order):
         out = town(c, rows, polys)
-        out["funnel"] = summary(out)
+        classify_band(out)
         towns.append(out)
         print(c, out["funnel"], flush=True)
     s.select(rows, polys)
@@ -699,7 +725,7 @@ def check(data, sources):
         require(t["funnel"]["root_filter"].get("base", 0) == len(t["roots"]))
         for i, span, stop, links, beam, ring2, partial in t["roots"]:
             require(lots[i][0] == "base" and lots[i][1] >= 1000 and len(beam) <= 4)
-            require(stop in ("grow", "dem_gap", "relief_prescreen"))
+            require(stop in ("grow", "dem_gap") or stop == coarse_stop(span))
             require((stop == "grow") == bool(links) == ((span or 0) >= 145))
             require(all(kept == min(16, total) for total, kept in beam))
             require(all(i in t["assemblies"][n][1] for n in links))
@@ -737,6 +763,8 @@ def check(data, sources):
                         a.NAME(tuple(map(int, tile.split("/")))) in sources["tiles"]
                         and 0 <= missing <= area
                     )
+            if r["first_stop"] in ("relief_prescreen", "unresolved_near_miss"):
+                require(r["first_stop"] == coarse_stop(r["span_m"]) and "tier" not in r)
             if r["first_stop"] == "return_bound":
                 require(len(r["grid_m"]) == 5 and max(r["grid_m"]) == r["p25_upper_m"] < 135)
             if "historical" in r:
@@ -814,6 +842,7 @@ if __name__ == "__main__":
     import argparse
 
     stages = dict(
+        reclassify=reclassify,
         control=control,
         cells=cells,
         layers=layers,

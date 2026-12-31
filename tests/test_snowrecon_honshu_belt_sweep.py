@@ -18,6 +18,13 @@ def test_inventory():
     }
     assert sum(t["funnel"]["qualified"] for t in data["towns"]) == 3407
     assert sum(len(t["cells"]) for t in data["towns"]) == 12017
+    band = "unresolved_near_miss"
+    roots = [r for t in data["towns"] for r in t["roots"] if r[2] == band]
+    groups = [v for t in data["towns"] for _, _, v in t["assemblies"] if v["first_stop"] == band]
+    assert len(roots) == 204 and max(r[1] for r in roots) == pytest.approx(144.95)
+    assert len(groups) == 1350 and max(v["span_m"] for v in groups) == pytest.approx(144.98)
+    assert all(140 <= r[1] < 145 for r in roots)
+    assert all(140 <= v["span_m"] < 145 and "tier" not in v for v in groups)
     assert belt.s.packet(data["rows"]) == Path(belt.PACKET).read_text()
     r = next(a for t in data["towns"] for a in t["assemblies"])
     r[2]["owner"] = "injected"
