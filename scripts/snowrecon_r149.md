@@ -1,0 +1,11 @@
+# Replaying the Akaigawa road review
+
+Start with the Run 148 environment, pinned archives and shared DEM cache. Set SNOWRECON_SCRATCH to a new private directory and use the checkout root. Run the Run 147 native checker for controls and classified-road replay.
+
+1. Run `python scripts/snowrecon_r149.py` to enumerate every one-to-three-lot subset of the 216 parent configurations and replay the native free-base, return and snow measurements. The full candidate count is asserted against the 36 qualifying stations. All configurations join one component. No distinct alternate site exists.
+2. Run `python scripts/snowrecon_r149_a4.py` to measure both layouts. This stage can request missing DEM1A from GSI with two workers. The approach is the shortest segment to the mapped road, without an assumption that it is buildable, plowed or legally usable. The road layer covers the matching GSI segment or OSM way. A4 tests each segment separately.
+3. Run `python scripts/snowrecon_r149_land.py` with the cached layers. The private planning CSV files stay under the local Run 149 cache. Public parcel keys are geometry digests. Counts cover the mapped lots crossed by the approach and road segment, including the site. Unidentified strips have no assigned lookup or cost. No registry service is queried.
+4. Run `python scripts/snowrecon_r149_report.py` to join evidence. It reuses the product's dated observations when the scratch directory has no web snapshots. The separate sources script was used for the single village retry and public information checks. A change in published evidence requires review before any reclassification.
+5. Run `python scripts/check_snowrecon_r149.py`, the focused tests and `node tests/test_snowrecon_r149.cjs`. Remove only the private scratch directory.
+
+The 1,000 m test remains unchanged. The survey uses confirmed metres as the road ranking measure and reports deltas against the preferred small footprint. Each mapped way has both its closest overall configuration and closest three-lot base. The 10 ways beyond 1,000 m for the triple are retained. All configurations have a Niseko sight line and the CR-B descent is constrained to the preferred grade range. No forestry, farm or mixed-class way receives distance credit.

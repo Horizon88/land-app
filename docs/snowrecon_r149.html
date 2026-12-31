@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>赤井川村 · Road review | SnowRecon 149</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f3f2ea;
+      color: #192f2f;
+      margin: auto;
+      max-width: 1060px;
+      padding: 16px;
+      font: 16px/1.56 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header,
+    section {
+      background: #fff;
+      padding: clamp(15px, 3vw, 32px);
+      border-radius: 14px;
+      margin-bottom: 15px;
+      border: 1px solid #d9ddd5;
+    }
+    header {
+      background: #103939;
+      color: white;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 0.09em;
+    }
+    h1 {
+      font: 500 clamp(30px, 5vw, 52px)/1.1 Georgia;
+      margin: 14px 0;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+    }
+    p {
+      margin: 0.6em 0;
+    }
+    a {
+      color: #00665f;
+    }
+    #swipe {
+      background: #ffda8a;
+      color: #153631;
+      border-radius: 8px;
+      display: inline-block;
+      text-decoration: none;
+      padding: 12px 15px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+    }
+    article {
+      background: #f2f6f3;
+      padding: 14px;
+      border-radius: 9px;
+    }
+    article b {
+      display: block;
+      font-size: 1.05rem;
+    }
+    strong {
+      color: #995116;
+    }
+    select,
+    button {
+      max-width: 100%;
+      font: inherit;
+      color: inherit;
+      padding: 10px;
+      border-radius: 7px;
+      background: white;
+      border: 1px solid #9badab;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      margin: 6px 0;
+    }
+    button[aria-pressed="true"] {
+      background: #185952;
+      color: white;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      background: #eff2eb;
+      border-radius: 10px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 10px 0;
+      font-weight: 600;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.92rem;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 7px;
+      border-bottom: 1px solid #dfe5dc;
+      vertical-align: top;
+    }
+    th {
+      color: #51605f;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      max-height: 340px;
+      overflow: auto;
+    }
+    .warning {
+      border-left: 4px solid #be5919;
+      background: #fff5e5;
+      padding: 12px;
+    }
+    .small {
+      font-size: 0.9rem;
+      color: #425554;
+    }
+    @media (max-width: 540px) {
+      body {
+        padding: 8px;
+      }
+      button {
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        padding: 5px;
+        font-size: 0.83rem;
+      }
+      table {
+        table-layout: fixed;
+      }
+      header {
+        margin-top: 4px;
+      }
+    }
+  </style>
+  <header>
+    <small>SNOWRECON &nbsp; 149 &nbsp; / &nbsp; HOKKAIDO</small>
+    <h1>赤井川村 · Road review</h1>
+    <p>Three lots · 14.43 ha · 157.13 m continuous return</p>
+    <p>
+      The closest confirmed public road is 2,155.87 m from the selected base.
+      The normal 1,000 m road gate fails. Survey only. No pass or lead.
+    </p>
+    <a id="swipe">Open in Plot Swipe ↗</a>
+  </header>
+  <p id="load">Loading the site ledger…</p>
+  <section>
+    <h2>One site, three access scenarios</h2>
+    <p>
+      Only one of 1,234 smaller subsets clears the lift, return and snow
+      thresholds. Both measured layouts use the same three lots. The nearer
+      mapped way carries no public-road credit.
+    </p>
+    <div id="summary" class="columns"></div>
+    <p id="common"></p>
+    <p class="small">
+      Snow in cm uses station difference, lower estimate and lapse, in that
+      order. Lookup estimates include mapped access parcels at the pinned ¥330
+      rate. The fee page was unavailable on retry. Zero requests and ¥0 spent.
+    </p>
+    <a href="snowrecon_r148.html#226243551"
+      >Original decision table and GSI classes ↗</a
+    >
+  </section>
+  <section>
+    <h2>Site and access</h2>
+    <label
+      >Base layout<select id="pick">
+        <option value="c">Confirmed road · closest base</option>
+        <option value="b">Mapped way · hypothetical base</option>
+      </select></label
+    >
+    <label
+      >Map extent<select id="extent">
+        <option value="site">Three-lot site</option>
+        <option value="access">Full access transect</option>
+        <option value="area">Operating areas within 15 km</option>
+      </select></label
+    >
+    <nav id="tools"></nav>
+    <svg
+      id="map"
+      viewBox="0 0 560 400"
+      aria-label="Site, lift, descent, neighbouring lots, access and release areas"
+    ></svg>
+    <p class="small">
+      North up · green lots · blue descent · dark lift · amber road and dashed
+      approach · red release cells · purple A33 · numbered ski areas. ©
+      OpenStreetMap contributors, GSI, MLIT, MOJ and OpenSkiMap.
+    </p>
+    <p id="base"></p>
+    <p class="warning">
+      The dashed approach is a distance measurement. No legal route or winter
+      service has been verified. The public-road transect crosses four parcels
+      with buildings and 68.12 m without mapped lots.
+    </p>
+    <details>
+      <summary>Access crossings and unidentified strips</summary>
+      <div id="cross"></div>
+    </details>
+    <details>
+      <summary>40 nearby ways · closest configurations</summary>
+      <select id="way"></select>
+      <pre id="wayData"></pre>
+    </details>
+  </section>
+  <section>
+    <h2>Steep terrain and avalanche exposure</h2>
+    <p id="steep"></p>
+    <p>
+      Run 143 A4 traces 30–45° release cells downslope using a 20° reach angle.
+      A potential hit calls for field assessment. The screen cannot establish
+      safety.
+    </p>
+    <div id="risks"></div>
+    <p id="coverage"></p>
+    <details>
+      <summary>Hazard intersections and exact exposure</summary>
+      <pre id="hazards"></pre>
+    </details>
+  </section>
+  <section>
+    <h2>Whole lots and neighbours</h2>
+    <p>
+      All 14 adjoining lots touch the selected site. No same-party grouping
+      before registry checks. The upper two lots carry the descent, with the
+      base and gentler runout on the third.
+    </p>
+    <div id="lots"></div>
+    <p>
+      All three lots screen clearable. A13 planned forest and A12 agricultural
+      region cover the site. Permissions remain unverified. No selected overlap
+      with 保安林 or A45. 道有林 municipality hold does not apply. A09 and A29
+      have no local file in the pinned archives.
+    </p>
+    <label
+      >Inspect a site, neighbour or access parcel<select id="parcel"></select
+    ></label>
+    <pre id="parcelData"></pre>
+    <details>
+      <summary>All 216 configurations and 1,234 subset trials</summary>
+      <p>
+        One component by shared bases within 50 m or two shared lots. The
+        closest five-lot option reaches 1,940.33 m. The strongest five-lot
+        return reaches 158.31 m at 2,161.48 m. The three-lot choice preserves
+        the few-lot preference.
+      </p>
+      <select id="trial"></select>
+      <pre id="trialData"></pre>
+    </details>
+  </section>
+  <section>
+    <h2>Rule 10 · resort and club checks</h2>
+    <div id="ski"></div>
+    <p>
+      No operating-area, piste or lift intersection. No mapped buildings on site
+      or in the 500 m ring, and no mapped residential or construction
+      subdivision detected. Unmapped development, club ties, assessed value,
+      title, deed restrictions, easements and sale status remain unknown.
+      Registry and diligence checks pending.
+    </p>
+    <h2>Getting there</h2>
+    <p class="small">
+      Straight-line kilometres. No verified driving route available.
+    </p>
+    <div id="travel"></div>
+  </section>
+  <section>
+    <h2>Evidence and limits</h2>
+    <p>
+      The five village sources again returned 403. The Hokkaido data catalog
+      returned no Akaigawa datasets for 道路台帳, 認定路線, 村道, 林道, 農道 or
+      除雪. Prefectural pages did not establish way-specific public access or
+      plowing. Any forestry or farm access needs documentation and permit
+      review.
+    </p>
+    <p>
+      Rules 6 and 7 are US-specific. The earlier 小樽 wait and 伊達 hold remain
+      unchanged. The loop decision keeps this site in road review. No change to
+      live rankings.
+    </p>
+    <details>
+      <summary>Public source checks</summary>
+      <div id="sources"></div>
+    </details>
+    <a href="snowrecon_r149.json">Complete measured ledger ↗</a>
+  </section>
+  <script>
+    const $ = (k) => document.getElementById(k),
+      fmt = (n) => n.toFixed(2),
+      short = (k) => k.slice(0, 12),
+      table = (head, rows) =>
+        "<table><thead><tr>" +
+        head.map((h) => "<th>" + h + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table>",
+      json = (x) => JSON.stringify(x, null, 2);
+    function show(d) {
+      const keys = Object.keys(d.choices),
+        layers = [
+          "Site",
+          "Subset",
+          "Neighbours",
+          "Access",
+          "Avalanche",
+          "Rule 10",
+        ],
+        colors = ["#6ab48e", "#c0dfad", "#aad9c4"];
+      $("swipe").href = "index.html?plot=" + d.id + "#snowrecon-r149";
+      $("summary").innerHTML =
+        ["b", "c"]
+          .map((k) => {
+            const x = d.choices[k],
+              cost = d.counts[k],
+              risk = d.a4.exposure[k];
+            return (
+              "<article><b>" +
+              (k === "b"
+                ? "B · If officially confirmed"
+                : "C · Current public road") +
+              "</b><strong>" +
+              fmt(x.distance) +
+              " m · " +
+              (x.way ? "way " + x.way + " unknown" : "都道府県道") +
+              "</strong><br>Base " +
+              x.base +
+              " · 3 lots<br>Return " +
+              fmt(x.median) +
+              " m · p25 " +
+              fmt(x.p25) +
+              " m<br>Snow " +
+              x.snow.map(fmt).join(" / ") +
+              "<br>Approach release " +
+              risk.approach.release_m2 +
+              " m² · " +
+              (risk.approach.reaches ? "potential reach" : "no modeled reach") +
+              "<br>" +
+              cost.lookups +
+              " checks · ¥" +
+              cost.yen.toLocaleString("en-US") +
+              "</article>"
+            );
+          })
+          .join("") +
+        "<article><b>D · Forest or farm road</b>No documented way. No distance credit or lookup plan. Permits and rights unverified.</article>";
+      $("common").textContent =
+        "Configuration " +
+        d.config +
+        " · Niseko " +
+        fmt(d.km.niseko) +
+        " km · Rusutsu " +
+        fmt(d.km.rusutsu) +
+        " km · Niseko sight line from " +
+        d.view.visible +
+        " of " +
+        d.view.samples +
+        " samples. Rule 10 registry check pending.";
+      layers.forEach((n) => {
+        const b = document.createElement("button");
+        b.textContent = n;
+        b.setAttribute("aria-pressed", "true");
+        b.onclick = () => {
+          b.setAttribute(
+            "aria-pressed",
+            b.getAttribute("aria-pressed") === "false",
+          );
+          draw();
+        };
+        $("tools").append(b);
+      });
+      function draw() {
+        const k = $("pick").value,
+          x = d.choices[k],
+          risk = d.a4.exposure[k],
+          t = d.a4.terrain[k],
+          v = $("extent").value;
+        const rings = (g) =>
+            g.type === "Polygon"
+              ? g.coordinates
+              : g.type === "MultiPolygon"
+                ? g.coordinates.flat()
+                : [],
+          shape = (i) => rings(d.parcels[i].geometry);
+        const bounds = d.lots.flatMap(shape).flat();
+        if (v !== "site") bounds.push(...x.paths.approach, ...x.paths.road);
+        if (v === "area") bounds.push(...d.skiPoints);
+        const lons = bounds.map((p) => p[0]),
+          lats = bounds.map((p) => p[1]),
+          cx = (Math.min(...lons) + Math.max(...lons)) / 2,
+          cy = (Math.min(...lats) + Math.max(...lats)) / 2,
+          scale = Math.min(
+            490 / (Math.max(...lons) - Math.min(...lons)) / 0.73,
+            338 / (Math.max(...lats) - Math.min(...lats)),
+          ),
+          pos = (p) => [
+            280 + (p[0] - cx) * scale * 0.73,
+            200 - (p[1] - cy) * scale,
+          ];
+        const line = (l, c, w, fill = "none", dash = "") =>
+            l.length
+              ? '<path d="M' +
+                l.map(pos).join(" L") +
+                '" stroke="' +
+                c +
+                '" stroke-width="' +
+                w +
+                '" fill="' +
+                fill +
+                '" stroke-dasharray="' +
+                dash +
+                '"/>'
+              : "",
+          poly = (i, c) =>
+            shape(i)
+              .map((l) => line(l, "#56766c", 1, c))
+              .join(""),
+          dot = (p, c, r) =>
+            '<circle cx="' +
+            pos(p)[0] +
+            '" cy="' +
+            pos(p)[1] +
+            '" r="' +
+            r +
+            '" fill="' +
+            c +
+            '"/>';
+        const content = [
+          line(x.paths.lift, "#17252a", 4) +
+            line(x.paths.descent, "#0069b2", 4) +
+            line(x.paths.runout, "#0069b2", 3) +
+            dot(x.point, "#102c37", 6),
+          d.lots.map((i, j) => poly(i, colors[j])).join(""),
+          Object.keys(d.neighbours)
+            .map((i) => poly(i, "#d9dfd8"))
+            .join(""),
+          line(x.paths.approach, "#bd5900", 3, "none", "6 4") +
+            line(x.paths.road, "#ce7618", 5),
+          Object.values(d.hazardShapes)
+            .flatMap(rings)
+            .map((l) => line(l, "#9866a8", 1, "#9866a830"))
+            .join("") +
+            Object.values(risk)
+              .map(
+                (y) =>
+                  y.cells.map((p) => dot(p, "#b937355e", 1.4)).join("") +
+                  line(y.path, "#ad1919", 2),
+              )
+              .join(""),
+          d.skiPoints
+            .map(
+              (p, i) =>
+                dot(p, "#50387b", 12) +
+                '<text x="' +
+                pos(p)[0] +
+                '" y="' +
+                (pos(p)[1] + 5) +
+                '" text-anchor="middle" fill="white">' +
+                (i + 1) +
+                "</text>",
+            )
+            .join(""),
+        ];
+        $("map").innerHTML = [2, 1, 4, 3, 0, 5]
+          .map(
+            (i) =>
+              '<g id="layer' +
+              i +
+              '" style="display:' +
+              ($("tools").children[i].getAttribute("aria-pressed") === "true"
+                ? "inline"
+                : "none") +
+              '">' +
+              content[i] +
+              "</g>",
+          )
+          .join("");
+        $("base").textContent =
+          "Base " +
+          x.base +
+          " · confirmed road " +
+          x.road.m +
+          " m · over by " +
+          (x.road.m - 1000) +
+          " m. Return " +
+          x.median +
+          " m / p25 " +
+          x.p25 +
+          " m · " +
+          x.votes +
+          "/16 votes · mean " +
+          fmt(x.grade.mean) +
+          "°. T-bar " +
+          fmt(x.line.length_m) +
+          " m, gain " +
+          fmt(x.line.gain_m) +
+          " m.";
+        $("cross").innerHTML = Object.entries(d.crossed[k])
+          .map(
+            ([n, v]) =>
+              "<p>" +
+              n +
+              " · " +
+              v.length +
+              " m · unmapped " +
+              v.unmapped +
+              " m</p>" +
+              table(
+                ["Parcel hash", "Crossing m"],
+                Object.entries(v.parcels).map(([i, m]) => [short(i), m]),
+              ),
+          )
+          .join("");
+        $("steep").textContent =
+          fmt(t.steep_pct) +
+          "% above 35° · longest section " +
+          t.longest_m +
+          " m · " +
+          t.above_m2 +
+          " m² above the return within 100 m. The return touches steep cells but avoids sustained steep terrain. No cat route verified.";
+        $("risks").innerHTML = table(
+          ["Target", "Release m²", "Reach", "Longest m"],
+          Object.entries(risk).map(([n, y]) => [
+            n,
+            y.release_m2,
+            y.reaches ? "Possible" : "None modeled",
+            y.longest_m ? fmt(y.longest_m) : "—",
+          ]),
+        );
+        $("coverage").textContent =
+          "DEM1A coverage " +
+          fmt(100 * d.a4.coverage) +
+          "% in the " +
+          d.a4.radius +
+          " m buffer. No target catchment touches the edge or a void. No A30a5 or A33 intersection on these lines.";
+        $("hazards").textContent = json({
+          intersections: x.hazards,
+          exposure: Object.fromEntries(
+            Object.entries(risk).map(([n, { cells, path, lengths, ...z }]) => [
+              n,
+              z,
+            ]),
+          ),
+        });
+        document.body.dataset.ready = k;
+      }
+      function bind(id, data, render) {
+        const el = $(id);
+        for (const [k, label] of data) el.add(new Option(label, k));
+        el.onchange = () => render(el.value);
+        el.onchange();
+      }
+      bind(
+        "way",
+        Object.entries(d.ways)
+          .sort((a, b) => a[1].small.m - b[1].small.m)
+          .map(([k, x]) => [k, k + " · " + fmt(x.small.m) + " m"]),
+        (i) => {
+          const { line, ...x } = d.ways[i];
+          $("wayData").textContent = json(x);
+        },
+      );
+      $("lots").innerHTML = table(
+        ["Lot", "Area ha", "Height m"],
+        d.lots.map((i) => [
+          short(i),
+          fmt(d.parcels[i].area / 10000),
+          d.parcels[i].band.map(fmt).join("–"),
+        ]),
+      );
+      bind(
+        "parcel",
+        [
+          ...new Set([
+            ...d.lots,
+            ...Object.keys(d.neighbours),
+            ...Object.keys(d.parcels),
+          ]),
+        ].map((i) => [
+          i,
+          (d.lots.includes(i)
+            ? "Site"
+            : d.neighbours[i]
+              ? "Neighbour"
+              : "Context") +
+            " · " +
+            short(i),
+        ]),
+        (i) => {
+          const { geometry, ...x } = d.parcels[i];
+          $("parcelData").textContent = json({
+            contact: d.neighbours[i],
+            ...x,
+          });
+        },
+      );
+      bind(
+        "trial",
+        [
+          ...Object.keys(d.configurations).map((i) => [
+            i,
+            "Configuration " + i,
+          ]),
+          ...d.trials.map((x, i) => [i, "Subset " + i + " · " + x.reason]),
+        ],
+        (i) =>
+          ($("trialData").textContent = json(
+            d.configurations[i] || d.trials[i],
+          )),
+      );
+      $("ski").innerHTML = table(
+        ["Operating area", "Distance km"],
+        d.resort.areas.map(([m, n], i) => [i + 1 + " · " + n, fmt(m / 1000)]),
+      );
+      $("travel").innerHTML = table(
+        ["Category", "Facility", "km"],
+        Object.entries(d.travel).map(([k, [n, m]]) => [k, n, fmt(m)]),
+      );
+      $("sources").innerHTML = Object.entries(d.sources)
+        .map(
+          ([k, s]) =>
+            '<p><a href="' +
+            s.url +
+            '">' +
+            k +
+            "</a> · " +
+            s.status +
+            " · " +
+            (s.finding || s.date || "no response") +
+            "</p>",
+        )
+        .join("");
+      $("extent").onchange = draw;
+      $("pick").onchange = () => (location.hash = $("pick").value);
+      function restore() {
+        $("pick").value = location.hash === "#b" ? "b" : "c";
+        draw();
+      }
+      onhashchange = restore;
+      restore();
+      $("load").hidden = true;
+    }
+    fetch("snowrecon_r149.json")
+      .then((r) => r.json())
+      .then(show)
+      .catch((e) => {
+        $("load").textContent = String(e);
+        throw e;
+      });
+  </script>
+</html>
