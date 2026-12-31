@@ -1,0 +1,573 @@
+{
+  "338": {
+    "06121104101050000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "06121105101050000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": null,
+      "subdivision_flag": false
+    }
+  },
+  "357": {
+    "06121126101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "06121126401010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": null,
+      "subdivision_flag": false
+    }
+  },
+  "370": {
+    "13127432101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.1839860180693902,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127432101040000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.1225815025340236,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127428101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127429101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9930472917056788,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127431101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.6752437911350384,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127432101020000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9088899224993507,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127432101030000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.1739506001316848,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127433101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.943852803131437,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13127433101020000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0209426930116525,
+      "subdivision": null,
+      "subdivision_flag": false
+    }
+  },
+  "396": {
+    "13117733101030000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.8417415918136039,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117733101040000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.2067812052768374,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13107404101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.158258408186396,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13107405101010000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "buildings",
+        "density"
+      ],
+      "density_ratio": 21.641556073887077,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117732101030000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.3412042484977813,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117732401010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.3927592479585495,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117732401020000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total",
+        "buildings",
+        "density"
+      ],
+      "density_ratio": 87.85408693068088,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117733101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.8380946893072437,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117733101020000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "density"
+      ],
+      "density_ratio": 31.473639244377736,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117733201010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.26813112258260746,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117733201020000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.2727402909843949,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "13117734101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.6058040770944435,
+      "subdivision": null,
+      "subdivision_flag": false
+    }
+  },
+  "389": {
+    "28198717301010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9730317031886181,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9752733427878677,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718101020000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0567017907701377,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718401010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9858410723271879,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198720101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.944237308812541,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198707301010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0626346982081463,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198708301010000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "density"
+      ],
+      "density_ratio": 3.84566616344145,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198716101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.07689439850278,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198717101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.1277759986987306,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718201010000": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "density"
+      ],
+      "density_ratio": 6.83986883041028,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718201020000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0955884051402451,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198718302010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9907706163118524,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198719101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0120374131226963,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198721101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9851272168595696,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198728202010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198729101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.850148489561889,
+      "subdivision": null,
+      "subdivision_flag": false
+    },
+    "28198730101010000": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 0.9575003431081018,
+      "subdivision": null,
+      "subdivision_flag": false
+    }
+  },
+  "349": {
+    "00-0008-1393": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": false,
+      "subdivision_flag": false
+    }
+  },
+  "365": {
+    "NS-32": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "NS-32-A-X": {
+      "status": "checked",
+      "built_flag": false,
+      "high_value": "not_available (field missing)",
+      "triggers": [],
+      "density_ratio": null,
+      "subdivision": false,
+      "subdivision_flag": false
+    }
+  },
+  "356": {
+    "230110017": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total"
+      ],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110002": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total"
+      ],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110003": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110007": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110010": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total"
+      ],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110015": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0000000000000002,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110016": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110018": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total"
+      ],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110023": {
+      "status": "unknown",
+      "records": 2
+    },
+    "230110026": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": true,
+      "triggers": [
+        "total"
+      ],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110031": {
+      "status": "unknown",
+      "records": 2
+    },
+    "230110032": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "230110034": {
+      "status": "checked",
+      "built_flag": true,
+      "high_value": false,
+      "triggers": [],
+      "density_ratio": 1.0,
+      "subdivision": false,
+      "subdivision_flag": false
+    },
+    "unkeyed-15": {
+      "status": "unknown",
+      "records": 0
+    },
+    "unkeyed-17": {
+      "status": "unknown",
+      "records": 0
+    },
+    "unkeyed-7": {
+      "status": "unknown",
+      "records": 0
+    },
+    "unkeyed-8": {
+      "status": "unknown",
+      "records": 0
+    },
+    "unkeyed-9": {
+      "status": "unknown",
+      "records": 0
+    }
+  }
+}

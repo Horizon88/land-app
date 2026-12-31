@@ -1,0 +1,879 @@
+{
+  "roots": [
+    "13127432101010000",
+    "13127432101040000"
+  ],
+  "lots": {
+    "13127432101010000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101040000": {
+          "gap_m": 0.0,
+          "shared_m": 801.8843686544138,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 16.105961957523917,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 1.1319644388411283,
+          "depth_m": 0.19816352013326738,
+          "width_m": 0.19793109925320657
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127432101040000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 801.8843686544138,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127428101010000": {
+      "block": 2,
+      "kind": "unknown",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "review",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      },
+      "forest_contact_5m_m": 6410.252902219432,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 2567821.4017755333,
+          "depth_m": 799.5606544560671,
+          "width_m": 1599.1213089121343
+        },
+        "DNRC": {
+          "area_m2": 293362.54042993544,
+          "depth_m": 110.9740178109275,
+          "width_m": 114.62677108481479
+        }
+      },
+      "reason": "different or unverified block"
+    },
+    "13127429101010000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1202.3533625216542,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 2031.8876906780968,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 14012.902207073186,
+          "depth_m": 10.718752540052323,
+          "width_m": 10.7351879589427
+        },
+        "DNRC": {
+          "area_m2": 15.235572456814117,
+          "depth_m": 0.11481965763942549,
+          "width_m": 0.11485066890863135
+        }
+      },
+      "reason": "boundary review"
+    },
+    "13127431101010000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 399.69131598035403,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127432101020000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1200.9923228810235,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127432101030000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 1205.7894851465626,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "13127432101040000": {
+          "gap_m": 0.0,
+          "shared_m": 401.93564046784604,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 0.0,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127433101010000": {
+      "block": 1,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 799.7662570791416,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        },
+        "13127432101040000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      },
+      "forest_contact_5m_m": 2416.2890502088926,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 3893.6864149961257,
+          "depth_m": 4.211500906421546,
+          "width_m": 4.217199652305519
+        },
+        "DNRC": {
+          "area_m2": 38.35469110927271,
+          "depth_m": 0.11505033890248403,
+          "width_m": 0.11506436843098511
+        }
+      },
+      "reason": "eligible"
+    },
+    "13127433101020000": {
+      "block": 3,
+      "kind": "ranch_entity",
+      "private": null,
+      "operator": "other",
+      "yellowstone": "no_match",
+      "irs": "no_match (218 orgs compared)",
+      "rule10": "unresolved",
+      "contacts": {
+        "13127432101010000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        },
+        "13127432101040000": {
+          "gap_m": 0.0,
+          "shared_m": 400.4995691646126,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      },
+      "forest_contact_5m_m": 811.733539687995,
+      "layers": {
+        "PAD-US": {
+          "area_m2": 782.7520288656364,
+          "depth_m": 2.051402619953702,
+          "width_m": 2.0541747543188174
+        },
+        "DNRC": {
+          "area_m2": 0.0,
+          "depth_m": 0,
+          "width_m": 0
+        }
+      },
+      "reason": "different or unverified block"
+    }
+  },
+  "layouts": {
+    "13127432101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101030000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101030000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101030000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101030000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101030000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000+13127432101040000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101030000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101020000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127431101010000+13127432101010000+13127432101030000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    },
+    "13127432101010000+13127432101020000+13127432101030000+13127432101040000+13127433101010000": {
+      "status": "eligible_for_lidar",
+      "fit": {
+        "floor_m": 1608.4416198093156,
+        "n": 6,
+        "r2": 0.5660574679814926,
+        "stations": [
+          "433:MT:SNTL",
+          "662:MT:SNTL",
+          "727:MT:SNTL",
+          "760:MT:SNTL",
+          "835:MT:SNTL",
+          "836:MT:SNTL"
+        ]
+      }
+    }
+  }
+}

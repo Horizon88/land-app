@@ -1,0 +1,22 @@
+{
+  "roots": [
+    "NS-32",
+    "NS-32-A-X"
+  ],
+  "lots": {
+    "NS-32": {
+      "block": null,
+      "kind": "unverified",
+      "private": true,
+      "operator": "unresolved",
+      "rule10": "unresolved"
+    },
+    "NS-32-A-X": {
+      "block": null,
+      "kind": "unverified",
+      "private": true,
+      "operator": "unresolved",
+      "rule10": "unresolved"
+    }
+  }
+}

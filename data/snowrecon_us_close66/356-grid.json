@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "epsg": 32612,
+    "bounds": [
+      455463,
+      4564638,
+      461178,
+      4568391
+    ],
+    "windows": [
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_FEMA_FS_FlamingGorge_2020_B20/TIFF/USGS_1M_12_x45y457_UT_FEMA_FS_FlamingGorge_2020_B20.tif",
+        "window": [
+          5468,
+          1615,
+          4544,
+          3754
+        ],
+        "missing": 927332
+      },
+      {
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/UT_FEMA_FS_FlamingGorge_2020_B20/TIFF/USGS_1M_12_x46y457_UT_FEMA_FS_FlamingGorge_2020_B20.tif",
+        "window": [
+          0,
+          1615,
+          1185,
+          3754
+        ],
+        "missing": 0
+      }
+    ],
+    "free": 14733828096,
+    "missing": 0,
+    "sha256": "5f9b040b98a3810c7f89b86783fa043c7b27157ed45def84c6c765b667a5ae4f"
+  },
+  "high": {
+    "230110003": {
+      "elevation_m": 2152.896240234375,
+      "distance_m": 3.226128087299572
+    },
+    "230110017": {
+      "elevation_m": 2096.4736328125,
+      "distance_m": 4.15117207174446
+    }
+  }
+}

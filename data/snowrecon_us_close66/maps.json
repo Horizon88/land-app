@@ -1,0 +1,361 @@
+{
+  "stats": {
+    "ski_areas": {
+      "url": "https://tiles.openskimap.org/geojson/ski_areas.geojson",
+      "kept": 11090,
+      "dropped": 1321,
+      "bytes": 21449022,
+      "regional_shapes": 137,
+      "sha256": "54df686fe5d9ea271bfcf824dd445fe68347bb2e44afcb41b8ebcb83fd9f4b9d"
+    },
+    "lifts": {
+      "url": "https://tiles.openskimap.org/geojson/lifts.geojson",
+      "kept": 31103,
+      "dropped": 2430,
+      "bytes": 128708657,
+      "regional_shapes": 167,
+      "sha256": "64de9acd7b46d3d484b28287d8634ff4a33114138926eb472d3694f34d50112f"
+    },
+    "runs": {
+      "url": "https://tiles.openskimap.org/geojson/runs.geojson",
+      "kept": 234278,
+      "dropped": 0,
+      "bytes": 874968593,
+      "regional_shapes": 6495,
+      "sha256": "bc5a4729e6aa5bbc8f835485b0e5585236c221c0bfa1f4ed75096baa01484754"
+    }
+  },
+  "results": {
+    "338": {
+      "06121104101050000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 26914.038336099227
+      },
+      "06121105101050000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 27852.307299748354
+      }
+    },
+    "357": {
+      "06121126401010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 18649.3209160612
+      },
+      "06121126101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 19476.455091930642
+      }
+    },
+    "370": {
+      "13127428101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 37196.56253440999
+      },
+      "13127433101020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 35700.29132383315
+      },
+      "13127432101030000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 36311.47602792429
+      },
+      "13127432101040000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 36678.814939403404
+      },
+      "13127432101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 36841.35333634664
+      },
+      "13127432101020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 37539.51209246296
+      },
+      "13127433101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 36447.3061513433
+      },
+      "13127431101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 36991.29541783697
+      },
+      "13127429101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 37783.85198427883
+      }
+    },
+    "396": {
+      "13117733101040000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 26943.795660717882
+      },
+      "13117733101020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28018.656290325616
+      },
+      "13117732401010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 27745.12280894817
+      },
+      "13117733101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28213.185138321336
+      },
+      "13117734101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 26205.853246860024
+      },
+      "13117732101030000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28468.974294728363
+      },
+      "13117732401020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28089.106861288998
+      },
+      "13117733101030000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 27687.534239436405
+      },
+      "13117733201020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28491.781994096684
+      },
+      "13117733201010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 28514.910651166567
+      },
+      "13107404101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 25496.753291442084
+      },
+      "13107405101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 27014.01363942102
+      }
+    },
+    "389": {
+      "28198719101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42530.0438383114
+      },
+      "28198720101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41004.18793257101
+      },
+      "28198721101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 39422.75399653555
+      },
+      "28198718201020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41806.35732981302
+      },
+      "28198718101020000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42347.136646249455
+      },
+      "28198717101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 40786.15362681921
+      },
+      "28198716101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 39193.827593926595
+      },
+      "28198718201010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41981.92934263795
+      },
+      "28198718101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42521.040256923974
+      },
+      "28198718302010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42160.56920142377
+      },
+      "28198718401010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42471.85073664524
+      },
+      "28198717301010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41680.86042164836
+      },
+      "28198708301010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41497.1016784102
+      },
+      "28198707301010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41637.40353052196
+      },
+      "28198730101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 42852.36275722648
+      },
+      "28198729101010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 41279.72541152444
+      },
+      "28198728202010000": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 40276.81020949017
+      }
+    },
+    "349": {
+      "00-0008-1393": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 6343.088584703859
+      }
+    },
+    "365": {
+      "NS-32-A-X": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 4490.577403969322
+      },
+      "NS-32": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 4107.472863589396
+      }
+    },
+    "356": {
+      "230110034": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22085.410186919784
+      },
+      "230110002": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 17321.303984207032
+      },
+      "230110003": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 20830.078104150518
+      },
+      "230110016": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22791.233984156217
+      },
+      "230110015": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 23262.31482961148
+      },
+      "230110010": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 23538.044913432568
+      },
+      "230110023": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 18423.89349932519
+      },
+      "unkeyed-7": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22668.823219566264
+      },
+      "unkeyed-8": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22630.252647268208
+      },
+      "unkeyed-9": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22639.66586763461
+      },
+      "230110026": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 19337.72110084433
+      },
+      "230110032": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 21304.90462907052
+      },
+      "230110031": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 23117.98391303235
+      },
+      "230110007": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22200.24986370654
+      },
+      "230110017": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 20029.60551803054
+      },
+      "unkeyed-15": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22515.931407400072
+      },
+      "230110018": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 18608.66489906909
+      },
+      "unkeyed-17": {
+        "inside": false,
+        "within_5m": false,
+        "nearest_m": 22595.379431804664
+      }
+    }
+  }
+}

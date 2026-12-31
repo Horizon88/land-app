@@ -1,0 +1,187 @@
+{
+  "polygons": 39,
+  "parcels": 2416,
+  "pairs": 1716,
+  "lots": {
+    "13107404101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198718201020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198718101020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198717101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198716101010000": {
+      "inside": false,
+      "comparison": "match (exact name)"
+    },
+    "28198718201010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198718101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198718302010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198718401010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198717301010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "25033611101010000": {
+      "inside": true,
+      "comparison": "match (exact name)"
+    },
+    "25033610101010000": {
+      "inside": true,
+      "comparison": "match (exact name)"
+    },
+    "06121126101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198728202010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127429101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "06121104101050000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198719101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198720101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198721101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198708301010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198707301010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198730101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "28198729101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "25033614101010000": {
+      "inside": true,
+      "comparison": "match (exact name)"
+    },
+    "13127428101010000": {
+      "inside": false,
+      "comparison": "match (exact name)"
+    },
+    "13127433101020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127432101030000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127432101040000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127432101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127432101020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127433101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733101040000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733101020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117732401010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13127431101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117734101010000": {
+      "inside": false,
+      "comparison": "match (exact name)"
+    },
+    "13107405101010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "06121126401010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117732101030000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117732401020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733101030000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733201020000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "13117733201010000": {
+      "inside": false,
+      "comparison": "no_match"
+    },
+    "06121105101050000": {
+      "inside": false,
+      "comparison": "no_match"
+    }
+  }
+}
