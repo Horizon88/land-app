@@ -30,7 +30,12 @@ const cards=require('../docs/snowrecon_us/top5-pair/cards.json');
         await panel.waitFor({timeout:10000});
         const text=await panel.innerText();
         for(const line of record.lines)assert.ok(text.includes(line),line);
-        assert.equal(await panel.locator('a').count(),2+Number(!!record.external));
+        assert.equal(await panel.locator('a').count(),2+Number(!!record.external)+Number(!!record.contacts));
+        if(record.contacts){
+          const audit=panel.getByText('Neighbour audit',{exact:false});
+          assert.equal(await audit.getAttribute('href'),record.contacts);
+          assert.ok(fs.existsSync(path.join(root,record.contacts)));
+        }
         assert.ok(text.includes(record.heading));
         assert.ok(!text.includes('Common ownership pending'));
         assert.ok(await panel.locator('a').nth(1).getAttribute('href')==='snowrecon_us/top5-pair/'+record.packet);
