@@ -607,7 +607,7 @@ def census(data, s):
     data["excluded"] = dict(
         collections.Counter(x["stop"] for g, x in s.values() if x["stop"])
     )
-    dump(CENSUS, data)
+    dump(CENSUS, inp.stamped(CENSUS, data))
 
 
 if __name__ == "__main__":
