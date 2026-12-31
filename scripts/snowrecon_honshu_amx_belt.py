@@ -315,7 +315,7 @@ def fine(code):
         h = [t.height(i)[0] for i in ids]
         width = a.bounds(h)
         if width is not None and width < 145 and all(v["pixels"] and not v["missing"] for v in h):
-            rows.append(dict(first_stop="relief_prescreen", span_m=width, shortfall_m=150 - width))
+            rows.append(dict(first_stop=belt.coarse_stop(width), span_m=width, shortfall_m=150 - width))
             continue
         poly = sh.union_all([usable(i) for i in ids])
         if not poly.area:
@@ -472,6 +472,14 @@ def inventory_row(code, entry, pins, polys):
         entry["assemblies"].append(dict(lots=ids, vintage=a.VINTAGE, needs_moj2026=code, **r))
 
 
+def classify_band(t):
+    # Normalize #474 root stops and frozen pre-cleanup measurement caches alike.
+    for rows, field in ((t["roots"].values(), "stop"), (t["assemblies"], "first_stop")):
+        for row in rows:
+            if row[field] in ("relief_prescreen", "unresolved_near_miss"):
+                row[field] = belt.coarse_stop(row["span_m"] or 0)
+
+
 def summarize(t):
     counts = list(t.get("counts", {}).values())
     roots = t.get("roots", {})
@@ -493,15 +501,20 @@ def rank(towns):
     for code, t in towns.items():
         f = t["funnel"]
         stops = f["stops"]
+        roots = f["root_stops"].get("unresolved_near_miss", 0)
+        groups = stops.get("unresolved_near_miss", 0)
         priority = (
             "screen"
             if any(k.startswith("amx_screen_") for k in stops)
-            else "no_dem1a" if stops.get("no_dem1a") else "remaining"
+            else "unresolved_near_miss" if roots or groups else "no_dem1a" if stops.get("no_dem1a") else "remaining"
         )
         result.append(
             dict(
                 code=code,
                 priority=priority,
+                unresolved_roots=roots,
+                unresolved_assemblies=groups,
+                no_dem1a=stops.get("no_dem1a", 0),
                 qualified=f["cells"].get("qualified", 0),
                 max_cm=max(
                     (v["cm"] for v in t["detail"].values() if v["stop"] == "qualified"), default=None
@@ -512,7 +525,7 @@ def rank(towns):
     return sorted(
         result,
         key=lambda r: (
-            ["screen", "no_dem1a", "remaining"].index(r["priority"]),
+            ["screen", "unresolved_near_miss", "no_dem1a", "remaining"].index(r["priority"]),
             -(r["max_cm"] or 0),
             -r["qualified"],
             r["code"],
@@ -590,6 +603,7 @@ def build(folder):
         t.update(detail=detail, scope="municipality" if code[:2] in belt.prefs else "window_only")
         if a.tilekeys(t):
             inventory_row(code, t, pins, polys)
+            classify_band(t)
         t["funnel"] = summarize(t)
         if not t.get("lots"):
             continue
@@ -712,6 +726,8 @@ def check(data, pins, folder=SHARDS):
     )
     for code, t in towns.items():
         t = shard(code, t, folder)
+        if t.get("roots"):
+            classify_band(t)
         require(t["funnel"] == summarize(t), code)
         require(
             t.get("screens", {})
@@ -814,6 +830,7 @@ def check(data, pins, folder=SHARDS):
                     "no_dem1a",
                     "deferred_budget",
                     "relief_prescreen",
+                    "unresolved_near_miss",
                     "disconnected_relief",
                     "low_outside_base",
                     "relief",
@@ -870,6 +887,10 @@ def publish():
     data, pins = build(folder)
     pins["payload_sha256"] = hashlib.sha256(encode(data).encode()).hexdigest()
     verify(pins)
+    save(data, pins, folder)
+
+
+def save(data, pins, folder):
     check(data, pins, folder)
     SHARDS.mkdir(exist_ok=True)
     for p in folder.iterdir():

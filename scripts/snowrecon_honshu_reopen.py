@@ -163,6 +163,8 @@ def census():
     prefs += sorted({code[:2] for code in extra} - set(prefs))
     return dict(
         amx_belt_requests=extra,
+        amx_belt_unresolved={r["code"]: dict(roots=r["unresolved_roots"], assemblies=r["unresolved_assemblies"])
+                             for r in product("amx_belt")["queue"] if r["unresolved_roots"] or r["unresolved_assemblies"]},
         totals=totals,
         pools=pools,
         searches=[dict(prefecture=p, terms=TERMS, status="pending") for p in prefs],

@@ -3061,3 +3061,8 @@ measurement caches twice and compare the manifest, evidence and queue before
 `cleanup`. Cleanup removes verified private terrain tiles except those under
 screen survivors. The public `check` needs only the checkout. A fresh measurement
 requires the source caches. Never replace unverified terrain with DEM5A.
+
+No DEM1A-measured near miss reached discretion. The DEM5A interval from
+140 m inclusive to 145 m exclusive remains unresolved for 532 roots and
+5,643 assemblies. These counts describe different stages and can overlap.
+See `census.amx_belt_unresolved` and the ranked queue for the 1 m follow-up.

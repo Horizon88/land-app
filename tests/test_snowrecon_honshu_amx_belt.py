@@ -110,3 +110,20 @@ def test_centroid_distance_compatibility():
     assert screen.travel([g.centroid.coords[0] for g in geometries]) == [
         [v / 10 for v in result["plots"][str(i)][1::2]] for i in range(len(rows))
     ]
+
+
+def test_unresolved_band(data):
+    spans = [139.99, 140, 144.99]
+    town = dict(roots={i: dict(stop="relief_prescreen", span_m=m) for i, m in enumerate(spans)},
+                assemblies=[dict(first_stop="relief_prescreen", span_m=m) for m in spans])
+    screen.classify_band(town)
+    key = "unresolved_near_miss"
+    expected = ["relief_prescreen", key, key]
+    assert [r["stop"] for r in town["roots"].values()] == expected
+    assert [r["first_stop"] for r in town["assemblies"]] == expected
+    assert data["scope"]["root_stops"][key] == 532
+    assert data["scope"]["assembly_stops"][key] == 5643
+    census = screen.read(reopen.OUT)["census"]["amx_belt_unresolved"]
+    assert sum(v["roots"] for v in census.values()) == 532
+    assert sum(v["assemblies"] for v in census.values()) == 5643
+    assert all(r["priority"] == key for r in data["queue"] if r["code"] in census)

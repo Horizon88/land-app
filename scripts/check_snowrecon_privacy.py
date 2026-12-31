@@ -3431,11 +3431,11 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
-    "scripts/snowrecon_honshu_amx_belt_sources.json": "38e421d9f9cc006383b88c69eee5222c29a328d2fcf8c1acd29217ff58d52a6c",
-    "docs/snowrecon_honshu_amx_belt.json": "068c1f7709b8b95bef444f695bc69d3bb4379aa171d7738ea244dc256536019f",
-    "docs/snowrecon_honshu_reopen.json": "3bf2d9b711a24dbf1c7439cfe7b4554eaaf857066c694b8eec94a683d38bfaf9",
-    "scripts/snowrecon_honshu_reopen_queue.json": "3afe4c6875c9db82cceaa537314ed71620b658dee9863d633d7af694a1eacd34",
-    "scripts/snowrecon_honshu_reopen_sources.json": "f09fea1fe6688d4945d44b5b52de0d2831f499f6fb314edd630c5a60bbe0217a",
+    "scripts/snowrecon_honshu_amx_belt_sources.json": "d665a6eb32eefd885531572ca02ad575ccce631b80140781b744f8277f03a59d",
+    "docs/snowrecon_honshu_amx_belt.json": "f81b50913f4601b499a44d049bffdcf9a8588b0d83d209328410afa128420666",
+    "docs/snowrecon_honshu_reopen.json": "68ff62064e164a733ebbc58eea200e84075e18a4ec93cecd1fa59f75067ee1f2",
+    "scripts/snowrecon_honshu_reopen_queue.json": "3ea4f4ee7c30a0217519eb152f3156a9ba5a86f70b8637038e8817e19ced3dbf",
+    "scripts/snowrecon_honshu_reopen_sources.json": "7dcf1104e73ad9ee4f6c44ed8365f8e02150a3b0a2e22f7f442236485cf43d8b",
     "scripts/snowrecon_sugawa_sources.json": "0dc0b64864d12f90eccc3b3909e581b776f3febaba3812a2a7894bf6ddb2da56",
     "scripts/snowrecon_sugawa_resort_history_sources.json": "24d558509f4c8e3dd6c23817b2dc03d08c97dbd31e4063159c4d53c75cc519d2",
     "scripts/snowrecon_sugawa_canopy_sources.json": "1cb8e1a47158d2d05639e8f37e984dddfab82c89e9b0fb57c36548c5b3e81a4a",
