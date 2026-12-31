@@ -39,6 +39,7 @@ MIN_COMPS = 8
 # (neutral). Other markets keep their per-bed scoring unchanged.
 BED_PERCENTILE = .5
 BED_CAPPED = {"Cyprus"}
+BED_NOTE = "⚖ bedroom comps only"   # kept in the published feed (prepare_feeds), where other reasons are trimmed
 MIN_LOCAL_PEERS = th_local_comps.MIN_PEERS
 MIN_THAI_LAND_RATIO = .05
 MIN_DEEP_DISCOUNT_PEERS = 10
@@ -881,12 +882,18 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         local = bool(cohort.radius_km) if cohort else district_key(key)
         n = len(values) - 1
         regional = (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local)
+        per_bed = key[3] == "beds" and r.get("cf") in BED_CAPPED
+        if per_bed:
+            r["comp_basis"] = "beds"
         # A typo or bait price is implausible against any pool. Thai radius
         # cohorts without a local radius keep the 5% district land screen.
         if ratio < .2 and not (cohort and regional):
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
+            if per_bed:
+                reasons.append(f"{BED_NOTE} ({key[4]:g}-bed): under a fifth of {n} bedroom peers' median ask, "
+                               "verify the price")
             break
         if ratio < .2:
             # Distant regional asks are too loose to penalize a cheap Thai
@@ -922,12 +929,11 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
             if n < MIN_DEEP_DISCOUNT_PEERS:
                 floor_percentile = .5 if ratio <= 1 else cheaper
             break
-        if key[3] == "beds" and r.get("cf") in BED_CAPPED:
+        if per_bed:
             # Same bedroom count, any size: a low ask per bed is usually a smaller home, not a
             # discount. No discount points or leverage, and the app shows no per-m² comp.
-            r["comp_basis"] = "beds"
             points += w["percentile"] * min(cheaper, BED_PERCENTILE)
-            reasons.append(f"⚖ bedroom comps only ({key[4]:g}-bed): no floor area, no discount")
+            reasons.append(f"{BED_NOTE} ({key[4]:g}-bed): no floor area, no discount")
             break
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
@@ -1155,6 +1161,11 @@ def prepare_feeds(rows, limit=PREVIEW_MAX):
                 row["rank_reasons"] = row["rank_reasons"][:1]
             elif VERIFY_REGIONAL in row.get("rank_reasons", ()) and not bench_flag(row):
                 row["rank_reasons"] = [VERIFY_REGIONAL]
+            elif row.get("comp_basis") == "beds":
+                # The app shows rank_reasons, not comp_basis: keep why there is no discount (and a warning).
+                reasons = row.get("rank_reasons") or []
+                row["rank_reasons"] = ([x for x in reasons[:1] if x.startswith("⚠")]
+                                       + [x for x in reasons if x.startswith(BED_NOTE)])[:2]
             else:
                 row.pop("rank_reasons", None)
             # Thai plots and homes always carry their computed basis. Other

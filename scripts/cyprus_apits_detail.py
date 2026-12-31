@@ -41,7 +41,8 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 2                  # bump when parse() changes: homes read by an older one without a built area are re-read
+PARSER = 4                  # bump when parse() changes: description areas and homes without a built area from an
+                            # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
 BUILT = (15, 5000)          # plausible m² ranges; anything outside is ignored
@@ -49,7 +50,7 @@ PLOT = (20, 5_000_000)
 clock = time.monotonic      # patched by the tests
 sleep = time.sleep
 
-NUM = r"(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"
+NUM = r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"     # never the tail of "134,50"
 UNIT = r"\s*(?:m²|m2|m\s*<span>\s*2\s*</span>|sq\.?\s*m(?:etres|eters)?\b|sqm\b|square\s+met(?:re|er)s?)"
 DESC_BUILT = re.compile(
     r"\b(?:internal(?:\s+covered)?|covered(?:\s+internal)?|built|build|living|habitable|indoor)\s+"
@@ -71,17 +72,24 @@ PART = re.compile(
     r"veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|parking|stor(?:e|age)|"
     r"roof|annexe?|guest|studio|pool|uncovered|semi[- ]covered)\b", re.I)
 AFTER = re.compile(
-    r"\s*(?:of\s+(?:the\s+)?|for\s+the\s+|in\s+the\s+)?(?:(?:un)?covered\s+|private\s+|large\s+)?"
+    r"\s*[(\[]?\s*(?:of\s+(?:the\s+)?|for\s+the\s+|in\s+the\s+)?(?:(?:un)?covered\s+|private\s+|large\s+)?"
     r"(?:basements?|cellars?|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|garages?|stor(?:e|age)|roof\s*garden|plot|"
     r"land|garden|annexe?|attic|loft)\b"
     r"(?!\s*(?:size|area|space)?\s*[:=\-–]?\s*\d)", re.I)       # "311 m² Plot Size - 795 m²" is the next item
+# Where the area is, named after it in either word order: "40 m² of living space in the basement",
+# "covered area: 40 m² (basement)".
+INSIDE = re.compile(
+    r"\s*[(\[,]?\s*(?:(?:in|on|at|of|within)\s+(?:the\s+)?)?(?:basements?|cellars?|lower\s+ground|"
+    r"(?:ground|first|second|upper|lower|top)\s+(?:floor|level)|annexe?|guest\s*(?:house|apartment|suite)|attic|"
+    r"loft|studio|mezzanine)\b(?!\s*(?:area|size)?\s*[:=\-–]?\s*\d)", re.I)    # "... Ground Floor - 110 m²" is the next item
 WHOLE = re.compile(r"\b(?:internal|living|habitable|indoor)\b", re.I)
 TOTAL = re.compile(r"\b(?:total|overall|whole|entire)\b", re.I)
 
 
 def words_before(text, start, n=2):
     """The last `n` words before `start` in the same list item or clause."""
-    head = re.split(r"[.;:!?()\[\]|•·,]|\s[-–—]\s|\band\b|\bplus\b|\d", text[max(0, start - 60):start])[-1]
+    # A colon stays inside: "Basement: internal area 40 m²" names the basement.
+    head = re.split(r"[.;!?()\[\]|•·,]|\s[-–—]\s|\band\b|\bplus\b|\d", text[max(0, start - 60):start])[-1]
     return " ".join(head.split()[-n:])
 
 
@@ -98,13 +106,13 @@ def desc_built(text):
             ambiguous.add(m.start("label"))      # a number on both sides of the label: which one is it?
             continue
         lead = words_before(text, m.start()) + " " + m.group("label")
-        if not PART.search(lead) and (x := plausible(num(m), BUILT)) is not None:
+        if not PART.search(lead) and not INSIDE.match(text, m.end()) and (x := plausible(num(m), BUILT)) is not None:
             seen.append((x, lead))
     for m in DESC_BUILT.finditer(text):
         if m.start() in ambiguous:
             continue
         lead = words_before(text, m.start()) + " " + m.group(0)[:m.group(0).find(m.group(1))]
-        if PART.search(lead) or AFTER.match(text, m.end()):
+        if PART.search(lead) or AFTER.match(text, m.end()) or INSIDE.match(text, m.end()):
             continue
         if (x := plausible(num(m), BUILT)) is not None:
             seen.append((x, lead))
@@ -184,8 +192,8 @@ def queue(rows, cache, refs=None, refresh_days=REFRESH_DAYS, today=None):
             if ref in refs: out.append(r)
             continue
         hit = cache.get(ref)
-        older = (hit is not None and not hit.get("gone") and not hit.get("built") and (r.get("tp") or "land") != "land"
-                 and hit.get("v", 1) < PARSER)
+        older = (hit is not None and not hit.get("gone") and (r.get("tp") or "land") != "land" and hit.get("v", 1) < PARSER
+                 and (not hit.get("built") or hit.get("src") == "desc"))
         if hit is None or older or stale(hit, today, refresh_days):
             out.append(r)
     def rank(r):

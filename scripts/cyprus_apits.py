@@ -79,6 +79,8 @@ def get(url, deadline=None):
         left = math.inf if deadline is None else deadline - clock()
         if left < 5: raise Budget()
         timeout = int(min(REQUEST_TIMEOUT, left))
+        # Another APITS crawler may have been blocked since this one started: never send another request.
+        if (status := blocked_recently()): raise Blocked(status)
         p = subprocess.run(["curl", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)), "-m", str(timeout),
                             "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
         out, _, status = p.stdout.rpartition("\n")
@@ -146,39 +148,40 @@ def load_details(path=None):
 
 def apply_detail(row, details):
     """Set the cached built / plot m² on one apits-cy row. Returns True when a field changed.
-    Homes: living_m2 = m2 = built area, plot_m2 = lot. A lot alone never becomes the home's m2,
-    so a villa is never priced per lot m² as if it were floor area. Land: m2 = plot_m2 = lot."""
+    Homes: living_m2 = m2 = built area (area_src), plot_m2 = lot (plot_src). A lot alone never becomes
+    the home's m2, so a villa is never priced per lot m² as if it were floor area. Land: m2 = plot_m2 = lot.
+
+    A refreshed page that no longer states an area clears what an earlier read set, together with
+    what the cleaner derived from it (upm from m2, ac from the lot): clean_listings.py recomputes
+    those only while their source exists, so a stale $/m² or acreage would otherwise stay published."""
     hit = details.get(ref_of(row.get("u")) or "")
     if not hit or hit.get("gone"):
         return False
-    fields = ("m2", "living_m2", "plot_m2", "ac", "area_src")
+    fields = ("m2", "living_m2", "plot_m2", "ac", "upm", "area_src", "plot_src")
     before = {k: row.get(k) for k in fields}
     built, plot = hit.get("built"), hit.get("plot")
-    # A refreshed page that no longer states an area clears what an earlier read set (area_src marks
-    # those fields), so a stale floor area can never keep a per-m² discount alive.
-    cached = bool(row.get("area_src"))
     if (row.get("tp") or "land") == "land":
         if plot:
-            row.update(m2=plot, plot_m2=plot, ac=round(plot / 4046.86, 3), area_src="details")
-        elif cached:
+            if row.get("m2") != plot: row.pop("upm", None)
+            row.update(m2=plot, plot_m2=plot, ac=round(plot / 4046.86, 3), area_src="details", plot_src="details")
+        elif row.get("area_src") or row.get("plot_src"):
             for k in fields: row.pop(k, None)
     else:
         if plot:
-            row["plot_m2"] = plot
-        elif cached:
-            row.pop("plot_m2", None)
+            row.update(plot_m2=plot, ac=round(plot / 4046.86, 3), plot_src="details")    # a home's acreage is its lot's
+        elif row.get("plot_src"):
+            for k in ("plot_m2", "plot_src", "ac"): row.pop(k, None)
         if built:
+            if row.get("m2") != built: row.pop("upm", None)
             row.update(living_m2=built, m2=built, area_src=hit.get("src") or "details")
-        elif cached:
-            for k in ("m2", "living_m2", "area_src"): row.pop(k, None)
-        elif plot:
-            row["area_src"] = "details"          # plot_m2 came from the cache: mark it so a refresh can clear it
+        elif row.get("area_src"):
+            for k in ("m2", "living_m2", "area_src", "upm"): row.pop(k, None)
     return any(row.get(k) != v for k, v in before.items())
 
 
 def blocked_recently(path=None, hours=None, now=None):
-    """The status of a 403/429 from aplaceinthesun.com in the last `hours`, else None. Every APITS
-    script checks this before its first request, so one block stops the source until the cooldown ends."""
+    """The status of a 403/429 from aplaceinthesun.com in the last `hours`, else None. get() checks it
+    before every request and retry, so one block stops every APITS crawler until the cooldown ends."""
     path, hours = path or BLOCKED, BLOCK_COOLDOWN_HOURS if hours is None else hours
     try:
         with open(path) as f:
@@ -190,7 +193,10 @@ def blocked_recently(path=None, hours=None, now=None):
 
 
 def mark_blocked(status, path=None, who="cyprus_apits"):
+    """Record a block. A record still inside its cooldown is kept as it is, so its expiry never moves."""
     path = path or BLOCKED
+    if blocked_recently(path):
+        return
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         json.dump({"status": str(status), "ts": int(time.time()), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

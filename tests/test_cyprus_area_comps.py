@@ -1,8 +1,14 @@
 """Offline checks: A Place in the Sun detail-page areas and per-m² (not per-bed) Cyprus comps."""
+import contextlib
+import io
 import json
+import runpy
+import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from subprocess import CompletedProcess
 from unittest.mock import patch
 
 from scripts import cyprus_apits as cy, cyprus_apits_detail as detail, cyprus_comps_report as report, rank_listings as rank
@@ -59,6 +65,19 @@ class ParseDetail(unittest.TestCase):
             ("It offers 210 m2 of internal living space on a 600 m2 plot.", 210),
             ("Approximately 185 m² covered area 300 m² plot", None),              # a number on both sides
             ("101 m² covered area 18 m² covered veranda 15 m² uncovered", None),
+            # The part of the home named on either side, in either word order (round-2 review).
+            ("Basement: internal area 40 m². Total covered area 195 m².", 195),
+            ("Covered area: 40 m² (basement).", None),
+            ("40 m² of living space in the basement.", None),
+            ("The villa has 180 m2 covered area on the ground floor and first floor.", None),
+            # Never the tail of a number.
+            ("134,50 m² of living space", None),
+            ("Covered area 134,50 m²", None),
+            ("Covered area: 1,250 m2 on a 9,000 m2 plot", 1250),
+            # A floor-by-floor breakdown after the internal area is the next item, not where it is.
+            ("Bathrooms – 4 Total covered area - 350.65 m2 Internal covered area - 240.60 m2 Ground Floor - 110.30 m2 "
+             "First Floor - 130.30 m2", 240.6),
+            ("Plot Size: 171 m2 Total covered: 154 m2 Internal covered area: 121m2 Ground floor: 56 m2 First floor: 65 m2", 121),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(detail.desc_built(text), want)
@@ -125,6 +144,34 @@ class ApplyDetail(unittest.TestCase):
         self.assertIsNone(asked[0]["disc_pct"])
         self.assertNotIn("AP1", [x["ref"] for x in deep])
 
+    def test_refresh_drops_derived_unit_price_and_acreage_through_the_cleaner(self):
+        """built + plot -> plot only -> neither, each step through the real clean_listings.py."""
+        home = villa(4121660, eur=320_000, beds=4, view_deg=105, lat=34.95793, lon=33.63724, rg="Larnaca", a="Leivadia")
+        steps = [{"built": 195.0, "plot": 267.0, "src": "details"}, {"built": None, "plot": 267.0}, {"built": None, "plot": None}]
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        got = []
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "scripts").mkdir()
+            (Path(tmp) / "docs").mkdir()
+            cleaner = shutil.copy(scripts / "clean_listings.py", Path(tmp) / "scripts")
+            path = Path(tmp) / "docs" / "listings.json"
+            row = home
+            for hit in steps:
+                cy.apply_detail(row, {"AP4121660": hit})
+                path.write_text(json.dumps([row]))
+                with patch.object(sys, "path", [str(scripts)] + sys.path), \
+                        contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    runpy.run_path(cleaner)
+                row, = json.loads(path.read_text())
+                got.append({k: row.get(k) for k in ("m2", "living_m2", "upm", "plot_m2", "ac", "area_src", "plot_src")})
+        self.assertEqual(got[0]["upm"], 1772.3)
+        self.assertEqual((got[0]["plot_m2"], got[0]["ac"]), (267, 0.066))
+        self.assertEqual(got[1], {"m2": None, "living_m2": None, "upm": None, "plot_m2": 267, "ac": 0.066,
+                                  "area_src": None, "plot_src": "details"})
+        self.assertEqual(got[2], dict.fromkeys(got[2]))
+        asked, _, _ = report.report([row], {"AP4121660": steps[2]}, ["AP4121660"])
+        self.assertIsNone(asked[0]["disc_pct"])
+
     def test_merge_reapplies_the_cache_to_rebuilt_and_kept_rows(self):
         old = [villa(1, first_seen="2026-01-01"), villa(2)]
         card = {"ref": "AP1", "u": old[0]["u"], "lat": old[0]["lat"], "lon": old[0]["lon"], "eur": 300000,
@@ -155,11 +202,15 @@ class Crawl(unittest.TestCase):
         self.assertEqual(got, ["AP4", "AP2", "AP1"])
         got = [cy.ref_of(r["u"]) for r in detail.queue(self.rows(), cache, refs={"AP3"}, today="2026-12-31")]
         self.assertEqual(got, ["AP3"])
-        # A home an older parser found no built area for is read again; land and parsed homes are not.
+        # A home an older parser found no built area for, or read from a description, is read again;
+        # structured areas, current-parser results and gone pages are not.
         cache = {"AP1": {"built": None, "plot": 300, "at": "2026-12-30"}, "AP2": {"built": None, "at": "2026-12-30", "v": detail.PARSER},
-                 "AP3": {"built": 120, "at": "2026-12-30"}, "AP4": {"gone": True, "at": "2026-12-30"}}
+                 "AP3": {"built": 120, "src": "details", "at": "2026-12-30"}, "AP4": {"gone": True, "at": "2026-12-30"}}
         got = [cy.ref_of(r["u"]) for r in detail.queue(self.rows(), cache, today="2026-12-31")]
         self.assertEqual(got, ["AP1"])
+        cache["AP3"] = {"built": 40, "src": "desc", "at": "2026-12-30", "v": 2}
+        got = [cy.ref_of(r["u"]) for r in detail.queue(self.rows(), cache, today="2026-12-31")]
+        self.assertEqual(got, ["AP1", "AP3"])
 
     def crawl(self, responses, **kw):
         calls, saves, cache = [], [], kw.pop("cache", {})
@@ -196,6 +247,48 @@ class Crawl(unittest.TestCase):
         self.assertEqual(calls, [])
         # The cooldown ends.
         self.assertIsNone(cy.blocked_recently(now=json.loads(Path(cy.BLOCKED).read_text())["ts"] + 13 * 3600))
+
+    def curl(self, on_first=None):
+        """A mocked curl serving listing pages; `on_first` runs during the first request."""
+        calls = []
+        def run(args, **kw):
+            calls.append(args[-1])
+            if len(calls) == 1 and on_first:
+                on_first()
+            return CompletedProcess(args, 0, page(["Habitable space: 100 m<span>2</span>"]) + "\n200")
+        return calls, run
+
+    def test_a_block_recorded_by_another_crawler_stops_this_one_mid_run(self):
+        rows = self.rows() + [villa(5)]
+        for status in ("403", "429"):
+            with self.subTest(status=status):
+                Path(cy.BLOCKED).unlink(missing_ok=True)
+                calls, run = self.curl(lambda: cy.mark_blocked(status, who="other crawler"))
+                cache = {}
+                with patch.object(cy.subprocess, "run", run), patch.object(detail, "sleep", lambda s: None):
+                    read, why = detail.crawl(rows, cache)
+                self.assertEqual(len(calls), 1)              # none of the other four pages was requested
+                self.assertEqual(why, f"HTTP {status}")
+                self.assertEqual(set(cache), {"AP1"})        # the page in flight still counts
+
+    def test_a_block_recorded_during_a_retry_stops_the_retries(self):
+        calls = []
+        def run(args, **kw):
+            calls.append(args)
+            cy.mark_blocked("429", who="other crawler")
+            return CompletedProcess(args, 28, "")              # a timeout: get() would retry
+        with patch.object(cy.subprocess, "run", run), patch.object(cy.time, "sleep", lambda s: None):
+            with self.assertRaises(cy.Blocked):
+                cy.get("https://www.aplaceinthesun.com/property/details/ap1/x")
+        self.assertEqual(len(calls), 1)
+
+    def test_a_later_block_keeps_the_first_records_expiry(self):
+        cy.mark_blocked("403", who="first")
+        first = json.loads(Path(cy.BLOCKED).read_text())
+        with patch.object(cy.time, "time", lambda: first["ts"] + 3600):
+            cy.mark_blocked("429", who="second")
+        self.assertEqual(json.loads(Path(cy.BLOCKED).read_text()), first)
+        self.assertIsNone(cy.blocked_recently(now=first["ts"] + 12 * 3600 + 1))
 
     def test_daily_workflow_skips_detail_requests_after_a_blocked_crawl(self):
         flow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "daily-refresh.yml").read_text()
@@ -251,6 +344,32 @@ class OtherMarkets(unittest.TestCase):
         # Every Cyprus bedroom-only row explains itself, not just the cheap ones.
         cyprus = [v for u, v in new.items() if "/Cyprus/" in u]
         self.assertTrue(all(v[3] == "beds" and any("bedroom comps only" in x for x in v[2]) for v in cyprus))
+
+
+class Publication(unittest.TestCase):
+    def test_published_feed_keeps_every_bedroom_explanation(self):
+        peers = [villa(100 + k, eur=600_000 + 10_000 * k, view_deg=30) for k in range(12)]
+        bait = villa(1, eur=60_000)                     # under a fifth of the bedroom median
+        rows = peers + [bait]
+        feeds = rank.prepare_feeds(rows)
+        self.assertEqual(feeds["total"], 13)
+        for r in rows:
+            self.assertEqual(r["comp_basis"], "beds")
+            self.assertTrue(any(x.startswith(rank.BED_NOTE) for x in r["rank_reasons"]), r["rank_reasons"])
+        self.assertEqual(bait["rank_reasons"][0], "⚠ suspiciously cheap")
+        self.assertIn("verify the price", bait["rank_reasons"][1])
+        asked, _, _ = report.report(peers + [villa(1, eur=60_000)], {}, ["AP1"])
+        self.assertIn("verify the price", asked[0]["caveats"][-1])
+        self.assertNotIn("too few", asked[0]["caveats"][-1])
+
+    def test_other_markets_publish_as_before(self):
+        def feed(capped):
+            rows = [villa(100 + k, eur=600_000 + 10_000 * k, cf="Vanuatu", view_deg=30) for k in range(12)]
+            rows.append(villa(1, eur=250_000, cf="Vanuatu", view_deg=30))
+            with patch.object(rank, "BED_CAPPED", capped):
+                rank.prepare_feeds(rows)
+            return rows
+        self.assertEqual(feed({"Cyprus"}), feed(set()))
 
 
 class PerM2Comps(unittest.TestCase):
@@ -313,6 +432,16 @@ class ReportCaveats(unittest.TestCase):
         self.assertIn("homes of every size", report.caveats(fallback, 100)[0])
         beds = {"tp": "villa", "comp_basis": "beds"}
         self.assertIn("bedroom comps only", report.caveats(beds, None)[0])
+        regional = dict(base, rg="Paphos", a="Peyia", comp={"discount_pct": 30, "scope": "region", "n": 19, "view": True})
+        note = report.caveats(regional, 100)[0]
+        self.assertEqual(note, "regional comp: 19 same-size view-matched homes across Paphos, not only Peyia")
+        self.assertNotIn("no same-size", note)
+
+    def test_premiums_print_their_size_and_direction(self):
+        s = {"ref": "AP1", "code": "CY-1", "name": "Villa", "eur": 710000, "disc_pct": -24.9, "fair_usd_m2": 4900.0,
+             "area_m2": 126.0, "area_src": "details", "usd_m2": 6086, "basis": "comp:region", "n": 37, "caveats": []}
+        self.assertIn("24.9% above", report.fmt(s))
+        self.assertNotIn("-24.9", report.fmt(s))
 
 
 if __name__ == "__main__":

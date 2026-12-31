@@ -43,14 +43,22 @@ def caveats(r, area):
     if "discount_pct" not in comp and bench and not bench.get("flag") and (r.get("tp") or "land") != "land":
         out.append("benchmark fallback: homes of every size in the "
                    f"{bench.get('lvl')}, not a same-size comp")
-    if comp.get("scope") == "region":
-        out.append("regional comp: no same-size peers in the town")
+    if "discount_pct" in comp and comp.get("scope") == "region":
+        # The ranker takes the first pool with enough peers: for a standout view that is the region's
+        # view-matched pool, before the town's; otherwise the town had too few same-size peers.
+        kind = "plots" if (r.get("tp") or "land") == "land" else "homes"
+        pool = f"{comp.get('n')} same-size {'view-matched ' if comp.get('view') else ''}{kind} across {r.get('rg')}"
+        out.append(f"regional comp: {pool}, not only {r.get('a') or 'its town'}")
     if r.get("area_src") == "desc":
         out.append("built m² read from the description")
     if not area:
-        out.append("bedroom comps only: the listing states no floor area, so no discount is computed"
-                   if r.get("comp_basis") == "beds" else
-                   "no floor area and too few peers to compare, so no discount is computed")
+        if r.get("comp_basis") == "beds":
+            note = "bedroom comps only: the listing states no floor area, so no discount is computed"
+            if any(x.startswith("⚠ suspiciously cheap") for x in r.get("rank_reasons") or []):
+                note += "; its ask is under a fifth of its bedroom peers' median, so verify the price"
+            out.append(note)
+        else:
+            out.append("no floor area and too few bedroom peers to compare, so no discount is computed")
     return out
 
 
@@ -77,7 +85,7 @@ def fmt(s):
     else:
         fair = s["fair_usd_m2"]
         price = (f"{s['area_m2']:g} m² ({s.get('area_src') or 'card'}) ${s['usd_m2']:,}/m² vs ${fair:,.0f}/m²: "
-                 f"{s['disc_pct']:g}% {'below' if s['disc_pct'] >= 0 else 'above'} [{s['basis']} n={s['n']}]")
+                 f"{abs(s['disc_pct']):g}% {'below' if s['disc_pct'] >= 0 else 'above'} [{s['basis']} n={s['n']}]")
     tail = f"view {s.get('view_deg')}° · {s.get('rank_tier')}"
     notes = "; ".join(s.get("caveats") or [])
     return f"{head} · {price} · {tail}" + (f"\n      {notes}" if notes else "")
