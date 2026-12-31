@@ -3027,3 +3027,42 @@ are due until there are new measured rows.
   archive, limit requests to one per second and preserve shared tiles. Record every
   unavailable or changed archive. Keep registry holds and require calibration before
   any alternate lidar screen. If still suspended on 5 January JST, retain Phase 0 alone.
+
+## AMX snowbelt screen
+
+The 2024-04-18 AMX screen prioritizes the 2026 MOJ replay. It cannot produce a
+live plot. Read `snowrecon_honshu_amx_belt.json` for the municipality and window
+funnels. The 145 unpinned snowbelt municipalities are separate from seven northern
+window-only scopes. Count distinct mesh codes across towns for geographic totals.
+A boundary mesh can appear in several towns. Window results refer to roots that
+intersect the original 2 km polygon. HON-018 retains its status exclusion.
+
+Each town with numbered records links to a gzip JSON file in
+`snowrecon_honshu_amx_belt/`. The zero-based lot indexes in roots, neighbour edges
+and assemblies refer to that town's lot table. Area is in square metres. Every
+assembly carries its source vintage, municipality code and direct centroid
+distances in the index's column order. Registry, resort affiliation and assessed
+value remain unknown. No ownership grouping is inferred. Building counts and
+mapped residential overlap are screening evidence only.
+
+Use `ranked_additions` in the reopening queue to prioritize the next searches.
+Keep the original resource pins. A window can require several archives.
+The additional 1 m requests are counted separately under
+`census.amx_belt_requests`. No full DEM1A means no terrain verdict. The two
+Fukushima windows have unresolved 2025 national-forest coverage. The Gifu GIS
+retry timed out on 31 December. No Gifu surface was downloaded.
+
+The entry point is `python3 scripts/snowrecon_honshu_amx_belt.py` with one step
+per process. Run `control` first. For acquisition on a fresh lane cache use
+`towns`, `cells`, `layers`, `census`, `northern`, `akita`, then `measure`.
+The road arrays are the pinned WKB exports of the existing scan road index on
+Chubu and Tohoku. AMX reads are range-only. Use `publish` from the completed
+measurement caches twice and compare the manifest, evidence and queue before
+`cleanup`. Cleanup removes verified private terrain tiles except those under
+screen survivors. The public `check` needs only the checkout. A fresh measurement
+requires the source caches. Never replace unverified terrain with DEM5A.
+
+No DEM1A-measured near miss reached discretion. The DEM5A interval from
+140 m inclusive to 145 m exclusive remains unresolved for 532 roots and
+5,643 assemblies. These counts describe different stages and can overlap.
+See `census.amx_belt_unresolved` and the ranked queue for the 1 m follow-up.
