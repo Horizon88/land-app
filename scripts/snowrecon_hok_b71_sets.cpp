@@ -34,7 +34,7 @@ void walk(int start,int n, double area,double lo,double hi,double x,double y,dou
             for(int v:term.rest) if(find(path,path+n,v)==path+n){present=false;break;}
             if(present) overlap+=term.deduction;
         }
-        
+
         a-=overlap;
         double dx=max(0.,e-w-20),dy=max(0.,t-s-20);
         int status=a<30000?0:dx*dx+dy*dy<90000?1:h-l<145?2:3;
