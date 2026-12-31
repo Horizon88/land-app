@@ -64,3 +64,7 @@ Parcel IDs 17-009-0003, 17-010-0006
 | 8 | 2671.23–5628.07 | UT260090N0010E0SN010, UT260090N0010E0SN020, UT260090N0020E0SN060 | unknown | unknown |
 | 9 | 5628.07–7398.89 | UT260090N0010E0SN020, UT260100N0010E0SN350 | unknown | unknown |
 | 10 | 7398.89–10082.54 | UT260100N0010E0SN330, UT260100N0010E0SN340, UT260100N0010E0SN350 | unknown | unknown |
+
+## Consolidated follow-up for 16-014-0002 · unsent
+
+Please handle this with the earlier approaches above and the 17-008-0002 and 17-008-0003 pair in one response. For 16-014-0002, please identify the accepted road limits, access instruments, winter gates and last maintained point along the mapped 14,188.91 m local approach and its 4.70 m UDOT connection. The parcel intersects sections 8, 9, 16 and 17 of T8N R2E. Please also identify any public maps of ski operating limits, recorded development restrictions, exchanges and easements covering the parcel. Map references and redacted records only.

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah field review · SnowRecon</title>
+<style>
+body{background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / UTAH · 31 DEC 2026</small>
+<h1>Terrain under review</h1>
+<p>13 observations · 11 layouts within 5 m · No candidates</p>
+<a href="cache-16-014-0002.md">Cache dossier</a> · <a href="manual.md">Manual checks</a></header>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('ut81')||'{}');
+function show(d){
+ const rows=[['Cache|'+d.cache.id,d.cache],...Object.entries(d.others)];
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value) continue;
+ const a=document.createElement('article');
+ const t=r.travel;
+ a.innerHTML=`<small>${r.source}</small><h2>${id.replace('|',' · ').replaceAll('+',' + ')}</h2>
+ <strong>${r.status}</strong>
+ <p>15–25° return <b>${r.return_m} m</b>${r.records?' · '+r.range_m[0]+' m short · '+r.records.length+' observations':''}</p>
+ <p>Rule 10 · ${r.rule10}. ${r.reason}</p>
+ <p>Steep and avalanche warning · ${r.steep_pct}% over 35°, longest ${r.longest_m} m. Exposure above return ${r.exposure.share_pct}%. Cat and return ${r.safe.cat&&r.safe.return?'avoid':'require review for'} sustained steep terrain.</p>
+ <details><summary>Floor, travel and records</summary>
+ <p>Floor ${r.fit.floor_m} m · ${r.fit.n} stations · r² ${r.fit.r2}. Vertical above floor ${r.vertical_m} m.</p>
+ <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ <p>${r.records?r.rule7:'Buildings conflicting · high total value · rights, winter and sale unknown. See Cache dossier.'}</p>
+ ${r.groups?'<ul>'+Object.keys(r.groups).map(k=>'<li>'+k+' · pending, same hold</li>').join('')+'</ul>':''}</details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('ut81',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render; render();
+ document.querySelector('footer').innerHTML='<h2>East Humboldt</h2>Both layouts pending lidar. No new 1 m source in TNM or 3DEP.<h2>Excluded</h2>'+Object.entries(d.excluded).map(([key,lots])=>'<p>'+key+' · not a lead: resort or club land · '+lots.join(', ')+'</p>').join('');
+}
+fetch('../../../data/ut81/review.json').then(r=>r.json()).then(r=>show(r.data)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>
