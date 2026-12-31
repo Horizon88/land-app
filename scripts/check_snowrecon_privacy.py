@@ -2079,6 +2079,23 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_crb():
+    """Pin the reviewed survey, list evidence and phone captures together."""
+    import hashlib
+    digest = hashlib.sha256()
+    for path in (DOCS / "snowrecon_crb.json", DOCS / "snowrecon_crb.html",
+                 DOCS / "snowrecon_crb.md", DOCS.parent / "data/snowrecon_crb_effect.csv"):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    images = sorted((DOCS / "evidence/run136").iterdir())
+    require(0 < len(images) <= 6, "Run 136 screens")
+    for path in images:
+        require(path.suffix == ".png" and path.stat().st_size < 300000, path)
+        digest.update(path.read_bytes())
+    require(digest.hexdigest() == "6eea7393d32f2d4ff1d3e06fc804130b0a30580de43984a8f96363a0c04cf19c", "Run 136 evidence")
+
+
 def check_return_definition():
     """Pin the reviewed survey, list evidence and phone captures together."""
     import hashlib
@@ -3388,6 +3405,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_crb()
     check_return_definition()
     check_p1_wholesite()
     check_p1_bnb()

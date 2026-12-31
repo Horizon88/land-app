@@ -172,6 +172,7 @@ CACHE_COMPLETE = "docs/snowrecon_cache_complete.json"
 CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
+CRB = "docs/snowrecon_crb.json"
 RETURN_DEFINITION = "docs/snowrecon_return_definition.json"
 P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
 FOREST_REVIEW = "docs/snowrecon_forest_review.json"
@@ -345,6 +346,17 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    CRB: ((RETURN_DEFINITION, "docs/snowrecon_lands.js", "data/snowrecon_return_definition_effect.csv",
+           "data/snowrecon_crb_effect.csv", "scripts/snowrecon_continuous_return.py",
+           "scripts/snowrecon_crb.cpp", "scripts/snowrecon_crb_sites.py",
+           "scripts/snowrecon_us_gates.json", "docs/snowrecon_story.json",
+           "docs/snowrecon_routes.json", "docs/snowrecon_terrain.json",
+           "docs/snowrecon_us/sweetgrass/sweetgrass.json",
+           *(f"docs/snowrecon_{n}.json" for n in ("yubari_ring", "sapporo_verified", "verified_fringe",
+             "furano_verified", "furano_followup", "fringe_g02_22", "niseko_g02_22", "discretion_sweep",
+             "sweetgrass_niseko", "capacity_new_sites", "sapporo_fewlot_ops", "g02_22_search",
+             "hb035_tomamu", "g02_22_resume", "candidate_book_v2"))),
+          "continuous_return.py --apply --countries japan,usa --sites RN-01,MP-08,MP-14,SR-OSA-B01,N44-10 --max-new-tiles 1500"),
     RETURN_DEFINITION: ((P1_WHOLESITE, "docs/snowrecon_return_scale.json", "docs/snowrecon_candidate_book.json",
                          "docs/snowrecon_access.json", "docs/snowrecon_plots.geojson", "docs/snowrecon_score_roads.json",
                          "docs/snowrecon_us/sweetgrass/close.json", "docs/snowrecon_us/sweetgrass/sweetgrass.json",

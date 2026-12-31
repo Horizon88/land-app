@@ -393,7 +393,7 @@
       }
       $("note").innerHTML =
         (parcel
-          ? "<p>歌登毛登別 1548-1 · " +
+          ? "<p>" + esc(parcel.ref["所在"] + " " + parcel.ref["地番"]) + " · " +
             fmt(parcel.area / 10000) +
             " ha. Whole-lot return unmeasured. All terrain figures describe the search window only.</p>"
           : "") +
@@ -426,10 +426,6 @@
           )
           .join("");
       const flags = {
-        "N44-10":
-          "Toggle Window to see the sampled strips in dashed gold. White shows the whole cadastral lot. The farm overlap holds its whole-lot options.",
-        "N44-04":
-          "Search window only. National and protection forest overlap the search area.",
         "SR-OSA-B01":
           "Abandoned ski-area mapping. Operating status and title remain unverified. Protection forest overlap.",
         "MP-01":
@@ -441,7 +437,9 @@
           : "<h2>One-site evidence</h2>") +
         '<p class="gold">' +
         esc(
-          flags[i] ||
+          (parcel ? "Whole lot · " + parcel.screen.kind + " · " +
+            Object.entries(parcel.screen.overlaps).map(([k,v]) => k + " " + v[0] + " m² · " + v[1] + "% · " + v[2] + " m wide").join(" · ")
+            : x.scope) || flags[i] ||
             "Original view observer. Confirm title and snow before any decision.",
         ) +
         "</p>" +
