@@ -8290,7 +8290,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const links=comparisons.map(v=>`<a style="display:block;color:#80dccc;padding:6px 0" href="?plot=${encodeURIComponent(v.id)}#snowrecon-fs-edge">${escHtml(v.label)}</a>`).join('');
       details.splice(2,0,`<details class="snow-layouts"><summary>Compare layouts for this site (${comparisons.length})</summary>${links}</details>`);
     }
-    const evidence=snowTab==='hok-b71'?(r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
+    const evidence=snowTab==='hok-b71'?(r.review?.gapReview?'hok_b71_r3':r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
