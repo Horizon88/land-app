@@ -169,6 +169,21 @@ class ParseDetail(unittest.TestCase):
         for field in ("Parking: 2 spaces", "Covered parking: 2 cars", "Garage: 2 cars"):
             with self.subTest(field=field):
                 self.assert_description_area(f"{field} Internal area: 195 m² Total covered area: 260 m²", 195)
+        self.assert_description_area("Double garage: 2 cars, internal area: 40 m². Total covered area: 195 m².", 195)
+        self.assert_description_area("Carport: 2 cars, internal area: 40 m². Total covered area: 195 m².", 195)
+
+    def test_garage_count_in_comma_separated_spec_list_ends_the_field(self):
+        for text, want in [
+            ("Garage: 2 cars, Internal area: 195 m², Total covered area: 260 m².", 195),
+            ("Bedrooms: 3, Bathrooms: 2, Garage: 2 cars, Internal area: 195 m², Covered verandas: 40 m², "
+             "Total covered area: 260 m².", 195),
+            ("Bedrooms: 3, Garage: 2 cars, Living area: 195 m².", 195),
+            ("3 bedrooms, garage: 2 cars, internal area: 195 m², plot: 600 m².", 195),
+            ("Garage: 1 car, Internal covered area: 150 m², Plot size: 520 m².", 150),
+            ("Bedrooms: 3, Carport: 2 cars, Living area: 195 m².", 195),
+        ]:
+            with self.subTest(description=text):
+                self.assert_description_area(text, want)
 
     def test_pool_house_exclusion_or_breakdown_in_prose(self):
         for text in ("The villa has an internal area of 195 m² (excluding the pool house).",

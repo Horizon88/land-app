@@ -156,7 +156,10 @@ SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(
 # Where a label's lead-in starts: after a "label: value" item ("Bathrooms: 3", "Parking: 2 spaces"), a
 # value with a unit or a sentence end. A count under a place heading is not an item end: "Basement: 2 rooms,
 # internal area: 40 m²" still names the basement.
-GARAGE = re.compile(r"\bgarages?\s*$", re.I)
+GARAGE = re.compile(r"\b(?:garages?|carports?)\s*$", re.I)
+# After a vehicle count only a lower-case sub-label continues the garage item ("Garage: 2 cars, internal
+# area: 40 m²"). A capitalised label starts a new field ("Garage: 2 cars, Internal area: 195 m²").
+SUB_LABEL = re.compile(r"\s*,\s*[a-z]")
 COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|vehicles?|spaces?)\b"
 ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?P<count>\s*" + COUNT + r")?(?:" + UNIT + r")?|\d" + UNIT
                       + r"|[.;!?](?:\s|$)", re.I)
@@ -165,14 +168,18 @@ ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?P<count>\s*" +
 def run_before(text, start, width=60):
     """The words leading up to `start` since the previous "label: value" item or sentence end:
     "Basement (", "Basement: 2 rooms, ", "Garage - ", but not "Bathrooms: 3" or "Parking: 2 spaces"."""
-    head = text[max(0, start - width):start]
+    offset = max(0, start - width)
+    head = text[offset:start]
     last = 0
     for m in ITEM_END.finditer(head):
         if m.group("count"):
             heading = head[last:m.start()]
-            # "Garage: 2 cars, internal area: ..." continues the garage item. Without
-            # the comma the capacity is a completed field, as with "Parking: 2 spaces".
-            if HEADING.search(heading) or (GARAGE.search(heading) and head[m.end():].lstrip().startswith(",")):
+            # "Garage: 2 cars, internal area: ..." continues the garage item. Without the comma the capacity
+            # is a completed field, as with "Parking: 2 spaces". So it is in a comma-separated spec list, where
+            # every field ends with a comma: the garage then follows another item ("Bedrooms: 3, Garage: 2
+            # cars, ...", "3 bedrooms, garage: 2 cars, ...") or the next label is capitalised.
+            if HEADING.search(heading) or (GARAGE.search(heading) and "," not in heading
+                                           and SUB_LABEL.match(text, offset + m.end())):
                 continue
         last = m.end()
     return head[last:]
