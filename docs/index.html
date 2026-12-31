@@ -1308,6 +1308,18 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const alternatives=entry.alternatives.length?`<details><summary>Compare slopes · ${entry.alternatives.length} layouts</summary>${entry.alternatives.map(line=>'<p>'+escHtml(line)+'</p>').join('')}</details>`:'';
     return `<section class="snow-metrics" data-us-exposure style="overflow-wrap:anywhere"><strong>Terrain exposure</strong> · ${escHtml(entry.summary)}${entry.block?`<details data-block-comparison><summary>Same-owner block comparison</summary>${entry.block.map(line=>'<p>'+escHtml(line)+'</p>').join('')}</details>`:''}${alternatives}</section>`;
   }
+  const rankEdges=await readJSON('snowrecon_us/rank-broadwater-park.json').catch(()=>null);
+  function rankEdgeComparison(id){
+    const card=rankEdges?.[id];
+    if(!card)return '';
+    const paragraphs=lines=>lines.map(line=>`<p>${escHtml(line)}</p>`).join('');
+    return `<section class="snow-metrics" data-rank-edge style="overflow-wrap:anywhere">
+      <strong>Forest edge · existing layouts</strong>
+      ${paragraphs(card.lines)}
+      <details><summary>Compare ${card.comparisons.length} connected layouts</summary>
+      ${paragraphs(card.comparisons)}</details>
+    </section>`;
+  }
   const broadwater5=await readJSON('snowrecon_us/broadwater5.json').catch(()=>null);
   function broadwaterComparison(id){
     if(!broadwater5)return '';
@@ -8194,6 +8206,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.surveyArea?wholeLandChecks(r):details?`<div class="snow-metrics"><strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
         ${typeof exposurePanel==='function'?exposurePanel(pid):''}
+        ${typeof rankEdgeComparison==='function'?rankEdgeComparison(pid):''}
         ${typeof broadwaterComparison==='function'?broadwaterComparison(pid):''}
         ${typeof ownerTravelPanel==='function'?ownerTravelPanel(pid):''}
         ${typeof neighbourEvidence!=='undefined' && Object.hasOwn(neighbourEvidence,pid)?`<div class="snow-metrics" data-neighbour-evidence style="overflow-wrap:anywhere">${escHtml(neighbourEvidence[pid])}</div>`:''}
