@@ -1289,28 +1289,25 @@ def exposure(g, row):
 
 def window_scope(i, row):
     """Keep sampled terrain separate from the archive lot and its restrictions."""
-    if i == "N44-04":
-        assert not row["ring"]
-        row.update(scope="search area, lot boundaries unknown", cadastral_index=None)
-    elif i == "N44-10":
-        (index,) = (
-            j
-            for j, lot in enumerate(row["ring"])
-            if lot["ref"] == {"所在": "歌登毛登別", "地番": "1548-1"}
-        )
-        row.update(scope="search window only", cadastral_index=index)
-    if i.startswith("N44-"):
-        row["whole_lot_return"] = "unmeasured"
+    if not i.startswith("N44-"):
+        return
+    row.update(scope="search area, lot boundaries unknown", cadastral_index=None,
+               whole_lot_return="unmeasured")
+    if row["ring"]:
+        # Identify a primary lot only when a single parcel covers most of the mask.
+        j = max(range(len(row["ring"])), key=lambda n: row["ring"][n]["overlap"])
+        if row["ring"][j]["overlap"] > row["land"]["area"] / 2:
+            row.update(scope="search window only", cadastral_index=j)
 
 
 def window_effect(i, featured):
-    if i == "N44-10":
-        card = featured[i]
+    card = featured.get(i, {})
+    if card.get("cadastral_index") is not None:
         lot = card["ring"][card["cadastral_index"]]
         return (
             "search window only • whole-lot return unmeasured",
             lot["hash"],
-            "whole lot 歌登毛登別 1548-1 • " + lot["screen"]["kind"],
+            "whole lot " + lot["ref"]["所在"] + " " + lot["ref"]["地番"] + " • " + lot["screen"]["kind"],
         )
     reason = "search window only • whole-lot return unmeasured"
     if i in ("N44-02", "N44-04", "N44-07"):

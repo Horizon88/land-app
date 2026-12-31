@@ -133,15 +133,18 @@ def check():
         )
         for k in ("D0", "D1", "D2"):
             assert row[k] == "pending" and not row[k + "_m"] and not row[k + "_p25"]
-    for i in ("N44-04", "N44-10"):
-        x = d["cards"][i]
+    for i, x in d["cards"].items():
+        if not i.startswith("N44-"):
+            continue
         expected = x.copy()
         r.window_scope(i, expected)
         assert x == expected
-    lot = d["cards"]["N44-10"]
-    index = lot["cadastral_index"]
-    assert lot["ring"][index]["area"] > 4 * lot["land"]["area"]
-    assert all(index in trial["held"] for trial in lot["blocks"])
+        index = x["cadastral_index"]
+        if index is not None:
+            lot = x["ring"][index]
+            assert lot["overlap"] > x["land"]["area"] / 2
+            if lot["screen"]["kind"] == "blocked":
+                assert all(index in trial["held"] for trial in x["blocks"] if index in trial["indices"])
     last = False
     for row in rows:
         assert not last or row["rule10"] == "True"
