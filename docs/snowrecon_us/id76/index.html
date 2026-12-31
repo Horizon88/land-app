@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benewah · SnowRecon 20.76</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17363a;background:#f5f5ef;font:16px/1.48 system-ui;overflow-wrap:anywhere}main{max-width:1080px;margin:auto;padding:18px 14px 70px}header{background:#123b40;color:white;border-radius:18px;padding:clamp(20px,4vw,42px)}h1,h2{font:normal clamp(32px,5vw,54px)/1.08 Georgia;margin:16px 0}h2{font-size:30px;margin-top:34px}header small{letter-spacing:2px;color:#9ce5d1}header p{max-width:70ch}a{color:#06645c}nav{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}section{display:grid;gap:10px}#measured{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}article,details,aside{padding:16px;border:1px solid #d7ded7;border-radius:12px;background:#fff;min-width:0}aside{background:#e3ede5;border:0}small{display:block;font-size:14px}article strong{display:block;font:normal 26px Georgia;margin:12px 0}p{margin:10px 0}summary{cursor:pointer;font-weight:600}.note{color:#86420c;font-weight:600}.tag{font-size:13px;font-weight:700;color:#136455;letter-spacing:.4px}button,select{font:inherit;border-radius:9px;color:#123b40;background:#fff;border:1px solid #7c9891;padding:10px 14px;margin:8px 6px 0 0;cursor:pointer}button[aria-pressed=true]{color:white;background:#145853}section small{color:#465c5d;margin-top:7px}section a{display:inline-block;margin:10px 0}summary small{font-weight:400}details[open]{border-color:#91a699}#count{margin:8px 0}footer{margin-top:32px}
+</style>
+<main>
+
+<header><small>SNOWRECON &nbsp; / &nbsp; IDAHO 20.76</small>
+<h1>Benewah returns</h1>
+<p id="lead">Checking the 150 m return threshold on native USGS lidar…</p>
+<p id="extra"></p></header>
+<nav><a href="#measured">Layouts</a><a href="#private">Six corridors</a><a href="#near">Snow holds</a><a href="#windows">Regional coverage</a></nav>
+<aside><b>Earlier Benewah site · discretion only</b>
+<p>FSE-291-ID-49468D04D3066FF9 returned 149.01953125 m, short by 0.98046875 m. The earlier check of 11 neighbours and 56 extensions found no improvement.</p>
+<a href="../../../data/snowrecon_us_exposure/finish.md">Earlier comparison</a></aside>
+<h2>Native lidar layouts</h2>
+<p>Keep, Pass and Pin are personal choices saved on this device. No choice changes a terrain result.</p>
+<p>Affiliation, zoning, improvements, high assessed value, deed limits, easements, winter access and sale status remain unknown unless recorded in the <a href="sites.json">parcel evidence</a>.</p>
+<section id="measured"></section>
+<h2>Six private parcel checks</h2>
+<p>Each corridor is a terrain shortlist entry. Expand for the parcel checks and exact snow fits.</p>
+<section id="private"></section>
+<nav><a href="corridors.geojson">Corridor lines</a><a href="queue.json">Initial sets</a><a href="extensions.json">Additional triples</a></nav>
+<h2>Five-station holds</h2>
+<p>These earlier lidar measurements remain one station short of the six required for a site floor.</p>
+<section id="near"></section><a href="floor_near_miss.json">All near misses</a>
+<h2>Regional coverage</h2><p id="coverage"></p><section id="windows"></section>
+<h2>Ranked terrain checks</h2>
+<p id="regional"></p>
+<label>Show <select id="filter"><option>All</option></select></label>
+<section id="lines"></section>
+<a href="terrain.geojson">Shortlisted lines and parcel checks</a> · <a href="gap-meter.json">Parcel meter</a> · <a href="regional-blocks.json">Adjoining parcels</a> · <a href="regional-layouts.json">Regional layouts</a>
+<footer><a href="index.json">Coverage ledger</a> · <a href="availability.json">County probes</a> · <a href="calibration.json">Controls</a> · <a href="meter.json">Lidar meter</a> · <a href="README.md">Methods</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+function add(el,tag,txt,cls=''){
+ const n=document.createElement(tag); n.textContent=txt;n.className=cls;el.append(n);return n
+}
+function trip(el,v){
+ const names={strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'city 50k',city100k:'city 100k'}
+ add(el,'small','Getting there · km · '+Object.entries(v).map(([k,d])=>names[k]+' '+d).join(' · '))
+}
+function fit(el,f){
+ add(el,'small','n = '+f.n+' · r² '+f.r2+' · '+(f.floor_m==null?'no R0 floor':'floor '+f.floor_m+' m'))
+ add(el,'small',f.stations.map(v=>v.id).join(' · '))
+}
+function choices(el,id){
+ const bar=add(el,'div','','controls'),key='id76:'+id
+ const v=JSON.parse(localStorage.getItem(key)||'{}')
+ const show=()=>{for(const b of bar.children)b.setAttribute('aria-pressed',String(b.textContent==='Pin'?!!v.pin:v.choice===b.textContent))}
+ for(const label of ['Keep','Pass','Pin']){
+  add(bar,'button',label).onclick=()=>{
+   if(label==='Pin')v.pin=!v.pin
+   else v.choice=label
+   localStorage.setItem(key,JSON.stringify(v));show()
+  }
+ }
+ show()
+}
+const get=async path=>(await fetch(path)).json()
+
+get('sites.json').then(d=>{
+ const rows=Object.entries(d.measured).sort((a,b)=>b[1].return_m-a[1].return_m)
+ for(const group of [true,false]){
+  const items=rows.filter(([id])=>d.queued.includes(id)===group)
+  const best=items[0][1]
+  $(group?'lead':'extra').textContent=(group?'Original queue':'Additional triples')+' · '+items.length+' measured. Best return '+best.return_m+' m, '+Math.abs(best.margin_m)+' m '+(best.margin_m<0?'short of':'above')+' the 150 m threshold.'
+ }
+ for(const [id,v] of rows){
+  const el=add($('measured'),'article','')
+  add(el,'div',(d.queued.includes(id)?'Original queue':'Additional triple')+' · '+v.decision,'tag')
+  add(el,'strong',v.return_m+' m return')
+  add(el,'div',id.split('+').join(' + '))
+  fit(el,v.fit)
+  add(el,'p',v.vertical_m+' m above floor · '+v.days+' days · road '+v.road_m+' m')
+  add(el,'small','Gate margins · '+Object.entries(v.gates).filter(([k])=>k!=='steep').map(([k,g])=>k+' '+g.margin).join(' · '))
+  add(el,'small','Over 35° '+v.steep_pct+'% · longest section '+v.steep_max_run_m+' m · avalanche exposure above return '+v.exposure.avalanche_exposure.area_m2+' m²')
+  if(v.steep_max_run_m>=100)add(el,'p','Steep terrain review','note')
+  add(el,'small','Clear of sustained steep terrain · cat '+(v.clear.cat?'yes':'no')+' · return '+(v.clear.return?'yes':'no'))
+  add(el,'small',d.rings[id.split('+')[0]].ledger[id.split('+')[0]].kind.replaceAll('_',' ')+' · affiliation '+v.land)
+  trip(el,v.travel)
+  add(el,'a','Mapped routes').href=v.lines
+  choices(el,id)
+ }
+ for(const [id,v] of Object.entries(d.holds)){
+  const el=add($('near'),'details','')
+  add(el,'summary',v.county+' · '+v.return_m+' m return')
+  add(el,'p',id+' · floor near miss')
+  fit(el,v.fit)
+  trip(el,v.travel)
+ }
+})
+Promise.all(['corridors.geojson','queue.json','extensions.json'].map(get)).then(([f,q,e])=>{
+ for(const {properties:p} of f.features){
+  const el=add($('private'),'details','')
+  add(el,'summary','#'+p.rank+' · '+p.land.lots[0].county+' · '+p.drop_m+' m coarse return')
+  add(el,'p',Object.entries(p.land.outcomes).map(([k,n])=>n+' '+k.replaceAll('_',' ')).join(' · '))
+  for(const [j,status] of Object.entries(Object.assign({},...p.land.lots.map(l=>l.layouts)))){
+   const v=q.layouts[j]||e.layouts[j]
+   add(el,'p',j+' · '+status.replaceAll('_',' '))
+   if(v.fit)fit(el,v.fit)
+   if(status==='boundary review')for(const i of j.split('+'))for(const [layer,c] of Object.entries(e.cuts[i].cuts))if(c.depth_m>5)add(el,'small',i+' · '+layer+' depth '+c.depth_m+' m')
+   trip(el,v.travel)
+  }
+ }
+})
+get('index.json').then(d=>{
+ $('coverage').textContent=d.screened+' of '+d.total+' windows screened, including 596 earlier windows. '+d.partial.length+' grids have missing cells and remain partially open. '+d.remaining.length+' windows unscanned. Only Idaho bottoms enter the new shortlists. The 10 m screen cannot establish a pass.'
+ for(const [file,r] of Object.entries(d.runs)){
+  const el=add($('windows'),'details','')
+  add(el,'summary',file.replace('.json','').replace('batch','Batch ')+' · '+r.count+' windows')
+  add(el,'p',r.origins+' qualifying origins · '+r.bottoms+' Idaho bottoms · '+r.shortlist+' shortlisted')
+  add(el,'a','Screen and meter').href=file
+ }
+})
+get('terrain.geojson').then(d=>{
+ const rows=d.features.map(f=>f.properties)
+ const statuses=[...new Set(rows.map(r=>r.status))]
+ $('regional').textContent=rows.length+' distinct shortlisted bottoms. '+statuses.map(s=>rows.filter(r=>r.status===s).length+' '+s.replaceAll('_',' ')).join(' · ')+'. A gap in mapped public land does not establish private ownership.'
+ for(const s of statuses)add($('filter'),'option',s)
+ function update(){
+  $('lines').replaceChildren()
+  for(const r of rows){
+   if($('filter').value!=='All'&&$('filter').value!==r.status)continue
+   const el=add($('lines'),'details','')
+   add(el,'summary','#'+r.shortlist_position+' · '+r.county+' · '+r.status.replaceAll('_',' '))
+   add(el,'p',r.drop_m+' m coarse return · '+r.upper.upper_m+' m upper rise')
+   add(el,'small','Bottom '+r.bottom_m+' m · provisional floor '+r.provisional_m+' m · '+r.edge_cells+' cells from window edge')
+   add(el,'small',r.outside_pad_m+' m of '+r.length_m+' m outside the public layer')
+   for(const [county,c] of Object.entries(r.checks||{})){
+    add(el,'small',county+' · '+(c.records==null?'pending retry':c.records+' records'))
+    for(const lot of c.lots||[])add(el,'small',(lot.parcel||'Unkeyed')+' · '+lot.length_m+' m · '+lot.status)
+   }
+  }
+ }
+ $('filter').onchange=update
+ update()
+})
+</script>
