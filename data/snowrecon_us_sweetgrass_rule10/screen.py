@@ -31,26 +31,23 @@ def classify(record, candidate):
     )
 
 
-def mapped(footprint):
+def postal_reference(tags):
+    fields = [tags.get("addr:" + k) for k in ("housenumber", "street", "city", "state", "postcode")]
+    if not all(fields):
+        return []
+    if tags.get("addr:unit"):
+        fields.insert(2, "UNIT " + tags.get("addr:unit"))
+    return [" ".join(fields)]
+
+
+def mapped():
     records = []
     factory = osm.geom.WKBFactory()
 
     def add(tags, key, geometry, kind):
         shape = transform(project, geometry)
-        if footprint.distance(shape) > 100000:
-            return
-        names = {tags.get(k) for k in ("name", "operator", "brand") if tags.get(k)}
-        parts = [
-            tags.get(k)
-            for k in (
-                "addr:housenumber",
-                "addr:street",
-                "addr:city",
-                "addr:state",
-                "addr:postcode",
-            )
-        ]
-        full = [" ".join(parts)] if all(parts) and not tags.get("addr:unit") else []
+        names = {tags.get(k) for k in ("name", "operator", "brand", "owner", "developer", "parent", "operator:parent", "management") if tags.get(k)}
+        full = postal_reference(tags)
         records.append((key, kind, shape, names, full))
 
     class Handler(osm.SimpleHandler):
@@ -121,12 +118,17 @@ def mapped(footprint):
 
 
 def main():
-    _, geo = prepare()
+    from unittest.mock import patch
+    import requests
+    with patch.object(requests, "get", guarded):
+        _, geo = prepare()
     lots = {
-        l: transform(project, v) for l, v in geo.items() if l not in ROWS[BW]["lots"]
+        l: transform(project, v) for l, v in geo.items()
     }
-    records = mapped(sh.union_all(list(lots.values())))
+    records = mapped()
     names = set().union(*(a for _, _, _, a, _ in records))
+    # Public resort brands from the review remain in scope even if absent from OSM.
+    names.update(("Big Sky Resort", "Boyne Resorts", "Yellowstone Club", "Red Lodge Mountain", "Aspects Big Sky"))
     with osm.io.Reader(str(PBF)) as f:
         date = f.header().get("osmosis_replication_timestamp")
     fields = "PARCELID,Subdivision,OwnerName,OwnerAddress1,OwnerAddress2,OwnerAddress3,OwnerCity,OwnerState,OwnerZipCode"
@@ -163,23 +165,24 @@ def main():
         closest = {}
         for key, kind, shape, _, _ in records:
             gap = p.distance(shape)
-            if gap < closest.get(kind, {}).get("m", float("inf")):
+            if gap <= 100000 and gap < closest.get(kind, {}).get("m", float("inf")):
                 closest[kind] = dict(osm=key, m=gap)
         out[lot] = dict(
             nearest=closest,
             plat=bool(plat),
             resort_terms=trigger,
             map_name_match=match,
-            map_postal_match=address_match,
+            map_postal_match=address_match if any(v[-1] for v in records) else None,
             affiliation="unresolved",
             operating_boundary_m=None,
-            outcome=decision(False, None, bool(plat), trigger, True),
+            outcome=decision(match or address_match, None, bool(plat), trigger, True),
         )
     t.save(
         WORK / "screen",
         dict(
             date=date,
             sha256=hashlib.sha256(PBF.read_bytes()).hexdigest(),
+            scope="Montana extract, no affiliation radius. Permit and corporate coverage incomplete",
             candidates=len(records),
             strings=len(names),
             complete_postal_refs=sum(bool(v[-1]) for v in records),

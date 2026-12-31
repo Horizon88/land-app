@@ -178,14 +178,12 @@ def publish():
             rec["flags"] = read(WORK / r["county"])[l]
             if k != BW:
                 rec["recorder"] = sg.CLERK
-                rec["rule10"] = screen["lots"][l]
-                if not screen["complete_postal_refs"]:
-                    rec["rule10"]["map_postal_match"] = None
+            rec["rule10"] = screen["lots"].get(l, {"outcome": "unresolved"})
             rec["glo_query"] = references["glo-" + l]["url"]
             rec["scope"] = "section evidence only"
         if k == BW:
             m = broad["layouts"][HAND["layout"]]
-            status = broad["existing_screen"]["result"]
+            status = verdict([v["rule10"] for v in lots.values()])
             exposure = m["exposure"]
             legal = approach["legal"]
             source = PIN

@@ -64,8 +64,8 @@ def test_membership_and_provenance():
             assert f["ratio"] == f["per_ha"] / f["median_per_ha"]
             assert f["built_on"] == "none" and not f["high_assessed_value"]
             assert p.flags.valuation(3, 1, 1 / p.flags.HA)["high_assessed_value"]
+            assert v["rule10"]["outcome"] == x["rule10"] == "unresolved"
             if k != p.BW:
-                assert v["rule10"]["outcome"] == x["rule10"] == "unresolved"
                 assert v["rule10"]["operating_boundary_m"] is None
                 assert not v["rule10"]["plat"]
     assert REVIEW["sources"]["registry"]["http"] == 403
@@ -100,4 +100,15 @@ def test_privacy():
         raw,
         re.I,
     )
-    assert hashlib.sha256(raw).hexdigest() == "9c4b8de02c0f67a79f8a9e8c4f199377b7c8467eab3e52eac2b933560ccd3489"
+    assert hashlib.sha256(raw).hexdigest() == "9d47d30b5fe8c09a35ac39d881c68e50fe1b83ff1ffb2b8f956cdee4c80aa06c"
+
+def test_statewide_and_unit():
+    assert REVIEW["osm"]["candidates"] > 4
+    assert "no affiliation radius" in REVIEW["osm"]["scope"]
+    tags = {"addr:" + k: k for k in ("housenumber", "street", "city", "state", "postcode", "unit")}
+    a = s.postal_reference(tags)
+    b = s.postal_reference(dict(tags, **{"addr:unit": "other"}))
+    assert a and a != b
+    assert s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=a)) == "address"
+    assert s.classify(dict(entity="A", addresses=a), dict(entity="B", addresses=b)) is None
+    assert p.verdict([{"outcome":"clear"}, {"outcome":"unresolved"}]) == "unresolved"

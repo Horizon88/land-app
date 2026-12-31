@@ -23,7 +23,7 @@ The [#461 replay](../top5-pair/top5.json) puts the pair first at 67.9. In the ap
 | North | 40111705101010000 | 49772.87147388799 |
 | West | 40111707101010000 | 47805.48979582468 |
 
-Geofabrik Montana, 27 December 2026, © OpenStreetMap contributors (ODbL). Within 100 km the four mapped features yielded five normalized names and no complete postal references. No direct name matched. Official permit boundaries remain unknown.
+Geofabrik Montana, 27 December 2026, © OpenStreetMap contributors (ODbL). Across Montana, 52 mapped features plus supplemental resort brands supplied 50 distinct name strings and 18 complete postal references. No direct name or postal match. Only proximity reporting uses 100 km. Corporate affiliates still require verification. Official permit boundaries remain unknown.
 
 One ranch entity. No recorded plat hit, mapped building, positive improvement value or high assessment flag on these lots. The same-class vacant-land median was $284.6962876228579/ha across 2,473 observations. The #445 flags use 3× the median per hectare, $1 million total or $500,000 improvements. A reported cabin exception does not establish that a cabin exists.
 
@@ -36,7 +36,7 @@ One ranch entity. No recorded plat hit, mapped building, positive improvement va
 
 ## Broadwater
 
-The [pinned handoff](../../../data/snowrecon_us_sweetgrass_rule10/handoff.json) at 4b18061fc17792d815810e0735e76a068d5c28d3 adds west lot 43169519101010000 to 43169520101010000 across 1611.7372684090183 m of shared edge. One ranch entity. The [same revision’s comparison](https://github.com/Horizon88/land-app/blob/4b18061fc17792d815810e0735e76a068d5c28d3/data/snowrecon_us_broadwater5/comparison.json) reports no resort or club evidence for the exact pair. Neither flag triggered. The added lot’s $170,877 assessment is 1.1003719641938035× the same-class rate ($620.9231078122735/ha, 2,708 observations).
+The [pinned handoff](../../../data/snowrecon_us_sweetgrass_rule10/handoff.json) at 4b18061fc17792d815810e0735e76a068d5c28d3 adds west lot 43169519101010000 to 43169520101010000 across 1611.7372684090183 m of shared edge. One ranch entity. The [same revision’s comparison](https://github.com/Horizon88/land-app/blob/4b18061fc17792d815810e0735e76a068d5c28d3/data/snowrecon_us_broadwater5/comparison.json) provided a layout-level screen. Both lots now have separate records and **rule 10 remains unresolved** pending operating boundaries and corporate checks. Neither flag triggered. The added lot’s $170,877 assessment is 1.1003719641938035× the same-class rate ($620.9231078122735/ha, 2,708 observations).
 
 No mapped easement across the three layers. The recorder returned 403. Deeds, easement terms and grants remain unverified. Of 11023.25335567494 m across 33 crossings, 10991.916918346284 m lacks verified winter coverage. Legal access depends on an unverified right of way. MDT C000014E level 3 covers the terminal segment only. Winter access remains unknown.
 
@@ -53,4 +53,4 @@ Each row uses its own layout point. The identical pair roles share one point.
 
 ## Verification
 
-From the repository root run `python -m pytest -q data/snowrecon_us_sweetgrass_rule10/test_review.py` and `node data/snowrecon_us_sweetgrass_rule10/cards.cjs`. The browser test reads local decks at 390 and 1280 px. Source collection is separate from offline checks. Disk log from df on the data volume showed 58 GiB available at start and 54 GiB at close. Each acquisition checked the 5 GiB guard. The meter recorded 3,434,912 bytes against 2 GiB. Shared tiles retained.
+From the repository root run `python -m pytest -q data/snowrecon_us_sweetgrass_rule10/test_review.py` and `node data/snowrecon_us_sweetgrass_rule10/cards.cjs`. The browser test reads local decks at 390 and 1280 px. Source collection is separate from offline checks. Disk log from df on the data volume showed 58 GiB available at start and 54 GiB at close. Each acquisition checked the 5 GiB guard. The meter recorded 3,434,912 bytes against 2 GiB. The statewide refresh used 8,268 bytes with 60 GiB free at start. Shared tiles retained.
