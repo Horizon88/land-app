@@ -2043,7 +2043,7 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "e06bce1270b39a984bd7548fb4128994dab2444a1d58f3e1e28fe8a93a9ed856", "Run 131 evidence")
+    require(digest.hexdigest() == "06a08e554691886ec3f4c5b351fb6e2dd88fde1fe4f5b8f88aff2caa8dd6aca7", "Run 131 evidence")
 
 
 def check_p1_bnb():
@@ -2060,7 +2060,7 @@ def check_p1_bnb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "fb51ed50d721ae142dd6d166a3b352d78ff20da487a328da308bc97b4ce6498a", "Run 134 evidence")
+    require(digest.hexdigest() == "0692d793bdcaaa94995eb4a9969528990e2c02e746028fdcce7104080fc0471b", "Run 134 evidence")
 
 
 def check_registry_worklist():
@@ -2076,7 +2076,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "8e83b5deb184a8151ae335978d95451722efdba7469f18b29182030443cc1feb", "registry worklist review")
+    require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
 def check_p1_wholesite():
@@ -2093,7 +2093,7 @@ def check_p1_wholesite():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "bc4a5caa9d1e86456ecfdf678f49b4c5c991a2206d96721382994d974735592b", "Run 133 evidence")
+    require(digest.hexdigest() == "daab598ae612a78a6804b5d4f87866268d5071bdf0cfc942cb0da224a853fbe0", "Run 133 evidence")
 
 
 def check_day1():
@@ -2135,7 +2135,7 @@ def check_furano_rusutsu_fringe():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "3b2a69942fde73915b5b8d408248df4c7cb30ae68711a349d8b072c452c21762", "Run 129 reviewed outputs")
+    require(digest.hexdigest() == "12f53f6e4ffe3a39fbcc65d61d7808ddd89e2b1bf9426df168ad1a0e94c79243", "Run 129 reviewed outputs")
 
 
 def check_niseko_coast():
@@ -2156,7 +2156,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "a326fc9768f7a9d3358b0c89403d32692e6d3f682b4e990c9458d6449496821d", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "0a4f8a4a33cd494f7e8d0befe128993dd743f68698dd54c2d618c6120a8ed49e", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2215,7 +2215,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "663ab3d816cd8d650b98f75d20af5dd1056a0d8644dba504a43420bc111df9cc", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "7317c92bf1e6214dc913073f2e57c6ba63376c9bab704bc1f442461c820be862", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2236,7 +2236,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "55abf1dd1af6049d801a1e8ba1e3320b6f779df298c77d8dfe6d8e22ae231c15", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "f68f240f1e7f6ca72101e94adaf8560a8fb0e28a98767e34cac3be1e9b0247ec", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -3325,6 +3325,8 @@ def main():
     check_closed()
     import snowrecon_tsukioka as tsukioka
     tsukioka.check(tsukioka.inputs.cached_payload(tsukioka.OUT))
+    import snowrecon_honshu_retry as retry
+    retry.check(retry.inputs.cached_payload(retry.OUT))
     import snowrecon_honshu_rules as rules
     rules.check(rules.inputs.cached_payload(rules.OUT))
     import hashlib

@@ -1,0 +1,422 @@
+{
+  "00-0002-2168": {
+    "getting_there": {
+      "airline": 32.1,
+      "city100k": 42.5,
+      "city50k": 26.0,
+      "major": 43.9,
+      "public": 11.2,
+      "strip": 11.2,
+      "town": 6.5
+    },
+    "origin_lon_lat": [
+      -111.6529318,
+      41.0966323
+    ],
+    "parents": {
+      "OBW-UT-F49704DC1803D56B": [
+        -111.6433116,
+        41.0967205
+      ]
+    },
+    "prior": "current"
+  },
+  "06025613101010000+06025624101010000+49025807301010000": {
+    "getting_there": {
+      "airline": 50.8,
+      "city100k": 207.8,
+      "city50k": 60.0,
+      "major": 448.3,
+      "public": 25.8,
+      "strip": 21.4,
+      "town": 53.6
+    },
+    "origin_lon_lat": [
+      -111.0469421,
+      45.1430586
+    ],
+    "parents": {
+      "MB-06025613101010000-49025807301010000": [
+        -111.0466004,
+        45.1444861
+      ]
+    },
+    "prior": "current"
+  },
+  "43N07E010200+44N07E250200+44N07E360200": {
+    "getting_there": {
+      "airline": 111.1,
+      "city100k": 142.8,
+      "city50k": 116.2,
+      "major": 398.4,
+      "public": 51.1,
+      "strip": 32.7,
+      "town": 44.4
+    },
+    "origin_lon_lat": [
+      -115.5230637,
+      47.1148514
+    ],
+    "parents": {
+      "OBW-ID-D3FC52A63B4DA93F": [
+        -115.5230637,
+        47.1148514
+      ]
+    },
+    "prior": "current"
+  },
+  "43N07E090200": {
+    "getting_there": {
+      "airline": 115.3,
+      "city100k": 139.9,
+      "city50k": 114.2,
+      "major": 394.5,
+      "public": 56.3,
+      "strip": 26.9,
+      "town": 45.4
+    },
+    "origin_lon_lat": [
+      -115.5867342,
+      47.0860053
+    ],
+    "parents": {
+      "OBW-ID-F31914889A127C51": [
+        -115.5729021,
+        47.0910437
+      ]
+    },
+    "prior": "current"
+  },
+  "47169617101010000+47169618101010000": {
+    "getting_there": {
+      "airline": 66.8,
+      "city100k": 213.4,
+      "city50k": 86.1,
+      "major": 513.4,
+      "public": 18.3,
+      "strip": 11.2,
+      "town": 20.7
+    },
+    "origin_lon_lat": [
+      -111.1408951,
+      46.4557756
+    ],
+    "parents": {
+      "MT-4F0A2806DDCABB41": [
+        -111.1288287,
+        46.456729
+      ]
+    },
+    "prior": "current"
+  },
+  "49025807301010000+49025808401010000+49025809301010000": {
+    "getting_there": {
+      "airline": 52.0,
+      "city100k": 205.7,
+      "city50k": 59.2,
+      "major": 450.5,
+      "public": 24.4,
+      "strip": 23.6,
+      "town": 54.8
+    },
+    "origin_lon_lat": [
+      -111.0215528,
+      45.1512865
+    ],
+    "parents": {
+      "MB-49025808401010000-49025817101010000-49025820301010000": [
+        -111.017343,
+        45.1396342
+      ]
+    },
+    "prior": "current"
+  },
+  "49025820301010000+49025829301010000+49025831301010000": {
+    "getting_there": {
+      "airline": 46.9,
+      "city100k": 207.8,
+      "city50k": 64.3,
+      "major": 448.4,
+      "public": 22.7,
+      "strip": 21.8,
+      "town": 49.7
+    },
+    "origin_lon_lat": [
+      -111.0249829,
+      45.1052071
+    ],
+    "parents": {
+      "MB-49025807301010000-49025808401010000-49025817101010000-49025820301010000-49025829301010000": [
+        -111.0212948,
+        45.1351235
+      ],
+      "MB-49025808401010000-49025817101010000-49025820301010000-49025829301010000-49025831301010000": [
+        -111.0210872,
+        45.1226218
+      ]
+    },
+    "prior": "current"
+  },
+  "49034206301010000+49043131301010000": {
+    "getting_there": {
+      "airline": 60.3,
+      "city100k": 193.0,
+      "city50k": 47.9,
+      "major": 463.5,
+      "public": 27.0,
+      "strip": 26.7,
+      "town": 47.9
+    },
+    "origin_lon_lat": [
+      -110.9077987,
+      45.264664
+    ],
+    "parents": {
+      "MB-49034206301010000-49034207301010000-49043131301010000": [
+        -110.9076598,
+        45.2571412
+      ]
+    },
+    "prior": "current"
+  },
+  "ASM-MT-BC680900DA48F490": {
+    "getting_there": {
+      "airline": 60.3,
+      "city100k": 193.0,
+      "city50k": 47.9,
+      "major": 463.5,
+      "public": 27.0,
+      "strip": 26.7,
+      "town": 47.9
+    },
+    "origin_lon_lat": [
+      -110.9077987,
+      45.264664
+    ],
+    "prior": "current"
+  },
+  "CW-MT-06090614101010000": {
+    "getting_there": {
+      "airline": 25.7,
+      "city100k": 176.9,
+      "city50k": 19.2,
+      "major": 492.0,
+      "public": 25.7,
+      "strip": 17.1,
+      "town": 19.2
+    },
+    "origin_lon_lat": [
+      -110.8263908,
+      45.7500107
+    ],
+    "prior": "current"
+  },
+  "CW-MT-49025807301010000": {
+    "getting_there": {
+      "airline": 51.8,
+      "city100k": 206.7,
+      "city50k": 59.1,
+      "major": 449.4,
+      "public": 25.4,
+      "strip": 22.5,
+      "town": 54.6
+    },
+    "origin_lon_lat": [
+      -111.0364594,
+      45.1512244
+    ],
+    "prior": "current"
+  },
+  "FSE-34-MT-26204E9DEC3F3986": {
+    "getting_there": {
+      "airline": 34.0,
+      "city100k": 280.7,
+      "city50k": 27.4,
+      "major": 392.9,
+      "public": 14.7,
+      "strip": 9.4,
+      "town": 26.7
+    },
+    "origin_lon_lat": [
+      -113.8302461,
+      46.6680856
+    ],
+    "prior": "current"
+  },
+  "FSE-359-ID-F3218DECFD50891F": {
+    "getting_there": {
+      "airline": 148.7,
+      "city100k": 136.3,
+      "city50k": 126.4,
+      "major": 444.4,
+      "public": 22.7,
+      "strip": 22.7,
+      "town": 32.9
+    },
+    "origin_lon_lat": [
+      -116.7090347,
+      48.8380485
+    ],
+    "prior": "current"
+  },
+  "MT-1390A200499FB8C7": {
+    "getting_there": {
+      "airline": 68.5,
+      "city100k": 210.3,
+      "city50k": 79.3,
+      "major": 510.2,
+      "public": 20.5,
+      "strip": 12.4,
+      "town": 24.0
+    },
+    "origin_lon_lat": [
+      -111.1280486,
+      46.3951512
+    ],
+    "prior": "current"
+  },
+  "MT-24AF4791F228FF97": {
+    "getting_there": {
+      "airline": 68.1,
+      "city100k": 211.9,
+      "city50k": 84.1,
+      "major": 512.9,
+      "public": 18.2,
+      "strip": 12.7,
+      "town": 21.1
+    },
+    "origin_lon_lat": [
+      -111.130038,
+      46.4379985
+    ],
+    "prior": "current"
+  },
+  "MT-4794AFC2C63919B1": {
+    "getting_there": {
+      "airline": 71.1,
+      "city100k": 134.3,
+      "city50k": 67.4,
+      "major": 540.2,
+      "public": 27.0,
+      "strip": 17.7,
+      "town": 26.9
+    },
+    "origin_lon_lat": [
+      -110.2686984,
+      45.9412886
+    ],
+    "prior": "current"
+  },
+  "MT-4F0A2806DDCABB41": {
+    "getting_there": {
+      "airline": 67.6,
+      "city100k": 212.5,
+      "city50k": 86.2,
+      "major": 514.2,
+      "public": 17.4,
+      "strip": 10.7,
+      "town": 19.9
+    },
+    "origin_lon_lat": [
+      -111.1288287,
+      46.456729
+    ],
+    "prior": "current"
+  },
+  "MT-5DEFCBD7E0C6194D": {
+    "getting_there": {
+      "airline": 68.6,
+      "city100k": 211.3,
+      "city50k": 82.6,
+      "major": 512.0,
+      "public": 18.8,
+      "strip": 13.4,
+      "town": 21.9
+    },
+    "origin_lon_lat": [
+      -111.1287971,
+      46.4241032
+    ],
+    "prior": "current"
+  },
+  "MT-924D30CBB728E855": {
+    "getting_there": {
+      "airline": 69.1,
+      "city100k": 210.8,
+      "city50k": 81.0,
+      "major": 511.1,
+      "public": 19.6,
+      "strip": 12.8,
+      "town": 22.9
+    },
+    "origin_lon_lat": [
+      -111.1287978,
+      46.4096149
+    ],
+    "prior": "current"
+  },
+  "NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A": {
+    "getting_there": {
+      "airline": 101.8,
+      "city100k": 84.7,
+      "city50k": 69.0,
+      "major": 434.3,
+      "public": 6.7,
+      "strip": 6.7,
+      "town": 6.8
+    },
+    "origin_lon_lat": [
+      -116.6471441,
+      48.3155019
+    ],
+    "prior": "current"
+  },
+  "NW-ID-RP57N03W030001A": {
+    "getting_there": {
+      "airline": 100.3,
+      "city100k": 83.6,
+      "city50k": 69.0,
+      "major": 431.6,
+      "public": 9.6,
+      "strip": 9.6,
+      "town": 8.7
+    },
+    "origin_lon_lat": [
+      -116.6859125,
+      48.3190489
+    ],
+    "prior": "current"
+  },
+  "OBW-ID-57F3A293C906B987": {
+    "getting_there": {
+      "airline": 119.9,
+      "city100k": 133.5,
+      "city50k": 106.9,
+      "major": 402.2,
+      "public": 53.0,
+      "strip": 30.6,
+      "town": 36.7
+    },
+    "origin_lon_lat": [
+      -115.6280658,
+      47.1586879
+    ],
+    "prior": "current"
+  },
+  "W2-MT-06025623101010000": {
+    "getting_there": {
+      "airline": 48.5,
+      "city100k": 210.8,
+      "city50k": 62.2,
+      "major": 445.3,
+      "public": 27.2,
+      "strip": 18.4,
+      "town": 51.3
+    },
+    "origin_lon_lat": [
+      -111.0769277,
+      45.123447
+    ],
+    "prior": "current"
+  }
+}

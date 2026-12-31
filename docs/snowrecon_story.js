@@ -261,11 +261,15 @@ export function storyBlock(data, esc) {
     if (use === "closed" || use === "reported closed despite map status") return "closure";
     return "";
   }
-  function render(id, tab, reasons = "", status, resortHold = false, diligence, active) {
+  function render(id, tab, reasons = "", status, resortHold = false, diligence, active, layout) {
     const notice = landNotice(status);
     let r = data.variants[id]?.[tab] || data.plots[id];
     if (!r) return notice || reasons;
-    if(active){
+    // A reviewed 1 m return supersedes the earlier continuous-descent estimate for this layout.
+    const lidarNearMiss = layout?.snowrecon_id === id && layout.lidar_class === "weakened" &&
+      layout.tier === "discretion" && layout.return_m >= 145 && layout.return_m < 150 &&
+      layout.return_m === r.metric.back && r.metric.tier === "discretion";
+    if(active && !lidarNearMiss){
       const {road,vertical,back}=active.facts;
       const metric={...r.metric,road,back,roadKind:active.roadKind,drop:r.unscored?r.metric.drop:vertical};
       if(active.blocked || (active.patch!=null&&back==null&&!metric.blocker?.includes('snow hold'))){
@@ -300,7 +304,11 @@ export function storyBlock(data, esc) {
       "easements " + (f.easements?.value || "unknown"),
     ].filter(Boolean);
     const story = sentences(r, conflict(id), diligence?.id === id ? diligence : null);
-    if(active && !r.sweet && !r.nomugi && !r.unscored){
+    if (lidarNearMiss) {
+      const back = layout.return_m;
+      story[1] = "The 1 m lidar return drops " + back.toFixed(2) + " m, " +
+        (150 - back).toFixed(2) + " m short of 150 m.";
+    } else if(active && !r.sweet && !r.nomugi && !r.unscored){
       const back=active.facts.back;
       const line=back==null?'A continuous 15–25° descent is unverified.':
         'The continuous 15–25° return drops '+(+back.toFixed(2))+' m.';

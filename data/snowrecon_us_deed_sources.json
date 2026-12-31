@@ -1,0 +1,240 @@
+{
+  "checked_on": "2026-12-30",
+  "sources": [
+    {
+      "probe": "Broadwater",
+      "url": "https://www.broadwatercountymt.com/treasurer",
+      "error": "ConnectionError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Park",
+      "url": "https://www.parkcountymt.gov/Government-Departments/TREASURER/",
+      "http": 200,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Gallatin",
+      "url": "https://www.gallatinmt.gov/treasurer",
+      "http": 404,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Meagher",
+      "url": "https://www.meaghercounty.mt.gov/treasurer",
+      "error": "ConnectionError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Missoula",
+      "url": "https://www.missoulacounty.us/government/administration/financial-services/treasurer",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "Shoshone",
+      "url": "https://shoshonecounty.id.gov/treasurer/",
+      "http": 200,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Boundary",
+      "url": "https://boundarycountyid.org/site-page/treasurer",
+      "http": 200,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Bonner",
+      "url": "https://www.bonnercountyid.gov/departments/Treasurer",
+      "error": "SSLError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "dnrc",
+      "url": "https://dnrc.mt.gov/TrustLand/land-transactions-easements/land-exchanges",
+      "http": 200,
+      "status": "exchange notice index only"
+    },
+    {
+      "probe": "idl",
+      "url": "https://www.idl.idaho.gov/land-exchanges/",
+      "error": "ConnectTimeout",
+      "status": "not_checked"
+    },
+    {
+      "probe": "idl_sales",
+      "url": "https://www.idl.idaho.gov/land-sales/",
+      "error": "ConnectTimeout",
+      "status": "not_checked"
+    },
+    {
+      "probe": "GLO",
+      "url": "https://glorecords.blm.gov/Api/Patent/Search",
+      "http": 401,
+      "status": "not_checked"
+    },
+    {
+      "probe": "landwatch",
+      "url": "https://www.landwatch.com/montana-land-for-sale/broadwater-county",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "land",
+      "url": "https://www.land.com/Broadwater-County-MT/all-land/",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "landsearch",
+      "url": "https://www.landsearch.com/properties/broadwater-county-mt",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "park_list",
+      "url": "https://www.parkcountymt.gov/uploads/files/departments/35/delinquent-102726.pdf",
+      "http": 200,
+      "pages": 80,
+      "digits": 749,
+      "matches": [],
+      "length": 257748,
+      "status": "no exact parcel ID in extracted text, alternate identifiers unknown"
+    },
+    {
+      "probe": "shoshone_sale",
+      "url": "https://shoshonecounty.id.gov/tax-deed-auction/",
+      "http": 200,
+      "matches": [],
+      "length": 8234,
+      "status": "not_checked"
+    },
+    {
+      "probe": "dnrc_sale",
+      "url": "https://dnrc.mt.gov/TrustLand/land-transactions-easements/land-banking",
+      "http": 200,
+      "matches": [],
+      "length": 5316,
+      "status": "no exact parcel ID on index"
+    },
+    {
+      "probe": "Gallatin2",
+      "url": "https://www.gallatinmt.gov/",
+      "http": 404,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Broadwater2",
+      "url": "https://www.broadwatercountymt.gov/",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "Meagher2",
+      "url": "https://www.meaghercounty.mt.gov/",
+      "error": "ConnectionError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Bonner2",
+      "url": "https://www.bonnercountyid.gov/",
+      "error": "SSLError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Boundary2",
+      "url": "https://boundarycountyid.org/",
+      "http": 200,
+      "matches": [],
+      "length": 4432,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Missoula2",
+      "url": "https://www.missoulacounty.us/",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "landflip",
+      "url": "https://www.landflip.com/land-for-sale/montana/broadwater-county",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "landandfarm",
+      "url": "https://www.landandfarm.com/search/montana/broadwater-county-land-for-sale/",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "Gallatin",
+      "url": "https://www.gallatinmt.gov/treasurer-tax-collector",
+      "http": 404,
+      "status": "not_checked"
+    },
+    {
+      "probe": "GallatinGov",
+      "url": "https://www.gallatinmt.gov/your-government/treasurer",
+      "http": 404,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Meagher",
+      "url": "https://www.meagherco.org/treasurer",
+      "error": "ConnectionError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Bonner",
+      "url": "https://www.bonnercountyid.gov/departments/Treasurer/TaxDeed",
+      "error": "SSLError",
+      "status": "not_checked"
+    },
+    {
+      "probe": "Broadwater",
+      "url": "https://www.broadwatercountymt.gov/departments/treasurer/index.php",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "Boundary",
+      "url": "https://boundarycountyid.org/departments/treasurer/",
+      "http": 200,
+      "status": "not_checked"
+    },
+    {
+      "probe": "Missoula",
+      "url": "https://www.missoulacounty.gov/government/administration/financial-services/treasurer",
+      "http": 403,
+      "status": "bot_walled"
+    },
+    {
+      "probe": "Idaho",
+      "url": "https://www.idl.idaho.gov/land-endowment/land-transactions/",
+      "error": "ConnectTimeout",
+      "status": "not_checked"
+    },
+    {
+      "probe": "mt",
+      "url": "https://dnrc.mt.gov/TrustLand/land-transactions-easements/land-banking",
+      "http": 200,
+      "status": "not_checked"
+    },
+    {
+      "probe": "shoshone_pdf",
+      "url": "https://shoshonecounty.id.gov/wp-content/uploads/2026/08/Auction-List-for-9.10.2026-Tax-Deeds.pdf",
+      "http": 200,
+      "pages": 3,
+      "length": 3809,
+      "match": false,
+      "status": "no exact parcel ID in extracted text, alternate identifiers unknown"
+    },
+    {
+      "probe": "Meagher3",
+      "url": "https://www.meaghercounty.net/treasurer",
+      "http": 406,
+      "status": "not_checked"
+    }
+  ]
+}

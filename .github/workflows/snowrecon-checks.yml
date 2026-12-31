@@ -136,6 +136,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies2_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/mt_assemblies3_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_honshu_pairs.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/honshu_retry_browser.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_honshu_swarm_a.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_g02_22_resume.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_ashibetsu_g02_22.cjs

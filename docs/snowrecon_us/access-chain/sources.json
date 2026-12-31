@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-30",
+  "county": {
+    "Broadwater": {
+      "url": "https://www.broadwatercountymt.gov/",
+      "result": "HTTP 403",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "broadwater_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Broadwater+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Broadwater+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Meagher": {
+      "url": "https://www.meaghercounty.net/",
+      "result": "HTTP 406",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "meagher_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Meagher+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Meagher+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Gallatin": {
+      "url": "https://www.gallatinmt.gov/road-bridge",
+      "result": "HTTP 404",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "gallatin_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Gallatin+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Gallatin+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Park": {
+      "url": "https://www.parkcountymt.gov/Government-Departments/Roads-Bridges/",
+      "result": "No alignment found",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "park_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Park+Montana+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Park+Montana+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Missoula": {
+      "url": "https://www.missoulacounty.gov/government/public-works/road-division/",
+      "result": "HTTP 403",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "missoula_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Missoula+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Missoula+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Bonner": {
+      "url": "https://www.bonnercountyid.gov/roads",
+      "result": "TLS error",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "bonner_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Bonner+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Bonner+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Boundary": {
+      "url": "https://boundarycountyid.org/departments/road-bridge/road-bridge-winter-operations/",
+      "result": "Published assignments, already credited",
+      "plow_map": "found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "boundary_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Boundary+Idaho+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Boundary+Idaho+County+%28abandonment+OR+petition%29&num=35&f=json",
+      "plow_layer": "https://services5.arcgis.com/ZopoLvPkBp5W7W8U/arcgis/rest/services/1_publishToArcGisOnline_author_roads/FeatureServer/2/query"
+    },
+    "Shoshone": {
+      "url": "https://shoshonecounty.id.gov/public-works/",
+      "result": "General trigger only",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "shoshone_roads.md",
+      "winter_search": "https://www.arcgis.com/sharing/rest/search?q=Shoshone+County+%28snow+OR+plow+OR+winter%29&num=35&f=json",
+      "records_search": "https://www.arcgis.com/sharing/rest/search?q=Shoshone+County+%28abandonment+OR+petition%29&num=35&f=json"
+    },
+    "Ravalli": {
+      "url": "https://ravalli.us/245/Road-Bridge",
+      "result": "HTTP 404",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "ravalli_roads.md"
+    },
+    "Mineral": {
+      "url": "https://co.mineral.mt.us/departments/road-department/",
+      "result": "HTTP 404",
+      "plow_map": "not found",
+      "petition_or_abandonment": "not_queryable",
+      "draft": "mineral_roads.md"
+    }
+  },
+  "MLRS": {
+    "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_LUA_ROW/FeatureServer/0",
+    "filter": "Authorized mapped road, highway, ROW or easement cases. Excludes railroad. Terms and exhibits unverified."
+  },
+  "DNRC": {
+    "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/TLMD?f=json",
+    "result": "No instrument index found in TLMS or AccessMap. Trust tracts identify land only.",
+    "catalog": "https://www.arcgis.com/sharing/rest/search?q=Montana+state+trust+access+easement&num=35&f=json"
+  },
+  "USFS": {
+    "url": "https://www.fs.usda.gov/working-with-us/permits",
+    "result": "HTTP 403. No usable local special-use register identified. Forest Service easement leads from MLRS only.",
+    "catalog": "https://www.arcgis.com/sharing/rest/search?q=USFS+special+use+permits+roads&num=35&f=json"
+  },
+  "MVUM": {
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+    "bbox": [
+      -111.14,
+      46.38,
+      -111.13,
+      46.39
+    ],
+    "attempts": 3,
+    "result": "Connection timeout on small Broadwater extent, retries with 2 and 4 second backoff. No motor-use or plowing inference."
+  },
+  "TIGER": {
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/COUNTY/tl_2025_us_county.zip"
+  },
+  "UDOT": {
+    "url": "https://connect.udot.utah.gov/current-conditions/seasonal-roads/",
+    "announcement": "https://connect.udot.utah.gov/2026/05/22/udot-announces-all-seasonal-roads-now-open/",
+    "status": "https://udottraffic.utah.gov/seasonalroads",
+    "prior": "data/snowrecon_monte_cristo_access.md",
+    "result": "SR-39 Monte Cristo seasonal closure confirmed in prior UDOT review. Live pages HTTP 403. Gate location relative to MP 53 and current gate state unknown.",
+    "study": "https://maps.udot.utah.gov/arcgis/rest/services/uplan/RoadClosureStudy/MapServer?f=json",
+    "study_result": "HTTP 404"
+  },
+  "IDLline": {
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Land_Use_Activities/FeatureServer/11",
+    "result": "Spatial search only. Object IDs refer to map features, not deeds."
+  },
+  "IDLpoly": {
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Land_Use_Activities/FeatureServer/16",
+    "result": "Spatial search only. Object IDs refer to map features, not deeds."
+  }
+}

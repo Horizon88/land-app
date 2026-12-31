@@ -13,7 +13,7 @@ from snowrecon_verified_fringe import require, core, b, c, lidar, ROOT
 
 PIN = "1ad7267b382c6181890c063adc13a75beac1fec8"
 PINS = {
-    "json": "1d1b00249a5df209dce08471e5d8cca0e3b8d58b0672fe68013b22b2099e62a7",
+    "json": "ee7224d4ee25ad03fd58aab423bfeda94d51d0b2c24c320d24b418ddd8c3e221",
     "py": "ad613d25fc2ca62de3dfe4b043d9f05fee2b45525173772b682e60ff8d784c20",
 }
 REPORT = ROOT / "docs/snowrecon_p1_bnb.json"
