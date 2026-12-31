@@ -80,7 +80,14 @@ def test_scope_and_floor_first():
 def test_boundary_and_exact_replay():
     h = load("higher")
     src = h["overlaps"][m.EDGE]
-    assert m.permitted(src) and not m.permitted({"pad": src["pad"]})
+    assert not m.permitted(src) and m.comparison_only(src)
+    assert not m.permitted(
+        {"a": dict(depth_m=1, width_m=1), "b": dict(depth_m=1, width_m=5.01)}
+    )
+    assert h["outcome"] == load("handoff")["status"] == "boundary_review"
+    assert m.read(m.CARD)["MT-O19"][0].startswith(
+        "Boundary review · PAD-US depth 7.014155498347245 m"
+    )
     assert m.permitted({"one": dict(depth_m=5, width_m=5)})
     assert not m.permitted({"one": dict(depth_m=5.01, width_m=5)})
     four = h["four"]
@@ -96,23 +103,28 @@ def test_boundary_and_exact_replay():
     assert len(windows(four["grid"])) == 2
     assert windows(four["grid"]) == windows(m.O["grid"])
     r = four["measurement"]
-    assert r["assessment"] == "fail"
+    assert r["terrain_assessment"] == "fail"
     assert 150 - r["return_m"] == 4.7432861328125
     assert 150 - r["vertical_m"] == 66.83910753316377
     assert set(h["groups"]).isdisjoint(h["prior_layouts"])
     assert len(h["groups"]) == 92 and all(len(k.split("+")) <= 5 for k in h["groups"])
     rows = h["measured"]
     assert set(rows) == {k for k, x in h["groups"].items() if x["reason"] == "measured"}
-    best = m.select(rows)
+    assert all(
+        x["assessment"] == x["status"] == "boundary_review" and x["comparison_only"]
+        for x in [r, *rows.values()]
+    )
+    assert m.select(rows) is h["eligible_best"] is None
+    best = h["context"]["best"]
     assert (
         best
         == load("handoff")["best"]
         == "13187103101010000+13187110101010000+13187115101010000"
     )
-    assert rows[best]["assessment"] == "steep terrain review"
+    assert rows[best]["terrain_assessment"] == "steep terrain review"
     assert rows[best]["return_m"] == 172.4990234375
     assert any(
-        r["assessment"] == "discretion"
+        r["terrain_assessment"] == "discretion"
         and r["vertical_m"] >= 150
         and 145 <= r["return_m"] < 150
         for r in rows.values()

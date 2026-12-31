@@ -138,6 +138,12 @@ def compare_sources(folder, lot, dest):
 
 
 def permitted(layers):
+    return bool(layers) and all(
+        v["depth_m"] <= 5 and v["width_m"] <= 5 for v in layers.values()
+    )
+
+
+def comparison_only(layers):
     return any(v["depth_m"] <= 5 and v["width_m"] <= 5 for v in layers.values())
 
 
@@ -169,7 +175,7 @@ def grid(uid, geo, f, preferred=None):
 
 def four():
     uid = O["id"]
-    assert permitted(read(W / "boundary"))
+    assert comparison_only(read(W / "boundary"))
     with patch.object(b, "W", W / uid):
         geo = b.polygons()
     f = old.fit(sh.geometry.shape(read(W / uid / "geo")[O["lots"][0]]))
@@ -442,7 +448,7 @@ def extensions():
             continue
         parts = key.split("+")
         if any(
-            not permitted(read(W / (lot + ".sources")))
+            not comparison_only(read(W / (lot + ".sources")))
             for lot in parts
             if h["lots"][lot]["ceiling_m"] >= 145
         ):
@@ -650,6 +656,73 @@ def select(rows):
     return min(ok, key=lambda k: (k.count("+"), -rows[k]["return_m"], k), default=None)
 
 
+def mark_boundaries(h):
+    disputed = {i for i, layers in h["overlaps"].items() if not permitted(layers)}
+
+    def mark(key, row):
+        if disputed.intersection(key.split("+")):
+            row.update(
+                terrain_assessment=row["assessment"],
+                terrain_status=row["status"],
+                assessment="boundary_review",
+                status="boundary_review",
+                comparison_only=True,
+            )
+
+    for key, row in h["measured"].items():
+        mark(key, row)
+    mark(h["four"]["key"], h["four"]["measurement"])
+    for key, row in h["groups"].items():
+        if disputed.intersection(key.split("+")):
+            row["status"] = "boundary_review"
+    h["outcome"] = "boundary_review"
+    h["eligible_best"] = select(h["measured"])
+    assert h["eligible_best"] is None
+
+
+def comparison_lines(h):
+    ctx = h["context"]
+    best = ctx["best"]
+    measured = h["measured"]
+    t = ctx["travel"][best]
+    v = measured[best]
+    fourth = h["four"]["measurement"]
+    lines = [
+        f"Boundary review · PAD-US depth {h['overlaps']['13187115101010000']['pad']['depth_m']} m exceeds 5 m. Survey required. USGS 1 m terrain comparison only · steep terrain review. Alternative triple · {best}.",
+        f"{v['return_m']} m return, {v['vertical_m']} m above the {v['fit']['floor_m']} m R0 floor and {v['days']:.3f} days. Comparison only, no published pass.",
+        f"{v['steep_pct']:.3f}% over 35°. Longest steep section {v['steep_max_run_m']:.3f} m. Cat and return avoid sustained steep cells. {v['exposure']['avalanche_exposure']['area_m2']} m² of exposure above the return.",
+        f"Base to mapped road · {ctx['base_road_gap_m']:.2f} m straight line, {h['road']['distance_m']:.2f} m on the terrain link. Legal and winter access unknown.",
+        f"Boundary review · original triple plus {EDGE} · {fourth['return_m']} m return and {fourth['vertical_m']} m above floor. Two misses still fail.",
+    ]
+    for i, src in h["overlaps"].items():
+        lines.append(
+            i
+            + " · public overlap depth / width in metres · "
+            + ", ".join(
+                f"{label} {src[k]['depth_m']} / {src[k]['width_m']}"
+                for k, label in [
+                    ("pad", "PAD-US"),
+                    ("sma", "BLM SMA"),
+                    ("state", "Montana"),
+                ]
+            )
+            + "."
+        )
+    for k, r in measured.items():
+        if k != best:
+            lines.append(
+                k
+                + f" · boundary review · terrain only: {r['terrain_assessment']} · {r['return_m']} m return, {r['vertical_m']} m above floor, {r['days']:.3f} days."
+            )
+    lines.extend(
+        [
+            f"Triple distances in km · airstrip {t['strip']}, public airport {t['public']}, airline {t['airline']}, major {t['major']}, town {t['town']}, 50k city {t['city50k']}, 100k city {t['city100k']}.",
+            "Same recorded block. No resort reference match. Owner type, deed and exchange limits, easements and sale status unknown. Verify boundaries before relying on the layout.",
+        ]
+    )
+    return lines
+
+
 def publish():
     OUT.mkdir(exist_ok=True)
     save(OUT / "ranking.json", dict(sha=read(W / "ranks")["sha"], sites=sites()))
@@ -704,43 +777,10 @@ def publish():
         prior_layouts=list(O["layouts"]),
         outcome="steep terrain review",
     )
+    mark_boundaries(h)
     save(OUT / "higher.json", h)
     t = ctx["travel"][best]
-    v = measured[best]
-    fourth = h["four"]["measurement"]
-    lines = [
-        f"USGS 1 m · steep terrain review. Alternative triple · {best}.",
-        f"{v['return_m']} m return, {v['vertical_m']} m above the {v['fit']['floor_m']} m R0 floor and {v['days']:.3f} days. Comparison only, no published pass.",
-        f"{v['steep_pct']:.3f}% over 35°. Longest steep section {v['steep_max_run_m']:.3f} m. Cat and return avoid sustained steep cells. {v['exposure']['avalanche_exposure']['area_m2']} m² of exposure above the return.",
-        f"Base to mapped road · {ctx['base_road_gap_m']:.2f} m straight line, {h['road']['distance_m']:.2f} m on the terrain link. Legal and winter access unknown.",
-        f"Original triple plus {EDGE} · {fourth['return_m']} m return and {fourth['vertical_m']} m above floor. Two misses still fail.",
-    ]
-    for i, src in h["overlaps"].items():
-        lines.append(
-            i
-            + " · public overlap depth / width in metres · "
-            + ", ".join(
-                f"{label} {src[k]['depth_m']} / {src[k]['width_m']}"
-                for k, label in [
-                    ("pad", "PAD-US"),
-                    ("sma", "BLM SMA"),
-                    ("state", "Montana"),
-                ]
-            )
-            + "."
-        )
-    for k, r in measured.items():
-        if k != best:
-            lines.append(
-                k
-                + f" · {r['assessment']} · {r['return_m']} m return, {r['vertical_m']} m above floor, {r['days']:.3f} days."
-            )
-    lines.extend(
-        [
-            f"Triple distances in km · airstrip {t['strip']}, public airport {t['public']}, airline {t['airline']}, major {t['major']}, town {t['town']}, 50k city {t['city50k']}, 100k city {t['city100k']}.",
-            "Same recorded block. No resort reference match. Owner type, deed and exchange limits, easements and sale status unknown. Verify boundaries before relying on the layout.",
-        ]
-    )
+    lines = comparison_lines(h)
     cards = {
         O["id"]: lines,
         M["id"]: [
@@ -840,6 +880,8 @@ def publish():
                 "Review terrain exposure and route",
                 "Verify title, land exchange, easement, winter access, sale and resort affiliation",
             ],
+            status="boundary_review",
+            comparison_only=True,
             promote=False,
             madison=BLOCK,
         ),
