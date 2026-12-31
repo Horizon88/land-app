@@ -8066,6 +8066,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${r.candidate?CandidateBook.heading(r.review,escHtml):''}
         ${pid.startsWith('ID3-') && snowFacts(r).extends?.length ? '<div class="prior-pass">Extension of an existing #240 pass site · '+escHtml(snowFacts(r).extends.join(', '))+'</div>' : ''}
         ${r.edge?tsukiokaEvidence(r.edge.diligence)+edgeEvidence(r.edge):''}
+        ${reviews.rule10Notice(pid,escHtml)}
         ${r.surveyArea?'':snowAccess?.render(pid,snowTab,null)||''}
         ${Object.hasOwn(mtForestComparisons,pid)?`<details data-mt-corners class="snow-metrics" style="overflow-wrap:anywhere">
           <summary>Forest-edge layouts · ${escHtml(mtForestComparisons[pid].outcome.replaceAll('_',' '))}</summary>
