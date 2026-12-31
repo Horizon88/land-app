@@ -1895,7 +1895,7 @@
     if (row.edge) outlines.splice(0,1,{swatch:STYLE.plot,text:'622-2 · base'},{swatch:STYLE.skithru,text:'622-1 · no clearing'});
     else if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.plot, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if(row.searchOnly) outlines.unshift({swatch:{color:'#ffc857',dashArray:'7 6'},text:'Search area, lot boundaries unknown'});
+    else if(row.searchOnly) outlines.unshift({swatch:{color:'#ffc857',dashArray:'7 6'},text:row.cardLots?.length?'Search area · partial lot coverage':'Search area, lot boundaries unknown'});
     else if(row.surveyArea) outlines.unshift({swatch:STYLE.plot,text:'Whole lots'},{swatch:{color:'#ffc857',dashArray:'7 6'},text:'Dashed search area, not a lot'});
     else if (findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
@@ -2168,6 +2168,25 @@
       }));
     } else addNeighbors(row, inventory, fallback);
     addCurrentPlot(row);
+    if (row.cardLots?.length) {
+      const target=map, id=currentId;
+      overlay('snowrecon_honshu_cardlots/'+encodeURIComponent(id)+'.geojson').then(data=>{
+        if (!data || map!==target || currentId!==id) return;
+        const renderer=L.svg({padding:0.5});
+        renderer.once('add',()=>renderer.getPane().querySelector('svg:last-of-type').insertAdjacentHTML('afterbegin',
+          '<defs><pattern id="honshuHatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#ffd172" stroke-width="2"/></pattern></defs>'));
+        L.geoJSON(data,{renderer,smoothFactor:0,style:f=>{
+          const p=row.cardLots[f.properties.index];
+          const flagged=p.buildings || p.resort_m2 || Object.values(p.flags).some(v=>v[0]>0);
+          return {className:'honshu-lot map-neighbor',color:p.outline?'#fff':'#bce4ec',weight:p.outline?2:1,
+            fillColor:flagged?'url(#honshuHatch)':'#31b7b1',fillOpacity:flagged ? .42 : p.outline ? .15 : .02};
+        },onEachFeature:(f,layer)=>{
+          const p=row.cardLots[f.properties.index], label=document.createElement('span');
+          label.textContent=(p.outline?'Outline':'Neighbour')+' · '+p.所在+' 地番 '+p.地番+' · '+p.area_m2+' m²';
+          layer.bindPopup(label);
+        }}).addTo(target);
+      });
+    }
     const overlap=topRecord?.overlap?.length ? topRecord.overlap : options.easementOverlap;
     if (overlap?.length) {
       // Above the parcel fill even when the two boundaries coincide. Keep routes and pins on top.

@@ -3323,6 +3323,7 @@ def check_wy_rescreen():
 
 
 HONSHU_CLOSED_DIGESTS = {
+    "docs/snowrecon_honshu_cardlots.json": "f17c12c2bab050550bdfe8f9b82ad042ae1b4e7b31cee18926e646f7237d5377",
     "scripts/snowrecon_honshu_sweep_resume_sources.json": "a6c9327b6e23c5df5358ed1e9443a588027936ce0532b7967b19767659592ded",
     "docs/snowrecon_honshu_sweep.json": "1d84e8da9f628ab9ae7fccfdcb0b636be586a75ddbd1a7eade23d9251a4dee3f",
     "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
@@ -3336,6 +3337,8 @@ HONSHU_CLOSED_DIGESTS = {
 }
 
 def main():
+    import snowrecon_honshu_cardlots as cardlots
+    cardlots.check(cardlots.inputs.cached_payload(cardlots.OUT))
     from snowrecon_honshu_sweep import public_check as check_sweep
     check_sweep()
     from snowrecon_honshu_closed import check_public as check_closed

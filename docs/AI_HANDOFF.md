@@ -8,6 +8,45 @@
 
 ---
 
+## Honshu inventory lot outlines
+
+The 36 numbered HON cards show 1,358 lot records (867 outline and 491 shared-edge neighbours).
+Only HON-003, HON-011 and HON-020 reach 99% mapped coverage. HON-033 has
+44.05963177133767% numbered coverage and 55.94036822866233% unexplained.
+It and all 32 OSM footprints are search areas. Of those footprints 21 have no
+mapped lots. These are inventory records only. No new leads, clearing rights
+or common ownership are inferred. Registry and prefectural-forest checks remain open.
+
+Pinned MOJ 2026 XML replay covered 34 cards. HON-007 and HON-018 retain the
+historical inventory because their local XML archives were unavailable.
+The earlier municipal filter clipped the search to buffered outline windows.
+Replaying around whole outline lots recovered 23 neighbours entirely outside
+those windows. No outline lots or common geometries changed.
+
+| Card | Historical | Current | Outline | Neighbours |
+| --- | ---: | ---: | ---: | ---: |
+| HON-003 | 45 | 56 | 15 | 41 |
+| HON-005 | 16 | 17 | 5 | 12 |
+| HON-009 | 7 | 18 | 2 | 16 |
+
+Each addition has a measured area and shared edge in the table. Terrain refers to the
+historical group with the longest measured return. Groups over five lots remain
+diagnostics. The avalanche screen follows downslope drainage to the return.
+Ski features include mapped runs and lifts buffered by 30 m. They alone do not
+prove operation or ownership. HON-020's marker is inside the operating Karuizawa
+resort. Eight lots have OSM buildings. Assessed value is unknown.
+
+Coverage allocates numbered lots first, then national forest (2025 GIS in 03, 05,
+06 and A13 2015 elsewhere), mapped road or water polygons, then unexplained.
+Unplaced arbitrary sheets have counts only and zero allocated area. No AMX
+fallback was fetched under the disk guard. 西和賀町 retains all 788 deferred
+assemblies. Their union needs 6,852 additional tiles out of 7,100, over the 1,500 cap.
+
+Use `python3 scripts/snowrecon_honshu_cardlots.py prepare` with the pinned offline
+inputs, `publish` for a cache-only rebuild and `check` for the committed snapshot.
+Labels and deferred tile counts live in this product so the deck order, Story,
+Getting there, sweep verdicts and registry packet stay unchanged.
+
 ## Honshu sweep resume
 
 One site, no new independent site. All 272 qualifying assemblies use the

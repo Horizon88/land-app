@@ -859,6 +859,7 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
+    "docs/snowrecon_honshu_cardlots.json": (("scripts/snowrecon_honshu_cardlots.py", "tests/fixtures/honshu_card_lots.json", "docs/snowrecon_honshu_cardlots", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_sweep_resume_sources.json", "scripts/snowrecon_honshu_sweep_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "scripts/snowrecon_honshu_swarm_a.py", "scripts/snowrecon_honshu_resume.py", "scripts/snowrecon_honshu_sweep.py", HONSHU_ORDER), "honshu_cardlots.py"),
     "docs/snowrecon_honshu_sweep.json": (("scripts/snowrecon_honshu_resume.py", "scripts/snowrecon_honshu_sweep_resume_sources.json", HONSHU_CLOSED, "scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_sweep_sources.json",
             "docs/snowrecon_honshu_sweep_packet.csv", "scripts/snowrecon_honshu_rules.py", "docs/snowrecon_honshu_edge.json",
             "docs/snowrecon_honshu_mojgaps.json", HONSHU_LEDGER, HONSHU_CORRIDORS_B, KOKUYU_2025,
@@ -1552,6 +1553,8 @@ def stamp(paths, root=ROOT, *, product=None):
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         pattern = "HON-*.json" if product == HONSHU_RESORTS else "*.json"
+        if key == "docs/snowrecon_honshu_cardlots":
+            pattern = "*.geojson"
         if key == "docs/snowrecon_us/nv-sweep/masks":
             pattern = "*.bin"
         for file in sorted(path.glob(pattern)):
