@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utah · SnowRecon return screen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f0;color:#142f35;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}main,header>div{max-width:1030px;margin:auto;padding:24px 16px}header{background:#103843;color:white}header>div{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}h1,h2,h3{letter-spacing:-.035em;line-height:1.14}h1{font-size:clamp(34px,5vw,62px);margin:14px 0}h3{margin:6px 0 14px;font-size:21px}header small{color:#9ce0cb}small{letter-spacing:.09em;font-weight:750}header b{color:#ffd397}canvas{display:block;width:100%;height:285px}figure{margin:0}figcaption{font-size:13px;color:#c3e4de}a{color:#136052}section,article{padding:18px;border-radius:15px;background:#fff;overflow-wrap:anywhere;min-width:0}section{margin-bottom:22px;border-left:5px solid #c57530}.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}article{border-top:4px solid #468579}article.pending{border-color:#a4b3b5}article.review{border-color:#c57530}article small{color:#306556}details{margin:10px 0 0}summary{cursor:pointer;font-weight:600;color:#146255;padding:6px 0}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);font-size:14px;gap:7px;margin:12px 0}dd{text-align:right;margin:0}article p{font-size:14px}select{font:inherit;padding:9px;background:white;border:1px solid #a8b6b4;border-radius:7px;max-width:100%}footer{margin:26px 0}#error{color:#963815}@media(max-width:650px){header>div{grid-template-columns:1fr;gap:0}canvas{height:205px}h2{font-size:23px}}
+</style>
+<header><div><div><small>SNOWRECON &nbsp; / &nbsp; UTAH &nbsp; / &nbsp; 20.71</small>
+<h1>Utah return screen</h1>
+<p>13,918 of 54,989 snow grid points qualified. The search found 436 private edge candidates. Operating terrain excludes 38 of them.</p>
+<p><b>No new lead.</b> Eight layouts measured on 1 m lidar. Ten shortlisted parcels still need verified coverage.</p></div>
+<figure><canvas aria-label="Utah snow grid. Teal points qualify, grey points do not."></canvas><figcaption>2 km grid · North up · Teal meets the station and fit thresholds</figcaption></figure></div></header>
+<main>
+<section><small>DAVIS COUNTY · DISCRETION ONLY</small>
+<h2>1.780029296875 m short on return</h2>
+<p>Combining 040570001 and 040580022 raises capacity to 5.209701494291973 days. The descent still returns 148.219970703125 m. Both mapped routes avoid sustained steep terrain. Common ownership and resort affiliation remain unverified.</p></section>
+<label for="filter">Show </label><select id="filter"><option value="all">All layouts</option><option value="measured">Measured on 1 m</option><option value="pending_lidar">Pending lidar</option><option value="pairs">Two-lot comparisons</option></select>
+<p id="error" role="alert"></p><div class="cards"></div>
+<footer><h2>How to read the screen</h2>
+<p>The proxy ranks continuous downhill lines through 15–25° cells ending at or above the layout’s own snow floor. Only native 1 m data qualified for measurement here. Slopes above 35° require review. Exposure shows steep terrain above the return.</p>
+<p>Rule 10 remains unresolved on these layouts. OpenSkiMap can flag a conflict. A negative result cannot establish clearance. Title, exchanges, easements, winter access and sale status are unknown. A road on a map does not establish a right.</p>
+<p id="links"></p></footer>
+</main>
+<script>
+const dir='../../data/ut71/', $=s=>document.querySelector(s);
+async function load(file){
+ const r=await fetch(dir+file);if(!r.ok)throw Error(file);
+ if(!file.endsWith('.gz'))return r.json();
+ const bytes=await r.arrayBuffer();
+ return (new Uint8Array(bytes)[0]===31?new Response(new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))):new Response(bytes)).json();
+}
+function map({nodes}){
+ const canvas=$('canvas'),ctx=canvas.getContext('2d');
+ const x=nodes.map(r=>r.x),y=nodes.map(r=>r.y);
+ const left=Math.min(...x),right=Math.max(...x),top=Math.max(...y),bottom=Math.min(...y);
+ function draw(){
+ const w=canvas.width=canvas.clientWidth*3,h=canvas.height=canvas.clientHeight*3,scale=Math.min(w/(right-left+4000),h/(top-bottom+4000));
+ for(const n of nodes){
+ ctx.fillStyle=n.n>=6&&n.r2>=.4&&n.floor_m!=null?'#76dfb7':'#44636a';
+ ctx.fillRect((n.x-(left+right)/2)*scale+w/2,(top-n.y)*scale,scale*1950,scale*1950)
+ }}
+ draw();window.addEventListener('resize',draw)
+}
+const table=rows=>'<dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
+const metres=x=>x+' m', pct=x=>x.toFixed(3)+'%';
+function card(key,v,flags){
+ const [c,ids]=key.split('|'),lots=ids.split('+'),t=v.terrain,f=v.fit;
+ const el=document.createElement('article');
+ el.className=!t?'pending':t.assessment==='discretion'?'review':'';
+ const status=t?(t.assessment==='discretion'?'Discretion only':'Below threshold'):'Pending lidar';
+ const rows=t?[['Vertical',metres(t.vertical_m)],['Return',metres(t.return_m)],['Return margin',metres(t.margin_m)],['Capacity',t.days+' days'],['Road gap',metres(t.road_m)]]:[['Missing cells',v.grid.missing+' / '+v.grid.required]];
+ const extra=t?table([['Above 35°',pct(t.steep_pct)],['Longest steep stretch',metres(t.steep_max_run_m)],['Exposure',pct(t.exposure.avalanche_exposure.share_pct)],['Cat and return clear',t.routes.cat.clear&&t.routes.return.clear?'Yes':'No']]):'<p>'+v.lidar_reason+'.</p>';
+ const warnings=lots.flatMap(k=>{const r=flags.counties[c].lots[k];return [r.built&&'Improvements flagged on '+k,r.high_assessed&&'High value flagged on '+k].filter(Boolean)});
+ const travel=['Airstrip','Public airport','Airline airport','Major airport','Town','City 50k+','City 100k+'];
+ el.innerHTML='<small>'+c.toUpperCase()+' · '+status.toUpperCase()+'</small><h3>'+lots.join(' + ')+'</h3>'+table(rows)+'<p>'+({recorded:'Recorded block',same_owner:'Same recorded block',ownership_unverified:'Ownership unverified'}[v.basis])+' · Rule 10 '+v.rule10+'</p>'+warnings.map(s=>'<p>'+s+'</p>').join('')+'<details><summary>Snow and terrain</summary>'+table([['Stations',f.n],['r²',f.r2],['Floor',metres(f.floor_m)],['10 m proxy',metres(v.proxy_m)]])+extra+'</details><details><summary>Getting there · straight line</summary>'+table(Object.values(v.getting_there_km).map((x,i)=>[travel[i],x+' km']))+'</details>';
+ return el
+}
+async function init(){
+ const [cards,flags]=await Promise.all([load('cards.json'),load('flags.json')]);
+ const order=v=>v.terrain?.assessment==='discretion'?0:v.terrain?1:2;
+ function display(){
+ const mode=$('select').value;
+ $('.cards').replaceChildren(...Object.entries(cards).filter(([k,v])=>mode==='all'||mode===v.status||(mode==='pairs'&&k.includes('+'))).sort((a,b)=>order(a[1])-order(b[1])||b[1].proxy_m-a[1].proxy_m).map(([k,v])=>card(k,v,flags)))
+ }
+ $('select').onchange=display;display();
+ $('#links').innerHTML=Object.entries({'mask.geojson':'Mask','nodes.json.gz':'All nodes','ledger.json.gz':'Parcel ledger','triage.json.gz':'Return ranking','extensions.json.gz':'Adjoining layouts','cards.json':'Lidar evidence'}).map(([k,v])=>'<a href="'+dir+k+'">'+v+'</a>').join(' · ');
+ map(await load('nodes.json.gz'))
+}
+init().catch(e=>$('#error').textContent='Evidence unavailable. '+e.message)
+</script>
+</html>
