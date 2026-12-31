@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Where lift and return meet</title
+  ><link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f2;
+      color: #193833;
+      font: 15px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 16px;
+    }
+    header {
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      font-size: 11px;
+      color: #24655c;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #9aacaa;
+      border-radius: 7px;
+      background: white;
+      color: inherit;
+      font: inherit;
+      margin: 10px 0;
+    }
+    h1 {
+      font-size: 23px;
+      margin: 0;
+    }
+    strong {
+      color: #096455;
+    }
+    p {
+      margin: 7px 0;
+    }
+    #summary {
+      margin-bottom: 10px;
+    }
+    #summary b {
+      display: block;
+      background: #ffebca;
+      color: #803e06;
+      padding: 6px 10px;
+      margin-top: 6px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    #map {
+      height: 34vh;
+      min-height: 260px;
+      border: 1px solid #b4c9bf;
+      border-radius: 10px;
+      background: #e0eae6;
+    }
+    button {
+      color: #173b35;
+      border: 1px solid #bac9c2;
+      padding: 7px 9px;
+      margin: 5px 4px 0 0;
+      background: white;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-right: 5px;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.56;
+      text-decoration: line-through;
+    }
+    details,
+    footer {
+      border-top: 1px solid #bfcdc7;
+      padding: 12px 0;
+      margin-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    footer,
+    small {
+      font-size: 13px;
+      color: #47635d;
+    }
+    section {
+      min-width: 0;
+    }
+    #info {
+      font-variant-numeric: tabular-nums;
+    }
+    a {
+      color: #08615b;
+    }
+    @media (min-width: 840px) {
+      article {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 26px;
+      }
+      #map {
+        height: 58vh;
+      }
+    }
+  </style>
+  <main>
+    <header>HOKKAIDO 140　·　SURVEY ONLY</header>
+    <select aria-label="Footprint" id="pick">
+      <option>Loading survey…</option>
+    </select>
+    <article>
+      <section>
+        <div id="summary"></div>
+        <div id="map"></div>
+        <div id="layers"></div>
+        <small
+          >Old station in grey. The new base is the dark circle. Dotted road
+          reach measures straight-line distance.</small
+        >
+      </section>
+      <section id="info"></section>
+    </article>
+    <footer id="scope"></footer>
+    <a href="snowrecon_free_base.json">Full ledger and measurements</a>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      pick = el("pick"),
+      info = el("info"),
+      summary = el("summary"),
+      map = L.map("map", { scrollWheelZoom: false }),
+      group = L.featureGroup().addTo(map);
+    SnowReconMap.topoLayer(true).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+    function add(root, tag, text) {
+      const n = document.createElement(tag);
+      n.textContent = text;
+      root.append(n);
+      return n;
+    }
+    function fold(label) {
+      let f = add(info, "details", "");
+      add(f, "summary", label);
+      return f;
+    }
+    function layer(name, color, obj, on = true) {
+      const b = add(el("layers"), "button", name);
+      b.style.setProperty("--ink", color);
+      function set(show) {
+        b.setAttribute("aria-pressed", String(show));
+        if (show) group.addLayer(obj);
+        else group.removeLayer(obj);
+      }
+      b.onclick = () => set(!group.hasLayer(obj));
+      set(on);
+    }
+    function path(name, color, coords, dashArray, weight = 4) {
+      if (coords?.length > 1)
+        layer(
+          name,
+          color,
+          L.polyline(coords.map(ll), { color, dashArray, weight }),
+        );
+    }
+    const ll = (p) => [p[1], p[0]],
+      fmt = (x) => x.toFixed(2),
+      read = (file) =>
+        fetch("snowrecon_" + file + ".json").then((r) => r.json());
+    let source;
+    read("free_base").then((v) => {
+      const rows = (k) => v.rows.filter((x) => x.shape === k);
+      pick.replaceChildren();
+      for (const k of v.order) {
+        const x = rows(k)[0];
+        pick.add(
+          new Option(
+            [
+              x.town,
+              x.lot_count + " lots",
+              x.status === "pass" ? "registry pending" : x.binding || x.limit,
+              k.slice(0, 12),
+            ].join(" · "),
+            k,
+          ),
+        );
+      }
+      add(el("scope"), "p", v.scope);
+      add(el("scope"), "p", v.method);
+      add(
+        el("scope"),
+        "p",
+        "708 source rows · 682 distinct footprints. Six overlapping configurations in two areas cleared the gates. No live ranking change. The 19 rows needing only a lift include ten 仁木町 cross-slope failures.",
+      );
+      pick.onchange = () => (location.hash = pick.value);
+      async function show() {
+        const k = location.hash.slice(1) || v.order[0];
+        document.body.dataset.ready = "";
+        pick.value = k;
+        group.clearLayers();
+        for (const n of [info, summary, el("layers")]) n.replaceChildren();
+        if (!v.reports[k]) {
+          summary.textContent = "Unknown footprint. Choose a survey above.";
+          return;
+        }
+        const q = v.reports[k],
+          refs = rows(k),
+          x = refs.at(-1),
+          c = v.cards[k],
+          t = c?.station,
+          l = c?.lift || q.attempt;
+        if (!c) {
+          source ??= read("crb_station");
+          await source;
+          if (k !== pick.value) return;
+        }
+        const data = c ? v : await source,
+          a = c || data.rows[x.source],
+          lot = (id) => data.parcels[id],
+          ref = (id) => Object.values(lot(id).ref).join(" ");
+        add(
+          summary,
+          "strong",
+          c?.notice ||
+            [x.status, ...(c ? [...c.stops, ...c.needs] : [q.reason])].join(
+              " · ",
+            ),
+        );
+        add(
+          summary,
+          "h1",
+          a.town +
+            " " +
+            lot(a.lots[0]).ref.所在 +
+            " · " +
+            a.lot_count +
+            " lots",
+        );
+        if (t)
+          add(
+            summary,
+            "div",
+            "Return " +
+              fmt(t.median) +
+              " [" +
+              fmt(t.p25) +
+              "] m · " +
+              t.votes +
+              "/16 votes",
+          );
+        add(
+          summary,
+          "div",
+          (c ? "T-bar " : "Rejected line ") +
+            fmt(l.length_m) +
+            " m · +" +
+            fmt(l.gain_m) +
+            " m · cross " +
+            fmt(l.cross_deg) +
+            "°",
+        );
+        if (c?.jma) {
+          const z = c.snow["G02-12"],
+            j = c.jma.evidence.adjusted_cm;
+          add(
+            summary,
+            "b",
+            "G02-12 " +
+              z.cm +
+              " cm · JMA " +
+              fmt(j) +
+              " cm, " +
+              (j < z.v1.required_cm ? "below" : "above") +
+              " the " +
+              fmt(z.v1.required_cm) +
+              " cm floor. JMA is advisory.",
+          );
+        }
+        const lots = L.geoJSON(
+          a.lots.map((id) => lot(id).geometry),
+          { style: { color: "#12614c", weight: 2, fillOpacity: 0.11 } },
+        );
+        layer("Lots", "#12614c", lots);
+        if (c) {
+          for (const [label, o] of [
+            ["Steep / above return", c.terrain.overlay],
+            ["Above lift", c.lift_overlay],
+          ])
+            if (o)
+              layer(
+                label,
+                "#9822bf",
+                L.imageOverlay(o.url, o.bounds, { opacity: 0.8 }),
+                false,
+              );
+          path("Road", "#546473", [t.point, t.road], "3 6", 3);
+          layer(
+            "Cat",
+            "#986800",
+            L.featureGroup(
+              c.cat.map((id) =>
+                L.polyline(v.tracks[id].path.map(ll), {
+                  color: "#986800",
+                  dashArray: "5 6",
+                  weight: 3,
+                }),
+              ),
+            ),
+          );
+          path("Return", "#1261db", t.reference.path);
+          path("Runout", "#00918e", t.reference.runout);
+        }
+        path("Lift", "#db3a19", l.line, c ? null : "6 6");
+        for (const [p, color] of [
+          [x.old_base, "#72787f"],
+          [l.line[0], "#142836"],
+        ])
+          L.circleMarker(ll(p), {
+            color: "white",
+            weight: 2,
+            radius: 6,
+            fillColor: color,
+            fillOpacity: 1,
+          }).addTo(group);
+        map.fitBounds(lots.getBounds().extend(group.getBounds()), {
+          padding: [12, 12],
+          animate: false,
+        });
+        const para = (text) => add(info, "p", text);
+        para(a.lots.map(ref).join(" · "));
+        if (!c) {
+          para(
+            "No lift fit. " +
+              (q.constraint || q.reason) +
+              " misses by " +
+              q.margin +
+              (q.reason === "land" ? " m." : "°.") +
+              " No return credit.",
+          );
+        }
+        if (c) {
+          para(
+            "Base " +
+              t.point.join(", ") +
+              " · moved " +
+              x.shift_m +
+              " m · road " +
+              t.road_m +
+              " m (" +
+              t.road_source +
+              ").",
+          );
+          para(
+            "CR-B median " +
+              t.median +
+              " m [p25 " +
+              t.p25 +
+              " m]. Shortfalls " +
+              t.short_m.join(" / ") +
+              " m. " +
+              t.gate +
+              " · " +
+              t.return_status +
+              ".",
+          );
+          const z = c.snow["G02-12"];
+          para(
+            "G02-12 " +
+              z.cm +
+              " cm vs " +
+              z.v1.required_cm +
+              " cm. G02-22 is off.",
+          );
+          if (c.jma)
+            para(
+              "Elevation-adjusted JMA " +
+                c.jma.evidence.adjusted_cm +
+                " cm at " +
+                c.jma.evidence.base_m +
+                " m. Not a policy input.",
+            );
+          const h = c.terrain;
+          para(
+            (c.warning || "Terrain") +
+              " · " +
+              h.steep_pct +
+              "% above 35° · longest sustained section " +
+              h.longest_16_m +
+              " m. Steep exposure above return / lift " +
+              h.above_m2 +
+              " / " +
+              c.above_lift_m2 +
+              " m².",
+          );
+          para(
+            "Ski area " +
+              c.ski_m +
+              " m · intersection " +
+              c.ski_overlap_m2 +
+              " m² · pistes or lifts " +
+              c.piste_m +
+              " m. Resort and club ownership, improvements, assessment, winter rights and sale unknown.",
+          );
+          para(
+            "Cat route peak grades · " +
+              c.cat.map((id) => v.tracks[id].max_grade).join(" / ") +
+              "°",
+          );
+        }
+        para(
+          "Getting there · " +
+            Object.entries(a.travel)
+              .map(([key, n]) => key + " " + fmt(n) + " km")
+              .join(" · "),
+        );
+        para(
+          "Length " +
+            l.length_m +
+            " m · gain " +
+            l.gain_m +
+            " m · inset " +
+            l.clearance_m +
+            " m · average " +
+            l.avg_deg +
+            "° · peak " +
+            l.max_deg +
+            "° · reverse " +
+            l.reverse_deg +
+            "° · cross " +
+            l.cross_deg +
+            "° (8° limit).",
+        );
+        para(
+          q.fit_count +
+            " fitting pairs · " +
+            (q.stations?.length || 0) +
+            " distinct bases tested." +
+            (q.capped ? " Pairs after 200 untested." : ""),
+        );
+        if (c?.jma)
+          para(
+            "JMA shortfall against the live floor · " +
+              (c.snow["G02-12"].v1.required_cm - c.jma.evidence.adjusted_cm) +
+              " cm.",
+          );
+        if (t?.road_m > 1000)
+          para("Road exceeds 1,000 m by " + (t.road_m - 1000) + " m.");
+        const src = fold("Source rows · " + refs.length);
+        for (const row of refs)
+          add(
+            src,
+            "p",
+            "#" +
+              row.source +
+              " · old " +
+              row.old_base.join(", ") +
+              " · " +
+              (row.old_clearance_m ?? row.old_base_inset_m) +
+              " m inset · " +
+              row.limit,
+          );
+        const near = fold("Neighbour checks · " + Object.keys(a.ring).length);
+        for (const [id, r] of Object.entries(a.ring)) {
+          const n = lot(id);
+          add(
+            near,
+            "p",
+            ref(id) +
+              " · gap " +
+              r.gap_m +
+              " m · shared " +
+              r.shared_m +
+              " m · overlap " +
+              r.overlap_m2 +
+              " m² · " +
+              [n.kind, ...n.blocks, ...n.review].join(" ") +
+              " " +
+              JSON.stringify(n.overlaps),
+          );
+        }
+        if (t) {
+          const tests = fold("All tested bases in lift order");
+          for (const u of q.stations)
+            add(
+              tests,
+              "p",
+              "#" +
+                (u.line_index + 1) +
+                " · " +
+                u.point.join(", ") +
+                " · " +
+                u.median +
+                " [" +
+                u.p25 +
+                "] m · " +
+                u.votes +
+                "/16 · " +
+                u.return_status +
+                " · " +
+                u.gate +
+                " · road " +
+                u.road_m +
+                " m",
+            );
+        }
+        document.body.dataset.ready = k;
+      }
+      window.addEventListener("hashchange", show);
+      show();
+    });
+  </script>
+</html>

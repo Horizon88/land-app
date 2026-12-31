@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+FREE_BASE = "docs/snowrecon_free_base.json"
 TBAR_ROAD = "docs/snowrecon_tbar_road.json"
 CRB_STATION = "docs/snowrecon_crb_station.json"
 CRB_BELT = "docs/snowrecon_crb_belt.json"
@@ -349,6 +350,13 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    FREE_BASE: ((CRB_STATION, TBAR_ROAD, P1_BNB, POLICY, BATCH, LANDUSE, VIEW_FIRST, G02_22,
+                 "data/snowrecon_snowline.json", "scripts/snowrecon_moj2026.json",
+                 "scripts/snowrecon_free_base.py", "scripts/snowrecon_tbar_road.py", "scripts/snowrecon_tbar.py",
+                 "scripts/snowrecon_crb_station.py", "scripts/snowrecon_crb_belt.py", "scripts/snowrecon_crb_sites.py",
+                 "scripts/snowrecon_continuous_return.py", "scripts/snowrecon_crb.cpp", "scripts/snowrecon_lidar.py",
+                 "scripts/snowrecon_p1_bnb.py", "scripts/snowrecon_p1_wholesite.py", "scripts/snowrecon_bst.py"),
+                "free_base.py --max-new-tiles 3000"),
     TBAR_ROAD: ((CRB_STATION, LIFT_GROWTH, BACKLOG_106, P1_BNB, RDCL,
                  "data/snowrecon_gsi_rdcl_manifest_r139.json", "scripts/snowrecon_moj2026.json",
                  "scripts/snowrecon_tbar_road.py", "scripts/snowrecon_tbar.py", "scripts/snowrecon_bst.py",
@@ -1300,6 +1308,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate", mesh_src="G02-12")
 POLICY_READS = {
+    FREE_BASE: FLOOR | GATES | {"mesh_src"},
     LOT_MIN: FLOOR | GATES | {"mesh_src"},
     BACKLOG_106: FLOOR | GATES | {"mesh_src"},
     LIFT_GROWTH: FLOOR | GATES | {"mesh_src"},
@@ -1366,6 +1375,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    FREE_BASE: {"plots": LOTS | {"parcel_geometries"}},
     REGISTRY_WORKLIST: {"plots": {"municipality", "parcels", "parcel_geometries", "steep_m"}},
     BACKLOG_106: {"plots": LOTS | {"parcel_geometries"}},
     LIFT_GROWTH: {"plots": LOTS | {"parcel_geometries"}},

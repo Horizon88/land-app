@@ -2079,6 +2079,25 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_free_base():
+    """Pin the public measurements, parcel references and one phone image per pass."""
+    import hashlib
+    digest = hashlib.sha256()
+    name = "snowrecon_free_base"
+    product = DOCS / (name + ".json")
+    for path in (product, DOCS / (name + ".html"), DOCS.parent / "data" / (name + ".csv")):
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    cards = json.loads(product.read_bytes())["cards"]
+    images = sorted((DOCS / "evidence/run140").iterdir())
+    require({p.name for p in images} == {k + ".png" for k, a in cards.items() if a["status"] == "pass"},
+            "Run 140 phone evidence")
+    for image in images:
+        digest.update(image.read_bytes())
+    require(digest.hexdigest() == "a181f6d5e7e1cbfc710275ec59e17cd2e63eb9d686d8779506bc756ff0a432bb", "Run 140 evidence")
+
+
 def check_tbar_road():
     """Pin only reviewed survey data, exports and the five phone captures."""
     import hashlib
@@ -3487,6 +3506,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_free_base()
     check_tbar_road()
     check_crb_station()
     check_crb_belt()
