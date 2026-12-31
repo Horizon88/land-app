@@ -1,4 +1,37 @@
 {
-  "HON-010": {"decision":"rejected","reason":"inside operating 野麦峠 resort; unscored; 42% national / 55% protection forest","national":42,"protection":55,"status":"operating","resort":"野麦峠スキー場"},
-  "HON-EDGE-01": {"decision":"current lead","registry":"hold","lots":["622-2","622-1"]}
+  "HON-010": {
+    "decision": "rejected",
+    "reason": "inside operating 野麦峠 resort; unscored; 42% national / 55% protection forest",
+    "national": 42,
+    "protection": 55,
+    "status": "operating",
+    "resort": "野麦峠スキー場"
+  },
+  "HON-EDGE-01": {
+    "decision": "current lead",
+    "registry": "hold",
+    "lots": [
+      "622-2",
+      "622-1"
+    ],
+    "tier": "pass",
+    "requires_clear": [
+      "registry",
+      "forest"
+    ],
+    "alternatives": [
+      [
+        "652-38",
+        "652-8"
+      ],
+      [
+        "652-37",
+        "652-8"
+      ],
+      [
+        "652-10",
+        "652-38"
+      ]
+    ]
+  }
 }

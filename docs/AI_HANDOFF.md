@@ -8,6 +8,35 @@
 
 ---
 
+## Nishiwaga and Tsukioka actions
+
+HON-EDGE-01 is one terrain pass on registry and prefectural-forest hold.
+The selected base remains 622-2. The other bases are 652-38 + 652-8,
+652-37 + 652-8 and 652-10 + 652-38. All depend on natural ski-through on
+622-1. The comparison shows the exact sweep measurements for each assembly.
+The selected base is 84.51826718875895 m from E48 in that screen. A road gap
+does not establish a legal winter entry. No mapped opening has been confirmed.
+
+The six whole-lot checks found zero mapped ski overlap, OSM buildings or
+OSM residential area. Subdivision, resort ownership, assessed value, winter
+access and sale status remain unknown. No owner grouping. The downloadable
+14-row checklist is unsent. Keep all replies outside the repo. Only status
+and ISO date may change. Even twelve clear registry and forest responses
+require human review. The packet cannot mark the site verified.
+
+Use `python3 scripts/snowrecon_honshu_nishiwaga.py publish` to replay the
+pinned PBF, ski index and MOJ lot cache. Omit `publish` for offline validation
+of the committed evidence. The linked action JSON extends the card at load time
+without changing the edge geometry, order, Story, access or registry inputs.
+
+The 西和賀町 download guard required 6,501,172 KiB. Available space was
+5,742,796 KiB at the decision, 758,376 KiB short after cleanup. The manifest
+records each removed Run 94 scratch path and its bytes, both CKAN 503 probes
+and the disk readings. No tile requests. All 788 assemblies starting at 11732
+stay deferred for disk space. The prior per-assembly budget ledger remains the
+source for 7,100 union tiles and 6,852 additional tiles. The provisional 572.46 m
+span over 80 DEM5A pixels has no DEM1A comparison yet. No new site.
+
 ## Honshu inventory lot outlines
 
 The 36 numbered HON cards show 1,358 lot records (867 outline and 491 shared-edge neighbours).

@@ -1,0 +1,246 @@
+{
+  "_inputs": {
+    "docs/snowrecon_honshu_cardlots.json": "f17c12c2bab050550bdfe8f9b82ad042ae1b4e7b31cee18926e646f7237d5377",
+    "docs/snowrecon_honshu_sweep.json": "1d84e8da9f628ab9ae7fccfdcb0b636be586a75ddbd1a7eade23d9251a4dee3f",
+    "docs/snowrecon_honshu_tsukioka_actions.csv": "8aa7d64e3e6221801bd826847767166fb6e06cfe30d4534cc7a157239ad7663a",
+    "docs/snowrecon_tsukioka.json": "72160fdb155385dd87787b2670e75d87cba4dd0d781a64adb8e3b3aa57f39754",
+    "scripts/snowrecon_honshu_nishiwaga.py": "d0a9904146d6f6deb92abe15d1094d0c3b652b064481cca894caa7e0586066aa",
+    "scripts/snowrecon_honshu_nishiwaga_tiles.json": "f46bf830ce5f85265e8b68410337bfd5a85a6370d39af91b58bdd357a763472d",
+    "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32"
+  },
+  "count": 272,
+  "lots": {
+    "22028": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "622-1",
+      "所在": "大字月岡"
+    },
+    "22038": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "622-2",
+      "所在": "大字月岡"
+    },
+    "22227": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "652-10",
+      "所在": "大字月岡"
+    },
+    "22242": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "652-37",
+      "所在": "大字月岡"
+    },
+    "22243": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "652-38",
+      "所在": "大字月岡"
+    },
+    "22251": {
+      "assessed_value": "unknown",
+      "built_on": false,
+      "gsi": null,
+      "osm": {
+        "area_m2": 0.0,
+        "count": 0
+      },
+      "resort_fraction": 0.0,
+      "resort_ownership": "unknown",
+      "subdivision": "unknown",
+      "地番": "652-8",
+      "所在": "大字月岡"
+    }
+  },
+  "options": [
+    {
+      "above30_m2": 1890,
+      "above30_run_m": 13.242640687119286,
+      "base": [
+        22038
+      ],
+      "base_m2": 7304.419831882962,
+      "base_slope_deg": 33.282079319728794,
+      "cat_avoids": true,
+      "key": "11c8354c85af1725336a7ddad1a20db615fc668f15151bb2f24e04e56080f357",
+      "lots": [
+        22028,
+        22038
+      ],
+      "low_on_base": true,
+      "median_m": 151.20971710564777,
+      "p25_m": 145.4875212716246,
+      "relief_m": 281.250395591783,
+      "return_avoids": true,
+      "return_m": 165.6226249382113,
+      "road_m": 84.51826718875895,
+      "run35_m": 48.426406871192846,
+      "steep_pct": 13.331346175341853,
+      "tier": "pass",
+      "warning": null
+    },
+    {
+      "above30_m2": 1890,
+      "above30_run_m": 13.242640687119286,
+      "base": [
+        22243,
+        22251
+      ],
+      "base_m2": 25001.130249201662,
+      "base_slope_deg": 22.898094346613554,
+      "cat_avoids": true,
+      "key": "08bd0721358f7180e5cc907aa20f735ebf6ec1f622d5e1dd82b4d9984b3bd4cb",
+      "lots": [
+        22028,
+        22243,
+        22251
+      ],
+      "low_on_base": true,
+      "median_m": 151.2091430970268,
+      "p25_m": 145.48668436988194,
+      "relief_m": 254.90939671826413,
+      "return_avoids": true,
+      "return_m": 165.62171588772173,
+      "road_m": 63.18342992822349,
+      "run35_m": 48.426406871192846,
+      "steep_pct": 12.125525045995765,
+      "tier": "pass",
+      "warning": null
+    },
+    {
+      "above30_m2": 1890,
+      "above30_run_m": 13.242640687119286,
+      "base": [
+        22242,
+        22251
+      ],
+      "base_m2": 20500.000225321943,
+      "base_slope_deg": 22.944515036898906,
+      "cat_avoids": true,
+      "key": "b1543d38793ff8466217c41bffb9af307ddb654a87b88150de39b0bf4d0b07a0",
+      "lots": [
+        22028,
+        22242,
+        22251
+      ],
+      "low_on_base": true,
+      "median_m": 151.2091430970268,
+      "p25_m": 145.48668436988194,
+      "relief_m": 254.90939671826413,
+      "return_avoids": true,
+      "return_m": 165.62171588772173,
+      "road_m": 63.18342992822349,
+      "run35_m": 48.426406871192846,
+      "steep_pct": 12.047469360364497,
+      "tier": "pass",
+      "warning": null
+    },
+    {
+      "above30_m2": 1890,
+      "above30_run_m": 13.242640687119286,
+      "base": [
+        22227,
+        22243
+      ],
+      "base_m2": 20303.20969776361,
+      "base_slope_deg": 23.79148541730821,
+      "cat_avoids": true,
+      "key": "8fa9e64e05c30641d81d875fc6e9a58a7b2d3f08f4804f16dff60c706421a2f8",
+      "lots": [
+        22028,
+        22227,
+        22243
+      ],
+      "low_on_base": true,
+      "median_m": 151.2091430970268,
+      "p25_m": 145.48668436988194,
+      "relief_m": 261.14208575409964,
+      "return_avoids": true,
+      "return_m": 165.62171588772173,
+      "road_m": 26.89922939457422,
+      "run35_m": 48.426406871192846,
+      "steep_pct": 12.320096184447824,
+      "tier": "pass",
+      "warning": null
+    }
+  ],
+  "packet": "hold",
+  "pref_forest": "unverified",
+  "registry": "hold",
+  "screen": {
+    "22028": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    },
+    "22038": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    },
+    "22227": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    },
+    "22242": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    },
+    "22243": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    },
+    "22251": {
+      "buildings": 0,
+      "residential_m2": 0.0,
+      "resort_fraction": 0.0
+    }
+  },
+  "selected": "11c8354c85af1725336a7ddad1a20db615fc668f15151bb2f24e04e56080f357"
+}

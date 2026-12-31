@@ -33,7 +33,18 @@ module.exports = async function checkEdge(browser, width=375) {
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     const options=page.locator('#edgeOptions');
     await options.locator('summary').click();
-    assert.equal(await options.locator('p b').count(),3);
+    assert.equal(await options.locator('p b').count(),4);
+    const packData=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_honshu_tsukioka_actions.json')));
+    const optionText=await options.innerText();
+    assert.match(optionText,/Selected · 622-2 with 622-1/);
+    for(const o of packData.options) for(const k of ['base_m2','road_m','relief_m','return_m','median_m','p25_m'])
+      assert.ok(optionText.includes(String(o[k])));
+    assert.equal(await options.locator('#edgeLotChecks > div').count(),6);
+    assert.equal(await options.locator('a[download]').getAttribute('href'),'snowrecon_honshu_tsukioka_actions.csv');
+    const travel=await page.locator('.snow-access').first().textContent();
+    for(const label of ['Nearest strip','Public airport','Scheduled airline','Major hub','Town or city','City 100k+'])
+      assert.ok(travel.includes(label));
+    assert.match(await lead.innerText(), /168.3619126293256 km direct.*226.74015452439136 km by road/);
     assert.match(await options.innerText(),/Avalanche exposure/);
     assert.ok(await options.evaluate(e=>e.scrollWidth<=e.clientWidth && document.body.scrollWidth<=innerWidth));
     await options.locator('summary').click();
