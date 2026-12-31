@@ -16,6 +16,7 @@ OUT = Path("docs/snowrecon_us/lot-flags")
 MS = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/MSBFP2/FeatureServer/0"
 CA = "/etc/ssl/cert.pem"
 THRESHOLD = 3
+ABSOLUTE = {"total": 1_000_000, "buildings": 500_000}
 HA = 0.40468564224
 TODAY = date.today().isoformat()
 EXCLUDE = {
@@ -70,7 +71,7 @@ def sources(st, co):
             "PROP_CLASS",
             "TOTAL_MKT_VALUE",
             "PARCEL_ACRES",
-            ["LAND_MKT_VALUE", "HOUSE_CNT", "BLDG_SQFT"],
+            ["LAND_MKT_VALUE", "BLDG_SQFT"],
         )
     url, key, _, oid = top.dw.IDAHO[co]
     if co == "Bonner":
@@ -403,20 +404,28 @@ def county_draft():
     )
 
 
-def valuation(value, acres, benchmark):
+def valuation(value, acres, benchmark, building=None):
     density = per_ha(value, acres)
     ratio = (
         density / benchmark
         if density is not None and benchmark and benchmark > 0
         else None
     )
+    triggers = []
+    if value is not None and value >= ABSOLUTE["total"]:
+        triggers.append("total")
+    if building is not None and building >= ABSOLUTE["buildings"]:
+        triggers.append("buildings")
+    if ratio is not None and ratio >= THRESHOLD:
+        triggers.append("density")
     return dict(
+        triggers=triggers,
         value=value,
         acres=acres,
         per_ha=density,
         ratio=ratio,
         high_assessed_value=(
-            ratio >= THRESHOLD if ratio is not None else "not_available (field missing)"
+            True if triggers else False if ratio is not None else "not_available (field missing)"
         ),
     )
 
@@ -424,7 +433,7 @@ def valuation(value, acres, benchmark):
 def flags(a, area):
     positive = [
         f
-        for f in ("TotalBuildingValue", "HOUSE_CNT", "BLDG_SQFT")
+        for f in ("TotalBuildingValue", "BLDG_SQFT")
         if float(a.get(f) or 0) > 0
     ]
     if area > 0:
@@ -434,7 +443,7 @@ def flags(a, area):
         positive_fields=positive,
         footprint_m2=area,
         improvements={
-            k: a[k] for k in ("TotalBuildingValue", "HOUSE_CNT", "BLDG_SQFT") if k in a
+            k: a[k] for k in ("TotalBuildingValue", "BLDG_SQFT") if k in a
         },
     )
 
@@ -443,15 +452,16 @@ def caption(lot, r):
     built = "No mapped building evidence"
     if r["built_on"] == "present":
         built = "Built-on flag · " + ", ".join(r["positive_fields"])
-        if r["positive_fields"] == ["HOUSE_CNT"]:
-            built += " only, verify on site"
-    value = "Value comparison unavailable"
-    if r["ratio"] is not None:
-        value = (
-            ("High value · " if r["high_assessed_value"] else "")
-            + str(r["ratio"])
-            + "× county class median per ha"
-        )
+    parts = []
+    if r["value"] is not None:
+        parts.append(f"total ${r['value']:,}")
+    amount = r["improvements"].get("TotalBuildingValue")
+    if amount is not None:
+        parts.append(f"buildings ${amount:,}")
+    if r["triggers"]:
+        parts.append("High value (" + ", ".join(r["triggers"]) + ")")
+    parts.append("Value comparison not size-adjusted" if r["ratio"] is not None else "Value comparison unavailable")
+    value = " · ".join(parts)
     return f"{lot} · {built} · {r['footprint_m2']} m² mapped · {value}."
 
 
@@ -487,12 +497,12 @@ def publish(root):
                 land_use=kind,
                 **sample,
                 **flags(a, area),
-                **valuation(a.get(val), a.get(ac), sample.get("median_per_ha")),
+                **valuation(a.get(val), a.get(ac), sample.get("median_per_ha"), a.get("TotalBuildingValue")),
             )
     assert len(records) == sum(map(len, groups().values()))
     t.save(
         OUT / "lots.json",
-        dict(checked=TODAY, threshold=THRESHOLD, footprints=MS, lots=records),
+        dict(checked=TODAY, threshold=THRESHOLD, absolute_usd=ABSOLUTE, footprints=MS, lots=records),
     )
     cards = {}
     for k, row in scope().items():

@@ -1400,7 +1400,7 @@
       const record=rows[id];
       add('strong',record.layouts?'Building and value flags · advisory only':'County records recheck');
       for(const text of record.lines) add(text.endsWith(' lots')?'strong':'div',text);
-      if(record.layouts) add('a','Lot sources and 3× threshold').href='snowrecon_us/lot-flags/lots.json';
+      if(record.layouts) add('a','Lot sources and value thresholds').href='snowrecon_us/lot-flags/lots.json';
       if(record.retry) add('a',' County recheck evidence').href='snowrecon_us/lot-flags/retries.json';
       const story=body.querySelector('[data-story]');
       if (story) story.after(panel);

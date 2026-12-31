@@ -77,13 +77,13 @@ def test_same_county_class_median(monkeypatch):
             r["class_field"] + "=" + flags.quote(r["land_use"])
         )
         assert r["ratio"] == r["value"] / (r["acres"] * flags.HA) / r["median_per_ha"]
-        assert r["high_assessed_value"] == (r["ratio"] >= 3)
+        assert r["high_assessed_value"] == (r["ratio"] >= 3 or r["value"] >= 1_000_000 or (r["improvements"].get("TotalBuildingValue") or 0) >= 500_000)
     assert sum(v["ratio"] is not None for v in lots.values()) == 49
 
 
 def test_improvements_and_footprints():
     assert flags.flags({"TotalBuildingValue": 0}, 0)["built_on"] == "none"
-    for field in ("TotalBuildingValue", "HOUSE_CNT", "BLDG_SQFT"):
+    for field in ("TotalBuildingValue", "BLDG_SQFT"):
         assert flags.flags({field: 1}, 0)["built_on"] == "present"
     assert flags.flags({}, 0.001)["built_on"] == "present"
     assert sum(r["footprint_m2"] > 0 for r in lots.values()) == 8
@@ -130,5 +130,14 @@ def test_reviewed_fields_only():
         digest.update(p.read_bytes())
     assert (
         digest.hexdigest()
-        == "3cb66f6ff817138e6bdcdf07fce896892ea258474513804e4dac33421dceab5f"
+        == "e065497f112efd60155adb307f224c2fca46fd1cb60fe8428f9cd43fcc86d186"
     )
+
+def test_large_lots_and_non_discriminating_housing_counts():
+    assert flags.flags({"HOUSE_CNT": "1"}, 0)["built_on"] == "none"
+    assert sum(r["built_on"] == "present" for r in lots.values()) == 10
+    assert flags.valuation(999999, 500, 100000, 499999)["triggers"] == []
+    assert flags.valuation(1000000, 500, 100000, 500000)["triggers"] == ["total", "buildings"]
+    for lot, amount in [("49025932101010000", "$3,341,430"), ("49025929201010000", "$863,160"), ("230070039", "$11,256,595")]:
+        text = flags.caption(lot, lots[lot])
+        assert amount in text and "High value" in text and "not size-adjusted" in text
