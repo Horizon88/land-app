@@ -1,0 +1,25 @@
+{
+  "WEC-41017-1710000000103": {
+    "lots": {
+      "1610000001011": "no_match (candidates 1)",
+      "1710000000100": "no_match (candidates 1)",
+      "1710000000101": "no_match (candidates 1)",
+      "1710000000103": "no_match (candidates 1)",
+      "1710000000104": "no_match (candidates 1)"
+    },
+    "rule10": "unresolved",
+    "boundary_verified": false,
+    "officers": "not_available_in_open_data"
+  },
+  "NV-ELKO-7070007-7080091": {
+    "lots": {
+      "7080117": "not_checked (paid ORION login)",
+      "7080092": "not_checked (paid ORION login)",
+      "7080091": "not_checked (paid ORION login)",
+      "7070007": "not_checked (paid ORION login)"
+    },
+    "rule10": "unresolved",
+    "boundary_verified": false,
+    "officers": "not_checked"
+  }
+}

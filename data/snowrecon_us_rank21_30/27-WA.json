@@ -1,0 +1,108 @@
+{
+  "source": "https://services.arcgis.com/jsIt88o09Q0r1j8h/arcgis/rest/services/Current_Parcels/FeatureServer/0",
+  "parents": [
+    "0718291000"
+  ],
+  "ledger": {
+    "0718191000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "0718201000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 1638.512661739695,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "0718211000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "0718281000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 1597.495188135806,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "0718291000": {
+      "block": null,
+      "contacts": {}
+    },
+    "0718301000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 1608.1236755718562,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "0718311000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    },
+    "0718321000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 1637.647359868467,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": true
+        }
+      }
+    },
+    "0718331000": {
+      "block": null,
+      "contacts": {
+        "0718291000": {
+          "gap_m": 0.0,
+          "shared_m": 0.0,
+          "overlap_m2": 0.0,
+          "depth_m": 0.0,
+          "connected": false
+        }
+      }
+    }
+  }
+}
