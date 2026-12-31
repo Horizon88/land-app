@@ -35,7 +35,7 @@ def test_queue(data):
     assert [r["code"] for r in q["south_additions"]] == [r["code"] for r in data["queue"]]
     assert len({r["code"] for r in q["south_additions"]}) == 99
     assert not [
-        p for p, (deps, _) in south.s.inputs.PRODUCTS.items() if south.OUT in deps and p != reopen.OUT
+        p for p, (deps, _) in south.s.inputs.PRODUCTS.items() if south.OUT in deps and p not in (reopen.OUT, "docs/snowrecon_honshu_amx_nearmiss.json")
     ]
 
 

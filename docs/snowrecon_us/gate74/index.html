@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return corridors · Montana and Wyoming</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#163936;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:22px 15px 80px;overflow-wrap:anywhere}header,article,details{padding:18px;border-radius:14px;background:white;margin:12px 0}header{background:#103d3b;color:#f6fcf8;padding:clamp(20px,4vw,44px)}header small{color:#b8e6d2;letter-spacing:.1em}h1,h2,h3,p{margin:6px 0 12px}h1{font:500 clamp(32px,5vw,56px)/1.06 Georgia}h2{margin-top:28px}small{display:block;font-size:14px}summary{cursor:pointer;font-weight:650}a{color:#086155}button,article a{display:inline-block;background:#edf3ed;border:0;color:#17483c;font:inherit;padding:10px 18px;border-radius:8px;cursor:pointer;margin:5px 4px 0 0}button[aria-pressed=true]{background:#15564d;color:white}article.pinned{outline:3px solid #ca863e}svg{float:right;width:95px;height:95px;margin-left:10px;background:#edf3ed;border-radius:12px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}section article{margin:0}strong{color:#914607}details p{border-top:1px solid #ddd;padding-top:12px}pre{white-space:pre-wrap;font-size:13px}
+</style>
+<main><header><small>SNOWRECON　/　FIELD NOTES　74</small><h1>Montana &amp; Wyoming</h1>
+<p>Three private layouts failed on lidar. The longest return cleared 150 m, but no terrain on that layout reached its snow floor.</p>
+<small>PARTIAL COVERAGE　·　PENDING_REGATE</small></header>
+<div id="audit">Loading evidence…</div><h2>Private layouts</h2>
+<p>Keep and Pass save your choice on this device. Pins open a layout directly. Resort and club clearance, owner type, deed or swap limits, easements, plowing and sale status remain unknown. No leads or tier changes.</p>
+<section></section><div id="more"></div>
+</main>
+<script>
+const get=async p=>(await fetch(p)).json(), el=s=>document.querySelector(s),m=n=>n.toFixed(2)+' m',num=n=>n.toLocaleString('en-US')
+const travel=t=>'<small>Getting there · km<br>Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+'<br>Town '+t.town+' · City 50k+ '+t.city50k+' · City 100k+ '+t.city100k+'</small>'
+function fit(f){return 'n = '+f.n+' · r² '+f.r2+' · Floor '+(f.floor_m==null?'unknown':m(f.floor_m))}
+function line(points){
+ const x=points.map(p=>p[0]*.68),y=points.map(p=>-p[1]),a=Math.min(...x),b=Math.min(...y),scale=84/Math.max(Math.max(...x)-a,Math.max(...y)-b)
+ return '<svg viewBox="0 0 100 100" aria-label="Return trace, north up"><polyline stroke="#24675b" stroke-width="2" fill="none" points="'+x.map((v,i)=>[8+(v-a)*scale,8+(y[i]-b)*scale].join(',')).join(' ')+'"/></svg>'
+}
+function choice(card){
+ const key='gate74/'+card.id
+ for(const b of card.querySelectorAll('button')){
+  b.setAttribute('aria-pressed',localStorage.getItem(key)===b.textContent)
+  b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);choice(card)}
+ }
+}
+Promise.all(['results.json','corridors.geojson','calibration.json'].map(get)).then(([d,c,cal])=>{
+ const r=cal.corridor.calibration
+ el('#audit').innerHTML=`<h2>From terrain to parcels</h2><p>${num(d.states.MT)} Montana and ${num(d.states.WY)} Wyoming paths met the upper-terrain screen. We set aside ${d.cited.MT} inside measured footprints. All 40 highest remaining paths ended in Montana. Of those, 34 were public, two crossed tribal property and four ended on private lots.</p>
+ <details><summary>Coverage and calibration</summary><p>${num(d.windows)} of ${num(d.scheduled)} windows had elevation samples. The padded windows include repeated starts. Of ${num(d.origins[0])} directed starts, ${num(d.origins[1])} cleared the p90 screen. Paths are grouped by endpoint. Unread areas and lower ranks remain open.</p>
+ <p>Sweet Grass · 2,236.42 m site floor, 482.56 m lidar return, 804.41 m above the floor. The route can finish below the floor. The grid guides the search only. Across ${r.n} comparisons the median multiplier is ${r.median} and p90 is ${r.p90}. <a href="calibration.json">Calibration data</a></p>
+ <p>${num(d.meter)} bytes metered · minimum ${num(d.minimum_free)} bytes free. Missing tiles · ${d.no_10m_window.join(', ')}</p></details>`
+ for(const [key,v] of Object.entries(d.layouts)){
+  const l=v.lidar,card=document.createElement('article')
+  card.id=key
+  card.innerHTML=`<small>${v.lots.join(' + ')}</small><h3>${l?m(l.return_m)+' return':'No qualified floor'}</h3>
+  <strong>${v.reason}</strong><p>${fit(v.fit)}</p>`+(l?`<p>${m(l.vertical_m)} above floor · ${l.days.toFixed(2)} days · road ${m(l.road_m)}</p><p>Above 35° · ${l.steep_pct.toFixed(2)}% · longest run ${m(l.steep_max_run_m)}. Avalanche exposure above return · ${l.exposure.avalanche_exposure.area_m2} m².</p>
+  <details><summary>Exact gate results and routes</summary><pre>${JSON.stringify(l.gates,null,2)}</pre>Cat avoids sustained steep · ${l.routes.cat.clear}<br>Return avoids sustained steep · ${l.routes.return.clear}</details>`:'')+
+  travel(v.getting_there_km)+`<button>Keep</button><button>Pass</button><a href="#${key}">Pin</a>`
+  el('section').append(card);choice(card)
+ }
+ el('#more').innerHTML='<h2>Evidence</h2><details><summary>40 ranked paths · 10 m terrain only</summary>'+c.features.map(({geometry,properties:v},i)=>{
+ const t=d.land[v.id]
+ return `<p>${line(geometry.coordinates)}<b>${i+1} · ${m(v.drop_m)} drop</b><br>${t.reason}<br>Median estimate ${m(v.rank_m)} · upper rise ${m(v.upper_m)}<br>PAD-US public ${m(t.pad_public_m)} of ${m(t.length_m)}<br>${(t.layouts||[]).map(k=>'<a href="#'+k+'">'+k+'</a>').join(' ')}${Object.entries(t.anchors||{}).map(([id])=>d.rings[id].pid+' · '+d.rings[id].reason+' · PAD-US gap '+d.rings[id].pad_gap_m+' m').join(' ')}</p>`
+ }).join('')+'</details><details><summary>11 lots · adjoining land and boundary checks</summary>'+Object.values(d.rings).map(v=>`<p>${v.pid} · ${v.reason}<br>PAD-US gap ${v.pad_gap_m} m · SMA local gap ${v.sma_gap_m??'unknown'} m<br>${fit(v.fit)}</p>${travel(v.getting_there_km)}<details><summary>Exact overlaps and neighbours</summary><pre>${JSON.stringify([v.sources,v.neighbours],null,2)}</pre></details>`).join('')+'</details><details><summary>Earlier floor near misses · no promotions</summary>'+Object.entries(d.near).map(([k,v])=>`<p>${k}<br>${fit(v.fit)}<br>${v.fit.stations.map(s=>s.ghcn).join(' · ')}</p>${travel(v.getting_there_km)}`).join('')+'</details><a href="results.json">Full evidence</a> · <a href="corridors.geojson">Route geometry</a>'
+ function pin(){
+  const selected=document.getElementById(location.hash.slice(1))
+  document.querySelectorAll('article').forEach(card=>card.classList.toggle('pinned',card===selected))
+  selected?.scrollIntoView()
+ }
+ addEventListener('hashchange',pin)
+ pin()
+})
+</script></html>

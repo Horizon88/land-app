@@ -174,6 +174,7 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
 SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
+R146 = "docs/snowrecon_r146.json"
 R145_CENSUS = "docs/snowrecon_r145_census.json"
 R145 = "docs/snowrecon_r145.json"
 R144 = "docs/snowrecon_r144.json"
@@ -360,6 +361,10 @@ PRODUCTS = {
     SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
                      "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
                      "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
+    R146: ((R145, R145_CENSUS, DOYU_TABLE, LANDUSE, CRB_STATION, "docs/snowrecon_r146_method.md",
+            "scripts/snowrecon_r146.cpp", "scripts/snowrecon_crb.cpp", "scripts/snowrecon_access_sources.json",
+            *(f"scripts/snowrecon_{s}.py" for s in ("r146","r146_batch","r146_report","r146_map","r145","r145_measure",
+               "lidar","free_base","tbar","continuous_return","crb_belt","crb_station","access","doyu_watch"))), "r146_report.py"),
     R145_CENSUS: ((R144, SNOW_R141, SNOW_OBS_R141, OTARU_R142, OTARU_R143, TBAR_ROAD, FREE_BASE, CRB_STATION,
                    FEWLOT, VIEW_FIRST, LANDUSE, PERMITS, DOYU_TABLE, MESH, G02_22, "data/snowrecon_snowline.json",
                    "scripts/snowrecon_moj2026.json", "docs/snowrecon_r145_method.md", "scripts/snowrecon_r145.py",
@@ -991,7 +996,18 @@ PRODUCTS = {
         "docs/snowrecon_honshu_closed.json", "scripts/snowrecon_access.py",
         "scripts/snowrecon_access_sources.json", "data/snowrecon_snowline.json",
         "scripts/snowrecon_honshu_snowbelt_sources.json"), "honshu_amx_south.py publish"),
-    "docs/snowrecon_honshu_reopen.json": (("scripts/snowrecon_honshu_reopen.py",
+    "docs/snowrecon_honshu_amx_nearmiss.json": ((
+        "scripts/snowrecon_honshu_amx_nearmiss.py", "scripts/snowrecon_honshu_amx_nearmiss_sources.json",
+        "docs/snowrecon_honshu_amx_belt.json", "docs/snowrecon_honshu_amx_south.json",
+        "scripts/snowrecon_honshu_amx_belt_sources.json", "scripts/snowrecon_honshu_amx_south_sources.json",
+        "scripts/snowrecon_honshu_amx_belt.py", "scripts/snowrecon_honshu_amx_south.py",
+        "scripts/snowrecon_honshu_amx.py", "scripts/snowrecon_honshu_dem5a.py",
+        "scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_rules.py",
+        "scripts/snowrecon_honshu_belt_sweep.py", "scripts/snowrecon_honshu_resume.py",
+        "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json",
+        "data/snowrecon_snowline.json"), "honshu_amx_nearmiss.py publish"),
+    "docs/snowrecon_honshu_reopen.json": (("docs/snowrecon_honshu_amx_nearmiss.json",
+        "scripts/snowrecon_honshu_reopen.py",
         "docs/snowrecon_honshu_amx_belt.json", "docs/snowrecon_honshu_amx_south.json",
         "scripts/snowrecon_honshu_reopen_queue.json", "scripts/snowrecon_honshu_reopen_sources.json",
         "scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_a_sources.json",

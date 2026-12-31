@@ -144,7 +144,10 @@ def archive_queue():
         ranked.append(dict(**row, source=resource.get("url") or "resolve_after_reopen"))
     south = [dict(**r, source=resources.get(r["code"], {}).get("url") or "resolve_after_reopen")
              for r in product("amx_south")["queue"]]
-    return dict(entries=rows, resources=resources, ranked_additions=ranked, south_additions=south)
+    replay = [dict(**r, archive=resources.get(r["code"], {}).get("url") or "resolve_after_reopen")
+              for r in product("amx_nearmiss")["queue"]]
+    return dict(entries=rows, resources=resources, ranked_additions=ranked, south_additions=south,
+                nearmiss_additions=replay)
 
 
 def census():

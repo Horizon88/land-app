@@ -3090,3 +3090,39 @@ process. Start with `control`, then `inputs`, `cells`, `layers`, `census`,
 for all products, then run `check` and `cleanup`. Publication replays 月岡
 and 須川. Cleanup keeps shared tiles and survivor coverage. Missing terrain
 and DEM5A spans from 140 m inclusive to 145 m exclusive require follow-up.
+
+## AMX near-miss resolution
+
+Use `snowrecon_honshu_amx_nearmiss.json` for the 1 m follow-up to #539 and
+#553. Keep the original band and deferral ledgers as historical evidence.
+The reopening queue's `nearmiss_additions` links each municipality to the
+new verdicts. It leaves the previous archive pins and positions intact.
+
+Each fingerprint identifies a sorted set of AMX 2024 feature IDs, 地番区域
+and 地番. Each link pairs a source kind with its original index. A root
+index points to the source town's root and lot tables. The band and deferred
+indexes point to its assembly array. The same assembly can arise from many
+roots. Count it once in the distinct total. The per-pool counts overlap.
+
+The 563 roots use the original two-ring beam. DEM5A orders the options.
+Only complete DEM1A can give a terrain verdict. The coverage object records
+area and missing area in square metres by tile, plus the area shares by
+class. An assembly with both absent tiles and missing pixels is counted
+under absent. Delta is DEM1A minus DEM5A. Disconnected stops use native
+span with individual component spans recorded separately. Compare connected
+relief on the 3 m grid. The largest gain in the published band was
+9.677402633880206 m, above the earlier calibration sample maximum. This
+sample does not establish a bound for other land.
+
+佐渡市 index 30888 reached 152.7574026338802 m but its 162 cm snow reading
+was marginal. 村上市 index 8614 reached 150.31354392505222 m but its return
+p25 was at most 1.3001777167609134 m. Neither qualifies. The two Fukushima
+towns still require the 2025 forest GIS check. Mapped resort overlap and
+buildings are screening evidence. Affiliation and ownership remain unknown.
+
+Use `python3 scripts/snowrecon_honshu_amx_nearmiss.py sweep` with the
+original AMX inventories and measurement caches. It runs both controls,
+expands the roots, runs the band first and resumes 村上市 before 佐渡市.
+Run `publish` twice and compare hashes before `cleanup`. The checkout-only
+`check` verifies the closed evidence. Cleanup removes verified private
+terrain tiles only. No registry request or archive probe is part of this lane.
