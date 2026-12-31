@@ -31,6 +31,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.selectOption('#held','hold');
  assert.match(await page.innerText('#page'),/of 60$/);
  assert.equal(await page.locator('#changes summary').filter({hasText:'Held · '}).count(),6);
+ for(let i=0;i<9;i++)await page.click('#next');
+ const excluded=page.locator('#changes details');
+ assert.equal(await excluded.filter({hasText:'not a lead: resort or club land'}).count(),6);
+ assert.equal(await excluded.filter({hasText:'Operating resort or private club land in land-screen.js'}).count(),6);
+ assert.match(await page.innerText('#changes'),/3.47851881652878 m short/);
  await page.selectOption('#held','all');
  assert.match(await page.innerText('#page'),/of 577$/);
  assert.deepEqual(errors,[]);

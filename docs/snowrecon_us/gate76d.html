@@ -67,7 +67,7 @@ Promise.all(['summary','comparison','anchors','nevada','2-native'].map(async n=>
  const q=el('search').value.toLowerCase();
  const rows=c.records.filter(r=>(el('held').value==='all'||!!r.hold===(el('held').value==='hold'))&&[r.source,...r.path,...(r.lots||[])].join(' ').toLowerCase().includes(q))
  el('changes').replaceChildren()
- for(const r of rows.slice(pos,pos+6))card('changes',(r.lots||r.path.slice(0,-1)).join(' · ')+' — '+r.shortfall_m+' m short · '+(r.hold?'Held · '+r.hold:warning),[r.gate+' · '+r.old+' → '+label(r.new),requirements,r.source+' / '+r.path.join(' / ')])
+ for(const r of rows.slice(pos,pos+6))card('changes',(r.lots||r.path.slice(0,-1)).join(' · ')+' — '+r.shortfall_m+' m short · '+(r.hold?'Held · '+r.hold:warning),[r.gate+' · '+r.old+' → '+label(r.new),...(r.land?[r.reason,r.terrain_hold].filter(Boolean):[requirements]),r.source+' / '+r.path.join(' / ')])
  el('page').textContent=rows.length?(pos+1)+'–'+Math.min(pos+6,rows.length)+' of '+rows.length:'No matches'
  el('back').disabled=pos===0;el('next').disabled=pos+6>=rows.length
  }
