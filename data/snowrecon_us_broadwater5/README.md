@@ -18,6 +18,19 @@ The western lot 43169519101010000 clears terrain alone. Keeping the parent also 
 
 The western edge cell is 2,495.779296875 m high and 4.790368681893583 m from the PAD-US boundary. The standard cat route ends at the layout summit. An additional route from the return base reaches the 3 m cell centered 1 m from the edge cell without touching sustained steep terrain. The original winter service gap of 10,991.91706887633 m still needs verification.
 
+## Existing lidar-confirmed leads
+
+Both western layouts below already appear in the published deck as lidar-confirmed leads with open items. Their published figures stay authoritative on those cards. The layout comparison uses the common Broadwater window for every candidate.
+
+| Published layout | #313 return → comparison (m) | #313 vertical → comparison (m) | #313 longest steep run → comparison (m) |
+|---|---|---|---|
+| MB-43169519101010000-43169520101010000 | 278.48876953125 → 263.109375 | 462.384765625 → 462.3212890625 | 78.6396103067893 → 84.85281374238572 |
+| MB-43169519101010000-43169520101010000-43169529101010000 | 278.48876953125 → 263.109375 | 476.8052616467585 → 476.8008671155085 | 78.6396103067893 → 84.85281374238572 |
+
+The [controlled replay](window-check.json) reproduced the 15.37939453125 m return decrease and 6.2132034355964265 m steep-run increase on both layouts. Vertical decreased by 0.0634765625 m on the pair and 0.00439453125 m on the triple. The replay held the #313 polygons, USGS tiles, R0 floor and evaluator fixed. Only the source and destination windows for bilinear resampling changed. That alone reproduced the discrepancy. Both methods exclude public land. The western PAD-US strip in this comparison measures 500.2793201411955 m² and 0.3111279975020106 m deep.
+
+For the eastern pair, the [#414 audit](../../docs/snowrecon_us/broadwater/audit.json) stores two measurements. The comparison matches its common-window `measurement` at 287.39208984375 m return and 362.1197147717585 m vertical. Its separate `reference` records 287.665283203125 m return and 362.0977421155085 m vertical.
+
 ## Scope and evidence
 
 This is one site's terrain comparison. It changes no published rank, snow rule, verdict, tier or lidar reservation. The R0 floor is inherited from the existing pair. No independent lead is created. The recorded owner class comes from the parent diligence record. The comparison checks normalized cadastral values in memory and retains only an opaque site key for equality.
@@ -32,8 +45,9 @@ Road gaps measure proximity to TIGER roads. Approach gaps measure proximity to t
 
 ## Reproduction
 
-Run the following with the repository environment, local TIGER and travel caches, and at least 5 GiB free plus raster scratch. Files under .west/bw47 are private scratch. Each stage uses the same locked meter.
+Run the following with the repository environment, local TIGER and travel caches, and at least 5 GiB free plus raster scratch. Files under .west/bw47 are private scratch. The control and the block search each use a separate locked meter.
 
 ```sh
+.venv/bin/python scripts/snowrecon_broadwater5_control.py
 .venv/bin/python scripts/snowrecon_broadwater5.py neighbours land acquire travel details measure publish
 ```

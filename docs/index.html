@@ -1310,11 +1310,16 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   const broadwater5=await readJSON('snowrecon_us/broadwater5.json').catch(()=>null);
   function broadwaterComparison(id){
-    if(!broadwater5 || id!==broadwater5.site)return '';
+    if(!broadwater5)return '';
+    const prior=broadwater5.published?.[id];
+    if(prior)return `<section class="snow-metrics" data-broadwater5-note style="overflow-wrap:anywhere"><strong>Broadwater lidar comparison</strong><p>${escHtml(prior)}</p><p>${escHtml(broadwater5.explanation)}</p></section>`;
+    if(id!==broadwater5.site)return '';
     const paragraphs=lines=>lines.map(line=>'<p>'+escHtml(line)+'</p>').join('');
     return `<section class="snow-metrics" data-broadwater5 style="overflow-wrap:anywhere">
       <strong>Broadwater · forest-edge comparison</strong>
       ${paragraphs(broadwater5.lines)}
+      <strong>Existing leads and comparison measurements</strong>
+      ${paragraphs([...Object.values(broadwater5.published),broadwater5.explanation,broadwater5.eastern])}
       <details><summary>All ${broadwater5.comparisons.length} connected layouts</summary>
       ${paragraphs(broadwater5.comparisons)}</details>
     </section>`;

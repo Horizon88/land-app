@@ -7,6 +7,7 @@ with patch.object(
     sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]
 ):
     import snowrecon_broadwater5 as b
+    from check_snowrecon_story import safe
 
 
 def packet():
@@ -124,3 +125,31 @@ def test_privacy_and_limits():
         usage.return_value.free = 5 * 2**30 - 1
         with pytest.raises(SystemExit):
             b.guard()
+
+
+def test_prior_leads_and_grid_control():
+    d = packet()
+    control = b.read(b.OUT / "window-check.json")
+    assert 0 < control["bytes_reserved"] <= control["limit"] == 2**31
+    assert min(control["start_free"], control["end_free"]) >= 5 * 2**30
+    cards = b.read(b.CARD)
+    assert set(control["checks"]) == {d["best"], d["best"] + "+43169529101010000"}
+    for key, check in control["checks"].items():
+        row = d["layouts"][key]
+        rec = row["published_lead"]
+        assert rec["id"] == "MB-" + key.replace("+", "-")
+        assert (rec["verdict"], rec["lidar"]) == ("lead_with_open_items", "confirmed")
+        assert rec["published"] == check["published_window"]
+        assert rec["comparison"] == check["comparison_window"]
+        assert rec["change_m"]["return_m"] == -15.37939453125
+        note = cards["published"][rec["id"]]
+        for field, value in rec["published"].items():
+            assert row[field] == rec["comparison"][field]
+            assert rec["change_m"][field] == row[field] - value
+            assert str(value) in note and str(row[field]) in note
+    east = d["layouts"][b.PAIR]["audit_414"]
+    assert east["measurement"]["return_m"] == 287.39208984375
+    assert east["reference"]["return_m"] == 287.665283203125
+    assert all(str(x["return_m"]) in cards["eastern"] for x in east.values())
+    for f in [*b.OUT.glob("*.json"), b.CARD]:
+        safe(b.read(f))

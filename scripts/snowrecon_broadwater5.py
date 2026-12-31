@@ -562,6 +562,64 @@ def line(k, r):
     )
 
 
+def reconcile():
+    """Join #313 by the exact set and preserve its published verdict on both cards."""
+    info = read(OUT / "comparison.json")
+    handoff = read(OUT / "handoff.json")
+    cards = read(CARD)
+    audit = read(OUT / "window-check.json")
+    verdicts = {
+        r["id"]: r for r in read(e.D / "snowrecon_us_lead_verdicts.json")["sites"]
+    }
+    published = {
+        r["snowrecon_id"]: r for r in read(e.DOC / "owner-blocks/layouts.json")["rows"]
+    }
+    notes = {}
+    for k, control in audit["checks"].items():
+        pid = "MB-" + k.replace("+", "-")
+        prior = published[pid]
+        assert prior["parcel"].split(" + ") == k.split("+")
+        current = info["layouts"][k]
+        fields = ("return_m", "vertical_m", "steep_max_run_m")
+        old = {f: prior[f] for f in fields}
+        new = {f: current[f] for f in fields}
+        assert (
+            old == control["published_window"] and new == control["comparison_window"]
+        )
+        delta = {f: new[f] - old[f] for f in fields}
+        current["published_lead"] = dict(
+            id=pid,
+            verdict=verdicts[pid]["verdict"],
+            lidar=verdicts[pid]["lidar"],
+            published=old,
+            comparison=new,
+            change_m=delta,
+            reason="Source window used for bilinear resampling. See window-check.json.",
+        )
+        notes[pid] = (
+            f"{pid} · existing lidar-confirmed lead with open items. Published #313 → comparison · return {old['return_m']} → {new['return_m']} m ({delta['return_m']:+} m) · vertical {old['vertical_m']} → {new['vertical_m']} m ({delta['vertical_m']:+} m) · longest steep run {old['steep_max_run_m']} → {new['steep_max_run_m']} m ({delta['steep_max_run_m']:+} m)."
+        )
+    explanation = "The published lead keeps #313’s figures. This comparison uses the common Broadwater grid. Changing the resampling window alone reproduced the difference with the same parcel geometry, floor and evaluator."
+    east = next(r for r in REF["layouts"] if r["site"] == PID and r["best"])
+    values = {
+        name: {f: east[name][f] for f in ("return_m", "vertical_m")}
+        for name in ("measurement", "reference")
+    }
+    assert all(info["layouts"][PAIR][f] == v for f, v in values["measurement"].items())
+    info["layouts"][PAIR]["audit_414"] = values
+    east_note = "Eastern pair · matches #414’s common-window measurement (287.39208984375 m return, 362.1197147717585 m vertical). Its separate reference records 287.665283203125 m return and 362.0977421155085 m vertical."
+    cards.update(published=notes, explanation=explanation, eastern=east_note)
+    for row in (info, handoff):
+        if "owner_class" in row:
+            row["owner_type"] = dict(
+                value="private", classification=row.pop("owner_class")
+            )
+    handoff["published_lead"] = info["layouts"][info["best"]]["published_lead"]
+    save(OUT / "comparison.json", info)
+    save(OUT / "handoff.json", handoff)
+    save(CARD, cards)
+
+
 def publish():
     OUT.mkdir(exist_ok=True)
     details = read(W / "details")
@@ -708,6 +766,7 @@ def publish():
         CARD,
         dict(site=PID, lines=lines, comparisons=[line(k, r) for k, r in rows.items()]),
     )
+    reconcile()
     print(lines[:2])
 
 
@@ -722,4 +781,5 @@ if __name__ == "__main__":
             "details": details,
             "measure": measure,
             "publish": publish,
+            "reconcile": reconcile,
         }[cmd]()

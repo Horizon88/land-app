@@ -22,6 +22,12 @@ const data=require('../docs/snowrecon_us/broadwater5.json');
         }
         return route.fulfill({path:file});
       });
+      for(const [pid,note] of Object.entries(data.published)){
+        await page.goto('https://land.test/index.html?plot='+pid+'#snowrecon-owner-blocks',{waitUntil:'domcontentloaded'});
+        const body=await page.locator('[data-broadwater5-note]').innerText({timeout:12000});
+        assert.ok(body.includes(note)&&body.includes(data.explanation));
+        assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+      }
       {
         const {site:id,lines}=data;
         await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-swan-bigbelt',{waitUntil:'domcontentloaded'});
@@ -30,7 +36,7 @@ const data=require('../docs/snowrecon_us/broadwater5.json');
         await panel.locator('summary').click();
         const body=await panel.innerText();
         for(const layout of data.comparisons)assert.ok(body.includes(layout),layout);
-        for(const line of lines) assert.ok(body.includes(line),line);
+        for(const line of [...lines,...Object.values(data.published),data.explanation,data.eastern]) assert.ok(body.includes(line),line);
         assert.ok((await page.innerText('.snow-progress')).includes(id));
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
         assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
