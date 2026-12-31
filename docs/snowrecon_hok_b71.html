@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Steep ground near Rusutsu · Hokkaido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 22px 16px 64px;
+      max-width: 940px;
+      font: 16px/1.55 system-ui;
+      color: #173544;
+      background: #f2f6f7;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      margin: 14px 0;
+    }
+    small,
+    strong,
+    a,
+    summary {
+      color: #04675f;
+      font-weight: 650;
+    }
+    section,
+    details {
+      background: white;
+      padding: 16px;
+      margin: 16px 0;
+      border-radius: 14px;
+      border: 1px solid #dce5e7;
+    }
+    select,
+    button,
+    a.action {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid #a8bfc4;
+      background: white;
+      color: inherit;
+      padding: 9px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 3px;
+    }
+    button[aria-pressed="true"],
+    a.action {
+      background: #124b5a;
+      color: white;
+    }
+    a.action {
+      display: block;
+      text-decoration: none;
+      text-align: center;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      max-height: 470px;
+      background: #ecf2f4;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 6px 2px;
+      border-bottom: 1px solid #dae5ea;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(123px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    #metrics div {
+      background: #edf6f3;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    b {
+      display: block;
+      font-size: 21px;
+    }
+  </style>
+  <small>HOKKAIDO　 /　 FIELD SURVEY　 /　 B71</small>
+  <h1>Steep ground near Rusutsu</h1>
+  <p id="intro">Loading the census…</p>
+  <section>
+    <h2>20 closest misses to the Rusutsu lift centre</h2>
+    <label for="pick">Whole-lot configuration</label
+    ><select id="pick"></select>
+    <div id="metrics"></div>
+    <div id="summary"></div>
+    <div id="buttons"></div>
+    <svg
+      id="site"
+      viewBox="0 0 380 340"
+      aria-label="Whole lots and routes"
+    ></svg>
+    <p>
+      Grey outlines show whole lots. Orange shows the lift, blue the return and
+      the dashed line the straight distance to a public road. It does not
+      establish legal access. Red marks steep ground above the return within 100
+      m. Full avalanche runout and cat access remain unknown.
+    </p>
+    <div id="evidence"></div>
+  </section>
+  <section>
+    <h2>Steep belts within 40 km</h2>
+    <button aria-pressed="true" id="toggle">Belt</button>
+    <svg
+      id="zone"
+      viewBox="0 0 400 380"
+      aria-label="Hokkaido steep belts"
+    ></svg>
+    <p>
+      Each square represents a qualifying mesh. Select a blocker to see the
+      affected whole-lot area in hectares. Darker cells contain more affected land.
+      Grey means no recorded area for that layer. It does not establish clearance.
+    </p>
+    <label for="layer">Area by blocker</label><select id="layer"></select>
+        <output id="cell"></output>
+    <div id="towns"></div>
+  </section>
+  <div id="audit"></div>
+  <details>
+    <summary>How to read the shortlist</summary>
+    <p>
+      These are overlapping configurations, ranked by distance to the nearest
+      of three lift centres, then view. A return needs 12 of 16 votes, a median
+      of 150 m and a lower quartile of 135 m. One vertical miss up to 5 m
+      can be reviewed only if all other gates pass. All 39 configurations
+      reaching road checks failed by more than 300 m, so none qualified for widening.
+    </p><p>
+      G02-12 v1 remains the live snow check. The adjusted difference, its lower
+      estimate and the lapse estimate are evidence only. The same caution that
+      led to waiting on 小樽 and holding 伊達 applies here. No grouping by title.
+      These are survey misses. US lidar and deed checks do not apply.
+    </p>
+  </details>
+  <p>
+    Sources include JMA, GSI, MLIT, MOJ, OpenSkiMap, © OpenStreetMap
+    contributors and Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 and © Airbus
+    Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European
+    Union and ESA). Survey only. No change to rankings.
+  </p>
+  <a href="snowrecon_hok_b71_census.json">Census and snow cells</a>
+  ·
+  <a href="snowrecon_hok_b71.json">Measurements</a>
+  <script type="module">
+    import { notes } from "./snowrecon_hok_b71.js";
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_hok_b71.json")).json(),
+      fmt = (x) => x.toLocaleString("en-US"),
+      panel = (title, content) =>
+        "<details><summary>" + title + "</summary>" + content + "</details>",
+      list = (a) =>
+        "<ul>" + a.map((s) => "<li>" + s + "</li>").join("") + "</ul>";
+    $("intro").textContent =
+      "No pass in 165 measured configurations. Public roads were at least 1,987 m from qualifying bases. " +
+      "The first batch covered the nearest 10 km band down to a 350 m estimated relief bound for this compute batch, plus eight diagnostic checks. " +
+      fmt(d.counts.void) + " configurations lacked complete elevation data. " +
+      fmt(d.counts.deferred) + " queued configurations remain unmeasured and " + fmt(d.counts.unresolved) +
+      " low estimates remain unresolved. This is a partial survey.";
+    $("pick").innerHTML = d.cards
+      .map(
+        (x, i) =>
+          '<option value="' +
+          x.id +
+          '">' +
+          (i + 1) +
+          " · " +
+          x.town +
+          " · " +
+          x.lots.length +
+          " lots · " +
+          x.id.slice(0, 12) +
+          "</option>",
+      )
+      .join("");
+    const polygons = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    function show() {
+      const x =
+          d.cards.find((x) => x.id === location.hash.slice(1)) || d.cards[0],
+        ref = x.station.reference,
+        a = x.base.point,
+        b = x.road.point;
+      $("pick").value = x.id;
+      $("metrics").innerHTML = [
+        ["Return median", x.station.median, "m"],
+        ["Road reach", x.road.m, "m"],
+        ["Lapse", x.base.lapse, "cm"],
+        ["Lift gain", x.line.gain_m, "m"],
+      ]
+        .map(
+          ([k, v, u]) =>
+            "<div>" + k + "<b>" + v.toFixed(2) + " " + u + "</b></div>",
+        )
+        .join("");
+      $("summary").innerHTML =
+        "<p><strong>" + x.label + "</strong> · " +
+        x.votes +
+        "/16 station votes. " +
+        (x.grade
+          ? "Track mean " +
+            x.grade.mean +
+            "°, p90 " +
+            x.grade.p90 +
+            "°" +
+            (x.grade.warning ? " · outside preferred band" : "")
+          : "No reference track") +
+        '</p><a class="action" href="index.html?plot=' +
+        x.id +
+        '#snowrecon-hok-b71">Review in Plot Swipe ↗</a>';
+      const rings = x.members.flatMap(polygons),
+        pts = [...rings.flat(), b],
+        xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        l = Math.min(...xs),
+        h = Math.max(...ys),
+        scale = Math.min(
+          350 / (Math.max(...xs) - l) / 0.732,
+          310 / (h - Math.min(...ys)),
+        );
+      const point = ([u, v]) => [
+          15 + (u - l) * scale * 0.732,
+          15 + (h - v) * scale,
+        ],
+        line = (arr, color, dash = "") =>
+          '<polyline points="' +
+          arr.map(point).join(" ") +
+          '" fill="none" stroke="' +
+          color +
+          '" stroke-width="3" stroke-dasharray="' +
+          dash +
+          '"/>',
+        poly = (p, c) =>
+          '<polygon points="' +
+          p.map(point).join(" ") +
+          '" fill="' +
+          c +
+          '" stroke="#546675" stroke-width=".7"/>';
+      const layers = {
+        Lift: line(x.line.line, "#d56115"),
+        Return: line([...ref.path, ...ref.runout], "#0074bc"),
+        Road: line([a, b], "#48536b", "5 3"),
+        Avalanche:
+          (x.terrain.above || [])
+            .flatMap(polygons)
+            .map((p) => poly(p, "#d73737"))
+            .join("") ||
+          '<text x="12" y="332" font-size="11">No mapped steep cells above this track</text>',
+      };
+      $("site").innerHTML =
+        rings.map((p) => poly(p, "#fff")).join("") +
+        Object.entries(layers)
+          .map(([k, v]) => '<g id="g' + k + '">' + v + "</g>")
+          .join("") +
+        '<circle cx="' +
+        point(a)[0] +
+        '" cy="' +
+        point(a)[1] +
+        '" r="4" fill="#142e37"/>';
+      $("buttons").innerHTML = Object.keys(layers)
+        .map((k) => '<button aria-pressed="true">' + k + "</button>")
+        .join("");
+      for (const btn of $("buttons").children)
+        btn.onclick = () => toggle(btn, $("g" + btn.textContent));
+      $("evidence").innerHTML =
+        panel(
+          "Exact figures and travel",
+          list([
+            ...notes(x),
+            "Same-side station · " + x.base.station,
+            "G02-22 correction stations · " + x.base.ids.join(", "),
+            "Clear views · " + (d.ledger.find(r=>r.id===x.id).view.clear.join(", ") || "none confirmed"),
+            ...x.resorts.map(([m, n]) => n + " · " + m + " m"),
+          ]),
+        ) +
+        panel(
+          Object.keys(x.contacts).length + " contacts within 5 m",
+          list(
+            Object.entries(x.contacts).map(
+              ([k, v]) =>
+                k.slice(0, 12) +
+                " · " +
+                v.gap +
+                " m gap · " +
+                v.shared +
+                " m shared · " +
+                v.strip + " · " + v.screen,
+            ),
+          ),
+        );
+      document.body.dataset.ready = x.id;
+    }
+    function toggle(btn, layer) {
+      const on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", !on);
+      layer.style.display = on ? "none" : "";
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = show;
+    const xy = (x,y)=>[(x-140.12)*143,(43.82-y)*194];
+    const layers=[...new Set(Object.values(d.zone).flatMap(x=>Object.keys(x)))];
+    $("layer").innerHTML=["road","return","snow",...layers.filter(k=>!["return","road"].includes(k))].map(k=>'<option>'+k+'</option>').join("");
+    function draw(){
+    $("zone").innerHTML =
+      '<g id="cells">' +
+      Object.entries(d.zone)
+        .map(([c, v]) => {
+          const [x, y] = xy(
+            100 + (Number(c.slice(2, 4)) * 80 + c[5] * 10 + Number(c[7])) / 80,
+            (c.slice(0, 2) * 80 + c[4] * 10 + Number(c[6]) + 1) / 120,
+          );
+          return (
+            '<rect data-code="' +
+            c +
+            '" x="' +
+            x +
+            '" y="' +
+            y +
+            '" width="1.81" height="1.66" fill="' +
+            (v[$("layer").value] ? "hsl(174 64% " + (72-50*Math.min(1,v[$("layer").value]/80)) + "%)" : "#c7d5dc") +
+            '"/>'
+          );
+        })
+        .join("") +
+      "</g>" +
+      Object.entries(d.centres)
+
+        .map(([k, p]) => {
+          const [x, y] = xy(...p);
+          return (
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="4"/><text x="' +
+            (x + 6) +
+            '" y="' +
+            y +
+            '" font-size="13">' +
+            k +
+            "</text>"
+          );
+        })
+        .join("");
+    $("cell").textContent="Select a cell for its recorded areas.";
+    $("toggle").setAttribute("aria-pressed","true");
+    }
+    $("layer").onchange=draw;
+    draw();
+    $("toggle").onclick = () => toggle($("toggle"), $("cells"));
+    $("zone").onclick = (e) => {
+      if (e.target.dataset.code)
+        $("cell").textContent = "Mesh " + e.target.dataset.code + " · " + (Object.entries(d.zone[e.target.dataset.code]).map(([k,v])=>k+" "+v+" ha").join(" · ")||"no screened area");
+    };
+    $("towns").innerHTML=panel("Belt hectares by municipality", list(Object.entries(d.towns).map(([code,t])=>code+" "+t.town+" · "+t.belt_ha+" ha · "+t.status)));
+    $("audit").innerHTML=panel("Measurement ledger",list(Object.entries(d.counts).map(([k,v])=>k+" · "+fmt(v))))+
+      "<p>Blocker areas use the union within each layer. Different configurations may cover the same land. Municipal holds are unresolved. Lift stops are split into cross slope, land and gain. No base stopped on live snow. The lift search limited 21 configurations to the first 200 fitting lines.</p>"+
+      "<p>In the steep belts, which blocker would you relax first: road reach, 道有林 holds, or the live snow gate in the Furano belt?</p>";
+    show();
+  </script>
+</html>

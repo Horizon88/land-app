@@ -14,6 +14,7 @@ export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'hok-b71':'Hokkaido · Steep belt survey',
   'r145':'Hokkaido · Snow agreement misses',
   'otaru-r143':'Hokkaido · Snow and access survey',
   'yubari-ring':'Yubari · MOJ lots',
@@ -53,6 +54,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'hokkaido-batch','resort-belt','hokkaido-screen','honshu','clearable','north44',
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
+japan.add('hok-b71');
 japan.add('r145');
 japan.add('otaru-r143');
 japan.add('yubari-ring');
@@ -125,6 +127,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       listing.rejected=failed;
       return listing;
     }
+    if(tab==='hok-b71') return (await import('./snowrecon_hok_b71.js')).cards(readJSON);
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
