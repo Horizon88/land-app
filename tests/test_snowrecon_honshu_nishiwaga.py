@@ -81,3 +81,22 @@ def test_disk_stop():
     assert log["df_kib"]["shortfall"] == 758376
     assert sum(log["removed_run94_scratch_bytes"].values()) == 407424821
     assert all(path.startswith("/tmp/r94/r") for path in log["removed_run94_scratch_bytes"])
+
+
+def test_canopy_display_only():
+    edge = n.sweep.read(n.sweep.EDGE)
+    card = edge["card"]
+    pick = n.sweep.read("tests/fixtures/honshu_picks.json")[card["id"]]
+    canopy = n.sweep.read("docs/snowrecon_tsukioka_canopy.json")
+    selected = canopy["options"][0]
+    assert selected["key"] == card["key"] and canopy["lot"] == "622-1"
+    assert canopy["source"]["acquisition_start"] == "2018-11-04"
+    assert (selected["return"]["under_2m_pixels"], selected["return"]["pixels"]) == (50, 1068)
+    assert card["canopy_advisory"] == pick["canopy_advisory"]
+    assert card["blocker_advisory"] == "canopy_closed"
+    assert card["tier"] == "pass" and card["registry"] == "hold"
+    assert n.inputs.cached_payload(n.inputs.HONSHU_ORDER)["cards"][card["id"]]["class"] == 0
+    terrain = n.inputs.cached_payload(n.sweep.EDGE)
+    assert n.inputs.stamped(n.sweep.EDGE, terrain) == edge
+    assert "blocker_advisory" not in terrain["card"]
+    assert "canopy model closed on all four routes; visit should confirm" in rows()[-1][-3]

@@ -904,7 +904,31 @@ PRODUCTS = {
     "docs/snowrecon_honshu_corridors_a.json": (("scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_corridors_sources.json", "scripts/snowrecon_honshu_snowbelt_sources.json", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_corridors_a_packet.csv"), "honshu_corridors.py"),
     "docs/snowrecon_honshu_mojgaps.json": (("scripts/snowrecon_honshu_mojgaps.py", "scripts/snowrecon_honshu_mojgaps_sources.json", "docs/snowrecon_honshu_corridors_a.json", "docs/snowrecon_honshu_swarm_a.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "docs/snowrecon_lifts", "data/snowrecon_tbar.json", "docs/snowrecon_honshu_mojgaps_packet.csv"), "honshu_mojgaps.py publish"),
     "docs/snowrecon_honshu_gassan.json": (("scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_honshu_gassan_sources.json", "scripts/snowrecon_honshu_corridors.py", "scripts/snowrecon_honshu_snowbelt.py", "docs/snowrecon_honshu_snowbelt.json", "scripts/snowrecon_honshu_swarm_a_lifts.json", "data/snowrecon_snowline.json", "docs/snowrecon_honshu_gassan_packet.csv"), "honshu_gassan.py"),
-    "docs/snowrecon_honshu_tsukioka_actions.json": ((
+    "docs/snowrecon_honshu_closeout.json": ((
+        "scripts/snowrecon_honshu_closeout.py", "scripts/snowrecon_honshu_amx_sources.json",
+        HONSHU_LEDGER, "docs/snowrecon_honshu_sweep.json", "docs/snowrecon_honshu_belt_sweep.json",
+        "docs/snowrecon_honshu_amx.json", HONSHU_CLOSED, "docs/snowrecon_honshu_corridors_a.json",
+        "docs/snowrecon_honshu_corridors_b.json", "docs/snowrecon_honshu_mojgaps.json",
+        "docs/snowrecon_honshu_dem5a.json"), "honshu_closeout.py publish"),
+    "docs/snowrecon_honshu_belt_sweep.json": ((
+        "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json", "scripts/snowrecon_tsukioka.py",
+        "scripts/snowrecon_honshu_belt_sweep.py", "scripts/snowrecon_honshu_belt_sweep_sources.json",
+        "scripts/snowrecon_honshu_snowbelt_sources.json", "scripts/snowrecon_honshu_snowbelt.py",
+        "scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_dem5a.py",
+        "scripts/snowrecon_honshu_amx.py", "scripts/snowrecon_honshu_rules.py",
+        "scripts/snowrecon_honshu_gassan.py", "scripts/snowrecon_kokuyu2025.py",
+        "scripts/snowrecon_honshu_ledger.py", "scripts/snowrecon_honshu_resume.py",
+        "docs/snowrecon_honshu_snowbelt.json", "docs/snowrecon_honshu_corridors_a.json",
+        "docs/snowrecon_honshu_corridors_b.json", "docs/snowrecon_honshu_mojgaps.json",
+        "docs/snowrecon_honshu_belt_sweep_packet.csv", "data/snowrecon_snowline.json", HONSHU_GATES),
+        "honshu_belt_sweep.py publish-resume"),
+    "docs/snowrecon_tsukioka_canopy.json": ((
+        "scripts/snowrecon_tsukioka_canopy.py", "scripts/snowrecon_tsukioka_canopy_sources.json",
+        "scripts/snowrecon_tsukioka.py", "scripts/snowrecon_honshu_sweep.py",
+        "scripts/snowrecon_honshu_sweep_sources.json", "scripts/snowrecon_routes.py",
+        "scripts/snowrecon_terrain.py", "docs/snowrecon_tsukioka.json", "docs/snowrecon_honshu_sweep.json"),
+        "tsukioka_canopy.py"),
+    "docs/snowrecon_honshu_tsukioka_actions.json": (("docs/snowrecon_tsukioka_canopy.json",
         "scripts/snowrecon_honshu_nishiwaga.py", "scripts/snowrecon_honshu_nishiwaga_tiles.json",
         "docs/snowrecon_honshu_tsukioka_actions.csv", "docs/snowrecon_honshu_sweep.json",
         "docs/snowrecon_honshu_cardlots.json", "docs/snowrecon_tsukioka.json",
@@ -1211,6 +1235,8 @@ def cached_payload(product, root=ROOT):
         expected.update(tile_stamps(data))
     if data.get("_inputs") != expected:
         raise ValueError(f"gate-only refresh requires current inputs for {product}")
+    if product == EDGE_REPORT:
+        data = json.loads(edge_terrain((root / product).read_bytes(), root, ()))
     return payload(product, data, root)
 
 
@@ -1544,7 +1570,26 @@ def book95_bytes(raw, root, paths):
     return (json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
+# Display metadata only. Canopy is downstream of the terrain sweep, so feeding
+# it back into the terrain inputs would introduce a cycle. Keep the reviewed
+# snapshot even offline, and verify it against the canopy product in tests.
+EDGE_REPORT = "docs/snowrecon_honshu_edge.json"
+EDGE_DISPLAY = {
+    "blocker_advisory": "canopy_closed",
+    "canopy_advisory": "Advisory canopy (Meta/WRI 1 m, imagery 2018-11-04): return 50/1068 sampled pixels under 2 m. Ski-through very likely needs clearing, which is not allowed on 622-1. Site visit decides.",
+}
+
+
+def edge_terrain(raw, root, paths):
+    data = json.loads(raw)
+    for key, value in EDGE_DISPLAY.items():
+        if data["card"].pop(key, None) != value:
+            raise ValueError("Unreviewed canopy advisory")
+    return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
 PROJECTIONS = {
+    (None, EDGE_REPORT): edge_terrain,
     ("docs/snowrecon_search_areas.json", "docs/snowrecon_snowline.json"):
         json_projection(lambda data: data["regions"]["North44"]["floor_v2"]),
     (None, BOOK95): book95_bytes,
@@ -1656,7 +1701,10 @@ def stamped(product, data, root=ROOT):
     inputs = stamp(dependencies(product, root), root, product=product)
     if product == BATCH:
         inputs.update(tile_stamps(data))
-    return {"_inputs": inputs, **payload(product, data, root)}
+    result = {"_inputs": inputs, **payload(product, data, root)}
+    if product == EDGE_REPORT:
+        result["card"] = {**result["card"], **EDGE_DISPLAY}
+    return result
 
 
 def payload(product, data, root=ROOT):

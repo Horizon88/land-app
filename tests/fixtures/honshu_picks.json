@@ -9,6 +9,7 @@
   },
   "HON-EDGE-01": {
     "decision": "current lead",
+    "canopy_advisory": "Advisory canopy (Meta/WRI 1 m, imagery 2018-11-04): return 50/1068 sampled pixels under 2 m. Ski-through very likely needs clearing, which is not allowed on 622-1. Site visit decides.",
     "registry": "hold",
     "lots": [
       "622-2",

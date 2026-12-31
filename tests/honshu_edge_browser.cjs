@@ -31,6 +31,7 @@ module.exports = async function checkEdge(browser, width=375) {
     assert.match(await lead.innerText(),/ownership grouping unknown/);
     assert.match(await lead.innerText(),/not winter driving time/);
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.getByText(/Meta\/WRI estimates closed canopy.*622-1.*2018-11-04/).first().waitFor();
     const options=page.locator('#edgeOptions');
     await options.locator('summary').click();
     assert.equal(await options.locator('p b').count(),4);
@@ -50,7 +51,7 @@ module.exports = async function checkEdge(browser, width=375) {
     await options.locator('summary').click();
     const pack=page.locator('#tsukiokaEvidence');
     await page.locator('.tsukioka-risk').waitFor();
-    assert.match(await page.innerText('.tsukioka-risk'), /snowcat.*622-1/);
+    assert.equal(await page.innerText('.tsukioka-risk'),require('./fixtures/honshu_picks.json')['HON-EDGE-01'].canopy_advisory);
     assert.match(await page.innerText('[data-story="HON-EDGE-01"]'), /expressway with no confirmed entry/);
     assert.match(await lead.innerText(), /E48 expressway · no confirmed entry/);
     for(const summary of await pack.locator('summary').all()) await summary.click();

@@ -8,6 +8,111 @@
 
 ---
 
+## Honshu close-out
+
+**魚沼市 須川 · HON-SW-3946e2f5 · discretion · steep terrain review · registry hold.**
+The four-lot site covers 721747.8068038662 m². Its base uses 1095-1 and
+1098-9. The upper ski-through lots are 1098-11 and 1098-12. The measured
+low point is 37.28980635145395 N, 139.02028899454004 E. Two five-lot
+alternatives share this site. The best three-lot subset measured
+133.23161624831283 m at p25, short by 6.76838375168717 m.
+
+DEM1A relief is 567.1570580085016 m. Connected return measures
+162.71571664046058 m, median 159.36768470033894 m and p25
+137.33823020012505 m. Only p25 misses, by 2.6617697998749463 m.
+The low point is on the base, 508.6021885049522 m from a mapped road.
+Snow is 230 cm on G02-22 and 205 cm on G02-12. Both pass v2 and fail v1.
+The terrain-only cat line (1.7703443712397882 km, maximum 24.988674334287253°)
+and a connected return avoid steep cells. Above 35° the share is
+44.19184676202472% and the longest sustained section is 102.63961030678932 m.
+Above the return, 136197 m² exceed 30° with a 206.22034611053297 m run.
+Avalanche exposure needs field review. The tested T-bar fails clearance.
+
+No mapped buildings, residential overlap or ski-area overlap on the four lots.
+The nearest mapped operating area, 須原スキー場, is 3705.404890441545 m away.
+Resort or club ownership, common ownership, subdivision, assessed value,
+winter access and availability are unknown. Keep title and prefectural-forest
+checks open. No contact. The card awaits shared inventories
+(`story_regen_pending`). Direct centroid distances are 30.0 km to Tanaka
+Airstrip, 74.9 km to Niigata Airport (public, scheduled and major), 7.9 km
+to 魚沼市 and 23.5 km to 長岡市. See the belt sweep rows for routes,
+per-lot checks, every adjoining contact and distances for both alternatives.
+Of five distinct neighbours sharing at least 10 m, three have measured
+five-lot expansions. The lots at indexes 223712 and 222846 were screened
+but their combinations fell outside the saved growth search (shared edges
+674.0445988101795 m and 40.970916639717544 m).
+
+**Saved queue.** All 20,145 deferred assemblies across 86 cells were processed
+in their original order using 1,168 new DEM1A tiles. Of 44,861 魚沼市 assemblies,
+8,206 now lack full DEM1A (previously 4,968), none remain deferred and three
+reached discretion at one site. No full pass. The resumed stops were 13,448
+weak return bounds, 3,400 low points outside the base, 3,238 incomplete DEMs,
+33 failed returns and 23 relief failures, plus the three held variants.
+
+**月岡.** Advisory canopy (Meta/WRI 1 m, imagery 2018-11-04): return 50/1068 sampled pixels under 2 m. Ski-through very likely needs clearing, which is not allowed on 622-1. Site visit decides.
+The control remains pass · registry hold, class 0. The visit is unsent.
+
+**Sensitivity.** Additional connected sites with measured medians and p25,
+excluding the existing 月岡 and 須川 sites. No gates changed.
+
+| Median m | Fixed p25 140 m | Paired p25 m | Paired extra | Also clear mapped checks | Fully verified | Unresolved paired bounds (assemblies) |
+|---|---|---|---|---|---|---|
+| 150 | 0 | 140 | 0 | 0 | 0 | 0 |
+| 145 | 0 | 135 | 0 | 0 | 0 | 0 |
+| 140 | 0 | 130 | 0 | 0 | 0 | 31 |
+| 135 | 0 | 125 | 1 | 0 | 0 | 123 |
+| 130 | 0 | 120 | 1 | 0 | 0 | 1787 |
+| 120 | 0 | 110 | 6 | 5 | 0 | 1970 |
+
+**Open evidence.** See `snowrecon_honshu_closeout.json` for fingerprints,
+town counts and locations. One-metre coverage or survey is missing for
+36,515 northern AMX and 20,974 belt assemblies. Priorities include 十日町市,
+津南町 (5,174/8,907), 白川村 and 飛騨市. The 204 coarse roots and 1,350
+coarse assemblies in the 140–145 m band remain unresolved. Retry MOJ 2026
+for 山形市 and 19 windows when CKAN recovers (503 at 2026-12-31 02:56:39 UTC).
+The 38 arbitrary-coordinate windows need 地積測量図 or survey. 月岡 needs
+registry, prefectural forest, plowing and a visit. The snow floor, return
+threshold and partial-lot base decisions remain open.
+
+## Original snowbelt root sweep and 月岡 canopy (before the 魚沼市 continuation)
+
+Among DEM1A measurements in 26 pinned Chubu towns, no near miss qualified
+for discretion and no assembly passed.
+The 12,017 town-cell records include 3,407 qualifying records. We checked whole
+numbered lots, including those crossing cell edges. 36,020 eligible base lots
+yielded 2,028 roots with at least 145 m of measured DEM5A span including their
+first neighbours. The 16-wide search generated 74,894 distinct assemblies of
+one to five lots. DEM5A only screened terrain. A weak return bound means five
+of the sixteen grids were already below 135 m, enough to rule out discretion.
+
+Coverage is incomplete. **20,145 魚沼市 assemblies reached the 45-minute limit**
+and 17,736 assemblies lacked complete DEM1A. Another 1,350 assemblies and 204 roots with DEM5A spans
+from 140 m to below 145 m are unresolved near misses. The coarse model
+underestimated relief by up to about 4 m in calibration. The remaining
+35,663 assemblies stopped at other checks. See `snowrecon_honshu_belt_sweep.json` for indexed assemblies,
+root links, missing tile areas, partial screens and deferred roots per cell.
+`searched_now` means the lot inventory was checked, even for empty cells.
+`searched_before` means a numbered lot in the cell appears in a prior assembly.
+The only exact assembly match, 6ed32976 in 魚沼市, reproduced the original
+no-DEM stop at 0.5077360277865488 coverage. Six invalid OSM building areas in
+the regional extract could not be placed. Resort affiliation, assessed values,
+common ownership and rights remain unknown without the relevant records.
+
+**1 m data requests.** Prioritize 十日町市 (3,126/3,772 assemblies incomplete),
+白川村 (3,182/3,903) and 飛騨市 (243/246). Resume deferred 魚沼市 indexes
+separately. CKAN still returned HTTP 503 on December 31. Other open questions
+include coordinate-bearing survey plans, the Honshu snow floor and partial-lot
+bases. No changes to admission or snow policy.
+
+**月岡.** The positive control reproduced the pass on 622-2 and 622-1.
+Meta/WRI estimates closed canopy across the 622-1 sections of all four
+options. On the selected lines, 50 of 1,068 return pixels and 129 of 1,472
+climb pixels were below 2 m. The imagery dates to 2018-11-04. This model
+cannot establish skiable spacing. Check in person with permission, verify
+plowing, and maintain the registry and prefectural-forest holds.
+See `snowrecon_tsukioka_canopy.json` and its source manifest for trace lengths,
+exact shares and attribution. No inquiries were sent.
+
 ## DEM5A triage of AMX DEM gaps
 
 **Decision for Edmund.** Keep DEM1A for admission in Japan. Where 1 m coverage
