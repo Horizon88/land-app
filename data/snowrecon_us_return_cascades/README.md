@@ -1,5 +1,9 @@
 # Return-first search in eastern Oregon and the Cascades
 
+**Regional verdict pending_regate (v20.74)**
+
+The earlier mask excluded the Sweet Grass benchmark. Regional conclusions are suspended until the corrected search runs.
+
 [Phone inspector](../../docs/snowrecon_us/return-cascades/index.html) · 31 December 2026
 
 **All 40 shortlisted routes lie on public land, including their bases.** PAD-US and BLM SMA agree on full coverage. SMA identifies 37 Forest Service routes and three National Park Service routes. The paths share 14 distinct endpoints. The 40 ranks are terrain comparisons, not 40 independent properties. The remaining 4,248 routes have no land decision.

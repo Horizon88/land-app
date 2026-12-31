@@ -648,6 +648,7 @@ def publish():
     save(
         OUT / "handoff.json",
         dict(
+            regional_verdict="pending_regate",
             blocks=[],
             measured=[],
             rule7=[],

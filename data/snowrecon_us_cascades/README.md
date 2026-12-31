@@ -1,8 +1,12 @@
 # Cascades return checks and Baker boundary review
 
+**Regional verdict pending_regate (v20.74)**
+
+The earlier mask excluded the Sweet Grass benchmark. Regional conclusions are suspended until the corrected search runs.
+
 [Phone inspector](../../docs/snowrecon_us/cascades/index.html) · 31 December 2026
 
-**No new leads.** The strongest 10 m estimate in Whatcom was 227.08102314283065 m. The corresponding layout returned 68.308837890625 m on lidar. The longest measured return among all 15 was 89.9600830078125 m in Kittitas, 60.0399169921875 m below 150 m. Every layout missed the return gate independently of steepness.
+The strongest 10 m estimate in Whatcom was 227.08102314283065 m. The corresponding layout returned 68.308837890625 m on lidar. The longest measured return among all 15 was 89.9600830078125 m in Kittitas, 60.0399169921875 m below 150 m. Every layout missed the return gate independently of steepness.
 
 ## Baker first
 
