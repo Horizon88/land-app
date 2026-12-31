@@ -133,8 +133,18 @@ def packet(r, pair):
     if county=="Sweet Grass":
         lines.append("- [Prior recorder scope](../../snowrecon_records_requests/sweet_grass_recorder.md) · retain sections 5, 7, 8, 9 and 17 in the instrument search.")
     lines += ["", "## Cross-reference", "", "| Office | Site and lots above | Open item | Question | Replaces |", "|---|---|---|---|---|"]
+    if county=="Bonner":
+        lines.insert(lines.index("## Cross-reference"),"[Parcel review and boundary measurements](../bonner2/review.json) · [Manual checks](../bonner2/README.md)\n")
     requests = []
     for item, (office, question) in QUESTIONS.items():
+        if county=="Bonner":
+            question += {
+                "legal access":" Distinguish timber-only rights from access for paying visitors.",
+                "winter road":" Identify which county-maintained sections receive snow service and where the route leaves that network.",
+                "deed and exchange limits":" Reconcile the Idaho endowment and acquisition-deed strips along the southwest edge with the survey and any state or Panhandle forest exchange.",
+                "conservation easements":" Include any private land-trust filings and the recorded plat or planned-unit conditions if applicable.",
+                "owner type":" Provide class only for any recorded resort, club or development affiliation and identify the office holding the current private-base and permit maps.",
+            }.get(item,"")
         origins = []
         if item in ("legal access","winter road"):
             if road.exists():
@@ -162,6 +172,27 @@ def add_gallatin(cards):
     card = cards[w2.SITE]
     card["lines"].extend(w2.lines(read(w2.OUT / "audit.json")))
     card["contacts"] = "snowrecon_us/gallatin-w2/audit.json"
+
+
+def bonner_card(card):
+    report=read(OUT.parent/"bonner2"/"review.json")
+    checks=report["rule7"]
+    resort=report["rule10"]
+    flags=resort["flags"]
+    strip=checks["title"]["state_boundary"]
+    assert resort["outcome"]=="unresolved" and flags["built_on"]=="none" and flags["high_assessed_value"] is False
+    card["lines"]=[
+        report["lot"]+" · 8 adjoining lots, none with the same recorded owner.",
+        "Rule 10 · unresolved. Verify operator affiliation, permit limits and planned-unit status.",
+        f"Nearest mapped ski area {resort['nearest_mapped']['distance_m']/1000:.3f} km away. No recorded subdivision hit.",
+        f"One timber or resource company · no Microsoft footprint · ${flags['value']:,} assessed, {flags['ratio']}× class median per hectare.",
+        f"Endowment edge {strip['trust']['max_depth_m']} m deep ({strip['trust']['area_m2']} m²). Acquisition deed edge {strip['deeds']['max_depth_m']} m ({strip['deeds']['area_m2']} m²). Exclude strips. Deed and exchange terms unknown.",
+        "Easements · 0% on NCED and PAD-US. No verified statewide layer.",
+        f"Legal access and plowing unknown on the {checks['winter']['total_m']} m approach. County maintenance does not establish winter service.",
+        "Sale unknown · no listing match within 250 m in the 31 Dec 2026 screen.",
+        card["lines"][-1],
+    ]
+    card["evidence"]="snowrecon_us/bonner2/review.json"
 
 
 def publish(root):
@@ -204,6 +235,7 @@ def publish(root):
             card["heading"]="Pair scenario · US #5"
             card["evidence"]="snowrecon_us/broadwater/audit.json"
     add_gallatin(cards)
+    bonner_card(cards[prev.ROWS[1]["id"]])
     t.save(OUT/"cards.json",cards)
 
 

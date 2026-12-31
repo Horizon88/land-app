@@ -1,0 +1,786 @@
+{
+  "id": "NW-ID-RP57N03W030001A",
+  "lot": "RP57N03W030001A",
+  "checked_on": "2026-12-31",
+  "neighbours": {
+    "result": "no_eligible_neighbours",
+    "ledger": "data/snowrecon_us_blocks_ut_nv_id/adjacency.json",
+    "contacts": {
+      "RP57N03W022400A": {
+        "basis": "different_owner",
+        "contact": "corner",
+        "contact_m": 0.0,
+        "overlap_m2": 0.0,
+        "reason": "corner only"
+      },
+      "RP57N03W040001A": {
+        "basis": "different_owner",
+        "contact": "edge",
+        "contact_m": 790.084728794955,
+        "overlap_m2": 0.0,
+        "reason": "different_owner"
+      },
+      "RP57N03W090003A": {
+        "basis": "different_owner",
+        "contact": "corner",
+        "contact_m": 0.0,
+        "overlap_m2": 0.0,
+        "reason": "corner only"
+      },
+      "RP57N03W100003A": {
+        "basis": "different_owner",
+        "contact": "overlap",
+        "contact_m": 3203.959845622394,
+        "overlap_m2": 7.110491766853571,
+        "reason": "different_owner"
+      },
+      "RP57N03W110005A": {
+        "basis": "different_owner",
+        "contact": "corner",
+        "contact_m": 0.0,
+        "overlap_m2": 0.0,
+        "reason": "corner only"
+      },
+      "RP58N03W350001A": {
+        "basis": "different_owner",
+        "contact": "edge",
+        "contact_m": 1382.304696839333,
+        "overlap_m2": 0.0,
+        "reason": "different_owner"
+      },
+      "RP58N03W360001A": {
+        "basis": "different_owner",
+        "contact": "edge",
+        "contact_m": 211.62809923322712,
+        "overlap_m2": 0.0,
+        "reason": "different_owner"
+      },
+      "RP57N03W024800A": {
+        "basis": "different_owner",
+        "contact": "edge",
+        "contact_m": 788.7751584531677,
+        "overlap_m2": 0.0,
+        "reason": "different_owner"
+      }
+    }
+  },
+  "rule10": {
+    "outcome": "unresolved",
+    "missing": [
+      "Operating permit or private base perimeter unverified (USFS EDW and independent PUD layer unavailable)",
+      "Affiliation not checked (sosbiz.idaho.gov challenge)"
+    ],
+    "affiliation": "not_checked",
+    "operating_boundary_m": null,
+    "nearest_mapped": {
+      "kind": "ski",
+      "osm": "way/1388583977",
+      "distance_m": 4505.4607084242
+    },
+    "operating_directory": {
+      "operating_points": 9,
+      "distinct_named": 5,
+      "direct_match": false
+    },
+    "osm": [
+      {
+        "url": "https://download.geofabrik.de/north-america/us/idaho/idaho-261230.osm.pbf",
+        "sha256": "7d1d194aeec27ea795f80f937c6efc3acefc6cdc592441ce09d648d577606a60",
+        "as_of": "2026-12-30T21:21:26Z",
+        "features": [
+          {
+            "kind": "ski",
+            "osm": "way/1388583977",
+            "distance_m": 4505.4607084242
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/507234137",
+            "distance_m": 9695.225004836631
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1568920639",
+            "distance_m": 19418.600803055848
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/303797856",
+            "distance_m": 22972.620034830077
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18491758",
+            "distance_m": 26686.645981315993
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18609832",
+            "distance_m": 28367.070059979418
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1251526197",
+            "distance_m": 30901.243760033765
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18639213",
+            "distance_m": 35695.81977493042
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/15697731",
+            "distance_m": 39465.88133284869
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/11344747",
+            "distance_m": 43360.07824544633
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/385624258",
+            "distance_m": 48841.33000903072
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/12941945",
+            "distance_m": 50026.92243903522
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/1109588",
+            "distance_m": 58660.03825799856
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/296578169",
+            "distance_m": 60596.26779880181
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1096401749",
+            "distance_m": 60950.52388167228
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/256631027",
+            "distance_m": 62774.78156727765
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/14375935",
+            "distance_m": 65286.9008280632
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1225799513",
+            "distance_m": 66058.68620103417
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/3944799",
+            "distance_m": 67219.64119018347
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/9714076",
+            "distance_m": 67229.02805561681
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/289925210",
+            "distance_m": 67582.05339490015
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/500518894",
+            "distance_m": 69589.07674417012
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/444190701",
+            "distance_m": 71037.54635470611
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18000813",
+            "distance_m": 76144.33651259677
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18148533",
+            "distance_m": 86592.28818162353
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/18094852",
+            "distance_m": 88840.55154462605
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/271244232",
+            "distance_m": 91906.95553757796
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/271285226",
+            "distance_m": 93604.5461886332
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1085449126",
+            "distance_m": 94462.95662186171
+          },
+          {
+            "kind": "ski",
+            "osm": "way/1263732068",
+            "distance_m": 94516.102456332
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/875676411",
+            "distance_m": 95338.4666919441
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/271032790",
+            "distance_m": 97996.23673898513
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/13691362",
+            "distance_m": 99570.94618321281
+          }
+        ],
+        "pistes": [],
+        "reference_count": 35,
+        "exact_name_hit": false
+      },
+      {
+        "url": "https://download.geofabrik.de/north-america/us/washington/washington-261230.osm.pbf",
+        "sha256": "9d41f85eb1471a19d0d915fdad5309cc0ecfa614533f7f9da6f428d374b104f1",
+        "as_of": "2026-12-30T21:21:26Z",
+        "features": [
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1242596698",
+            "distance_m": 45277.18459789296
+          },
+          {
+            "kind": "ski",
+            "osm": "way/1263733813",
+            "distance_m": 50700.346391763684
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1238962079",
+            "distance_m": 59233.33384088372
+          },
+          {
+            "kind": "ski",
+            "osm": "way/884007908",
+            "distance_m": 61759.03826484225
+          },
+          {
+            "kind": "ski",
+            "osm": "way/1460647091",
+            "distance_m": 62843.066573808246
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/301730123",
+            "distance_m": 67192.90295608663
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/879487387",
+            "distance_m": 70288.06362029501
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1451804150",
+            "distance_m": 75731.81515100415
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/17823956",
+            "distance_m": 76306.12473790594
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/458994871",
+            "distance_m": 77406.21631091405
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/202252172",
+            "distance_m": 77431.34545820895
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/227220118",
+            "distance_m": 77838.439561672
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/445694804",
+            "distance_m": 78591.70478148526
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/927264982",
+            "distance_m": 80040.12818076459
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/17655349",
+            "distance_m": 80503.33718095608
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1012353505",
+            "distance_m": 80970.02769470647
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/224019150",
+            "distance_m": 81090.31610749359
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/20993502",
+            "distance_m": 83719.59793018407
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1029164046",
+            "distance_m": 86560.10779022533
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/373534159",
+            "distance_m": 89380.09115567883
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/243358076",
+            "distance_m": 89451.59593690399
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/224776655",
+            "distance_m": 89819.0641848139
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/224773587",
+            "distance_m": 92780.95630546406
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/39515903",
+            "distance_m": 93063.46561967154
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/227232050",
+            "distance_m": 93977.64761097835
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/1003640127",
+            "distance_m": 96254.21253411983
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "way/124393386",
+            "distance_m": 98976.15715058586
+          }
+        ],
+        "pistes": [],
+        "reference_count": 31,
+        "exact_name_hit": false
+      },
+      {
+        "url": "https://download.geofabrik.de/north-america/us/montana/montana-261230.osm.pbf",
+        "sha256": "84a55d1273ff352fd223afe4879028ca203a95b4397552d1d61cea6ea5caa879",
+        "as_of": "2026-12-30T21:21:26Z",
+        "features": [
+          {
+            "kind": "ski",
+            "osm": "way/1373582640",
+            "distance_m": 81443.09143354047
+          },
+          {
+            "kind": "club_or_recreation",
+            "osm": "relation/13281751",
+            "distance_m": 82759.26767760524
+          }
+        ],
+        "pistes": [
+          {
+            "relation": 5264397,
+            "distance_m": 81471.82931285168,
+            "members": 28,
+            "mapped": 28
+          }
+        ],
+        "reference_count": 2,
+        "exact_name_hit": false
+      }
+    ],
+    "flags": {
+      "where": "propclsdescr='106- Productivity forest land'",
+      "rows": 2732,
+      "eligible": 2732,
+      "median_per_ha": 1455.1953355485707,
+      "triggers": [],
+      "value": 288877,
+      "acres": 859.8,
+      "per_ha": 830.2286727388965,
+      "ratio": 0.5705273047937045,
+      "high_assessed_value": false,
+      "built_on": "none",
+      "positive_fields": [],
+      "footprint_m2": 0,
+      "improvements": {}
+    }
+  },
+  "county": {
+    "zoning": {
+      "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/ZoningLanduse_Public/MapServer/2",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "zonedesc",
+      "envelope_features": 6,
+      "intersections": 5,
+      "classes": [
+        {
+          "code": "Agricultural/forestry 20 (A/f-20)",
+          "area_m2": 12500.435881988378
+        },
+        {
+          "code": "Forest 40 (F)",
+          "area_m2": 6666.26640770053
+        },
+        {
+          "code": "Agricultural/forestry 20 (A/f-20)",
+          "area_m2": 3374208.3976597125
+        },
+        {
+          "code": "Agricultural/forestry 20 (A/f-20)",
+          "area_m2": 20.758194867201553
+        },
+        {
+          "code": "Agricultural/forestry 20 (A/f-20)",
+          "area_m2": 564.5373343826234
+        }
+      ]
+    },
+    "land_use": {
+      "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/ZoningLanduse_Public/MapServer/1",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "landusedesc",
+      "envelope_features": 6,
+      "intersections": 5,
+      "classes": [
+        {
+          "code": "Ag/Forest Land (10-20 AC)",
+          "area_m2": 12500.435881988378
+        },
+        {
+          "code": "Remote Ag/Forest (40+ AC)",
+          "area_m2": 6666.26640770053
+        },
+        {
+          "code": "Prime Ag/Forest Land (20+ AC)",
+          "area_m2": 3374208.3976597125
+        },
+        {
+          "code": "Prime Ag/Forest Land (20+ AC)",
+          "area_m2": 20.758194867201553
+        },
+        {
+          "code": "Prime Ag/Forest Land (20+ AC)",
+          "area_m2": 564.5373343826234
+        }
+      ]
+    },
+    "plats": {
+      "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Cadastral_Public/MapServer/3",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "subdivision_name",
+      "envelope_features": 0,
+      "intersections": 0,
+      "resort_term": false
+    },
+    "maintenance": {
+      "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Transportation_Public/MapServer/4",
+      "bbox": [
+        -116.6991277992397,
+        48.27929600054707,
+        -116.55231300054709,
+        48.31053063009573
+      ],
+      "field": "OBJECTID",
+      "envelope_features": 12,
+      "intersections": 0,
+      "approach_m": 14920.258711539685,
+      "within_5m_m": 6242.494127459062,
+      "nearest_lot_m": 2304.050578304331
+    },
+    "forest_roads": {
+      "url": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Transportation_Public/MapServer/5",
+      "bbox": [
+        -116.6991277992397,
+        48.27929600054707,
+        -116.55231300054709,
+        48.31053063009573
+      ],
+      "field": "oper_maint_level",
+      "envelope_features": 0,
+      "intersections": 0,
+      "approach_m": 14920.258711539685,
+      "within_5m_m": 0.0,
+      "nearest_lot_m": null
+    },
+    "trust": {
+      "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/State_Ownership/FeatureServer/0",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "OBJECTID",
+      "envelope_features": 1,
+      "intersections": 1
+    },
+    "deeds": {
+      "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Land_Use_Activities/FeatureServer/17",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "OBJECTID",
+      "envelope_features": 3,
+      "intersections": 1
+    },
+    "easements": {
+      "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Land_Use_Activities/FeatureServer/16",
+      "bbox": [
+        -116.69674309,
+        48.309489556,
+        -116.675065879,
+        48.328713492
+      ],
+      "field": "OBJECTID",
+      "envelope_features": 1,
+      "intersections": 0
+    }
+  },
+  "rule7": {
+    "owner_type": {
+      "class": "timber_or_resource_company",
+      "count": 1,
+      "source": "https://cloudgis.bonnercountyid.gov/server/rest/services/Map_Services/Cadastral_Public/MapServer/0",
+      "check": "checked"
+    },
+    "title": {
+      "patent_search": "https://glorecords.blm.gov/PatentSearch/Default.aspx",
+      "patent_scope": "unverified",
+      "glo_http": 401,
+      "deed": "not_available_public",
+      "recorder": "https://erecorderpublic.bonnercountyid.gov/bonnerweb/search/DOCSEARCH98S5",
+      "exchange": {
+        "acquisitions": {
+          "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1",
+          "intersections": 0
+        },
+        "sales": {
+          "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Sales_Historic/FeatureServer/4",
+          "intersections": 0
+        },
+        "forest_exchange": {
+          "url": "https://services6.arcgis.com/cGI8zn9Oo7U9dF6z/arcgis/rest/services/USFS_NEPA_ProjectBoundaries_2020/FeatureServer/0",
+          "intersections": 0
+        }
+      },
+      "exchange_terms": "unknown",
+      "subsurface": {
+        "oil_gas": {
+          "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Oil_and_Gas_Leases/FeatureServer/0",
+          "status": "checked",
+          "active_overlap": false
+        },
+        "mining": {
+          "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Mining_Claims_Not_Closed/FeatureServer/0",
+          "status": "checked",
+          "active_overlap": false
+        },
+        "geothermal": {
+          "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Geothermal_Leases/FeatureServer/0",
+          "status": "checked",
+          "active_overlap": false
+        },
+        "state": {
+          "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Land_Use_Activities/FeatureServer/14",
+          "status": "checked",
+          "active_overlap": false
+        },
+        "estate": {
+          "url": "https://gis.blm.gov/idarcgis/rest/services",
+          "status": "not_checked",
+          "active_overlap": null
+        }
+      },
+      "state_boundary": {
+        "trust": {
+          "area_m2": 104.58830428747243,
+          "max_depth_m": 0.8212384949812055,
+          "fraction": 3.0816006110973656e-05,
+          "status": "strip",
+          "bounds_utm11": [
+            522485.0423551494,
+            5350754.148709363,
+            522486.7410132206,
+            5351008.035457549
+          ],
+          "category": "public school endowment"
+        },
+        "deeds": {
+          "area_m2": 103.05244916620283,
+          "max_depth_m": 0.8151633593961618,
+          "fraction": 3.036348017009479e-05,
+          "status": "strip",
+          "bounds_utm11": [
+            522485.04877666873,
+            5350754.148737132,
+            522486.73491785774,
+            5351006.171677845
+          ],
+          "category": "acquisition deed"
+        }
+      },
+      "restrictions": "unknown",
+      "check": "checked"
+    },
+    "conservation": {
+      "lots": [
+        "RP57N03W030001A"
+      ],
+      "state": "ID",
+      "easement_label": "not_verifiable",
+      "percentage": 0,
+      "layer": "NCED",
+      "holder_class": [
+        "unknown"
+      ],
+      "terms_verified": false,
+      "checked_layers": {
+        "NCED": {
+          "pct": 0,
+          "holder_class": [
+            "unknown"
+          ]
+        },
+        "PAD-US": {
+          "pct": 0.0,
+          "overlap_m2": 0.0,
+          "area_m2": 3396630.6279211985,
+          "holder_class": [
+            "unknown"
+          ]
+        }
+      },
+      "open_items": [],
+      "check": "checked"
+    },
+    "winter": {
+      "legal": "no_public_access_found",
+      "total_m": 14920.258711537464,
+      "plowed_m": 0,
+      "unknown_m": 14920.258711537464,
+      "network": [
+        "data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json",
+        "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+        "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+        "https://github.com/Horizon88/land-app/blob/7dc350f882d5d9fbe03bb8beb4a827240e2d333d/data/snowrecon_us_due_diligence/NW-ID-RP57N03W030001A.json"
+      ],
+      "winter": "unknown",
+      "crossing_count": 44,
+      "chain": "../top5-dd/NW-ID-RP57N03W030001A.json",
+      "check": "checked"
+    },
+    "sale": {
+      "result": "no_listing_found_in_repo_sources",
+      "listed_count": 0,
+      "checked_on": "2026-12-31",
+      "radius_m": 250,
+      "site_acres": 839.326035750202,
+      "sources": [
+        {
+          "file": "docs/listings.json",
+          "sha256": "e62929ca3cc623ced134c42940dd23514305d857de2c8fc26b30df9ade55ecea"
+        },
+        {
+          "file": "docs/shards/usa.06850b37e8bc24a85e629b52b0dfb9c21843a6179493c2c51afa32e0708b784f.json",
+          "sha256": "06850b37e8bc24a85e629b52b0dfb9c21843a6179493c2c51afa32e0708b784f"
+        },
+        {
+          "file": "data/raw/redfin_akmt_rest.json.gz",
+          "sha256": "1086e07418d8ea382d8b92eeea02aa764f70ea42a2207c305955da459fa738a4"
+        },
+        {
+          "file": "data/raw/redfin_us_rest.json.gz",
+          "sha256": "e177992b89ae58d1f68c2f97d628f55ecfb7d2d77af665d95d7a9aeea11da78f"
+        }
+      ],
+      "matches": [],
+      "availability": "unknown",
+      "walled": [
+        "www.landwatch.com",
+        "www.land.com",
+        "www.landsearch.com"
+      ],
+      "check": "checked"
+    }
+  },
+  "rule9": {
+    "centroid_lon_lat": [
+      -116.68591245717451,
+      48.319048920900386
+    ],
+    "origin": [
+      -116.6859125,
+      48.3190489
+    ],
+    "km": {
+      "strip": 9.6,
+      "public": 9.6,
+      "airline": 100.3,
+      "major": 431.6,
+      "town": 8.7,
+      "city50k": 69.0,
+      "city100k": 83.6
+    }
+  }
+}
