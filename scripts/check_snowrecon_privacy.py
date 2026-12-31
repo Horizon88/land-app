@@ -2093,7 +2093,7 @@ def check_crb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "6eea7393d32f2d4ff1d3e06fc804130b0a30580de43984a8f96363a0c04cf19c", "Run 136 evidence")
+    require(digest.hexdigest() == "2cb26a090717fc918e0048cbeffbe555f881298953ec4276f283b300abb540d6", "Run 136 evidence")
 
 
 def check_return_definition():
@@ -2110,7 +2110,7 @@ def check_return_definition():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "9f72f380a82f0d6c120a69deb3ba53399d733b3a3a636661f72ab81c69da8e65", "Run 135 evidence")
+    require(digest.hexdigest() == "486b4d2b61a6811df1473f2a45e982bf635ce58a699266bfda53759933c08283", "Run 135 evidence")
 
 
 def check_p1_wholesite():

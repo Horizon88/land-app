@@ -1715,8 +1715,8 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,8c224f94183a67d359a88987b5f459c4b766d20f80353da87a1a5362f34c4e54,Japan,capacity-new-sites,R99-13ad02926dfd,partial,fail,113.63583347799346,fail,104.07995715927763,103.6739846284016,lidar_search,False,,,2.6
 ,80d5845892653222a44663381f12fd438f99b74a93ff6c05669c6f387d0adb0b,Japan,capacity-new-sites,R99-8f38fa2177c5,partial,fail,183.98214354111406,pass,183.98214354111406,183.79738870018795,lidar_search,False,,,4.6
 ,carson,USA,carson,NV-CARSONCITY-702111--702112,none,pending,,pending,,,context_only,False,pending_lidar,,
-,sweetgrass.json + close.json,USA,central-mt,MT-4794AFC2C63919B1,passed,pending,480.4497624064902,pending,,,context_only,False,pending_lidar • three-lot benchmark needs native grids,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,central-mt,MT-510D28D0A6A517B8,passed,pending,440.5414495366376,pass,440.5414495366376,,lidar_route_lower_bound,False,stored lidar route only,,11
+,sweetgrass.json + close.json,USA,central-mt,MT-4794AFC2C63919B1,passed,pending,480.4497624064902,pass (single-profile lower bound),480.4497624064902,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 480.4497624064902 m • no grid p25,,12
+,snowrecon_us_lidar_audit_mtwy.json,USA,central-mt,MT-510D28D0A6A517B8,passed,pending,440.5414495366376,pass (single-profile lower bound),440.5414495366376,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 440.5414495366376 m • no grid p25,,11
 ,central-mt,USA,central-mt,MT-5A65C62982226D55,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,central-mt,USA,central-mt,MT-6A39664930F41ED9,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,central-mt,USA,central-mt,MT-8591587811711CF3,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -1740,26 +1740,26 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,08e511b65e38f93e7abf59bd795b683d7a308f78f2193f051c314d017f7c0039,Japan,clearable,HR1-15,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
 ,5c1dc9723c947c706547ebd14b87359c4e0fd94cb263155fa1c5b2a7c7684b11,Japan,clearable,E18-10,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
 ,8df3d1bd116108e9483c837eddc4a1f6f55d6beceec8fe92eac7c3fe3724b9a2,Japan,clearable,W7-02,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N05E253000,failed,pending,111.56033080822348,pending,111.56033080822348,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N05E361200,failed,pending,101.81419670562384,pending,101.81419670562384,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP40N03E031200,failed,pending,56.05928327680595,pending,56.05928327680595,,lidar_route_lower_bound,False,stored lidar route only,,1.4
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N03E090001,failed,pending,60.486134311838,pending,60.486134311838,,lidar_route_lower_bound,False,stored lidar route only,,1.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP41N03E320001,failed,pending,78.62443923456992,pending,78.62443923456992,,lidar_route_lower_bound,False,stored lidar route only,,2
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N05E253000,failed,pending,111.56033080822348,pending,111.56033080822348,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 111.56033080822348 m • no grid p25,,2.8
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N05E361200,failed,pending,101.81419670562384,pending,101.81419670562384,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 101.81419670562384 m • no grid p25,,2.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP40N03E031200,failed,pending,56.05928327680595,pending,56.05928327680595,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 56.05928327680595 m • no grid p25,,1.4
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP39N03E090001,failed,pending,60.486134311838,pending,60.486134311838,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 60.486134311838 m • no grid p25,,1.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP41N03E320001,failed,pending,78.62443923456992,pending,78.62443923456992,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 78.62443923456992 m • no grid p25,,2
 ,clearwater,USA,clearwater,CW-ID-RP37N05E120001,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,clearwater,USA,clearwater,CW-ID-RP37N05E070002,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP40N03E090001,failed,pending,91.6207527147611,pending,91.6207527147611,,lidar_route_lower_bound,False,stored lidar route only,,2.3
+,snowrecon_us_lidar_audit_idwanv.json,USA,clearwater,CW-ID-RP40N03E090001,failed,pending,91.6207527147611,pending,91.6207527147611,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 91.6207527147611 m • no grid p25,,2.3
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042620102100000-25042629101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25042620101010000-25042620102100000,failed,pending,94.87245096853131,pending,94.87245096853131,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25033717101010000-25033717301010000-25033717401010000,failed,pending,48.40071840986127,pending,48.40071840986127,,lidar_route_lower_bound,False,stored lidar route only,,1.2
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-49025807301010000,passed,pending,175.83996464747995,pass,175.83996464747995,,lidar_route_lower_bound,False,stored lidar route only,,4.4
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06060103101010000,failed,pending,143.97191262479114,pending,143.97191262479114,,lidar_route_lower_bound,False,stored lidar route only,Median 143.97191262479114 m · 6.028087375208855 m under 150 m,3.6
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06090623101010000,failed,pending,120.44729706112356,pending,120.44729706112356,,lidar_route_lower_bound,False,stored lidar route only,,3
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06090614101010000,passed,pending,150.36702512332295,pass,150.36702512332295,,lidar_route_lower_bound,False,stored lidar route only,,3.8
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-49070216101010000,failed,pending,124.63188444694713,pending,124.63188444694713,,lidar_route_lower_bound,False,stored lidar route only,,3.1
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25042620101010000-25042620102100000,failed,pending,94.87245096853131,pending,94.87245096853131,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 94.87245096853131 m • no grid p25,,2.4
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25033717101010000-25033717301010000-25033717401010000,failed,pending,48.40071840986127,pending,48.40071840986127,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 48.40071840986127 m • no grid p25,,1.2
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-49025807301010000,passed,pending,175.83996464747995,pass (single-profile lower bound),175.83996464747995,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 175.83996464747995 m • no grid p25,,4.4
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06060103101010000,failed,pending,143.97191262479114,pending,143.97191262479114,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 143.97191262479114 m • no grid p25,Median 143.97191262479114 m · 6.028087375208855 m under 150 m,3.6
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06090623101010000,failed,pending,120.44729706112356,pending,120.44729706112356,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 120.44729706112356 m • no grid p25,,3
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-06090614101010000,passed,pending,150.36702512332295,pass (single-profile lower bound),150.36702512332295,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 150.36702512332295 m • no grid p25,Discretion review • single-profile lower bound 150.36702512332295 m • 0.36702512332294646 m above 150 m • p25 unmeasured,3.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-49070216101010000,failed,pending,124.63188444694713,pending,124.63188444694713,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 124.63188444694713 m • no grid p25,,3.1
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042629101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042617301110000-25042620101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042620401100000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25042617301100000-25042620101010000,failed,pending,94.87245096853131,pending,94.87245096853131,,lidar_route_lower_bound,False,stored lidar route only,,2.4
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25042617301100000-25042620101010000,failed,pending,94.87245096853131,pending,94.87245096853131,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 94.87245096853131 m • no grid p25,,2.4
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042620102060000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042620201800000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042620101010000-25042620201830000,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -1796,12 +1796,12 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,colorado,USA,colorado,CO-4A36487A1FDE499A,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,colorado,USA,colorado,CO-FA9C6B863AAD0372,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,7637e481b135ba9cf09de40922e706889b3dad8127dc9022b9e7349309f125e9,Japan,decisions,HB-031,partial,fail,164.51641008410087,pass,164.5163714795173,164.34905852046694,lidar_search,False,,,4.1
-,b073d42f6268f8e2c604b2c18bdcddfa606e28a55d7f27b9f3b6f2275ca2d292,Japan,decisions,HB-034,conditional,fail,118.29608751556005,pending,16.35,,lidar_route_lower_bound,False,stored lidar route only,,0.4
+,b073d42f6268f8e2c604b2c18bdcddfa606e28a55d7f27b9f3b6f2275ca2d292,Japan,decisions,HB-034,conditional,fail,118.29608751556005,pending,16.35,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 16.35 m • no grid p25,,0.4
 ,9a4fa91ddaac5127974061a9daf60178889dfebcf6cccdeba4d0ae4d442d14cf,Japan,decisions,HB-021,partial,fail,140.77796314337704,fail,140.56274669576524,140.4393432264754,lidar_search,False,,Median 140.56274669576524 m · 9.437253304234758 m under 150 m,3.5
 ,c5411810fcf4ed765f02089e43bdfe84d62458c413aa3b0bb0bddb890943c1f4,Japan,decisions,HB-035,conditional,conditional,122.26378026393928,fail,120.2129897380309,119.68400738433604,lidar_search,False,,,3
 ,9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e,Japan,decisions,HB-029,conditional,fail,140.88774848507174,fail,0.0,0.0,lidar_search,False,,,0
 ,d523c8a75d9ea8df8f8ced50e17cfa4318dfff64ed9b3cc3426191b5446dd84f,Japan,decisions,HB-032,conditional,fail,125.63611489462136,fail,125.63611489462136,125.37312930872028,lidar_search,False,,p25 125.37312930872028 m · 9.62687069127972 m under 135 m,3.1
-,56b82e986ff61e72b246d3a960ce918e28ecad2e8e7a96f2592b92b2b5aea857,Japan,decisions,HB-033,conditional,fail,114.67031133553459,pending,21.29,,lidar_route_lower_bound,False,stored lidar route only,,0.5
+,56b82e986ff61e72b246d3a960ce918e28ecad2e8e7a96f2592b92b2b5aea857,Japan,decisions,HB-033,conditional,fail,114.67031133553459,pending,21.29,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 21.29 m • no grid p25,,0.5
 ,258210c174451d0b52baea29f892969adf9b6556a15458534481ec93cc25ebd6,Japan,decisions,HB-026,conditional,fail,80.37191739435437,fail,80.37191739435437,79.84971050612143,lidar_search,False,,,2
 ,9a474b314aae6499a48dba3e176cc7bbbfdf529147d50d3d7457528bfbf1e0e5,Japan,decisions,HB-025,partial,fail,95.0204925278158,fail,85.21624334021689,84.50668362242261,lidar_search,False,,,2.1
 ,6bdce4a3ab536bb8d8c9a1c3b0a22666723ebc31fb16a9f6925e5d3054bf4155,Japan,discretion-sweep,d32535fca655,partial,fail,89.45237761756195,fail,89.45237761756195,87.78608107423081,lidar_search,False,,,2.2
@@ -1944,13 +1944,13 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,8c224f94183a67d359a88987b5f459c4b766d20f80353da87a1a5362f34c4e54,Japan,fringe,R99-13ad02926dfd,partial,fail,113.63583347799346,fail,104.07995715927763,103.6739846284016,lidar_search,False,,,2.6
 ,80d5845892653222a44663381f12fd438f99b74a93ff6c05669c6f387d0adb0b,Japan,fringe,R99-8f38fa2177c5,partial,fail,183.98214354111406,pass,183.98214354111406,183.79738870018795,lidar_search,False,,,4.6
 ,0d608371d823084d5486e7478ef8545be8de0af50790fb7b3a5586693f9d5004,Japan,fringe,R99-d78acbb0226d,partial,fail,146.97175694269515,fail,44.74240599806515,44.18727526661169,lidar_search,False,,,1.1
-,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-122-ID-773CACE2BBBFCB43,failed,pending,55.34025054523086,pending,55.34025054523086,,lidar_route_lower_bound,False,stored lidar route only,,1.4
+,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-122-ID-773CACE2BBBFCB43,failed,pending,55.34025054523086,pending,55.34025054523086,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 55.34025054523086 m • no grid p25,,1.4
 ,fs-edge,USA,fs-edge,FSE-106-ID-FDEC8870EA4CEF51,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-139-ID-40A0946A066F95A0,failed,pending,96.70136415848498,pending,96.70136415848498,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-29-WY-BD02C28E2ED45C63,review,pending,145.95784802223395,pending,145.95784802223395,,lidar_route_lower_bound,False,stored lidar route only,Median 145.95784802223395 m · 4.0421519777660535 m under 150 m,3.6
-,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-MonteCristo-UT-17B604A7DF525E36,passed,pending,169.88413406979484,pass,169.88413406979484,,lidar_route_lower_bound,False,stored lidar route only,,4.2
-,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-HeberEast-UT-FAC968395B7C95B1,failed,pending,136.13408981966384,pending,136.13408981966384,,lidar_route_lower_bound,False,stored lidar route only,,3.4
-,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-BearRiverPlateau-UT-ABB5F8E5EF30A0E8,failed,pending,133.73669843583028,pending,133.73669843583028,,lidar_route_lower_bound,False,stored lidar route only,,3.3
+,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-139-ID-40A0946A066F95A0,failed,pending,96.70136415848498,pending,96.70136415848498,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 96.70136415848498 m • no grid p25,,2.4
+,snowrecon_us_lidar_fsedge_idwy.json,USA,fs-edge,FSE-29-WY-BD02C28E2ED45C63,review,pending,145.95784802223395,pending,145.95784802223395,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 145.95784802223395 m • no grid p25,Discretion review • single-profile lower bound 145.95784802223395 m • 4.0421519777660535 m below 150 m • p25 unmeasured,3.6
+,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-MonteCristo-UT-17B604A7DF525E36,passed,pending,169.88413406979484,pass (single-profile lower bound),169.88413406979484,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 169.88413406979484 m • no grid p25,,4.2
+,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-HeberEast-UT-FAC968395B7C95B1,failed,pending,136.13408981966384,pending,136.13408981966384,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 136.13408981966384 m • no grid p25,,3.4
+,snowrecon_us_lidar_fsedge_ut.json,USA,fs-edge,FSE-BearRiverPlateau-UT-ABB5F8E5EF30A0E8,failed,pending,133.73669843583028,pending,133.73669843583028,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 133.73669843583028 m • no grid p25,,3.3
 ,fs-edge,USA,fs-edge,FSE-28-MT-BC5A753D7453A623,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-32-MT-4143A39BE946148E,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-34-MT-26204E9DEC3F3986,passed,pending,,pending,,,context_only,False,pending_lidar,,
@@ -1967,11 +1967,11 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,fs-edge,USA,fs-edge,FSE-60-MT-27CD865558395516,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-25-MT-EC986E7600948240,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-28-MT-75AD5B5A6CEF24A3,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-12-MT-16D2032061BC062E,failed,pending,113.43262512092677,pending,113.43262512092677,,lidar_route_lower_bound,False,stored lidar route only,,2.8
+,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-12-MT-16D2032061BC062E,failed,pending,113.43262512092677,pending,113.43262512092677,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 113.43262512092677 m • no grid p25,,2.8
 ,fs-edge,USA,fs-edge,FSE-62-MT-B53E021279E5A915,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-12-MT-FC3215903DD6A835,failed,pending,194.39416811300927,pass,194.39416811300927,,lidar_route_lower_bound,False,stored lidar route only,,4.9
-,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-6-MT-1E4097333C9BD3D8,failed,pending,181.7063317663917,pass,181.7063317663917,,lidar_route_lower_bound,False,stored lidar route only,,4.5
-,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-11-MT-2274857AC2442137,failed,pending,87.34537154752756,pending,87.34537154752756,,lidar_route_lower_bound,False,stored lidar route only,,2.2
+,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-12-MT-FC3215903DD6A835,failed,pending,194.39416811300927,pass (single-profile lower bound),194.39416811300927,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 194.39416811300927 m • no grid p25,,4.9
+,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-6-MT-1E4097333C9BD3D8,failed,pending,181.7063317663917,pass (single-profile lower bound),181.7063317663917,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 181.7063317663917 m • no grid p25,,4.5
+,snowrecon_us_evidence_gaps.json,USA,fs-edge,FSE-11-MT-2274857AC2442137,failed,pending,87.34537154752756,pending,87.34537154752756,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 87.34537154752756 m • no grid p25,,2.2
 ,fs-edge,USA,fs-edge,FSE-46-MT-41533525347E27CA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-34-MT-F4D8C790F82CD27D,passed,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-41-MT-33E4CA344DEABA02,passed,pending,,pending,,,context_only,False,pending_lidar,,
@@ -1986,7 +1986,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,fs-edge,USA,fs-edge,FSE-309-WA-180C68A6D254C193,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-258-ID-9CF6089ED5318D13,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-259-ID-5B979AB30950226E,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_benewah_lidar.json,USA,fs-edge,FSE-291-ID-49468D04D3066FF9,review,pending,147.40041237555812,pending,147.40041237555812,,lidar_route_lower_bound,False,stored lidar route only,Median 147.40041237555812 m · 2.599587624441881 m under 150 m,3.7
+,snowrecon_us_benewah_lidar.json,USA,fs-edge,FSE-291-ID-49468D04D3066FF9,review,pending,147.40041237555812,pending,147.40041237555812,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 147.40041237555812 m • no grid p25,Discretion review • single-profile lower bound 147.40041237555812 m • 2.599587624441881 m below 150 m • p25 unmeasured,3.7
 ,fs-edge,USA,fs-edge,FSE-359-ID-F3218DECFD50891F,passed,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-359-ID-16E8C3775346C2EE,failed,pending,,pending,,,context_only,False,pending_lidar,,
 ,fs-edge,USA,fs-edge,FSE-359-ID-5670D8949325050E,passed,pending,,pending,,,context_only,False,pending_lidar,,
@@ -2078,42 +2078,42 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,55dbf00214ae1c68bc41d2f918e887ca0458be2089b9faa1f74c0ea8286cc5f9,Japan,honshu,HON-034,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
 ,fdf868caeec380e89a9ec7effc975cab9975d9f9d95ca08995891a0f1b86acf8,Japan,honshu,HON-019,partial,fail,224.04237845788646,pass,181.9467975679858,181.85646226395315,lidar_search,False,,,4.5
 ,8a2d0ae50f8e19e189d5f2d3b0349d302400a2c5f45cc1c0d30bdecb4ebe3368,Japan,honshu,HON-033,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N02E100001,failed,pending,101.94133213865003,pending,101.94133213865003,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E190200,failed,pending,88.82223370587938,pending,88.82223370587938,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N02E020001,failed,pending,111.69288813191777,pending,111.69288813191777,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N05E120002,failed,pending,85.86370104594745,pending,85.86370104594745,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-45N04E310200,failed,pending,123.59660550912525,pending,123.59660550912525,,lidar_route_lower_bound,False,stored lidar route only,,3.1
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E100200,failed,pending,116.569666642695,pending,116.569666642695,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E040200,failed,pending,110.63102599540356,pending,110.63102599540356,,lidar_route_lower_bound,False,stored lidar route only,,2.8
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N02E100001,failed,pending,101.94133213865003,pending,101.94133213865003,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 101.94133213865003 m • no grid p25,,2.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E190200,failed,pending,88.82223370587938,pending,88.82223370587938,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 88.82223370587938 m • no grid p25,,2.2
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N02E020001,failed,pending,111.69288813191777,pending,111.69288813191777,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 111.69288813191777 m • no grid p25,,2.8
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N05E120002,failed,pending,85.86370104594745,pending,85.86370104594745,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 85.86370104594745 m • no grid p25,,2.1
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-45N04E310200,failed,pending,123.59660550912525,pending,123.59660550912525,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 123.59660550912525 m • no grid p25,,3.1
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E100200,failed,pending,116.569666642695,pending,116.569666642695,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 116.569666642695 m • no grid p25,,2.9
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E040200,failed,pending,110.63102599540356,pending,110.63102599540356,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 110.63102599540356 m • no grid p25,,2.8
 ,id-sweep,USA,id-sweep,IDS-RP41N02E280001,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E220001,failed,pending,72.92636380264221,pending,72.92636380264221,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-42N03E330200,failed,pending,80.29472291436969,pending,80.29472291436969,,lidar_route_lower_bound,False,stored lidar route only,,2
-,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP13N05E090005,failed,pending,98.79911482665057,pending,98.79911482665057,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E140001,failed,pending,82.07075256215668,pending,82.07075256215668,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N03E270001,failed,pending,71.43920699946135,pending,71.43920699946135,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP38N06E110001,failed,pending,71.56548259932859,pending,71.56548259932859,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N02E060200,failed,pending,70.15860048966367,pending,70.15860048966367,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N01E010200,failed,pending,89.92662879494391,pending,89.92662879494391,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E206600,failed,pending,135.68643883575672,pending,135.68643883575672,,lidar_route_lower_bound,False,stored lidar route only,,3.4
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E340200,failed,pending,87.88952038961143,pending,87.88952038961143,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E330006,failed,pending,58.760928395202086,pending,58.760928395202086,,lidar_route_lower_bound,False,stored lidar route only,,1.5
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E220001,failed,pending,72.92636380264221,pending,72.92636380264221,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 72.92636380264221 m • no grid p25,,1.8
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-42N03E330200,failed,pending,80.29472291436969,pending,80.29472291436969,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 80.29472291436969 m • no grid p25,,2
+,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP13N05E090005,failed,pending,98.79911482665057,pending,98.79911482665057,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 98.79911482665057 m • no grid p25,,2.5
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E140001,failed,pending,82.07075256215668,pending,82.07075256215668,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 82.07075256215668 m • no grid p25,,2.1
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP41N03E270001,failed,pending,71.43920699946135,pending,71.43920699946135,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 71.43920699946135 m • no grid p25,,1.8
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP38N06E110001,failed,pending,71.56548259932859,pending,71.56548259932859,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 71.56548259932859 m • no grid p25,,1.8
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N02E060200,failed,pending,70.15860048966367,pending,70.15860048966367,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 70.15860048966367 m • no grid p25,,1.8
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N01E010200,failed,pending,89.92662879494391,pending,89.92662879494391,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 89.92662879494391 m • no grid p25,,2.2
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP39N06E206600,failed,pending,135.68643883575672,pending,135.68643883575672,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 135.68643883575672 m • no grid p25,,3.4
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E340200,failed,pending,87.88952038961143,pending,87.88952038961143,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 87.88952038961143 m • no grid p25,,2.2
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E330006,failed,pending,58.760928395202086,pending,58.760928395202086,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 58.760928395202086 m • no grid p25,,1.5
 ,id-sweep,USA,id-sweep,IDS-RP15N04E330006-RP15N04E331805,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-42N03E350200,failed,pending,94.93147188181747,pending,94.93147188181747,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N05E130001,failed,pending,86.09773527407164,pending,86.09773527407164,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E200200,failed,pending,95.55787470210623,pending,95.55787470210623,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N06E180002,failed,pending,100.09372740404199,pending,100.09372740404199,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N01E130200,failed,pending,127.41201490185317,pending,127.41201490185317,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-RP15N04E170605,failed,pending,82.38906094040703,pending,82.38906094040703,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-45N03E210200,failed,pending,75.52825970575618,pending,75.52825970575618,,lidar_route_lower_bound,False,stored lidar route only,,1.9
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-42N03E350200,failed,pending,94.93147188181747,pending,94.93147188181747,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 94.93147188181747 m • no grid p25,,2.4
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N05E130001,failed,pending,86.09773527407164,pending,86.09773527407164,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 86.09773527407164 m • no grid p25,,2.2
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E200200,failed,pending,95.55787470210623,pending,95.55787470210623,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 95.55787470210623 m • no grid p25,,2.4
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP40N06E180002,failed,pending,100.09372740404199,pending,100.09372740404199,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 100.09372740404199 m • no grid p25,,2.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N01E130200,failed,pending,127.41201490185317,pending,127.41201490185317,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 127.41201490185317 m • no grid p25,,3.2
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-RP15N04E170605,failed,pending,82.38906094040703,pending,82.38906094040703,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 82.38906094040703 m • no grid p25,,2.1
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-45N03E210200,failed,pending,75.52825970575618,pending,75.52825970575618,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 75.52825970575618 m • no grid p25,,1.9
 ,id-sweep,USA,id-sweep,IDS-RP15N04E180004-RP15N04E180605,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E200605,failed,pending,113.0034112398595,pending,113.0034112398595,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP15N04E180605,failed,pending,59.740484106973454,pending,59.740484106973454,,lidar_route_lower_bound,False,stored lidar route only,,1.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E020200,failed,pending,138.4529011000131,pending,138.4529011000131,,lidar_route_lower_bound,False,stored lidar route only,,3.5
-,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP14N05E170005,failed,pending,74.84065592863894,pending,74.84065592863894,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E200800,failed,pending,94.28510127911996,pending,94.28510127911996,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E280006,failed,pending,114.09374860679424,pending,114.09374860679424,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E030200,failed,pending,98.34039203875041,pending,98.34039203875041,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-RP39N06E230001,failed,pending,82.8730694497562,pending,82.8730694497562,,lidar_route_lower_bound,False,stored lidar route only,,2.1
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E200605,failed,pending,113.0034112398595,pending,113.0034112398595,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 113.0034112398595 m • no grid p25,,2.8
+,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP15N04E180605,failed,pending,59.740484106973454,pending,59.740484106973454,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 59.740484106973454 m • no grid p25,,1.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E020200,failed,pending,138.4529011000131,pending,138.4529011000131,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 138.4529011000131 m • no grid p25,,3.5
+,snowrecon_us_lidar_id_south_nv.json,USA,id-sweep,IDS-RP14N05E170005,failed,pending,74.84065592863894,pending,74.84065592863894,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 74.84065592863894 m • no grid p25,,1.9
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-44N07E200800,failed,pending,94.28510127911996,pending,94.28510127911996,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 94.28510127911996 m • no grid p25,,2.4
+,snowrecon_us_lidar_west.json,USA,id-sweep,IDS-RP15N04E280006,failed,pending,114.09374860679424,pending,114.09374860679424,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 114.09374860679424 m • no grid p25,,2.9
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-43N07E030200,failed,pending,98.34039203875041,pending,98.34039203875041,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 98.34039203875041 m • no grid p25,,2.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,id-sweep,IDS-RP39N06E230001,failed,pending,82.8730694497562,pending,82.8730694497562,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 82.8730694497562 m • no grid p25,,2.1
 ,id-sweep,USA,id-sweep,IDS-48N01E215000-48N01E217800,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,id-sweep,USA,id-sweep,IDS-48N01E338600,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,id-sweep,USA,id-sweep,IDS-45N03E280200-45N03E281300-45N03E283700,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -2325,7 +2325,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-C688F82C4DF629CD,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-CC218F283FDAA995,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-469162FCDCF1E179,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,mt-assemblies-2,ASM-MT-B3D74969D2C9F600,failed,pending,122.35767000784477,pending,122.35767000784477,,lidar_route_lower_bound,False,stored lidar route only,,3.1
+,snowrecon_us_evidence_gaps.json,USA,mt-assemblies-2,ASM-MT-B3D74969D2C9F600,failed,pending,122.35767000784477,pending,122.35767000784477,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 122.35767000784477 m • no grid p25,,3.1
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-501E2BD41E77811A,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-777E93A30DADB171,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-14985B1675A63F50,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -2965,7 +2965,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,nevada,USA,nevada,NV-SHADOW-3DE273FA86C216F4,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,nevada,USA,nevada,NV-SHADOW-2520B3959CEE177C,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,nevada,USA,nevada,NV-SHADOW-EA9FEEB033C4EC03,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_id_south_nv.json,USA,nevada,NV-ELKO-7070007-7080091,passed,pending,235.53560629805625,pass,235.53560629805625,,lidar_route_lower_bound,False,stored lidar route only,,5.9
+,snowrecon_us_lidar_id_south_nv.json,USA,nevada,NV-ELKO-7070007-7080091,passed,pending,235.53560629805625,pass (single-profile lower bound),235.53560629805625,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 235.53560629805625 m • no grid p25,,5.9
 ,nevada,USA,nevada,NV-ELKO-7410003,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,nevada,USA,nevada,NV-ELKO-8100031,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,nevada,USA,nevada,NV-HUMBOLDT-3027107-3027113,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3110,7 +3110,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,orwa-assemblies-2,USA,orwa-assemblies-2,OW2-53015-E9E44F288A6A8221,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-2,USA,orwa-assemblies-2,OW2-53015-99848D3221191DB9,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-2,USA,orwa-assemblies-2,OW2-53015-FB1DEF5112DD3BBB,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,orwa-assemblies-2,OW2-53015-2822227988B01EF4,failed,pending,115.81810063207345,pending,115.81810063207345,,lidar_route_lower_bound,False,stored lidar route only,,2.9
+,snowrecon_us_evidence_gaps.json,USA,orwa-assemblies-2,OW2-53015-2822227988B01EF4,failed,pending,115.81810063207345,pending,115.81810063207345,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 115.81810063207345 m • no grid p25,,2.9
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53015-F94BF69D9869FCE3,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53033-151FD3F90E78B756,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53033-0E77670A1F934329,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3119,15 +3119,15 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53057-0EF777258DD84D8E,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53057-2BCD516C644FFC73,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,orwa-assemblies-3,USA,orwa-assemblies-3,OW3-53057-D0347708A2102DAF,none,pending,,pending,,,context_only,False,pending_lidar,,
-,sweetgrass.json + close.json,USA,owner-blocks,MT-4794AFC2C63919B1,passed,pending,480.4497624064902,pending,,,context_only,False,pending_lidar • three-lot benchmark needs native grids,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,owner-blocks,MT-510D28D0A6A517B8,passed,pending,440.5414495366376,pass,440.5414495366376,,lidar_route_lower_bound,False,stored lidar route only,,11
+,sweetgrass.json + close.json,USA,owner-blocks,MT-4794AFC2C63919B1,passed,pending,480.4497624064902,pass (single-profile lower bound),480.4497624064902,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 480.4497624064902 m • no grid p25,,12
+,snowrecon_us_lidar_audit_mtwy.json,USA,owner-blocks,MT-510D28D0A6A517B8,passed,pending,440.5414495366376,pass (single-profile lower bound),440.5414495366376,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 440.5414495366376 m • no grid p25,,11
 ,owner-blocks,USA,owner-blocks,MB-47169617101010000-47169618101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-47169607101010000-47169618101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-43169519101010000-43169530101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-43169519101010000-43169520101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-49043036101010000-49043131301010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-49025807301010000-49025818301010000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,sweetgrass.json + close.json,USA,owner-blocks,MB-40111708101010000-40111709101010000,passed,pending,440.54115899896493,pass,440.54115899896493,,lidar_route_lower_bound,False,stored lidar route only,,11
+,sweetgrass.json + close.json,USA,owner-blocks,MB-40111708101010000-40111709101010000,passed,pending,440.54115899896493,pass (single-profile lower bound),440.54115899896493,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 440.54115899896493 m • no grid p25,,11
 ,owner-blocks,USA,owner-blocks,MB-40111708101010000-40111717101010000,passed,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-06025613101010000-49025807301010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-49025807301010000-49025808401010000,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3201,8 +3201,8 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,owner-blocks,USA,owner-blocks,OBW-ID-E830C258DA9BA149,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-ID-3D3158159C7AE055,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-ID-6F1190BF641EAA5E,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_id_south_nv.json,USA,owner-blocks,OBW-ID-BCC9B47A216632D4,failed,pending,90.8388128074858,pending,90.8388128074858,,lidar_route_lower_bound,False,stored lidar route only,,2.3
-,snowrecon_us_lidar_id_south_nv.json,USA,owner-blocks,OBW-ID-E11C3EC6EB8DCA94,failed,pending,88.675800573624,pending,88.675800573624,,lidar_route_lower_bound,False,stored lidar route only,,2.2
+,snowrecon_us_lidar_id_south_nv.json,USA,owner-blocks,OBW-ID-BCC9B47A216632D4,failed,pending,90.8388128074858,pending,90.8388128074858,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 90.8388128074858 m • no grid p25,,2.3
+,snowrecon_us_lidar_id_south_nv.json,USA,owner-blocks,OBW-ID-E11C3EC6EB8DCA94,failed,pending,88.675800573624,pending,88.675800573624,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 88.675800573624 m • no grid p25,,2.2
 ,owner-blocks,USA,owner-blocks,OBW-NV-A5FA31311799ECDE,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-NV-40878908197ABB81,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-ID-D3FC52A63B4DA93F,passed,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3214,29 +3214,29 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,owner-blocks,USA,owner-blocks,OBW-WA-613EC6131BD6F28D,passed,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-OR-7806973CAEF2CAD3,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-UT-320BEED9961412A3,passed,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-163D7DDA6DF63F1C,failed,pending,91.7030447149912,pending,91.7030447149912,,lidar_route_lower_bound,False,stored lidar route only,,2.3
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-55FE8BCC0C553080,failed,pending,139.55320484087986,pending,139.55320484087986,,lidar_route_lower_bound,False,stored lidar route only,,3.5
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D819064409A0BD5C,failed,pending,123.59660550912525,pending,123.59660550912525,,lidar_route_lower_bound,False,stored lidar route only,,3.1
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-2F136A332E4614CD,failed,pending,101.81843800397036,pending,101.81843800397036,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-B399AF9D869EA2C3,failed,pending,75.53378377802306,pending,75.53378377802306,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-493FC5B188C5F516,failed,pending,72.27499959093414,pending,72.27499959093414,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D80BDC51637134C2,failed,pending,101.76506680432664,pending,101.76506680432664,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-C7C1C5BB062C6B47,failed,pending,136.05311617771696,pending,136.05311617771696,,lidar_route_lower_bound,False,stored lidar route only,,3.4
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-10BD3CD702D31CB4,failed,pending,103.98518127098777,pending,103.98518127098777,,lidar_route_lower_bound,False,stored lidar route only,,2.6
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-7CDCDD37E5E8FE27,failed,pending,81.69586000573236,pending,81.69586000573236,,lidar_route_lower_bound,False,stored lidar route only,,2
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-744DF0EADF3F2C8D,failed,pending,76.16939220888487,pending,76.16939220888487,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-9262CFA7D993868C,failed,pending,111.56033080822348,pending,111.56033080822348,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-ECE43D7D4B378C85,failed,pending,70.24223665022662,pending,70.24223665022662,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D9FC1E6B07468A7C,failed,pending,98.9881038062192,pending,98.9881038062192,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-F31914889A127C51,passed,pending,167.71106722333906,pass,167.71106722333906,,lidar_route_lower_bound,False,stored lidar route only,,4.2
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D120D713C634C97E,failed,pending,116.18929508119172,pending,116.18929508119172,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-E0C3DB7E1006A686,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-7A9FE5720020740B,failed,pending,69.27818648403388,pending,69.27818648403388,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-E8635A0F1F54A5AA,failed,pending,71.17299094525198,pending,71.17299094525198,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-6FB2B24AA5FD1BC1,failed,pending,79.53475631806016,pending,79.53475631806016,,lidar_route_lower_bound,False,stored lidar route only,,2
-,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-FA3E7EE96B31FAA1,failed,pending,184.45709444057007,pass,184.45709444057007,,lidar_route_lower_bound,False,stored lidar route only,,4.6
-,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-67C3DAA511345D7C,review,pending,148.38848953287408,pending,148.38848953287408,,lidar_route_lower_bound,False,stored lidar route only,Median 148.38848953287408 m · 1.6115104671259246 m under 150 m,3.7
-,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-F49704DC1803D56B,passed,pending,177.05066078205223,pass,177.05066078205223,,lidar_route_lower_bound,False,stored lidar route only,,4.4
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-163D7DDA6DF63F1C,failed,pending,91.7030447149912,pending,91.7030447149912,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 91.7030447149912 m • no grid p25,,2.3
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-55FE8BCC0C553080,failed,pending,139.55320484087986,pending,139.55320484087986,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 139.55320484087986 m • no grid p25,,3.5
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D819064409A0BD5C,failed,pending,123.59660550912525,pending,123.59660550912525,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 123.59660550912525 m • no grid p25,,3.1
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-2F136A332E4614CD,failed,pending,101.81843800397036,pending,101.81843800397036,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 101.81843800397036 m • no grid p25,,2.5
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-B399AF9D869EA2C3,failed,pending,75.53378377802306,pending,75.53378377802306,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 75.53378377802306 m • no grid p25,,1.9
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-493FC5B188C5F516,failed,pending,72.27499959093414,pending,72.27499959093414,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 72.27499959093414 m • no grid p25,,1.8
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D80BDC51637134C2,failed,pending,101.76506680432664,pending,101.76506680432664,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 101.76506680432664 m • no grid p25,,2.5
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-C7C1C5BB062C6B47,failed,pending,136.05311617771696,pending,136.05311617771696,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 136.05311617771696 m • no grid p25,,3.4
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-10BD3CD702D31CB4,failed,pending,103.98518127098777,pending,103.98518127098777,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 103.98518127098777 m • no grid p25,,2.6
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-7CDCDD37E5E8FE27,failed,pending,81.69586000573236,pending,81.69586000573236,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 81.69586000573236 m • no grid p25,,2
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-744DF0EADF3F2C8D,failed,pending,76.16939220888487,pending,76.16939220888487,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 76.16939220888487 m • no grid p25,,1.9
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-9262CFA7D993868C,failed,pending,111.56033080822348,pending,111.56033080822348,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 111.56033080822348 m • no grid p25,,2.8
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-ECE43D7D4B378C85,failed,pending,70.24223665022662,pending,70.24223665022662,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 70.24223665022662 m • no grid p25,,1.8
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D9FC1E6B07468A7C,failed,pending,98.9881038062192,pending,98.9881038062192,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 98.9881038062192 m • no grid p25,,2.5
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-F31914889A127C51,passed,pending,167.71106722333906,pass (single-profile lower bound),167.71106722333906,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 167.71106722333906 m • no grid p25,,4.2
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-D120D713C634C97E,failed,pending,116.18929508119172,pending,116.18929508119172,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 116.18929508119172 m • no grid p25,,2.9
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-E0C3DB7E1006A686,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.3879957622169 m • no grid p25,,3.2
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-7A9FE5720020740B,failed,pending,69.27818648403388,pending,69.27818648403388,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.27818648403388 m • no grid p25,,1.7
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-E8635A0F1F54A5AA,failed,pending,71.17299094525198,pending,71.17299094525198,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 71.17299094525198 m • no grid p25,,1.8
+,snowrecon_us_lidar_id_north.json,USA,owner-blocks,OBW-ID-6FB2B24AA5FD1BC1,failed,pending,79.53475631806016,pending,79.53475631806016,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 79.53475631806016 m • no grid p25,,2
+,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-FA3E7EE96B31FAA1,failed,pending,184.45709444057007,pass (single-profile lower bound),184.45709444057007,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 184.45709444057007 m • no grid p25,,4.6
+,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-67C3DAA511345D7C,review,pending,148.38848953287408,pending,148.38848953287408,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 148.38848953287408 m • no grid p25,Discretion review • single-profile lower bound 148.38848953287408 m • 1.6115104671259246 m below 150 m • p25 unmeasured,3.7
+,snowrecon_us_lidar_blocks_wywaut.json,USA,owner-blocks,OBW-UT-F49704DC1803D56B,passed,pending,177.05066078205223,pass (single-profile lower bound),177.05066078205223,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 177.05066078205223 m • no grid p25,,4.4
 ,owner-windows,USA,owner-windows,MB-47169401101010000-47169607101010000-47169618101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25051229101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25051219401010000-25051229201010000-25051230101010000,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3432,8 +3432,8 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,payette,USA,payette,PAY-RP17N04W026000-RP17N04W113000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,payette,USA,payette,PAY-RP17N04W113000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,plateaus,USA,plateaus,UT-IRON-D-0316-0319-0000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,plateaus,UT-EMERY-U3-0014-0012,failed,pending,126.15075293968322,pending,126.15075293968322,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_evidence_gaps.json,USA,plateaus,UT-EMERY-U3-0013-0002,failed,pending,152.4587023008768,pass,152.4587023008768,,lidar_route_lower_bound,False,stored lidar route only,,3.8
+,snowrecon_us_lidar_west.json,USA,plateaus,UT-EMERY-U3-0014-0012,failed,pending,126.15075293968322,pending,126.15075293968322,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 126.15075293968322 m • no grid p25,,3.2
+,snowrecon_us_evidence_gaps.json,USA,plateaus,UT-EMERY-U3-0013-0002,failed,pending,152.4587023008768,pass (single-profile lower bound),152.4587023008768,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 152.4587023008768 m • no grid p25,Discretion review • single-profile lower bound 152.4587023008768 m • 2.4587023008768085 m above 150 m • p25 unmeasured,3.8
 ,plateaus,USA,plateaus,UT-SEVIER-4-158-2--4-158-3,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,plateaus,USA,plateaus,UT-SEVIER-4-158-1--4-158-6,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,plateaus,USA,plateaus,UT-SEVIER-5-2-14--5-2-3,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3460,7 +3460,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,pnw-assemblies,USA,pnw-assemblies,PNA-27B363826C252930,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-assemblies,USA,pnw-assemblies,PNA-62A42EDE66424BAB,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-assemblies,USA,pnw-assemblies,PNA-816C70BEA6211985,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,pnw-assemblies,PNA-7B71067C4DDC5C4E,failed,pending,100.3959864760017,pending,100.3959864760017,,lidar_route_lower_bound,False,stored lidar route only,,2.5
+,snowrecon_us_lidar_west.json,USA,pnw-assemblies,PNA-7B71067C4DDC5C4E,failed,pending,100.3959864760017,pending,100.3959864760017,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 100.3959864760017 m • no grid p25,,2.5
 ,pnw-recovery,USA,pnw-recovery,REC-53015-EV1201002-1,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-recovery,USA,pnw-recovery,REC-53015-EV3101001-1,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-recovery,USA,pnw-recovery,REC-53015-EV3101001-2,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3468,15 +3468,15 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,pnw-recovery,USA,pnw-recovery,REC-53033-2021109002-1,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-recovery,USA,pnw-recovery,REC-53053-0919201000-1,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-recovery,USA,pnw-recovery,REC-53053-0919201000-2,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-0126089001,failed,pending,126.97002577418347,pending,126.97002577418347,,lidar_route_lower_bound,False,stored lidar route only,,3.2
+,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-0126089001,failed,pending,126.97002577418347,pending,126.97002577418347,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 126.97002577418347 m • no grid p25,,3.2
 ,pnw-sweep,USA,pnw-sweep,PNW-53041-034866001000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-1221099001,failed,pending,128.78654977904603,pending,128.78654977904603,,lidar_route_lower_bound,False,stored lidar route only,,3.2
+,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-1221099001,failed,pending,128.78654977904603,pending,128.78654977904603,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.78654977904603 m • no grid p25,,3.2
 ,pnw-sweep,USA,pnw-sweep,PNW-53041-034760000000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53015-EV2801001,failed,pending,62.580386287493326,pending,62.580386287493326,,lidar_route_lower_bound,False,stored lidar route only,,1.6
-,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-1321099001,failed,pending,60.85800407766053,pending,60.85800407766053,,lidar_route_lower_bound,False,stored lidar route only,,1.5
+,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53015-EV2801001,failed,pending,62.580386287493326,pending,62.580386287493326,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 62.580386287493326 m • no grid p25,,1.6
+,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53033-1321099001,failed,pending,60.85800407766053,pending,60.85800407766053,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 60.85800407766053 m • no grid p25,,1.5
 ,pnw-sweep,USA,pnw-sweep,PNW-53041-034792000000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-sweep,USA,pnw-sweep,PNW-53061-27082500100100,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53015-EV2401001,failed,pending,65.27278387864487,pending,65.27278387864487,,lidar_route_lower_bound,False,stored lidar route only,,1.6
+,snowrecon_us_lidar_audit_idwanv.json,USA,pnw-sweep,PNW-53015-EV2401001,failed,pending,65.27278387864487,pending,65.27278387864487,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 65.27278387864487 m • no grid p25,,1.6
 ,pnw-sweep,USA,pnw-sweep,PNW-53053-0718291000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-sweep,USA,pnw-sweep,PNW-53015-EV3301001-EV3301004,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-sweep,USA,pnw-sweep,PNW-53015-EV3301004,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3503,43 +3503,43 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,pnw-sweep,USA,pnw-sweep,PNW-41043-12S04E0001100,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-sweep,USA,pnw-sweep,PNW-41039-1745000002200,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,pnw-sweep,USA,pnw-sweep,PNW-53057-P46217,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-06139616301010000,none,pending,111.94618698358552,pending,111.94618698358552,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-MT-07383224101010000,failed,pending,89.20300573317434,pending,89.20300573317434,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-13117709101010000,none,pending,127.78316996869327,pending,127.78316996869327,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-18040823101010000,none,pending,74.73397455825422,pending,74.73397455825422,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-25033211101010000,none,pending,134.84645922768357,pending,134.84645922768357,,lidar_route_lower_bound,False,stored lidar route only,,3.4
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43159405101010000,passed,pending,168.07546859046954,pass,168.07546859046954,,lidar_route_lower_bound,False,stored lidar route only,,4.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169520101010000,passed,pending,196.39714336523303,pass,196.39714336523303,,lidar_route_lower_bound,False,stored lidar route only,,4.9
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169529101010000,passed,pending,193.3872702878374,pass,193.3872702878374,,lidar_route_lower_bound,False,stored lidar route only,,4.8
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169532101010000,passed,pending,218.32762273974026,pass,218.32762273974026,,lidar_route_lower_bound,False,stored lidar route only,,5.5
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-47169608101010000,none,pending,116.87826400876128,pending,116.87826400876128,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-49N05W177100,failed,pending,110.28121141747954,pending,110.28121141747954,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP06N04E190650,none,pending,100.84021797746219,pending,100.84021797746219,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W070001A,none,pending,68.1999790652965,pending,68.1999790652965,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W080002A,none,pending,129.04688153462445,pending,129.04688153462445,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W180001A,none,pending,87.19098071631743,pending,87.19098071631743,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W190001A,none,pending,126.3666235875684,pending,126.3666235875684,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W200001A,none,pending,97.7572525764298,pending,97.7572525764298,,lidar_route_lower_bound,False,stored lidar route only,,2.4
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W330001A,none,pending,122.30383672131742,pending,122.30383672131742,,lidar_route_lower_bound,False,stored lidar route only,,3.1
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-261623000000,none,pending,101.56956995671847,pending,101.56956995671847,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-261624000050,none,pending,75.58297068448077,pending,75.58297068448077,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-P51095,none,pending,80.19091285466554,pending,80.19091285466554,,lidar_route_lower_bound,False,stored lidar route only,,2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-06139616301010000,none,pending,111.94618698358552,pending,111.94618698358552,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 111.94618698358552 m • no grid p25,,2.8
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-MT-07383224101010000,failed,pending,89.20300573317434,pending,89.20300573317434,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 89.20300573317434 m • no grid p25,,2.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-13117709101010000,none,pending,127.78316996869327,pending,127.78316996869327,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 127.78316996869327 m • no grid p25,,3.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-18040823101010000,none,pending,74.73397455825422,pending,74.73397455825422,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 74.73397455825422 m • no grid p25,,1.9
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-25033211101010000,none,pending,134.84645922768357,pending,134.84645922768357,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 134.84645922768357 m • no grid p25,,3.4
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43159405101010000,passed,pending,168.07546859046954,pass (single-profile lower bound),168.07546859046954,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 168.07546859046954 m • no grid p25,,4.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169520101010000,passed,pending,196.39714336523303,pass (single-profile lower bound),196.39714336523303,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 196.39714336523303 m • no grid p25,,4.9
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169529101010000,passed,pending,193.3872702878374,pass (single-profile lower bound),193.3872702878374,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 193.3872702878374 m • no grid p25,,4.8
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-43169532101010000,passed,pending,218.32762273974026,pass (single-profile lower bound),218.32762273974026,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 218.32762273974026 m • no grid p25,,5.5
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-47169608101010000,none,pending,116.87826400876128,pending,116.87826400876128,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 116.87826400876128 m • no grid p25,,2.9
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-49N05W177100,failed,pending,110.28121141747954,pending,110.28121141747954,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 110.28121141747954 m • no grid p25,,2.8
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP06N04E190650,none,pending,100.84021797746219,pending,100.84021797746219,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 100.84021797746219 m • no grid p25,,2.5
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W070001A,none,pending,68.1999790652965,pending,68.1999790652965,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 68.1999790652965 m • no grid p25,,1.7
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W080002A,none,pending,129.04688153462445,pending,129.04688153462445,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 129.04688153462445 m • no grid p25,,3.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W180001A,none,pending,87.19098071631743,pending,87.19098071631743,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 87.19098071631743 m • no grid p25,,2.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W190001A,none,pending,126.3666235875684,pending,126.3666235875684,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 126.3666235875684 m • no grid p25,,3.2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W200001A,none,pending,97.7572525764298,pending,97.7572525764298,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 97.7572525764298 m • no grid p25,,2.4
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP59N02W330001A,none,pending,122.30383672131742,pending,122.30383672131742,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 122.30383672131742 m • no grid p25,,3.1
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-261623000000,none,pending,101.56956995671847,pending,101.56956995671847,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 101.56956995671847 m • no grid p25,,2.5
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-261624000050,none,pending,75.58297068448077,pending,75.58297068448077,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 75.58297068448077 m • no grid p25,,1.9
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-P51095,none,pending,80.19091285466554,pending,80.19091285466554,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 80.19091285466554 m • no grid p25,,2
 ,r2-shadow,USA,r2-shadow,R2-WA-P51096,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-P51232,none,pending,79.24846886217331,pending,79.24846886217331,,lidar_route_lower_bound,False,stored lidar route only,,2
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-WA-P51232,none,pending,79.24846886217331,pending,79.24846886217331,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 79.24846886217331 m • no grid p25,,2
 ,r2-shadow,USA,r2-shadow,R2-WA-P51261,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-OR-10S43E02300,failed,pending,132.4037718959267,pending,132.4037718959267,,lidar_route_lower_bound,False,stored lidar route only,,3.3
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-NV-8090013,passed,pending,188.69314078933056,pass,188.69314078933056,,lidar_route_lower_bound,False,stored lidar route only,,4.7
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-13117715101030000-13117715101040000,none,pending,106.48888743215713,pending,106.48888743215713,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-47169617101010000-47169617401010000,passed,pending,177.75846841485443,pass,177.75846841485443,,lidar_route_lower_bound,False,stored lidar route only,,4.4
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-50N05W322800-50N05W327400,failed,pending,141.41997919855183,pending,141.41997919855183,,lidar_route_lower_bound,False,stored lidar route only,Median 141.41997919855183 m · 8.580020801448171 m under 150 m,3.5
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-54141.9001-54144.9012,failed,pending,90.01886291991809,pending,90.01886291991809,,lidar_route_lower_bound,False,stored lidar route only,,2.3
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-58111.9001-58112.9002,passed,pending,203.2880803467775,pass,203.2880803467775,,lidar_route_lower_bound,False,stored lidar route only,,5.1
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-58252.9003-58255.9005,failed,pending,85.41527698549037,pending,85.41527698549037,,lidar_route_lower_bound,False,stored lidar route only,,2.1
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-OR-10S43E02300,failed,pending,132.4037718959267,pending,132.4037718959267,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 132.4037718959267 m • no grid p25,,3.3
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-NV-8090013,passed,pending,188.69314078933056,pass (single-profile lower bound),188.69314078933056,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 188.69314078933056 m • no grid p25,,4.7
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-13117715101030000-13117715101040000,none,pending,106.48888743215713,pending,106.48888743215713,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 106.48888743215713 m • no grid p25,,2.7
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-47169617101010000-47169617401010000,passed,pending,177.75846841485443,pass (single-profile lower bound),177.75846841485443,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 177.75846841485443 m • no grid p25,,4.4
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-50N05W322800-50N05W327400,failed,pending,141.41997919855183,pending,141.41997919855183,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 141.41997919855183 m • no grid p25,Median 141.41997919855183 m · 8.580020801448171 m under 150 m,3.5
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-54141.9001-54144.9012,failed,pending,90.01886291991809,pending,90.01886291991809,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 90.01886291991809 m • no grid p25,,2.3
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-58111.9001-58112.9002,passed,pending,203.2880803467775,pass (single-profile lower bound),203.2880803467775,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 203.2880803467775 m • no grid p25,,5.1
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-WA-58252.9003-58255.9005,failed,pending,85.41527698549037,pending,85.41527698549037,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 85.41527698549037 m • no grid p25,,2.1
 ,r2-shadow,USA,r2-shadow,R2-WA-3706074550650000-3706084593270000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,r2-shadow,USA,r2-shadow,R2-WA-3706271322650000-3706341813400000,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,r2-shadow,USA,r2-shadow,R2-WA-3706274003100000-3706344623310000,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-07383323401100000-07383323401400000-07383324301010000,none,pending,130.69788957452926,pending,130.69788957452926,,lidar_route_lower_bound,False,stored lidar route only,,3.3
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-49N05W084500-49N05W087000-49N05W087700,failed,pending,99.07684088688357,pending,99.07684088688357,,lidar_route_lower_bound,False,stored lidar route only,,2.5
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-MT-07383323401100000-07383323401400000-07383324301010000,none,pending,130.69788957452926,pending,130.69788957452926,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 130.69788957452926 m • no grid p25,,3.3
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-49N05W084500-49N05W087000-49N05W087700,failed,pending,99.07684088688357,pending,99.07684088688357,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 99.07684088688357 m • no grid p25,,2.5
 ,f120e7f082b7325dff2ad036ab1a1e6a9342d0012b5b367b8263fb79dae7b2a3,Japan,rankoshi,RN-01,none,pending,,pending,,,context_only,False,partial_coverage, DEM1A 99.9428136088259%,
 ,94c526e40a5ae4129415e780407c321ebd5551d947687cf089232b317bdf5b06,Japan,rankoshi,RN-02,none,fail,253.246310525662,fail,4.413859767028619,4.239099860403957,lidar_search,False,,,0.1
 ,2f312d5cbeca63551079724a272e26407e086d1304ca28993e9bf753ba5f2a79,Japan,rankoshi,RN-03,none,pending,,pending,,,context_only,False,tile budget or cache gap,,
@@ -3571,16 +3571,16 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,rich,USA,rich,RICH-UT-WEBER-230110005,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,rich,USA,rich,RICH-UT-WEBER-230110017,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,rich,USA,rich,RICH-UT-WEBER-230420043,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-17-000-0002,failed,pending,99.04211422053754,pending,99.04211422053754,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-30-000-0001--12-30-000-0002,failed,pending,128.72997006242622,pending,128.72997006242622,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-29-000-0001,failed,pending,129.49714174219122,pending,129.49714174219122,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-16-000-0002,failed,pending,118.37035654301125,pending,118.37035654301125,,lidar_route_lower_bound,False,stored lidar route only,,3
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-17-22-000-0001,failed,pending,122.26083432200281,pending,122.26083432200281,,lidar_route_lower_bound,False,stored lidar route only,,3.1
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-11-000-0002--12-11-000-0007,failed,pending,96.53629397595031,pending,96.53629397595031,,lidar_route_lower_bound,False,stored lidar route only,,2.4
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-17-000-0002,failed,pending,99.04211422053754,pending,99.04211422053754,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 99.04211422053754 m • no grid p25,,2.5
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-30-000-0001--12-30-000-0002,failed,pending,128.72997006242622,pending,128.72997006242622,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.72997006242622 m • no grid p25,,3.2
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-29-000-0001,failed,pending,129.49714174219122,pending,129.49714174219122,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 129.49714174219122 m • no grid p25,,3.2
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-16-000-0002,failed,pending,118.37035654301125,pending,118.37035654301125,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 118.37035654301125 m • no grid p25,,3
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-17-22-000-0001,failed,pending,122.26083432200281,pending,122.26083432200281,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 122.26083432200281 m • no grid p25,,3.1
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-11-000-0002--12-11-000-0007,failed,pending,96.53629397595031,pending,96.53629397595031,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 96.53629397595031 m • no grid p25,,2.4
 ,rich,USA,rich,RICH-UT-RICH-26-24-000-0001,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-17-20-000-0001--17-20-000-0003,failed,pending,93.46256983203983,pending,93.46256983203983,,lidar_route_lower_bound,False,stored lidar route only,,2.3
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-07-05-000-0002,failed,pending,109.46744403189096,pending,109.46744403189096,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-27-000-0001,failed,pending,143.42287087891955,pending,143.42287087891955,,lidar_route_lower_bound,False,stored lidar route only,Median 143.42287087891955 m · 6.577129121080446 m under 150 m,3.6
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-17-20-000-0001--17-20-000-0003,failed,pending,93.46256983203983,pending,93.46256983203983,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 93.46256983203983 m • no grid p25,,2.3
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-07-05-000-0002,failed,pending,109.46744403189096,pending,109.46744403189096,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 109.46744403189096 m • no grid p25,,2.7
+,snowrecon_us_lidar_west.json,USA,rich,RICH-UT-RICH-12-27-000-0001,failed,pending,143.42287087891955,pending,143.42287087891955,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 143.42287087891955 m • no grid p25,Median 143.42287087891955 m · 6.577129121080446 m under 150 m,3.6
 ,ruby,USA,ruby,RUBY-001,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,ruby,USA,ruby,RUBY-002,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,ruby,USA,ruby,RUBY-003,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3674,11 +3674,11 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,south-cascades,USA,south-cascades,SC-53039-06111900000100-06111900000200,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,south-cascades,USA,south-cascades,SC-53039-05100100000500-05100100001200,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,south-cascades,USA,south-cascades,SC-41065-1N_13E_18_1000-1N_13E_18_A_500,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-924D30CBB728E855,passed,pending,222.5004573649455,pass,222.5004573649455,,lidar_route_lower_bound,False,stored lidar route only,,5.6
-,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-5DEFCBD7E0C6194D,passed,pending,192.36334107028634,pass,192.36334107028634,,lidar_route_lower_bound,False,stored lidar route only,,4.8
-,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-24AF4791F228FF97,passed,pending,195.83013127997074,pass,195.83013127997074,,lidar_route_lower_bound,False,stored lidar route only,,4.9
-,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-1390A200499FB8C7,passed,pending,153.6841975196743,pass,153.6841975196743,,lidar_route_lower_bound,False,stored lidar route only,,3.8
-,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-4F0A2806DDCABB41,passed,pending,169.23189281447293,pass,169.23189281447293,,lidar_route_lower_bound,False,stored lidar route only,,4.2
+,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-924D30CBB728E855,passed,pending,222.5004573649455,pass (single-profile lower bound),222.5004573649455,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 222.5004573649455 m • no grid p25,,5.6
+,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-5DEFCBD7E0C6194D,passed,pending,192.36334107028634,pass (single-profile lower bound),192.36334107028634,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 192.36334107028634 m • no grid p25,,4.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-24AF4791F228FF97,passed,pending,195.83013127997074,pass (single-profile lower bound),195.83013127997074,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 195.83013127997074 m • no grid p25,,4.9
+,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-1390A200499FB8C7,passed,pending,153.6841975196743,pass (single-profile lower bound),153.6841975196743,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 153.6841975196743 m • no grid p25,Discretion review • single-profile lower bound 153.6841975196743 m • 3.6841975196743135 m above 150 m • p25 unmeasured,3.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,swan-bigbelt,MT-4F0A2806DDCABB41,passed,pending,169.23189281447293,pass (single-profile lower bound),169.23189281447293,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 169.23189281447293 m • no grid p25,,4.2
 ,swan-bigbelt,USA,swan-bigbelt,MT-B842A80578D11B16,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,swan-bigbelt,USA,swan-bigbelt,MT-C133FA891DEDC91F,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,swan-bigbelt,USA,swan-bigbelt,MT-30357839AB7F914F,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3742,7 +3742,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,swmt,USA,swmt,SWMT-6139790F915135DD,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,c5411810fcf4ed765f02089e43bdfe84d62458c413aa3b0bb0bddb890943c1f4,Japan,top-picks,HB-035,conditional,conditional,122.26378026393928,fail,120.2129897380309,119.68400738433604,lidar_search,False,,,3
 ,7306044c128382b49bd8c9e671372a2e244da4a63d9bf7b5babd5a8f77e66adb,Japan,top-picks,R93-ee4af399f4e5,base,fail,201.17155006284275,pass,201.17155006284275,200.59647623412113,lidar_search,False,,,5
-,b073d42f6268f8e2c604b2c18bdcddfa606e28a55d7f27b9f3b6f2275ca2d292,Japan,top-picks,HB-034,conditional,fail,118.29608751556005,pending,16.35,,lidar_route_lower_bound,False,stored lidar route only,,0.4
+,b073d42f6268f8e2c604b2c18bdcddfa606e28a55d7f27b9f3b6f2275ca2d292,Japan,top-picks,HB-034,conditional,fail,118.29608751556005,pending,16.35,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 16.35 m • no grid p25,,0.4
 ,6876393d9bcc277ba5b26a4ae90e623034027198c287158379a0a89630c35cdf,Japan,top-picks,R93-7601a57e109d,base,fail,168.95784730923566,pass,168.72170640887214,168.54176560643873,lidar_search,False,,,4.2
 ,featured footprint,Japan,top-picks,R93-1a6410910877,base,conditional,178.36069752513475,fail,0.0,0.0,lidar_search,False,,,0
 ,9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e,Japan,top-picks,HB-029,conditional,fail,140.88774848507174,fail,0.0,0.0,lidar_search,False,,,0
@@ -3754,44 +3754,44 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,f7746a47b1c373283507d2fa9948e824c747be1d33656c01a3be05bb9ecb4254,Japan,top-picks,R93-ee40cba542c8,verify-doyu,fail,72.1641815730581,fail,72.1641815730581,72.13195303941988,lidar_search,False,,,1.8
 ,445dcf785674cbdbb829fda19af1cc7a62b51d1653af2f0475c960a2f7e479a2,Japan,top-picks,b0777f175b50adacb288eaf9a65b258da7ff0110d450b8c16f484fc0da248710,base,discretion,126.68377020898677,fail,126.68326167785884,124.31646700202901,lidar_search,False,,,3.2
 ,090d1902b4360dd65a171120f08192177f1115e87c53f2568e4cf7c291f7f419,Japan,top-picks,R96-994343341272,partial,fail,139.46259204459167,fail,139.46259204459167,139.31276954488771,lidar_search,False,,,3.5
-,56b82e986ff61e72b246d3a960ce918e28ecad2e8e7a96f2592b92b2b5aea857,Japan,top-picks,HB-033,conditional,fail,114.67031133553459,pending,21.29,,lidar_route_lower_bound,False,stored lidar route only,,0.5
+,56b82e986ff61e72b246d3a960ce918e28ecad2e8e7a96f2592b92b2b5aea857,Japan,top-picks,HB-033,conditional,fail,114.67031133553459,pending,21.29,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 21.29 m • no grid p25,,0.5
 ,258210c174451d0b52baea29f892969adf9b6556a15458534481ec93cc25ebd6,Japan,top-picks,HB-026,conditional,fail,80.37191739435437,fail,80.37191739435437,79.84971050612143,lidar_search,False,,,2
 ,0d608371d823084d5486e7478ef8545be8de0af50790fb7b3a5586693f9d5004,Japan,top-picks,R99-d78acbb0226d,partial,fail,146.97175694269515,fail,44.74240599806515,44.18727526661169,lidar_search,False,,,1.1
 ,b63141f321aa6a32ad43d6320ba5e04367f0e790d5c74601b5bc3d99ffd10222,Japan,top-picks,R93-96bedbc615a1,base,discretion,115.74657662852405,fail,107.37173469781987,106.30254050973441,lidar_search,False,,,2.7
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-160-054-000--080-260-017-000,failed,pending,263.6951543230127,pass,263.6951543230127,,lidar_route_lower_bound,False,stored lidar route only,,6.6
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-160-053-000--080-260-016-000,failed,pending,162.74442422596903,pass,162.74442422596903,,lidar_route_lower_bound,False,stored lidar route only,,4.1
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-260-010-000,failed,pending,107.84201678109591,pending,107.84201678109591,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06057-017020001000,failed,pending,119.5733801249411,pending,119.5733801249411,,lidar_route_lower_bound,False,stored lidar route only,,3
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-090-010-011-000,failed,pending,108.08486112774736,pending,108.08486112774736,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-260-013-000,failed,pending,110.19166542840885,pending,110.19166542840885,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06091-013-040-007,failed,pending,129.20693736998567,pending,129.20693736998567,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_evidence_gaps.json,USA,utah,UT-WASATCH-00-0010-4575,failed,pending,106.79292605107854,pending,106.79292605107854,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230070012--230070039,passed,pending,174.0049434775172,pass,174.0049434775172,,lidar_route_lower_bound,False,stored lidar route only,,4.4
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-005-0003--17-008-0002,passed,pending,183.07290710046138,pass,183.07290710046138,,lidar_route_lower_bound,False,stored lidar route only,,4.6
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-009-0001--17-009-0002,passed,pending,157.70728409147014,pass,157.70728409147014,,lidar_route_lower_bound,False,stored lidar route only,,3.9
-,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230070021--230070023,passed,pending,179.28222438932931,pass,179.28222438932931,,lidar_route_lower_bound,False,stored lidar route only,,4.5
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1113--00-0000-1121,failed,pending,116.61740702692018,pending,116.61740702692018,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1253--00-0082-5682,failed,pending,142.6474539032892,pending,142.6474539032892,,lidar_route_lower_bound,False,stored lidar route only,Median 142.6474539032892 m · 7.352546096710796 m under 150 m,3.6
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-008-0003--17-009-0004,failed,pending,132.35592579865153,pending,132.35592579865153,,lidar_route_lower_bound,False,stored lidar route only,,3.3
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-006-0005,passed,pending,161.33790198671952,pass,161.33790198671952,,lidar_route_lower_bound,False,stored lidar route only,,4
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0002-2176--00-0002-2325,passed,pending,164.6867364664605,pass,164.6867364664605,,lidar_route_lower_bound,False,stored lidar route only,,4.1
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-0958--00-0082-5430,passed,pending,184.7371125825429,pass,184.7371125825429,,lidar_route_lower_bound,False,stored lidar route only,,4.6
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-160-054-000--080-260-017-000,failed,pending,263.6951543230127,pass (single-profile lower bound),263.6951543230127,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 263.6951543230127 m • no grid p25,,6.6
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-160-053-000--080-260-016-000,failed,pending,162.74442422596903,pass (single-profile lower bound),162.74442422596903,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 162.74442422596903 m • no grid p25,,4.1
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-260-010-000,failed,pending,107.84201678109591,pending,107.84201678109591,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 107.84201678109591 m • no grid p25,,2.7
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06057-017020001000,failed,pending,119.5733801249411,pending,119.5733801249411,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 119.5733801249411 m • no grid p25,,3
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-090-010-011-000,failed,pending,108.08486112774736,pending,108.08486112774736,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 108.08486112774736 m • no grid p25,,2.7
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06061-080-260-013-000,failed,pending,110.19166542840885,pending,110.19166542840885,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 110.19166542840885 m • no grid p25,,2.8
+,snowrecon_us_evidence_gaps.json,USA,truckee,TRK-06091-013-040-007,failed,pending,129.20693736998567,pending,129.20693736998567,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 129.20693736998567 m • no grid p25,,3.2
+,snowrecon_us_evidence_gaps.json,USA,utah,UT-WASATCH-00-0010-4575,failed,pending,106.79292605107854,pending,106.79292605107854,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 106.79292605107854 m • no grid p25,,2.7
+,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230070012--230070039,passed,pending,174.0049434775172,pass (single-profile lower bound),174.0049434775172,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 174.0049434775172 m • no grid p25,,4.4
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-005-0003--17-008-0002,passed,pending,183.07290710046138,pass (single-profile lower bound),183.07290710046138,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 183.07290710046138 m • no grid p25,,4.6
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-009-0001--17-009-0002,passed,pending,157.70728409147014,pass (single-profile lower bound),157.70728409147014,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 157.70728409147014 m • no grid p25,,3.9
+,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230070021--230070023,passed,pending,179.28222438932931,pass (single-profile lower bound),179.28222438932931,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 179.28222438932931 m • no grid p25,,4.5
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1113--00-0000-1121,failed,pending,116.61740702692018,pending,116.61740702692018,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 116.61740702692018 m • no grid p25,,2.9
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1253--00-0082-5682,failed,pending,142.6474539032892,pending,142.6474539032892,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 142.6474539032892 m • no grid p25,Median 142.6474539032892 m · 7.352546096710796 m under 150 m,3.6
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-008-0003--17-009-0004,failed,pending,132.35592579865153,pending,132.35592579865153,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 132.35592579865153 m • no grid p25,,3.3
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-006-0005,passed,pending,161.33790198671952,pass (single-profile lower bound),161.33790198671952,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 161.33790198671952 m • no grid p25,,4
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0002-2176--00-0002-2325,passed,pending,164.6867364664605,pass (single-profile lower bound),164.6867364664605,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 164.6867364664605 m • no grid p25,,4.1
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-0958--00-0082-5430,passed,pending,184.7371125825429,pass (single-profile lower bound),184.7371125825429,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 184.7371125825429 m • no grid p25,,4.6
 ,utah,USA,utah,UT-WEBER-230440009--230440010,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230640002--230790001,passed,pending,183.11975502761524,pass,183.11975502761524,,lidar_route_lower_bound,False,stored lidar route only,,4.6
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1238,passed,pending,150.7144416697265,pass,150.7144416697265,,lidar_route_lower_bound,False,stored lidar route only,,3.8
-,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-PP-59--PP-67-A-X,passed,pending,204.00359260580072,pass,204.00359260580072,,lidar_route_lower_bound,False,stored lidar route only,,5.1
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-009-0003--17-010-0006,passed,pending,181.1701648884322,pass,181.1701648884322,,lidar_route_lower_bound,False,stored lidar route only,,4.5
-,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230460044--230460076,failed,pending,137.68664206065876,pending,137.68664206065876,,lidar_route_lower_bound,False,stored lidar route only,,3.4
+,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230640002--230790001,passed,pending,183.11975502761524,pass (single-profile lower bound),183.11975502761524,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 183.11975502761524 m • no grid p25,,4.6
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-1238,passed,pending,150.7144416697265,pass (single-profile lower bound),150.7144416697265,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 150.7144416697265 m • no grid p25,Discretion review • single-profile lower bound 150.7144416697265 m • 0.7144416697265115 m above 150 m • p25 unmeasured,3.8
+,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-PP-59--PP-67-A-X,passed,pending,204.00359260580072,pass (single-profile lower bound),204.00359260580072,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 204.00359260580072 m • no grid p25,,5.1
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-17-009-0003--17-010-0006,passed,pending,181.1701648884322,pass (single-profile lower bound),181.1701648884322,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 181.1701648884322 m • no grid p25,,4.5
+,snowrecon_us_lidar_west.json,USA,utah,UT-WEBER-230460044--230460076,failed,pending,137.68664206065876,pending,137.68664206065876,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 137.68664206065876 m • no grid p25,,3.4
 ,utah,USA,utah,UT-WEBER-230120211--231280034,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-16-086-0001--16-086-0009,passed,pending,205.48831042260466,pass,205.48831042260466,,lidar_route_lower_bound,False,stored lidar route only,,5.1
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-2053--00-0000-2111,passed,pending,195.23212075628058,pass,195.23212075628058,,lidar_route_lower_bound,False,stored lidar route only,,4.9
-,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-PP-61--PP-65-A,passed,pending,165.97614289174388,pass,165.97614289174388,,lidar_route_lower_bound,False,stored lidar route only,,4.1
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0001-0825--00-0001-0833,failed,pending,131.08845969593608,pending,131.08845969593608,,lidar_route_lower_bound,False,stored lidar route only,,3.3
-,snowrecon_us_lidar_west.json,USA,utah,UT-WASATCH-00-0009-9692--00-0013-5405,passed,pending,163.11464755531406,pass,163.11464755531406,,lidar_route_lower_bound,False,stored lidar route only,,4.1
-,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0001-1302,passed,pending,182.81776003713045,pass,182.81776003713045,,lidar_route_lower_bound,False,stored lidar route only,,4.6
-,snowrecon_us_lidar_west.json,USA,utah,UT-WASATCH-00-0020-8427,failed,pending,99.8323281422874,pending,99.8323281422874,,lidar_route_lower_bound,False,stored lidar route only,,2.5
+,snowrecon_us_lidar_west.json,USA,utah,UT-CACHE-16-086-0001--16-086-0009,passed,pending,205.48831042260466,pass (single-profile lower bound),205.48831042260466,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 205.48831042260466 m • no grid p25,,5.1
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0000-2053--00-0000-2111,passed,pending,195.23212075628058,pass (single-profile lower bound),195.23212075628058,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 195.23212075628058 m • no grid p25,,4.9
+,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-PP-61--PP-65-A,passed,pending,165.97614289174388,pass (single-profile lower bound),165.97614289174388,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 165.97614289174388 m • no grid p25,,4.1
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0001-0825--00-0001-0833,failed,pending,131.08845969593608,pending,131.08845969593608,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 131.08845969593608 m • no grid p25,,3.3
+,snowrecon_us_lidar_west.json,USA,utah,UT-WASATCH-00-0009-9692--00-0013-5405,passed,pending,163.11464755531406,pass (single-profile lower bound),163.11464755531406,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 163.11464755531406 m • no grid p25,,4.1
+,snowrecon_us_lidar_west.json,USA,utah,UT-MORGAN-00-0001-1302,passed,pending,182.81776003713045,pass (single-profile lower bound),182.81776003713045,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 182.81776003713045 m • no grid p25,,4.6
+,snowrecon_us_lidar_west.json,USA,utah,UT-WASATCH-00-0020-8427,failed,pending,99.8323281422874,pending,99.8323281422874,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 99.8323281422874 m • no grid p25,,2.5
 ,utah,USA,utah,UT-WASATCH-00-0010-1449--00-0010-2181,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,utah,UT-CACHE-16-089-0003--16-089-0004,failed,pending,106.99570907583039,pending,106.99570907583039,,lidar_route_lower_bound,False,stored lidar route only,,2.7
+,snowrecon_us_evidence_gaps.json,USA,utah,UT-CACHE-16-089-0003--16-089-0004,failed,pending,106.99570907583039,pending,106.99570907583039,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 106.99570907583039 m • no grid p25,,2.7
 ,utah,USA,utah,UT-SANJUAN-27S25E060000--27S25E062400,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,utah,USA,utah,UT-GRAND-04-0025-0076--04-0025-0078,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,utah,USA,utah,UT-SANJUAN-27S25E030000,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3895,34 +3895,34 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,warners-east-cascades,USA,warners-east-cascades,WEC-53047-3222301005-3222301006,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,warners-east-cascades,USA,warners-east-cascades,WEC-53007-231807100050,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,warners-east-cascades,USA,warners-east-cascades,WEC-53007-221926200050,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-45N04E260200,failed,pending,74.69784500399194,pending,74.69784500399194,,lidar_route_lower_bound,False,stored lidar route only,,1.9
-,snowrecon_us_lidar_pending_west.json,USA,west-us,NW-ID-47N02E300200-47N02E304400-47N02E306100,failed,pending,93.59176720371727,pending,93.59176720371727,,lidar_route_lower_bound,False,stored lidar route only,,2.3
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP60N01E130000A,failed,pending,128.85519974816782,pending,128.85519974816782,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-47N01E260200-47N01E261300,failed,pending,107.33557486806771,pending,107.33557486806771,,lidar_route_lower_bound,False,stored lidar route only,,2.7
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP57N03W030001A,passed,pending,259.99109077604027,pass,259.99109077604027,,lidar_route_lower_bound,False,stored lidar route only,,6.5
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,NW-MT-56439508101010000,failed,pending,120.1641133349718,pending,120.1641133349718,,lidar_route_lower_bound,False,stored lidar route only,,3
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-47N02E290200,failed,pending,100.1368189819884,pending,100.1368189819884,,lidar_route_lower_bound,False,stored lidar route only,,2.5
-,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A,passed,pending,158.8253469562679,pass,158.8253469562679,,lidar_route_lower_bound,False,stored lidar route only,,4
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,NW-MT-07440328201010000-07440328403010000-07440333101010000,failed,pending,83.22826387980554,pending,83.22826387980554,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06111228101010000-06111229101010000-06111233101010000,failed,pending,110.14321657113436,pending,110.14321657113436,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06025613101010000,review,pending,148.03611424802105,pending,148.03611424802105,,lidar_route_lower_bound,False,stored lidar route only,Median 148.03611424802105 m · 1.9638857519789497 m under 150 m,3.7
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06042721301010000-06042721401010000-06042722301010000,failed,pending,82.68586408472923,pending,82.68586408472923,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-49052034201010000-49052034301010000-49052035301010000,failed,pending,117.02800504564972,pending,117.02800504564972,,lidar_route_lower_bound,False,stored lidar route only,,2.9
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06025623101010000,passed,pending,154.54150698112514,pass,154.54150698112514,,lidar_route_lower_bound,False,stored lidar route only,,3.9
-,snowrecon_us_lidar_audit_idwanv.json,USA,west-us,GAP-ID-RP17N02E030800,failed,pending,123.5764879664785,pending,123.5764879664785,,lidar_route_lower_bound,False,stored lidar route only,,3.1
-,snowrecon_us_lidar_id_south_nv.json,USA,west-us,GAP-ID-RP18N02E310001,failed,pending,87.92700406879099,pending,87.92700406879099,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-C6A422C533A63781,review,pending,148.15348064552086,pending,148.15348064552086,,lidar_route_lower_bound,False,stored lidar route only,Median 148.15348064552086 m · 1.8465193544791418 m under 150 m,3.7
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-45N04E260200,failed,pending,74.69784500399194,pending,74.69784500399194,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 74.69784500399194 m • no grid p25,,1.9
+,snowrecon_us_lidar_pending_west.json,USA,west-us,NW-ID-47N02E300200-47N02E304400-47N02E306100,failed,pending,93.59176720371727,pending,93.59176720371727,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 93.59176720371727 m • no grid p25,,2.3
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP60N01E130000A,failed,pending,128.85519974816782,pending,128.85519974816782,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.85519974816782 m • no grid p25,,3.2
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-47N01E260200-47N01E261300,failed,pending,107.33557486806771,pending,107.33557486806771,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 107.33557486806771 m • no grid p25,,2.7
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP57N03W030001A,passed,pending,259.99109077604027,pass (single-profile lower bound),259.99109077604027,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 259.99109077604027 m • no grid p25,,6.5
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,NW-MT-56439508101010000,failed,pending,120.1641133349718,pending,120.1641133349718,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 120.1641133349718 m • no grid p25,,3
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-47N02E290200,failed,pending,100.1368189819884,pending,100.1368189819884,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 100.1368189819884 m • no grid p25,,2.5
+,snowrecon_us_lidar_west.json,USA,west-us,NW-ID-RP57N03W011502A-RP57N03W017200A-RP57N03W020301A,passed,pending,158.8253469562679,pass (single-profile lower bound),158.8253469562679,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 158.8253469562679 m • no grid p25,,4
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,NW-MT-07440328201010000-07440328403010000-07440333101010000,failed,pending,83.22826387980554,pending,83.22826387980554,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 83.22826387980554 m • no grid p25,,2.1
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06111228101010000-06111229101010000-06111233101010000,failed,pending,110.14321657113436,pending,110.14321657113436,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 110.14321657113436 m • no grid p25,,2.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06025613101010000,review,pending,148.03611424802105,pending,148.03611424802105,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 148.03611424802105 m • no grid p25,Discretion review • single-profile lower bound 148.03611424802105 m • 1.9638857519789497 m below 150 m • p25 unmeasured,3.7
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06042721301010000-06042721401010000-06042722301010000,failed,pending,82.68586408472923,pending,82.68586408472923,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 82.68586408472923 m • no grid p25,,2.1
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-49052034201010000-49052034301010000-49052035301010000,failed,pending,117.02800504564972,pending,117.02800504564972,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 117.02800504564972 m • no grid p25,,2.9
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,W2-MT-06025623101010000,passed,pending,154.54150698112514,pass (single-profile lower bound),154.54150698112514,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 154.54150698112514 m • no grid p25,Discretion review • single-profile lower bound 154.54150698112514 m • 4.5415069811251385 m above 150 m • p25 unmeasured,3.9
+,snowrecon_us_lidar_audit_idwanv.json,USA,west-us,GAP-ID-RP17N02E030800,failed,pending,123.5764879664785,pending,123.5764879664785,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 123.5764879664785 m • no grid p25,,3.1
+,snowrecon_us_lidar_id_south_nv.json,USA,west-us,GAP-ID-RP18N02E310001,failed,pending,87.92700406879099,pending,87.92700406879099,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 87.92700406879099 m • no grid p25,,2.2
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-C6A422C533A63781,review,pending,148.15348064552086,pending,148.15348064552086,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 148.15348064552086 m • no grid p25,Discretion review • single-profile lower bound 148.15348064552086 m • 1.8465193544791418 m below 150 m • p25 unmeasured,3.7
 ,west-us,USA,west-us,ASM-ID-EE6E217113BBA2B7,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-E48088C01FC85BB6,failed,pending,87.76838528506319,pending,87.76838528506319,,lidar_route_lower_bound,False,stored lidar route only,,2.2
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-E48088C01FC85BB6,failed,pending,87.76838528506319,pending,87.76838528506319,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 87.76838528506319 m • no grid p25,,2.2
 ,west-us,USA,west-us,ASM-ID-51AC3379ABBBF05B,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-799497B29AD7CDC1,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-F071B3087987C59E,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-FB96F4E71F8D6F34,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-BC680900DA48F490,passed,pending,236.2671686544676,pass,236.2671686544676,,lidar_route_lower_bound,False,stored lidar route only,,5.9
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-BC680900DA48F490,passed,pending,236.2671686544676,pass (single-profile lower bound),236.2671686544676,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 236.2671686544676 m • no grid p25,,5.9
 ,west-us,USA,west-us,ASM-MT-FD14E4085DCD2803,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-61149F3C1922BC75,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-CAD95B96EB76AFB3,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_id_south_nv.json,USA,west-us,ASM-ID-00DDADFF0F88BE4F,failed,pending,85.83329656209726,pending,85.83329656209726,,lidar_route_lower_bound,False,stored lidar route only,,2.1
+,snowrecon_us_lidar_id_south_nv.json,USA,west-us,ASM-ID-00DDADFF0F88BE4F,failed,pending,85.83329656209726,pending,85.83329656209726,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 85.83329656209726 m • no grid p25,,2.1
 ,west-us,USA,west-us,ASM-ID-B64B7BA1A6FFC3E4,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-3BBE9241E1699CEA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-9E0991711C106800,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3930,7 +3930,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,ASM-ID-5ECA5C7A4CDAC89F,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-B94D9267BE7176AA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-AB44C6B601F040FB,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-2044D7BA75D374B8,failed,pending,98.9881038062192,pending,98.9881038062192,,lidar_route_lower_bound,False,stored lidar route only,,2.5
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-2044D7BA75D374B8,failed,pending,98.9881038062192,pending,98.9881038062192,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 98.9881038062192 m • no grid p25,,2.5
 ,west-us,USA,west-us,ASM-ID-2D694F2BE5F64F8E,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-4BDDFBD1248DA986,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-BE8F1850815F8266,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3945,17 +3945,17 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,ASM-ID-FC5A4F96B31FDAAC,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-F69B8E3A59869346,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-1A879EAD67FA1217,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-A908F419AA4461EC,failed,pending,71.17286887493948,pending,71.17286887493948,,lidar_route_lower_bound,False,stored lidar route only,,1.8
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-WY-2732D76EACF09CFB,failed,pending,141.59186955732457,pending,141.59186955732457,,lidar_route_lower_bound,False,stored lidar route only,Median 141.59186955732457 m · 8.408130442675429 m under 150 m,3.5
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-B7BB7BCD562886B4,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,stored lidar route only,,3.5
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-4A9D2FDFBC9CFD49,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,stored lidar route only,,3.5
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-53CD08E0F95F9FB3,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,stored lidar route only,,3.5
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-302289B37FFCA2B2,review,pending,147.93036553855637,pending,147.93036553855637,,lidar_route_lower_bound,False,stored lidar route only,Median 147.93036553855637 m · 2.069634461443627 m under 150 m,3.7
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-A908F419AA4461EC,failed,pending,71.17286887493948,pending,71.17286887493948,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 71.17286887493948 m • no grid p25,,1.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-WY-2732D76EACF09CFB,failed,pending,141.59186955732457,pending,141.59186955732457,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 141.59186955732457 m • no grid p25,Median 141.59186955732457 m · 8.408130442675429 m under 150 m,3.5
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-B7BB7BCD562886B4,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 139.19056239072683 m • no grid p25,,3.5
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-4A9D2FDFBC9CFD49,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 139.19056239072683 m • no grid p25,,3.5
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-WY-53CD08E0F95F9FB3,failed,pending,139.19056239072683,pending,139.19056239072683,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 139.19056239072683 m • no grid p25,,3.5
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-302289B37FFCA2B2,review,pending,147.93036553855637,pending,147.93036553855637,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 147.93036553855637 m • no grid p25,Discretion review • single-profile lower bound 147.93036553855637 m • 2.069634461443627 m below 150 m • p25 unmeasured,3.7
 ,west-us,USA,west-us,ASM-MT-924CAD5D502BB1AE,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-25DD0E4B1540D163,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-1E28125EBA53F410,failed,pending,86.23066783264376,pending,86.23066783264376,,lidar_route_lower_bound,False,stored lidar route only,,2.2
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-2427C73C3A9216BA,failed,pending,85.76106948149571,pending,85.76106948149571,,lidar_route_lower_bound,False,stored lidar route only,,2.1
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-287DCFD62598D4E8,failed,pending,96.74245536656947,pending,96.74245536656947,,lidar_route_lower_bound,False,stored lidar route only,,2.4
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-1E28125EBA53F410,failed,pending,86.23066783264376,pending,86.23066783264376,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 86.23066783264376 m • no grid p25,,2.2
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-2427C73C3A9216BA,failed,pending,85.76106948149571,pending,85.76106948149571,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 85.76106948149571 m • no grid p25,,2.1
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-287DCFD62598D4E8,failed,pending,96.74245536656947,pending,96.74245536656947,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 96.74245536656947 m • no grid p25,,2.4
 ,west-us,USA,west-us,IDW-ID-158927D1D204CFCC,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-326EBDD04F919AEB,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-D427AB569F95BD29,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3965,25 +3965,25 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,IDW-ID-5C88CEA3EBF1245B,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-7BF79DFC3465670A,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-B5CE2564F3443E7B,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-10C478A264E1ADCC,failed,pending,80.34433569938456,pending,80.34433569938456,,lidar_route_lower_bound,False,stored lidar route only,,2
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-10C478A264E1ADCC,failed,pending,80.34433569938456,pending,80.34433569938456,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 80.34433569938456 m • no grid p25,,2
 ,west-us,USA,west-us,IDW-ID-7CEB198F6653404E,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-BAB3AE6C02E5B9BB,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-DFCCE15FCE972174,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-1D8BA8B6DFC81AAA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-A518C411E7E62E10,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-1C96AEB771EBFCA6,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-9C1BEF7D28973916,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,stored lidar route only,,3.2
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-FF46A0F1E02EC1CC,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,stored lidar route only,,3.2
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-9C1BEF7D28973916,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.3879957622169 m • no grid p25,,3.2
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-FF46A0F1E02EC1CC,failed,pending,128.3879957622169,pending,128.3879957622169,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 128.3879957622169 m • no grid p25,,3.2
 ,west-us,USA,west-us,IDW-ID-E8B82CE351D22C66,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-0B96BCF0329026AD,failed,pending,69.90209263882313,pending,69.90209263882313,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-CDAEC05A9AA0923B,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-5595BD4DC5FE5FC5,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-FA3B410D24AED792,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_evidence_gaps.json,USA,west-us,WEST-ID-RP17N02E150005,failed,pending,100.27537835452199,pending,100.27537835452199,,lidar_route_lower_bound,False,stored lidar route only,,2.5
+,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-0B96BCF0329026AD,failed,pending,69.90209263882313,pending,69.90209263882313,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.90209263882313 m • no grid p25,,1.7
+,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-CDAEC05A9AA0923B,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.90363689029279 m • no grid p25,,1.7
+,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-5595BD4DC5FE5FC5,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.90363689029279 m • no grid p25,,1.7
+,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-FA3B410D24AED792,failed,pending,69.90363689029279,pending,69.90363689029279,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.90363689029279 m • no grid p25,,1.7
+,snowrecon_us_evidence_gaps.json,USA,west-us,WEST-ID-RP17N02E150005,failed,pending,100.27537835452199,pending,100.27537835452199,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 100.27537835452199 m • no grid p25,,2.5
 ,west-us,USA,west-us,ASM-ID-FDF25C7BB2AEE567,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-CBAB8C6B1E4B1211,failed,pending,79.95743173376779,pending,79.95743173376779,,lidar_route_lower_bound,False,stored lidar route only,,2
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-WY-4D8F6862B11327C2,failed,pending,69.81012573309809,pending,69.81012573309809,,lidar_route_lower_bound,False,stored lidar route only,,1.7
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-6FE97C31F566E663,failed,pending,96.98894586371492,pending,96.98894586371492,,lidar_route_lower_bound,False,stored lidar route only,,2.4
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-CBAB8C6B1E4B1211,failed,pending,79.95743173376779,pending,79.95743173376779,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 79.95743173376779 m • no grid p25,,2
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-WY-4D8F6862B11327C2,failed,pending,69.81012573309809,pending,69.81012573309809,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.81012573309809 m • no grid p25,,1.7
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-6FE97C31F566E663,failed,pending,96.98894586371492,pending,96.98894586371492,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 96.98894586371492 m • no grid p25,,2.4
 ,west-us,USA,west-us,ASM-ID-9F8C922D6B5952F4,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-806A184FF59D9336,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-07ADBE262D80C9CF,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -3992,7 +3992,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,ASM-ID-D0BF373CE6C11816,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-6AB57BC93A9A0EBD,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-F8362A5DFFB25BFC,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-CEC2CAE29915CCE6,failed,pending,73.58758470008186,pending,73.58758470008186,,lidar_route_lower_bound,False,stored lidar route only,,1.8
+,snowrecon_us_lidar_west.json,USA,west-us,ASM-ID-CEC2CAE29915CCE6,failed,pending,73.58758470008186,pending,73.58758470008186,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 73.58758470008186 m • no grid p25,,1.8
 ,west-us,USA,west-us,ASM-ID-CB1B7DD91A37DC18,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-ID-39BFAEB961960CC6,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ASM-WY-B850C7EE01A8F144,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -4010,10 +4010,10 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,IDW-ID-0C87777D9E6AA0D7,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-2D711A8742B51FF4,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-40CB57CE274A5660,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-49807DBB70A2B71D,failed,pending,82.13269511723306,pending,82.13269511723306,,lidar_route_lower_bound,False,stored lidar route only,,2.1
+,snowrecon_us_lidar_west.json,USA,west-us,IDW-ID-49807DBB70A2B71D,failed,pending,82.13269511723306,pending,82.13269511723306,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 82.13269511723306 m • no grid p25,,2.1
 ,west-us,USA,west-us,IDW-ID-A2948F890CD655EA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,IDW-ID-EAF64F34ACFB4CE6,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-EA36A6A608CDC4B7,failed,pending,69.90209263882313,pending,69.90209263882313,,lidar_route_lower_bound,False,stored lidar route only,,1.7
+,snowrecon_us_lidar_west.json,USA,west-us,ID3-WY-EA36A6A608CDC4B7,failed,pending,69.90209263882313,pending,69.90209263882313,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 69.90209263882313 m • no grid p25,,1.7
 ,west-us,USA,west-us,ID3-ID-047111A9B763F356,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ID3-ID-0CD2741DE2004748,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ID3-ID-1247763A265091BF,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -4038,9 +4038,9 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,ID3-WY-32DF80BE8B8981DA,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ID3-ID-7CD94ACE6D77FF52,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,ID3-ID-A4B09CE5A31B8300,none,pending,,pending,,,context_only,False,pending_lidar,,
-,snowrecon_us_evidence_gaps.json,USA,west-us,NW-MT-07429302101070000-07440435301010000,failed,pending,118.51487257691215,pending,118.51487257691215,,lidar_route_lower_bound,False,stored lidar route only,,3
-,snowrecon_us_evidence_gaps.json,USA,west-us,NW-ID-47N01E250200,failed,pending,110.56134590417749,pending,110.56134590417749,,lidar_route_lower_bound,False,stored lidar route only,,2.8
-,snowrecon_us_evidence_gaps.json,USA,west-us,W2-ID-RP1M000000177A,failed,pending,163.46484253102392,pass,163.46484253102392,,lidar_route_lower_bound,False,stored lidar route only,,4.1
+,snowrecon_us_evidence_gaps.json,USA,west-us,NW-MT-07429302101070000-07440435301010000,failed,pending,118.51487257691215,pending,118.51487257691215,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 118.51487257691215 m • no grid p25,,3
+,snowrecon_us_evidence_gaps.json,USA,west-us,NW-ID-47N01E250200,failed,pending,110.56134590417749,pending,110.56134590417749,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 110.56134590417749 m • no grid p25,,2.8
+,snowrecon_us_evidence_gaps.json,USA,west-us,W2-ID-RP1M000000177A,failed,pending,163.46484253102392,pass (single-profile lower bound),163.46484253102392,,lidar_route_lower_bound,False,Single stored lidar route • lower bound 163.46484253102392 m • no grid p25,,4.1
 ,west-us,USA,west-us,W2-WY-31193410013300-31193420032200,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,GAP-ID-RP17N02E090001,none,pending,,pending,,,context_only,False,pending_lidar,,
 ,west-us,USA,west-us,GAP-ID-RP17N02E102400,none,pending,,pending,,,context_only,False,pending_lidar,,
@@ -4618,7 +4618,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,94d4fa861186c5a98f55a2936e9cf027f23268cbd505c1a8cb80e3ff5c00b854,Japan,yubari-ring,7ffded06c916,partial,fail,149.14530490368492,pending,149.14530490368492,148.38302531546643,lidar_search,False,within discretion margin • other gates not all verified,Median 149.14530490368492 m · 0.8546950963150834 m under 150 m,3.7
 ,94d4fa861186c5a98f55a2936e9cf027f23268cbd505c1a8cb80e3ff5c00b854,Japan,yubari-ring,b2d6f5212796,partial,fail,149.14596039083176,fail,68.78493058008742,68.65032436363049,lidar_search,False,,,1.7
 ,carson,USA,carson,NV-WASHOE-12601060--13001009,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25033610101010000,passed,not a lead: resort or club land,345.0171601320213,not a lead: resort or club land,345.0171601320213,,lidar_route_lower_bound,True,stored lidar route only,,8.6
+,snowrecon_us_lidar_audit_mtwy.json,USA,clearwater,CW-MT-25033610101010000,passed,not a lead: resort or club land,345.0171601320213,not a lead: resort or club land,345.0171601320213,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 345.0171601320213 m • no grid p25,,8.6
 ,clearwater,USA,clearwater,CW-MT-25042629301010000-25042632101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042631101010000-25042631201010000-25042631301016500,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,clearwater,USA,clearwater,CW-MT-25042629104010000-25042629203050000-25042629301010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
@@ -4680,7 +4680,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-7C13254C0441021E,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-B19638ED7B278B27,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-E319B8E2455FF98D,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,mt-assemblies-2,ASM-MT-F4CBF0FD88F251DC,failed,not a lead: resort or club land,102.7758662302963,not a lead: resort or club land,102.7758662302963,,lidar_route_lower_bound,True,stored lidar route only,,2.6
+,snowrecon_us_lidar_audit_mtwy.json,USA,mt-assemblies-2,ASM-MT-F4CBF0FD88F251DC,failed,not a lead: resort or club land,102.7758662302963,not a lead: resort or club land,102.7758662302963,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 102.7758662302963 m • no grid p25,,2.6
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-DABCD8FC99D1AE64,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-F74CAC8932E7BE7E,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,mt-assemblies-2,USA,mt-assemblies-2,ASM-MT-9677016B78E83A5B,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
@@ -4802,16 +4802,16 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,owner-blocks,USA,owner-blocks,MB-25033611101010000-25033614101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,MB-25033603101010000-25033610101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-blocks,USA,owner-blocks,OBW-NV-CB1342F89460F99D,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,owner-windows,CW-MT-25033610101010000,passed,not a lead: resort or club land,345.0171601320213,not a lead: resort or club land,345.0171601320213,,lidar_route_lower_bound,True,stored lidar route only,,8.6
+,snowrecon_us_lidar_audit_mtwy.json,USA,owner-windows,CW-MT-25033610101010000,passed,not a lead: resort or club land,345.0171601320213,not a lead: resort or club land,345.0171601320213,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 345.0171601320213 m • no grid p25,,8.6
 ,owner-windows,USA,owner-windows,MB-25042534401010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25042526303010000-25042526401010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25033601101010000-25033602101010000-25033603101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25042535101010000-25042536101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,owner-windows,USA,owner-windows,MB-25033613101010000-25033624101010000,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,plateaus,USA,plateaus,UT-BEAVER-0100010006--0100040008,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
-,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP58N02W082401A,none,not a lead: resort or club land,92.05962148135869,not a lead: resort or club land,92.05962148135869,,lidar_route_lower_bound,True,stored lidar route only,,2.3
-,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-RP58N02W160005A,failed,not a lead: resort or club land,115.92964218909279,not a lead: resort or club land,115.92964218909279,,lidar_route_lower_bound,True,stored lidar route only,,2.9
-,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-CWPC-4ELK-5-C--PP-S-MC-1,failed,not a lead: resort or club land,138.55316261012374,not a lead: resort or club land,138.55316261012374,,lidar_route_lower_bound,True,stored lidar route only,,3.5
+,snowrecon_us_r2_route_detail.json,USA,r2-shadow,R2-ID-RP58N02W082401A,none,not a lead: resort or club land,92.05962148135869,not a lead: resort or club land,92.05962148135869,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 92.05962148135869 m • no grid p25,,2.3
+,snowrecon_us_evidence_gaps.json,USA,r2-shadow,R2-ID-RP58N02W160005A,failed,not a lead: resort or club land,115.92964218909279,not a lead: resort or club land,115.92964218909279,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 115.92964218909279 m • no grid p25,,2.9
+,snowrecon_us_lidar_west.json,USA,utah,UT-SUMMIT-CWPC-4ELK-5-C--PP-S-MC-1,failed,not a lead: resort or club land,138.55316261012374,not a lead: resort or club land,138.55316261012374,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 138.55316261012374 m • no grid p25,,3.5
 ,west-us,USA,west-us,NW-ID-RP58N02W080001A,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,NW-ID-RP58N02W210006A-RP58N02W210050A,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,NW-ID-RP58N02W090005A,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
@@ -4891,7 +4891,7 @@ dcdc1f7c5d76,ef8420409c0d86550d99a12a14a7da3a834b86e4e36896f05b4a69d6859cc12a,Ja
 ,west-us,USA,west-us,ASM-MT-2A693CE35B23EF16,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-5A49B42B7EDC884A,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-FD59133772C1E9F4,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
-,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-063EE09ADAA0A844,failed,not a lead: resort or club land,73.97490066096488,not a lead: resort or club land,73.97490066096488,,lidar_route_lower_bound,True,stored lidar route only,,1.8
+,snowrecon_us_lidar_audit_mtwy.json,USA,west-us,ASM-MT-063EE09ADAA0A844,failed,not a lead: resort or club land,73.97490066096488,not a lead: resort or club land,73.97490066096488,,lidar_route_lower_bound,True,Single stored lidar route • lower bound 73.97490066096488 m • no grid p25,,1.8
 ,west-us,USA,west-us,ASM-MT-886F07125F174434,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-9797B12DFCD55DB0,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,
 ,west-us,USA,west-us,ASM-MT-4F698BB9844051BA,none,not a lead: resort or club land,,not a lead: resort or club land,,,context_only,True,pending_lidar,,

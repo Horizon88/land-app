@@ -29,7 +29,7 @@ def check():
         )
         if result == "discretion" and x["live"] not in ("passed", "pass", "discretion"):
             result = "pending"
-        if x["country"] == "USA" and result == "pass":
+        if x["country"] == "USA" and result == r.LOWER_PASS:
             assert x["id"] in c.native_profiles(x["source"])
         assert result == x["crb"] or (
             result == "pass"
@@ -43,6 +43,19 @@ def check():
     assert d["changes_vs_D0"] == [i for i, x in enumerate(rows) if x["D0"] != x["crb"]]
     for country, counts in d["counts"].items():
         assert counts == Counter(x["crb"] for x in rows if x["country"] == country)
+    review = [
+        n
+        for n, x in enumerate(rows)
+        if x["tier"] == "lidar_route_lower_bound"
+        and x["rule10"] == "False"
+        and abs(x["median_m"] - 150) <= c.MARGIN
+    ]
+    assert d["profile_review"] == review
+    assert all("Discretion review" in rows[n]["near"] for n in review)
+    for x in rows:
+        if x["tier"] == "lidar_route_lower_bound" and x["rule10"] == "False":
+            assert x["p25_m"] is None
+            assert x["crb"] == ("pending" if x["median_m"] < 150 else r.LOWER_PASS)
     assert len(d["nested"]) >= 120
     jobs = d["measurements"]
     for a, b in d["nested"]:
@@ -94,6 +107,12 @@ def check():
     assert all(set(x["ref"]) == {"地番", "所在"} for x in sr["lots"])
     assert max(x["width_m"] for x in sr["screen"]["hoan_check"]) > 5
     assert any(x["screen"]["kind"] == "ski-through only" for x in sr["lots"])
+    assert all(x["status"] == r.LOWER_PASS for x in d["benchmark"].values())
+    for i in (
+        r.read("us/sweetgrass/close")["benchmark"],
+        r.read("us/sweetgrass/sweetgrass")["base_id"],
+    ):
+        assert {x["crb"] for x in rows if x["id"] == i} == {r.LOWER_PASS}
     assert len(d["benchmark"]["base-north-west"]["lots"]) == 3
     assert abs(d["benchmark"]["base-east"]["D1"] - 440.54) < 0.5
     print(

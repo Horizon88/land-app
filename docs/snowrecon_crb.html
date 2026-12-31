@@ -159,6 +159,17 @@
       the recorded base without climbing and stay under 35°. The live policy is
       unchanged. A pass here covers return alone.
     </p>
+    <p>
+      A full pass requires a median of at least 150 m and a lower quartile of at
+      least 135 m across 16 grids in Japan or 8 in the US. No US grid search ran
+      here. A single stored lidar profile establishes only a lower bound. Below
+      150 m the result stays pending. At or above 150 m the separate lower-bound
+      status carries no quartile test.
+    </p>
+    <details id="review">
+      <summary>Discretion review · single profiles within 5 m of 150 m</summary>
+      <div id="bounds"></div>
+    </details>
     <select id="list" aria-label="List" style="width: 100%"></select>
     <div id="effects"></div>
     <a href="../data/snowrecon_crb_effect.csv">Full CSV</a> ·
@@ -401,17 +412,25 @@
         const b = d.benchmark["base-north-west"];
         $("benchmark").innerHTML =
           "<p>" +
-          b.lots.join(" + ") +
+          esc(b.lots.join(" + ")) +
           "</p>" +
-          row("Base + North + West", b.status) +
+          row("Base + North + West", fmt(b.D1) + " m · " + b.status) +
           row(
-            "Base + East · lidar lower bound",
-            fmt(d.benchmark["base-east"].D1) + " m",
+            "Base + East",
+            fmt(d.benchmark["base-east"].D1) +
+              " m · " +
+              d.benchmark["base-east"].status,
           ) +
           fold(
             "Missing native grids",
             b.missing.map((k) => "<p>" + esc(k) + "</p>").join(""),
           );
+        $("bounds").innerHTML = d.profile_review
+          .map((i) => {
+            const o = d.entries[i];
+            return row(o.id, o.crb + " · " + o.near);
+          })
+          .join("");
         for (const k of new Set(d.entries.map((o) => o.list)))
           $("list").add(new Option(k, k));
         $("list").onchange = effects;

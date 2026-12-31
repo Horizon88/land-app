@@ -65,6 +65,19 @@ async function check(engine) {
     await page.reload();
     await page.waitForSelector("#travel b");
     assert.equal(await page.inputValue("#pick"), ids.at(-1));
+    const benchmark = await page.locator("#benchmark").innerText();
+    for (const m of ["480.45", "440.54"])
+      assert.ok(
+        benchmark.includes(m + " m · pass (single-profile lower bound)"),
+      );
+    await page.locator("#review summary").click();
+    const bounds = await page.locator("#bounds").innerText();
+    assert.equal(await page.locator("#bounds .row").count(), 11);
+    assert.equal(bounds.match(/above 150 m/g).length, 5);
+    assert.equal(bounds.match(/pending/g).length, 6);
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= 375),
+    );
     await page.selectOption("#list", "owner-blocks");
     assert.match(await page.locator("#effects").innerText(), /pending/);
     assert.deepEqual(errors, []);

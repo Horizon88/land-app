@@ -14,7 +14,7 @@ import check_snowrecon_crb as verify
     [
         ("context_only", 420, 400, "pending"),
         ("lidar_route_lower_bound", 149.999, None, "pending"),
-        ("lidar_route_lower_bound", 150, None, "pass"),
+        ("lidar_route_lower_bound", 150, None, "pass (single-profile lower bound)"),
         ("lidar_search", 150, 135, "pass"),
         ("lidar_search", 145, 135, "discretion"),
         ("lidar_search", 144.999999, 135, "fail"),
@@ -87,3 +87,20 @@ def test_same_search(country, n):
         assert c.measure(g, base, coarse, country, crs)["reason"].startswith(
             "pending_lidar"
         )
+
+
+def test_single_profile_is_not_a_grid_pass():
+    d = c.r.read("crb")
+    rows = d["entries"]
+    for i in ("MT-4794AFC2C63919B1", "MT-510D28D0A6A517B8"):
+        assert {x["crb"] for x in rows if x["id"] == i} == {c.r.LOWER_PASS}
+    assert not any(x["crb"] == "pass" and x["p25_m"] is None for x in rows)
+    review = [rows[j] for j in d["profile_review"]]
+    assert {x["id"] for x in review if x["median_m"] >= 150} == {
+        "CW-MT-06090614101010000",
+        "UT-MORGAN-00-0000-1238",
+        "UT-EMERY-U3-0013-0002",
+        "MT-1390A200499FB8C7",
+        "W2-MT-06025623101010000",
+    }
+    assert all(x["crb"] == "pending" for x in review if x["median_m"] < 150)

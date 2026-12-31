@@ -16,7 +16,7 @@ def verdict(tier, m=None, q=None, other=True):
     if m is None or tier == "context_only":
         return "pending"
     if tier == "lidar_route_lower_bound":
-        return "pass" if m >= 150 else "pending"
+        return r.profile_verdict(m)
     assert tier == "lidar_search" and q is not None
     misses = [x for x in (150 - m, 135 - q) if x > 0]
     if not misses:
@@ -28,7 +28,10 @@ def verdict(tier, m=None, q=None, other=True):
 
 @lru_cache(None)
 def solver():
-    r.space()
+    # Unit tests only compile a small shared library. Keep the larger tile
+    # reserve for the survey, with a separate compilation allowance here.
+    if r.shutil.disk_usage("/").free < 5 * 2**30 + 32 * 2**20:
+        raise RuntimeError("disk guard")
     f = T / "crb.so"
     subprocess.run(
         [
@@ -378,7 +381,11 @@ def native_profiles(name):
     """Accept only profiles whose linked audit identifies 1 m input."""
     if name == "sweetgrass.json + close.json":
         return (
-            set(r.read("return_definition")["profiles"])
+            {
+                k
+                for k, v in r.read("return_definition")["profiles"].items()
+                if v["source"] == name
+            }
             if r.read("us/sweetgrass/sweetgrass")["source"]["source_m"] == 1
             else set()
         )
@@ -434,7 +441,6 @@ def score_preview(rows):
 
 def publish():
     import snowrecon_crb_sites as sites
-    from collections import Counter
 
     r.space()
     cards = sites.cards()
@@ -476,13 +482,27 @@ def publish():
             jobs[i] = r.cache(path.name)
     proof = preserve(jobs)
     assert len(proof) >= 120
+    downloads = {
+        f.name: r.view.digest(f) if f.stat().st_size else "404"
+        for f in sorted(T.glob("dem1a_png*.png"))
+    }
+    publish_comparison(cards, jobs, proof, downloads, prev, source)
+
+
+def publish_comparison(cards, jobs, proof, downloads, prev, source):
+    """Rebuild the comparison independently of the native terrain search."""
+    from collections import Counter
+
     sg = r.read("us/sweetgrass/sweetgrass")
     bench = prev["benchmark"]
-    bench["base-north-west"].update(
-        status="pending_lidar",
-        missing=[u.split("/")[-1] for u in sg["source"]["products"]],
-    )
-    bench["base-east"].update(status="pass", tier="lidar_route_lower_bound")
+    for layout in bench.values():
+        layout["tier"] = (
+            "lidar_route_lower_bound"
+            if sg["source"]["source_m"] == 1
+            else "context_only"
+        )
+        layout["status"] = verdict(layout["tier"], layout["D1"])
+        layout["missing"] = [u.split("/")[-1] for u in sg["source"]["products"]]
     profiles = prev["profiles"]
     trio = r.read("us/sweetgrass/close")["benchmark"]
     prior = r.read("score_sources")["continuous"]
@@ -506,13 +526,10 @@ def publish():
         ):
             reason = "pending_lidar • unverified source resolution"
             route = None
-        if i == trio:
-            route = None
-            reason = "pending_lidar • three-lot benchmark needs native grids"
         if m is None and route is not None and not i.startswith("N44-"):
             tier = "lidar_route_lower_bound"
             m = route
-            reason = "stored lidar route only"
+            reason = f"Single stored lidar route • lower bound {m} m • no grid p25"
         if m is None and not reason:
             reason = (
                 "pending_lidar"
@@ -547,6 +564,9 @@ def publish():
             result = "not a lead: resort or club land"
         live = row["lane"]
         label = explain(m, q, roads.get(i, {}).get("m"), card.get("screen"))
+        if tier == "lidar_route_lower_bound" and abs(m - 150) <= MARGIN:
+            delta = m - 150
+            label = f"Discretion review • single-profile lower bound {m} m • {abs(delta)} m {'above' if delta>=0 else 'below'} 150 m • p25 unmeasured"
         if job.get("coverage", 1) < 1:
             label += f" DEM1A {job['coverage']*100}%"
         rows.append(
@@ -600,10 +620,14 @@ def publish():
         changes_vs_lane=[n for n, x in enumerate(rows) if x["live"] != x["crb"]],
         entries=rows,
         nested=proof,
-        downloads={
-            f.name: r.view.digest(f) if f.stat().st_size else "404"
-            for f in sorted(T.glob("dem1a_png*.png"))
-        },
+        downloads=downloads,
+        profile_review=[
+            n
+            for n, x in enumerate(rows)
+            if x["tier"] == "lidar_route_lower_bound"
+            and x["rule10"] == "False"
+            and abs(x["median_m"] - 150) <= MARGIN
+        ],
     )
     assert len(data["downloads"]) <= r.LIMIT
     r.save(r.D / "snowrecon_crb.json", r.inputs.stamped(r.inputs.CRB, data))
