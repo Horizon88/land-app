@@ -163,8 +163,12 @@ def thai_tenure(r):
     # lease agreement", "พร้อมผู้เช่า สัญญาเช่าระยะสั้น 1 ปี". Under 15 years
     # or two years of months; anything longer is a lease being sold.
     short = r"(?:(?<!\d)(?:[1-9]|1[0-4])\s*(?:ปี|years?\b|yrs?\b|y\b)|(?<!\d)(?:[1-9]|1\d|2[0-4])\s*(?:เดือน|months?\b))"
-    text = re.sub(rf"\b(tenant(?:ed|s)?)\b[^.;:!?]{{0,30}}?(?:\b(?:on|under|with|for)\s*|\(\s*)?(?:a\s*|an\s*)?{short}"
-                  r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", r"\1 ", text)
+    # Keep the term attached to the tenant. In "tenanted land for sale on
+    # a 10-year lease", the intervening words attach it to the land instead.
+    contract = r"(?:contract|agreement|term)s?"
+    text = re.sub(r"\b(tenant(?:ed|s)?)\b\s*(?:,\s*)?(?:(?:is\s+)?(?:on|under|with|for)\s+|\(\s*)?"
+                  rf"(?:an?\s+)?{short}\s*(?:(?:lease\s+)?{contract}|leases?)\b"
+                  rf"(?!\s+(?:hold|rights?|transfer|for sale|only|{contract})\b)", r"\1 ", text)
     # An explicit sale of lease or tenancy rights or of a lease contract wins
     # over everything else, before any tenant or option wording is removed:
     # สิทธิ(์)การเช่า lease rights, สิทธิการเป็นผู้เช่า the right to be the
@@ -200,8 +204,10 @@ def thai_tenure(r):
                   rf"(?:[\s,(]*(?:มี\s*)?สัญญา\s*เช่า(?:\s*ระยะ\s*สั้น(?:\s*{short})?|(?!\s*(?:\d|ระยะ))))?"
                   r"|(?:การันตี|รับประกัน)\s*(?:รายได้|ผลตอบแทน)", " ", text)
     if tenanted:
-        text = re.sub(rf"สัญญา\s*เช่า\s*(?:ระยะ\s*(?:เวลา|สั้น)\s*)?{short}|สัญญา\s*เช่า\s*ระยะ\s*สั้น|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:a\s*|an\s*)?{short}"
-                      r"\s*(?:lease\s*)?(?:contract|lease|agreement|term)s?\b", " ", text)
+        # Rental income alone can explain a short contract, never an English
+        # lease elsewhere in the ad. Tenant-specific leases were removed above.
+        text = re.sub(rf"สัญญา\s*เช่า\s*(?:ระยะ(?:\s*(?:เวลา|สั้น))?\s*)?{short}|สัญญา\s*เช่า\s*ระยะ\s*สั้น"
+                      rf"|(?:\b(?:on|under|with|for)\s*|\(\s*)(?:an?\s+)?{short}\s*{contract}\b", " ", text)
     # Lease contracts and terms also win before sale-or-rent options are
     # removed: สัญญาเช่า lease contract, เช่า 30 ปี / ระยะเวลาเช่า a lease term.
     if re.search(r"สัญญา\s*เช่า|เช่า\s*(?:ระยะ\s*เวลา|\d{2}\s*ปี|สามสิบ|ยี่สิบ)|ระยะ\s*เวลา\s*เช่า"
@@ -963,7 +969,8 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and not unverified and (
+    # A verified view or strong non-price signals cannot promote a lease sale.
+    eligible = not blocked and not unverified and r.get("tenure_class") != "leasehold" and (
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     # A soft shoreline warning removes two scoring dimensions. Keep an
     # otherwise valid listing neutral even if the remaining points are few.

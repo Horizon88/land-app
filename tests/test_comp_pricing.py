@@ -220,6 +220,33 @@ class ThaiTenure(unittest.TestCase):
         for name in ("ลีซโฮลด์", "ลีสโฮลด์", "ขายสิทธิ์การเช่า ๒๐ ปี", "เช่า ๓๐ ปี"):
             self.assertEqual(rank.thai_tenure({"name": name, "title": "โฉนด"}), "leasehold")
 
+    def test_tenanted_land_keeps_freehold_discount_for_sitting_tenant_contracts(self):
+        for desc in ("Sold with a sitting tenant on a 10-year lease",
+                     "ขายพร้อมผู้เช่า สัญญาเช่าระยะ 1 ปี",
+                     "ขายพร้อมผู้เช่า ห้องมุม สัญญาเช่าระยะ ๑ ปี"):
+            with self.subTest(desc=desc):
+                r = plot(0, 70, name="Freehold land for sale", desc=desc)
+                rank.rank_listings([r] + peers(10))
+                self.assertEqual(r["tenure_class"], "freehold")
+                self.assertEqual(r["comp"]["discount_pct"], 30)
+                self.assertEqual(r["rank_tier"], "top")
+
+    def test_land_lease_sales_never_reach_top_picks(self):
+        # A verified view or a price cut can qualify a plot even without a comp.
+        for name in ("Tenanted land for sale on a 10-year lease",
+                     "Tenanted land on a 10-year lease", "Tenanted land for sale (12-month lease)",
+                     "Tenanted, 10-year lease rights for sale", "30-year lease", "เซ้ง", "Leasehold",
+                     "ขายพร้อมผู้เช่า สัญญาเช่าระยะ 30 ปี", "ขายสัญญาเช่าระยะ 1 ปี"):
+            with self.subTest(name=name):
+                r = plot(0, 70, name=name, desc="Rental income 7%", view_verified=True,
+                         total_drop_pct=20)
+                rows = rank.rank_listings([r] + peers(10))
+                self.assertEqual(r["tenure_class"], "leasehold")
+                self.assertNotIn("comp", r)
+                self.assertFalse(rank.acquisition(r))
+                self.assertNotEqual(r["rank_tier"], "top")
+                self.assertNotIn(r, rank.preview_rows(rows))
+
     def test_sitting_tenant_contract_never_overrides_ownership(self):
         f = dict(tp="villa", m2=200, living_m2=200)
         for desc in ("ขายพร้อมผู้เช่า สัญญาเช่า 1 ปี", "ขายพร้อมผู้เช่า มีสัญญาเช่า",
