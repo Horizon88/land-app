@@ -1017,7 +1017,9 @@ def town_report(code, town):
     for i, root in d["roots"].items():
         if any(attempts[j]["first_stop"] == "deferred_budget" for j in root.get("links", [])):
             deferred.append(int(i))
-    for ids, r in zip(d["assemblies"], attempts):
+    for index, (ids, r) in enumerate(zip(d["assemblies"], attempts)):
+        if r["first_stop"] == "no_dem":
+            r["triage"] = f"snowrecon_honshu_dem5a.json#/towns/{code}/{index}"
         if "relief_m" in r and 145 <= r["relief_m"] < 150:
             r["relief_shortfall_m"] = 150 - r["relief_m"]
         if r.get("tier") and any(rows[i][-1]["subdivision"] != "unknown" for i in ids):
@@ -1293,13 +1295,14 @@ def check(data):
                 attempts=Counter(r.get("tier", r["first_stop"]) for _, r in t["assemblies"]),
             )
         )
-        for ids, r in t["assemblies"]:
+        for index, (ids, r) in enumerate(t["assemblies"]):
             require(1 <= len(ids) == len(set(ids)) <= 5 and all(lots[i][2] for i in ids))
             require(
                 set(r)
                 <= set(s.ROW_FIELDS)
                 | {
                     "first_stop",
+                    "triage",
                     "additional",
                     "used",
                     "relief_shortfall_m",
@@ -1357,7 +1360,9 @@ def check(data):
                 require(r["misses"] == misses)
                 if "tier" in r:
                     require(r["tier"] == "amx_screen_" + tier)
+            require(("triage" in r) == (r["first_stop"] == "no_dem"))
             if r["first_stop"] == "no_dem":
+                require(r["triage"] == f"snowrecon_honshu_dem5a.json#/towns/{code}/{index}")
                 require(bool(r.get("missing") or r.get("tiles")))
             if r["first_stop"] == "deferred_budget":
                 require(r["used"] <= 6000 < r["used"] + r["additional"])
