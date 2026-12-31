@@ -18,9 +18,9 @@ The pair has no mapped overlap in the three conservation layers. Federal and sta
 
 ## Idaho
 
-Only failed batch zero from each #551 inventory was retried. Each replay used the original edge geometry and host after a five-second backoff. Blaine timed out again and is closed for this round. Valley returned 675 records. Thirteen were public and two lacked usable keys or geometry. Of the other 660, 54 were excluded before terrain screening. These include 34 mapped triggers. The conservative matching rule also excludes record, mailing-unit and IRS matches. An exclusion is a screening decision, not proof of ownership by a resort.
+Only failed batch zero from each #551 inventory was retried. Each replay used the original edge geometry and host after a five-second backoff. Blaine timed out again and is closed for this round. Valley returned 675 records. Thirteen were public and two lacked usable keys or geometry. Of the other 660, 37 were excluded before terrain screening. These include 34 mapped triggers. Operating-name and ski-control matches also trigger exclusion. IRS matches require subsection 07 with an N-series code or an exact operating-name match. The 17 non-club matches carry a review flag only. Sixteen have prior citations and one needs boundary review.
 
-After exclusions, 395 prior records were cited, 122 required boundary review and nine were over 5 m from the edge. Of 80 remaining records, one lacked a qualifying floor and 79 missed the relief threshold. Maximum relief above the local floor was 32.44140625 m, a shortfall of 117.55859375 m. No parcel reached block selection or new lidar acquisition. Decisions cover this batch only.
+After exclusions, 411 prior records were cited, 123 required boundary review and nine were over 5 m from the edge. Of 80 remaining records, one lacked a qualifying floor and 79 missed the relief threshold. Maximum relief above the local floor was 32.44140625 m, a shortfall of 117.55859375 m. No parcel reached block selection or new lidar acquisition. Decisions cover this batch only.
 
 ## Checks
 

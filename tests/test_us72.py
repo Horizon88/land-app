@@ -106,7 +106,7 @@ def test_valley():
     assert report["Blaine"]["error"] == "ReadTimeout"
     assert all(r["attempts"] == 2 for r in report.values())
     assert len(V) == 660 and report["Valley"]["count"] == 675
-    assert sum(v["status"] == x.BLOCKED for v in V.values()) == 54
+    assert sum(v["status"] == x.BLOCKED for v in V.values()) == 37
     for v in V.values():
         s = v["screen"]
         if s["operating"]["trigger"] or any(
@@ -138,6 +138,7 @@ def test_scope():
             "record_match",
             "unit_match",
             "irs_match",
+            "exempt_owner_review",
             "comparable",
             "excluded",
             "operating",
@@ -146,3 +147,23 @@ def test_scope():
     assert m["minimum_free"] == min(m["free_bytes"]) >= 5 * 2**30 and m["bytes"] < 2**31
     keys = [j for k in x.read(x.n.CLAIMS) for j in k.split("+")]
     assert len(keys) == len(set(keys))
+
+
+def test_valley_exempt_classification():
+    flagged = [v for v in V.values() if v["screen"]["exempt_owner_review"]]
+    assert len(flagged) == 17
+    assert all(
+        not v["screen"]["excluded"] and not v["screen"]["irs_match"] for v in flagged
+    )
+    assert x.m.Counter(v["status"] for v in flagged) == {
+        "cited": 16,
+        "boundary review": 1,
+    }
+    row = dict(C["irs"]["codes"][0], NAME="reference")
+    with patch.object(x, "postal", return_value=("test",)):
+        index = x.exempt_index([row], set())
+        for names, unit in [(["reference"], None), ([], ("test",))]:
+            assert x.matches(index["non_club_exempt"], names, unit)
+            assert not x.matches(index["ski_or_club"], names, unit)
+        club = x.exempt_index([dict(row, SUBSECTION="07", NTEE_CD="N99")], set())
+        assert x.matches(club["ski_or_club"], [], ("test",))

@@ -347,13 +347,30 @@ def batches():
 original = m.counties
 
 
+def exempt_index(irs, names):
+    result = {kind: (set(), set()) for kind in ("ski_or_club", "non_club_exempt")}
+    for row in irs:
+        records, units = result[category(row, names)]
+        record = n.ob.normalize(row["NAME"])
+        unit = postal(row)
+        if record:
+            records.add(record)
+        if unit:
+            units.add(unit)
+    return result
+
+
+def matches(index, people, unit):
+    records, units = index
+    return bool(records.intersection(people)) or unit in units
+
+
 def idcheck():
     if read(W / "Valley.retry")["status"] != "returned":
         return
     names = operating()
     irs, modified = extract("ID")
-    irsn = {n.ob.normalize(r["NAME"]) for r in irs} - {None}
-    irsu = {postal(r) for r in irs} - {None}
+    index = exempt_index(irs, names)
     url = m.source("Valley")[0]
     fields = "PARCEL_ID,County,PUBLIC_STD,OWNER1,OWNER2,VAL_TOTAL,VAL_IMPVTS,MAIL_ADD1,MAIL_ADD2,MAIL_CITY,MAIL_STATE,MAIL_ZIP"
 
@@ -429,7 +446,8 @@ def idcheck():
                 "operating_name": bool(set(t) & names),
                 "record_match": bool(set(t) & refs),
                 "unit_match": unit in units,
-                "irs_match": bool(set(t) & irsn) or unit in irsu,
+                "irs_match": matches(index["ski_or_club"], t, unit),
+                "exempt_owner_review": matches(index["non_club_exempt"], t, unit),
                 "comparable": bool(t and unit),
             }
             if k in ledger:
@@ -604,6 +622,9 @@ def publish():
             dict(sorted(ledger.items(), key=lambda p: p[1]["status"] == BLOCKED)),
         )
         retries["Valley"].update(
+            exempt_owner_review=sum(
+                v["screen"]["exempt_owner_review"] for v in ledger.values()
+            ),
             controls=data["controls"],
             irs_modified=data["modified"],
             omissions=data["omissions"],
