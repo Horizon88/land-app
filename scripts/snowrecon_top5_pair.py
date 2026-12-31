@@ -86,7 +86,7 @@ DETAIL = {
     "Bonner": "Please distinguish public travel rights from timber access and seasonal gates.",
     "Deschutes": "Check the acquisition and historic sale intersections and the high assessment on 1710000000101. Identify commercial recreation rights and the route authority for both the single and paired approaches.",
     "Elko": "Check the federal acquisition on 7070007, the mapped footprint and whether the two distinct assessment records cover a common block.",
-    "Gallatin": "Check the missing connection of 294.13326781273156 m between the parcel and mapped road.",
+    "Gallatin": "The mapped road is 294.13326781273156 m away. The shortest straight connection crosses 06025624201010000. In the access and winter responses below, include any recorded route or USFS grant across this parcel, its alignment, commercial use terms and winter limits. The two same-owner corner contacts do not establish access. [Contact audit](../gallatin-w2/audit.json)",
     "Broadwater": "Confirm grant terms and the 10991.91706887633 m approach before published winter service on MDT C000014E.",
 }
 
@@ -156,6 +156,14 @@ def packet(r, pair):
     return "\n".join(lines)+"\n"
 
 
+def add_gallatin(cards):
+    import snowrecon_gallatin_w2 as w2
+
+    card = cards[w2.SITE]
+    card["lines"].extend(w2.lines(read(w2.OUT / "audit.json")))
+    card["contacts"] = "snowrecon_us/gallatin-w2/audit.json"
+
+
 def publish(root):
     pair = evidence(root)
     t.save(OUT/"pair.json",pair)
@@ -195,6 +203,7 @@ def publish(root):
         if k==EXTRA["id"]:
             card["heading"]="Pair scenario · US #5"
             card["evidence"]="snowrecon_us/broadwater/audit.json"
+    add_gallatin(cards)
     t.save(OUT/"cards.json",cards)
 
 

@@ -2,7 +2,7 @@
 
 Route each row only to its listed office. Quote fees before processing. Omit personal details. No broker contact verified.
 
-Check the missing connection of 294.13326781273156 m between the parcel and mapped road.
+The mapped road is 294.13326781273156 m away. The shortest straight connection crosses 06025624201010000. In the access and winter responses below, include any recorded route or USFS grant across this parcel, its alignment, commercial use terms and winter limits. The two same-owner corner contacts do not establish access. [Contact audit](../gallatin-w2/audit.json)
 
 ## Site and parcel references
 

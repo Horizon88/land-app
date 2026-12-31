@@ -1431,6 +1431,7 @@
       for (const line of record.lines) add('div',line);
       add('a','Parcel and road evidence').href=record.evidence;
       add('a',' · Unsent county packet').href='snowrecon_us/top5-pair/'+record.packet;
+      if (record.contacts) add('a',' · Neighbour audit').href=record.contacts;
       if (record.external) add('a',' · Nine-lot review').href=record.external;
       const story=body.querySelector('[data-story]');
       if (story) story.after(panel);
