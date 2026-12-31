@@ -74,3 +74,11 @@ def test_scoped_privacy_and_meter():
     for run in sources["runs"].values():
         assert run["bytes"] == sum(r["bytes"] for r in run["requests"]) <= 2**31
         assert min(min(r["before"], r["after"]) for r in run["requests"]) >= 5 * 2**30
+
+
+def test_only_deliberate_card_replacement():
+    ept, northwest, washington = [
+        set(w.read(w.e.DOC / f"{stem}.json")) for stem in ("lidar-ept", "rank-nw", "wa-ranks")
+    ]
+    assert ept.isdisjoint(northwest | washington)
+    assert northwest & washington == {w.S}
