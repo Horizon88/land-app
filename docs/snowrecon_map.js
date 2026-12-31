@@ -1466,7 +1466,7 @@
       link.textContent=label;
       panel.append(link);
       // Fetches can complete in any order. Keep the latest evidence first.
-      const order=['data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
+      const order=['data-ut63','data-ut-follow','data-capacity-review','data-block-review','data-parcel-review','data-western-rank'];
       const previous=order.slice(0,order.indexOf(attribute)).reverse()
         .map(key=>body.querySelector('['+key+']')).find(Boolean);
       if (previous) previous.after(panel);
@@ -1476,7 +1476,9 @@
   const blockReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "UT-SEVIER-5-79-1--5-79-2", "ASM-ID-1A879EAD67FA1217", "NW-ID-RP59N03W010001A", "RICH-UT-RICH-26-24-000-0001", "NW-ID-RP59N02W080002A", "NW-ID-RP62N02W210000A", "NW-ID-RP59N02W040001A", "NW-ID-RP61N01W210010A"]);
   const capacityReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "RICH-UT-RICH-26-24-000-0001", "UT-SANJUAN-27S25E030000", "UT-SEVIER-5-80-1--5-80-2", "UT-SEVIER-4-343-6--4-343-7", "UT-BEAVER-0100100059"]);
   const utFollowIds=new Set(["UT-WEBER-230440009--230440010", "RICH-UT-RICH-26-24-000-0001", "UT-IRON-D-0316-0319-0000", "RICH-UT-WEBER-230110005", "UT-SEVIER-4-344-1--4-344-7", "UT-SEVIER-5-82-5--5-83-1", "UT-SEVIER-5-80-6", "UT-PIUTE-04-0005-0440"]);
+  const ut63Ids=new Set(["RICH-UT-WEBER-230110005", "RICH-UT-RICH-26-24-000-0001", "UT-SEVIER-4-343-3--4-343-4", "UT-WASATCH-00-0013-3368", "UT-WASATCH-00-0020-1820--00-0020-1821", "UT-SEVIER-5-2-14--5-2-3"]);
   function showParcelReview(id) {
+    if (ut63Ids.has(id)) showRankPanel(id,'ut63','data-ut63','Utah checks and outstanding questions');
     if (utFollowIds.has(id)) showRankPanel(id,'ut-follow','data-ut-follow','Boundary, parcel and terrain evidence');
     if (capacityReviewIds.has(id)) showRankPanel(id,'weber-capacity','data-capacity-review','Layout and source evidence');
     if (blockReviewIds.has(id)) showRankPanel(id,'weber-blocks','data-block-review','Ownership blocks and terrain evidence');
