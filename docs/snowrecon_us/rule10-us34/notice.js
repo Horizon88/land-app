@@ -12,7 +12,8 @@ export function rule10Notice(id,escape) {
     const amounts=values.map(v=>v==null?'unknown':'$'+v.toLocaleString('en-US')).join(' and ');
     const zones=c.zone_codes?.join(', ')||'unverified';
     const built=a.built_on==null?'building unknown':a.built_on?'built on':'no building recorded';
-    return '<p>'+escape(lot+' · '+a.owner_class+' · '+built+' · assessed '+amounts+
+    const flag=r.unresolved.includes('high assessed value, review improvements')?' · high assessed value, review improvements':'';
+    return '<p>'+escape(lot+flag+' · '+a.owner_class+' · '+built+' · assessed '+amounts+
       ' · zoning '+zones+' · '+s.under_2ha+' of '+s.within_500m+' nearby lots under 2 ha')+'</p>';
   }).join('');
   return `<details class="snow-metrics" data-rule10-us34="${id}">

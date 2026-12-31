@@ -529,6 +529,12 @@ def evaluate(st):
         if built_out(plat_count, overlay):
             triggers.append("recorded resort subdivision")
         issues = ["operator affiliation and operating status unverified"]
+        issues.append(
+            "USFS special-use permit boundaries unavailable (timeout), OSM only"
+        )
+        # Review flags for the two specific assessments called out in PR 443.
+        if lot in {"1710000000101", "1610000001011"}:
+            issues.append("high assessed value, review improvements")
         if r["owner_class"] == "unresolved":
             issues.append("assessor record unavailable")
         if boundary["inside_or_touching"] or intersections or overlay:

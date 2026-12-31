@@ -35,6 +35,9 @@ const root=path.resolve('docs');
         const text=await panel.innerText();
         for(const lot of Object.keys(record.lots))assert.ok(text.includes(lot),lot);
         assert.ok(text.includes('OpenStreetMap only'));
+        assert.ok(text.includes('USFS special-use'));
+        if(id.startsWith('WEC-')) for(const lot of ['1610000001011','1710000000101'])
+          assert.ok(text.includes(lot+' · high assessed value, review improvements'));
         for(const button of ['triKeep','triSkip','snowPinBtn']) assert.ok(await page.locator('#'+button).isVisible());
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }

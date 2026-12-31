@@ -7,7 +7,9 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified"
+          "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
+          "high assessed value, review improvements"
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1610000001011",
@@ -53,7 +55,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified"
+          "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only"
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000100",
@@ -95,7 +98,9 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified"
+          "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
+          "high assessed value, review improvements"
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000101",
@@ -137,7 +142,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified"
+          "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only"
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000103",
@@ -178,7 +184,8 @@ export default {
         "outcome": "unresolved",
         "triggers": [],
         "unresolved": [
-          "operator affiliation and operating status unverified"
+          "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only"
         ],
         "assessor": {
           "url": "https://dial.deschutes.org/results/taxlot?value=1710000000104",
@@ -238,6 +245,7 @@ export default {
         "triggers": [],
         "unresolved": [
           "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
           "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
         ],
         "assessor": {
@@ -279,6 +287,7 @@ export default {
         "triggers": [],
         "unresolved": [
           "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
           "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
         ],
         "assessor": {
@@ -322,6 +331,7 @@ export default {
         "triggers": [],
         "unresolved": [
           "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
           "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
         ],
         "assessor": {
@@ -365,6 +375,7 @@ export default {
         "triggers": [],
         "unresolved": [
           "operator affiliation and operating status unverified",
+          "USFS special-use permit boundaries unavailable (timeout), OSM only",
           "www.elkocountynv.net zoning, master plan and subdivision maps unavailable (403)"
         ],
         "assessor": {

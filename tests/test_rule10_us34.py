@@ -1,6 +1,8 @@
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import snowrecon_rule10_us34 as screen
 
 CARDS = json.loads(
@@ -49,6 +51,10 @@ def test_scoped_evidence():
                 "community",
                 "subdivision",
             }
+            assert any("USFS special-use" in item for item in row["unresolved"])
+            assert (
+                "high assessed value, review improvements" in row["unresolved"]
+            ) == (lot in {"1610000001011", "1710000000101"})
             a = row["assessor"]
             assert set(a) <= {
                 "url",
