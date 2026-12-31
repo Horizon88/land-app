@@ -1033,7 +1033,7 @@ def publish():
     save(
         OUT / "index.json",
         {
-            "regional_verdict": "pending_regate",
+            "regional_verdict": "SEARCH-GATE-2 (partial coverage)",
             "counts": counts,
             "top": rows,
             "blocks": plans,
