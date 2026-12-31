@@ -1411,8 +1411,8 @@
   let topFiveRecords;
   function showTopFive(id) {
     const body=document.querySelector?.('#triageCard .snow-body');
-    if (!body || !/^(MB-|NW-ID-|WEC-|NV-ELKO-|W2-MT-)/.test(id)) return;
-    topFiveRecords ??= fetch('snowrecon_us/top5-dd/cards.json')
+    if (!body || !/^(MB-|NW-ID-|WEC-|NV-ELKO-|W2-MT-|MT-24AF4791F228FF97$)/.test(id)) return;
+    topFiveRecords ??= fetch('snowrecon_us/top5-pair/cards.json')
       .then(r=>r.ok?r.json():{}).catch(()=>({}));
     topFiveRecords.then(rows=>{
       if (!body.isConnected || id!==currentId || !Object.hasOwn(rows,id) || body.querySelector('[data-top5-dd]')) return;
@@ -1427,9 +1427,10 @@
         return item;
       }
       const record=rows[id];
-      add('strong','US #'+record.rank+' · records review · 31 Dec 2026');
+      add('strong',record.heading+' · records review · 31 Dec 2026');
       for (const line of record.lines) add('div',line);
-      add('a','Parcel and road evidence').href='snowrecon_us/top5-dd/'+encodeURIComponent(id)+'.json';
+      add('a','Parcel and road evidence').href=record.evidence;
+      add('a',' · Unsent county packet').href='snowrecon_us/top5-pair/'+record.packet;
       if (record.external) add('a',' · Nine-lot review').href=record.external;
       const story=body.querySelector('[data-story]');
       if (story) story.after(panel);
