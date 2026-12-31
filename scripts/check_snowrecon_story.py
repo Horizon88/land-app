@@ -8,7 +8,7 @@ import snowrecon_story as story
 from snowrecon_inputs import ROOT, STORY, STORY_FACTS
 
 # Review all free text (including resort labels) and evidence before updating.
-REVIEWED = "07033af517dc674c99d4b11b38f44d39e8d05e96bbb0dfbf70390a322f1a6fd0"
+REVIEWED = "21faf34657a741a1eebc7efe400026387baead6e5ca58bb999009829b2e4edeb"
 
 
 def reviewed_digest():

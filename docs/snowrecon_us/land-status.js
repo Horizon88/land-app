@@ -2,6 +2,7 @@ import cards from './land-screen.js';
 
 export const resort = 'operating resort or private club land';
 export const unchecked = 'owner not checked';
+const weberMatches = new Set(['230440010','230120211','230120138','231280034','231530001']);
 const clubLots = new Set(['25033610101010000','25033611101010000','25033614101010000']);
 const confirmedBlock = 'MB-25033613101010000-25033624101010000';
 const index = new Map(Object.entries(cards).map(([tab,rows]) =>
@@ -22,7 +23,7 @@ export function screenLand(tab,v) {
   const record = index.get(tab)?.get(id);
   const lots = typeof v.parcel==='string' ? v.parcel.split(/\s*\+\s*/) :
     (v.ids || v.parcels || []).filter(lot => typeof lot==='string');
-  const excluded = lot => clubLots.has(lot) || (id?.startsWith('UT-WEBER-') && lot==='230440010');
+  const excluded = lot => clubLots.has(lot) || (id?.startsWith('UT-WEBER-') && weberMatches.has(lot));
   const status = v.tier==='not a lead: resort or club land' || lots.some(excluded) ? resort : record?.land_status ?? unchecked;
   v.land_status = status;
   if (record) v.built_on = record.built_on;
