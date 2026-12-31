@@ -1466,11 +1466,15 @@
       link.textContent=label;
       panel.append(link);
       const review=body.querySelector('[data-parcel-review]');
-      if (review) review.after(panel);
+      const blocks=body.querySelector('[data-block-review]');
+      if (review && attribute==='data-western-rank') review.after(panel);
+      else if (blocks) blocks.after(panel);
       else body.prepend(panel);
     });
   }
+  const blockReviewIds=new Set(["UT-WEBER-230440009--230440010", "UT-IRON-D-0316-0319-0000", "UT-WEBER-230120211--231280034", "UT-SEVIER-5-79-1--5-79-2", "ASM-ID-1A879EAD67FA1217", "NW-ID-RP59N03W010001A", "RICH-UT-RICH-26-24-000-0001", "NW-ID-RP59N02W080002A", "NW-ID-RP62N02W210000A", "NW-ID-RP59N02W040001A", "NW-ID-RP61N01W210010A"]);
   function showParcelReview(id) {
+    if (blockReviewIds.has(id)) showRankPanel(id,'weber-blocks','data-block-review','Ownership blocks and terrain evidence');
     if (['MT-O70','UT-WEBER-230440009--230440010','UT-IRON-D-0316-0319-0000','CW-ID-RP37N05E120001','ASM-ID-799497B29AD7CDC1','OBW-ID-6F1190BF641EAA5E','IDS-RP41N02E280001','IDS-RP15N04E330006-RP15N04E331805','OBW-ID-C277CE1D6F9E563B'].includes(id))
       showRankPanel(id,'ut-verify','data-parcel-review','Parcel evidence and layout ledger');
   }
