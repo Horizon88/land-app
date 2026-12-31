@@ -173,6 +173,7 @@ CACHE_COMPLETE_PACKET = "data/snowrecon_handoff_cache_complete.csv"
 SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
+CRB_STATION = "docs/snowrecon_crb_station.json"
 CRB_BELT = "docs/snowrecon_crb_belt.json"
 RETURN_DEFINITION = "docs/snowrecon_return_definition.json"
 P1_WHOLESITE = "docs/snowrecon_p1_wholesite.json"
@@ -347,6 +348,11 @@ PRODUCTS = {
                         "batch", "bst", "scan", "landuse", "resorts", "core", "lidar", "terrain",
                         "g02_22_search", "g02_22_resume", "hb_discretion", "restation", "handoff_audit",
                         "parcels_src", "coverage_bounds"))), "skithrough_preview.py --max-new-tiles 4000"),
+    CRB_STATION: ((CRB_BELT, CRB, P1_WHOLESITE, VIEW_FIRST, "docs/snowrecon_hb035_tomamu.json",
+                   "scripts/snowrecon_crb_station.py", "scripts/snowrecon_crb_belt.py",
+                   "scripts/snowrecon_continuous_return.py", "scripts/snowrecon_crb.cpp",
+                   "scripts/snowrecon_lidar.py", "scripts/snowrecon_us_gates.json"),
+                  "crb_station.py --controls --max-new-tiles 3000"),
     CRB_BELT: ((CRB, RETURN_DEFINITION, P1_WHOLESITE, P1_BNB,
                 "scripts/snowrecon_crb_belt.py", "scripts/snowrecon_continuous_return.py",
                 "scripts/snowrecon_crb.cpp", "scripts/snowrecon_lidar.py", "scripts/snowrecon_us_gates.json",

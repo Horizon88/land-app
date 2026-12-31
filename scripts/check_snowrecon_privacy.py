@@ -2079,6 +2079,18 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_crb_station():
+    """Run 138 is limited to the three public control diagnostics."""
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in ("json", "html"):
+        path = DOCS / ("snowrecon_crb_station." + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|森林所有形態|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "699c09020d33f19fb4cd0905c5af1885adec93366b7008a1880574da058574f2", "Run 138 control evidence")
+
+
 def check_crb_belt():
     """Pin only reviewed survey data, exports and the five phone captures."""
     import hashlib
@@ -3437,6 +3449,7 @@ def main():
     check_cache_complete()
     check_forest_review()
     check_registry_worklist()
+    check_crb_station()
     check_crb_belt()
     check_crb()
     check_return_definition()

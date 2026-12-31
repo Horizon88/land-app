@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Station controls · SnowRecon</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      background: #f4f6f1;
+      color: #142f31;
+      font: 15px/1.5 system-ui;
+      max-width: 720px;
+      padding: 18px;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #466860;
+    }
+    h1 {
+      margin: 3px 0;
+      font-size: 26px;
+    }
+    p {
+      margin: 8px 0;
+    }
+    select {
+      background: white;
+      padding: 10px;
+      width: 100%;
+      font: inherit;
+      border: 1px solid #80958d;
+      border-radius: 8px;
+      color: inherit;
+    }
+    #map {
+      height: clamp(245px, 38vh, 420px);
+      border-radius: 12px;
+      background: #30484c;
+    }
+    section {
+      margin: 12px 0;
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    #notice {
+      background: #ffe8c9;
+      padding: 10px;
+      border-radius: 8px;
+      color: #703a0e;
+    }
+    #key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      margin: 7px 0;
+    }
+    i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 4px;
+      border-radius: 3px;
+      border: 1px solid #3455;
+    }
+    details {
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      font-weight: 650;
+    }
+    hr {
+      border: 0;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+  <small>SNOWRECON · JAPAN / 138</small>
+  <h1>Return to base</h1>
+  <p id="notice">Control review only · Sweep paused</p>
+  <select id="pick" aria-label="Control"></select>
+  <section id="results"></section>
+  <div id="map"></div>
+  <div id="key"></div>
+  <section id="detail"></section>
+  <script src="vendor/leaflet.js"></script>
+  <script src="snowrecon_map.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id),
+      map = L.map("map", { scrollWheelZoom: false }),
+      layers = L.featureGroup().addTo(map);
+    SnowReconMap.topoLayer(true).addTo(map);
+    function draw(name, color, coords, type, weight = 4) {
+      const shape = type === "outline" ? coords : { type, coordinates: coords };
+      L.geoJSON(shape, {
+        style: { color, weight, fillOpacity: 0.02 },
+        pointToLayer: (_, ll) =>
+          L.circleMarker(ll, {
+            radius: 6,
+            weight: 2,
+            color: "white",
+            fillColor: color,
+            fillOpacity: 1,
+          }),
+      })
+        .bindTooltip(name)
+        .addTo(layers);
+      el("key").innerHTML +=
+        '<span><i style="background:' + color + '"></i>' + name + "</span>";
+    }
+    const pair = (a) => a.median + " [" + a.p25 + "] m";
+    fetch("snowrecon_crb_station.json")
+      .then((r) => r.json())
+      .then((d) => {
+        const pick = el("pick");
+        for (const id of Object.keys(d.controls))
+          pick.add(
+            new Option(
+              id + " · " + (d.failed.includes(id) ? "Review" : "Reproduced"),
+              id,
+            ),
+          );
+        function show() {
+          const id = Object.hasOwn(d.controls, location.hash.slice(1))
+            ? location.hash.slice(1)
+            : "HB-035";
+          pick.value = id;
+          const c = d.controls[id],
+            a = c.recorded,
+            b = c.best;
+          el("notice").textContent =
+            "Sweep paused · HB-035 matches at its recorded station. The best alternative exceeds the reference by " +
+            (
+              d.controls["HB-035"].best.median -
+              d.controls["HB-035"].recorded.median
+            ).toFixed(3) +
+            " m. Neither reaches 150 m.";
+          el("results").innerHTML =
+            "<small>MEDIAN [P25] · METRES</small><p>Recorded<br><b>" +
+            pair(a) +
+            "</b></p><p>Best eligible station<br><b>" +
+            pair(b) +
+            "</b></p>Votes at best · old " +
+            c.old_votes +
+            "/16 → CR-B " +
+            b.votes +
+            "/16";
+          layers.clearLayers();
+          el("key").replaceChildren();
+          draw("Footprint", "#fff", c.geometry, "outline", 2);
+          draw("Return", "#06efdb", b.reference.path, "LineString");
+          draw("Runout", "#f9cc36", b.reference.runout, "LineString");
+          draw("Road point", "#6355dc", b.road, "Point");
+          draw("Recorded", "#e86126", a.point, "Point");
+          draw("Best", "#006d55", b.point, "Point");
+          map.fitBounds(layers.getBounds(), { padding: [10, 10] });
+          const info = el("detail");
+          info.replaceChildren();
+          function para(t) {
+            const p = document.createElement("p");
+            p.textContent = t;
+            info.append(p);
+          }
+          para("Best station · " + b.point.slice().reverse().join(", "));
+          para(
+            "Road " +
+              b.road_m +
+              " m · Base " +
+              b.base_ha +
+              " ha · " +
+              (b.tbar ? "T-bar feasible" : "T-bar flag required"),
+          );
+          para("Mapped ski area " + c.ski_m + " m away. " + c.rule10);
+          para(
+            "Getting there · " +
+              Object.entries(c.travel)
+                .map(([k, v]) => k + " " + v + " km")
+                .join(" · "),
+          );
+          para(
+            d.decision +
+              " Previous maximum across the old search was " +
+              c.prior_max +
+              "/16.",
+          );
+          const list = document.createElement("details");
+          list.innerHTML =
+            "<summary>All " + c.trials.length + " station tests</summary>";
+          info.append(list);
+          for (const t of c.trials) {
+            const p = document.createElement("p");
+            p.textContent =
+              t.point.slice().reverse().join(", ") +
+              " · " +
+              t.gate +
+              " · " +
+              pair(t) +
+              " · road " +
+              t.road_m +
+              " m · votes " +
+              t.old_votes +
+              " → " +
+              t.votes;
+            list.append(p);
+          }
+          para(
+            c.lots.length +
+              " lots · " +
+              c.lots.map((x) => x.所在 + " " + x.地番).join(", "),
+          );
+          para(d.scope);
+        }
+        pick.onchange = () => (location.hash = pick.value);
+        window.onhashchange = show;
+        show();
+      });
+  </script>
+</html>
