@@ -1,0 +1,193 @@
+"""Compare identifiers only in memory. Export counts, classes and distances."""
+
+from collect import prepare, ROWS, BW, WORK, Path, sh, guarded, t
+import osmium as osm
+import snowrecon_us34_follow as follow
+from shapely.ops import transform
+from pyproj import Transformer
+import hashlib, re
+
+PBF = Path.home() / ".cache/snowrecon/us-controls/montana.pbf"
+project = Transformer.from_crs(4326, 32612, always_xy=True).transform
+BLOCK = "not a lead: resort or club land"
+
+
+def decision(affiliated, distance, plat, resort, missing):
+    if (
+        affiliated
+        or (distance is not None and follow.base.inside(distance))
+        or follow.base.built_out(plat, resort)
+    ):
+        return BLOCK
+    return "unresolved" if missing else "clear"
+
+
+def classify(record, candidate):
+    return follow.match(record, candidate) or (
+        "developer"
+        if candidate.get("developer")
+        and follow.norm(record["entity"]) == follow.norm(candidate["developer"])
+        else None
+    )
+
+
+def mapped(footprint):
+    records = []
+    factory = osm.geom.WKBFactory()
+
+    def add(tags, key, geometry, kind):
+        shape = transform(project, geometry)
+        if footprint.distance(shape) > 100000:
+            return
+        names = {tags.get(k) for k in ("name", "operator", "brand") if tags.get(k)}
+        parts = [
+            tags.get(k)
+            for k in (
+                "addr:housenumber",
+                "addr:street",
+                "addr:city",
+                "addr:state",
+                "addr:postcode",
+            )
+        ]
+        full = [" ".join(parts)] if all(parts) and not tags.get("addr:unit") else []
+        records.append((key, kind, shape, names, full))
+
+    class Handler(osm.SimpleHandler):
+        def node(self, a):
+            tags = a.tags
+            if (
+                tags.get("sport") in ("skiing", "ski")
+                or tags.get("leisure") == "resort"
+                or tags.get("club") in ("ski", "skiing")
+                or tags.get("site") == "piste"
+            ):
+                if (
+                    a.location.valid()
+                    and tags.get("disused") != "yes"
+                    and tags.get("abandoned") != "yes"
+                ):
+                    add(
+                        tags,
+                        "node/" + str(a.id),
+                        sh.Point(a.location.lon, a.location.lat),
+                        "point_context",
+                    )
+
+        def area(self, a):
+            tags = a.tags
+            if tags.get("abandoned") == "yes" or tags.get("disused") == "yes":
+                return
+            for key, value in [
+                ("landuse", "winter_sports"),
+                ("site", "piste"),
+                ("leisure", "resort"),
+                ("tourism", "resort"),
+                ("club", "ski"),
+                ("club", "skiing"),
+            ]:
+                if tags.get(key) == value:
+                    add(
+                        tags,
+                        ("way/" if a.from_way() else "relation/") + str(a.orig_id()),
+                        sh.make_valid(sh.from_wkb(factory.create_multipolygon(a))),
+                        value,
+                    )
+                    break
+
+    Handler().apply_file(str(PBF), locations=True, idx="flex_mem")
+    rels = {
+        r.id: (dict(r.tags), [m.ref for m in r.members if m.type == "w"])
+        for r in osm.FileProcessor(str(PBF), osm.osm.RELATION).with_filter(
+            osm.filter.TagFilter(("site", "piste"))
+        )
+    }
+    ids = {i for _, members in rels.values() for i in members}
+    ways = {}
+    for way in (
+        osm.FileProcessor(str(PBF), osm.osm.NODE | osm.osm.WAY)
+        .with_locations()
+        .with_filter(osm.filter.IdFilter(ids))
+    ):
+        if way.is_way():
+            coords = [(v.lon, v.lat) for v in way.nodes if v.location.valid()]
+            if len(coords) > 1:
+                ways[way.id] = sh.LineString(coords)
+    for rid, (tags, members) in rels.items():
+        lines = [ways[k] for k in members if k in ways]
+        if lines:
+            add(tags, "relation/" + str(rid), sh.union_all(lines), "piste_members")
+    return records
+
+
+def main():
+    _, geo = prepare()
+    lots = {
+        l: transform(project, v) for l, v in geo.items() if l not in ROWS[BW]["lots"]
+    }
+    records = mapped(sh.union_all(list(lots.values())))
+    names = set().union(*(a for _, _, _, a, _ in records))
+    with osm.io.Reader(str(PBF)) as f:
+        date = f.header().get("osmosis_replication_timestamp")
+    fields = "PARCELID,Subdivision,OwnerName,OwnerAddress1,OwnerAddress2,OwnerAddress3,OwnerCity,OwnerState,OwnerZipCode"
+    r = guarded(
+        t.DNRC + "/query",
+        params=dict(
+            f="json",
+            outFields=fields,
+            where="PARCELID IN (" + ",".join(map(repr, lots)) + ")",
+            returnGeometry="false",
+        ),
+        timeout=30,
+    )
+    r.raise_for_status()
+    attrs = {v["attributes"]["PARCELID"]: v["attributes"] for v in r.json()["features"]}
+    assert lots.keys() == attrs.keys()
+    out = {}
+    for lot, p in lots.items():
+        a = attrs[lot]
+        record = {
+            "entity": a["OwnerName"],
+            "addresses": [" ".join(str(a[k]) for k in fields.split(",")[3:] if a[k])],
+        }
+        plat = a["Subdivision"]
+        trigger = bool(
+            plat and re.search(r"SKI|RESORT|COUNTRY CLUB|PRIVATE CLUB", plat, re.I)
+        )
+        match = any(classify(record, {"entity": name}) for name in names)
+        address_match = any(
+            classify(record, {"entity": "", "addresses": addresses}) == "address"
+            for *_, addresses in records
+            if addresses
+        )
+        closest = {}
+        for key, kind, shape, _, _ in records:
+            gap = p.distance(shape)
+            if gap < closest.get(kind, {}).get("m", float("inf")):
+                closest[kind] = dict(osm=key, m=gap)
+        out[lot] = dict(
+            nearest=closest,
+            plat=bool(plat),
+            resort_terms=trigger,
+            map_name_match=match,
+            map_postal_match=address_match,
+            affiliation="unresolved",
+            operating_boundary_m=None,
+            outcome=decision(False, None, bool(plat), trigger, True),
+        )
+    t.save(
+        WORK / "screen",
+        dict(
+            date=date,
+            sha256=hashlib.sha256(PBF.read_bytes()).hexdigest(),
+            candidates=len(records),
+            strings=len(names),
+            complete_postal_refs=sum(bool(v[-1]) for v in records),
+            lots=out,
+        ),
+    )
+    print(len(records), len(names), out)
+
+
+if __name__ == "__main__":
+    main()
