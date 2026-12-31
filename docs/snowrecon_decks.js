@@ -302,6 +302,8 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     const order={pass:0,discretion:1};
     const neighbors=['east-or','south-cascades','wa-west','warners-east-cascades'].includes(tab);
     return rows.concat(rejected).map(v=>{
+      // Rank 384 intersects an operating footprint on both lots. Ownership remains unknown.
+      if(v.snowrecon_id==='WEC-53037-20-15-08000-0001-20-15-09000-0001') v.resort_status='overlap';
       const listing=listingFor(v);
       if(tab==='mt-assemblies-2'||tab==='mt-assemblies-3'){
         listing.westNeighbors=contexts[v.seed];
@@ -320,7 +322,11 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   function ensure(tab){
     if(!handles(tab)||cache.has(tab)) return;
     if(!pending.has(tab)) pending.set(tab,load(tab).then(rows=>{
-      if(country(tab)==='USA') rows.sort(resortLast);
+      if(country(tab)==='USA'){
+        rows.sort(resortLast);
+        if(tab==='warners-east-cascades') rows.sort((a,b)=>
+          Number(a.review?.resort_status==='overlap')-Number(b.review?.resort_status==='overlap'));
+      }
       cache.set(tab,rows);
     }).finally(()=>pending.delete(tab)));
     return pending.get(tab);

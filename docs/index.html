@@ -1400,6 +1400,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   for(const [id,lines] of Object.entries(rank63Evidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const rank64Evidence=await readJSON("snowrecon_us/rank64.json").catch(()=>({}));
   for(const [id,lines] of Object.entries(rank64Evidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
+  const rank66Evidence=await readJSON("snowrecon_us/rank66.json").catch(()=>({}));
+  for(const [id,lines] of Object.entries(rank66Evidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const inlandEvidence=await readJSON('snowrecon_us/inland.json').catch(()=>({}));
   for(const [id,lines] of Object.entries(inlandEvidence))gapLines[id]=[...lines,...(gapLines[id]||[])];
   const platEvidence=await readJSON("snowrecon_us/mt-subdiv.json").catch(()=>({}));
