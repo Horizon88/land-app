@@ -18,7 +18,7 @@ window.SnowControls = (() => {
   };
 
   let japanParks;
-  async function boundaries(source, target, bounds, signal) {
+  async function boundaries(source, {bounds, zoom}, signal) {
     if (!source.url) {
       if (japanParks) return japanParks;
       const response = await fetch('parcel_context/parks-jp.geojson.gz', {signal});
@@ -36,7 +36,7 @@ window.SnowControls = (() => {
       where:source.where || '1=1', outFields:'OBJECTID', returnGeometry:true, f:'geojson'
     });
     // ArcGIS can return null USFS polygons when generalization is requested.
-    if (source.simplify !== false) params.set('maxAllowableOffset', 180 / (256 * 2 ** target.getZoom()));
+    if (source.simplify !== false) params.set('maxAllowableOffset', 180 / (256 * 2 ** zoom));
     const response = await fetch(source.url+'/query?'+params, {signal});
     const data = await response.json();
     if (!response.ok || !Array.isArray(data.features) || data.exceededTransferLimit ||
@@ -65,15 +65,15 @@ window.SnowControls = (() => {
       request?.abort();
       pending = null;
     }
-    async function load(bounds) {
+    async function load(area) {
       request = new AbortController();
       const {signal} = request;
       status(' · loading');
       try {
-        const data = await boundaries(source, target, bounds, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+        const data = await boundaries(source, area, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
         if (signal.aborted) return;
         const filter = source.kinds ? ({bbox:[w,s,e,n]}) =>
-          bounds.intersects([[s-.25,w-.25],[n+.25,e+.25]]) : undefined;
+          area.bounds.intersects([[s-.25,w-.25],[n+.25,e+.25]]) : undefined;
         const next = L.geoJSON(data, {pane:'landBoundaries', interactive:false, filter,
           style:feature => ({
             className:'land-'+key, weight:2.5, fillOpacity:.14, dashArray:dashed ? '7 4' : null,
@@ -82,7 +82,7 @@ window.SnowControls = (() => {
         next.addTo(target);
         layer?.remove();
         layer = next;
-        coverage = bounds;
+        coverage = area;
         status('');
       } catch {
         if (!signal.aborted) status(' · unavailable');
@@ -93,16 +93,22 @@ window.SnowControls = (() => {
     function refresh(immediate) {
       if (!enabled) return;
       const view = target.getBounds();
-      if (coverage?.contains(view)) {
+      const zoom = target.getZoom();
+      // ArcGIS simplifies to half a pixel at the requested zoom. Allow one
+      // level of magnification for both completed and in-flight queries.
+      const covers = area => area?.bounds.contains(view) &&
+        (!source.url || source.simplify === false || zoom <= area.zoom + 1);
+      if (covers(coverage)) {
         cancel();
         status('');
         return;
       }
-      if (pending?.contains(view)) return;
+      if (covers(pending)) return;
       cancel();
-      const bounds = pending = view.pad(.75);
-      if (immediate) load(bounds);
-      else timer = setTimeout(() => load(bounds), 180);
+      const area = {bounds:view.pad(.75), zoom};
+      pending = area;
+      if (immediate) load(area);
+      else timer = setTimeout(() => load(area), 180);
     }
     target.on('moveend', () => refresh(false));
     target.once('unload', cancel);
@@ -120,8 +126,6 @@ window.SnowControls = (() => {
     };
   }
 
-  // A restored preference must not start network requests on page load.
-  let activated = false;
   function landControls(target, stage, legend, japan, honshu = false) {
     const api = window.SnowReconMap;
     const quick = stage.querySelector('.map-quick');
@@ -139,7 +143,7 @@ window.SnowControls = (() => {
       if (japan && key === 'stateLand') {
         button.disabled = true;
         button.title = honshu ? 'Prefectural forest' : 'Hokkaido prefectural forest';
-        button.innerHTML = '<span>State land · '+(honshu ? '県有林' : '道有林')+'<small>not available here</small></span>';
+        button.innerHTML = '<span><span class="land-name">State land '+(honshu ? '県有林' : '道有林')+'</span><small>not available here</small></span>';
         continue;
       }
       const entries = japan ? sources.japan : sources[key];
@@ -147,7 +151,7 @@ window.SnowControls = (() => {
       function update() {
         const on = api.readLayers('')[key];
         button.setAttribute('aria-pressed', String(on));
-        for (const show of layers) show(on && activated);
+        for (const show of layers) show(on);
       }
       button.onclick = () => {
         api.toggleLand(key);
@@ -157,13 +161,6 @@ window.SnowControls = (() => {
     }
     const sync = () => updates.forEach(update => update());
     stage.addEventListener('snow-layers-changed', sync);
-    function activate() {
-      activated = true;
-      sync();
-    }
-    stage.addEventListener('click', activate, {once:true});
-    target.once('dragstart', activate);
-    stage.addEventListener('wheel', activate, {once:true, passive:true});
     sync();
   }
 

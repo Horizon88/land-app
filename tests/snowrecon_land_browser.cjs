@@ -63,6 +63,7 @@ async function check(browser,width,japan) {
     assert.match(await legend.innerText(),/国立公園.*MLIT/s);
     assert.match(await legend.innerText(),/国定公園/);
     assert.match(await page.innerText(state),/道有林/);
+    assert.equal(await page.locator(state+' .land-name').evaluate(el=>el.getClientRects().length),1);
     const palette = await legend.locator('.land-symbol:visible').evaluateAll(items=>
       items.map(item=>item.style.getPropertyValue('--land-color')));
     assert.deepEqual(palette,['#60f387','#ffad66']);
@@ -94,21 +95,34 @@ async function check(browser,width,japan) {
     await tap('#snowMap .leaflet-control-zoom-out');
     await page.waitForTimeout(700);
     assert.equal(requests.length,count,'local zoom and pan stay cached');
+    await tap('#snowLayers');
     let release;
     hold = new Promise(resolve=>{release=resolve;});
     const old = await page.locator('.land-stateLand').elementHandle();
     const next = page.waitForRequest(r=>r.url().includes('Fee_Managers_PADUS'));
-    await tap('#snowMap .leaflet-control-zoom-out');
-    await page.waitForTimeout(450);
-    await tap('#snowMap .leaflet-control-zoom-out');
+    await tap('#snowRegion');
     await next;
     assert.ok(await old.evaluate(el=>el.isConnected),'old boundary stays while loading');
     release();
     hold = null;
     await old.waitForElementState('hidden');
-    await page.waitForSelector('.land-stateLand',{state:'attached'});
+    await legend.getByText(/loading/).first().waitFor({state:'hidden'});
+    await tap('#snowLayerDone');
+    const lastOffset = name => Number(requests.findLast(u=>u.pathname.includes(name))
+      .searchParams.get('maxAllowableOffset'));
+    const simplified = ['NPS_Land','Fee_Managers_PADUS'];
+    const coarse = simplified.map(lastOffset);
+    const forest = await page.locator('.land-parks[stroke="#b9ed62"]').elementHandle();
+    const regionCount = requests.length;
+    const finer = simplified.map(name=>page.waitForRequest(r=>r.url().includes(name)));
     await tap('#snowFit');
-    await page.waitForTimeout(600);
+    await Promise.all(finer);
+    await legend.getByText(/loading/).first().waitFor({state:'hidden'});
+    for (const [i,name] of simplified.entries()) {
+      assert.ok(lastOffset(name)>0 && lastOffset(name)<coarse[i]/2,name+' refreshes at Fit detail');
+    }
+    assert.equal(requests.length,regionCount+2,'unsimplified USFS stays cached');
+    assert.ok(await forest.evaluate(el=>el.isConnected));
     await tap(state);
     await page.waitForSelector('.land-stateLand',{state:'detached'});
     assert.doesNotMatch(await legend.innerText(),/PAD-US/);
@@ -127,17 +141,32 @@ async function check(browser,width,japan) {
   await page.waitForSelector(parks,{state:'attached'});
   await pressed('#snowParcels',false);
   await pressed(parks,true);
-  assert.equal(requests.length,before);
-  fail=true;
-  await tap('#snowLayers');
-  if (!japan) await legend.getByText(/unavailable/).first().waitFor();
-  await tap('#snowLayerDone');
+  // Restored layers render without a click, drag or wheel event.
+  await page.waitForSelector('.land-parks',{state:'attached'});
+  await legend.getByText(/loading/).first().waitFor({state:'hidden'});
+  assert.equal(await legend.locator('.land-symbol:visible').count(),2);
+  assert.match(await legend.innerText(),japan ? /国立公園.*国定公園/s : /NPS.*USFS/s);
+  assert.equal(requests.length-before,japan ? 1 : 2);
+  if (!japan) {
+    await pressed(state,false);
+    assert.ok(!requests.slice(before).some(u=>u.pathname.includes('Fee_Managers_PADUS')));
+    await tap(state);
+    await page.waitForSelector('.land-stateLand',{state:'attached'});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForSelector('.land-stateLand',{state:'attached'});
+    await pressed(state,true);
+    assert.match(await legend.innerText(),/PAD-US/);
+    fail=true;
+    await page.reload({waitUntil:'domcontentloaded'});
+    await legend.getByText(/unavailable/).first().waitFor();
+  }
   await tap('#snowParcels');
   await waitForWhiteParcelRings(page);
   if (japan) {
     await page.goto('https://land.test/index.html?plot=HON-010#snowrecon-honshu',{waitUntil:'domcontentloaded'});
     await page.waitForSelector(state);
     assert.match(await page.innerText(state),/県有林/);
+    assert.equal(await page.locator(state+' .land-name').evaluate(el=>el.getClientRects().length),1);
     assert.ok(await page.isDisabled(state));
   }
   assert.deepEqual(errors,[]);

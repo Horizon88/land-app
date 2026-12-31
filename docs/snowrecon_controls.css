@@ -171,6 +171,7 @@
 .map-quick:has([data-land]) .map-bases {grid-column:span 2}
 .map-quick [data-land]:disabled::before {display:none}
 .map-quick [data-land]:disabled {color:#bac9d5;cursor:default}
+.map-quick .land-name {font-size:12px;white-space:nowrap}
 .map-quick [data-land] small {display:block;font-size:11px}
 .map-deck:has([data-land]) {container-type:inline-size}
 @container (min-width:730px) {
