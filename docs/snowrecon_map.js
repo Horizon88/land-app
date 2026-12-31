@@ -1361,6 +1361,11 @@
         heading.textContent=option.heading;
         panel.append(heading);
         for (const text of option.lines) {
+          if (id==='UT-CACHE-17-009-0001--17-009-0002' && text.startsWith('Approach ')) {
+            const note=document.createElement('strong');
+            note.textContent='Earlier UDOT-only check';
+            panel.append(note);
+          }
           const line=document.createElement('div');
           line.textContent=text;
           panel.append(line);
@@ -1374,6 +1379,35 @@
     });
   }
 
+  let lotFlags;
+  function showLotFlags(id) {
+    const body=document.querySelector?.('#triageCard .snow-body');
+    if (!body || !/^(ASM-MT-|MT-|W2-MT-|NW-ID-|CW-MT-|OBW-(ID|UT)-|FSE-|UT-|NV-ELKO-7070007-7080091$)/.test(id)) return;
+    lotFlags ??= fetch('snowrecon_us/lot-flags/cards.json')
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    lotFlags.then(rows=>{
+      if (!body.isConnected || id!==currentId || !Object.hasOwn(rows,id) || body.querySelector('[data-lot-flags]')) return;
+      const panel=document.createElement('section');
+      panel.className='snow-metrics';
+      panel.dataset.lotFlags=id;
+      panel.style.overflowWrap='anywhere';
+      function add(tag,text) {
+        const item=document.createElement(tag);
+        item.textContent=text;
+        panel.append(item);
+        return item;
+      }
+      const record=rows[id];
+      add('strong',record.layouts?'Building and value flags · advisory only':'County records recheck');
+      for(const text of record.lines) add(text.endsWith(' lots')?'strong':'div',text);
+      if(record.layouts) add('a','Lot sources and value thresholds').href='snowrecon_us/lot-flags/lots.json';
+      if(record.retry) add('a',' County recheck evidence').href='snowrecon_us/lot-flags/retries.json';
+      const story=body.querySelector('[data-story]');
+      if (story) story.after(panel);
+      else body.prepend(panel);
+    });
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
@@ -1381,6 +1415,7 @@
     showEasementLabel(id);
     showComparisonRecords(id);
     showSinglesRecords(id);
+    showLotFlags(id);
     if (waveTwo.has(id)) waveBadge(waveTwo.get(id));
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
