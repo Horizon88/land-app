@@ -118,6 +118,19 @@ class ParseDetail(unittest.TestCase):
             ("The villa has an internal area of 195 m² with a swimming pool. Total covered area: 260 m².", 195),
             ("Basement: 2 rooms, internal area: 40 m². Total covered area: 195 m².", 195),
             ("Internal area 150 m² with landscaped garden and pool", 150),
+            # Round-6 review: an explicit internal area wins, and a sub-structure never supplies or
+            # overrides it. Parentheses holding a separate measurement or an exclusion keep the value;
+            # parentheses that only name a place ("(pool house)") reject it. A completed parking count
+            # is its own field.
+            ("Internal area: 195 m² (garage: 40 m²). Total covered area: 260 m².", 195),
+            ("Internal area: 195 m² (excluding the covered garage). Total covered area: 260 m².", 195),
+            ("Internal area: 195 m² (ground floor: 100 m², first floor: 95 m²). Total covered area: 260 m².", 195),
+            ("Internal area: 40 m² (pool house). Total covered area: 195 m².", 195),
+            ("Covered area: 40 m² (pool house).", None),
+            ("The pool house has a covered area of 40 m².", None),
+            ("Parking: 2 spaces Internal area: 195 m² Total covered area: 260 m²", 195),
+            ("Covered parking: 2 cars Internal area: 195 m² Total covered area: 260 m²", 195),
+            ("Internal area: 180 m² (plus 40 m² covered verandas).", 180),
             # Never the tail of a number.
             ("134,50 m² of living space", None),
             ("Covered area 134,50 m²", None),

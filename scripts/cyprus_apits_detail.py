@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 10                 # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 11                 # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -85,31 +85,43 @@ OTHER = re.compile(r"\b(?:other|additional|extra|remaining|outdoor|external|exte
 SENTENCE_PART = re.compile(
     r"\b(?:basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)s?|floor\s+\d|"
     r"mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|parking|"
-    r"stor(?:e|age)(?:\s+rooms?)?|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|studio|uncovered|semi[- ]covered)\b", re.I)
+    r"stor(?:e|age)(?:\s+rooms?)?|roof|annexe?|guest\s*(?:house|apartment|suite|wing)|pool\s*(?:house|room)|studio|uncovered|"
+    r"semi[- ]covered)\b", re.I)
 # A part named right after a value, unless it is the next item with its own value ("311 m² Plot Size - 795 m²").
 # Where in the house a value is, as opposed to an amenity beside it ("with a swimming pool",
 # "on a 600 m² plot" say nothing about which floor area was measured).
 PLACE_WORDS = (r"basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)s?|floors?|levels?|"
                r"mezzanine|attic|loft|veranda[hs]?|terraces?|balcon(?:y|ies)|patios?|porch|pergola|garages?|carports?|"
                r"parking|stor(?:e|age)(?:\s+rooms?)?|roof(?:\s*(?:top|garden|terrace))?|annexe?|"
-               r"guest\s*(?:house|apartment|suite|wing)|studio")
-# A part named right after a value: anywhere in the parentheses that follow it ("(in the covered garage)",
-# "(incl. garage)"), after a preposition ("in the basement", "of 40 m² of basement"), or directly
-# ("40 m² basement", "300 m² plot") -- unless it is the next item with its own value ("Plot Size - 795 m²",
-# "Roof Garden: 31.80 m²").
+               r"guest\s*(?:house|apartment|suite|wing)|pool\s*(?:house|room)|studio")
+# A part named right after a value, after a preposition ("in the basement", "of 40 m² of basement") or
+# directly ("40 m² basement", "300 m² plot") -- unless it is the next item with its own value
+# ("Plot Size - 795 m²", "Roof Garden: 31.80 m²"). Parentheses are judged by QUALIFIED below.
 NEXT_ITEM = r"(?!\s*(?:area|size|space)?\s*(?:[:=\-–—]|is\b)?\s*\d|(?:\s+[A-Za-z]+){1,3}\s*(?:[:=]|\s[-–—])\s*\d)"
 AFTER = re.compile(
-    r"\s*[(\[][^)\]]{0,60}?\b(?:" + PLACE_WORDS + r")\b"
-    r"|\s*,?\s*(?:of|for|in|on|at|within|including|incl\.?|inc\.?|with)\s+(?:the\s+|a\s+)?(?:[A-Za-z-]+\s+){0,2}"
+    r"\s*,?\s*(?:of|for|in|on|at|within|including|incl\.?|inc\.?|with)\s+(?:the\s+|a\s+)?(?:[A-Za-z-]+\s+){0,2}"
     r"(?:" + PLACE_WORDS + r")\b" + NEXT_ITEM +
     r"|\s*,?\s*(?:(?:un)?covered\s+|private\s+|large\s+|separate\s+|double\s+)?"
     r"(?:" + PLACE_WORDS + r"|plot|land|garden|yard)\b" + NEXT_ITEM, re.I)
+# Parentheses right after a value say what it measures when they name a place and nothing else:
+# "(pool house)", "(in the covered garage)", "(incl. garage)". A separate measurement ("(garage: 40 m²)",
+# "(ground floor: 100 m², first floor: 95 m²)") or an exclusion ("(excluding the covered garage)") does not.
+PAREN = re.compile(r"\s*[(\[]([^)\]]{0,80})")
+PLACE = re.compile(r"\b(?:" + PLACE_WORDS + r")\b", re.I)
+EXCLUDED = re.compile(r"\b(?:excl(?:uding|udes?|\.)?|not\s+including|without|plus|separate(?:ly)?|apart\s+from|except)\b|\+", re.I)
+
+
+def qualified(text, end):
+    m = PAREN.match(text, end)
+    return bool(m and PLACE.search(m.group(1)) and not re.search(r"\d", m.group(1)) and not EXCLUDED.search(m.group(1)))
+
+
 WHOLE = re.compile(r"\b(?:internal|living|habitable|indoor)\b", re.I)
 TOTAL = re.compile(r"\b(?:total|overall)\b", re.I)
 BULLET = re.compile(r"\s[-–•]\s(?=[A-Z])")
 # A bullet ending in where-in-the-house heads the next one: "Basement - Internal area 40 m²".
 HEADING = re.compile(r"\b(?:basements?|cellars?|lower\s+ground|(?:ground|first|second|upper|lower|top)\s+(?:floor|level)|"
-                     r"annexe?|guest\s*(?:house|apartment|suite|wing)|studio|attic|loft|mezzanine)\s*$", re.I)
+                     r"annexe?|guest\s*(?:house|apartment|suite|wing)|pool\s*(?:house|room)|studio|attic|loft|mezzanine)\s*$", re.I)
 # ...and so does a bullet ending in a part ("Garage - Covered area 40 m²", "covered parking - ..."). Plots,
 # gardens and pools are listed as amenities, not as headings.
 SHORT_HEADING = re.compile(r"(?:^|\s)(?:[A-Za-z-]+\s+)?(?:" + PART_WORDS.replace("|plot|land|garden|yard", "").replace("pool|", "")
@@ -118,18 +130,20 @@ SHORT_HEADING = re.compile(r"(?:^|\s)(?:[A-Za-z-]+\s+)?(?:" + PART_WORDS.replace
 SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(?=[A-Z][a-z])")
 
 
-# Where a label's lead-in starts: after a "label: value" item ("Bathrooms: 3"), a value with a unit or a
-# sentence end. A count is not an item end: "Basement: 2 rooms, internal area: 40 m²" names the basement.
+# Where a label's lead-in starts: after a "label: value" item ("Bathrooms: 3", "Parking: 2 spaces"), a
+# value with a unit or a sentence end. A count under a place heading is not an item end: "Basement: 2 rooms,
+# internal area: 40 m²" still names the basement.
 COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|spaces?)\b"
-ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?!\s*" + COUNT + r")(?:" + UNIT + r")?|\d" + UNIT
+ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?P<count>\s*" + COUNT + r")?(?:" + UNIT + r")?|\d" + UNIT
                       + r"|[.;!?](?:\s|$)", re.I)
 
 
 def run_before(text, start, width=60):
     """The words leading up to `start` since the previous "label: value" item or sentence end:
-    "Basement (", "Basement with 2 rooms, ", "Garage - ", but not "Bathrooms: 3"."""
+    "Basement (", "Basement: 2 rooms, ", "Garage - ", but not "Bathrooms: 3" or "Parking: 2 spaces"."""
     head = text[max(0, start - width):start]
-    ends = [m.end() for m in ITEM_END.finditer(head)]
+    ends = [m.end() for m in ITEM_END.finditer(head)
+            if not (m.group("count") and HEADING.search(head[:m.start()]))]
     return head[ends[-1]:] if ends else head
 
 
@@ -139,7 +153,8 @@ def desc_built(text):
     seen = []
     for m in ITEM.finditer(text):
         lead = run_before(text, m.start("label"))
-        if PART.search(lead) or OTHER.search(lead) or PART.search(m.group("label")) or AFTER.match(text, m.end()):
+        if (PART.search(lead) or OTHER.search(lead) or PART.search(m.group("label")) or AFTER.match(text, m.end())
+                or qualified(text, m.end())):
             continue
         if (x := plausible(num(m, 2), BUILT)) is not None:
             seen.append((x, m.group("label")))
@@ -160,12 +175,12 @@ def desc_built(text):
             if BARE_VALUE.match(sentence, m.end()):
                 ambiguous.add(m.start("label"))
                 continue
-            if PART.search(run_before(sentence, m.start())) or PART.search(m.group("label")):
+            if PART.search(run_before(sentence, m.start())) or PART.search(m.group("label")) or qualified(sentence, m.end()):
                 continue
             if (x := plausible(num(m), BUILT)) is not None:
                 seen.append((x, m.group("label")))
         for m in PROSE.finditer(sentence):
-            if m.start("label") in ambiguous or AFTER.match(sentence, m.end()):
+            if m.start("label") in ambiguous or AFTER.match(sentence, m.end()) or qualified(sentence, m.end()):
                 continue
             lead = run_before(sentence, m.start("label"))
             if PART.search(lead) or OTHER.search(lead):
