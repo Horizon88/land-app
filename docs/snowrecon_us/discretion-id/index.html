@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idaho return review · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2ef;color:#153931;font:16px/1.5 system-ui}
+main{max-width:1080px;margin:auto;padding:20px}h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.045em}small{font-weight:650;letter-spacing:.07em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:18px;margin:22px 0}
+article{background:white;border:1px solid #cbdbd3;border-radius:16px;padding:20px;overflow-wrap:anywhere}
+.pinned{outline:3px solid #1c7867}strong{display:block;color:#86411a;font-size:19px}
+code{font-size:14px}summary{font-weight:600;cursor:pointer;padding:10px 0}details{border-top:1px solid #d0ded7}
+button,a{display:inline-block;padding:10px 13px;min-height:44px;margin:4px 4px 4px 0;border:1px solid #adcbc0;background:white;color:#16564b;border-radius:9px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#14584c;color:white}footer{margin-top:14px}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; IDAHO &nbsp; / &nbsp; 31 DEC 2026</small>
+<h1>Two returns below 150 m</h1>
+<p>Adding adjoining land did not close either gap. Both sites need steep terrain review. Resort affiliation, legal access and winter service remain unresolved.</p>
+<section></section>
+<a href="manual.md">Manual checks</a><a href="evidence.json">Evidence</a>
+<p>Keep and Pass store a personal decision on this device. The county drafts are unsent.</p>
+</main>
+<script>
+fetch('evidence.json').then(r=>r.json()).then(data=>{
+ for(const [county,s] of Object.entries(data.sites)){
+  const card=document.createElement('article'),id=county.toLowerCase(),t=s.travel,e=s.exposure
+  card.id=id
+  card.innerHTML=`<h2>${county} County</h2>
+  <p><code>${s.lots.join(' + ')}</code></p>
+  <strong>discretion review — ${s.shortfall_m} m under 150 m</strong>
+  <p>${s.return_m} m return · ${s.vertical_m} m above floor</p>
+  <p>One ${s.classification.replaceAll('_',' ')} block. ${s.audit.sets.length} layouts checked, ${s.audit.boundary_holds} held at the boundary.</p>
+  <details open><summary>Steep terrain review</summary>
+  <p>${s.pct_35p}% above 35°. Longest sustained stretch ${s.steep_max_run_m} m. Cat and descent avoid sustained steep cells.</p>
+  <p>Exposure above return · ${e.area_m2} m² draining toward the line, up to ${e.steepest_deg}°. Source drop ${e.drop_m} m.</p></details>
+  <details><summary>Snow and access</summary>
+  <p>1 m lidar · floor ${s.fit.floor_m} m · n ${s.fit.n} · r² ${s.fit.r2}</p>
+  <p>Base to road ${s.base_road_m} m. The approach crosses ${s.roads.private_external_m} m of other private land. Deed limits, land swaps and sale status unknown. No conservation overlap mapped. Terms unverified.</p></details>
+  <details><summary>Getting there · km</summary>Airstrip ${t.strip} · public airport ${t.public} · airline airport ${t.airline} · major airport ${t.major} · town ${t.town} · city 50k ${t.city50k} · city 100k ${t.city100k}</details>
+  <footer><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a><br>
+  <a href="${id}.md">Dossier</a><a href="${id}-packet.md">Unsent packet</a></footer>`
+  const key='id80:'+id,buttons=card.querySelectorAll('button')
+  const sync=()=>buttons.forEach(x=>x.setAttribute('aria-pressed',localStorage.getItem(key)===x.textContent))
+  buttons.forEach(x=>x.onclick=()=>{localStorage.setItem(key,x.textContent);sync()})
+  sync()
+  document.querySelector('section').append(card)
+ }
+ function pin(){
+  document.querySelectorAll('article').forEach(x=>x.classList.toggle('pinned','#'+x.id===location.hash))
+  document.querySelector('.pinned')?.scrollIntoView()
+ }
+ window.onhashchange=pin
+ pin()
+})
+</script>
+</html>

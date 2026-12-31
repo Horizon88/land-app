@@ -1,0 +1,17 @@
+# Manual checks · 31 December 2026
+
+Both sites remain unresolved. The county packets are drafts only. No one was contacted.
+
+1. Verify operating boundaries and build-out against official plats, especially Silver Mountain and Lookout. Five operating polygons fall within 100 km of at least one site. The state parcel service returned no parcels at Palouse Divide, and the Latah layer did not fill that gap. Spokane exposes no usable identity fields. Shoshone exposes no full mailing tuple. Its assessor zoning and subdivision fields produced no trigger. Benewah zoning remains unknown. Obtain authoritative assessed values and verify improvements. No mapped building hit is inconclusive.
+2. Review Idaho SOS manually for both ownership chains. The prior challenge was respected. SEC EDGAR remains pending Edmund’s approval of a contact User-Agent. No search there was made. Neither the operator-name screen nor mapped distance establishes independence.
+3. GLO returned 401. Check all five survey sections and the Benewah cash entries against patent documents. Verify the reciprocal road terms, Shoshone road easement, each break in the approaches, county acceptance, third-party travel rights, plow endpoints and winter closures. Check the Forest Service static MVUM and Idaho land exchange and Forest Legacy sources that timed out. The regional land-trust web map shows points only.
+4. Revisit HTTP 403 sources in the [evidence log](evidence.json) for Benewah County public works, auditor, building, resources and elected officials, Forest Service Idaho Panhandle projects, LandWatch and Land And Farm. The county public works content endpoint was reachable. The four local listing files overlap and do not prove sale availability.
+5. Keep the [Shoshone](shoshone-packet.md) and [Benewah](benewah-packet.md) drafts unsent. They incorporate the applicable earlier road tables with the current lot sets. Do not send the prior sections separately.
+
+## Audit method
+
+The [source ledger](../id79/review.json) retains the earlier measurements and exact reasons. Expanding each of the 425 original sets along verified same-block edges through five lots reproduces all 519 keys. Nineteen have boundary holds, including nine extensions stopped before lidar. All 500 eligible layouts and ten held originals have native results. No unmeasured eligible extension remains.
+
+The two return traces are maxima. In the unchanged route solver, both nodes and the connecting grade must be in the 15–25° band. Each downhill edge strictly decreases elevation. The reverse graph connects every local low to a synthetic source, prioritizing elevation rank over any simple path length. This finds the lowest reachable end for every start, including alternative branches. Any line reaching 150 m from a qualifying start would therefore appear before a shorter line. This conclusion applies to the published 3 m route grid sampled from native USGS 1 m windows. It does not cover unmodelled routes. The [source audit](https://github.com/Horizon88/land-app/blob/235af03215a7cbfdd47b3c4e224ea0ea49974167/data/snowrecon_us_id79/audit.json) records the grid, native identity checks and operating map digests.
+
+The approach review reruns the ordered crossing calculation on earlier mapped lines starting at the current parcels. It does not assume an alternate road, a legal right or plowing from those lines. The original county road tables count outward from the site. The crossing ledgers run in the opposite direction.
