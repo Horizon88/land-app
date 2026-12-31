@@ -941,6 +941,13 @@ PRODUCTS = {
     "docs/snowrecon_sugawa_access_staged.json": ((
         "docs/snowrecon_honshu_belt_sweep.json", "scripts/snowrecon_sugawa.py",
         "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json"), "sugawa.py stage"),
+    "docs/snowrecon_honshu_reopen.json": (("scripts/snowrecon_honshu_reopen.py",
+        "scripts/snowrecon_honshu_reopen_queue.json", "scripts/snowrecon_honshu_reopen_sources.json",
+        "scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_a_sources.json",
+        "scripts/snowrecon_honshu_belt_sweep_sources.json", "scripts/snowrecon_sugawa_sources.json",
+        "docs/snowrecon_honshu_closed.json", "docs/snowrecon_honshu_retry.json",
+        "docs/snowrecon_honshu_sweep.json", "docs/snowrecon_honshu_swarm_a.json",
+        "docs/snowrecon_honshu_cardlots.json", "docs/snowrecon_honshu_closeout.json"), "honshu_reopen.py queue"),
     "docs/snowrecon_honshu_closeout.json": ((POLICY, "data/snowrecon_snowline.json",
         "scripts/snowrecon_sugawa.py", "docs/snowrecon_sugawa_access_staged.json",
         "docs/snowrecon_sugawa_resort_history.json", "docs/snowrecon_sugawa_canopy.json",
