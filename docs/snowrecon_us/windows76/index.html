@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oregon and Washington · Return corridors</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#183a34;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:30px 18px 50px}h1{font:normal clamp(38px,6vw,62px)/1.03 Georgia;margin:16px 0;letter-spacing:-.04em}
+small,label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}p{max-width:68ch;margin:10px 0}
+section{display:grid;gap:16px;margin:24px 0}article{background:#103b35;color:white;padding:18px;border-radius:14px;min-width:0}
+select,button{font:inherit;color:inherit;background:transparent;border:1px solid #71908a;padding:10px;border-radius:7px;cursor:pointer}
+select{width:100%;margin-top:6px;background:white;color:#153832}nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button:disabled{opacity:.4}h2{margin:16px 0 6px;font-size:21px}aside{min-width:0;overflow-wrap:anywhere}
+strong,a{color:#86421c}dl{display:grid;grid-template-columns:auto auto;margin:12px 0;font-size:14px}
+dt,dd{padding:6px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-weight:650;margin:0}
+summary{cursor:pointer;font-weight:650}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px;overflow-wrap:anywhere;border-top:1px solid #bacac0;padding-top:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,16px)}
+td,th{padding:6px 2px;border-bottom:1px solid #c5d1c8;text-align:right}td:first-child,th:first-child{text-align:left}
+@media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
+</style></head>
+<body><main><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; 3DEP</small>
+<h1>Beyond the first search</h1>
+<p id="summary">Loading the window ledger…</p>
+<table><thead><tr><th>Range</th><th>Cores</th><th>Routes</th><th>Checked</th><th>1 m</th></tr></thead><tbody id="ranges"></tbody></table>
+<p>All 71 cores without terrain lie outside the study counties. Coverage is partial in 31 new cores. Of 60 routes checked, 51 lie on public land on both maps. Nine reached possible private parcels. Private title remains unverified.</p>
+<p>Routes are connected 15–25° descents on 10 m terrain. Their bases may lie below the snow floor. Only a lot’s own snow fit and lidar can qualify it.</p>
+<section><article><label for="pick">Route rank · county · drop</label>
+<select id="pick"></select><svg viewBox="0 0 350 224" role="img" aria-label="Return route, north up. White marks the top and gold the base."></svg>
+<nav><button id="back">Previous</button><span id="count"></span><button id="next">Next</button></nav></article>
+<aside id="details" aria-live="polite"></aside></section>
+<h2>Earlier boundary reviews</h2>
+<p id="retry"></p><div id="boundaries"></div>
+<details><summary id="near">Snow-floor near misses</summary><div id="fits"></div></details>
+<footer><a href="../gate74-cascades/index.html">Earlier 1,399 cores</a> · USGS 3DEP · GHCN SNOTEL · PAD-US · BLM SMA · County parcels · OpenSkiMap
+<p>Operating areas trigger further checks. Distance alone cannot clear ownership or affiliation. A mapped remainder does not establish private title.</p></footer>
+</main><script>
+const $=id=>document.getElementById(id),pick=$('pick');
+function trace(path){
+ const factor=Math.cos(path[0][1]*Math.PI/180);
+ const xs=path.map(p=>p[0]*factor),ys=path.map(p=>-p[1]);
+ const mid=v=>(Math.max(...v)+Math.min(...v))/2;
+ const scale=Math.min(300/(Math.max(...xs)-Math.min(...xs)),160/(Math.max(...ys)-Math.min(...ys)));
+ const x=mid(xs),y=mid(ys),pts=xs.map((v,i)=>[175+(v-x)*scale,102+(ys[i]-y)*scale]);
+ const dot=(p,color)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+color+'"/>';
+ document.querySelector('svg').innerHTML='<path d="M20 34V16l-5 7m5-7 5 7" fill="none" stroke="white"/><polyline points="'+pts.join(' ')+'" stroke="#ffcd76" stroke-width="3" fill="none"/>'+dot(pts[0],'white')+dot(pts.at(-1),'#ffcd76')+'<g fill="white" font-size="14"><text x="15" y="50">N</text><text x="12" y="212">● Top</text><text x="338" y="212" text-anchor="end" fill="#ffcd76">● Base</text></g>';
+}
+const fmt=x=>x.toLocaleString('en-US');
+const block=(label,html)=>'<details><summary>'+label+'</summary>'+html+'</details>';
+const labels={strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'city 50k+',city100k:'city 100k+'};
+const travel=v=>'<p>Getting there · '+Object.entries(v).map(([k,x])=>labels[k]+' '+x+' km').join(' · ')+'</p>';
+function lidar(v){
+ if(!v)return '';
+ const clear=k=>v.routes[k].clear?'clear':'not clear';
+ return '<h2>1 m lidar · P31007</h2><p>Return '+v.return_m+' m, short by '+(-v.margin_m)+' m. Capacity '+v.days+' days, short by '+(-v.gates.capacity.margin)+' days. Both miss the thresholds.</p>'+
+ block('Terrain and routes','<p>All '+fmt(v.required)+' required cells covered. Floor '+v.fit.floor_m+' m. Vertical above floor '+v.vertical_m+' m. Road gap '+v.road_m+' m.</p><p>Over 35° on '+v.steep_pct+'% of the footprint. Longest run '+v.steep_max_run_m+' m. Return '+clear('return')+', cat route '+clear('cat')+', tracked route '+clear('tracked')+'. Potential avalanche exposure above the return spans '+v.exposure.avalanche_exposure.area_m2+' m².</p>');
+}
+const layers=v=>Object.entries(v).map(([k,x])=>k.toUpperCase()+' depth '+x.depth_m+' m, width '+x.width_m+' m').join('. ');
+const snow=f=>f?'n = '+f.n+', r² = '+(f.r2??'unavailable')+' · '+f.stations.map(s=>s.ghcn).join(', '):'No remaining footprint';
+fetch('cards.json').then(r=>r.json()).then(({rows,near,regions,follow,report,cases})=>{
+ $('summary').textContent=fmt(report.total)+' of 2,559 cores now have terrain data. The new coverage adds '+fmt(report.terminals)+' routes, including '+fmt(report.below)+' ending below the provisional floor. '+report.outcome;
+ $('ranges').innerHTML=Object.entries(regions).map(([k,v])=>'<tr><td>'+k.replace('-',' ')+'</td><td>'+v.cores+'/'+v.scheduled+'</td><td>'+fmt(v.terminals)+'</td><td>'+v.checked+'</td><td>'+v.measured+'</td></tr>').join('');
+ $('near').textContent=Object.keys(near).length+' snow-floor near misses';
+ for(const [key,v] of Object.entries(near)){
+  const entry=document.createElement('p');
+  entry.textContent=(v.rank?'#'+v.rank+' · ':(v.region||'Chelan')+' · ')+key.split('/')[1]+' · '+snow(v.fit);
+  $('fits').append(entry);
+ }
+ $('retry').textContent='All four BLM private polygon retries returned HTTP 500. Public polygons still show where a remainder is possible. The Yakima route lies on public or tribal land and is excluded.';
+ $('boundaries').innerHTML=Object.entries(follow).filter(([i,v])=>v.lots).map(([i,v])=>block('Earlier #'+i+' · '+v.prior,Object.entries(v.lots).map(([k,x])=>'<p><b>'+k+'</b> · '+layers(x.layers)+'. Outside both public layers '+x.remainder_m2+' m². Private title '+x.private_status+'. Route on remainder '+x.route_remainder_m+' m.</p>').join(''))).join('');
+ rows.forEach((r,i)=>pick.add(new Option('#'+r.ordinal+' · '+r.county_name+' · '+r.drop_m.toFixed(1)+' m',i)));
+ function show(i){
+  pick.selectedIndex=i;
+  const r=rows[i],ring=cases[r.ring_id];
+  trace(r.path);
+  $('count').textContent=(i+1)+' of '+rows.length;
+  $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
+  $('details').innerHTML='<small>'+r.region+' · '+r.rule10+'</small><h2>'+r.county_name+' County</h2><strong>'+r.land+'</strong>'+(ring?'<p>'+Object.keys(ring.lots).length+' parcel features checked. '+Object.keys(ring.layouts).length+' layouts. Title, easements, winter access and sale status unknown.</p>':'')+
+   (r.ownership?'<p>Ownership '+r.ownership+'.</p>':'')+lidar(ring?.layouts.P31007?.lidar)+
+   '<dl>'+[['Return drop',r.drop_m],['Median estimate',r.rank_m],['25–45° rise',r.upper_m],['Local snow floor',r.floor_m],['Base elevation',r.bottom_m],['Operating terrain gap',r.operating_distance_m]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v.toFixed(1)+' m</dd>').join('')+'</dl>'+
+   block('Exact measurements','<p>Return '+r.drop_m+' m from '+r.top_m+' m to '+r.bottom_m+' m. Upper rise '+r.upper_m+' m. Node floor '+r.floor_m+' m from '+r.n+' stations, r² '+r.r2+'.</p><p>Outside PAD-US '+r.pad_uncovered_m+' m. Outside BLM public polygons '+(r.sma_uncovered_m??'unknown')+' m.</p>')+
+   (r.intersections?.length?block('Parcel intersections',r.intersections.map(x=>'<p>'+(x.lot||('No parcel ID'+(x.source_object?' · source object '+x.source_object:'')))+' · '+x.share*100+'% of route'+(x.base?' · includes base':'')+'</p>').join('')):'')+
+   Object.entries(ring?.lots||{}).map(([k,v])=>block(k+' · '+(v.reason==='qualified'?'snow floor only':v.reason),'<p>'+layers(v.layers)+'</p><p>'+v.rule10+' · Block '+(v.block??'unknown')+' · '+v.classification+' · land value '+(v.land_value??'unknown')+' · improvements '+(v.improvements??'unknown')+(v.built_flag?' · improved':'')+'</p><p>'+(v.layout_hold||'')+'</p><p>'+snow(v.fit)+'</p>'+travel(v.getting_there_km))).join('')+
+   Object.entries(ring?.layouts||{}).map(([k,v])=>block('Layout '+k+' · '+v.reason,'<p>'+v.rule10+' · '+snow(v.fit)+'</p>'+travel(v.getting_there_km))).join('');
+ }
+ pick.onchange=()=>show(pick.selectedIndex);$('next').onclick=()=>show(pick.selectedIndex+1);$('back').onclick=()=>show(pick.selectedIndex-1);show(0)
+}).catch(()=>$('details').textContent='Could not load terrain. Reload to retry.');
+</script></body></html>
