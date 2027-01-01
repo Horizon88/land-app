@@ -1,4 +1,5 @@
 """Native window replay on already adjudicated footprints."""
+import hashlib
 
 from controls110 import (
     D,
