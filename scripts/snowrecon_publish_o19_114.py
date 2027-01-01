@@ -178,16 +178,16 @@ def build():
     pieces = [
         "# MT-O19 · "
         + pair["label"]
-        + "; open: boundary survey, legal access, winter service, avalanche review, indirect control, deed limits and sale",
+        + "; open: boundary survey, legal access, winter service, avalanche review, permit boundary, indirect control, deed limits and sale",
         "Ravalli County · Montana · O19-A · 1 January 2027",
-        "Lots 14 + 15 retain a 172.4990234375 m return on native lidar. The gap to a mapped road is 179.29998685675005 m. Most of that gap crosses other land, and the onward route includes seasonal terrain. Public passage is unknown.",
-        f"[Base pin](https://www.google.com/maps?q={p['bottom'][1]},{p['bottom'][0]}) · [Return head](https://www.google.com/maps?q={p['head'][1]},{p['head'][0]}) · [Ravalli Q03 audit](#floor) · [Source log](o19/requests.json)",
+        "10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.",
+        f"[Base pin](https://www.google.com/maps?q={p['bottom'][1]},{p['bottom'][0]}) · [Return head](https://www.google.com/maps?q={p['head'][1]},{p['head'][0]}) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)",
         "## The smallest block and the higher-capacity triple",
         "Both short tracks are on 15. It has 12.617233908728773% below 15°, versus 5.613274587833997% on 14. Lot 14 adds the summit. As at Sweet Grass the two roles are judged together. The [prior neighbour checks](mt-o19-survey.md) found a shared edge of 808.0937028010154 m. The point contact of 14 with 10 cannot connect them by itself.",
         "The [six retained footprints](o19/basin/retained.json) are connected. All six lots matched one recorded block in memory. The [source measurements](o19/basin/upper-boundary.json) reproduce #703. On 14, PAD-US depth / width are 14.543943302286731 / 14.544010113868987 m and SMA 14.183717168605307 / 14.231906396317072 m. On 15, PAD-US reaches 6.027028977097258 / 6.0274863683827595 m. Each oversized part alone was trimmed. The smaller state overlaps and SMA on 15 remain. The survey question stays open.",
         "Each [footprint fit](o19/basin/fits.json) and [15 alone](o19/route-fit.json) use the same eight stations, r² 0.4661805576253947. The start at 1997.697509765625 m clears the 1907.3879356581638 m floor by 90.30957410746123 m. The [USGS 2019 windows](o19/basin/native.json) matched every tested 1 m centre sample. The stop search uses the standard 3 m analysis grid derived from those samples. D8 uses native cells.",
         "The pair supports 6.011474827264323 modeled private days for four people without refill. Adding 11 raises capacity to 9.015862373340758 days without lengthening the return. Its earlier cat clearance was negative. The new [summit tracks](o19/summits.json) exclude sustained steep cells before routing. The triple now has a 3556.7396077558983 m ascent peaking at 24.994779882572892°. The [short loop](o19/route-1.json) peaks at 24.81593183689832° in both directions. No sustained section over 35° on either track. The steep share remains a warning.",
-        "The D8 screen finds 184 m² of potential source terrain in the 30–50° band draining within 50 m of the descent. Maximum slope 41.27516555786133°, drop 0.601806640625 m. Avalanche review remains unresolved. This calculation does not model runout.",
+        "The D8 screen finds 184 m² of potential source terrain in the 30–50° band draining within 50 m of the descent. Maximum slope 41.27516555786133°, drop 0.601806640625 m from the highest source, maximum entry drop 23.2998046875 m. Avalanche review remains unresolved. This calculation does not model runout.",
         "## Historical and native measurements",
         "Each table shows [historical figures and native changes](o19/comparison.json). A positive clearance change of 1 means a previously missing route was found. Steep share changes are percentage points. Tiny gap changes reflect projection precision.",
     ]
@@ -233,13 +233,13 @@ def build():
         )
     pieces.extend(
         [
-            "## Public checks · 1 January 2027",
+            "## Earlier pair checks · 1 January 2027",
             table(
                 ["Pair check", "Finding"],
                 [
                     [
                         "[Cadastral class](o19/class.json)",
-                        "One resource-sector LLC signal. Exact legal status and beneficial control unknown.",
+                        "Timber or resource company suggested. Legal form and beneficial control unknown.",
                     ],
                     [
                         "[Operating screen](o19/control.json)",
@@ -263,13 +263,13 @@ def build():
                     ],
                     [
                         "[Crossing rights](o19/crossing.json)",
-                        "The gap starts on 15 for 1.820503316096562 m. Other recorded blocks account for two crossings of 173.8147806646506 and 3.664702875437441 m. No public right found on any of the three. Winter passage unknown.",
+                        "The gap starts on 15 for 1.820503316096562 m. Public parcels outside O19-A account for two crossings of 173.8147806646506 and 3.664702875437441 m. No public right found on any of the three. Winter passage unknown.",
                     ],
                 ],
             ),
             "## Two distinct winter approaches",
             "The [historical triple](o19/original/roads.json) started the approach on a different road. Its 16241.50146694703 m without confirmed winter service replays at 16241.501455927595 m. The straight [separation from the stop](o19/original/site.json) is 2152.980106283864 m. That point cannot stand in for the pair’s nearest road.",
-            "From the [actual stop connector](o19/approach/site.json), 177.47948354008807 m lies outside the pair. Beyond the connector, the [TIGER approach](o19/approach/roads.json) has 23708.873941649468 m without confirmed service before MDT coverage. The first segment has 4961.527840086892 m near a seasonal classification. County maintenance proximity does not establish winter service. USFS roads and MVUM timed out for [both the original](o19/original/rights.json) and [the new approach](o19/approach/rights.json).",
+            "From the [actual stop connector](o19/approach/site.json), 177.47948354008807 m lies outside the pair on public parcels. Beyond the connector, the [TIGER approach](o19/approach/roads.json) has 23708.873941649468 m without confirmed service before MDT coverage. The first segment has 4961.527840086892 m near a seasonal classification. County maintenance proximity does not establish winter service. USFS roads and MVUM timed out for [both the original](o19/original/rights.json) and [the new approach](o19/approach/rights.json).",
             table(
                 ["Approach", "TIGER", "Metres", "Winter"],
                 [
@@ -347,6 +347,10 @@ def build():
             "The 961.1790221366665 m straight connector has no confirmed winter service. The [inventory](ravalli/alternative/rights.json) shows private ranch road proximity along 77.69746585264016 m. The next [local segment](ravalli/alternative/roads.json) spans 9034.027297169716 m with service unknown. Only the final 27.939409176273404 m has published MDT service.",
         ]
     )
+    from snowrecon_publish_block115 import blocks as block_sections
+
+    additions = block_sections()
+    pieces[4:4] = additions
     note = D.parent / "mt-o19-native.md"
     note.write_text("\n\n".join(pieces) + "\n")
     html = (D.parent / "mt96-template.html.in").read_text()
@@ -357,10 +361,16 @@ def build():
         .replace("mt96:04+09", "mt-o19:14+15")
         .replace(
             "</style>",
-            "table{table-layout:fixed}tr:nth-child(even){background:#eef2ec}</style>",
+            "table{table-layout:fixed}tr:nth-child(even){background:#eef2ec}summary{cursor:pointer;padding:12px 0;color:#116456;font-weight:650}details{margin-top:1.2em}table:has(th:nth-child(2):last-child) th:first-child{width:27%}</style>",
         )
     )
     blocks = list(map(render, pieces))
+    start = pieces.index("## All crossing intervals")
+    blocks[start : start + 3] = [
+        "<details><summary>All crossing intervals · 100 records</summary>"
+        + "".join(blocks[start + 1 : start + 3])
+        + "</details>"
+    ]
     note.with_suffix(".html").write_text(
         html.replace("<!--intro-->", "\n".join(blocks[:4]))
         .replace("<!--body-->", figure() + "\n".join(blocks[4:]))
