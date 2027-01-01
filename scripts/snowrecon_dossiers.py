@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
@@ -176,6 +177,22 @@ def grid_shape(grid):
     }
 
 
+def site_index(reports):
+    name = "r171"
+    data = json.loads((DOC / "snowrecon_r171.json").read_text())
+    rows = [
+        dict(
+            id=x["id"],
+            plot=x["id"],
+            label="Survey window · " + x["id"][:12],
+            geometry=dict(type="Point", coordinates=x["point"]),
+        )
+        for x in data[SOURCES[name]]
+    ]
+    reports[name] = name
+    (OUT / "r171.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
 def archive_surveys(reports):
     """Use the same survey markers and card IDs as Plot Swipe."""
     prior = json.loads((DOC / "snowrecon_r168.json").read_text())
@@ -222,6 +239,9 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
+        if name == "r171":
+            site_index(reports)
+            continue
         rows = {}
         pool = (
             dict(records(name, "grids"))
