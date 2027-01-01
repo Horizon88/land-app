@@ -176,6 +176,25 @@ def grid_shape(grid):
     }
 
 
+def archive_surveys(reports):
+    """Use the same survey markers and card IDs as Plot Swipe."""
+    prior = json.loads((DOC / "snowrecon_r168.json").read_text())
+    points = {x["file"]: x["labelPoint"] for x in prior["rows"]}
+    for name in ("r169",):
+        data = json.loads((DOC / f"snowrecon_{name}.json").read_text())
+        rows = [
+            dict(
+                id=x["id"],
+                label=f"Survey window · {x['id']}",
+                plot=x["id"],
+                geometry=dict(type="Point", coordinates=points[x["file"]]),
+            )
+            for x in data["rows"]
+        ]
+        reports[name] = name
+        (OUT / f"{name}.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
 def build_us():
     from pyproj import Transformer
 
@@ -656,6 +675,7 @@ def build_us():
             "us-mt96-157": "us-reach109",
         }
     )
+    archive_surveys(reports)
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 

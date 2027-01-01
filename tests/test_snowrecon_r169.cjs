@@ -56,6 +56,39 @@ async function test(engine, width) {
     }
     await page.goto("https://local.test/snowrecon_r169.html#" + first);
     await ready(first);
+    if (width === 390) {
+      const bar = page.locator('.dossier[data-report="r169"][data-ready]');
+      await bar.waitFor();
+      assert.match(await bar.innerText(), /Back to map viewer/);
+      await bar.locator("summary").click();
+      const links = bar.locator("details a.plot-open");
+      const urls = data.rows.map(
+        ({ id }) =>
+          "https://local.test/index.html?plot=" + id + "#snowrecon-r169",
+      );
+      assert.deepEqual(
+        await links.evaluateAll((a) => a.map((x) => x.href)),
+        urls,
+      );
+      await ready(first);
+      await links.nth(1).click();
+      await page.waitForURL(urls[1]);
+      const card = page.locator("#triageBg.snow.show");
+      await card
+        .locator("#snowMap .map-search")
+        .first()
+        .waitFor({ state: "attached" });
+      assert(
+        (await card.locator(".snow-progress").innerText()).includes(
+          data.rows[1].id,
+        ),
+      );
+      assert.deepEqual(errors, []);
+      console.log(
+        "Run 169 · 390 px · ten dossier links and selected map card OK",
+      );
+      return;
+    }
     await page.reload();
     await ready(first);
 
@@ -183,6 +216,7 @@ async function test(engine, width) {
   }
 }
 (async () => {
+  await test(chromium, 390);
   for (const e of [chromium, webkit])
     for (const width of [375, 1440]) await test(e, width);
 })().catch((e) => {
