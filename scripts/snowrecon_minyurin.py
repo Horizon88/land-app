@@ -458,6 +458,9 @@ figure{{margin:0}}img{{width:100%;aspect-ratio:1}}figcaption{{font-weight:600}}
 """
     )
 
+    from snowrecon_dossiers import install
+    install(OUT / "index.html")
+
 
 if __name__ == "__main__":
     main()

@@ -96,6 +96,13 @@ japan.add('sapporo-verified');
 japan.add('furano-verified');
 japan.add('sweetgrass');
 japan.add('verified-fringe');
+// Historical lists are scoped to a report link. They stay out of the
+// published rankings, research inventory and planner recommendations.
+const dossier = globalThis.location?.hash.match(/^#snowrecon-(dossier-([a-z0-9_-]+))(?:\?|$)/);
+if(dossier){
+  regions[dossier[1]]='Survey archive · '+dossier[2].replace(/[-_]/g,' ');
+  if(!dossier[2].startsWith('us-')) japan.add(dossier[1]);
+}
 export const country = tab => japan.has(tab) ? 'Japan' : tab==='elsewhere' ? 'Other' : 'USA';
 
 japan.add('furano-followup');
@@ -154,6 +161,10 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
   }
   const handles=tab=>tab==='decisions'||Object.hasOwn(regions,tab);
   async function load(tab) {
+    if(tab.startsWith('dossier-')){
+      const {archive}=await import('./dossiers/rows.js');
+      return archive(tab,readJSON,new URLSearchParams(location.search).get('plot'));
+    }
     function listingFor(v){
       const failed=v.tier==='fail';
       screenLand(tab,v);

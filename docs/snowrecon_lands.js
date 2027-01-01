@@ -334,7 +334,7 @@ function overlap(a,b){
 // Historic screens and saved IDs refer to the sampling footprint. Never spread
 // their terrain, gates or parcel count into a new whole-lot measurement.
 export function searchOnly(r){
-  return r.review?.formerSki===true || r.deck==='north44'&&!r.surveyArea?.lots.length ||
+  return r.review?.dossier || r.review?.formerSki===true || r.deck==='north44'&&!r.surveyArea?.lots.length ||
     r.deck==='honshu'&&r.t==='OSM footprint, not a parcel' ||
     r.deck==='resort-belt'&&!r.resolution;
 }
@@ -533,6 +533,8 @@ export function panel(group,current,rank,mark,esc,lidarNote){
   // Display the exact option’s follow-up without changing its scoring inputs or group rank.
   const surveyLabel=lidarNote?.startsWith('USGS 1 m · ') || (current.survey.status==='none' && lidarNote?.startsWith('DOGAMI 3 ft lidar'))
     ? lidarNote : current.survey.label;
+  if(r.review?.dossier) return `<section class="land-panel"><strong>Not a lead · unranked survey</strong>
+    <div>${esc(r.review.amxLines[1])}. See the original report for the verdict.</div></section>`;
   if(current.searchOnly) return `<section class="land-panel search-only">
     <strong>Search area, lot boundaries unknown</strong>
     <div>Unranked · no cadastral outline. No lot or purchase points. Area, forest and terrain for the lot are unknown. Any survey below describes only the search area.</div>

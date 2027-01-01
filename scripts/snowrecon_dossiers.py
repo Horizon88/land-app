@@ -1,0 +1,536 @@
+"""Rebuild standalone navigation and public survey locations from the pinned reports."""
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs"
+OUT = DOC / "dossiers"
+US = DOC / "snowrecon_us"
+
+# Dot paths identify the report's layout records, never the registry or owners.
+# @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
+SOURCES = {
+    "mask70": "+AK-triage +NV-triage",
+    "c68": "layouts",
+    "us70": "index.utah index.idaho",
+    "lidar69": "index.sites",
+    "eor100": "corners",
+    "id83": "report",
+    "floor86": "summary.native",
+    "gaps88": "layouts summary.grids",
+    "king101": "native grids",
+    "se103": "layouts grids",
+    "rescreen106": "diff grids",
+    "retry90": "layouts grids",
+    "id102": "@review.cards",
+    "id105": "@diff.layouts",
+    "site93": "park.layouts",
+    "site91": "site.layouts",
+    "pending89": "review.rows",
+    "site87": "sites.layouts",
+    "mt96": "dossier",
+    "reach109": "layouts",
+    "audit82": "audit blocks.layouts regional.layouts",
+    "bitterroot80": "report near",
+    "corners97": "layouts",
+    "corners104": "summary.cards",
+    "edge102": "layouts",
+    "sweep100": "layouts",
+    "park101": "windows",
+    "park77": "report.layouts",
+    "gate2-private": "report.layouts",
+    "gate74": "results.layouts",
+    "review84": "review.land",
+    "west79": "report.layouts",
+    "ravalli75": "report.sources report.layouts",
+    "near-miss-wy": "summary.cards",
+    "discretion-id": "evidence.sites",
+    "discretion-wy": "cards",
+    "inholdings70": "cards.layouts",
+    "return71": "returns.layouts",
+    "coverage88": "+WY-terrain +OR-terrain",
+    "private90": "+WY-terrain +OR-terrain",
+    "absaroka93": "+recovery.layouts +layouts",
+    "warners96": "+layouts",
+    "wy101": "summary.native summary.layouts",
+    "wy103": "+batch1.blocks +batch2.blocks +batch1.layouts +batch2.layouts +corners",
+    "wy99": "summary.blocks",
+    "overlap105": "summary.cards",
+    "id74": "sites.sites",
+    "id76": "sites.measured",
+    "id79": "review.rows",
+    "id95": "sites",
+    "private91": "sites",
+    "recovery93": "kootenai.layouts pierce",
+    "cascades": "+triage.layouts",
+    "eor-mask": "+blocks.layouts",
+    "gate74-cascades": "cards.rows +replay",
+    "return-cascades": "cards",
+    "windows76": "cards.rows",
+    "interior80": "cards.rows",
+    "ranges79": "cards.rows",
+    "gate74d": "@reported.rows @nevada",
+    "gate76d": "@anchors.layouts @nevada",
+    "ut71": "@cards",
+    "ut72": "@review.pairs @review.follow",
+    "discretion-ut": "@ut81/review.data.others @ut81/review.data.cache",
+    "nv78": "@report.cards",
+    "nv83": "@review.east.layouts",
+    "nv90": "@review.options @review.lots",
+    "nv91": "@review.options @review.lots",
+    "ut85": "@review.options",
+    "ut88": "@review.options",
+    "ut92": "@review.options",
+    "ut94": "@review.options",
+    "ut97": "@review.options",
+    "ut100": "@review.options",
+    "ut101": "@review.pair",
+}
+
+
+def records(name, source):
+    file, *path = source.split(".")
+    if file.startswith("@"):
+        base = ROOT / "data" / ("" if "/" in file else name)
+    elif file.startswith("+"):
+        base = ROOT / "data" / ("snowrecon_us_" + name.replace("-", "_"))
+    else:
+        base = US / name
+    data = json.loads((base / (file.lstrip("@+") + ".json")).read_text())
+    for key in path:
+        data = data[key]
+    if isinstance(data, list):
+        return enumerate(data, 1)
+    return [(name, data)] if "fit" in data else data.items()
+
+
+def location_for(name, x, transform):
+    if name == "mt96":
+        shapes = json.loads((US / name / "polygons.json").read_text())
+        return {
+            "type": "GeometryCollection",
+            "geometries": [shapes[i] for i in x["ids"]],
+        }
+    if x.get("outlines"):
+        return {
+            "type": "GeometryCollection",
+            "geometries": list(x["outlines"].values()),
+        }
+    if isinstance(x.get("outline"), dict):
+        return x["outline"]
+    if name == "recovery93" and x.get("bounds"):
+        return grid_shape(dict(epsg=4326, bounds=x["bounds"]))
+    if name in ("id95", "private91") and x.get("line"):
+        return dict(type="LineString", coordinates=[transform(*p) for p in x["line"]])
+    if isinstance(x.get("corner"), list):
+        return {"type": "Point", "coordinates": x["corner"]}
+    fit = (
+        x.get("fit")
+        or (x["corner"].get("fit") if isinstance(x.get("corner"), dict) else None)
+        or {}
+    )
+    point = [fit.get("lon"), fit.get("lat")]
+    if point[0] is None:
+        point = (
+            x.get("centroid")
+            or fit.get("centroid")
+            or x.get("origin")
+            or x.get("upper_xy")
+        )
+    if (
+        not point
+        and name in ("gate74-cascades", "windows76", "interior80", "ranges79")
+        and x.get("node")
+    ):
+        point = transform(*x["node"][:2])
+    if point and -180 < point[0] < -60 and 20 < point[1] < 75:
+        return {"type": "Point", "coordinates": point}
+
+
+def grids(value):
+    if isinstance(value, list):
+        for v in value:
+            yield from grids(v)
+    if isinstance(value, dict):
+        if "epsg" in value and "bounds" in value:
+            yield value
+        else:
+            for v in value.values():
+                yield from grids(v)
+
+
+def grid_shape(grid):
+    # These are survey windows, never represented as cadastral boundaries.
+    from pyproj import Transformer
+
+    project = Transformer.from_crs(grid["epsg"], 4326, always_xy=True).transform
+    a, b, c, d = grid["bounds"]
+    return {
+        "type": "Polygon",
+        "coordinates": [
+            [project(i, j) for i, j in [(a, b), (c, b), (c, d), (a, d), (a, b)]]
+        ],
+    }
+
+
+def build_us():
+    from pyproj import Transformer
+
+    transform = Transformer.from_crs(5070, 4326, always_xy=True).transform
+    reports = {}
+    for name, sources in SOURCES.items():
+        rows = {}
+        pool = (
+            dict(records(name, "grids"))
+            if name in ("king101", "se103", "c68", "rescreen106", "retry90")
+            else {}
+        )
+        if name == "gaps88":
+            pool = dict(records(name, "summary.grids"))
+        for source in sources.split():
+            for key, x in records(name, source):
+                if not isinstance(x, dict):
+                    continue
+                if source == "+corners":
+                    x = dict(fit=x.get("floor_triage"), id=key.split("|")[-1])
+                geometry = location_for(name, x, transform)
+                window = name == "recovery93" and source == "pierce"
+                if not geometry:
+                    info = (
+                        pool.get(x.get("grid"))
+                        if isinstance(x.get("grid"), str)
+                        else None
+                    )
+                    if name == "recovery93" and source.startswith("kootenai"):
+                        info = json.loads((US / name / "kootenai.json").read_text())[
+                            "grid"
+                        ]
+                    grid = next(grids(info or x), None)
+                    if not grid:
+                        continue
+                    geometry = grid_shape(grid)
+                    window = True
+                label = x.get("lots") or x.get("parts") or x.get("ids")
+                if name == "corners104":
+                    label = x["ids"]
+                if isinstance(label, list) and all(isinstance(p, str) for p in label):
+                    label = " + ".join(label)
+                else:
+                    label = str(x.get("id") or x.get("root") or x.get("lot") or key)
+                if window:
+                    label = "Survey window · " + label
+                if name == "site87" and key.startswith("base-"):
+                    continue
+                if name == "site91":
+                    label = "Madison · add " + key
+                if name == "site93" and not x["extension"]:
+                    label = "Park · " + label
+                if name == "c68":
+                    label = str(key) + " · " + label
+                if name == "mask70":
+                    label = str(key)
+                if name == "id102":
+                    label = "Survey window · " + x["lots"][str(x["corner"])]["parcel"]
+                if name == "mt96":
+                    label = "Gallatin · " + label
+                # Never publish free-form source text.
+                if not re.fullmatch(r"[A-Za-z0-9 _|+./·:#()-]+", label):
+                    raise ValueError((name, key))
+                uid = hashlib.sha256((source + ":" + str(key)).encode()).hexdigest()[
+                    :16
+                ]
+                rows[label] = dict(id=uid, label=label, geometry=geometry)
+                if re.fullmatch(r"(?:MT|ID|WY)-[A-F0-9]{16}", str(key)):
+                    rows[label]["plot"] = key
+                if name in ("lidar69", "us70") and x.get("plot", x.get("id")):
+                    rows[label]["plot"] = x.get("plot", x.get("id"))
+
+        if name == "king101":
+            traces = {x["rank"]: x["line"] for _, x in records(name, "Front/corridors")}
+            for key, x in records(name, "Front/layouts"):
+                if x["status"] != "pending_lidar":
+                    continue
+                label = "Corridor · " + " + ".join(x["ids"])
+                rows[label] = dict(
+                    id="pending-" + key, label=label, trace=x["complete_rank"]
+                )
+            selected = {x["trace"] for x in rows.values() if "trace" in x}
+            (OUT / "corridors.json").write_text(
+                json.dumps(
+                    {
+                        str(i): [transform(*p) for p in traces[i]]
+                        for i in sorted(selected)
+                    },
+                    separators=(",", ":"),
+                )
+                + "\n"
+            )
+        if name == "recovery93":
+            for _, x in records(name, "Salmon/corridors"):
+                key = "Salmon-" + str(x["rank"])
+                rows[key] = dict(
+                    id=key,
+                    label=key,
+                    geometry=dict(
+                        type="LineString",
+                        coordinates=[transform(*p) for p in x["line"]],
+                    ),
+                )
+        if rows:
+            reports["us-" + name] = "us-" + name
+            (OUT / ("us-" + name + ".json")).write_text(
+                json.dumps(list(rows.values()), separators=(",", ":")) + "\n"
+            )
+
+    for name, path in [
+        ("us-id73", US / "id73/corridors.geojson"),
+        ("run70", DOC / "evidence/run70/gaps.geojson"),
+        ("run75", DOC / "evidence/run75/envelope.geojson"),
+    ]:
+        groups = {}
+        for i, feature in enumerate(json.loads(path.read_text())["features"], 1):
+            props = feature["properties"]
+            if name == "us-id73" and i > 40:
+                break
+            label = str(props.get("assembly") or props.get("id") or i)
+            groups.setdefault(label, []).append(feature["geometry"])
+        rows = []
+        for i, (label, shapes) in enumerate(groups.items(), 1):
+            row = dict(
+                id=str(i),
+                label=label,
+                geometry=dict(type="GeometryCollection", geometries=shapes),
+            )
+            if name == "run75":
+                row["plot"] = label
+            if name == "run70":
+                row["label"] = label + " · coverage gaps"
+            rows.append(row)
+        reports[name] = name
+        (OUT / (name + ".json")).write_text(
+            json.dumps(rows, separators=(",", ":")) + "\n"
+        )
+    # The ID98 report defines its windows as tenths of a degree. Lemhi
+    # traces retain the original Salmon rank and EPSG:5070 path.
+    rows = []
+    for group, source in [("Big", "windows"), ("Cassia", "cassia.windows")]:
+        for key, _ in records("id98", source):
+            i, j = map(int, key.split("_"))
+            window = grid_shape(
+                dict(epsg=4326, bounds=[i / 10, j / 10, (i + 1) / 10, (j + 1) / 10])
+            )
+            rows.append(
+                dict(
+                    id=group + "-" + key,
+                    label="Survey window · " + group + " " + key,
+                    geometry=window,
+                )
+            )
+    for _, x in records("recovery93", "Salmon/corridors"):
+        if "Lemhi" in x["counties"]:
+            rows.append(
+                dict(
+                    id="Lemhi-" + str(x["rank"]),
+                    label="Lemhi trace " + str(x["rank"]),
+                    geometry=dict(
+                        type="LineString",
+                        coordinates=[transform(*p) for p in x["line"]],
+                    ),
+                )
+            )
+    reports["us-id98"] = "us-id98"
+    (OUT / "us-id98.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    # Calculation replays refer to earlier reports by a JSON path. Use
+    # only the innermost located measurement, never a neighbouring parcel.
+    import gzip
+
+    cache = {}
+    rows = []
+    for i, r in records("ut109", "@comparison.records"):
+        source = ROOT / r["source"]
+        if source not in cache:
+            with (gzip.open if source.suffix == ".gz" else open)(
+                source, "rb"
+            ) as stream:
+                cache[source] = json.load(stream)
+        x = cache[source]
+        chain = []
+        for part in r["path"]:
+            if isinstance(x, dict):
+                chain.append(x)
+            x = x[part]
+        for node in reversed(chain):
+            geom = location_for("ut109", node, transform)
+            if not geom and "lon" in node and "lat" in node:
+                geom = location_for("ut109", {"fit": node}, transform)
+            if geom:
+                rows.append(dict(id=str(i), label=f"Record {i}", geometry=geom))
+                break
+            if any(k in node for k in ("lots", "ids", "parts", "id")):
+                break
+    reports["us-ut109"] = "us-ut109"
+    (OUT / "us-ut109.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    reports.update(
+        {
+            "us-wy109": "us-near-miss-wy",
+            "us-ut108": "us-ut101",
+            "us-return73": "us-inholdings70",
+            "us-union90": "us-coverage88",
+            "run68": "run70",
+        }
+    )
+    (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
+
+
+TRIO = "MT-4794AFC2C63919B1"
+EAST = "MB-40111708101010000-40111709101010000"
+FSE = "FSE-19-MT-5C0A3CA49977601A"
+SWEET = {
+    "site93",
+    "site87",
+    "sweetgrass-result",
+    "s2p90",
+    "return73",
+    "review84",
+    "audit82",
+    "corners97",
+    "sweep100",
+    "gate74d",
+    "gate76d",
+    "crb",
+    "return_definition",
+}
+
+
+def pages():
+    return sorted(
+        [
+            *DOC.glob("snowrecon*.html"),
+            *US.rglob("*.html"),
+            *DOC.glob("evidence/run*/index.html"),
+            DOC / "bitterroot/methods.html",
+        ]
+    )
+
+
+def install(page):
+    import os
+
+    page = page.resolve()
+    name = (
+        page.parent.name
+        if page.stem == "index"
+        else page.stem.removeprefix("snowrecon_")
+    )
+    prefix = os.path.relpath(DOC, page.parent)
+    prefix = "" if prefix == "." else prefix + "/"
+    slug = ("us-" if US in page.parents else "") + name
+    html = page.read_text()
+    html = re.sub(r"<!-- dossier -->.*?<!-- /dossier -->\n?", "", html, flags=re.S)
+    block = f"""<!-- dossier --><link rel="stylesheet" href="{prefix}dossiers/links.css">
+<div class="dossier" data-report="{slug}"><a href="{prefix}index.html#snowrecon">← Back to map viewer</a>"""
+
+    def link(label, tab, uid):
+        return f'<a class="plot-open" href="{prefix}index.html?plot={uid}#snowrecon-{tab}">{label} · Open on map</a>'
+
+    if name in SWEET or re.search(r"Sweet Grass|40111708101010000", html, re.I):
+        sweet = link("Base + North + West", "owner-blocks", TRIO) + link(
+            "Base + East", "owner-blocks", EAST
+        )
+        if name == "site93":
+            html = html.replace(
+                '<article id="grass">',
+                '<article id="grass"><!-- dossier -->' + sweet + "<!-- /dossier -->",
+            )
+        else:
+            block += sweet
+    if name in ("pending89", "review84", "site91", "site93", "site87"):
+        block += link("FSE-19", "fs-edge", FSE)
+    if name in (
+        "site93",
+        "site91",
+        "sweep100",
+        "park101",
+        "edge102",
+        "sweetgrass-result",
+    ):
+        pair = json.loads((OUT / "us-site93.json").read_text())[0]
+        park = link("Park · two lots", "dossier-us-site93", "D-us-site93-" + pair["id"])
+        if name == "site93":
+            html = html.replace(
+                '<article id="park">',
+                '<article id="park"><!-- dossier -->' + park + "<!-- /dossier -->",
+            )
+            madison = "".join(
+                link(row["label"], "dossier-us-site91", "D-us-site91-" + row["id"])
+                for row in json.loads((OUT / "us-site91.json").read_text())
+                if row["label"].endswith(("25069429101010000", "25059905101010000"))
+            )
+            html = html.replace(
+                '<article id="madison">',
+                '<article id="madison"><!-- dossier -->'
+                + madison
+                + "<!-- /dossier -->",
+            )
+        else:
+            block += park
+    if name in ("id98", "run73"):
+        block += (
+            "<span>Not on map yet · "
+            + (
+                "King County · 60 contact records have lot IDs and adjacency checks but no layout geometry."
+                if name == "id98"
+                else "The Esashi 18 and 41 aerials have no georeferenced lot outlines in the report."
+            )
+            + "</span>"
+        )
+    if name == "ut108":
+        for source, needle, label in [
+            ("ut94", "16-012-0001 + UT|Cache|16-012-0004", "Cache pair"),
+            ("nv91", "NV|Elko|6510019", "Ruby"),
+        ]:
+            case = next(
+                (
+                    r
+                    for r in json.loads((OUT / ("us-" + source + ".json")).read_text())
+                    if r["label"].endswith(needle)
+                ),
+                None,
+            )
+            if case:
+                block += link(
+                    label, "dossier-us-" + source, "D-us-" + source + "-" + case["id"]
+                )
+    if name == "ut71":
+        davis = json.loads((OUT / "us-ut72.json").read_text())[0]
+        block += link("Davis pair", "dossier-us-ut72", "D-us-ut72-" + davis["id"])
+    if name == "ut108":
+        triple = next(
+            row
+            for row in json.loads((OUT / "us-id105.json").read_text())
+            if "CD-739" in row["label"]
+        )
+        block += link(
+            "Summit triple · survey window",
+            "dossier-us-id105",
+            "D-us-id105-" + triple["id"],
+        )
+    if name == "forest_review":
+        block += link("HB-026", "decisions", "HB-026")
+    block += f'</div><script type="module" src="{prefix}dossiers/links.js"></script><!-- /dossier -->\n'
+    # Many historical fragments rely on the HTML parser's implicit body.
+    for pattern in (r"<body\b[^>]*>", r"</head>", r"</style>", r"</title>"):
+        match = re.search(pattern, html, re.I)
+        if match:
+            break
+    assert match, page
+    page.write_text(html[: match.end()] + block + html[match.end() :])
+
+
+if __name__ == "__main__":
+    build_us()
+    for page in pages():
+        install(page)
