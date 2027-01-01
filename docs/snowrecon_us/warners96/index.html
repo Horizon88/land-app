@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oregon & the Warners · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#results article{border-top:4px solid #be743e}
+</style>
+<header><div><small>SnowRecon / Field review 96</small>
+<h1>Oregon & the Warners</h1><p>1 January 2027 · No new leads</p></div></header>
+<main>
+<nav><a href="#or">Oregon</a><a href="#ca">California</a><a href="../absaroka93/index.html">Earlier review</a><a href="summary.json">Exact figures</a></nav>
+<aside><strong>22 Oregon layouts still need lidar evidence.</strong>
+<p>Three Lane County layouts cross missing elevation cells. The other 19 lack two independent controls for their project. None received a score.</p></aside>
+<h2 id="or">Oregon Cascades</h2>
+<p>USGS had no 1 m product for six layouts. The Hood River tile supplied no cells for the other 16. Counts below use the Oregon lidar mosaic on a 1 m grid with a 5 m buffer.</p>
+<p>OpenSkiMap proximity triggers review. Resort affiliation, deed limits, easements, legal winter access and sale status remain unknown.</p>
+<section id="results"></section>
+<h2 id="ca">Warner Mountains</h2>
+<p>None of 202 windows could reach five stations. Even counting every eligible station within 70 km of the center gave at most four. The search stopped before terrain screening.</p>
+<section id="ranges"></section>
+<details><summary>Nine earlier Modoc layouts</summary><div id="prior"></div></details>
+<h2>Other regions</h2><div id="status"></div>
+<h2>Excluded land</h2><div id="blocked"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+const flag=x=>{
+ const values=x&&typeof x==='object'?Object.values(x):[x];
+ return values.includes(true)?'flagged':values.every(v=>v===false)?'no flag':'unknown';
+};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon96:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+const travel=r=>pairs(Object.entries(labels).map(([k,label])=>[label,r.getting_there_km[k]+' km']));
+fetch('summary.json').then(res=>res.json()).then(data=>{
+ for(const r of data.layouts){
+  const card=el('results').appendChild(document.createElement('article'));
+  card.innerHTML='<small>'+r.county+' · Pending lidar</small><h3>'+r.id+'</h3><strong>'+r.reason+'</strong>'+
+   pairs([['Missing cells',r.dogami.missing+' / '+r.dogami.required],['Project controls',r.controls_pass?'Two passed':'Insufficient'],['Snow floor',r.fit.floor_m+' m'],['Stations',r.fit.n],['Fit R²',r.fit.r2]])+
+   '<details><summary>Source and land checks</summary><p>'+r.project+'</p><p>'+r.rule10+' · '+r.operating_gap_m+' m to mapped terrain</p>'+
+   pairs([['Recorded type',r.classification.replaceAll('_',' ')],['Built on',flag(r.built_on)],['High value',flag(r.high_value)]])+
+   '<p>'+r.fit.stations.map(s=>s.ghcn).join(' · ')+'</p></details><details><summary>Getting there</summary>'+travel(r)+'</details>';
+  choices(card,r.id);
+ }
+ for(const r of Object.values(data.coverage)){
+  const card=el('ranges').appendChild(document.createElement('article'));
+  card.innerHTML='<small>'+r.county+' County</small>'+pairs([['Parcel records',r.records],['Private km²',(r.private_m2/1e6).toFixed(3)],['Coverage gap km²',(r.uncovered_m2/1e6).toFixed(3)]]);
+ }
+ for(const [id,r] of Object.entries(data.citations)){
+  el('prior').insertAdjacentHTML('beforeend','<p><b>'+id+'</b> · Deck '+r.deck_rank+(r.rank?' · Rank '+r.rank+' · No R0 floor ('+r.n+' stations)':'')+'</p>'+travel(r));
+ }
+ el('status').innerHTML=Object.entries(data.status).map(([k,v])=>'<p><b>'+k+'</b> · '+v+'</p>').join('');
+ for(const r of data.excluded)el('blocked').insertAdjacentHTML('beforeend','<strong>'+r.id+' · '+r.status+'</strong><p>Intersects mapped operating terrain.</p>'+travel(r));
+});
+</script>
+</html>
