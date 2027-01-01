@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r20": "snowrecon_b71_r20.sites",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
@@ -193,6 +194,26 @@ def broadwater():
     (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def honshu20(source):
+    file, key = source.split(".")
+    report = json.loads((DOC / (file + ".json")).read_text())
+    return [
+        dict(
+            id=d["id"],
+            label=f'{town if town.isdigit() else "15225"} · {d["id"][:8]} · Survey',
+            geometry=dict(type="LineString", coordinates=d["lift"]["line"]),
+        )
+        for town, d in report[key].items()
+    ] + [
+        dict(
+            id=r["shape"],
+            label=f'{r["k"]} · {r["shape"][:8]} · Survey window',
+            geometry=dict(type="Point", coordinates=r["snow"]["point"]),
+        )
+        for r in report["frontier"]
+    ]
+
+
 def build_us():
     from pyproj import Transformer
 
@@ -220,6 +241,12 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
+        if name == "b71_r20":
+            reports[name] = name
+            (OUT / (name + ".json")).write_text(
+                json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
+            )
+            continue
         rows = {}
         pool = (
             dict(records(name, "grids"))
