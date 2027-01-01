@@ -27,7 +27,10 @@ const root=path.resolve('docs/snowrecon_us/report-ready');
     }
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
    }
-   assert.ok((await page.innerText('body')).includes('13 await lidar'));
+   const current=await page.innerText('body');
+   assert.ok(!current.includes('13 await lidar'));
+   for (const witness of ['181.16845703125','352.89999161346134','Withdrawn lands in Federal ownership','45804.620021632036']) assert.ok(current.includes(witness));
+   assert.equal(await page.locator('h2').filter({hasText:'Final 13 layouts'}).locator('xpath=following-sibling::table[1]//tbody/tr').count(),13);
    await page.locator('summary').click();
    const report=await page.innerText('body');
    for (const evidence of ['16.549615801234065','249.711181640625','8987.5974874852','132 after','no_record_found']) assert.ok(report.includes(evidence));

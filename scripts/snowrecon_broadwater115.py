@@ -995,6 +995,9 @@ def tables(section, paragraph, table):
         ],
         [[r["code"], *r["travel"].values()] for r in choices.values()],
     )
+    import snowrecon_broadwater116 as finish
+
+    finish.tables(section, paragraph, table)
     section("Title and public land · 1 January 2027 UTC")
     paragraph(
         "The BLM GLO advanced search returned HTTP 200 with an interactive shell. Patent class, document, act and date are unknown. No patent image was verified. The two older 401 endpoints were left alone. The limited 30 December extract has no match on any intersecting section. The table gives the largest PLSS intersection per lot. All slivers are retained in the evidence file. A section match alone cannot establish conveyance, reservations or current deed limits."
@@ -1125,6 +1128,7 @@ def tables(section, paragraph, table):
         "The table groups identical 50 m segment results. Every nonempty segment has slope, aspect counts from north clockwise, mean USFS 2024 canopy and maximum first-entry drop. Zero-source segments remain in the flow ledger."
     )
     flows = read(D / "flow.json")
+    flows.update(read(finish.D / "flow.json"))
     groups = {}
     for code, segments in flows.items():
         groups.setdefault(json.dumps(segments), []).append(code)
@@ -1153,9 +1157,9 @@ def tables(section, paragraph, table):
                 if r["cells"]
             ],
         )
-    section("The 31 remaining combinations")
+    section("Earlier 18 layouts · native lidar")
     paragraph(
-        "Two exact control replays preceded 18 new measurements. The remaining 13 await lidar under the 20-replay limit. A dash indicates no measurement. The inventory ranking bound never substitutes for vertical or return. Road distance is from the measured stop."
+        "These 18 measurements and the final 13 above cover the full 31-layout queue. Road distance is from the measured stop."
     )
     table(
         [
@@ -1185,6 +1189,7 @@ def tables(section, paragraph, table):
                 v["status"],
             ]
             for v in data["queue"]
+            if "days" in v
         ],
     )
     table(
