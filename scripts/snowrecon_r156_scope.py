@@ -15,8 +15,10 @@ ids = sorted(k for k, v in c["lots"].items() if not v["stop"])
 
 
 def lane8():
-    lots = json.loads(pinned(REF, "docs/snowrecon_b71_r8_lots.json"))
-    windows = json.loads(pinned(REF, "docs/snowrecon_b71_r8_census.json"))["rows"]
+    # The published restack has the same census and parcel inventory.
+    published = "9e33ce8d4d85f436928eb6ab17098853fb40f1c6"
+    lots = json.loads(pinned(published, "docs/snowrecon_b71_r8_lots.json"))
+    windows = json.loads(pinned(published, "docs/snowrecon_b71_r8_census.json"))["rows"]
     tree = sh.STRtree([local(sh.geometry.shape(x["window"])) for x in windows.values()])
     blocked = {i for x in lots.values() for i in x["lots"]}
     for name in ["r149", "r150", "hok_b71_r5"]:
