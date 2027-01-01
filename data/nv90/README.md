@@ -16,7 +16,7 @@ All four queued Cache layouts failed on native USGS 1 m. Capacity ranges from 0.
 
 ## Nevada preparation only
 
-The plan requires #624 to merge before regional traversal. These counts describe private input geometry. No corridor, S3, block or lidar verdict is implied.
+After #624 merged, the [Nevada S2-P run](../nv91/README.md) superseded the pause. These counts describe private input geometry. No corridor, S3, block or lidar verdict is implied.
 
 | Range | Windows | Nonempty inputs |
 |---|---:|---:|
