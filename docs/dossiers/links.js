@@ -130,6 +130,26 @@ for (const [i, row] of entries.entries()) {
     byKey.set(label.split("|")[0], i);
 }
 function match(el) {
+  if (name === "us-queue112") {
+    if (el.closest("#additions")) {
+      const block = document.getElementById(
+        "block-plus" + el.cells[0].textContent,
+      );
+      return block ? match(block) : -1;
+    }
+    const row = el.closest("tr");
+    const text = row
+      ? Array.from(row.cells[0].childNodes)
+          .filter((n) => n.nodeType === 3)
+          .map((n) => n.textContent)
+          .join(" ") + (el.matches("p") ? el.textContent.split(" · ")[0] : "")
+      : el.querySelector("h2").textContent;
+    return byKey.get((text.match(/\b[ML]\d+\b/g) || []).sort().join("+")) ?? -1;
+  }
+  if (el.matches("#ledger > details")) {
+    const key = lotKey(el.querySelector("summary").lastChild.textContent);
+    return byKey.get(key) ?? parcels[key] ?? -1;
+  }
   if (reference === "us-mtqueue111") {
     if (el.matches("article")) return byKey.get("rank-105") ?? -1;
     const stop = el
@@ -147,7 +167,7 @@ function match(el) {
     );
   if (el.dataset.layout) return byKey.get(lotKey(el.dataset.layout)) ?? -1;
   const header = el.querySelector("h2,h3")?.textContent.trim() || "";
-  if (name === "us-ut110" || name === "us-ut111") {
+  if (name === "us-ut110" || name === "us-ut111" || name === "us-ut112") {
     const county = el.querySelector("small").textContent.split(" · ")[0];
     return (
       parcels["UT|" + county + "|" + lotKey(header)] ??
@@ -247,6 +267,13 @@ function refresh() {
       a.textContent = "Open on map";
     else if (!/open on map/i.test(a.textContent)) a.append(" · Open on map");
   }
+  if (name === "b71_r15") {
+    for (const el of document.querySelectorAll("[data-site]:empty")) {
+      const id = el.dataset.site,
+        target = aliases[name]?.[id];
+      el.append(target ? link("", targets[target], target) : archived({ id }));
+    }
+  }
   if (!name.startsWith("us-")) return;
   for (const card of document.querySelectorAll("article[data-layout]")) {
     if (card.dataset.layout === card.dataset.previous) continue;
@@ -256,6 +283,12 @@ function refresh() {
   }
   for (const el of document.querySelectorAll(
     "details.rank:not([data-mapped]),article:not([data-mapped]),#rows p:not([data-mapped]),#ledger tbody tr:not([data-mapped]),#changes tbody tr:not([data-mapped]),#excluded details:not([data-mapped])" +
+      (["us-mtfinish", "us-queue111a"].includes(name)
+        ? ",#ledger > details:not([data-mapped])"
+        : "") +
+      (name === "us-queue112"
+        ? ",tbody tr:not([data-mapped]),#montana tbody details p:not([data-mapped])"
+        : "") +
       (name === "us-mtqueue111" ? ",main > section:not([data-mapped])" : "") +
       (name === "us-cascades" ? ",#cards > details:not([data-mapped])" : "") +
       (name === "us-mt96-157"
@@ -303,10 +336,10 @@ function refresh() {
       (!el.matches("details") ||
         el.querySelector("summary")?.textContent.includes("lot(s)") ||
         el.matches(".rank") ||
-        el.closest("#excluded,#cards"))
+        el.closest("#excluded,#cards,#ledger"))
     ) {
       el.dataset.mapped = "unmatched";
-      const notice = document.createElement("p");
+      const notice = document.createElement(el.matches("p") ? "span" : "p");
       notice.className = "plot-missing";
       notice.textContent = "Not on map yet · " + missing(el);
       container.append(notice);
@@ -318,6 +351,18 @@ if (name === "coverage_bounds") {
   const data = await read("snowrecon_coverage_bounds.json");
   for (const x of data.rows)
     items.push(archived({ id: x.id, label: x.town + " · " + x.id }));
+}
+if (name === "b71_r15") {
+  const data = JSON.parse(document.getElementById("data").textContent);
+  for (const x of [data.trio, data.five]) {
+    const label = "Uonuma · " + x.group.length + " lots";
+    const target = aliases[name]?.[x.id];
+    items.push(
+      target
+        ? link(label, targets[target], target)
+        : archived({ id: x.id, label }),
+    );
+  }
 }
 if (!picker && !document.querySelector('a[href*="index.html?plot="]')) {
   for (const token of document.body.innerText.match(/[A-Za-z0-9_-]{5,}/g) ||

@@ -21,7 +21,7 @@ def check():
             re.I,
         )
         stamp.update(data)
-    assert stamp.hexdigest() == "cf4322b77c9460aefc5cf6e5b49b7554674133d77cd1ec178f2559638b244586"
+    assert stamp.hexdigest() == "e0fa11597297379de4dcfe718ae0a048e9fb85678f9dfcfe9afd86e1c894d5cf"
     d = json.loads(data)
     assert render(d) == P.with_suffix(".html").read_text()
     f = prior("14")

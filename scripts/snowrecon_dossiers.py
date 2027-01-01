@@ -500,6 +500,47 @@ def build_us():
         )
     assert [r["id"] for r in rows] == ["18", "41"]
     (OUT / "run73.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+
+    # Follow the published measurement pointers. Some runs place the fit
+    # on the enclosing layout instead of the measurement itself.
+    def prior_fit(row):
+        for prior in row.get("prior", []):
+            path = ROOT / prior["source"]
+            assert path.resolve().is_relative_to(ROOT) and path.suffix == ".json"
+            value = json.loads(path.read_text())
+            for part in prior["path"].strip("/").split("/"):
+                parent = value
+                value = value[int(part)] if isinstance(value, list) else value[part]
+            for record in (value, parent):
+                if isinstance(record, dict) and isinstance(record.get("fit"), dict):
+                    point = location_for(
+                        "mtqueue111", {"fit": record["fit"]}, transform
+                    )
+                    if point:
+                        return point
+
+            routes = value.get("routes") or {}
+            line = (routes.get("return") or {}).get("line", {}).get("polyline")
+            if line:
+                return dict(type="LineString", coordinates=line)
+            # Some comparisons cite a terrain file with a surveyed high
+            # point per lot. Require every member of the layout.
+            source = value.get("source")
+            if isinstance(source, str) and source.startswith(
+                "docs/snowrecon_us/fs-edge/mt-corners/"
+            ):
+                path = ROOT / source
+                assert path.resolve().is_relative_to(US)
+                terrain = json.loads(path.read_text())["terrain"]
+                points = [
+                    location_for(
+                        "mtqueue111", {"fit": terrain.get(k, {}).get("high")}, transform
+                    )
+                    for k in row["lots"]
+                ]
+                if all(points):
+                    return dict(type="GeometryCollection", geometries=points)
+
     queue = US / "mtqueue111"
     rows = []
     for source, key in (("queue", "rank"), ("additions", "measurement")):
@@ -511,6 +552,8 @@ def build_us():
                 geometry = location_for(
                     "mtqueue111", json.loads(stop.read_text()), transform
                 )
+            if not geometry and source == "queue":
+                geometry = prior_fit(x)
             if geometry:
                 rows.append(
                     dict(
@@ -529,6 +572,63 @@ def build_us():
     )
     reports["us-mtqueue111"] = "us-mtqueue111"
     reports["us-ravalli-163"] = "us-mtqueue111"
+    # Queue 111a and its follow-up share complete public layout IDs.
+    oregon = json.loads((ROOT / "data/snowrecon_us_warners96/layouts.json").read_text())
+    for name in ("queue111a", "mtfinish"):
+        summary = json.loads((US / name / "summary.json").read_text())
+        layouts = {}
+        for group in ("cards", "ends", "ranks", "oregon"):
+            for x in summary.get(group, []):
+                key = x["id"]
+                geometry = assembly(key.split("+")) or location_for(
+                    name, oregon.get(key, x), transform
+                )
+                if geometry:
+                    layouts[key] = geometry
+        rows = [
+            dict(
+                id=hashlib.sha256(key.encode()).hexdigest()[:16],
+                label=key.replace("+", " + "),
+                geometry=g,
+            )
+            for key, g in layouts.items()
+        ]
+        reports["us-" + name] = "us-" + name
+        (OUT / f"us-{name}.json").write_text(
+            json.dumps(rows, separators=(",", ":")) + "\n"
+        )
+
+    # Run 112 anonymizes lot numbers locally. Resolve MT ranks against
+    # the original public queue, and keep the L/M aliases report-local.
+    ranks = {
+        row["id"]: row["geometry"]
+        for row in json.loads((OUT / "us-mtqueue111.json").read_text())
+    }
+    stops = dict(records("queue112", "stops"))
+    blocks = dict(records("queue112", "blocks"))
+    layouts = {}
+
+    def add_layout(lots, source, outline=None):
+        key = " + ".join(sorted(lots))
+        geometry = outline or location_for("queue112", source, transform)
+        if geometry and (outline or key not in layouts):
+            layouts[key] = geometry
+
+    for _, x in records("queue112", "montana"):
+        rank = str(x["rank"])
+        add_layout(x["lots"], {}, ranks.get("rank-" + rank))
+        for option in blocks.get(rank, []):
+            add_layout(x["lots"] + option["added"], option)
+    for x in [*stops.values(), *dict(records("queue112", "valley")).values()]:
+        add_layout(x["sweep"]["lots"], x["sweep"])
+    rows = [
+        dict(id=key.replace(" ", ""), label=key, geometry=g)
+        for key, g in layouts.items()
+    ]
+    reports["us-queue112"] = "us-queue112"
+    (OUT / "us-queue112.json").write_text(
+        json.dumps(rows, separators=(",", ":")) + "\n"
+    )
     # The Utah 110 population references older measurements. Their
     # county-specific fit coordinates survive in the compressed comparison.
     with gzip.open(ROOT / "data/ut85/compare.json.gz") as stream:
@@ -576,6 +676,10 @@ def pages():
 
 
 def install(page):
+    page.write_text(navigation(page, page.read_text()))
+
+
+def navigation(page, html):
     import os
 
     page = page.resolve()
@@ -587,7 +691,6 @@ def install(page):
     prefix = os.path.relpath(DOC, page.parent)
     prefix = "" if prefix == "." else prefix + "/"
     slug = ("us-" if US in page.parents else "") + name
-    html = page.read_text()
     html = re.sub(r"<!-- dossier -->.*?<!-- /dossier -->\n?", "", html, flags=re.S)
     block = f"""<!-- dossier --><link rel="stylesheet" href="{prefix}dossiers/links.css">
 <div class="dossier" data-report="{slug}"><a href="{prefix}index.html#snowrecon">← Back to map viewer</a>"""
@@ -694,7 +797,7 @@ def install(page):
     assert match, page
     if not match.group().lower().startswith("<body"):
         block = block.replace("<!-- dossier -->", "<!-- dossier --><body>", 1)
-    page.write_text(html[: match.end()] + block + html[match.end() :])
+    return html[: match.end()] + block + html[match.end() :]
 
 
 if __name__ == "__main__":

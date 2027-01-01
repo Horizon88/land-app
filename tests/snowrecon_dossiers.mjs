@@ -39,6 +39,15 @@ const sample = new Set([
   "b71_r12",
   "b71_r13",
   "b71_r14",
+  "b71_r15",
+  "r161",
+  "r162",
+  "r163",
+  "r164",
+  "us-queue111a",
+  "us-queue112",
+  "us-mtfinish",
+  "us-ut112",
 ]);
 const decks = new Map(
   JSON.parse(
@@ -167,10 +176,67 @@ try {
           ).length === 1358,
       );
     }
+    async function checkPanel(selector, count) {
+      await page.waitForFunction(
+        ([selector, count]) => {
+          const nodes = [...document.querySelectorAll(selector)];
+          return (
+            nodes.length === count &&
+            nodes.every((el) => el.querySelector("a.plot-open"))
+          );
+        },
+        [selector, count],
+      );
+      for (const href of await page
+        .locator(selector)
+        .evaluateAll((nodes) =>
+          nodes.map((el) => el.querySelector("a.plot-open").href),
+        )) {
+        const url = new URL(href);
+        check(
+          url.hash.slice("#snowrecon-".length),
+          url.searchParams.get("plot"),
+          file,
+        );
+      }
+    }
+    if (report === "us-queue111a" || report === "us-mtfinish") {
+      const views =
+        report === "us-queue111a"
+          ? { ends: 33, ranks: 75, oregon: 22 }
+          : { ranks: 45, layouts: 7, oregon: 12 };
+      for (const [view, count] of Object.entries(views)) {
+        await page.selectOption("#view", view);
+        await checkPanel("#ledger > details", count);
+      }
+    }
+    if (report === "us-queue112") {
+      await checkPanel("#montana tbody details > p", 251);
+      await checkPanel("#valley tbody tr, #additions tbody tr", 14);
+    }
+    if (report === "b71_r15") {
+      for (const [name, count] of [
+        ["魚沼", 3],
+        ["Surveys", 16],
+        ["Frontier", 20],
+      ]) {
+        await page.getByRole("button", { name }).click();
+        await checkPanel("[data-site]", count);
+      }
+    }
+    if (/^r16[1-4]$/.test(report)) {
+      for (const id of await page
+        .locator("#pick option")
+        .evaluateAll((opts) => opts.map((o) => o.value)))
+        check(report, id, file);
+    }
     const records = await page.evaluate((name) => {
       const nodes = [
         ...document.querySelectorAll(
           "article,details.rank,#ledger tbody tr,#changes tbody tr,#excluded details" +
+            (name === "us-queue112"
+              ? ",tbody tr,#montana tbody details > p"
+              : "") +
             (name === "us-mtqueue111" ? ",main > section" : "") +
             (name === "us-cascades" ? ",#cards > details" : "") +
             (name === "us-mt96-157" ? ",table:last-of-type tbody tr" : ""),
@@ -181,8 +247,10 @@ try {
         id:
           a.id ||
           a.querySelector("h2,h3,strong,b,td")?.textContent.slice(0, 120),
-        href: a.querySelector("a.plot-open")?.getAttribute("href"),
-        reason: a.querySelector(".plot-missing")?.textContent,
+        href: (a.cells?.[0] || a)
+          .querySelector("a.plot-open")
+          ?.getAttribute("href"),
+        reason: (a.cells?.[0] || a).querySelector(".plot-missing")?.textContent,
       }));
     }, report);
     if (report === "us-ut110") {
@@ -193,6 +261,10 @@ try {
     }
     if (report.startsWith("us-") || report === "run73") {
       const expectedCount = {
+        "us-queue111a": 6,
+        "us-queue112": 353,
+        "us-mtfinish": 13,
+        "us-ut112": 2,
         "us-id74": 15,
         "us-us70": 75,
         "us-reach109": 35,
@@ -257,10 +329,7 @@ try {
       console.log("Sampling", report);
       const selected =
         records.find((r) => r.href)?.href ||
-        (await page
-          .locator(".dossier a.plot-open")
-          .first()
-          .getAttribute("href"));
+        (await page.locator("a.plot-open").first().getAttribute("href"));
       extra.push(new URL(selected, base).href);
       sample.delete(report);
     }
@@ -314,6 +383,9 @@ try {
   for (const href of [...examples, ...extra]) {
     const url = new URL(href, "https://land.test/" + site);
     console.log("Opening", url.searchParams.get("plot"));
+    // Consecutive runs can share a plot ID. Start outside the viewer,
+    // as a report link does, so a hash-only change cannot reuse a stale card.
+    await page.goto("about:blank");
     await page.goto(url.href);
     await page.waitForSelector("#snowRegionTab");
     assert.equal(

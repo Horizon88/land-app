@@ -2087,7 +2087,7 @@ def check_r164():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "a92fbb0747708d791b27bd39a35fe37fcc3116092578c8e8da9472fe93c90611", "Run 164 evidence")
+    require(digest.hexdigest() == "f41fa5de6dbf42447204fad6948d6bdb40799a8d2884304a4b495b8b8be3b656", "Run 164 evidence")
 
 
 def check_r163():
@@ -2098,7 +2098,7 @@ def check_r163():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "39f4f01b570b2b95803ef7b65e7420745d42bb4f78dc68c5e7985ab55a53a189", "Run 163 evidence")
+    require(digest.hexdigest() == "0f1adfed778357197cdd4df733cd64a59daf7854f95123dedcae04f3c63f8228", "Run 163 evidence")
 
 
 def check_r162():
@@ -2109,7 +2109,7 @@ def check_r162():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "88a46920e49a931a5dd79775c8ecbf3cebe1e0d0f4b475a2aa22c5f50ca26ec5", "Run 162 evidence")
+    require(digest.hexdigest() == "439b6f43f971f051d77bd59d330727620449aa8a2d6c7a2d80dac3e69965e508", "Run 162 evidence")
 
 
 def check_r161():
@@ -2120,7 +2120,7 @@ def check_r161():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "3b2b8789ed2a0008c7e485ad589fd76d1360b24fe3baa01bc3cc34ddf06a4541", "Run 161 evidence")
+    require(digest.hexdigest() == "41822fbc93c39d6edd93b24afa4d7e73bc8e382f68c6a3f0838f6518b810cf7c", "Run 161 evidence")
 
 
 def check_r160():

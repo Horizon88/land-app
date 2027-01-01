@@ -4,6 +4,7 @@ export const selectors = {
   b71_r12: "switch",
   b71_r13: "pick",
   b71_r14: "pick",
+  b71_r15: null,
   r146: "pick",
   r147: "pick",
   coverage_bounds: "hash",
@@ -60,6 +61,27 @@ export async function survey(name, read) {
   }
   const lots = (x, pool) => x.lots?.map((i) => pool?.[i]);
   switch (name) {
+    case "b71_r15": {
+      function site(id, x) {
+        const line = x.lift?.line;
+        add(
+          id,
+          {
+            town: x.k + " · " + id.slice(0, 8),
+            point: x.snow?.point,
+            geometry: line && { type: "LineString", coordinates: line },
+          },
+          null,
+          "B71-L-" + id.slice(0, 16),
+        );
+      }
+      for (const x of d.frontier) site(x.shape, x);
+      for (const [id, x] of Object.entries(d.survey))
+        if (id === x.minimal) site(id, x);
+      for (const [id, x] of Object.entries(d.incompleteRoads)) site(id, x);
+      site(d.five.id, d.five);
+      break;
+    }
     case "b71_r12":
     case "b71_r13":
     case "b71_r14": {
@@ -305,7 +327,8 @@ export async function archive(tab, read, wanted) {
     const key = "D-" + name + "-" + id;
     const members = geometry.geometries;
     const [lon, lat] = (members?.[0] || geometry).coordinates.flat(Infinity);
-    const point = geometry.type === "Point";
+    const point =
+      geometry.type === "Point" || members?.every((g) => g.type === "Point");
     return {
       snowrecon_id: key,
       code: key,
