@@ -1416,7 +1416,7 @@ def check_minyurin():
     review = hashlib.sha256(json.dumps(report, sort_keys=True).encode())
     for name in sorted(expected):
         review.update(hashlib.sha256((root / name).read_bytes()).digest())
-    require(review.hexdigest() == "04bd7c99bfb58551695b2f064387e36b4ec9f87c4513026a8885a82385c25e4e",
+    require(review.hexdigest() == "c66a263c4069617b9dce5d1e45a7ef44236ce7a1d7ba43a7688c08f10b754374",
             "2014 coverage review")
     print("Checked 54 municipal aggregates, 6 aerials and 5 conditional parcel references.")
 
@@ -1858,7 +1858,7 @@ def check_sapporo_fewlot_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "8f088eeb4f96e48ea0f073d086ec3139519d6f9dbddfd35bec5acaf7e131ec56",
+    require(digest.hexdigest() == "8f1b21d7740279228e8fe78b522d601b3b84be3927fe77b03c43906a3d9d430e",
             "unreviewed operating evidence")
 
 
@@ -1882,7 +1882,7 @@ def check_candidate_ops():
             require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), file.name)
         digest.update(file.name.encode())
         digest.update(raw)
-    require(digest.hexdigest() == "0f9682b722cb3f51cfcb6067810dc376e08473e20089967c485471d46dc234db",
+    require(digest.hexdigest() == "62cdc44f54cf55c7a008b5b405c15f5a28f710be8e5258e5e230d3ecb5f12c08",
             "unreviewed operating evidence")
 
 
@@ -2025,7 +2025,7 @@ def check_cache_complete():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 105 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "ace65384fdaba940cb544d5a4e456caac6182bb8ae747073f5ee9b8e9c4721f5",
+    require(digest.hexdigest() == "5aaddd550149c78c0139fbd96ab9d866225dac9f0eae86318a264bb44251c481",
             "unreviewed Run 105 survey or screenshots")
 
 
@@ -2043,7 +2043,7 @@ def check_forest_review():
     for image in images:
         require(image.suffix == ".png" and image.stat().st_size < 300000, image)
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "206366ac9e0a309b56abed392ce8d10a461912b09e483f75d307895ca2baa83e", "Run 131 evidence")
+    require(digest.hexdigest() == "86edc6f584dc45e3722d7d3368f1ff5614494ab5156030d1464dbaedf8b5cccd", "Run 131 evidence")
 
 
 def check_p1_bnb():
@@ -2060,7 +2060,7 @@ def check_p1_bnb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "73f3f0a8e1d11fd8f7106e556793467570e4cba16e2f039f1c4c87a4c0a547dd", "Run 134 evidence")
+    require(digest.hexdigest() == "b2654e090760dc3dcd0b47140ac6e3266913b15a0cf5e011236ac21590bdc1ee", "Run 134 evidence")
 
 
 def check_registry_worklist():
@@ -2076,7 +2076,7 @@ def check_registry_worklist():
     for path in sorted((DOCS / "evidence/run132").iterdir()):
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "400c45b67cf070ea70fa33adbfa146fe4178a32808a83f7f36ecc32979afaced", "registry worklist review")
+    require(digest.hexdigest() == "0b60f260e0f4bc906bcc02ee6179d005b7133bc2efa45a30d67aa758f4b20dcd", "registry worklist review")
 
 
 def check_r164():
@@ -2131,7 +2131,7 @@ def check_r160():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "2843bd28caa307c63d97bee2e03e7c6ee3d4561237bfa8888a10c6e61b7b09e4", "Run 160 evidence")
+    require(digest.hexdigest() == "b27dd39c07e0093c9eab546f7aa11e8200256f0bc5afb09a6533d5a38bf50aae", "Run 160 evidence")
 
 
 def check_r159():
@@ -2142,7 +2142,7 @@ def check_r159():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "5d715bc76191a57186a182cf0db3b4610ccfb88c6c7726f3ca7c62813fc9dab6", "Run 159 evidence")
+    require(digest.hexdigest() == "c85b23c1a304461ff403947e0de1d0a8cadba25d2680972fc1825ed57669126e", "Run 159 evidence")
 
 
 def check_r158():
@@ -2153,7 +2153,7 @@ def check_r158():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "faa2e9b98280fba210e241e1d987eace3da8806fe3f90819f12a6bb2295e620b", "Run 158 evidence")
+    require(digest.hexdigest() == "bf80206a7411382b258721144681c5f2ec1d03fc52ff210fc8f8048ef2a78b8b", "Run 158 evidence")
 
 
 def check_r157():
@@ -2164,7 +2164,7 @@ def check_r157():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "2d286c1b2e6d55a646f17537f025e7f55f4e5bce7683f223e972affbcdf032a6", "Run 157 evidence")
+    require(digest.hexdigest() == "8281498c151575f993ce8315dcee0550c7eeddebfe47dacb259ae0511e63214b", "Run 157 evidence")
 
 
 def check_r156():
@@ -2175,7 +2175,7 @@ def check_r156():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "c19305f35fdcad50cc2f7d32efb0dfa5213cb51f1f57352c0285454381324e60", "Run 156 evidence")
+    require(digest.hexdigest() == "edef5b2510c0063186fe0436d9f0b67b6a4f0de560cb0ca83d7d3907c694a357", "Run 156 evidence")
 
 
 def check_r155():
@@ -2186,7 +2186,7 @@ def check_r155():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "99d8dd2f019bad4e93ef9e3d1b2953494dca2d6e1997fb8fed5f86a74057f021", "Run 155 evidence")
+    require(digest.hexdigest() == "a95897a7128269b343ac1496a764ed1e65c11b7c031fbbcbb143db923a784f54", "Run 155 evidence")
 
 
 def check_r154():
@@ -2197,7 +2197,7 @@ def check_r154():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "65af55aaec8b9d0d5e0b5e9426408310a6373c9f02ce40ab0eb121e71e48dddf", "Run 154 evidence")
+    require(digest.hexdigest() == "2ce20058a0794c9055b479c13a5e0af34d68f71d87419f321a5be21546e4128d", "Run 154 evidence")
 
 
 def check_r153():
@@ -2208,7 +2208,7 @@ def check_r153():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "fe708db5f24391e32aa272c721a2147aeda7978c1dc996bdc5de786709e0bafc", "Run 153 evidence")
+    require(digest.hexdigest() == "f7783ffe0874d8fb7fc5d564a61821c6744af06be63fc3a04070de2ea4358e20", "Run 153 evidence")
 
 
 def check_r152():
@@ -2219,7 +2219,7 @@ def check_r152():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "353bb9d85a17282f513b709c9bbcca76b62afa3872aa4d92611cad3e3df19996", "Run 152 dossier")
+    require(digest.hexdigest() == "b18d4d823062c09bdd06ded90dd796a276eb877a979ddd7e9f9e092d6d32b895", "Run 152 dossier")
 
 
 def check_r151():
@@ -2230,7 +2230,7 @@ def check_r151():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "630f3a9085b5a8e9c2479bd0dd31f8297dc6fe5bfe1c4ad727282ab1e4ab653a", "Run 151 dossier")
+    require(digest.hexdigest() == "93f83fc6f7688115f4d633d9def680fff3979e1a4faaef85823b2a713702a4e4", "Run 151 dossier")
 
 
 def check_r150():
@@ -2241,7 +2241,7 @@ def check_r150():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "b710dc8d4ed31495566d00af95e6a1470644523b508c4360573313cac3111881", "Run 150 dossier")
+    require(digest.hexdigest() == "d34a3bf6b6fbb9f493b1908f67880128e45c7ba1eda9f529567774e43fc5be15", "Run 150 dossier")
 
 
 def check_r149():
@@ -2252,7 +2252,7 @@ def check_r149():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "f345e4d29c1f474a78d39046705a37d9017a4b914bab3ce2a6e6529cfecaf02a", "Run 149 dossier")
+    require(digest.hexdigest() == "ecef24f940edd8510e0c4aebdd46240907c979c31e2e28f210003f851b9ec30e", "Run 149 dossier")
 
 
 def check_r148():
@@ -2263,7 +2263,7 @@ def check_r148():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "7603ef6c273c39e58bd0a7b2d2eae472a29a5c4a46a790f56a3d07257d16162f", "Run 148 dossier")
+    require(digest.hexdigest() == "96337beb2c364a4b115b71d6fcc004333aff1220970a09949197c64332ea1a1a", "Run 148 dossier")
 
 
 def check_r147():
@@ -2274,7 +2274,7 @@ def check_r147():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "06836ab9233e75dcf2ca85940c6240fcff19c7d6c1eb7162349cc85e518d85a0", "Run 147 dossier")
+    require(digest.hexdigest() == "6431aaa4b50a57fb1b358fddd9f5775da5c02e1de2d9589e8783ff8074b7dff5", "Run 147 dossier")
 
 
 def check_r146():
@@ -2285,7 +2285,7 @@ def check_r146():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "942136efbf423c575237664cb64cff9893b2001a6ccb7c6b868ff9e70d9eb2da", "Run 146 dossier")
+    require(digest.hexdigest() == "89385941e7407f30a88704b7436c61443cf9f2f1b4c675385c041077138ae113", "Run 146 dossier")
 
 
 def check_b71_r10():
@@ -2296,7 +2296,7 @@ def check_b71_r10():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "a9e2e3d4b1541712980dcef5290a47e08630543c2fafd23c1cecb4e31370a34c", "B71 large parcel survey")
+    require(digest.hexdigest() == "a84bd2169939b5c72bc70f226570ad364a584f76eba900089430b99650615f7f", "B71 large parcel survey")
 
 
 def check_b71_r9():
@@ -2307,7 +2307,7 @@ def check_b71_r9():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "82a0c25be70660b5dc23e973cd144a254a4b1d901b09ec838e73a0f9c2c594f4", "B71 hill completion")
+    require(digest.hexdigest() == "bfea2bf88f19aafd43ea51d17ce4ce047af3f1936d2abc0113faaa46c389ee46", "B71 hill completion")
 
 
 def check_b71_r8():
@@ -2318,7 +2318,7 @@ def check_b71_r8():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "d15e50af870215d84503eded87ec49205765f27f54e71b3413a6d0b264573763", "B71 hill windows")
+    require(digest.hexdigest() == "cc9fea9f3d136d429a5bb9a2ca5a418aaed622cfacdb1abc79fac0d1c267d41c", "B71 hill windows")
 
 
 def check_b71_r7():
@@ -2329,7 +2329,7 @@ def check_b71_r7():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "ff5498f68382f08b1b3bc4bc4d1fb6be84cba8b01276192fa29904b778cdd367", "B71 terrain windows")
+    require(digest.hexdigest() == "8dc164bb1ad4d79468a757f0870a18ea649d4df3c428754dbb000b3d17a5086e", "B71 terrain windows")
 
 
 def check_b71_r6():
@@ -2340,7 +2340,7 @@ def check_b71_r6():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "ca727bfaa30dc2268f531ac8f93a8a5c535a11fe2e6feac986783d079f0be569", "B71 former ski survey")
+    require(digest.hexdigest() == "bf30ea10f7d9d4cb78938613dd7e6cfa71853ff764d43bbbeb50aa031a93b2c2", "B71 former ski survey")
 
 
 def check_hok_b71_r5():
@@ -2351,7 +2351,7 @@ def check_hok_b71_r5():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "fe684b2a5347a0235a39afebb290f99c4747938d7c0b781f4e667eb0af639207", "B71 Rusutsu survey")
+    require(digest.hexdigest() == "e5b473a2ac1796ee89d2150886cc0018fdd5cd806637fd2f83617e6166e59223", "B71 Rusutsu survey")
 
 
 def check_hok_b71_r4():
@@ -2362,7 +2362,7 @@ def check_hok_b71_r4():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "24baa4c0fa220a3e07794e9ec4fb4e05a5125f2bdceb521fbeca9ac462f13a9a", "B71 land survey")
+    require(digest.hexdigest() == "9e65da2eb6bdb4f309356fa17bdcbdfa247977fb337403aa11c3b224d4fac344", "B71 land survey")
 
 
 def check_hok_b71_r3():
@@ -2373,7 +2373,7 @@ def check_hok_b71_r3():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "762fdf6d1a3af237158d69b3dae49868dedd66d4063d0e1d93bb38538a87093c", "B71 gap survey")
+    require(digest.hexdigest() == "28be6682d4e33c51f0f9db6e68602f01ea14cd873322097bebd06c9b0f9ae333", "B71 gap survey")
 
 
 def check_hok_b71_r2():
@@ -2384,7 +2384,7 @@ def check_hok_b71_r2():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "05b1be8de39e1c985b37a7c2163b51b479fa98fd21402f8539db0fc3be8e502f", "B71 road survey")
+    require(digest.hexdigest() == "a131197f9146d86e32cf0192eef5f0925fc07e506d41f5d3a34be654703daa76", "B71 road survey")
 
 
 def check_hok_b71():
@@ -2395,7 +2395,7 @@ def check_hok_b71():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "265ac408a4bb1ac3bead0029751447cc05b196a8c669e722b315003910df9ef3", "B71 steep belts")
+    require(digest.hexdigest() == "6c0a4204403933cea4455cf184a4cc004c5b733c4184b69e8c4949284d574be0", "B71 steep belts")
 
 
 def check_r145():
@@ -2406,7 +2406,7 @@ def check_r145():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "b0c4f5e2496a83793ceb670c3a38c48ad473039ba6f8ae8a4773987099b5d4be", "Run 145 dossier")
+    require(digest.hexdigest() == "1f70472a4488d9b89e990823ba052b43dcbaf34107f005d7cd639fdc5822f408", "Run 145 dossier")
 
 
 def check_r144():
@@ -2417,7 +2417,7 @@ def check_r144():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "443a4ecb7210f1abe548d973fa1c85a6b24d47f7f886cbeb646fad45d1ea547b", "Run 144 dossier")
+    require(digest.hexdigest() == "ae514089d7e65e591724c37a035a8398477ec18c83357b8b4849fa8e520ad476", "Run 144 dossier")
 
 
 def check_otaru_r143():
@@ -2428,7 +2428,7 @@ def check_otaru_r143():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "01731fe2b95896e500a4ef67a265be030eff1f695a8553fc3493d2345f8d3963", "Run 143 dossier")
+    require(digest.hexdigest() == "3c8539f1028e2680d93f2c77c4eff437403fa52db4fa66c913b9fe7bb84f85e2", "Run 143 dossier")
 
 
 def check_otaru_r142():
@@ -2439,7 +2439,7 @@ def check_otaru_r142():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "91675df585618a24d7972c093cdf6297ce0154ca99667820508ee358de7b1433", "Run 142 dossier")
+    require(digest.hexdigest() == "945f5e18bee68b793723820cab58a6d934e080c48a904584d153819ba2c2cd76", "Run 142 dossier")
 
 
 def check_snow_r141():
@@ -2455,7 +2455,7 @@ def check_snow_r141():
     refs = [ref for x in d["sites"].values() for ref in x["refs"]]
     refs.extend(x["ref"] for x in d["neighbours"]["parcels"].values())
     require(all(set(ref) == {"所在", "地番"} for ref in refs), "Run 141 parcel references")
-    require(digest.hexdigest() == "8f2053f9ecd6afabd56702dca77a256e159a1699a8478ef20509bec5e635f589", "Run 141 evidence")
+    require(digest.hexdigest() == "699b6f4080eb00a3daf0c9a47caf68ee7493ff964fd3528aa6c26670491fdb3c", "Run 141 evidence")
 
 
 def check_free_base():
@@ -2474,7 +2474,7 @@ def check_free_base():
             "Run 140 phone evidence")
     for image in images:
         digest.update(image.read_bytes())
-    require(digest.hexdigest() == "3eb3e154d526be60bdddbddbfd72a596886c3651d0be7f26f965e8af0eec0199", "Run 140 evidence")
+    require(digest.hexdigest() == "6c0129819fcf2aca1f4fa23ffd698f9e3131a5922bf759c0b5e3ef357032eb12", "Run 140 evidence")
 
 
 def check_tbar_road():
@@ -2494,7 +2494,7 @@ def check_tbar_road():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 350000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "0a2749770b5b55c133b71e07d9e8f4080618e9d0acb25e6e305f132b39c75fec", "Run 139 evidence")
+    require(digest.hexdigest() == "920fde5010e25dfc0b1d28263a20808237ac290e99d5f941d30fa3e9bb51a8a7", "Run 139 evidence")
 
 
 def check_crb_station():
@@ -2513,7 +2513,7 @@ def check_crb_station():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 350000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "888c8358406e720a541ef9bf0dc9ffef1654924bbbff0e462ddede6b4d2b21b3", "Run 138 evidence")
+    require(digest.hexdigest() == "7529dde64b60eacb157fe4cb274d522562d5a6706d1c57e158319582e525f91f", "Run 138 evidence")
 
 def check_crb_belt():
     """Pin only reviewed survey data, exports and the five phone captures."""
@@ -2530,7 +2530,7 @@ def check_crb_belt():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 350000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "0b9af36a3dc8e3b92c34f4182d3a3142d7ccc10db7a8fe39bb50384ccd065854", "Run 137 evidence")
+    require(digest.hexdigest() == "49d0fc1f8473ab5eb9f586a6ef10f728a3ce8188d808e5b0e16dcd8245ee8c9c", "Run 137 evidence")
 
 
 def check_crb():
@@ -2547,7 +2547,7 @@ def check_crb():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "e36f225b23ba07d60e4188e542ce61565633b4772c99c0fe35e9b99392b54405", "Run 136 evidence")
+    require(digest.hexdigest() == "df5fb1c2bd8b4092cf2406a4df92d761d615cf9aa57ba5fbb661cb02ca1e81c4", "Run 136 evidence")
 
 
 def check_return_definition():
@@ -2564,7 +2564,7 @@ def check_return_definition():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "56dc0dec42ad738253ade914be51ab78266c03ce6dd8ae0fb0b21e13528ebaab", "Run 135 evidence")
+    require(digest.hexdigest() == "433bf31a06cb279c008d816175612538e572ef528046ee65f3d8624d54856f2b", "Run 135 evidence")
 
 
 def check_p1_wholesite():
@@ -2581,7 +2581,7 @@ def check_p1_wholesite():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size < 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "2ece7a57d8d9b1ea2ae37699ae54c5bfd56889dc37d7f7fa36aa29ffa1ed520a", "Run 133 evidence")
+    require(digest.hexdigest() == "35bb02301c258aa229a495cddab88aa38d56df6318833a362ae2615e6a73451c", "Run 133 evidence")
 
 
 def check_day1():
@@ -2644,7 +2644,7 @@ def check_niseko_coast():
     for path in images:
         require(path.suffix == ".png" and path.stat().st_size <= 300000, path)
         digest.update(path.read_bytes())
-    require(digest.hexdigest() == "e82ba7ca2e591c5e91fc95441d8e16040707be8465edbe1d314e816955d16a1f", "Run 127 reviewed outputs")
+    require(digest.hexdigest() == "e1fb4dd17f850335a69c6c18f13ba75df2d47d1468481b462b0628f320743a2d", "Run 127 reviewed outputs")
 
 
 def check_sapporo_verified():
@@ -2663,7 +2663,7 @@ def check_sapporo_verified():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, shot)
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "630cfc24d4efdc341f3cd19fbe9162389c8361d6dc51d90a7a3a26e1e4e9e5d3",
+    require(digest.hexdigest() == "ed50d7e8831696673ed786b1ad7e7743b7afde7465486e97d5c8416d60c4b5db",
             "unreviewed Run 124 survey or screenshots")
 
 
@@ -2683,7 +2683,7 @@ def check_sweetgrass_niseko():
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, shot)
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "35fecdce2516657d34fb049d872b32afd9d2315381098cf88331d39b63f5467f",
+    require(digest.hexdigest() == "74fd67464cada41504f377fe7a776e97f714b11529d84ae03cede1c4bee7d78d",
             "unreviewed Run 121 survey or screenshots")
 
 
@@ -2703,7 +2703,7 @@ def check_hb035_tomamu():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 126 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "7621ecb495ad302a7d4f5053aa22cacddf66ec9c9754da8ead51887bd7a6f63c", "Run 126 reviewed evidence")
+    require(digest.hexdigest() == "c207632aff074a549685104ad77846e1a65bfbae0fcd9765575be9acb351b7cd", "Run 126 reviewed evidence")
 
 
 def check_yubari_ring():
@@ -2724,7 +2724,7 @@ def check_yubari_ring():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 125 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "62ba30498dd4e36b606f20803fb7cde6e392604c1743b2afde86f52c78058720", "Run 125 reviewed evidence")
+    require(digest.hexdigest() == "6027475d959ef5b223ee26179449ed1232b0a260a255e912b5070d4af46a0282", "Run 125 reviewed evidence")
 
 
 def check_verified_fringe():
@@ -2744,7 +2744,7 @@ def check_verified_fringe():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 122 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "0fced144eb62fdfd61fe8c91b6217ae1fae5cdbe762c7a75632f174e1e9c9282", "Run 122 reviewed evidence")
+    require(digest.hexdigest() == "0329c32cc45185f9af326d440c5a9227fb8408341c3c36d1d4b02ee65b9a165f", "Run 122 reviewed evidence")
 
 
 def check_niseko_midlot():
@@ -2763,7 +2763,7 @@ def check_niseko_midlot():
     for shot in shots:
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 120 mobile evidence")
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "6cc68a6c548a85514185f092df6a7cbb9f3d4dcb47a1ab82a62f35f31c6b9fee", "Run 120 review")
+    require(digest.hexdigest() == "e36cffb84755745204f9c3a3422464a1775a620f9d58ae7b1b2da6129ec3d6d5", "Run 120 review")
 
 
 def check_discretion_sweep():
@@ -2822,7 +2822,7 @@ def check_furano_verified():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 123 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "04aa91598e99d6a6604ccf84979abb829c8b4603730473c15cae4e3fbd1cd53a",
+    require(digest.hexdigest() == "462035806b027d00132d3e7687ce4caf2590233202aa3337bf5a276f236af712",
             "unreviewed Run 123 evidence")
 
 
@@ -2842,7 +2842,7 @@ def check_furano_midlot():
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 119 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "0408bb964625626820c9f50b5a9767347b25a1b5dc05c12e81cbc721906c7e85",
+    require(digest.hexdigest() == "07054bfb703973676edcd02e62111a380ac25bb58d4a0b9b1298efd28980b502",
             "unreviewed Run 119 survey or screenshots")
 
 
@@ -2862,7 +2862,7 @@ def check_furano_followup():
         require(shot.suffix == ".png" and shot.stat().st_size <= 250000, "Run 118 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "945bace51768bad01c66d45beeab39ae4111037fc30b73167bac8c57c6b581f9",
+    require(digest.hexdigest() == "8e1cdd926f58ad2b050f985080011eacf24e0d0462060901174996bca0c3ffbf",
             "unreviewed Run 118 survey or screenshots")
 
 
@@ -2907,7 +2907,7 @@ def check_fewlot_niseko_ring():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 115 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "e0a0e6db5537ab98a3e64bfe77964b91cbbc9f02963fcf035fd548ef79a8b215", "unreviewed Run 115 survey or screenshots")
+    require(digest.hexdigest() == "6b5c7ef4bd0442952f78dee5561554b42bf951fdee5dfa0bac5323a7b12adfa6", "unreviewed Run 115 survey or screenshots")
 
 
 def check_view_clear():
@@ -2937,7 +2937,7 @@ def check_view_clear():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 110 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "6a3740129654cd722d551a771dc0d44fc2d5093314a3da8962a928d71c84877e",
+    require(digest.hexdigest() == "99f64c1d43bf6dd3ab8fce8ea74a354d39d27a39d377c59c952ea566a3e61a7f",
             "unreviewed Run 110 survey or screenshots")
 
 
@@ -2957,7 +2957,7 @@ def check_fewlot():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 112 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "ba474081747ae775401f85e46bb42a08dc149bb2c3c34d518bb434512c20428f",
+    require(digest.hexdigest() == "6b6634e738ae4f48d4b3a15fb62f1cebac3fed3c74a8c7a1afc1836c4897ce76",
             "unreviewed Run 112 survey or screenshots")
 
 
@@ -2977,7 +2977,7 @@ def check_fewlot_furano():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 114 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "9cbafb8dc3168203c9e1f9a8cb09d23f65a70210760ef1f8131c614bedf302ca",
+    require(digest.hexdigest() == "56c80cff668637998af36c4118ccebb4639145baad532811f73ae5a15b57c3f0",
             "unreviewed Run 114 survey or screenshots")
 
 
@@ -2997,7 +2997,7 @@ def check_backlog_105():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 108 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "26531c0eaa99a0e4fb231fd2e439be73d048d11f1062ac0d2055036fdf759a9b",
+    require(digest.hexdigest() == "fb387e08af6e22c7a7ee70059939ae631adf2b26b4e42c9c099abe46f3536259",
             "unreviewed Run 108 survey or screenshots")
 
 
@@ -3017,7 +3017,7 @@ def check_skithrough_preview():
         require(shot.suffix == ".png" and shot.stat().st_size <= 300000, "Run 111 screenshot")
         digest.update(shot.name.encode())
         digest.update(shot.read_bytes())
-    require(digest.hexdigest() == "3dec9815b26c07ff4f37881b89a74e218642e1e3b9198bc9d4da748264962b4d",
+    require(digest.hexdigest() == "0f2e7dee7551bf09e759b656d4a90abffed0058455381b7f4093d1a559ae0356",
             "unreviewed Run 111 survey or screenshots")
 
 
@@ -3032,7 +3032,7 @@ def check_capacity_new_sites():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|owner|address", raw.decode(), re.I), path.name)
         digest.update(raw)
-    require(digest.hexdigest() == "16a19dae56be3cc0cc98f9388bf43d0c06f7c7a65ee6e7dcef332f945046585c",
+    require(digest.hexdigest() == "07f6f977dcfb4de68a91a197ec4bec8c95b6af539c328276d2487abcf2ac8c49",
             "unreviewed capacity report")
 
 
@@ -3834,7 +3834,62 @@ HONSHU_CLOSED_DIGESTS = {
     "docs/snowrecon_honshu_closed_packet.csv": "9a0de35051ef3209b3ead72fbc27133cf0abf4d7c8f68359c192a1ac5818a6e0",
 }
 
+def check_dossiers(directory=None):
+    """Only public locations, technical identifiers and reviewed labels."""
+    root = directory or DOCS / "dossiers"
+    identifier = re.compile(r"[a-zA-Z0-9_+./|-]{1,240}")
+    vocabulary = set("""
+        AKB ASM OSA Beaver Benewah Big Boise Cache Cassia Central Clearwater Corridor Davis
+        Duchesne Elko Esashi FSE Front Gallatin Garfield Idaho Iron Juan KENAI Lake Lemhi
+        Madison Morgan North OBW PNA PNW Park Pierce Record Return Rich SSF Salmon Salt San
+        Sawtooth Sevier South Summit Survey Tooele Utah Valley Wasatch Weber add case east
+        grid trace west window coverage gaps
+    """.split())
+    def label(value):
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_+./| ·:#()\-ぁ-ヿ一-龯]{1,160}", value):
+            return False
+        if re.search(r"[ぁ-ヿ一-龯]", value):
+            return re.fullmatch(r"[ァ-ヿ一-龯]+[市町村]/[0-9]+ · coverage gaps", value)
+        if re.search(r"\b(owner|address|name|po box|street|st|rd|road|dr|drive|ave|avenue|lane|ln|apt|suite|blvd)\b", value, re.I):
+            return False
+        clean = re.sub(r"Survey window|Return trace|Salt Lake|San Juan|Lemhi trace|coverage gaps", "", value)
+        return not re.search(r"\b[A-Za-z]+[ .]+[A-Za-z]+\b", clean) and all(
+            word in vocabulary for word in re.findall(r"\b[A-Za-z]{3,}\b", value)
+        )
+
+    def shape(g):
+        if not isinstance(g,dict):
+            return False
+        if g.get("type") == "GeometryCollection":
+            return set(g) == {"type","geometries"} and g["geometries"] and all(shape(x) for x in g["geometries"])
+        depth = {"Point":0, "LineString":1, "Polygon":2, "MultiPolygon":3, "MultiLineString":2}.get(g.get("type"))
+        return depth is not None and set(g) == {"type","coordinates"} and coordinates(g["coordinates"],depth)
+
+    for path in root.glob("*.json"):
+        data = json.loads(path.read_bytes())
+        if path.name == "corridors.json":
+            require(all(k.isdigit() and coordinates(v,1) for k,v in data.items()), path)
+        elif path.name == "reports.json":
+            require(all(identifier.fullmatch(k) and identifier.fullmatch(v) for k,v in data.items()), path)
+        elif path.name == "targets.json":
+            require(set(data)=={"targets","aliases","parcels"},path)
+            for table in [data["targets"], *data["aliases"].values()]:
+                require(all(identifier.fullmatch(k) and identifier.fullmatch(v) for k,v in table.items()),path)
+            require(all(identifier.fullmatch(k) for k in data["aliases"]),path)
+            for k,pair in data["parcels"].items():
+                require(identifier.fullmatch(k.replace("Salt Lake","SaltLake").replace("San Juan","SanJuan"))
+                        and isinstance(pair,list) and len(pair)==2 and all(identifier.fullmatch(v) for v in pair),path)
+        else:
+            require(isinstance(data,list),path)
+            for row in data:
+                require(set(row) <= {"id","label","plot","geometry","trace"} and label(row.get("label"))
+                        and identifier.fullmatch(row.get("id","")) and identifier.fullmatch(row.get("plot","-"))
+                        and (("geometry" in row) != ("trace" in row)),path)
+                require(shape(row["geometry"]) if "geometry" in row else type(row["trace"]) is int,path)
+
+
 def main():
+    check_dossiers()
     import snowrecon_honshu_belt_sweep as belt_sweep
     import snowrecon_tsukioka_canopy as canopy
     import snowrecon_honshu_closeout as closeout

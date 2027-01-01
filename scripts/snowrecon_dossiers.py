@@ -373,6 +373,89 @@ def build_us():
                 break
     reports["us-ut109"] = "us-ut109"
     (OUT / "us-ut109.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    # Replays identify the original DEM windows. These extents show the
+    # coverage of the measurement, never the outline of the holding.
+    for name in ("idwa110", "stops110"):
+        rows = []
+        if name == "idwa110":
+            pool = dict(records(name, "sources.grids"))
+            inventory = dict(records(name, "inventory"))
+            for key, x in records(name, "stops"):
+                window = next(grids(pool[x["grid"]]), None)
+                if not window:
+                    continue
+                rows.append(
+                    dict(
+                        id=str(len(rows) + 1),
+                        label="Survey window · " + " + ".join(inventory[key]["ids"]),
+                        geometry=grid_shape(window),
+                    )
+                )
+        else:
+            for _, x in records(name, "summary.cards"):
+                source = ROOT / "data/snowrecon_us_stops110" / (x["id"] + ".json")
+                shapes = []
+                for proof in json.loads(source.read_text())["proofs"]:
+                    grid = proof["native"]
+                    h, w = grid["shape"]
+                    a, b, c, d, e, f = grid["transform"][:6]
+                    assert b == d == 0
+                    shapes.append(
+                        grid_shape(
+                            dict(epsg=grid["crs"], bounds=[c, f + e * h, c + a * w, f])
+                        )
+                    )
+                rows.append(
+                    dict(
+                        id=str(len(rows) + 1),
+                        label="Survey window · " + x["id"],
+                        geometry=dict(type="GeometryCollection", geometries=shapes),
+                    )
+                )
+        reports["us-" + name] = "us-" + name
+        (OUT / f"us-{name}.json").write_text(
+            json.dumps(rows, separators=(",", ":")) + "\n"
+        )
+    # Preserve the complete path of each published return, even when
+    # a parent block also has a separate fit point.
+    for name in ("us70", "id73", "id74"):
+        source = json.loads(
+            (US / name / ("sites.json" if name == "id74" else "index.json")).read_text()
+        )
+        if name == "id74":
+            source = {"blocks": [{"layouts": source["measured"]}]}
+        file = OUT / f"us-{name}.json"
+        rows = json.loads(file.read_text())
+        for parent in source.get("blocks") or source["utah"] + source["idaho"]:
+            for part in [parent, *parent.get("components", [])]:
+                for key, layout in part.get("layouts", {}).items():
+                    if not layout.get("lines"):
+                        continue
+                    path = US / name / layout["lines"]
+                    line = json.loads(path.read_text())["return"]["line"]["polyline"]
+                    uid = hashlib.sha256(layout["lines"].encode()).hexdigest()[:16]
+                    rows.append(
+                        dict(
+                            id=uid,
+                            label="Return trace · " + key,
+                            geometry=dict(type="LineString", coordinates=line),
+                        )
+                    )
+        file.write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    html = (DOC / "evidence/run73/index.html").read_text()
+    rows = []
+    for lat, lon, key in re.findall(
+        r"gsi\.go\.jp/#16/([0-9.]+)/([0-9.]+)/[^<]*.*?esashi-(\d+)\.jpg", html, re.S
+    ):
+        rows.append(
+            dict(
+                id=key,
+                label="Esashi " + key,
+                geometry=dict(type="Point", coordinates=[float(lon), float(lat)]),
+            )
+        )
+    assert [r["id"] for r in rows] == ["18", "41"]
+    (OUT / "run73.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     reports.update(
         {
             "us-wy109": "us-near-miss-wy",
@@ -380,6 +463,8 @@ def build_us():
             "us-return73": "us-inholdings70",
             "us-union90": "us-coverage88",
             "run68": "run70",
+            "run73": "run73",
+            "us-mt96-157": "us-reach109",
         }
     )
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
@@ -388,21 +473,6 @@ def build_us():
 TRIO = "MT-4794AFC2C63919B1"
 EAST = "MB-40111708101010000-40111709101010000"
 FSE = "FSE-19-MT-5C0A3CA49977601A"
-SWEET = {
-    "site93",
-    "site87",
-    "sweetgrass-result",
-    "s2p90",
-    "return73",
-    "review84",
-    "audit82",
-    "corners97",
-    "sweep100",
-    "gate74d",
-    "gate76d",
-    "crb",
-    "return_definition",
-}
 
 
 def pages():
@@ -436,7 +506,11 @@ def install(page):
     def link(label, tab, uid):
         return f'<a class="plot-open" href="{prefix}index.html?plot={uid}#snowrecon-{tab}">{label} · Open on map</a>'
 
-    if name in SWEET or re.search(r"Sweet Grass|40111708101010000", html, re.I):
+    if (
+        US in page.parents
+        and name != "gate74d"
+        and re.search(r"Sweet Grass|40111708101010000", html, re.I)
+    ):
         sweet = link("Base + North + West", "owner-blocks", TRIO) + link(
             "Base + East", "owner-blocks", EAST
         )
@@ -477,16 +551,18 @@ def install(page):
             )
         else:
             block += park
-    if name in ("id98", "run73"):
-        block += (
-            "<span>Not on map yet · "
-            + (
-                "King County · 60 contact records have lot IDs and adjacency checks but no layout geometry."
-                if name == "id98"
-                else "The Esashi 18 and 41 aerials have no georeferenced lot outlines in the report."
+    if name == "id98":
+        block += "<span>Not on map yet · King County · 60 contact records have lot IDs and adjacency checks but no layout geometry.</span>"
+    if name == "run73":
+        for row in json.loads((OUT / "run73.json").read_text()):
+            marker = f'<img src="esashi-{row["id"]}.jpg"'
+            html = html.replace(
+                marker,
+                "<!-- dossier -->"
+                + link(row["label"], "dossier-run73", "D-run73-" + row["id"])
+                + "<!-- /dossier -->"
+                + marker,
             )
-            + "</span>"
-        )
     if name == "ut108":
         for source, needle, label in [
             ("ut94", "16-012-0001 + UT|Cache|16-012-0004", "Cache pair"),
@@ -527,6 +603,8 @@ def install(page):
         if match:
             break
     assert match, page
+    if not match.group().lower().startswith("<body"):
+        block = block.replace("<!-- dossier -->", "<!-- dossier --><body>", 1)
     page.write_text(html[: match.end()] + block + html[match.end() :])
 
 

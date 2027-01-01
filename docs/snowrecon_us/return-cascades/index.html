@@ -38,6 +38,7 @@ fetch('cards.json').then(r=>r.json()).then(rows=>{
   $('count').textContent=(i+1)+' of '+rows.length;
   $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
   const name=r.sma[0]==='NPS'?'National Park Service':'US Forest Service';
+  document.querySelector('article').dataset.layout=String(i+1);
   $('details').innerHTML='<small>Shared base '+r.base_group+' · '+(r.region==='eor'?'Eastern Oregon':'Cascades')+'</small><h2>'+r.county_name+' County</h2><p>'+name+' · public along the full descent</p>'+
   (r.operating_distance_m<=5?'<strong>Not a lead: resort or club land</strong>':'')+
   '<dl>'+[['Return',r.return_m,'m'],['Upper terrain',r.upper_m,'m'],['Upper area over 35°',r.steep_pct,'%'],['Snow floor at base',r.floor_m,'m'],['Operating terrain gap',r.operating_distance_m,'m']].map(([k,v,u])=>'<dt>'+k+'</dt><dd>'+v.toFixed(1)+' '+u+'</dd>').join('')+'</dl>'+

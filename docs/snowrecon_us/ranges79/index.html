@@ -96,6 +96,7 @@ fetch('cards.json').then(r=>r.json()).then(({rows,stats,near,cases})=>{
   trace(r.path);
   const d=cases[r.county],anchors=r.land==='parcel review'?r.anchors:[];
   const layouts=Object.entries(d?.layouts||{}).filter(([k])=>k.split('+').some(x=>anchors.includes(x)));
+  document.querySelector('article').dataset.layout=r.id;
   $('details').innerHTML='<small>'+display(r.region)+' · #'+r.ordinal+'</small><h2>'+r.county_name+' County</h2><strong>'+r.land+'</strong>'+
    (r.excluded.length?'<p>'+r.excluded.join(', ')+' · not a lead: resort or club land. Parcel overlaps mapped operating terrain.</p>':'')+
    '<p>10 m return drop '+r.drop_m+' m · ranking estimate '+r.rank_m+' m.</p>'+

@@ -114,6 +114,7 @@ fetch('cards.json').then(r=>r.json()).then(({rows,stats,near,lots,layouts,seams,
   trace(r.path);
   const anchors=r.anchors||[];
   const linked=Object.entries(layouts).filter(([k])=>k.split('+').some(x=>anchors.includes(x)));
+  document.querySelector('article').dataset.layout=r.id;
   $('details').innerHTML='<small>Return · #'+r.ordinal+'</small><h2>'+r.region+'</h2><strong>'+r.land+'</strong>'+
   '<p>10 m return drop '+r.drop_m+' m · ranking estimate '+r.rank_m+' m.</p>'+
   block('Exact measurements','<p>Top '+r.top_m+' m. Base '+r.bottom_m+' m. Provisional floor '+r.floor_m+' m. Upper rise '+r.upper_m+' m.</p>'+

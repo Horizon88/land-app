@@ -48,7 +48,67 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   for (const row of read("dossiers/" + source + ".json"))
     if (row.plot) include(row.plot);
 }
+// Index complete US parcel sets only. Keep county-qualified identifiers
+// distinct and suppress unqualified aliases for conflicting locations.
+const candidates = new Map(),
+  parcels = {};
+for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
+  if (!source.startsWith("us-")) continue;
+  for (const row of read("dossiers/" + source + ".json")) {
+    const parts = row.label
+      .split(" · ")
+      .at(-1)
+      .split("+")
+      .map((v) => v.trim());
+    const key = parts
+      .map((x) => x.split("|").at(-1))
+      .sort()
+      .join("+");
+    const scope = parts[0].split("|").slice(0, -1).join("|");
+    let xy = (row.geometry?.geometries?.[0] || row.geometry)?.coordinates;
+    while (Array.isArray(xy?.[0])) xy = xy[0];
+    if (!xy) continue;
+    const ref = targets[row.plot]
+      ? [targets[row.plot], row.plot]
+      : ["dossier-" + source, "D-" + source + "-" + row.id];
+    const score = targets[row.plot]
+      ? 4
+      : row.label.includes("Survey window")
+        ? 0
+        : row.geometry.type === "Point"
+          ? 1
+          : 2;
+    const keys = [];
+    if (row.plot) keys.push(row.plot);
+    if (
+      parts.every(
+        (x) => /^[A-Z0-9_-]{6,}$/.test(x.split("|").at(-1)) && /[0-9]/.test(x),
+      )
+    ) {
+      if (scope) keys.push(scope + "|" + key);
+      if (!scope || key.length >= 7) keys.push(key);
+    }
+    for (const id of keys) {
+      const prior = candidates.get(id);
+      if (prior === null) continue;
+      if (
+        prior &&
+        ((scope && prior.scope && scope !== prior.scope) ||
+          Math.max(
+            Math.abs(prior.xy[0] - xy[0]),
+            Math.abs(prior.xy[1] - xy[1]),
+          ) > 0.15)
+      ) {
+        candidates.set(id, null);
+        continue;
+      }
+      if (!prior || prior.score < score)
+        candidates.set(id, { xy, scope, score, ref });
+    }
+  }
+}
+for (const [id, value] of candidates) if (value) parcels[id] = value.ref;
 writeFileSync(
   "docs/dossiers/targets.json",
-  JSON.stringify({ targets, aliases }, null, 2) + "\n",
+  JSON.stringify({ targets, aliases, parcels }) + "\n",
 );

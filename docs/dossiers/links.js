@@ -46,7 +46,7 @@ function directory(items) {
   details.append(list);
   bar.append(details);
 }
-const { targets, aliases } = await read("dossiers/targets.json");
+const { targets, aliases, parcels } = await read("dossiers/targets.json");
 const sources = await read("dossiers/reports.json");
 const reference = sources[name] || name;
 const entries = sources[name]
@@ -57,50 +57,6 @@ const items = entries.map((row) =>
     ? link(row.label, targets[row.plot], row.plot)
     : archived(row, reference),
 );
-// Exact parcel sets recur in later runs that retain only measurements.
-const related = {
-  "us-id83": ["bitterroot80"],
-  "us-park77": ["gate2-private"],
-  "us-ut94": ["nv91"],
-  "us-ut92": ["nv91"],
-  "us-ut108": ["wy103", "nv91"],
-  "us-review84": ["pending89", "site87", "audit82"],
-  "us-rescreen106": ["king101", "c68", "se103", "id79"],
-  "us-id105": [
-    "ut100",
-    "ut97",
-    "ut94",
-    "ut92",
-    "ut88",
-    "ut85",
-    "nv91",
-    "nv90",
-    "id79",
-    "se103",
-  ],
-  "us-ut85": ["ut88"],
-  "us-ut88": ["ut85"],
-  "us-gaps88": ["id79", "id74"],
-};
-const fallback = new Map();
-for (const source of related[name] || []) {
-  const tab = "us-" + source;
-  for (const row of await read("dossiers/" + tab + ".json")) {
-    const key = lotKey(row.label.split(" · ").at(-1));
-    if (row.plot)
-      fallback.set(row.plot, () =>
-        targets[row.plot]
-          ? link(row.label, targets[row.plot], row.plot)
-          : archived(row, tab),
-      );
-    if (key.length < 6 || fallback.has(key)) continue;
-    fallback.set(key, () =>
-      targets[row.plot]
-        ? link(row.label, targets[row.plot], row.plot)
-        : archived(row, tab),
-    );
-  }
-}
 const picker =
   selectors[name] || { crb: "pick", sapporo_fewlot_ops: "pick" }[name];
 
@@ -128,7 +84,7 @@ function selected() {
     previous = undefined;
     return;
   }
-  let key = select.value;
+  let key = name === "b71_r14" ? String(select.selectedIndex) : select.value;
   if (name === "tbar_road" && key !== "fit") {
     const kind = document.getElementById("group").value;
     key = (kind === "family" ? "lift" : kind) + "-" + key;
@@ -163,7 +119,10 @@ for (const [i, row] of entries.entries()) {
   if (row.plot) byKey.set(row.plot, i);
   if (name === "us-site91") byKey.set(row.label.split(" ").at(-1), i);
   const label = row.label.split(" · ").at(-1);
-  if (label.length >= 6) byKey.set(lotKey(label), i);
+  if (label.length >= 6 && (!byKey.has(lotKey(label)) || targets[row.plot]))
+    byKey.set(lotKey(label), i);
+  if (name === "us-gate76d" && label.split("+").length === 2)
+    byKey.set(label.split("|")[0], i);
 }
 function match(el) {
   if (name === "us-ut109")
@@ -172,52 +131,94 @@ function match(el) {
         el.querySelector("small")?.textContent.match(/^RECORD (\d+)/)?.[1],
       ) ?? -1
     );
-  const id = el.id;
-  const identity = id.replace(/^lot-|^native-|^comparison~/, "");
-  const header = el.querySelector("h2,h3")?.textContent || "";
-  const code = el.querySelector("code");
-  const numbers = el.textContent.match(/(?<!\d)\d{17}(?!\d)/g);
-  for (const text of [
-    id,
-    identity,
-    identity.replaceAll("--", "+"),
-    name === "us-warners96" && header.replace(/^41\d{3}-/, ""),
-    header,
-    code &&
-      Array.from(code.childNodes, (n) => n.textContent)
-        .filter(Boolean)
-        .join("+"),
-    numbers && [...new Set(numbers)].join("+"),
-    ...Array.from(el.childNodes, (n) =>
-      n.nodeType === 3 ? n.textContent.trim() : "",
-    ),
-    header.split(" · ").at(-1),
-    ...Array.from(
-      el.querySelectorAll("p,#lots,small,strong,code"),
-      (p) => p.textContent,
-    ),
-  ]) {
-    if (!text || text.length > 250) continue;
-    const index = byKey.get(text) ?? byKey.get(lotKey(text));
-    if (index !== undefined) return index;
-  }
+  if (el.dataset.layout) return byKey.get(lotKey(el.dataset.layout)) ?? -1;
+  const header = el.querySelector("h2,h3")?.textContent.trim() || "";
+  const id = el.id.replace(/^lot-|^native-|^comparison~/, "");
   if (name === "us-c68")
-    return entries.findIndex((x) => id === "native-" + x.label.split(" · ")[0]);
-  const readable = el.textContent.replace(/\s*\+\s*/g, "+");
-  // Some of the older phone cards put IDs next to bare text nodes.
-  return entries.findIndex((x) => {
-    const label = x.label
-      .split(" · ")
-      .at(-1)
-      .replace(/\s*\+\s*/g, "+");
-    if (label.length < 10 || !label.includes("+")) return false;
-    const start = readable.indexOf(label);
-    return (
-      start >= 0 &&
-      readable[start - 1] !== "+" &&
-      readable[start + label.length] !== "+"
+    return entries.findIndex(
+      (x) => el.id === "native-" + x.label.split(" · ")[0],
     );
-  });
+  const texts = [el.id, id, id.replaceAll("--", "+"), header];
+  if (name === "us-mt96-157" && el.matches("article"))
+    texts.push(
+      document.querySelector("article ~ h2 + p")?.textContent.split(".")[0],
+    );
+  if (name === "us-warners96") texts.push(header.replace(/^41\d{3}-/, ""));
+  // A block may contain several layouts. Its own heading wins over a
+  // nested comparison, and a list separated by BRs is one complete set.
+  for (const node of [
+    el,
+    ...el.querySelectorAll("code,p,div,small,b,strong,h2,h3,td"),
+  ]) {
+    if (
+      node.closest("article, tr, details") !== el &&
+      node !== el &&
+      node
+        .closest("details")
+        ?.querySelector("summary")
+        ?.textContent.includes("lot(s)")
+    )
+      continue;
+    const lines = Array.from(node.childNodes, (n) =>
+      n.nodeType === 3 ? n.textContent.trim() : "",
+    ).filter(Boolean);
+    if (lines.length > 1 && lines.every((v) => /^[A-Z0-9-]{6,}$/.test(v)))
+      texts.push(lines.join("+"));
+    else texts.push(...lines);
+  }
+  const keys = [];
+  for (const text of texts) {
+    if (!text || text.length > 250) continue;
+    for (const token of text.split(" · ")) {
+      const key = lotKey(token);
+      if (!key) continue;
+      if (byKey.has(key)) return byKey.get(key);
+      keys.push(key);
+    }
+  }
+  if (name === "us-ut110") {
+    const county = el.querySelector("small").textContent.split(" · ")[0];
+    return (
+      parcels["UT|" + county + "|" + lotKey(header)] ??
+      parcels[county + "|" + lotKey(header)] ??
+      -1
+    );
+  }
+  for (const key of keys) if (Object.hasOwn(parcels, key)) return parcels[key];
+  return -1;
+}
+function missing(el) {
+  if (
+    el.id.toLowerCase().startsWith("king-") ||
+    (name === "us-idwa110" && el.textContent.startsWith("King · WA"))
+  )
+    return "Contact records only · no located lot layout.";
+  if (name === "us-ut109")
+    return "Calculation replay · no verified location for this measurement.";
+  if (
+    [
+      "us-absaroka93",
+      "us-private90",
+      "us-union90",
+      "us-gate74d",
+      "us-nv83",
+      "us-cascades",
+      "us-eor-mask",
+    ].includes(name) ||
+    (name === "us-gate76d" && el.textContent.includes("windows"))
+  )
+    return "Regional summary · no individual parcel geometry matched.";
+  if (
+    [
+      "us-review84",
+      "us-floor86",
+      "us-id105",
+      "us-rescreen106",
+      "us-ut110",
+    ].includes(name)
+  )
+    return "Comparison record · no exact parcel set and location matched.";
+  return "No verified geometry matched to this exact layout.";
 }
 function refresh() {
   if (picker) selected();
@@ -230,9 +231,20 @@ function refresh() {
       a.textContent = "Open on map";
     else if (!/open on map/i.test(a.textContent)) a.append(" · Open on map");
   }
-  if (!entries.length && name !== "us-s2p90") return;
+  if (!name.startsWith("us-")) return;
+  for (const card of document.querySelectorAll("article[data-layout]")) {
+    if (card.dataset.layout === card.dataset.previous) continue;
+    card.dataset.previous = card.dataset.layout;
+    delete card.dataset.mapped;
+    card.querySelector(":scope > .plot-open,:scope > .plot-missing")?.remove();
+  }
   for (const el of document.querySelectorAll(
-    "article:not([data-mapped]),#rows p:not([data-mapped])",
+    "article:not([data-mapped]),#rows p:not([data-mapped]),#ledger tbody tr:not([data-mapped]),#excluded details:not([data-mapped])" +
+      (name === "us-cascades" ? ",#cards > details:not([data-mapped])" : "") +
+      (name === "us-mt96-157"
+        ? ",table:last-of-type tbody tr:not([data-mapped])"
+        : "") +
+      (name === "us-sweep100" ? ",article details:not([data-mapped])" : ""),
   )) {
     if (!el.textContent.trim() || el.querySelector("a.plot-open")) continue;
     const title = el.querySelector("h2,h3")?.textContent;
@@ -260,32 +272,26 @@ function refresh() {
       el.append(bar.querySelector('a[href*="D-us-site93-"]').cloneNode(true));
       continue;
     }
-    const alt = fallback.has(el.id)
-      ? el.id
-      : lotKey(title?.split(" · ").at(-1) || "");
     const index = match(el);
-    if (index < 0 && fallback.has(alt)) {
-      el.append(fallback.get(alt)());
-      continue;
-    }
-    if (index >= 0) {
+    const container = el.cells?.[0] || el;
+    if (Array.isArray(index) || index >= 0) {
       el.dataset.mapped = "yes";
-      el.append(items[index].cloneNode(true));
+      container.append(
+        Array.isArray(index)
+          ? link("", ...index)
+          : items[index].cloneNode(true),
+      );
     } else if (
-      el.matches("article") &&
-      !["us-union90", "us-private90", "us-coverage88"].includes(name) &&
-      (el.id || title) &&
-      !(
-        name === "us-absaroka93" && el.textContent.includes("Private endpoints")
-      ) &&
-      !el.querySelector("select") &&
-      !el.querySelector('input[type="range"]')
+      !el.matches("#rows p") &&
+      (!el.matches("details") ||
+        el.querySelector("summary")?.textContent.includes("lot(s)") ||
+        el.closest("#excluded,#cards"))
     ) {
       el.dataset.mapped = "unmatched";
       const notice = document.createElement("p");
-      notice.textContent =
-        "Not on map yet · no verified geometry matched to this exact record.";
-      el.append(notice);
+      notice.className = "plot-missing";
+      notice.textContent = "Not on map yet · " + missing(el);
+      container.append(notice);
     }
   }
 }
@@ -320,6 +326,23 @@ if (name === "run68" || name === "run70") {
     }
   }
 }
+if (name === "b71_r14") {
+  const data = await read("snowrecon_b71_r14.json");
+  data.sites.forEach((x, i) => {
+    const target = aliases[name]?.[i];
+    const label =
+      (i < 3 ? "Nishikawa" : "Uonuma") +
+      " · " +
+      x.group.length +
+      " lots · " +
+      x.id.slice(0, 8);
+    items.push(
+      target
+        ? link(label, targets[target], target)
+        : archived({ label, id: i }),
+    );
+  });
+}
 directory(items);
 refresh();
 let queued = false;
@@ -335,7 +358,7 @@ new MutationObserver(schedule).observe(document.body, {
   subtree: true,
   childList: true,
   attributes: true,
-  attributeFilter: ["href"],
+  attributeFilter: ["href", "data-layout"],
 });
 addEventListener("change", schedule);
 addEventListener("hashchange", schedule);

@@ -1,6 +1,9 @@
 // Read the same public geometry as the report. Never copy registry records,
 // grades or parcel attributes into the listing inventory.
 export const selectors = {
+  b71_r12: "switch",
+  b71_r13: "pick",
+  b71_r14: "pick",
   r146: "pick",
   r147: "pick",
   coverage_bounds: "hash",
@@ -57,6 +60,45 @@ export async function survey(name, read) {
   }
   const lots = (x, pool) => x.lots?.map((i) => pool?.[i]);
   switch (name) {
+    case "b71_r12":
+    case "b71_r13":
+    case "b71_r14": {
+      const prior = name === "b71_r12" ? d : await load("b71_r12");
+      const first = (await load("b71_r10")).rows[0];
+      const candidates = [
+        first,
+        ...prior.sites,
+        ...prior.otherSites,
+        ...prior.north,
+      ];
+      const shapes = new Map(candidates.map((x) => [x.shape || x.id, x]));
+      for (const x of prior.forest.expansions)
+        if (x.lift?.line)
+          shapes.set(x.shape, {
+            geometry: { type: "LineString", coordinates: x.lift.line },
+          });
+      const surveys = name === "b71_r12" ? candidates : d.sites;
+      if (name === "b71_r14")
+        for (const x of (await load("b71_r13")).sites)
+          if (!shapes.has(x.id)) shapes.set(x.id, x);
+      surveys.forEach((x, i) => {
+        const y = shapes.get(x.id) || x;
+        const line = y.lift?.line;
+        add(
+          i,
+          {
+            ...y,
+            town: (y.name || "Honshu") + " · " + x.id.slice(0, 8),
+            geometry:
+              y.geometry ||
+              (line ? { type: "LineString", coordinates: line } : undefined),
+          },
+          y.members,
+          x.id.startsWith("B71-") ? x.id : "B71-L-" + x.id.slice(0, 16),
+        );
+      });
+      break;
+    }
     case "r146":
     case "r147": {
       const cells = d.mesh?.cells || d.context.areas;

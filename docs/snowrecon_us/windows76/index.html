@@ -74,6 +74,7 @@ fetch('cards.json').then(r=>r.json()).then(({rows,near,regions,follow,report,cas
   trace(r.path);
   $('count').textContent=(i+1)+' of '+rows.length;
   $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
+  document.querySelector('article').dataset.layout=r.id;
   $('details').innerHTML='<small>'+r.region+' · '+r.rule10+'</small><h2>'+r.county_name+' County</h2><strong>'+r.land+'</strong>'+(ring?'<p>'+Object.keys(ring.lots).length+' parcel features checked. '+Object.keys(ring.layouts).length+' layouts. Title, easements, winter access and sale status unknown.</p>':'')+
    (r.ownership?'<p>Ownership '+r.ownership+'.</p>':'')+lidar(ring?.layouts.P31007?.lidar)+
    '<dl>'+[['Return drop',r.drop_m],['Median estimate',r.rank_m],['25–45° rise',r.upper_m],['Local snow floor',r.floor_m],['Base elevation',r.bottom_m],['Operating terrain gap',r.operating_distance_m]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v.toFixed(1)+' m</dd>').join('')+'</dl>'+

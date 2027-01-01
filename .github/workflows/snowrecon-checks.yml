@@ -143,6 +143,7 @@ jobs:
           node-version: 20
       - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
       - run: npx playwright@1.56.1 install --with-deps chrome webkit
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/snowrecon_dossiers.mjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_fringe_g02_22.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hb035_tomamu.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_candidate_book.cjs
