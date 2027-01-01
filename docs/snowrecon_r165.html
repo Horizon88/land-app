@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Native return routes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / HOKKAIDO　·　165</small>
+  <h1>Can the return avoid the gaps?</h1>
+  <p><b>No survey pass.</b> All nine lifts have a clear 10 m corridor on each side. All 16 grids found a return on each site. Even the best median falls 72.89 m short of the required 150 m.</p>
+  <div id="stats"><div><strong>27,897</strong>sets checked</div><div><strong>9</strong>original lines</div><div><strong>77.11 m</strong>best of nine</div></div>
+  <section>
+   <small>01　 /　 神恵内村</small>
+   <h2>Nine native return checks</h2>
+   <select id="pick" aria-label="Original lift"></select>
+   <p id="summary"></p>
+   <svg id="map" viewBox="0 0 540 330" aria-label="Permitted lots and native lift and return routes"></svg>
+   <div id="tools"></div>
+   <p class="note">Mint shows valid native ground. Pink marks missing pixels. Orange marks the lift and its clearance. The blue track connects the descent to the base. Dots are measured return nodes. The dashed road distance does not establish legal access.</p>
+   <select id="grid" aria-label="Return vote"></select>
+   <p id="vote"></p><p id="snow"></p><p id="runout"></p>
+   <a id="swipe">Open in Plot Swipe ↗</a>
+   <h3>Getting there</h3><p>Direct distances from the lift base. Mapped driving distances unresolved.</p><table id="travel"></table>
+   <details><summary>Exact measurements, neighbours, lot combinations and votes</summary><pre id="exact"></pre></details>
+   <p>Owner grouping, title restrictions, winter access, assessed value, sale status and resort or club interests remain unresolved. No registry requests. 壮瞥町 · Run 141 evidence Below floor.</p>
+  </section>
+  <section>
+   <small>02　 /　 CENSUS</small><h2>Where the search stopped</h2>
+   <p>1,509 high-range sets came first, including 72 previously closed on span. A further 26,388 open sets have less than 75 m of available vertical range on valid native pixels. Ground inside the gaps is unknown. Neither the observed range nor a measured line can close a set. The other 283 earlier span closures remain listed.</p>
+   <p id="report"></p><table id="counts"></table>
+   <p>Native samples only. Each missing pixel is excluded from the corridor, side measurements, return tracks and votes. Only above the snow floor, a sole vertical miss can receive 5 m discretion. Length, cross-slope, road, area and snow cannot. No membership or ownership assumptions changed.</p>
+   <a href="snowrecon_r165_ledger.json">All sets and exact margins</a> · <a href="snowrecon_r165.json">Route data</a>
+  </section>
+  <section>
+   <small>03　 /　 FRONTIER</small><h2>Twenty nearest measured misses</h2>
+   <p>Ordered by shortfall divided by the relevant limit. The first ten were replayed on native data. These are survey diagnostics only.</p>
+   <select id="miss" aria-label="Nearest miss"></select><pre id="detail"></pre>
+  </section>
+  <section>
+   <h2>Road review with penalty</h2>
+   <p>Earlier road reviews remain outside the lead list. 小樽 waits and 伊達 stays on hold. The 1,638 earlier archive holds still lack a verified local input.</p>
+   <select id="old" aria-label="Road review"></select><p id="review"></p>
+   <p>The 1,000 m road limit stands. Unresolved items are listed with the sources tried.</p>
+  </section>
+  <script type="module">
+    const $=id=>document.getElementById(id),fmt=n=>n.toFixed(2),pretty=v=>JSON.stringify(v,null,2);
+    const d=await fetch("snowrecon_r165.json").then(r=>r.json());
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const paths = (g, p) =>
+      rings(g)
+        .map((a) => path(a, p) + "Z")
+        .join("");
+    const line = (a, p, color, dash = "") =>
+      '<path fill="none" stroke="' +
+      color +
+      '" stroke-width="3" stroke-dasharray="' +
+      dash +
+      '" d="' +
+      path(a, p) +
+      '"/>';
+    const dot = (q, p, color) =>
+      '<circle cx="' +
+      p(q)[0] +
+      '" cy="' +
+      p(q)[1] +
+      '" r="5" fill="' +
+      color +
+      '"/>';
+    const poly = (g, p, c) =>
+      '<path fill="' +
+      c +
+      '" fill-rule="evenodd" stroke="#236962" d="' +
+      paths(g, p) +
+      '"/>';
+    const table = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+
+    for(const [i,x] of d.cards.entries())$("pick").add(new Option((i+1)+" · "+x.key+" · "+fmt(x.crb.median)+" m",x.id));
+    const group=(id,body)=>'<g id="'+id+'">'+body+'</g>';
+    function draw(){
+      const x=d.cards.find(v=>v.id===location.hash.slice(1))||d.cards[0],r=x.crb;
+      $("pick").value=x.id;
+      const p=project(rings(x.geometry).flat().concat([x.end]),540,330);
+      $("map").innerHTML=group("mask",poly(x.geometry,p,"#a7dfc8")+poly(x.voids,p,"#f5a69f"))+
+        group("corridor",poly(x.corridor,p,"#ffd193"))+group("lift",line(x.line.coordinates,p,"#c04f00"))+
+        group("road",line([x.base,x.end],p,"#71452a","5 4")+dot(x.end,p,"#71452a"))+group("track","")+group("votes","");
+      $("runout").style.display="";
+      buttons("tools",[["Valid mask","mask"],["Corridor","corridor"],["Lift","lift"],["Road","road"],["Return","track"],["Vote samples","votes"],["Runout","runout"]]);
+      $("grid").replaceChildren();
+      for(const [i,t] of r.grids.entries())$("grid").add(new Option("Grid "+(i+1)+" · "+t.step+" m · "+fmt(t.drop)+" m return",i));
+      $("grid").onchange=()=>{
+        const t=r.grids[Number($("grid").value)];
+        $("track").innerHTML=line(t.track,p,"#144e9c")+dot(x.base,p,"#142730");
+        $("votes").innerHTML=t.track.map(q=>'<circle cx="'+p(q)[0]+'" cy="'+p(q)[1]+'" r="1.5" fill="#fff" stroke="#1845ae"/>').join("");
+        $("vote").textContent=t.valid+" finite nodes · "+t.excluded+" excluded from this grid · "+t.drop+" m drop.";
+      };
+      $("grid").onchange();
+      $("summary").textContent="Unresolved · measured return short. Median "+r.median+" m, short by "+r.medianGap+" m. Lower quartile "+r.p25+" m vs 135 m. "+r.votes+"/16 votes. Lift "+fmt(x.length)+" m, gain "+fmt(x.gain)+" m. Public road "+fmt(x.road)+" m.";
+      $("snow").textContent="G02-12 "+x.snow.mesh["G02-12"]+" cm · G02-22 "+x.snow.mesh["G02-22"]+" cm. Smallest cover "+x.reduced.members.length+" lot(s), replay median "+fmt(x.reduced.median)+" m.";
+      $("runout").textContent=fmt(x.share*100)+"% native coverage. Steep terrain warning · "+fmt(100*x.context.steepShare)+"% above 35° on observed ground, longest "+fmt(x.context.longestM)+" m. Avalanche runout unresolved on missing ground.";
+      $("swipe").href="index.html?plot="+x.id+"#snowrecon-r165";
+      $("travel").innerHTML=table(Object.entries(x.travel).map(([k,[n,m]])=>[k,n+" · "+fmt(m)+" km"]));
+      const {geometry,voids,corridor,...rest}=x;
+      $("exact").textContent=pretty(rest);
+      document.body.dataset.ready=x.id;
+    }
+    $("pick").onchange=()=>location.hash=$("pick").value;
+    window.onhashchange=draw;
+    $("report").textContent=d.report;
+    $("counts").innerHTML=table(Object.entries(d.counts));
+    for(const [k,v] of Object.entries(d.frontier))$("miss").add(new Option(v.stage+" · "+k,k));
+    $("miss").onchange=()=>$("detail").textContent=pretty(d.frontier[$("miss").value]);
+    $("miss").onchange();
+    for(const [k,x] of Object.entries(d.roadReviews))$("old").add(new Option(x.town+" · "+k.slice(0,10),k));
+    $("old").onchange=()=>{const x=d.roadReviews[$("old").value];$("review").textContent=x.road+" m · road penalty "+x.penalty+" m";};
+    $("old").onchange();draw();
+  </script>
+</html>
