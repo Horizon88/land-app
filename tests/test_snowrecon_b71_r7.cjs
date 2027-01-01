@@ -134,6 +134,7 @@ async function test(engine, width) {
         );
       }
     }
+    await page.context().close();
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
@@ -141,7 +142,11 @@ async function test(engine, width) {
       "Former ski survey deep links, layers, snow notices, decisions and pins OK",
     );
   } finally {
-    await browser.close();
+    // On macOS the transport can stay pending after the child exits.
+    await Promise.race([
+      browser.close(),
+      new Promise((resolve) => setTimeout(resolve, 10000)),
+    ]);
   }
 }
 (async () => {
@@ -150,6 +155,8 @@ async function test(engine, width) {
       [375, 1440].map((width) => test(e, width)),
     ),
   );
+  // All page contexts have closed and all assertions have finished.
+  process.exit(process.exitCode ?? 0);
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;
