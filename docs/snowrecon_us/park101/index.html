@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Park County · Land and winter access</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183e39;font:16px/1.48 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px 66px}
+h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;letter-spacing:-.035em;margin-top:24px}
+h2{font:30px Georgia;margin-top:36px}a{color:#156754;text-underline-offset:3px}p{max-width:72ch}
+small{font-size:13px;letter-spacing:.03em;color:#50625e}aside{border-left:4px solid #d38c40;padding:14px 18px;background:#fff9e8;margin:20px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{padding:18px;border:1px solid #cbd6cc;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}h3{font-size:21px;margin-top:4px}nav{display:flex;align-items:center;gap:8px;padding-top:14px;margin-top:auto}
+nav a{margin-left:auto}button,nav a{border-radius:7px;border:1px solid #9db6a9;padding:10px 14px;font:inherit;background:white;color:#19493c;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#155844}summary{cursor:pointer;padding:10px 0}details{font-size:14px}details p{margin-bottom:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 12px;border-bottom:1px solid #ccd6ce}td:nth-child(2),th:nth-child(2){text-align:left}.excluded{color:#963d26}
+code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-top:18px}section{margin-top:12px}
+</style>
+<main>
+<a href="../sweep100/index.html">← Park descent sweep</a>
+<h1>Park County</h1>
+<p>Montana · 1 January 2027</p>
+<aside><strong>Discretion review — return 147.85 m, 2.15 m under 150 m</strong><br>Steep warning · both routes clear. The lower lot adds road reach and the longer return. The upper lot adds 416.57 m above the snow floor.</aside>
+<section class="cards" id="pair"></section>
+<h2>Winter access</h2>
+<p>MDT verifies 316.27 m of 8,638.96 m. The remaining 8,322.70 m includes the off-road gap. Legal access is unresolved.</p>
+<div class="scroll"><table><thead><tr><th>Approach</th><th>Winter service</th><th>Metres</th></tr></thead><tbody>
+<tr><td>Off road</td><td>Unknown</td><td>432.93</td></tr>
+<tr><td>Local road</td><td>Unknown</td><td>7,889.77</td></tr>
+<tr><td>State highway</td><td>MDT level 4</td><td>316.27</td></tr>
+</tbody></table></div>
+<h2>Land checks</h2>
+<p>One recorded company group. Neither lot shows improvements, high assessed value, a recorded subdivision or mapped easement. Deed limits, patent reservations, exchange history, easement terms and availability are unknown. Four listing samples showed no match within 250 m.</p>
+<p>Resort or club control remains unresolved. No full match surfaced. Twenty-one Montana operating references and one Wyoming intersection lacked complete details. Official boundaries and indirect control remain unverified. The adjoining built-on, high-value lot’s subdivision overlap does not extend onto the pair.</p>
+<p><a href="../discretion-mt/park-49052034401010000.md">Full dossier</a> · <a href="packet.md">Unsent packet and unresolved items</a> · <a href="minutes.json">Commission minutes</a></p>
+<h2>Carbon County</h2>
+<p id="status">Loading the eight source checks…</p>
+<p>All eight layouts include 10027221101010000. The longest 10 m return drops 418.36767578125 m. Red Lodge Mountain is at least 7,095.48 m from the group. None of 15 complete operating references matched. Indirect control remains unresolved.</p>
+<p>Keep and Pass save a preference on this device. Pins open each layout’s centroid.</p>
+<section class="cards" id="carbon"></section>
+<footer><a href="README.md">Source table and method</a> · <a href="windows.json">Exact windows</a> · <a href="controls.json">Control comparisons</a> · <a href="control.json">Park checks</a> · <a href="winter.json">Winter segments</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function travel(t){
+ return '<p>Airstrip '+t.strip+' km · public '+t.public+' · airline '+t.airline+' · major '+t.major+'</p><p>Town '+t.town+' km · city 50k '+t.city50k+' · city 100k '+t.city100k+'</p>';
+}
+function terrain(m,e){
+ return '<p>'+num(m.pct_35p)+'% over 35° · longest stretch '+num(m.steep_max_run_m)+' m. Cat route '+(m.cat_clear?'clear':'unresolved')+', descent '+(m.return_line_clear?'clear':'unresolved')+'. Exposure above return '+(e?.area_m2??'unknown')+' m².</p>';
+}
+function card(parent,id,point,html){
+ const el=document.createElement('article'),key='snow101:'+id;
+ el.innerHTML=html+'<nav><button>Keep</button><button>Pass</button><a href="https://www.google.com/maps?q='+point.lat+','+point.lon+'">Pin ↗</a></nav>';
+ const buttons=el.querySelectorAll('button');
+ const update=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+ buttons.forEach(b=>b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);update()});
+ update();$(parent).append(el);
+}
+const num=n=>n.toFixed(2);
+Promise.all(['../site93/park','windows','controls'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([park,windows,controls])=>{
+ const x=park.layouts[park.pair];
+ card('pair',park.pair,x.fit,'<small>'+x.lots.join(' + ')+'</small><h3>147.8497314453125 m return</h3><p>2.1502685546875 m short across 70,471 starts.</p>'+terrain(x.measurement,x.exposure)+'<details><summary>Getting there</summary>'+travel(x.travel)+'</details>');
+ const rows=Object.values(windows).sort((a,b)=>b.drop_m-a.drop_m);
+ $('status').textContent=rows.filter(v=>v.status==='pending_lidar_final').length+' of 8 pending lidar. The indexed Phase 5 tile gave zero valid cells. No alternative met the independent control requirements.';
+ for(const v of rows){
+  const flags=Object.entries(v.flags).filter(([i,t])=>t.length).map(([i,t])=>i+' · '+t.join(', ').replaceAll('_',' ')).join('<br>');
+  card('carbon',v.grid,v.fit,'<small>'+v.grid+' · '+v.status.replaceAll('_',' ')+'</small><h3>'+num(v.drop_m)+' m coarse drop</h3><p>'+v.lots.join(' + ')+'</p><p>'+v.missing.toLocaleString('en-US')+' missing 1 m cells · '+v.valid+' valid</p>'+(flags?'<p class="excluded">'+flags+'</p>':'')+'<details><summary>Sources and getting there</summary><p>Footprint floor '+num(v.fit.floor_m)+' m. Phase 5 DEM · '+v.lpc.length+' Phase 6 cloud tiles · '+v.msdi.length+' state inventory entries.</p>'+travel(v.travel_km)+'</details>');
+ }
+});
+</script></html>
