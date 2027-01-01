@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyoming · Boundary review · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#results article{border-top:4px solid #be743e}
+</style>
+<header><div><small>SnowRecon / Wyoming · 101</small>
+<h1>Where the forest meets private land</h1>
+<p>1 January 2027 · Survey and terrain review</p></div></header>
+<main>
+<nav><a href="#edges">New edges</a><a href="#results">15 layouts</a><a href="#blocked">Exclusions</a><a href="summary.json">Exact figures</a></nav>
+<aside><strong>Fourteen layouts cross the 5 m limit. One lacks a snow floor.</strong>
+<p>All four sources must agree. A trimmed shape is for survey only. Removing the conflicting lots left five connected alternatives, none with a return longer than 7.1600341796875 m.</p></aside>
+<h2>Two diagnostics</h2>
+<p>41171510003300 · Floor near miss. Five stations, R² 0.9895205550133657. No qualifying floor.</p>
+<p>15780910001300 · Upper terrain falls short. The best rise is 25.54541015625 m against 50 m. None of three shared-edge neighbors matched the recorded party.</p>
+<details><summary>Getting to 15780910001300</summary><div id="upper"></div></details>
+<h2>New forest edges</h2>
+<p id="stats"></p><p>All eight layouts missed the return and capacity requirements on lidar. The longest measured return was 85.576171875 m, short by 64.423828125 m.</p><p>Road proximity does not establish legal or winter access. Title, deed limits, easements, winter access and sale status are unknown. Operating-area proximity requires review. A steep section alone never disqualifies a layout.</p>
+<section id="edges"></section>
+<h2>Original 15 layouts</h2>
+<p>Open the boundary checks for each parcel’s depth and width in metres. County figures measure conflicts with adjoining public parcels. Keep, Pass and Pin are private notes on this device.</p>
+<section id="results"></section>
+<h2>Previously excluded land</h2><div id="blocked"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+const flag=x=>{
+ const values=x&&typeof x==='object'?Object.values(x):[x];
+ return values.includes(true)?'flagged':values.every(v=>v===false)?'no flag':'unknown';
+};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon101:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+const travel=r=>pairs(Object.entries(labels).map(([k,label])=>[label,r.getting_there_km[k]+' km']));
+const dist=n=>n==null?'unknown':n+' m';
+const sources={pad:'PAD-US fee',sma:'BLM SMA',state:'WY surface',county:'County'};
+function boundaries(table,ids){
+ return '<details><summary>Boundary checks</summary>'+ids.map(id=>{
+  const r=table[id];
+  return '<p><b>'+id+'</b></p>'+Object.entries(r.layers).map(([k,v])=>'<p>'+sources[k]+' · depth '+dist(v.depth_m)+' · width '+dist(v.width_m)+'</p>').join('');
+ }).join('')+'</details>';
+}
+fetch('summary.json').then(r=>r.json()).then(d=>{
+ el('upper').innerHTML=travel(d.upper);
+ el('stats').textContent=d.counts.private.toLocaleString('en-US')+' private parcel keys in the 1 km strip. '+d.counts.corners+' high cells reached the forest edge. '+d.counts.options+' connected layouts were screened in the shortlisted blocks.';
+ for(const x of d.native){
+  const card=el('edges').appendChild(document.createElement('article'));
+  const m=x.measurement;
+  card.innerHTML='<small>1 m review · '+x.classification.replaceAll('_',' ')+'</small><h3>'+x.id.split('+').join(' + ')+'</h3><strong>'+x.outcome+' · Return and capacity</strong>'+
+   pairs([['Snow floor',dist(x.fit.floor_m)],['Stations',x.fit.n],['Coarse return',dist(x.coarse.drop_m)],['Road gap',dist(m?.road_m)]])+
+   (m?.status==='measured'?pairs([['1 m return',dist(m.return_m)],['Vertical above floor',dist(m.vertical_m)],['Over 35°',m.steep_pct+'%'],['Sustained steep run',dist(m.steep_max_run_m)],['Avalanche exposure',m.exposure?.avalanche_exposure?.share_pct!=null?m.exposure.avalanche_exposure.share_pct+'%':'unknown'],['Return shortfall',dist(150-m.return_m)]]) : '<p>'+(x.reason||'Missing terrain cells')+'</p>')+
+   '<p>'+x.rule10+' · Built on '+flag(x.built_on)+' · High value '+flag(x.high_value)+'</p>'+boundaries(d.verified,x.lots)+'<details><summary>Getting there</summary>'+travel(x)+'</details>';
+  choices(card,x.id);
+ }
+ for(const [key,x] of Object.entries(d.layouts)){
+  const card=el('results').appendChild(document.createElement('article'));
+  card.innerHTML='<small>'+x.lots.length+' parcels</small><h3>'+x.lots.join(' + ')+'</h3><strong>'+(x.drop.length?'Survey only · drop '+x.drop.join(' + '):'Floor near miss')+'</strong>'+
+    '<p>'+(x.remnant?'Remainder · '+x.remnant.split('+').join(' + '):x.drop.length?'No remaining lot':'Five stations')+'</p>'+
+    pairs([['Coarse return',dist(x.best.drop_m)],['Road gap',dist(x.road_m)],['Floor',dist(x.fit.floor_m)]])+boundaries(d.table,x.lots)+'<details><summary>Getting there</summary>'+travel(x)+'</details>';
+  choices(card,key);
+ }
+ for(const x of d.excluded)el('blocked').insertAdjacentHTML('beforeend','<p><strong>'+x.id+' · '+x.status+'</strong></p><details><summary>Getting there</summary>'+travel(x)+'</details>');
+});
+</script>
+</html>

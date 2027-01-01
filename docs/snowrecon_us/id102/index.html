@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho forest corners · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:72rem;background:#f1f3ec;color:#193632;font:16px/1.5 system-ui;overflow-wrap:anywhere;padding:1rem}
+header{color:#fff;background:#143b37;border-radius:1rem;padding:clamp(1rem,4vw,2.5rem)}
+h1,h2,h3{line-height:1.15;margin:.5rem 0}h1{font-size:clamp(2rem,6vw,3.25rem);letter-spacing:-.045em}
+header p{max-width:48rem}a{color:inherit}small{letter-spacing:.08em}main{display:grid;gap:1rem;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,29rem),1fr))}
+article,aside{background:white;padding:1.15rem;border:1px solid #d0dad3;border-radius:1rem}aside,nav{margin:1rem 0}
+button,select{font:inherit;background:white;color:inherit;padding:.6rem .9rem;border:1px solid #748d85;border-radius:.6rem;margin:.2rem}
+button[aria-pressed=true]{background:#175248;color:white}summary{cursor:pointer;padding:.6rem 0;font-weight:600}
+details,section{border-top:1px solid #d9e3da}strong{color:#934517}section{padding:.7rem 0}p{margin:.7rem 0}
+</style>
+<header><small>SNOWRECON / IDAHO · 1 JAN 2027</small>
+<h1>High corners by national forest</h1>
+<p>15 counties · 4,053 corner lots · 20 blocks reviewed. No new lead. Of 198 layouts, 172 need boundary review. Four reached 1 m lidar and all four fell short of the 150 m return.</p>
+<p>Blaine reached 106.21 m. Three Clearwater layouts reached 77.94 m and also matched operating ski land. All 48 excluded layouts appear in the last five blocks.</p>
+<details><summary>Coverage and search limits</summary>
+<p>46,988 separate parcel features in 1 km strips. Of 12,396 close enough to check, 317 lack complete elevation windows and 11 have no cell center. Butte and Lemhi remain gaps. Of the corners, 2,470 had at least five snow stations. Only 804 of 1,228 recorded-owner blocks had a provisional floor for ranking.</p>
+<p>Priority uses private strip area × height above the corner floor. A high corner can supply steep runs. As at Sweet Grass, look for a gentler connected return and road reach. Only the final footprint determines the snow floor. Steep terrain requires route and avalanche review.</p>
+<a href="../../../data/id102/README.md">Methods and ledgers</a></details></header>
+<aside><b>Summit · CD-728 + CD-729</b>
+<p>Rule 10 unresolved. None of four Deer Valley polygons matched a single UGRC parcel at 99% coverage both ways. All 24 comparisons remain incomplete.</p>
+<a href="../discretion-ut/summit-CD-729.md">Summit dossier</a> · <a href="../../../data/id102/deer.json">Measured overlaps</a></aside>
+<nav><label>Show <select><option>All</option><option>Lidar</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<p>Keep, Pass and Pin save personal notes on this device. They do not change a verdict.</p></nav>
+<main></main>
+<script>
+const main=document.querySelector('main'),filter=document.querySelector('select'),notes=JSON.parse(localStorage.getItem('id102')||'{}');
+const km=t=>`Airstrip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k} km.`;
+const measured=n=>!n?.inputs?'':`<section><b>1 m return · ${n.inputs.return_15_25_m} m</b>
+<p>${n.shortfall_m} m short. Road ${n.inputs.road_m} m. Capacity ${n.inputs.models.private_tracked.days_without_refill.toFixed(2)} days.</p>
+<p>Above 35° · ${n.steep_pct.toFixed(2)}%, longest ${n.longest_m} m. Avalanche exposure above the return ${n.exposure.avalanche_exposure.area_m2} m². Cat avoids sustained steep terrain · ${n.clear.cat?'yes':'no'}. Return · ${n.clear.return?'yes':'no'}.</p></section>`;
+function draw(cards){
+ main.replaceChildren();
+ for(const b of cards){
+ const key=b.county+'-'+b.corner,note=notes[key]||={},view=filter.value;
+ const native=b.sites.filter(s=>s.native);
+ if(view==='Lidar'?!native.length:view==='Pinned'?!note.pin:view!=='All'&&view!==note.choice)continue;
+ const el=document.createElement('article'),lots=Object.values(b.lots);
+ el.innerHTML=`<small>BLOCK ${b.rank} / ${b.kind}</small><h2>${b.county} · ${b.lots[b.corner].parcel}</h2>
+ <strong>Rule 10 · ${b.rule10}</strong>
+ <p>${lots.find(r=>r.reason)?.reason||'Parent and development entities, leases, subdivision status and operating boundaries remain unverified.'}</p>
+ <p>${lots.length} parcel features · ${b.sites.length} layouts · ${b.sites.filter(s=>s.status==='boundary review').length} on boundary hold.</p>
+ <p>Corner ${b.high_m.toFixed(2)} m · provisional floor ${b.fit.floor_m.toFixed(2)} m · n = ${b.fit.n} · r² ${b.fit.r2.toFixed(3)}</p>
+ ${native.map(s=>'<b>'+s.parts.map(i=>b.lots[i].parcel).join(' + ')+'</b>'+measured(s.native)).join('')}
+ <p>Built-on flags ${lots.filter(r=>r.built==='flag').length}, unknown ${lots.filter(r=>r.built==='unknown').length}. High-value flags ${lots.filter(r=>r.value==='flag').length}, unknown ${lots.filter(r=>r.value==='unknown').length}.</p>
+ <details><summary>Lot checks and distances</summary>${Object.entries(b.lots).map(([i,r])=>`<section><b>${r.parcel} · feature ${i}</b> ${r.duplicate_key?'Repeated parcel key. Identity unresolved.':''}
+ <p>${r.rule10}. Built-on · ${r.built}. High value · ${r.value}. ${r.neighbours.length} neighbours. Nearest mapped operating area ${r.nearest_m.toFixed(2)} m. ${r.text_signal?'Ski or club wording needs review.':''}</p>
+ ${Object.entries(r.cuts).map(([k,v])=>k+' width '+v.width_m+' m, depth '+v.depth_m+' m').join('<br>')}<p>${km(r.travel)}</p></section>`).join('')}</details>
+ <details><summary>Layout results</summary>${b.sites.map(s=>`<section>${s.parts.map(i=>b.lots[i].parcel).join(' + ')}<br>${s.rule10} · ${s.status}. ${s.sources?.join(', ')||''}
+ <p>${s.proxy_m!==undefined?'10 m proxy '+s.proxy_m+' m. ':''}Road ${s.road_m===null?'beyond 5 km':s.road_m+' m'}. ${km(s.travel)}</p></section>`).join('')}</details>
+ <p>Title, swaps, easements, winter and legal access, and sale status unknown.</p>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const btn=document.createElement('button');btn.textContent=label;
+ btn.setAttribute('aria-pressed',String(label==='Pin'?!!note.pin:note.choice===label));
+ btn.onclick=()=>{if(label==='Pin')note.pin=!note.pin;else note.choice=note.choice===label?'':label;notes[key]=note;localStorage.setItem('id102',JSON.stringify(notes));draw(cards)};
+ el.append(btn)}
+ main.append(el)}
+}
+fetch('../../../data/id102/review.json').then(r=>r.json()).then(({cards})=>{filter.onchange=()=>draw(cards);draw(cards)}).catch(()=>main.textContent='The review could not load. Please reload.');
+</script></html>

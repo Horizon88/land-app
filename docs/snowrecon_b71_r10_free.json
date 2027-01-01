@@ -1,0 +1,118 @@
+{
+  "id": "B71-L-554fc7d378123055",
+  "roadPoint": [
+    139.009268611,
+    37.304425722
+  ],
+  "ski": {
+    "631-1": {
+      "operating": [
+        2908.222213151991,
+        "須原スキー場, Suhara Ski Area",
+        "Polygon"
+      ],
+      "inactive": [
+        922.9287950849952,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ],
+      "formerSurvey": [
+        922.9287950849952,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ]
+    },
+    "631-19": {
+      "operating": [
+        2912.56553739543,
+        "須原スキー場, Suhara Ski Area",
+        "Polygon"
+      ],
+      "inactive": [
+        957.3249429952218,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ],
+      "formerSurvey": [
+        957.3249429952218,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ]
+    },
+    "675-17": {
+      "operating": [
+        2685.6687983186566,
+        "須原スキー場, Suhara Ski Area",
+        "Polygon"
+      ],
+      "inactive": [
+        1162.0607933852539,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ],
+      "formerSurvey": [
+        1162.0607933852539,
+        "Axiom (越後アクシオムスキー場)",
+        "Point"
+      ]
+    }
+  },
+  "road": [
+    6.980401429517991,
+    1080170354,
+    "70;345",
+    null
+  ],
+  "closures": [
+    [
+      532,
+      "須川～向松川",
+      139.02573432426755,
+      37.31492073485055,
+      1100,
+      "18 Dec 2026 to late April 2027",
+      1867.4442764744224
+    ],
+    [
+      533,
+      "細野",
+      139.03831622731832,
+      37.33644480959058,
+      900,
+      "24 Nov 2026 to early May 2027",
+      4388.28559840453
+    ]
+  ],
+  "sources": [
+    [
+      "Suhara partial opening · 30 Dec 2026",
+      "https://www.suhara-ski.com/2026/12/9283.html",
+      "cdb5b802dc4cf3108f5bb26545fe11a0a67d7fa6e0be8dc74ce162a00d63fe72"
+    ],
+    [
+      "Suhara 2026–27 trail map",
+      "https://www.suhara-ski.com/gelande.html",
+      "22773b8b97e9de04642b5991df6e98a775e855ae8af15812a6d0d7d6ca2c317a"
+    ],
+    [
+      "Niigata prefectural restrictions · Chūetsu, pins 532 and 533",
+      "https://www.niigata-kotukisei.jp/regulation?area=2",
+      "e69b22b0bbd36bff64372d7c0560439e47287ee3d37b77110c77985cc97dd4d3"
+    ],
+    [
+      "Uonuma regional road notices",
+      "https://www.pref.niigata.lg.jp/site/uonuma-seibi/dourojouhou.html",
+      "9856967b0781a48681aadea5b0f36d36449d2e802af2d1a12614a14357aca01e"
+    ],
+    [
+      "Uonuma municipal plowing standards",
+      "https://www.city.uonuma.lg.jp/page/108364.html",
+      "90a89e35ee51f2c49a14ff3439bafbfb6a741d55792c17053741929838991e7b"
+    ],
+    [
+      "Niigata winter plan · FY2025",
+      "https://www.pref.niigata.lg.jp/uploaded/attachment/470157.pdf",
+      "25c3618becc4056b264311e2959b6cfb2cccce05d616730a706dbb47e4e66dac"
+    ]
+  ]
+}
