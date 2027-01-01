@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absaroka & Oregon · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#anchor article{border-top:4px solid #be743e}
+</style>
+<header><div><small>SnowRecon / Field review 93</small><h1>Absaroka & Oregon</h1>
+<p>Wyoming recovery check and private return routes in the Oregon Cascades</p></div></header>
+<main>
+<nav><a href="#wy">Absaroka</a><a href="#or">Oregon</a><a href="../private90/index.html">Prior checks</a><a href="summary.json">Exact figures</a></nav>
+<h2 id="wy">Absaroka</h2>
+<p>The return clears 150 m. There is no qualifying uphill route and capacity falls 0.7379763813512632 days short of three.</p>
+<section id="anchor"></section>
+<h2 id="or">Oregon Cascades</h2>
+<p>Only mapped private land enters this 10 m shortlist. Earlier checks included public land. The three earlier batches are shown separately.</p>
+<section id="ranges"></section>
+<h2>Oregon native lidar</h2><p id="note"></p><section id="results"></section><details><summary id="holds"></summary><div id="gaps"></div></details>
+<p><a href="../warners-east-cascades/index.html">Deschutes pair and earlier WEC checks</a> · <a href="../south-cascades/index.html">South Cascades ledger</a></p>
+<h2>Carbon County</h2><p>The recorded instrument remains in the manual batch. Public access is closed under the 1998 easement. The single lot remains preferred.</p>
+<h2>Resort and club exclusions</h2><div id="blocked"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+const flag=x=>{
+ const values=x&&typeof x==='object'?Object.values(x):[x];
+ return values.includes(true)?'flagged':values.every(v=>v===false)?'no flag':'unknown';
+};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon93:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+function native(where,r){
+ const card=el(where).appendChild(document.createElement('article'));
+ card.innerHTML='<small>'+r.region+' · '+r.source+'</small><h3>'+r.id+'</h3><strong>'+r.status+' · '+r.missed.join(', ')+'</strong>'+
+ pairs([['15–25° return',r.return_m+' m'],['Return margin',(r.return_m-150)+' m'],['Above floor',r.vertical+' m'],['Snow floor',r.floor+' m'],['Capacity',r.days+' days'],['Road gap',r.road+' m'],['Cat avoids steep cells',r.cat?'Yes':'No'],['Return avoids steep cells',r.clear?'Yes':'No']])+
+ '<details><summary>Terrain and land checks</summary>'+pairs([['Over 35°',r.steep+'%'],['Longest steep run',r.longest+' m'],['Exposure above return',r.exposure==null?'Unknown':r.exposure+' m²'],['Built on',flag(r.built)],['High value',flag(r.value)]])+
+ '<p>'+r.classification.replaceAll('_',' ')+' · Resort or club status '+r.rule10+'.</p><p>Sale status, easements, deed and exchange limits, legal access and winter service remain unknown.</p></details>'+
+ '<details><summary>Getting there</summary>'+pairs(Object.entries(labels).map(([k,label])=>[label,r.travel[k]+' km']))+'</details>';
+ choices(card,r.id);
+}
+fetch('summary.json').then(r=>r.json()).then(d=>{
+ native('anchor',d.anchor);
+ const aside=el('anchor').appendChild(document.createElement('aside'));
+ aside.innerHTML='<small>Adjoining land</small><h3>Ownership unverified</h3><p>Neither adjoining record supplies an owner. No same-owner addition qualifies for testing.</p>'+
+ d.neighbors.map(n=>'<p><b>'+n.lot+'</b><br>'+n.edge_m+' m of shared boundary. PAD-US maps '+n.pad_fee_fringe_m2+' m² of the '+n.fringe_m2+' m² adjoining strip as public fee land.</p>').join('')+'<p>Each strip extends 50 m from the original parcel. The map cannot establish title.</p>';
+ for(const [region,r] of Object.entries(d.ranges)){
+  const a=el('ranges').appendChild(document.createElement('article'));
+  a.innerHTML='<h3>'+region+'</h3>'+pairs([['Private endpoints',r.count],['Checked',r.checked],['Anchor parcels',r.anchors],['Native checks',r.measured]])+
+   '<details><summary>Earlier batches and outcomes</summary>'+pairs([...Object.entries(r.previous).map(([s,n])=>[s.split('/')[0],n]),...Object.entries(r.outcomes).map(([s,n])=>[s.replaceAll('_',' '),n])])+'</details>';
+ }
+ el('note').textContent=d.native.length+' complete lidar measurements. All missed at least one gate. No layout qualified for 5 m discretion.';
+ for(const r of d.native)native('results',r);
+ el('holds').textContent=d.pending.length+' layouts awaiting lidar';
+ for(const x of d.pending){
+  const item=el('gaps').appendChild(document.createElement('details'));
+  const counts=x.required?' · USGS missing '+x.missing+' of '+x.required+' cells':'';
+  const dog=x.dogami?' · DOGAMI missing '+x.dogami.missing+' of '+x.dogami.required+' analysis cells':'';
+  item.innerHTML='<summary>'+x.id+'</summary><p>'+x.status.replaceAll('_',' ')+counts+dog+'</p>'+pairs(Object.entries(labels).map(([k,label])=>[label,x.travel[k]+' km']));
+ }
+ el('blocked').textContent=d.excluded.length?d.excluded.map(r=>r.id+' · '+r.status).join(' / '):'No confirmed operating-land intersections in the reviewed layouts. Affiliation remains unverified.';
+}).catch(()=>el('note').textContent='Review unavailable. Open the exact figures above.');
+</script>
+</html>
