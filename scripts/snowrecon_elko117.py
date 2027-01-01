@@ -245,6 +245,7 @@ def corners():
                 "candidate": False,
                 "discretion": False,
                 "prior_floor": f["status"],
+                "centroid": [f["lon"],f["lat"]],
                 "n": f["n"],
                 "r2": f["r2"],
                 "floor_m": f["floor_m"],
@@ -318,6 +319,8 @@ def windows(records):
 
 
 def publish():
+    import snowrecon_dossiers
+
     records = log()
     assert json.loads((W / "cal.log").read_text().splitlines()[-1]) == load(
         "s2p90/control"
@@ -345,6 +348,8 @@ def publish():
             "lidar_bytes": 0,
         },
     )
+
+    snowrecon_dossiers.install(D / "index.html")
 
 
 if __name__ == "__main__":

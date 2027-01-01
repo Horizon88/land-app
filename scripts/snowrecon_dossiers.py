@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "elko117": "corners windows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
@@ -108,6 +109,8 @@ def records(name, source):
 
 
 def location_for(name, x, transform):
+    if name == "elko117" and "bbox" in x:
+        return grid_shape(dict(epsg=4326, bounds=x["bbox"]))
     if name == "mt96":
         shapes = json.loads((US / name / "polygons.json").read_text())
         return {
@@ -243,6 +246,11 @@ def build_us():
                     label = " + ".join(label)
                 else:
                     label = str(x.get("id") or x.get("root") or x.get("lot") or key)
+                if name == "elko117":
+                    if source == "windows":
+                        label = f"Survey window · ELKO117-AK-{key}"
+                    else:
+                        label = f"Elko · ELKO117-NV-{x['index']}"
                 if window:
                     label = "Survey window · " + label
                 if name == "site87" and key.startswith("base-"):

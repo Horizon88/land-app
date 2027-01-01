@@ -46,7 +46,9 @@ article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
 article details{border-top:1px solid #dde6de}
 header details{background:white;padding:0 1rem;border-radius:.65rem}
 </style>
-<body>
+<body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-elko117"><a href="../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+
 <header><small>SNOWRECON / 1 JAN 2027</small>
 <h1>Elko and Alaska<br>Data availability</h1>
 <aside><section>NEVADA<h2>58 corners held</h2>11 Ruby · 16 East Humboldt · 31 Independence. Ownership remains unverified.</section>
@@ -67,6 +69,7 @@ function travel(d){
 const yes=x=>x==null?'unknown':x?'yes':'no'
 function card(group,key,row,body){
  const article=document.createElement('article'),id=group+'-'+key,storage='elko117:'+id
+ article.dataset.layout='ELKO117-'+(group==='ak'?'AK-'+({kenai:1,matsu:2,anchorage:3})[key]:'NV-'+key)
  article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
  article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
  <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
@@ -89,7 +92,7 @@ async function show(){
  const [windows,rows]=await Promise.all(['windows','corners'].map(k=>fetch(k+'.json').then(r=>r.json())))
  for(const r of windows){
   const title={kenai:'Kenai Peninsula',matsu:'Mat-Su',anchorage:'Anchorage'}[r.window]
-  card('ak',r.window,{...r,label:'Alaska · '+r.date},`<h2>${title}</h2>
+  card('ak',r.window,{...r,label:'AK coverage area · '+r.date},`<h2>${title}</h2>
   <p><b>${r.dem} native DEM products</b> · ${r.lpc} point-cloud records</p>
   <p>Owner-class field · ${r.parcel_class_source}<br>At least six stations · ${r.stations}</p>
   <details open><summary>Snow stations within 60 km</summary>

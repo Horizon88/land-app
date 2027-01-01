@@ -40,6 +40,18 @@ const root=path.resolve('docs');
       assert.match(await page.locator('body').innerText(),/169.3211669921875/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.doesNotMatch(await page.locator('body').innerText(),/undefined|NaN/);
+      await page.waitForFunction(()=>document.querySelectorAll('main article a.plot-open').length===61);
+      const links=await page.locator('main article a.plot-open').evaluateAll(nodes=>nodes.map(a=>a.href));
+      assert.equal(new Set(links).size,61);
+      assert.equal(await page.locator('article[data-group=ak] a.plot-open').count(),3);
+      if(width===390){
+        const open=page.locator('#nv-1 a.plot-open');
+        const target=new URL(await open.getAttribute('href'),page.url());
+        await open.click();
+        await page.waitForSelector('#snowRegionTab');
+        assert.equal(await page.locator('#snowRegionTab').inputValue(),target.hash.slice('#snowrecon-'.length));
+        await page.waitForFunction(id=>document.querySelector('.snow-progress')?.textContent.includes(id),target.searchParams.get('plot'));
+      }
       assert.deepEqual(errors,[]);
       console.log(width,'OK');
       await page.close();
