@@ -3,6 +3,10 @@
 from native117 import *
 
 
+def maplink(key):
+    return f"{key} [Open on map](../../docs/index.html?plot=D-us-ut117-{key}#snowrecon-dossier-us-ut117)"
+
+
 def table():
     rows = get117("corners")
     results = get117("measured")
@@ -25,7 +29,7 @@ def table():
                 map(
                     str,
                     [
-                        r["block"],
+                        maplink(r["layouts"][0]["key"] if r["layouts"] else r["block"]),
                         r["county"],
                         r["anchor"],
                         ", ".join(same) or "—",
@@ -58,7 +62,7 @@ def table():
                 str(x) if x is not None else "—"
                 for x in [
                     j,
-                    k,
+                    maplink(k),
                     " + ".join(v["lots"]),
                     v.get("r_median_m"),
                     v.get("r_p90_m"),
@@ -101,7 +105,7 @@ def table():
             + "|".join(
                 str(x) if x is not None else "—"
                 for x in [
-                    k,
+                    maplink(k),
                     marked("built"),
                     marked("high"),
                     r.get("vertical_m"),

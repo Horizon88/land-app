@@ -647,6 +647,9 @@ def build_us():
     (OUT / "us-ut110.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     reports.update(
         {
+            "us-weber-230070012-triple": "us-weber117",
+            "us-weber-230070012-triple-freeze": "us-weber117",
+            "us-ut117": "us-ut117",
             "us-wy109": "us-near-miss-wy",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",

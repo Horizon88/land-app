@@ -119,6 +119,8 @@ def build():
             + "\n\n[Request log](../../../data/ut117/pace.json) · [Utah forest corners](../../../data/ut117/forest.md)\n\n"
         )
         pages[ext] = text.replace(marker, intro + marker)
+    from snowrecon_dossiers import navigation
+    pages["html"] = navigation(report.DOC / (BASE + ".html"), pages["html"])
     return pages
 
 

@@ -7,8 +7,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>{
  const u=new URL(r.request().url());
- if(!['/docs/snowrecon_us/report-ready/weber-230070012-triple-freeze.html'].includes(u.pathname))return r.abort();
- return r.fulfill({path:path.resolve('.'+u.pathname)});
+ if(u.host!=='land.test'||!u.pathname.startsWith('/docs/'))return r.abort();
+ if(!require('node:fs').existsSync('.'+u.pathname))return r.fulfill({status:404});
+  return r.fulfill({path:path.resolve('.'+u.pathname)});
  });
  await page.goto('https://land.test/docs/snowrecon_us/report-ready/weber-230070012-triple-freeze.html');
  const rows=page.locator('article');
@@ -32,6 +33,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert((await rows.first().innerText()).includes('174.94580078125'));
  assert((await rows.last().innerText()).includes('High total'));
  assert.deepEqual(errors,[]);
+ if(width===390){
+   const link=page.locator('.dossier a.plot-open').first();
+   await link.waitFor({timeout:5000});
+   assert.match(await link.innerText(),/Open on map/);
+   await link.click();
+   await page.waitForSelector('#snowRegionTab',{timeout:10000});
+   assert.equal(await page.locator('#snowRegionTab').inputValue(),'dossier-us-weber117');
+   assert.match(await page.locator('.snow-progress').textContent(),/D-us-weber117-230070012-230070013-230070039/);
+   await page.getByText('Not a lead · unranked survey',{exact:true}).waitFor({timeout:5000});
+ }
  console.log(width,'OK');
  }
  }finally{await browser.close()}
