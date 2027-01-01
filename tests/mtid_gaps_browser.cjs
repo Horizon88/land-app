@@ -50,7 +50,7 @@ async function checkGaps(browser, deck = 'mtid-gaps', width = 390) {
     if (sites) {
       const profile=page.locator('.assembly-profile').first();
       await profile.waitFor();
-      assert.ok((await profile.innerText()).includes('Site 1'));
+      assert.equal(await profile.locator('strong').first().innerText(), 'Source profile · Reference assembly');
       await profile.locator('.assembly-evidence summary').click();
       const winter=page.locator('.winter-access');
       assert.match(await winter.innerText(),/Winter access · unknown/);

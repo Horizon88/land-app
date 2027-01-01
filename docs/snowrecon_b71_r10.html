@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Large parcel survey · SnowRecon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 20px;
+      max-width: 1080px;
+      background: #f5f6ef;
+      color: #142e2b;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      font-size: clamp(35px, 5vw, 60px);
+    }
+    header {
+      color: #48675a;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      font-size: 12px;
+      margin: 8px 0 20px;
+    }
+    a {
+      color: #135a60;
+    }
+    aside {
+      border-left: 4px solid #ab5c22;
+      background: #faebd5;
+      padding: 12px;
+      margin: 16px 0;
+    }
+    select,
+    button,
+    #open {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #9bad9e;
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 44px;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    button {
+      font-size: 14px;
+      border-bottom: 4px solid var(--ink);
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+    }
+    #open {
+      display: block;
+      text-align: center;
+      background: #174a40;
+      color: white;
+      text-decoration: none;
+      font-weight: 650;
+      margin: 12px 0;
+    }
+    #layers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    svg {
+      width: 100%;
+      background: #122e31;
+      border-radius: 10px;
+    }
+    path {
+      vector-effect: non-scaling-stroke;
+      stroke-width: 2;
+      fill: none;
+    }
+    article {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    article > * {
+      min-width: 0;
+    }
+    details {
+      border-top: 1px solid #b7c6b9;
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #summary {
+      color: #863311;
+      font-weight: bold;
+    }
+    #towns {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    small {
+      display: block;
+      margin: 8px 0;
+      color: #405b55;
+    }
+    footer {
+      margin: 14px 0;
+    }
+    @media (max-width: 740px) {
+      article {
+        display: block;
+      }
+      body {
+        padding: 14px;
+      }
+    }
+  </style>
+  <header>SNOWRECON / JAPAN &nbsp; · &nbsp; SURVEY 10</header>
+  <h1>Where a lift might fit</h1>
+  <p id="counts"></p>
+  <aside id="flag"></aside>
+  <details>
+    <summary id="gainTitle"></summary>
+    <p>
+      These sets stopped at lift gain. The other gates have not all been
+      checked. No exception has been granted. The ranked list below covers
+      confirmed misses separately.
+    </p>
+    <ol id="gains"></ol>
+  </details>
+  <label for="pick">Survey result and nearest misses</label>
+  <select id="pick"></select>
+  <article>
+    <section>
+      <svg
+        id="map"
+        viewBox="0 0 440 350"
+        role="img"
+        aria-label="Parcel shapes, north up"
+      ></svg>
+      <div id="layers"></div>
+      <small id="key"></small>
+      <a id="open">Open in Plot Swipe →</a>
+    </section>
+    <section>
+      <h2 id="summary"></h2>
+      <div id="facts"></div>
+      <details id="free">
+        <summary>
+          Resort boundaries, winter roads and sources · 1 Jan 2027
+        </summary>
+        <div id="evidence"></div>
+      </details>
+      <details>
+        <summary>Neighbours, access crossings and measured line</summary>
+        <div id="detail"></div>
+      </details>
+    </section>
+  </article>
+  <details>
+    <summary>Municipal census and stops</summary>
+    <details>
+      <summary id="capTitle">Native search limits</summary>
+      <div id="caps"></div>
+    </details>
+    <p>
+      Counts show straight 300 m witnesses inside the 10 m inset, by one, two
+      and three lots. Each lot counts once at its first stop. Missing building
+      or winter sports data holds the remaining lots. An unproved line stays
+      unresolved.
+    </p>
+    <div id="towns"></div>
+  </details>
+  <details>
+    <summary>How to read these results</summary>
+    <p>
+      The screen covers pinned archives only. The search stays within each
+      municipal archive. Missing tiles, untested directions and cross-border
+      combinations remain unresolved. Coarse relief includes an 18 m buffer and
+      cannot reject a site. The native relief ceiling of 145 m allows for the 5
+      m return discretion.
+    </p>
+    <p>
+      The lift must gain 80 m over 300–1,200 m with 10 m clearance, average
+      8–27°, pitch at most 30° and cross-slope at most 8°. Return thresholds are
+      150 m median and 135 m lower quartile with 12 of 16 votes. One return
+      deficit of at most 5 m can qualify only if everything else passes. Over
+      35° needs terrain review. A road-only miss beyond 1,000 m is road review.
+      小樽 remains wait and 伊達 remains hold.
+    </p>
+    <p>
+      Shares use lots inside scope. Rankings use the controlling gap divided by
+      the tested limit, with 30° for downhill pitch. A close miss on one test
+      can have other problems. Multiple sets can share the same failed
+      alignment. US lidar and lead diligence do not apply. No parcel title
+      grouping or registry checks.
+    </p>
+    <p>
+      Sources include the Ministry of Justice public-coordinate cadastre, GSI
+      DEM1A and road centre lines, MLIT G02 climate meshes and forest layers,
+      OpenSkiMap, ESA WorldCover 2021 and © OpenStreetMap contributors via
+      Geofabrik. Routing uses the local Chubu extract and excludes unverified
+      connectors. Road categories do not establish rights over connecting lots.
+    </p>
+    <a href="snowrecon_b71_r10_free.json">Free checks and source hashes</a> ·
+    <a href="snowrecon_b71_r10.json">Site evidence</a> ·
+    <a href="snowrecon_b71_r10_census.json">Census and source pins</a> ·
+    <a href="snowrecon_b71_r10_ledger.json">Trials and replay</a>
+  </details>
+  <script type="module">
+    import { facts, flag } from "./snowrecon_b71_r10.js";
+    const $ = (id) => document.getElementById(id),
+      add = (p, tag, text) => {
+        const a = document.createElement(tag);
+        a.textContent = text;
+        p.append(a);
+        return a;
+      };
+    const data = await (await fetch("snowrecon_b71_r10.json")).json();
+    $("counts").textContent =
+      Object.entries(data.counts)
+        .map(([k, n]) => n.toLocaleString("en-US") + " " + k)
+        .join(" · ") + " · Survey only. No lead until registry review.";
+    $("flag").textContent = flag;
+    $("gainTitle").textContent =
+      data.gains.length + " lift gain near misses · 魚沼市 · pending";
+    for (const g of data.gains) {
+      const li = add(
+        $("gains"),
+        "li",
+        g.shape.slice(0, 12) +
+          " · " +
+          g.verdict +
+          " · lift gain " +
+          g.actual +
+          " m, " +
+          g.margin +
+          " m short of 80 m",
+      );
+      li.title = g.shape;
+    }
+    const free = await (await fetch("snowrecon_b71_r10_free.json")).json();
+    const evidence = $("evidence");
+    add(
+      evidence,
+      "p",
+      "OpenSkiMap · shortest distance from each whole lot in metres (UTM 54N). Suhara’s trail map shows its runs, not title boundaries. The former area is a point in both OpenSkiMap and the earlier survey.",
+    );
+    for (const [lot, t] of Object.entries(free.ski))
+      add(
+        evidence,
+        "p",
+        lot +
+          " · " +
+          t.operating[1] +
+          " polygon " +
+          t.operating[0] +
+          " m · " +
+          t.inactive[1] +
+          " point " +
+          t.inactive[0] +
+          " m",
+      );
+    add(
+      evidence,
+      "p",
+      "No mapped resort subdivision found. The land-use layers cannot establish control by a club or developer. Historical boundaries and assessed value are unknown.",
+    );
+    add(
+      evidence,
+      "p",
+      "The GSI point is " +
+        free.road[0] +
+        " m from the OSM way tagged 70/345 (小出守門線 / 細野魚沼田中停車場線). It has no winter service tag. Uonuma’s 10 cm dispatch standard applies to municipal roads. The older prefectural plan gives general criteria only.",
+    );
+    for (const [pin, name, , , length, period, distance] of free.closures)
+      add(
+        evidence,
+        "p",
+        "Route 70 · " +
+          name +
+          " · " +
+          length +
+          " m closed all day, " +
+          period +
+          ". Restriction marker " +
+          pin +
+          " lies " +
+          distance +
+          " m in a straight line from the GSI point. Detour via Route 252.",
+      );
+    add(
+      evidence,
+      "p",
+      "Markers are not section boundaries. These notices do not establish whether the approach is open.",
+    );
+    for (const [label, url] of [
+      ...free.sources,
+      ["OSM road segment", "https://www.openstreetmap.org/way/" + free.road[1]],
+      ["Former-area survey", "snowrecon_b71_r6.html#B71-R6-3c8ed6f366d6"],
+    ])
+      add(add(evidence, "p", ""), "a", label).href = url;
+    data.rows.forEach(
+      (d, i) =>
+        (add(
+          $("pick"),
+          "option",
+          i + 1 + " · " + d.name + " · " + d.reason + " · " + d.id.slice(-5),
+        ).value = d.id),
+    );
+    const inks = {
+      Lot: "#91c6ab",
+      Set: "#f0faf4",
+      Line: "#ffb14b",
+      Road: "#6fd2fa",
+      Access: "#a0bfff",
+      Gap: "#ff6d57",
+      Return: "#f4f289",
+      Cat: "#75f6d7",
+      Runout: "#eb9cdd",
+      Base: "#fff",
+    };
+    function draw(d) {
+      const features = {
+        Lot: d.members,
+        Set: [d.geometry],
+        Line: d.line ? [{ coordinates: d.line }] : [],
+        Road: d.road.geometry ? [d.road.geometry] : [],
+        Access: d.gate ? [{ coordinates: d.gate.line }] : [],
+        Gap: d.gate
+          ? [
+              {
+                coordinates: [
+                  [d.point, d.gate.line[0]],
+                  [d.gate.line.at(-1), d.gate.target],
+                ],
+              },
+            ]
+          : [],
+        Return: d.vote?.reference?.length
+          ? [{ coordinates: d.vote.reference }]
+          : [],
+        Cat: d.hazard ? [{ coordinates: d.hazard.cat.path }] : [],
+        Runout: d.hazard
+          ? Object.values(d.hazard.segments)
+              .filter((t) => t.longest.length)
+              .map((t) => ({ coordinates: t.longest }))
+          : [],
+        Base: [{ coordinates: [d.point, d.point] }],
+      };
+      const parts = (g) =>
+        typeof g[0]?.[0] === "number" ? [g] : g.flatMap(parts);
+      const map = $("map");
+      map.replaceChildren();
+      $("layers").replaceChildren();
+      const paths = Object.fromEntries(
+        Object.entries(features).map(([k, gs]) => [
+          k,
+          gs.flatMap((g) => parts(g.coordinates)),
+        ]),
+      );
+      const pts = [
+          ...paths.Lot.flat(),
+          ...paths.Access.flat(),
+          ...paths.Gap.flat(),
+          ...paths.Runout.flat(),
+        ],
+        x = pts.map((t) => t[0]),
+        y = pts.map((t) => t[1]),
+        u = Math.min(...x),
+        v = Math.max(...y),
+        a = Math.max(...x) - u,
+        b = v - Math.min(...y),
+        f = Math.cos((v * Math.PI) / 180),
+        s = Math.min(390 / (a * f), 300 / b);
+      const ns = "http://www.w3.org/2000/svg";
+      for (const [name, color] of Object.entries(inks)) {
+        const group = document.createElementNS(ns, "g");
+        map.append(group);
+        group.id = "g" + name;
+        for (const line of paths[name]) {
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute(
+            "d",
+            line
+              .map(
+                ([lon, lat], i) =>
+                  (i ? "L" : "M") +
+                  (220 + s * f * (lon - u - a / 2)) +
+                  "," +
+                  (175 + s * (v - lat - b / 2)),
+              )
+              .join(" "),
+          );
+          p.setAttribute("stroke", color);
+          if (name === "Lot") {
+            p.style.fill = color;
+            p.style.fillOpacity = 0.18;
+          }
+          if (name === "Gap") p.style.strokeDasharray = "4 3";
+          if (name === "Base") {
+            p.style.strokeWidth = 8;
+            p.style.strokeLinecap = "round";
+          }
+          group.append(p);
+        }
+        const btn = add($("layers"), "button", name);
+        btn.style.setProperty("--ink", color);
+        btn.setAttribute("aria-pressed", "true");
+        btn.onclick = () => {
+          group.style.display = group.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", String(!group.style.display));
+        };
+      }
+      $("key").textContent =
+        "North up · " +
+        (d.lift ? "tested alignment" : "room witness only") +
+        (d.hazard
+          ? ". Line shows the T-bar. Dashed gaps are unverified. Runout shows the longest modelled tracks."
+          : ". Road clipped to parcel view. Runout unknown, no qualifying route.");
+    }
+    function render() {
+      const d =
+        data.rows.find((t) => t.id === location.hash.slice(1)) || data.rows[0];
+      $("pick").value = d.id;
+      draw(d);
+      $("summary").textContent = d.name + " · " + d.verdict;
+      $("facts").replaceChildren();
+      $("free").hidden = d.id !== free.id;
+      facts(d, free)
+        .slice(1)
+        .forEach((t) => add($("facts"), "p", t));
+      $("detail").replaceChildren();
+      for (const [k, n] of Object.entries(d.warnings))
+        add($("detail"), "p", k + " · " + (n == null ? "unknown" : n + " m²"));
+      for (const [k, n] of Object.entries(d.lift || {}))
+        if (typeof n === "number") add($("detail"), "p", k + " · " + n);
+      if (d.hazard) {
+        const more = $("detail");
+        add(
+          more,
+          "p",
+          "Smaller combinations · 10 m inset span and limiting margin",
+        );
+        for (const t of d.land.subsets)
+          add(
+            more,
+            "p",
+            t.group
+              .map(
+                (i) =>
+                  Object.values(d.land.lots).filter((p) => p.member)[
+                    d.group.indexOf(i)
+                  ].number,
+              )
+              .join(" + ") +
+              " · " +
+              t.span +
+              " m · " +
+              (t.reason
+                ? t.reason + " by " + t.margin + "°"
+                : 300 - t.span + " m short"),
+          );
+        add(
+          more,
+          "p",
+          "The 25° cat routing grid checks individual moves. The independently sampled route profile below uses different spacing. Terrain and avalanche exposure still need field review.",
+        );
+        for (const [k, t] of Object.entries(d.hazard.segments))
+          add(
+            more,
+            "p",
+            k +
+              " · potential avalanche reach " +
+              t.raw.reachedM +
+              " m, " +
+              t.open.reachedM +
+              " m excluding forest. " +
+              t.missing +
+              " missing route cells. " +
+              (t.void ? "Catchment touches missing data." : "") +
+              " Release area " +
+              t.raw.releaseM2 +
+              " m². " +
+              (t.profile
+                ? "Resampled peak " + t.profile.maxDegrees + "°."
+                : ""),
+          );
+        add(more, "p", "Operating within 15 km");
+        for (const [m, n] of d.rule10.areas)
+          add(more, "p", n + " · " + m + " m");
+        add(
+          more,
+          "p",
+          "Parcel numbers · " +
+            d.land.unplaced +
+            " m of the access line outside placed lots. Crossings include the unverified gaps.",
+        );
+        for (const [id, t] of Object.entries(d.land.lots))
+          add(
+            more,
+            "p",
+            t.number +
+              " (" +
+              id.slice(0, 8) +
+              ") · " +
+              (t.member
+                ? "site"
+                : (t.gap <= 5 ? "neighbour" : "access only") +
+                  (t.stop ? " · " + t.stop : "")) +
+              " · " +
+              t.area +
+              " m² · gap " +
+              t.gap +
+              " m · shared " +
+              t.shared +
+              " m · overlap " +
+              t.overlap +
+              " m²" +
+              (t.strip ? " (strip)" : "") +
+              (t.narrow ? " · narrow" : "") +
+              " · access " +
+              t.access +
+              " m including " +
+              t.mapped +
+              " m mapped",
+          );
+      }
+      $("open").href = "index.html?plot=" + d.id + "#snowrecon-b71-largelot";
+      document.body.dataset.ready = d.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = render;
+    $("capTitle").textContent =
+      data.caps.length + " sets reached the lift search limit";
+    for (const x of data.caps)
+      add(
+        $("caps"),
+        "p",
+        x.shape.slice(0, 16) +
+          " · " +
+          x.tested +
+          " of " +
+          x.available +
+          " fits tested. Best tested median " +
+          x.bestMedian +
+          " m. Remaining fits unresolved.",
+      );
+    const c = await (await fetch("snowrecon_b71_r10_census.json")).json();
+    render();
+    for (const [k, t] of Object.entries(c.towns))
+      add(
+        $("towns"),
+        "p",
+        k +
+          " " +
+          t.name +
+          " · " +
+          (!t.file
+            ? "no matching archive"
+            : (t.missing.length
+                ? "held for " + t.missing.join(", ")
+                : [1, 2, 3].map((n) => t.room[n] || 0).join(" / ")) +
+              " · " +
+              Object.entries(t.flags)
+                .map(
+                  ([n, x]) =>
+                    n +
+                    " " +
+                    x +
+                    " (" +
+                    ((100 * x) / t.inside).toFixed(2) +
+                    "%)",
+                )
+                .join(", ")),
+      );
+  </script>
+</html>
