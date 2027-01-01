@@ -1,10 +1,196 @@
-# MT-O19 · terrain gates met (steep review); open: boundary survey, legal access, winter service, avalanche review, indirect control, deed limits and sale
+# MT-O19 · terrain gates met (steep review); open: boundary survey, legal access, winter service, avalanche review, permit boundary, indirect control, deed limits and sale
 
 Ravalli County · Montana · O19-A · 1 January 2027
 
-Lots 14 + 15 retain a 172.4990234375 m return on native lidar. The gap to a mapped road is 179.29998685675005 m. Most of that gap crosses other land, and the onward route includes seasonal terrain. Public passage is unknown.
+10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.
 
-[Base pin](https://www.google.com/maps?q=46.618113149809176,-113.85640817673554) · [Return head](https://www.google.com/maps?q=46.61827333355912,-113.84999028006011) · [Ravalli Q03 audit](#floor) · [Source log](o19/requests.json)
+[Base pin](https://www.google.com/maps?q=46.618113149809176,-113.85640817673554) · [Return head](https://www.google.com/maps?q=46.61827333355912,-113.84999028006011) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)
+
+## Capacity choice · 10 + 11 + 14 + 15 + N7
+
+The five lots give the most modeled private days among the tested layouts for four people without refill. The three-lot loop remains a smaller option with the same return and road gap. On both, 15 carries the short loop and 11 supplies the summit. The [long ascent](o19/block/high-2.json) avoids sustained slopes over 35°. The five lots have 12.317153444829101% above 35° and a longest sustained section of 177.97770542341368 m. The steep ground remains a warning.
+
+|Measure|Pair|Triple|Five lots|
+|---|---|---|---|
+|Return m|172.4990234375|172.4990234375|172.4990234375|
+|Supported m|197.19800184183623|214.22558973246123|214.22558973246123|
+|Private days|6.011474827264323|9.015862373340758|11.299598532890144|
+|Gap m|179.29998685675005|179.29998685675005|179.29998685675005|
+|D8 m²|184|184|184|
+|Floor m|1907.3879356581638|1907.3879356581638|1907.3879356581638|
+|Start margin m|90.30957410746123|90.30957410746123|90.30957410746123|
+|Full relief m|588.6629638671875|605.6905517578125|677.235595703125|
+|Above 35° %|16.333567580229563|13.694917163439623|12.317153444829101|
+|Longest steep m|177.97770542341368|177.97770542341368|177.97770542341368|
+
+The chosen set has 44 qualifying stops out of 248,287. All measurements use [native USGS centre samples](o19/block/basin/native.json). The 1997.697509765625 m start clears both the route floor and the five-lot floor. Both fits use the same eight stations, r² 0.4661805576253947. No station change or discretion is involved.
+
+Getting there from the five-lot footprint, straight-line km · airstrip 7.5, public airport 17.1, airline airport 36.6, major airport 389.5, town 23.9, city of 50,000 people 30.1, city of 100,000 people 281.6. [All seven fields and gate outcomes](o19/block/results.json).
+
+## Access from the actual stop
+
+The straight gap is on O19-A and public parcels. The [recorded class checks](o19/block/witnesses.json) identify X2 and X3 as public. Together they account for 177.47948354008807 m outside the pair. The state public map covers 177.4670637777222 m of the connector. Its 0.01241976236588016 m difference does not disconnect the route. A public parcel does not establish permission for vehicles.
+
+|Crossing|Length m|Recorded class|Source|Right|
+|---|---|---|---|---|
+|15|1.8205033160965618|same_block O19-A|MT DNRC|no_record_found|
+|X2|3.66470287543744|public|MT DNRC|no_record_found|
+|X3|173.81478066465064|public|MT DNRC|no_record_found|
+
+Across the connector and onward approach, O19-A covers 1.8205033160965618 m, public parcels 8929.577202475612 m, other recorded blocks 11055.598511569347 m and unresolved records 3915.507133919994 m. The onward approach fails the same-block check. The first unresolved crossings are X8 and X9, where the recorded comparison differs from the public map. X10 is the first confirmed other-owner crossing. The [complete crossing ledger](o19/block/walk.json) lists segment offsets, exact metres, public overlap, class and right for every interval. X43 denotes unresolved records. No continuous right of passage was found. The [historical triple approach](o19/original/roads.json) starts elsewhere.
+
+|Segment|TIGER|Length m|Winter|
+|---|---|---|---|
+|1|S1400|6056.109414282571|unresolved|
+|2|S1740|123.08518154625635|unresolved|
+|3|S1400|3811.0144362158203|unresolved|
+|4|S1500|1540.02101406875|unresolved|
+|5|S1740|1464.2070915243658|unresolved|
+|6|S1400|10714.436804011704|unresolved|
+|7|S1200|14.329422773943365|published service|
+
+The [endpoint approach](o19/approach/roads.json) has 23708.873941649468 m without verified service, including 4961.527840086892 m near a seasonal classification on segment 1. Only the last 14.329422773943365 m has published MDT service. County inventory and maintenance proximity cannot establish all-season rights.
+
+## Pre-report checks · 1 January 2027
+
+|Check|Evidence and remaining limits|
+|---|---|
+|Recorded class and deed limits|One recorded block. Timber or resource company suggested, legal form unknown. [BLM section comparison](o19/block/patents.json) found no match in the limited GLO archive. Prior GLO 401 respected. [MLRS and USFS project layers](o19/block/title.json) show no mapped acquisition, historic sales or exchange intersection. No patent image established deed terms. Reservations unknown.|
+|Easements and rights|[Lot and route overlays](o19/block/overlay.json) give 0 m² per retained lot, 0 m on each perimeter and 0 m on the descent, cat track and summit route for NCED, MTNHP, MSDI, PAD-US, county cadastral easements and BLM ROW. Unmapped rights and restrictions unknown.|
+|Winter and passage|[USFS and MVUM](o19/block/layers.json) each timed out twice. UTC on 1 January for roads 13:18:34, 13:18:55 and MVUM 13:19:15, 13:19:35. Both static map indexes returned 403. The USFS grant layer was unavailable. BLM ROW coverage was 0 m across all eight segments. No continuous right established.|
+|For sale|[Stevensville and Florence pages](o19/block/pages.json) had no exact parcel tokens and no visible price markers. County listing search returned 429. [Four snapshots](o19/block/listings.json) had no points within 250 m of any of the five lots. Sale status unknown.|
+|Resort or club|[OpenSkiMap](o19/block/ski.json) shows two operating areas and 24 runs within 25 km. Nearest mapped features in the search window include a run at 19013.160177576257 m. Nearest area 19667.385108182287 m. Nearest lift 56230.46996172695 m. [Both reference points](o19/block/operator-check.json) differ in entity and mailing tuple. [Direct control](o19/block/control.json), IRS, subdivision, plats, built and high-value flags are negative. Actual operating bases, parent companies, development LLCs and private club control remain unknown. The [permit layer](o19/block/permit.json) covers Oregon. Local USFS permit-boundary distance in metres is unknown.|
+|Avalanche review · unresolved|[184 m² native D8 sources](o19/block/hazard.json) range from 30.003150939941406° to 41.27516555786133°. Of the 184 cells, 146 face west, 33 southwest and 5 northwest. Mean mapped canopy is 45.73913043478261% on the 2024 request. Source-to-entry drops span 0.1065673828125 to 23.2998046875 m. The highest source drops 0.601806640625 m to its own entry. This does not establish stability or runout.|
+
+Survey remains open. [PAD-US widths](o19/basin/upper-boundary.json) of 7.694867581083468 m on 11, 14.544010113868987 m on 14 and 6.0274863683827595 m on 15 required trimming. The separate SMA trim on 14 remains. [N7](o19/block/extra/upper-boundary.json) retains a 4.670358239848291 m wide, 4.666927846209763 m deep overlap under the 5 m rule.
+
+## Connected sets around the return
+
+The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. The other 58 are screening estimates only, at most 8.202177766256947 modeled days before checking route connectivity. They are not final site results.
+
+|Replay|Floor / start margin m|Return / supported m|Days / gap m|D8 m²|
+|---|---|---|---|---|
+|[14 + 15](o19/block/stop-1.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 197.19800184183623|6.011474827264323 / 179.29998685675005|[184](o19/block/route-1.json)|
+|[10 + 11 + 14 + 15 + N7](o19/block/stop-2.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|11.299598532890144 / 179.29998685675005|[184](o19/block/route-2.json)|
+|[10 + 11 + 14 + 15](o19/block/stop-3.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.220211069809984 / 179.29998685675005|[184](o19/block/route-3.json)|
+|[03a + 10 + 11 + 14 + 15](o19/block/stop-4.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.220211069809984 / 179.29998685675005|[184](o19/block/route-4.json)|
+|[03b + 10 + 11 + 14 + 15](o19/block/stop-5.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.220211069809984 / 179.29998685675005|[184](o19/block/route-5.json)|
+|[10 + 11 + 14 + 15 + N10](o19/block/stop-6.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.220211069809984 / 179.29998685675005|[184](o19/block/route-6.json)|
+|[10 + 11 + 14 + 15 + N9](o19/block/stop-7.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.220211069809984 / 179.29998685675005|[184](o19/block/route-7.json)|
+|[11 + 14 + 15 + N7](o19/block/stop-8.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.095249836420917 / 179.29998685675005|[184](o19/block/route-8.json)|
+|[03a + 11 + 14 + 15 + N7](o19/block/stop-9.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.095249836420917 / 179.29998685675005|[184](o19/block/route-9.json)|
+|[03b + 11 + 14 + 15 + N7](o19/block/stop-10.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 214.22558973246123|10.095249836420917 / 179.29998685675005|[184](o19/block/route-10.json)|
+|[03a + 10 + 14 + 15 + N7](o19/block/stop-11.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 197.19800184183623|8.492406281961348 / 179.29998685675005|[184](o19/block/route-11.json)|
+|[03b + 10 + 14 + 15 + N7](o19/block/stop-12.json)|1907.3879356581638 / +90.30957410746123|172.4990234375 / 197.19800184183623|8.492406281961348 / 179.29998685675005|[184](o19/block/route-12.json)|
+
+## All crossing intervals
+
+Distances start at zero on each segment. Segment 0 is the connector. Each entry uses the DNRC comparison and [state map](o19/block/layers.json). For every interval, no_record_found means no confirmed public passage in these sources. The last highway segment has published service but the cadastral crossing is unresolved.
+
+|Segment · lot|From / to m|Length m|Public map m|Status / right|
+|---|---|---|---|---|
+|0 · 15|0 / 1.8205033160965618|1.8205033160965618|0.0|same_block / no_record_found|
+|0 · X2|1.8205033160965618 / 5.485206191534002|3.66470287543744|3.6522831129597355|public / no_record_found|
+|0 · X3|5.485206191534002 / 179.29998685618463|173.81478066465064|173.81478066476245|public / no_record_found|
+|1 · X3|0 / 157.28172322148475|157.28172322148475|157.28172322148475|public / no_record_found|
+|1 · X2|157.28172322148475 / 894.277257688007|736.9955344665223|736.9955344665223|public / no_record_found|
+|1 · X3|894.277257688007 / 1032.2325493211063|137.95529163309925|137.9552916331968|public / no_record_found|
+|1 · X4|1032.2325493211063 / 4759.7351042966975|3727.502554975591|3727.502554975529|public / no_record_found|
+|1 · X5|4759.7351042966975 / 5296.401935879376|536.6668315826782|536.6668315825156|public / no_record_found|
+|1 · X4|5296.401935879376 / 6056.109414284939|759.707478405563|759.7074784056925|public / no_record_found|
+|2 · X4|0 / 123.08518154623174|123.08518154623174|123.08518154623174|public / no_record_found|
+|3 · X4|0 / 385.5968378028798|385.5968378028798|385.59683780282666|public / no_record_found|
+|3 · X6|385.5968378028798 / 1107.3542871059194|721.7574493030396|721.7574493032257|public / no_record_found|
+|3 · X7|1107.3542871059194 / 1408.0211494396708|300.6668623337514|300.6668623337131|public / no_record_found|
+|3 · X6|1408.0211494396708 / 1434.4227037854002|26.401554345729437|26.401554345634977|public / no_record_found|
+|3 · X7|1434.4227037854002 / 1661.467496949155|227.04479316375478|227.04479316370598|public / no_record_found|
+|3 · X6|1661.467496949155 / 1787.7278153957732|126.26031844661816|126.260318446571|public / no_record_found|
+|3 · X8|1787.7278153957732 / 2427.6457971913132|639.9179817955401|639.9179817955065|unknown / no_record_found|
+|3 · X9|2427.6457971913132 / 2437.079545186487|9.43374799517369|9.26672727417057|unknown / no_record_found|
+|3 · X10|2437.079545186487 / 2670.196357624322|233.11681243783505|0.0|other_owner / no_record_found|
+|3 · X11|2670.196357624322 / 3155.5975891866915|485.4012315623695|0.0|other_owner / no_record_found|
+|3 · X12|3155.5975891866915 / 3811.0144362164447|655.4168470297532|0.0|other_owner / no_record_found|
+|4 · X12|0 / 84.05191051946207|84.05191051946207|0.0|other_owner / no_record_found|
+|4 · X11|84.05191051946207 / 1540.0210140668316|1455.9691035473695|0.0|other_owner / no_record_found|
+|5 · X11|0 / 769.1273065283344|769.1273065283344|0.0|other_owner / no_record_found|
+|5 · X13|769.1273065283344 / 1179.9102093556867|410.78290282735225|0.0|other_owner / no_record_found|
+|5 · X14|1179.9102093556867 / 1464.2070915243103|284.2968821686236|0.0|other_owner / no_record_found|
+|6 · X14|0 / 193.39735897918715|193.39735897918715|0.0|other_owner / no_record_found|
+|6 · X15|193.39735897918715 / 195.46447783172852|2.0671188525413697|0.0|other_owner / no_record_found|
+|6 · X14|195.46447783172852 / 338.794826207149|143.3303483754205|0.0|other_owner / no_record_found|
+|6 · X15|338.794826207149 / 398.1585106665147|59.363684459365686|0.0|other_owner / no_record_found|
+|6 · X16|398.1585106665147 / 626.4950880703906|228.33657740387588|0.0|other_owner / no_record_found|
+|6 · X17|626.4950880703906 / 632.499130371715|6.004042301324375|0.0|other_owner / no_record_found|
+|6 · X18|632.499130371715 / 850.1386911789012|217.63956080718629|0.0|other_owner / no_record_found|
+|6 · X19|850.1386911789012 / 1070.589784525349|220.4510933464477|0.0|other_owner / no_record_found|
+|6 · X20|1070.589784525349 / 1365.085587777861|294.49580325251213|0.0|other_owner / no_record_found|
+|6 · X21|1365.085587777861 / 1420.0394864462808|54.9538986684197|0.0|other_owner / no_record_found|
+|6 · X22|1420.0394864462808 / 1615.15369006928|195.11420362299918|0.0|other_owner / no_record_found|
+|6 · X23|1615.15369006928 / 1637.238843706398|22.085153637118083|0.0|other_owner / no_record_found|
+|6 · X24|1637.238843706398 / 1725.7753826952214|88.5365389888234|0.0|other_owner / no_record_found|
+|6 · X23|1725.7753826952214 / 1730.9676012285183|5.192218533296909|0.0|other_owner / no_record_found|
+|6 · X24|1730.9676012285183 / 1826.6888410381657|95.72123980964739|0.0|other_owner / no_record_found|
+|6 · X25|1826.6888410381657 / 1900.7862350558237|74.09739401765796|0.0|other_owner / no_record_found|
+|6 · X26|1900.7862350558237 / 1963.273602554479|62.48736749865543|0.0|other_owner / no_record_found|
+|6 · X25|1963.273602554479 / 2072.740695074392|109.46709251991297|0.0|other_owner / no_record_found|
+|6 · X27|2072.740695074392 / 2295.278481472555|222.537786398163|0.0|other_owner / no_record_found|
+|6 · X28|2295.278481472555 / 2305.9106631164827|10.632181643927652|0.0|other_owner / no_record_found|
+|6 · X29|2305.9106631164827 / 2527.8505288871247|221.93986577064197|0.0|other_owner / no_record_found|
+|6 · X30|2527.8505288871247 / 2625.578876821041|97.72834793391621|0.0|other_owner / no_record_found|
+|6 · X31|2625.578876821041 / 2632.0148518180463|6.43597499700536|0.0|other_owner / no_record_found|
+|6 · X30|2632.0148518180463 / 2710.8653538286967|78.85050201065042|0.0|other_owner / no_record_found|
+|6 · X31|2710.8653538286967 / 2730.1321928832094|19.26683905451273|0.0|other_owner / no_record_found|
+|6 · X30|2730.1321928832094 / 2769.5401690513354|39.40797616812597|0.0|other_owner / no_record_found|
+|6 · X31|2769.5401690513354 / 2791.9314125843184|22.391243532983026|0.0|other_owner / no_record_found|
+|6 · X30|2791.9314125843184 / 2821.919898801028|29.98848621670959|0.0|other_owner / no_record_found|
+|6 · X31|2821.919898801028 / 2839.2897268072184|17.369828006190346|0.0|other_owner / no_record_found|
+|6 · X32|2839.2897268072184 / 2916.3182939430444|77.02856713582605|0.0|other_owner / no_record_found|
+|6 · X33|2916.3182939430444 / 2943.263177388662|26.944883445617506|0.0|other_owner / no_record_found|
+|6 · X32|2943.263177388662 / 2975.2804891428323|32.01731175417035|0.0|other_owner / no_record_found|
+|6 · X33|2975.2804891428323 / 3000.8979920767897|25.61750293395744|0.0|other_owner / no_record_found|
+|6 · X32|3000.8979920767897 / 3003.1462332085903|2.248241131800569|0.0|other_owner / no_record_found|
+|6 · X33|3003.1462332085903 / 3061.1885849120767|58.042351703486474|0.0|other_owner / no_record_found|
+|6 · X32|3061.1885849120767 / 3068.088235762657|6.899650850580201|0.0|other_owner / no_record_found|
+|6 · X33|3068.088235762657 / 3079.03820379739|10.949968034733047|0.0|other_owner / no_record_found|
+|6 · X32|3079.03820379739 / 3103.425613763976|24.387409966585892|0.0|other_owner / no_record_found|
+|6 · X33|3103.425613763976 / 3223.6550770796684|120.22946331569256|0.0|other_owner / no_record_found|
+|6 · X32|3223.6550770796684 / 3335.210027670445|111.55495059077657|0.0|other_owner / no_record_found|
+|6 · X34|3335.210027670445 / 3351.318071874024|16.108044203579084|0.0|other_owner / no_record_found|
+|6 · X32|3351.318071874024 / 3359.8960482970533|8.577976423029213|0.0|other_owner / no_record_found|
+|6 · X34|3359.8960482970533 / 3388.670384983609|28.77433668655567|0.0|other_owner / no_record_found|
+|6 · X32|3388.670384983609 / 3391.1008591648106|2.430474181201589|0.0|other_owner / no_record_found|
+|6 · X34|3391.1008591648106 / 3488.796055414559|97.69519624974828|0.0|other_owner / no_record_found|
+|6 · X35|3488.796055414559 / 3530.429639580909|41.633584166350374|0.0|other_owner / no_record_found|
+|6 · X34|3530.429639580909 / 3550.898768444881|20.469128863971946|0.0|other_owner / no_record_found|
+|6 · X36|3550.898768444881 / 3610.8786117482173|59.97984330333611|0.0|other_owner / no_record_found|
+|6 · X35|3610.8786117482173 / 3654.078446142083|43.199834393865785|0.0|other_owner / no_record_found|
+|6 · X36|3654.078446142083 / 3750.784396284838|96.70595014275477|0.0|other_owner / no_record_found|
+|6 · X37|3750.784396284838 / 4260.379513676892|509.59511739205436|0.0|other_owner / no_record_found|
+|6 · X38|4260.379513676892 / 4293.224746649364|32.84523297247142|0.0|other_owner / no_record_found|
+|6 · X37|4293.224746649364 / 4334.980432826104|41.75568617674071|0.0|other_owner / no_record_found|
+|6 · X38|4334.980432826104 / 4692.8980057496465|357.91757292354214|0.0|other_owner / no_record_found|
+|6 · X39|4692.8980057496465 / 5588.884109970213|895.9861042205666|0.0|other_owner / no_record_found|
+|6 · X40|5588.884109970213 / 5952.708898543934|363.824788573721|0.0|other_owner / no_record_found|
+|6 · X41|5952.708898543934 / 5958.058798513311|5.349899969376565|0.0|other_owner / no_record_found|
+|6 · X42|5958.058798513311 / 6283.026012555905|324.9672140425946|0.0|public / no_record_found|
+|6 · X43|6283.026012555905 / 6295.21651793248|12.190505376574947|0.0|unknown / no_record_found|
+|6 · X42|6295.21651793248 / 6755.424611598465|460.20809366598496|0.0|public / no_record_found|
+|6 · X43|6755.424611598465 / 9157.79724547361|2402.372633875145|0.0|unknown / no_record_found|
+|6 · X44|9157.79724547361 / 9258.372713478551|100.57546800494129|0.0|other_owner / no_record_found|
+|6 · X45|9258.372713478551 / 9358.9514903026|100.57877682404796|0.0|other_owner / no_record_found|
+|6 · X46|9358.9514903026 / 9459.549293955472|100.59780365287224|0.0|other_owner / no_record_found|
+|6 · X47|9459.549293955472 / 9472.064311712333|12.515017756861198|0.0|other_owner / no_record_found|
+|6 · X48|9472.064311712333 / 9558.984246622094|86.91993490976165|0.0|other_owner / no_record_found|
+|6 · X49|9558.984246622094 / 9636.702288078077|77.71804145598253|0.0|other_owner / no_record_found|
+|6 · X50|9636.702288078077 / 9715.029962958883|78.32767488080572|0.0|other_owner / no_record_found|
+|6 · X51|9715.029962958883 / 9793.967205666146|78.93724270726307|0.0|other_owner / no_record_found|
+|6 · X52|9793.967205666146 / 9873.560190408853|79.5929847427069|0.0|other_owner / no_record_found|
+|6 · X43|9873.560190408853 / 10640.580672796708|767.0204823878557|0.0|unknown / no_record_found|
+|6 · X53|10640.580672796708 / 10644.1944442964|3.613771499691211|0.0|other_owner / no_record_found|
+|6 · X43|10644.1944442964 / 10714.436804012772|70.24235971637245|0.0|unknown / no_record_found|
+|7 · X43|0 / 14.329422773332062|14.329422773332062|0.0|unknown / no_record_found|
+
+[Metered sources](o19/block/requests.json) · [Disk and scratch](o19/block/disk.json) · [Screening method](o19/block/README.md)
 
 ## The smallest block and the higher-capacity triple
 
@@ -16,7 +202,7 @@ Each [footprint fit](o19/basin/fits.json) and [15 alone](o19/route-fit.json) use
 
 The pair supports 6.011474827264323 modeled private days for four people without refill. Adding 11 raises capacity to 9.015862373340758 days without lengthening the return. Its earlier cat clearance was negative. The new [summit tracks](o19/summits.json) exclude sustained steep cells before routing. The triple now has a 3556.7396077558983 m ascent peaking at 24.994779882572892°. The [short loop](o19/route-1.json) peaks at 24.81593183689832° in both directions. No sustained section over 35° on either track. The steep share remains a warning.
 
-The D8 screen finds 184 m² of potential source terrain in the 30–50° band draining within 50 m of the descent. Maximum slope 41.27516555786133°, drop 0.601806640625 m. Avalanche review remains unresolved. This calculation does not model runout.
+The D8 screen finds 184 m² of potential source terrain in the 30–50° band draining within 50 m of the descent. Maximum slope 41.27516555786133°, drop 0.601806640625 m from the highest source, maximum entry drop 23.2998046875 m. Avalanche review remains unresolved. This calculation does not model runout.
 
 ## Historical and native measurements
 
@@ -112,23 +298,23 @@ Each table shows [historical figures and native changes](o19/comparison.json). A
 |Descent clear|True|True|0|
 |D8 m²|179|184|5|
 
-## Public checks · 1 January 2027
+## Earlier pair checks · 1 January 2027
 
 |Pair check|Finding|
 |---|---|
-|[Cadastral class](o19/class.json)|One resource-sector LLC signal. Exact legal status and beneficial control unknown.|
+|[Cadastral class](o19/class.json)|Timber or resource company suggested. Legal form and beneficial control unknown.|
 |[Operating screen](o19/control.json)|No direct entity, reference mailing, IRS, resort polygon, subdivision, built or high-value flag. [OpenSkiMap](o19/ski.json) has one area and 18 runs within 25 km. Nearest run 21540.246815239065 m. Nearest lift 56230.46996172695 m.|
 |[Point comparison](o19/operator-check.json)|No entity or mailing match to the operating point parcel at 22171.985790400253 m. Actual base, affiliate and club control unknown. [Permit search](o19/permits.json) did not establish a boundary distance.|
 |[Land and reservations](o19/title.json)|No mapped federal exchange, acquisition, historic patent or right-of-way intersection found. Title, deed limits and reservations unknown.|
 |Easement maps|NCED, Montana conservation and PAD-US easement layers each intersect zero square metres. Unmapped restrictions unknown.|
 |[Sale snapshots](o19/listings.json)|No point within 250 m of either lot in four snapshots. Current availability unknown.|
-|[Crossing rights](o19/crossing.json)|The gap starts on 15 for 1.820503316096562 m. Other recorded blocks account for two crossings of 173.8147806646506 and 3.664702875437441 m. No public right found on any of the three. Winter passage unknown.|
+|[Crossing rights](o19/crossing.json)|The gap starts on 15 for 1.820503316096562 m. Public parcels outside O19-A account for two crossings of 173.8147806646506 and 3.664702875437441 m. No public right found on any of the three. Winter passage unknown.|
 
 ## Two distinct winter approaches
 
 The [historical triple](o19/original/roads.json) started the approach on a different road. Its 16241.50146694703 m without confirmed winter service replays at 16241.501455927595 m. The straight [separation from the stop](o19/original/site.json) is 2152.980106283864 m. That point cannot stand in for the pair’s nearest road.
 
-From the [actual stop connector](o19/approach/site.json), 177.47948354008807 m lies outside the pair. Beyond the connector, the [TIGER approach](o19/approach/roads.json) has 23708.873941649468 m without confirmed service before MDT coverage. The first segment has 4961.527840086892 m near a seasonal classification. County maintenance proximity does not establish winter service. USFS roads and MVUM timed out for [both the original](o19/original/rights.json) and [the new approach](o19/approach/rights.json).
+From the [actual stop connector](o19/approach/site.json), 177.47948354008807 m lies outside the pair on public parcels. Beyond the connector, the [TIGER approach](o19/approach/roads.json) has 23708.873941649468 m without confirmed service before MDT coverage. The first segment has 4961.527840086892 m near a seasonal classification. County maintenance proximity does not establish winter service. USFS roads and MVUM timed out for [both the original](o19/original/rights.json) and [the new approach](o19/approach/rights.json).
 
 |Approach|TIGER|Metres|Winter|
 |---|---|---|---|
