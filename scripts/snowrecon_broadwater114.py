@@ -345,12 +345,11 @@ def window(k):
     return g, p, z, rio.Affine(1, 0, x + col, 0, -1, Y - row)
 
 
-def flow():
+def flow(layouts=None):
     import snowrecon_exposure as ex
     from rasterio.features import geometry_mask
 
-    for j in [0, 8]:
-        v = old[j]
+    for j, v in (layouts or {0: old[0], 8: old[8]}).items():
         g, p, z, t = window(v["id"])
         line = a.transform(f, sh.LineString(v["routes"]["return"]["line"]["polyline"]))
         target = geometry_mask([line.buffer(50, quad_segs=64)], z.shape, t, invert=True)

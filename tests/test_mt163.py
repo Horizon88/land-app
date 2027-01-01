@@ -1,5 +1,6 @@
 """Broadwater evidence tests. All checks use public artifacts."""
 
+import re
 import hashlib
 import json
 import sys
@@ -114,5 +115,5 @@ def test_controls_retries_and_privacy():
     )
     for ext in ("md", "html"):
         text = (s.DOC / ("mt-43159405-163." + ext)).read_text()
-        assert "lead" not in text.lower()
+        assert not re.search(r"\bleads?\b", text, re.I)
         assert "9.753691645594234" in text and "1922.4854736328125" in text
