@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah stop review · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#152e31;font:16px/1.5 system-ui}header{background:#123739;color:white;padding:26px 5%}header div,nav,main{max-width:1000px;margin:auto}h1{font-size:clamp(28px,5vw,48px);margin:6px 0;letter-spacing:-.04em}h2{font-size:19px;line-height:1.35;margin:.5em 0}small{font-weight:650;letter-spacing:.09em}header small,header a{color:#a4e6ce}nav{display:flex;flex-wrap:wrap;gap:10px;padding:18px 12px;align-items:center}input{max-width:100%;flex:1;min-width:140px}main{display:grid;gap:14px;padding:0 12px 50px;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));align-items:start}article{border-radius:14px;background:white;padding:18px;overflow-wrap:anywhere;border:1px solid #d3dfd9}article small,a{color:#126252}p{margin:10px 0}.metric{font-variant-numeric:tabular-nums;font-size:20px;font-weight:650}details{font-size:14px;margin:14px 0}summary{cursor:pointer}button,input,select{font:inherit;color:inherit;background:white;padding:9px 13px;min-height:44px;border:1px solid #99b5aa;border-radius:8px}button{margin-right:7px;cursor:pointer}button[aria-pressed=true]{background:#145856;color:white}.held{border-top:5px solid #d38b31}.warn{color:#844908}strong{display:block}header p{max-width:60ch}
+</style>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; UTAH &nbsp; / &nbsp; 01 JAN 2027</small>
+<h1>Utah · four anchors</h1>
+<p>30 layouts checked · 1,081 queued. Wasatch starts 139.37 m above its floor. Resort control and a connected ownership block remain unresolved.</p>
+<a href="../../../data/ut114/README.md">Wasatch checklist</a> · <a href="../../../data/ut114/ledger.md">Stop table</a></div></header>
+<nav><select aria-label="Show"><option>All</option><option>Pinned</option><option>Keep</option><option>Pass</option></select><span id="count"></span></nav>
+<main>Loading Utah evidence…</main>
+<script>
+const main=document.querySelector('main'),filter=document.querySelector('select');
+const prefs=JSON.parse(localStorage.getItem('ut114')||'{}');
+fetch('../../../data/ut114/cards.json').then(r=>r.json()).then(cards=>{
+ function render(){
+  main.replaceChildren();
+  for(const card of cards){
+   const k=card.key,m=prefs[k]||{},f=filter.value;
+   if(f!=='All'&&!m[f==='Pinned'?'Pin':f])continue;
+   const e=document.createElement('article'),[_,county,id]=k.split('|');
+   const line=(s,tag='p',cl='',parent=e)=>{const el=document.createElement(tag);el.textContent=s;el.className=cl;parent.append(el);return el};
+
+   const a=card.inside,floor=card.fit;
+   e.className='held';
+   line(county+' · Terrain diagnostic','small');
+   line(id.split('+').join(' + '),'h2');
+   line(card.reason,'p','metric');
+   line(a.return_m+' m return · '+a.road_m+' m to mapped road');
+   if(!card.status.startsWith('not a lead'))line('Block · '+card.block.replaceAll('_',' ')+'. Access rights and resort control unresolved.','strong','warn');
+   for(const [lot,v] of Object.entries(card.flags)){
+     line(lot+' · '+(v.building?'built-on flag':'building unknown')+(v.subdivision?' · subdivision':'')+(v.high_assessed_value===true?' · high total':' · density comparison unavailable'));
+   }
+   const d=line('','details');line('1 m evidence and travel','summary','',d);
+   line(card.endpoints+' stops · '+card.qualifying+' at 150 m or more · '+card.near_count+' in reach within 5 m below target','p','',d);
+   line('Start '+a.start_m+' m · floor '+floor.floor_m+' m · '+floor.n+' stations · r² '+floor.r2,'p','',d);
+   line('Start margin '+card.margin_m+' m · '+card.above_within+' qualifying stops within reach starting at or above the floor.','p','',d);
+   line('Earlier return '+card.prior.return_m+' m'+(card.prior.short_m>0?' · short by '+card.prior.short_m+' m':'')+' · prior vertical '+card.prior.vertical_m+' m · native maximum above floor '+card.native.vertical_m+' m.','p','',d);
+   line(card.native.steep_pct.toFixed(3)+'% above 35° · prior steep section '+card.prior_longest_steep_m+' m. Avalanche review unresolved.','p','',d);
+   line(floor.stations.join(' · '),'p','',d);
+   line('Distances in km · '+Object.entries(card.travel).map(([a,b])=>a+' '+b).join(' · '),'p','',d);
+   for(const label of ['Keep','Pass','Pin']){
+    const b=line(label,'button');b.setAttribute('aria-pressed',!!m[label]);
+    b.onclick=()=>{if(label!=='Pin')m[label==='Keep'?'Pass':'Keep']=false;m[label]=!m[label];prefs[k]=m;localStorage.setItem('ut114',JSON.stringify(prefs));render()};
+   }
+   main.append(e);
+  }
+  document.querySelector('#count').textContent=main.children.length+' layouts';
+ }
+ filter.onchange=render;render()
+}).catch(()=>main.textContent='Unable to load Utah evidence. Open the crossing table above.')
+</script></html>
