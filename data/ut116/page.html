@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weber · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#182e30;font:16px/1.52 system-ui,sans-serif}header{color:white;background:#123d40}header>div,main{max-width:1024px;margin:auto;padding:24px}small,.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}header small{color:#a7dfce}h1,h2,h3,p{margin:0 0 12px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(28px,5vw,44px);margin-top:10px}h2{font-size:23px;margin-top:32px}h3{font-size:17px}header p{color:#f7dbab;max-width:65ch}a{color:#126057}header a{color:#c7eee5}.stats,nav{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.stats strong{font-size:26px;display:block}.stats div{font-size:13px;color:#e0efed}.scroll{overflow:auto;margin:12px 0;max-width:100%;border:1px solid #d4dfd9;border-radius:10px}table{width:100%;border-collapse:collapse;background:white;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:10px 12px;min-width:95px;max-width:320px;overflow-wrap:anywhere;border-bottom:1px solid #dfe6e0}th{background:#e1eae5}tr:last-child td{border:0}tr:nth-child(even){background:#fafbf9}figure,article{background:white;margin:0;padding:18px;border-radius:14px;border:1px solid #d4dfd9}figure{display:grid;gap:18px;grid-template-columns:1fr 1fr;align-items:center}figcaption{color:#405b59}figcaption b{display:block;color:#863e1d;font-size:22px}svg{display:block;width:100%}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}article{border-top:4px solid #447e71;overflow-wrap:anywhere}article small{color:#35635d}article h3{margin-top:8px}.warn{color:#894213}button,select{font:inherit;padding:9px 13px;min-height:44px;border-radius:8px;background:white;border:1px solid #89a69c;color:#143e3e;cursor:pointer}button{margin-right:8px}button[aria-pressed=true]{color:white;background:#145957}summary{cursor:pointer;font-weight:650}details{margin:12px 0;font-size:14px}nav{padding:12px 0}.detail{margin-top:18px}p{max-width:80ch}#evidence{padding-bottom:40px}@media(max-width:650px){header>div,main{padding:16px}figure{grid-template-columns:1fr;gap:6px}.stats{gap:14px}.stats strong{font-size:21px}td,th{min-width:85px}}
+</style>
+<header><div><small>SnowRecon · Utah &nbsp; / &nbsp; 01 Jan 2027</small>
+<h1>Weber · terrain gates met</h1><p>Open: Rule 10, title, passage, winter service, sale and avalanche review.</p>
+<div class="stats"><div><strong>174.95 m</strong>Return</div><div><strong>405.72 m</strong>Road gap</div><div><strong>21.30</strong>Days</div></div>
+<nav><a href="#evidence">Site evidence</a><a href="#layouts">Layouts</a><a href="weber-230070012-triple.md">Full tables</a></nav>
+</div></header>
+<main>
+<figure><div>PROFILE</div><figcaption><small>Return · 1 m elevation samples</small><b>13,876 m² near the finish</b>Most potential source terrain drains toward the final 93.32 m, shaded orange. The model does not establish avalanche safety.</figcaption></figure>
+<section id="layouts"><h2>Layout review</h2><p>Rule 10 unresolved. Three private crossings. Winter access unknown. Buttons save personal choices locally and do not change the terrain assessment.</p>
+<nav><select aria-label="Show"><option>All</option><option>Pinned</option><option>Keep</option><option>Pass</option></select><span id="count"></span></nav><div id="cards"></div></section>
+<section id="evidence">EVIDENCE</section></main>
+<script>
+const data=LAYOUTS,root=document.querySelector('#cards'),filter=document.querySelector('select');
+const prefs=JSON.parse(localStorage.getItem('weber116')||'{}');
+function render(){
+ root.replaceChildren();
+ for(const c of data){
+  const key=c.key,choice=prefs[key]||{},f=filter.value;
+  if(f!=='All'&&!choice[f==='Pinned'?'Pin':f])continue;
+  const box=document.createElement('article');
+  function line(text,tag='p',parent=box){
+   const elem=document.createElement(tag);elem.textContent=text;parent.append(elem);return elem;
+  }
+  line(c.reason,'small');line(c.lots.join(' + '),'h3');
+  if(c.stop){
+   line(c.stop.return_m+' m return · '+c.stop.road_m+' m road gap');
+   line('Start '+c.stop.start_m+' m · floor '+c.fit.floor_m+' m · margin '+c.margin_m+' m');
+  }else line('Unmeasured · no terrain verdict');
+  line('Built flags · '+c.built.join(', ')).className='warn';
+  line('High total · '+c.high.join(', ')+'. Others unknown.').className='warn';
+  if(c.stop){
+   const d=line('','details');line('Stations, steepness and travel','summary',d);
+   line(c.fit.n+' stations · r² '+c.fit.r2+' · '+c.fit.stations.join(', '),'p',d);
+   line((c.steep_m2==null?'Prior steep area unknown':c.steep_m2+' m² above 35°')+'. Avalanche review unresolved.','p',d);
+   line('Distances in km · '+Object.entries(c.travel).map(([k,v])=>k+' '+v).join(' · '),'p',d);
+  }
+  for(const name of ['Keep','Pass','Pin']){
+   const b=line(name,'button');b.setAttribute('aria-pressed',!!choice[name]);
+   b.onclick=()=>{if(name!=='Pin')choice[name==='Keep'?'Pass':'Keep']=false;choice[name]=!choice[name];prefs[key]=choice;localStorage.setItem('weber116',JSON.stringify(prefs));render()};
+  }
+  root.append(box);
+ }
+ document.querySelector('#count').textContent=root.children.length+' layouts';
+}
+filter.onchange=render;render();
+</script></html>
