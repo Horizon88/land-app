@@ -64,7 +64,8 @@ def test_scope():
         ]:
             assert token in text
     prior = ["sweetgrass", "sweetgrass-rule7", "sweetgrass-rule10", "site87", "site93"]
-    # Combined path and byte digest of the tracked #642 evidence.
+    # Combined path and byte digest of the #642 evidence with #697 navigation
+    # and the #720 KML export. All 38 files remain byte-pinned.
     digest = hashlib.sha256()
     for file in sorted(
         x
@@ -77,7 +78,7 @@ def test_scope():
         )
     assert (
         digest.hexdigest()
-        == "df990ffb3ca151b818f99ff02d1828925343d9402d68ee117f1a981a9f25af0b"
+        == "8916575834e6fbeb7ed0bba428f7acbaa34b792ab26e5b4ad2930ccd0b96f776"
     )
 
 

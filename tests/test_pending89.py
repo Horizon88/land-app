@@ -103,6 +103,11 @@ def test_no_unverified_promotion():
         t["missing"] and t["decision"] == "pending_lidar_final"
         for t in gaps["grids"].values()
     )
+    # #697 added only the dossier navigation. Pin its exact bytes.
+    page = "docs/snowrecon_us/site87/index.html"
+    assert Path(page).read_bytes() == subprocess.check_output(
+        ["git", "show", "0cd42ba69:" + page]
+    )
     assert not subprocess.check_output(
         [
             "git",
@@ -111,6 +116,7 @@ def test_no_unverified_promotion():
             "2baa96f64",
             "--",
             "docs/snowrecon_us/site87",
+            ":(exclude)" + page,
             "scripts/snowrecon_search_gate2.py",
             "scripts/snowrecon_us_gates.py",
             "data/snowrecon_us_lidar_claims.json",

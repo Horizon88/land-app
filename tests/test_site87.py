@@ -104,6 +104,17 @@ def test_read_only():
     page = "docs/snowrecon_us/review84/index.html"
     original = subprocess.check_output(["git", "show", "ef10e5af:" + page])
     assert re.sub(rb"<!-- dossier -->.*?<!-- /dossier -->\n", b"", Path(page).read_bytes(), flags=re.S) == original
+    # Pin #697 navigation as well as checking the underlying report above.
+    assert Path(page).read_bytes() == subprocess.check_output(
+        ["git", "show", "0cd42ba69:" + page]
+    )
+    # #720 is an export only. Against the pinned JSON the 52 ring positions
+    # agree at 8 decimals. Max shift 0.641193 mm, union symmetric difference
+    # 2.5797224836453294 m² (EPSG:32612). Keep JSON as the control input.
+    export = "docs/snowrecon_us/sweetgrass/sweetgrass.kml"
+    assert Path(export).read_bytes() == subprocess.check_output(
+        ["git", "show", "488aa5852:" + export]
+    )
     assert not subprocess.check_output(
         [
             "git",
@@ -117,5 +128,6 @@ def test_read_only():
             "scripts/snowrecon_us_gates.py",
             "docs/snowrecon_us/review84",
             ":(exclude)" + page,
+            ":(exclude)" + export,
         ]
     )
