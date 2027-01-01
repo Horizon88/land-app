@@ -375,6 +375,20 @@ def build_us():
     (OUT / "us-ut109.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     # Replays identify the original DEM windows. These extents show the
     # coverage of the measurement, never the outline of the holding.
+    # Run 111 uses report-local lot aliases. Keep each exact set tied
+    # to its own county's published DEM, including pending queue rows.
+    windows = dict(records("idwa111", "audit.grids"))
+    rows = []
+    def add_window(county, lots):
+        rows.append(dict(id=str(len(rows)+1),label="Survey window · "+" + ".join(lots),
+                         geometry=grid_shape(windows[county]["info"])))
+    for county, block in records("idwa111", "blocks"):
+        for layout in block["cases"]:
+            add_window(county,layout.split("+"))
+    for _, item in records("idwa111", "queue"):
+        add_window(item["county"],item["lots"])
+    reports["us-idwa111"]="us-idwa111"
+    (OUT/"us-idwa111.json").write_text(json.dumps(rows,separators=(",",":"))+"\n")
     for name in ("idwa110", "stops110"):
         rows = []
         if name == "idwa110":

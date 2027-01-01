@@ -119,7 +119,7 @@ for (const [i, row] of entries.entries()) {
   if (row.plot) byKey.set(row.plot, i);
   if (name === "us-site91") byKey.set(row.label.split(" ").at(-1), i);
   const label = row.label.split(" · ").at(-1);
-  if (label.length >= 6 && (!byKey.has(lotKey(label)) || targets[row.plot]))
+  if ((name==="us-idwa111" || name==="us-return-cascades" || label.length >= 6) && (!byKey.has(lotKey(label)) || targets[row.plot]))
     byKey.set(lotKey(label), i);
   if (name === "us-gate76d" && label.split("+").length === 2)
     byKey.set(label.split("|")[0], i);
@@ -176,7 +176,7 @@ function match(el) {
       keys.push(key);
     }
   }
-  if (name === "us-ut110") {
+  if (name === "us-ut110" || name==="us-ut111") {
     const county = el.querySelector("small").textContent.split(" · ")[0];
     return (
       parcels["UT|" + county + "|" + lotKey(header)] ??
@@ -239,7 +239,7 @@ function refresh() {
     card.querySelector(":scope > .plot-open,:scope > .plot-missing")?.remove();
   }
   for (const el of document.querySelectorAll(
-    "article:not([data-mapped]),#rows p:not([data-mapped]),#ledger tbody tr:not([data-mapped]),#excluded details:not([data-mapped])" +
+    "article:not([data-mapped]),#rows p:not([data-mapped]),#ledger tbody tr:not([data-mapped]),#changes tbody tr:not([data-mapped]),#excluded details:not([data-mapped])" +
       (name === "us-cascades" ? ",#cards > details:not([data-mapped])" : "") +
       (name === "us-mt96-157"
         ? ",table:last-of-type tbody tr:not([data-mapped])"

@@ -25,6 +25,8 @@ const sample = new Set([
   "us-id74",
   "us-reach109",
   "us-idwa110",
+  "us-idwa111",
+  "us-ut111",
   "us-stops110",
   "us-ut110",
   "us-mt96-157",
@@ -167,7 +169,7 @@ try {
     const records = await page.evaluate((name) => {
       const nodes = [
         ...document.querySelectorAll(
-          "article,#ledger tbody tr,#excluded details" +
+          "article,#ledger tbody tr,#changes tbody tr,#excluded details" +
             (name === "us-cascades" ? ",#cards > details" : "") +
             (name === "us-mt96-157" ? ",table:last-of-type tbody tr" : ""),
         ),
@@ -192,6 +194,8 @@ try {
         "us-id76": 18,
         "us-stops110": 9,
         "us-idwa110": 337,
+        "us-idwa111":90,
+        "us-ut111":2,
         run73: 2,
       };
       if (expectedCount[report])
