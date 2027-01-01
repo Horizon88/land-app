@@ -53,12 +53,16 @@ def drawing(d):
     )
 
 
+def map_link(d):
+    return f'<a class="plot-open" href="index.html?plot=D-b71_r19-{d["id"]}#snowrecon-dossier-b71_r19">Open on map</a>'
+
+
 def site(d, z):
     r = d["route"]
     f = d["risk"]
     m = d["mapped"]
     out = f'<article id="s{d["id"]}"><h3>{len(d["lots"])} {"lot" if len(d["lots"])==1 else "lots"} · {d["median"]:.2f} m return</h3><strong>{d["verdict"]}</strong><p>Lane {d["source"]} · {d["id"][:10]} · {d["unknown"]} unresolved checks</p>'
-    out += drawing(d)
+    out += map_link(d) + drawing(d)
     out += f'<p>The public road is {d["distance"]:.2f} m away. The mapped approach covers {r["metres"]:.2f} m with gaps of {r["connectors"][0]:.2f} m and {r["connectors"][1]:.2f} m. Proximity does not establish access rights.</p>'
     out += details(
         "Rules 1–10",
@@ -119,7 +123,7 @@ def site(d, z):
     return out + "</article>"
 
 
-def render(z):
+def content(z):
     out = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Honshu 19 · Three winter approaches</title>
 <style>*{box-sizing:border-box}body{max-width:940px;margin:auto;padding:16px;background:#f3f6f4;color:#153938;font:16px/1.5 system-ui;overflow-wrap:anywhere}header{border-top:5px solid #15735f;padding-top:14px}h1,h2{font:600 clamp(1.65rem,5vw,2.6rem)/1.2 Georgia;margin:15px 0}h3{margin-bottom:3px}section,article{margin:14px 0;padding:14px;background:white;border:1px solid #cfddd9;border-radius:16px}article{background:#fcfdfb}a,button{color:#006657}button,nav a{display:inline-block;border:1px solid #97b7ac;border-radius:24px;font:600 14px system-ui;background:white;padding:10px;margin:2px;text-decoration:none}button[aria-pressed=false]{text-decoration:line-through;opacity:.65}svg{display:block;width:100%;max-height:415px;background:#e9f1ed;border-radius:12px}text{font:bold 14px system-ui;stroke:white;stroke-width:3;paint-order:stroke}strong{color:#943710}small{letter-spacing:.04em}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #dde8e4;padding:8px 3px}td:first-child,th:first-child{width:30%}details{border-top:1px solid #dde8e4}summary{cursor:pointer;padding:12px 1px;font-weight:600}pre{font-size:13px;white-space:pre-wrap}.jump{position:sticky;top:0;background:#f3f6f4}#packet a{font-weight:bold}</style>
 <header id="top"><small>SNOWRECON / HONSHU 19</small><h1>Three hills, three uncertain approaches</h1><p>All three towns have terrain that meets the survey gates. None has a verified winter approach. No leads.</p></header>
@@ -127,11 +131,11 @@ def render(z):
     for k, t in z["packet"].items():
         d = t["drawings"][0]
         out += f'<tr><td><a href="#t{k}">{towns[k]}</a></td><td>{d["distance"]:.2f}</td><td>{d["median"]:.2f}</td><td>{d["unknown"]} / 10</td></tr>'
-    out += "</table><p>Complete drawings are ordered by fewest unknown rules, nearest public road, highest median return, fewest lots, then view. A town comparison never joins separate footprints. View is unknown where absent.</p></section>"
+    out += "</table><p>Complete drawings are ordered by fewest unknown rules, nearest public road (rounded to 0.01 m for ranking only), highest median return, fewest lots, then view. A town comparison never joins separate footprints. View is unknown where absent.</p></section>"
     notes = [
         "28 survey passes and 126 road reviews share one core. Aomori Spring is 624.1580166313023 m away. The first 116 m are unmapped.",
         "The nearest site with complete runout coverage still has a 625 m gap. The earlier 243.46110005610427 m return at 411.703177909207 m has missing terrain in its runout window. Lane 18 recorded 17 passing sets and 19 road reviews across 32 shapes, including a two-lot return of 181.1309252501173 m at 710.7987153022758 m.",
-        "Four new sets share one lot that also passes alone. Ohara is 1,102 m from the site. The mapped approach is almost 3 km long, with 1,031 missing terrain samples. The forest adjustment is unknown. The three-lot drawing ranks first by sub-millimetre differences in road distance. The single lot gives essentially the same return. The older 887-456 site has a separate 744.4510736663456 m gap.",
+        "Four new sets share one lot that also passes alone. Ohara is 1,102 m from the site. The mapped approach is almost 3 km long, with 1,031 missing terrain samples. The forest adjustment is unknown. At centimetre precision the road distances tie. The single lot ranks first on median return. The older 887-456 site has a separate 744.4510736663456 m gap.",
     ]
     for (k, t), note in zip(z["packet"].items(), notes):
         out += f'<section id="t{k}"><a href="#top">↑ Packet</a><h2>{towns[k]}</h2><p>{note}</p><p>{z["accessNotes"][k]}</p>'
@@ -142,13 +146,16 @@ def render(z):
         for d in t["drawings"][3:]:
             if d["source"] == 19:
                 out += details("Additional replay · " + d["id"][:8], site(d, z))
+        out += details(
+            "All ranked drawings",
+            table(
+                ["Hash", "Unknown", "Road m", "Median m"],
+                [(d["id"][:10], d["unknown"], d["distance"], d["median"]) for d in t["drawings"]],
+            ),
+        )
         out += (
             details(
-                "All ranked drawings",
-                table(
-                    ["Hash", "Unknown", "Road m", "Median m"],
-                    [(d["id"][:10], d["unknown"], d["distance"], d["median"]) for d in t["drawings"]],
-                ),
+                "Map directory", "".join(f'<p>{d["id"][:10]} · {map_link(d)}</p>' for d in t["drawings"])
             )
             + "</section>"
         )
@@ -192,6 +199,12 @@ def render(z):
         out
         + """<p><a href="snowrecon_b71_r18.html">Previous evidence</a> · <a href="snowrecon_b71_r19.json">Exact figures, all drawings and source pins</a></p></section></main><footer>Unresolved items are listed with the sources tried.</footer><script>document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));document.getElementById(b.getAttribute('aria-controls')).style.display=on?'none':''})</script></html>"""
     )
+
+
+def render(z):
+    from snowrecon_dossiers import navigation
+
+    return navigation(P.with_suffix(".html"), content(z))
 
 
 if __name__ == "__main__":

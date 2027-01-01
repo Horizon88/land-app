@@ -13,9 +13,11 @@ async function run(engine, width) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.route("**/*", (r) =>
-      r.fulfill({
-        path: path.resolve("docs" + new URL(r.request().url()).pathname),
-      }),
+      new URL(r.request().url()).hostname !== "local.test"
+        ? r.abort()
+        : r.fulfill({
+            path: path.resolve("docs" + new URL(r.request().url()).pathname),
+          }),
     );
     await page.goto("https://local.test/snowrecon_b71_r19.html");
     page.setDefaultTimeout(5000);
@@ -87,6 +89,33 @@ async function run(engine, width) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    if (width === 390) {
+      const link = page.locator("#t15225 article a.plot-open").first();
+      const href = await link.getAttribute("href");
+      assert(href.startsWith("index.html?plot=D-b71_r19-f226383c"));
+      await link.click();
+      const card = page.locator("#triageBg.snow.show");
+      await card
+        .getByText("Not a lead · unranked survey", { exact: true })
+        .waitFor({ timeout: 30000 });
+      assert.equal(
+        await page.locator("#snowRegionTab").inputValue(),
+        "dossier-b71_r19",
+      );
+      assert(
+        (await card.locator(".snow-progress").innerText()).includes(
+          new URL(page.url()).searchParams.get("plot"),
+        ),
+      );
+      await card
+        .locator("#snowMap .leaflet-overlay-pane path")
+        .first()
+        .waitFor({ state: "attached" });
+      assert(
+        (await card.innerText()).includes("f226383c"),
+        await card.innerText(),
+      );
+    }
     assert.deepEqual(errors, []);
     console.log(engine.name(), width, "Honshu 19 OK");
   } finally {
@@ -95,7 +124,7 @@ async function run(engine, width) {
 }
 (async () => {
   for (const e of [chromium, webkit])
-    for (const w of [375, 1440]) await run(e, w);
+    for (const w of [375, 390, 1440]) await run(e, w);
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;

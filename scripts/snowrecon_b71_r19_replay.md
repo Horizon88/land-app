@@ -60,9 +60,7 @@ Use the following suffixes with scripts/snowrecon_b71_r19_.
 5. Ranking is per town, among complete drawings of up to three lots.
    Rule 4 is unresolved with missing window tiles, path gaps or an
    absent tree adjustment. Rule 9 is unresolved if any mapped trip is
-   missing. Compare unrounded figures. No view was inferred. The small
-   numerical distance differences in Uonuma do not establish better
-   access. Each drawing retains its own base, lot set and measurements.
+   missing. Round road distances to 0.01 m only for ranking. Retain exact gates and measurements. No view was inferred. The single lot wins the Uonuma road tie on median return. Each drawing retains its own base, lot set and measurements.
    Earlier variants without a full drawing remain in their source ledgers.
 
 Unresolved items are listed with the sources tried.

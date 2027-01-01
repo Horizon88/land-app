@@ -18,7 +18,7 @@ def check():
             re.I,
         )
         stamp.update(b)
-    assert stamp.hexdigest() == "4ff6e58a007dfe990856418a0943c2019622ee197e36003b2da79b3804edc05c"
+    assert stamp.hexdigest() == "d33ae39b70234787bc298e249c20478aa20ca89cce0336768f6a7bc25c858e35"
     z = json.loads(b)
     assert render(z) == P.with_suffix(".html").read_text()
     for i, pin in z["parents"].items():
@@ -222,6 +222,11 @@ def check():
     c = z["controls"]
     assert sorted(c["older"]) == [3915.230805437521] * 2 + [4002.4448628007926]
     u = z["packet"]["15225"]["drawings"]
+    assert u[0]["id"].startswith("f226383c") and len(u[0]["lots"]) == 1
+    html = P.with_suffix(".html").read_text()
+    for town in z["packet"].values():
+        for drawing in town["drawings"]:
+            assert f'index.html?plot=D-b71_r19-{drawing["id"]}#snowrecon-dossier-b71_r19' in html
     assert any(
         t["median"] == 164.23157497933633
         and t["distance"] == 748.2125504257115

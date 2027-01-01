@@ -100,7 +100,7 @@ def rules(d):
 def key(d):
     return (
         d["unknown"],
-        d["distance"],
+        round(d["distance"], 2),  # Rank at centimetre precision only.
         -d["median"],
         len(d["lots"]),
         d["view"] is None,
