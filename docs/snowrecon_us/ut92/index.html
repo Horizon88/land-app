@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruby and Utah · SnowRecon</title>
+<style>
+body{overflow-wrap:anywhere;background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / RUBY + UTAH · S2-P</small>
+<h1>Ruby stays under steep terrain review</h1>
+<p>Ruby 6510019 reaches the forest edge. Both routes avoid sustained steep cells. Operating limits and legal access remain unresolved. No leads promoted.</p>
+<a href="../../../data/ut92/review.json">Evidence</a> · <a href="../discretion-nv/ruby-6510019.md">Ruby dossier</a> · <a href="../discretion-ut/cache-entity-steep.md">Cache dossier</a></header>
+<h2>Cache · what the lower lot adds</h2>
+<p>16-012-0001 alone reaches 2.7098682610334865 days of capacity. Adding 16-012-0004 lifts the pair to 6.1481242730061645 days with 269.721435546875 m of return. Both lots have high assessments and conflicting building records. Resort control and legal winter access are unresolved.</p>
+<section id="summary"></section>
+<p>Only scheduled windows with parcel coverage were screened. Private returns use the clipped parcel union. Public terrain may enter the upper screen only. A 10 m result cannot establish a pass.</p>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('ut92')||'{}');
+function routeMap(r){
+ const rings=r.outline.type==='Polygon'?r.outline.coordinates:r.outline.coordinates.flat();
+ const points=rings.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const west=Math.min(...xs),north=Math.max(...ys),cos=Math.cos(north*Math.PI/180);
+ const scale=Math.min(300/((Math.max(...xs)-west)*cos),230/(north-Math.min(...ys)));
+ const toPath=line=>'M'+line.map(([x,y])=>[10+(x-west)*cos*scale,10+(north-y)*scale].join(',')).join('L');
+ return `<svg role="img" aria-label="North up. Cat and return traces on the clipped private lot." viewBox="0 0 320 250" style="display:block;width:100%;background:#eff5f4;border-radius:12px">
+ <path d="${rings.map(ring=>toPath(ring)+'Z').join('')}" fill-rule="evenodd" fill="#cce2d6" stroke="#719788"/>
+ <path d="${toPath(r.alternate.cat.line.polyline)}" fill="none" stroke="#005563" stroke-width="2.5"/>
+ <path d="${toPath(r.alternate.return.line.polyline)}" fill="none" stroke="#b74a19" stroke-width="3"/>
+ <text x="265" y="26" fill="#123b40">N ↑</text></svg>
+ <div><b style="color:#005563">━ Cat</b> · <b style="color:#b74a19">━ Return</b> · Clipped footprint</div>`;
+}
+function show(d,nv){
+ const ruby=nv.chosen[0],base=nv.options[ruby];
+ const rows=[[ruby,base],...d.chosen.map(k=>[k,d.options[k]])];
+ const flag=x=>x===true?'yes':x===false?'no':'unknown';
+ document.querySelector('#summary').innerHTML='<h2>Utah · 126 corridors checked</h2>'+Object.entries(d.ranges).map(([k,v])=>`<details><summary>${k} · ${v.rows.length} checked · ${v.measured.length} measured</summary><p>${v.origins} private origins · ${v.s2} above cutoff · ${v.s3} retained by upper screen · ${v.ends} distinct endpoints.</p><p>Earlier top-N review · ${v.prior_top_n} checked · ${v.prior_measured} measured. Pending terrain due to the transfer cap · ${v.coverage['pending terrain · transfer cap']||0} windows.</p></details>`).join('')+
+ '<p>Summit floor near misses · CD-724 r² 0.3969292035945447 and SSF-223-A-1 r² 0.3957364623052029 against 0.4.</p><p>Earlier Cache block · Rule 10 unresolved. No additional comparisons completed. 23 of 590 remain incomplete.</p>';
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value)continue;
+ const a=document.createElement('article'),f=r.fit,l=r.lidar,t=r.travel;
+ const terrain=l?.inputs?`<p>15–25° return ${l.inputs.return_15_25_m} m · vertical above floor ${l.inputs.vert_above_floor_m} m · ${l.gates.capacity.value} days.</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Exposure above return ${l.exposure.avalanche_exposure?.area_m2??'unknown'} m². Cat avoids sustained steep terrain ${flag(l.safe.cat)} · return ${flag(l.safe.return)}.</p>`:`<p>${l?.error||('Missing native cells · '+(l?.grid?.missing??'coverage pending'))}</p>`;
+ const records=id===ruby?`<p>One recorded entity. Five adjoining lots, no same-entity addition. Zone OS. Built-on flag no · High value absolute flags no · value per hectare unknown.</p><p>No entity or mailing match to five operating-map parcels. NCED and PAD-US each show 0% mapped easement. Winter access, title and sale status unknown.</p>`:r.parts.map(k=>{
+ const f=d.flags.checks[k],b=f.flags;
+ return `<p>${k.split('|').pop()} · ${f.identity} · Built-on ${d.new_cache.indicators[k.split("|").pop()]?.building??flag(b?.built)} · High value ${flag(b?.high)} · Subdivision ${flag(b?.plat)} · Ski map gap ${d.lots[k].ski_gap_m} m</p>`
+ }).join('')+(id.startsWith('UT|Cache|')?'<p>County and state building evidence conflict. Utah, NCED and PAD-US each show 0% mapped easements on the four-lot block. One oil and gas and three estate hits require title review. Winter access and sale status unknown.</p>':'<p>Title, easements, exchanges, winter access and for-sale status unknown.</p>');
+ a.innerHTML=`<small>${id.split('|')[1]} · 1 M REVIEW</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>
+ <strong>${r.status.replaceAll('_',' ')}</strong><p>Rule 10 · ${r.land} · no promotion</p>
+ ${id===ruby?routeMap(base)+'<p>Alternate cat 2928.843937963895 m · maximum 24.998842366488077°. The highest native cell is 2884.25927734375 m, within 0.545 m of the forest.</p>':''}
+ <p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2} against 0.4.</p>${terrain}${records}
+ <details><summary>Travel and gate margins</summary><p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ ${Object.entries(l?.gates||{}).map(([name,g])=>name+' · '+g.margin).join('<br>')}</details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('ut92',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML='<details><summary>Other layouts and reasons</summary>'+Object.entries(d.options).filter(([k])=>!d.chosen.includes(k)).map(([k,v])=>`<p>${k} · ${v.status} · ${v.basis} · r² ${v.fit?.r2??'unknown'}<br>${v.parts.map(part=>{
+ const f=d.flags.checks[part]?.flags, pid=part.split('|').pop();
+ return pid+' · Built-on '+(d.new_cache.indicators[pid]?.building??flag(f?.built))+' · High value '+flag(f?.high)
+ }).join('<br>')}</p>`).join('')+'</details><details><summary>Not a lead: resort or club land</summary>'+Object.entries(d.excluded).map(([k,ids])=>`<p>${k} · ${ids.join(', ')}</p>`).join('')+'</details>';
+}
+Promise.all(['ut92','nv91'].map(k=>fetch('../../../data/'+k+'/review.json').then(r=>r.json()))).then(([d,nv])=>show(d,nv)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>

@@ -49,3 +49,15 @@ Company or LLC indicator. On the combined footprint, Utah, NCED and PAD-US each 
 | A | 12.3 | 29.2 | 31.6 | 71.5 | 16.9 | 26.5 | 71.8 |
 | B | 12.9 | 28.5 | 31.2 | 70.9 | 16.2 | 26.1 | 71.2 |
 | A and B | 12.4 | 29.1 | 31.6 | 71.4 | 16.8 | 26.5 | 71.8 |
+
+## v20.92 · Rule 10 remains unresolved
+
+A single repeat of the county and operating-footprint comparison reproduced the same completeness counts. The earlier publication retained totals only, so individual failures cannot be linked across runs. The [retry ledger](../../../data/ut92/review.json) identifies the missing comparisons by footprint, county and position within this run. No incomplete record is treated as a negative match.
+
+| Footprint | Outcome | Missing full mail | Also missing entity |
+|---|---|---:|---:|
+| Snowbasin | not_checked (webercountyutah.gov) | 11 | 1 |
+| Powder Mountain | not_checked (webercountyutah.gov) | 11 | 1 |
+| Powder Mountain | not_checked (gis.cachecounty.gov) | 1 | 0 |
+
+No additional comparison completed. No available entity or full mailing match to the operating controls or 16-014-0002. The Cache and Weber UGRC LIR schemas offered no mailing field. The pinned operating map and refreshed Utah and Idaho IRS extracts supplied no substitute identity. Verify the 23 records, ultimate control and official operating limits manually. Keep all three layouts under steep terrain review and keep the earlier resort exclusion intact.
