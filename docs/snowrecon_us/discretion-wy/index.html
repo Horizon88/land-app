@@ -23,7 +23,7 @@ aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wra
 </style></head><body><main>
 <small>SnowRecon &nbsp; / &nbsp; Wyoming &nbsp; / &nbsp; Review only</small>
 <h1>Carbon County</h1>
-<p><strong>The return stays on private land.</strong> The full 513.6852897480994 m descent lies inside a conservation easement. Public fee overlap along it is 0 m. Easement terms and resort affiliation remain unresolved.</p>
+<p><strong>Terrain clears. Easement terms pending.</strong> The full 513.6852897480994 m descent lies inside a conservation easement. Public fee overlap along it is 0 m. No program template identified. Resort affiliation remains unresolved.</p>
 <section><article><nav><button id="single">One lot</button><button id="pair">Same-owner pair</button></nav>
 <div id="map"></div>
 <small>North up · Measured layout</small>
@@ -31,7 +31,7 @@ aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wra
 <div class="actions"><button id="keep">Keep</button><button id="pass">Pass</button><button id="pin">Pin</button></div>
 <p id="note" aria-live="polite"></p><p>Choices stay in this browser and do not change the review.</p>
 </article><aside id="details" aria-live="polite"></aside></section>
-<footer><a href="carbon-19820210000500.md">Read the full dossier</a> · <a href="cards.json">Exact results</a> · <a href="../interior80/index.html">Wyoming survey</a>
+<footer><a href="carbon-19820210000500.md">Read the dossier and unsent county request</a> · <a href="cards.json">Exact results</a> · <a href="../interior80/index.html">Wyoming survey</a>
 <p>County tax year 2025 · Wyoming parcels 2026 · USGS 1 m · PAD-US 4.0 · NCED · BLM SMA</p>
 </footer></main><script>
 const $=id=>document.getElementById(id);
@@ -63,9 +63,10 @@ fetch('cards.json').then(r=>r.json()).then(data=>{
   $('details').innerHTML='<small>Native lidar · 1 m</small><h2>'+r.lots.join(' + ')+'</h2>'+
    rows([['Return',x.return_m+' m'],['Above floor',x.vertical_m+' m'],['Capacity',x.days+' days'],['Road gap',x.road_m+' m']])+
    '<p><strong>Majority easement coverage</strong> · '+r.label.percentage+'% of the gross county footprint. Both maps cover 100% of the descent.</p>'+
-   '<p>Both routes avoid sustained steep terrain. The pair adds capacity while keeping the same descent.</p>'+
+   '<p>Both original routes avoid sustained steep terrain.</p>'+
+   '<p><strong>Boundary check</strong> · '+(i?'The combined outline keeps the cat route and 9.723814224345665 days. Clipping each lot separately breaks the route at the internal seam. Verify the survey.':'The tighter boundary keeps the route and 7.3386962740697115 days. Prefer this layout pending survey.')+'</p>'+
    '<details><summary>Snow and steep terrain</summary><p>Six stations · r² '+r.fit.r2+' · floor '+r.fit.floor_m+' m. Above 35° on '+x.steep_pct+'% of the site. Longest steep section '+x.steep_max_run_m+' m. Potential avalanche exposure above the return '+r.exposure_m2+' m².</p></details>'+
-   '<details><summary>Rule 7 and resort review</summary><p>Ranch entity. No positive improvement value or high-value flag. NCED records a 1998 environmental easement. Verify mechanized use, clearing and construction rights. Legal and winter access, deed limits, exchange history, sale and resort affiliation remain unknown.</p></details>'+
+   '<details><summary>Rule 7 and resort review</summary><p>Ranch entity. No positive improvement value or high-value flag. NCED records a 1998 environmental easement. XA closes public access. Clearing and grading, trails, snowcat use and base construction all remain unknown until the recorded deed is checked.</p><p>The mapped track crosses three other lots and 312.7524492248758 m of state land. WY 130 has seasonal closures near Mirror Lake. Seven operating areas checked within 100 km. Parent and subdivision checks remain open. Legal and winter access, deed limits, exchange history, sale and resort affiliation remain unknown.</p></details>'+
    '<details><summary>Getting there</summary>'+rows(Object.entries(r.getting_there_km).map(([k,v])=>[labels[k],v+' km']))+'</details>';
   for(const [k,v] of Object.entries({single:i===0,pair:i===1,keep:n.choice==='keep',pass:n.choice==='pass',pin:!!n.pin}))$(k).setAttribute('aria-pressed',String(v));
   $('note').textContent=ids.filter(k=>notes[k]?.pin).length+' of 2 pinned';
