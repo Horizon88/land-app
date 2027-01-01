@@ -42,3 +42,5 @@ r148_plan.csv
 
 # ~/snowrecon_private/r150_akaigawa_lookup_plan.csv stays outside Git
 r150_akaigawa_lookup_plan.csv
+# Off-repository cadastral planning export (never publish)
+b71_r5_plan.csv

@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Rusutsu road review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0c1c26;
+      color: #e2edf2;
+      font: 16px/1.5 system-ui;
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    small,
+    a,
+    summary,
+    header {
+      color: #7ee3cd;
+    }
+    header {
+      letter-spacing: 0.13em;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #507082;
+      background: #183544;
+      color: white;
+      padding: 9px;
+      border-radius: 7px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    nav {
+      margin: 10px 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    svg {
+      background: #132c38;
+      width: 100%;
+      border-radius: 12px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    section > * {
+      min-width: 0;
+    }
+    article,
+    details {
+      border-top: 1px solid #36515e;
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      margin: 0.5rem 0 1rem;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 9px;
+      text-align: left;
+      border-bottom: 1px solid #36515e;
+      min-width: 110px;
+      overflow-wrap: normal;
+    }
+    td:first-child,
+    th:first-child {
+      position: sticky;
+      left: 0;
+      background: #0c1c26;
+      min-width: 64px;
+    }
+    #summary {
+      font-size: 14px;
+    }
+    #summary p {
+      margin: 0 0 8px;
+    }
+    footer {
+      font-size: 1.2rem;
+      margin: 24px 0;
+      color: #ffe693;
+    }
+    @media (max-width: 710px) {
+      section {
+        display: block;
+      }
+      body {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+    .map {
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+    @media (max-width: 710px) {
+      .map {
+        position: static;
+      }
+    }
+    #summary strong,
+    h1 em {
+      color: #ffe693;
+      font-style: normal;
+    }
+    button {
+      border-bottom: 3px solid var(--color);
+    }
+    #open {
+      display: inline-block;
+      padding: 10px 0;
+      font-weight: 700;
+    }
+  </style>
+  <header>SNOWRECON / HOKKAIDO · B71 / 05</header>
+  <h1>Three lots in 留寿都村. <em>Access is still unproven.</em></h1>
+  <p>
+    These are alternatives in one block. No pass or lead. No single lot or pair
+    in Rusutsu cleared the terrain and live snow checks. The closest five-lot
+    option remains 1,992.5262592543108 m from a confirmed road.
+  </p>
+  <select id="pick" aria-label="Site"></select>
+  <section>
+    <div class="map">
+      <nav aria-label="Layers"></nav>
+      <svg
+        viewBox="0 0 530 450"
+        aria-label="North up. Terrain, cadastral boundaries and access"
+        role="img"
+      ></svg>
+      <button id="zoom">Show full approach</button>
+      <a id="open">Open in Plot Swipe →</a>
+
+      <p>
+        North up · White dot at the base. Dashed orange gaps connect the mapped
+        route to the base and road. Green line measures direct distance. Red
+        traces potential runout. Zoom out for the resort boundary.
+      </p>
+    </div>
+    <article id="summary"></article>
+  </section>
+  <h2>Snow evidence</h2>
+  <div class="scroll" id="snow"></div>
+  <p>
+    Only G02-12 determines the snow verdict. Adjustments use the actual base.
+    The resort reported West 55 cm, East 60 cm and Isola 65 cm on 1 January 2027
+    at 07:40. Managed site, non-standard. Measuring elevations unavailable.
+  </p>
+  <div id="stations" class="scroll"></div>
+  <details>
+    <summary>Sentinel-2 snow disappearance · 2019–26</summary>
+    <p>
+      Diagnostic only. Calibration reached 11 of 40 stations, RMSE
+      31.29412850020249 cm. Sparse dates, trees and extrapolation can distort
+      predictions. No open pixels means the sample includes forest.
+    </p>
+    <div id="melt" class="scroll"></div>
+  </details>
+  <h2>Access and exposure</h2>
+  <div id="risk" class="scroll"></div>
+  <p>
+    Run 143 downhill flow on 3 m cells. Raw and tree-discounted results show
+    sensitivity to WorldCover. Zero mapped exposure cannot establish safety.
+    Missing access cells leave the approach unresolved. US rules 6 and 7 do not
+    apply.
+  </p>
+  <div class="scroll" id="travel"></div>
+  <p>
+    Straight distances use the site. Directed mapped road distances start at the
+    base and exclude the two snap gaps. They do not establish permission or
+    winter use.
+  </p>
+  <details>
+    <summary>Land checks and all possible neighbours within 5 m</summary>
+    <p id="land"></p>
+    <p>
+      2026 geometry from the previous survey and station inventory. Shared edges
+      for members are against the other members. Z bands use the census or DEM1A
+      where available. Road distances to mapped centre lines do not prove
+      frontage. A parent-only record is a possible contact of this subset. Its
+      measurements apply only to the larger cover.
+    </p>
+    <div id="contacts" class="scroll"></div>
+  </details>
+  <details>
+    <summary>Approach crossings · current evidence and historical AMX</summary>
+    <p>
+      Missing 2026 archives 01397-4334-2026.zip and 01575-4302-2026.zip. Current
+      coverage is partial. AMX 2024-04-18 is historical only. Boundary touches
+      are included. Estimates deduplicate numbered historical records and omit
+      spatial matches above 90% intersection over union with 2026 records.
+      Unnumbered crossings and gaps need a current map. No grouping by title or
+      requests made.
+    </p>
+    <div id="cross" class="scroll"></div>
+  </details>
+  <details>
+    <summary>68 nearer road features · official road search</summary>
+    <p>
+      871 candidate bases. 499 GSI z16 tiles. Every base-to-feature distance is
+      in the ledger. No matching public designation was found in
+      the village material. Rusutsu notice 65 concerns a different location.
+      Council reports, Hokkaido road, forest, farm and winter lists provide no
+      matching proof. Status unknown for each way. See dated search links below.
+    </p>
+    <div id="ways" class="scroll"></div>
+  </details>
+  <h2>Other options</h2>
+  <p>
+    Ranked by confirmed distance, then return median, 15–25° grade, view and lot
+    count. All distances differ. The 壮瞥町 single lot remains on road review.
+    Its live mesh passes but adjusted snow falls below the floor.
+  </p>
+  <div id="rank" class="scroll"></div>
+  <details>
+    <summary>All 80 subset decisions and margins</summary>
+    <p>
+      Six single return shortfalls also miss road access, so discretion cannot
+      apply. A failed lift shows the shortfall against its own limit. Exact
+      trials are in the ledger.
+    </p>
+    <div class="scroll" id="trials"></div>
+  </details>
+  <details>
+    <summary>Previous nine covers and ten return misses</summary>
+    <div class="scroll" id="all"></div>
+    <div class="scroll" id="miss"></div>
+  </details>
+  <details>
+    <summary>Official searches and source pins</summary>
+    <p>
+      Dates and response status below. Hashes in the dossier. The fee recheck
+      failed TLS, so costs use the 31 December ¥330 pin. Resort trail and winter
+      maps show operations, not legal boundaries.
+    </p>
+    <div id="sources"></div>
+  </details>
+  <p>
+    407 of 3,000 new DEM keys and 191 of 300 new road keys. The 2,024 deferred
+    blocks belong to Run 152.
+  </p>
+  <a href="snowrecon_hok_b71_r5.json">Dossiers</a>
+  ·
+  <a href="snowrecon_hok_b71_r5_ledger.json">Trial and road ledger</a>
+  ·
+  <a href="snowrecon_hok_b71_r4.html">Original survey</a>
+  <script type="module">
+    const ledger = await (
+      await fetch("snowrecon_hok_b71_r5_ledger.json")
+    ).json();
+    const d = await (await fetch("snowrecon_hok_b71_r5.json")).json(),
+      $ = (s) => document.querySelector(s),
+      pick = $("#pick"),
+      fmt = (n) => n.toLocaleString("en"),
+      by = (id) => d.cards.find((x) => x.id === id);
+    function table(id, headers, rows) {
+      const t = document.createElement("table");
+      for (const values of [headers, ...rows]) {
+        const row = t.insertRow();
+        for (const v of values) row.insertCell().textContent = v;
+      }
+      $(id).replaceChildren(t);
+    }
+
+    const entries = Object.entries,
+      short = (k) => k.slice(0, 8),
+      values = Object.values;
+    table(
+      "#rank",
+      [
+        "Set",
+        "Lots",
+        "Road m",
+        "Extra m",
+        "Median",
+        "p25",
+        "Grade °",
+        "Clear views",
+      ],
+      d.short.map((x) => [
+        short(x.id),
+        x.group.length,
+        x.m,
+        x.delta,
+        x.median,
+        x.p25,
+        x.grade,
+        x.view.clear.join(", ") || "none",
+      ]),
+    );
+    table(
+      "#all",
+      [
+        "Cover",
+        "Block",
+        "Outcome",
+        "Median",
+        "p25",
+        "Votes",
+        "Road m",
+        "Difference − SE",
+        "Lower",
+        "Lapse",
+      ],
+      entries(d.original).map(([k, v]) => [
+        short(k),
+        v.block,
+        v.status,
+        ...v.vote,
+        v.m,
+        v.base.difference,
+        v.base.lower,
+        v.base.lapse,
+      ]),
+    );
+    table(
+      "#miss",
+      ["Block", "Median", "p25", "Margin m"],
+      entries(d.misses).map(([k, t]) => [k, t.median, t.p25, t.margin]),
+    );
+    table(
+      "#trials",
+      ["Set", "Lots", "Reason", "Margin", "Median", "p25", "Votes", "Road m"],
+      ledger.trials.map((x) => {
+        const t = x.trials?.[0];
+        return [
+          short(x.id),
+          x.group.length,
+          x.stage + (t ? " · " + t.status : ""),
+          t?.margin ?? x.margin ?? x.fit?.margin ?? "—",
+          t?.median ?? "—",
+          t?.p25 ?? "—",
+          t?.votes ?? "—",
+          t?.roadM ?? "—",
+        ];
+      }),
+    );
+    table(
+      "#snow",
+      ["Base m", "G02-12", "G02-22", "Difference − SE", "Lower", "Lapse"],
+      d.cards.map((x) => {
+        const b = x.trial.base;
+        return [
+          b.z,
+          b.mesh["G02-12"],
+          b.mesh["G02-22"],
+          b.difference,
+          b.lower,
+          b.lapse,
+        ];
+      }),
+    );
+    for (const [k, v] of entries({ ...d.versions, ...d.sources })) {
+      if (!v.url) continue;
+      const a = document.createElement("a");
+      a.href = v.url;
+      a.textContent = [k, v.checked || v.date || v.release, v.status].join(" ");
+      $("#sources").append(a, document.createElement("br"));
+    }
+    for (const [i, x] of d.cards.entries())
+      pick.add(
+        new Option(
+          (i ? "Alternate " + i : "Primary") +
+            " · " +
+            short(x.id) +
+            " · " +
+            Math.round(x.road.m) +
+            " m",
+          x.id,
+        ),
+      );
+    const colors = {
+      Site: "#668593",
+      Subset: "#fff",
+      Lift: "#ffda75",
+      Return: "#47edbc",
+      Cat: "#62baff",
+      Road: "#d4ec87",
+      Access: "#ff974d",
+      Runout: "#ff716a",
+      Resort: "#d69afa",
+    };
+    let full = false;
+    function draw() {
+      const c = d.cards.find((c) => c.id === pick.value),
+        x = by(c.id),
+        h = x.terrain,
+        t = x.trial,
+        p = t.base.point;
+      const rings = (g) =>
+        g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+
+      const route = x.route.gate;
+      const layers = {
+        Site: values(x.parcels.current)
+          .filter((v) => v.geometry)
+          .flatMap((v) => rings(v.geometry)),
+        Subset: x.members.flatMap(rings),
+        Lift: [x.lift.line],
+        Return: [t.reference],
+        Cat: [h.cat.path],
+        Road: [
+          [p, x.road.point],
+          ...Object.keys(x.road.ways).map((k) => d.ways[k].line),
+        ],
+        Access: [
+          route.line,
+          [p, route.line[0]],
+          [route.line.at(-1), route.target],
+        ],
+        Runout: values(h.segments).map((v) => v.longest),
+        Resort: rings(x.resort.nearestGeometry),
+      };
+      const coords = (full ? values(layers).flat() : layers.Subset).flat();
+      const dx = (q) => (q[0] - p[0]) * Math.cos((p[1] * Math.PI) / 180),
+        dy = (q) => p[1] - q[1];
+      const xx = coords.map(dx),
+        yy = coords.map(dy),
+        a = Math.min(...xx),
+        b = Math.min(...yy),
+        w = Math.max(...xx) - a,
+        l = Math.max(...yy) - b,
+        s = Math.min(490 / w, 410 / l);
+      const point = (q) => [
+        (dx(q) - a - w / 2) * s + 265,
+        (dy(q) - b - l / 2) * s + 225,
+      ];
+      const svg = $("svg");
+      svg.replaceChildren();
+      $("nav").replaceChildren();
+      for (const [k, lines] of Object.entries(layers)) {
+        const group = document.createElementNS(svg.namespaceURI, "g");
+        group.id = "g" + k;
+        svg.append(group);
+        const button = document.createElement("button");
+        button.textContent = k;
+        button.style.setProperty("--color", colors[k]);
+        button.setAttribute("aria-pressed", "true");
+        $("nav").append(button);
+        button.onclick = () => {
+          group.style.display = group.style.display ? "" : "none";
+          button.setAttribute("aria-pressed", String(!group.style.display));
+        };
+        for (const [j, line] of lines.entries()) {
+          if (!line.length) continue;
+          const path = document.createElementNS(svg.namespaceURI, "path");
+          path.setAttribute("d", "M" + line.map(point).join("L"));
+          path.setAttribute("stroke", colors[k]);
+          path.setAttribute("fill", "none");
+          path.setAttribute(
+            "stroke-width",
+            k === "Site" ? 1 : k === "Subset" ? 1.8 : 3,
+          );
+          if (
+            k === "Bound" ||
+            k === "Cat" ||
+            (["Road", "Access"].includes(k) && j)
+          )
+            path.setAttribute("stroke-dasharray", k === "Cat" ? "3 4" : "8 6");
+          group.append(path);
+        }
+      }
+      const [cx, cy] = point(p);
+      svg.insertAdjacentHTML(
+        "beforeend",
+        '<circle fill="white" stroke="#162632" r="6" cx="' +
+          cx +
+          '" cy="' +
+          cy +
+          '"/>',
+      );
+      $("#zoom").textContent = full ? "Zoom to lots" : "Show full approach";
+    }
+    function show() {
+      const c =
+          d.cards.find((c) => c.id === location.hash.slice(1)) || d.cards[0],
+        x = by(c.id),
+        t = x.trial,
+        b = t.base,
+        r = x.road,
+        h = x.terrain,
+        u = h.segments.descent;
+      pick.value = x.id;
+      full = false;
+      draw();
+      $("#open").href = "index.html?plot=" + x.id + "#snowrecon-hok-b71";
+      const summary = $("#summary");
+      summary.replaceChildren();
+      function note(title, body) {
+        let p = document.createElement("p"),
+          s = document.createElement("strong");
+        s.textContent = title + " · ";
+        p.append(s, body);
+        summary.append(p);
+      }
+
+      const a = x.route.gate,
+        l = x.parcels,
+        q = x.resort;
+      note(
+        "Road review",
+        r.kind +
+          " · " +
+          r.m +
+          " m, " +
+          (r.m - 1000) +
+          " m beyond the limit. Rule-10 registry check pending.",
+      );
+      note(
+        "One site",
+        (x.area / 10000).toFixed(2) +
+          " ha · lift " +
+          x.lift.length_m +
+          " m gaining " +
+          x.lift.gain_m +
+          " m. Return " +
+          t.median +
+          " m median, " +
+          t.p25 +
+          " m p25, " +
+          t.votes +
+          "/16 votes at " +
+          x.grade +
+          "°.",
+      );
+      note(
+        "Live gate pass, methods disagree",
+        "339 cm vs 159.41 cm. All adjusted estimates fall short.",
+      );
+      note(
+        "Rule 10",
+        q.areas.map(([m, n]) => n + " " + m + " m").join(" · ") +
+          ". No mapped lift, piste, development or buildings on site or in the 500 m ring. Building coverage 0% in both. Club ties, title, restrictions, sale and value unknown.",
+      );
+      note(
+        "Track only",
+        a.metres +
+          " m mapped. Gaps " +
+          a.connectors.join(" and ") +
+          " m. Access rights, permits and plowing unknown.",
+      );
+      note(
+        "Steep terrain review",
+        "Up to " +
+          100 * Math.max(...h.stats.map((v) => v.share)) +
+          "% above 35°, longest " +
+          Math.max(...h.stats.map((v) => v.longest)) +
+          " m. Cat route " +
+          h.cat.cat_route_km +
+          " km, max " +
+          h.cat.max_grade +
+          "°. Both cat and descent avoid sustained steep cells, but runout reaches the return.",
+      );
+      note(
+        "Hold lookup",
+        "3 site lots cost ¥990. Including " +
+          Object.keys(l.currentRoute).length +
+          " known 2026 route hits and historical evidence, provisionally " +
+          l.count +
+          " records at ¥" +
+          l.yen +
+          ". AMX shows " +
+          Object.keys(l.crossings).length +
+          " crossings and " +
+          l.uncoveredM +
+          " m without coverage.",
+      );
+      table(
+        "#stations",
+        ["Station", "Elevation m", "Period", "cm", "Nearest diagnostic m"],
+        entries(x.stations).map(([k, v]) => [
+          v.station,
+          v.elevation,
+          v.period,
+          v.cm,
+          x.snow.stations.find((r) => r[1] === k)?.[0] ?? "—",
+        ]),
+      );
+      table(
+        "#melt",
+        ["Year", "Last snow", "Bare", "Days", "Prediction cm", "Open pixels"],
+        entries(x.snow.melt).map(([k, v]) => [
+          k,
+          v.last,
+          v.ground,
+          v.gap,
+          v.prediction ?? "unavailable",
+          x.snow.mask.open,
+        ]),
+      );
+      table(
+        "#risk",
+        [
+          "Path",
+          "Release m²",
+          "Reached m",
+          "Without trees m²",
+          "Reached m",
+          "Sustained cells",
+          "Void cells",
+          "A30a5",
+          "A33",
+        ],
+        entries(h.segments).map(([k, v]) => [
+          k,
+          v.raw.releaseM2,
+          v.raw.reachedM,
+          v.open.releaseM2,
+          v.open.reachedM,
+          v.sustained,
+          v.missing,
+          ...values(l.hazards[k]),
+        ]),
+      );
+      table(
+        "#travel",
+        ["Type", "Place", "Direct km", "Road km", "Gaps m"],
+        entries(x.travel).map(([k, [n, m]]) => [
+          k,
+          n,
+          m,
+          x.route[k].metres == null ? "unroutable" : x.route[k].metres / 1000,
+          x.route[k].connectors?.join(" + ") || "—",
+        ]),
+      );
+      $("#land").textContent =
+        "Clearable screen · no municipal 道有林 hold. Areas in m² · " +
+        entries(l.land)
+          .map((e) => e.join(" "))
+          .join(" · ");
+      table(
+        "#contacts",
+        [
+          "Hash",
+          "Role",
+          "Kind",
+          "Gap m",
+          "Shared m",
+          "Overlap m²",
+          "≤5 m strip",
+          "Z m",
+          "Built m²",
+          "OSM m",
+          "Public m",
+          "Ski m",
+          "Overlays m²",
+        ],
+        entries(l.current).map(([k, v]) => {
+          const w = v.parentOnly ? values(v.parentOnly)[0] : v;
+          return [
+            short(k),
+            v.parentOnly ? "Parent only" : v.roles?.join(", ") || "Neighbour",
+            v.kind ?? "outside",
+            w.gap ?? v.outsideM,
+            w.shared,
+            w.overlap,
+            w.strip || v.narrow || false,
+            v.z?.join("–") ?? "unknown",
+            v.blocks?.building ?? "unknown",
+            v.osmM ?? "unknown",
+            v.publicM ?? "unknown",
+            v.skiM ?? "unknown",
+            JSON.stringify(v.blocks || {}),
+          ];
+        }),
+      );
+      table(
+        "#cross",
+        ["Source", "Hash", "Length m", "Built m²", "Matched 2026"],
+        [l.currentRoute, l.crossings].flatMap((items, i) =>
+          entries(items).map(([k, v]) => [
+            i ? "AMX 2024-04-18" : "2026",
+            short(k),
+            v.m,
+            v.builtM2,
+            v.match ? short(v.match.site) : "—",
+          ]),
+        ),
+      );
+      table(
+        "#ways",
+        ["Key", "Class", "Status", "This base m", "Closest m", "Source"],
+        entries(d.ways).map(([k, v]) => [
+          k,
+          v.kind,
+          v.status,
+          r.ways[k] ?? "outside",
+          Math.min(
+            ...values(ledger.roads.data).map((b) => b.ways[k] ?? Infinity),
+          ),
+          v.source,
+        ]),
+      );
+      document.body.dataset.ready = c.id;
+    }
+    $("#zoom").onclick = () => {
+      full = !full;
+      draw();
+    };
+    pick.onchange = () => (location.hash = pick.value);
+    window.onhashchange = show;
+    show();
+  </script>
+</html>
