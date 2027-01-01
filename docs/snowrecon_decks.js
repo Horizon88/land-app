@@ -137,13 +137,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       listing.rejected=failed;
       return listing;
     }
-    if(tab==='b71-formerski') return (await import('./snowrecon_b71_r6.js')).cards(readJSON,false);
+    if(tab==='b71-formerski') return (await import('./snowrecon_b71_r7.js')).cards(readJSON,false);
     if(tab==='hok-b71') {
       const belt=await import('./snowrecon_hok_b71.js');
       const road=await import('./snowrecon_hok_b71_r2.js');
       const gaps=await import('./snowrecon_hok_b71_r3.js');
       const blocks=await import('./snowrecon_hok_b71_r4.js');
-      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON), ...await (await import('./snowrecon_hok_b71_r5.js')).cards(readJSON), ...await (await import('./snowrecon_b71_r6.js')).cards(readJSON,true)];
+      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON), ...await (await import('./snowrecon_hok_b71_r5.js')).cards(readJSON), ...await (await import('./snowrecon_b71_r7.js')).cards(readJSON,true)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='r153') return (await import('./snowrecon_r153.js')).cards(readJSON);
