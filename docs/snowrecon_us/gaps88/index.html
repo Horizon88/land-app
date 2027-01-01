@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel connections · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<header><small>SNOWRECON / IDAHO + WASHINGTON · 1 JAN 2027</small>
+<h1>Which lots work together?</h1>
+<p>Bonner’s three lots span two ownership groups. The best pair keeps the 159.1983642578125 m return, but falls 0.6837322825877776 days short of three days of capacity.</p>
+<aside><b>31 Benewah layouts · one near miss</b>
+<p>Every return is 0.985595703125 m short of 150 m. Of these layouts, 23 also need steep terrain review. None is a new lead.</p>
+<a href="#RP46N01E044800">See Benewah</a><a href="README.md">Method and limits</a></aside>
+<p>Three Idaho gaps checked. Washington coverage is partial. Of the first 30 sites, 14 have county contacts and 16 have statewide geometry only. Another 413 await checks. All 16 eligible extensions lack full lidar.</p>
+<details><summary>Evidence files</summary><div id="files"></div></details>
+<p>Keep and Pass save choices locally. Pin opens a link to one site. The published tiers stay unchanged.</p>
+<label>Show <select><option value="focus">Idaho</option><option value="all">All 34 sites</option><option value="saved">Saved choices</option></select></label>
+<p id="count"></p></header><main></main><aside><details><summary>Operating land controls</summary><div id="controls"></div></details></aside>
+<script>
+const files=['sites','layouts','layers','idaho','wa','pending','tnm','summary','calibration'];
+document.querySelector('#files').innerHTML=files.map(f=>'<a href="'+f+'.json">'+f+'</a>').join('');
+function travel(d){
+ return `Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}`;
+}
+
+function detail(id,v){
+ const t=v.terrain,fit=v.fit;
+ const stats=t?.return_m!=null?`<p>Return ${t.return_m} m · supported vertical ${t.vertical_m} m · ${t.days} days · road gap ${t.road_m} m.</p>
+ <p>Above 35° · ${t.steep_pct==null?'share unknown':t.steep_pct+'%'} · longest section ${t.steep_max_run_m} m · overhead exposure ${t.exposure?.avalanche_exposure?.area_m2??'unknown'} m². Clear cat / descent · ${t.cat_clear} / ${t.return_clear}.</p>`:t?.missing?`<p>${t.missing} missing cells of ${t.required}</p>`:'';
+ return `<details><summary>${id} · ${v.status.replaceAll('_',' ')}</summary>
+ <p>${fit?'Floor '+(fit.floor_m??'unknown')+' m · n '+fit.n+' · r² '+(fit.r2??'unknown'):'No private remainder'}</p>${stats}<p>${travel(v.travel)}</p></details>`;
+}
+async function show(){
+ const [rows,summary,layouts]=await Promise.all(['sites','summary','layouts'].map(async n=>(await fetch(n+'.json')).json()));
+ const select=document.querySelector('select'),main=document.querySelector('main');
+ for(const [id,v] of Object.entries(rows)){
+   const card=document.createElement('article');
+   card.id=id;
+   const key='gaps88:'+id;
+   const checks=Object.entries(v.checks).map(([i,x])=>`<p>${i} · ${x.recorded_class.replaceAll('_',' ')} · improved ${x.improved??'unknown'} · high value ${x.high_value??'unknown'} · operating ties ${x.land}</p>`).join('');
+   card.innerHTML=`<small>${v.ledger.replaceAll('_',' ').toUpperCase()}</small>
+   <h2>${v.county}${v.rank?' · '+v.rank:''}</h2><p>${id}</p>
+   <b>${v.record.replaceAll('_',' ')}</b>
+   ${v.best?`<p>Schweitzer is 4,299 m away. Operating ties remain unresolved. Three lots together yield ${v.comparison.days} days for comparison only. Best pair · ${v.best}</p>${detail(v.best,layouts[v.best])}`:''}
+   <p>${Object.entries(v.outcomes).map(([status,n])=>n+' '+status.replaceAll('_',' ')).join(' · ')}</p>
+   <details><summary>Parcel checks and travel</summary>${checks}<p>Deed limits, easement terms, winter rights and sale status unverified here.</p><p>${travel(v.travel)}</p></details>
+   ${Object.entries(layouts).filter(([k,r])=>r.parent===id&&k!==v.best).map(([k,r])=>detail(k,r)).join('')}
+   <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`;
+   const mark=()=>card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+   card.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(key,b.textContent);mark()});
+   mark();main.append(card);
+ }
+ function filter(){
+   let count=0;
+   for(const card of main.children){
+    const pin=card.id===location.hash.slice(1),v=rows[card.id];
+    card.classList.toggle('pinned',pin);
+    card.hidden=!pin&&(select.value==='saved'?!localStorage.getItem('gaps88:'+card.id):select.value==='focus'&&!card.id.startsWith('RP'));
+    if(!card.hidden)count++;
+   }
+   document.querySelector('#count').textContent=count+' of 34 sites';
+ }
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin();
+ for(const v of summary.controls){
+   const p=document.createElement('p');p.textContent=v.label+' · '+v.land;document.querySelector('#controls').append(p);
+ }
+}
+show();
+</script></html>
