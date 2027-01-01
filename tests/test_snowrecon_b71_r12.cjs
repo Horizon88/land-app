@@ -83,12 +83,22 @@ async function test(engine, width) {
     for (const s of await page.locator("details summary").all())
       await s.click();
     await page.waitForSelector("#lotRows p", { timeout: 60000 });
-    assert.match(await text("lotCount"), /177 readmitted of 1199/);
+    const forest = require("../docs/snowrecon_b71_r12_forest.json").towns;
+    const admitted = (k) =>
+      Object.values(forest[k]).filter((t) => t.retained_m2 > 0).length;
+    assert(
+      (await text("lotCount")).includes(
+        admitted("06322") + " readmitted of 1199",
+      ),
+    );
+    assert.match(await text("lotRows"), /depth.*retained/s);
     assert.match(await text("lotRows"), /保安林.*width.*国有林.*A45/);
     await page.selectOption("#admission", "out");
-    assert.match(await text("lotRows"), /blocked/);
+    assert.match(await text("lotRows"), /no remainder/);
     await page.selectOption("#area", "15225");
-    assert.match(await text("lotCount"), /4755 readmitted/);
+    assert(
+      (await text("lotCount")).includes(admitted("15225") + " readmitted"),
+    );
     assert.match(await text("expansion"), /2.837257811503391 m wide/);
     assert.equal(await page.locator("#caps p").count(), 103);
     assert.equal(await page.locator("#towns p").count(), 27);

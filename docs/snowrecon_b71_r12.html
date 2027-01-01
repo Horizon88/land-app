@@ -205,9 +205,9 @@
     </p>
     <p>
       One vertical shortfall up to 5 m, including lift gain, qualifies for
-      discretion if every other gate clears. A discretion case is neither a
-      pass nor a lead. The road limit remains 1,000 m. A road-only miss
-      stays under review.
+      discretion if every other gate clears. A discretion case is neither a pass
+      nor a lead. The road limit remains 1,000 m. A road-only miss stays under
+      review.
     </p>
   </article>
   <article>
@@ -251,18 +251,28 @@
   <h2>Forest boundaries · 5 m allowance</h2>
   <p id="forestTotals"></p>
   <p id="supplement"></p>
+  <div id="replayed"></div>
   <p id="expansion"></p>
+  <details>
+    <summary>Revised vertical margins and unresolved roads</summary>
+    <div id="recheck"></div>
+  </details>
   <details id="boundaryCheck">
-    <summary>Inspect lot widths and re-admissions</summary>
+    <summary>Inspect lot depths, widths and re-admissions</summary>
     <p>
       Each width is twice the inward buffer radius where the overlap disappears.
-      Each source is tested separately. A lot returns to the pool if no source
-      exceeds 5 m. The lot hashes identify whole geometries.
+      We measure depth from the original lot boundary. Each forest source stays
+      in the footprint when both measurements are at most 5 m. Otherwise we
+      subtract only that source and test the remainder. Hashes identify the
+      original lots. The municipal file also records the earlier national and
+      A45 strips, changed neighbours, superseded sets, exact bounds and terrain
+      results. Disconnected pieces stay unresolved. Contributor, box and span
+      are in metres, area in square metres.
     </p>
     <select id="area" aria-label="Municipality"></select>
     <select id="admission" aria-label="Decision">
       <option value="in">Readmitted</option>
-      <option value="out">Still blocked</option>
+      <option value="out">No remainder</option>
       <option value="all">All checks</option>
     </select>
     <input type="search" id="lotSearch" placeholder="Lot hash" />
@@ -271,8 +281,9 @@
     <p id="lotCount"></p>
     <div id="lotRows"></div>
     <a href="snowrecon_b71_r12_forest.json">All three source checks</a> ·
+    <a id="delta">Municipal results (gzip)</a> ·
     <a href="snowrecon_b71_r12_growth.json"
-      >Neighbour combinations and outcomes</a
+      >Earlier combinations for comparison</a
     >
   </details>
   <h2>Honshu results before readmissions</h2>
@@ -307,7 +318,8 @@
   </details>
   <details>
     <summary>
-      Lift gain shortfalls within 5 m · discretion candidates pending other checks
+      Lift gain shortfalls within 5 m · discretion candidates pending other
+      checks
     </summary>
     <div id="gains"></div>
   </details>
@@ -565,9 +577,11 @@
             "metrics",
             key +
               " overlap " +
-              t.m2 +
-              " m² · width " +
-              t.width +
+              t.area_m2 +
+              " m² · depth " +
+              t.depth_m +
+              " m · width " +
+              t.width_m +
               " m · within allowance",
           );
         add(
@@ -661,7 +675,8 @@
             t.access +
             " m" +
             (t.narrow ? " · narrow" : "") +
-            (t.stop ? " · " + t.stop : ""),
+            (t.stop ? " · " + t.stop : "") +
+            (t.retained_m2 ? " · retained " + t.retained_m2 + " m²" : ""),
         );
       add("lots", "Outside placed lots " + s.land.unplaced + " m");
       const h = s.hazard;
@@ -756,17 +771,39 @@
         .join(" · ");
     document.body.dataset.ready = "site";
     const f = data.forest;
+    const correction = data.correction,
+      totals = correction.counts;
     $("forestTotals").textContent =
-      f.checked.toLocaleString("en-US") +
-      " earlier stops checked. " +
-      f.admitted.toLocaleString("en-US") +
-      " lots readmitted across Honshu, all previously stopped by protection forest. National forest and A45 already allowed narrow overlaps. The additional combinations are counted separately below.";
+      `We checked ${f.checked} lots again. Of the 45,584 previously excluded, ${totals.returned} retain land and ${totals.empty} have none left. ${totals.revised} of the original 11,299 readmissions needed trimming. We also checked ${totals.extra} earlier overlaps and trimmed ${totals.extraTrim}.`;
     $("supplement").textContent =
-      "Of 182,911 added single lots, pairs and trios, 105,686 fell short on contributor span, area or box size. The remaining 77,225 are listed in the neighbour file. " +
-      entries(f.outcomes)
+      `The revised search covers ${totals.sets} sets, including ${totals.newSets} with newly available land. It supersedes ${totals.superseded} earlier shapes. ${totals.lost} lost a connection or member. Earlier totals are preserved for comparison and cannot be added to these counts. ` +
+      entries(correction.outcomes)
         .map(([k, n]) => k + " " + n)
-        .join(" · ") +
-      ". Missing native tiles and unproved chords remain unresolved.";
+        .join(" · ");
+    for (const s of correction.survivors) {
+      add(
+        "replayed",
+        `${s.k === "06322" ? "Nishikawa · new three-lot set. Five smaller sets failed and one pair is disconnected." : "Uonuma · this five-lot alternative includes the preferred trio."} ${s.verdict} · ${s.shape.slice(0, 12)}. Lift gain ${s.lift.gain_m} m, median return ${s.median} m, lower quartile ${s.p25} m. Confirmed public road ${s.road} m. We checked ${Object.keys(s.perimeter).length} neighbours within 5 m. No mapped resort or building overlap. Title, club ties, assessed value, sale, restrictions, winter access and avalanche safety remain unresolved. Survey only.`,
+      );
+      add(
+        "replayed",
+        `Steep terrain review · up to ${Math.max(...s.hazard.stats.map((t) => t.share)) * 100}% above 35°, longest sustained section ${Math.max(...s.hazard.stats.map((t) => t.longest))} m. Slopes above the descent reach ${s.hazard.segments.descent.raw.maxSlope ?? "unknown"}°. Cat route ${s.hazard.cat.feasible ? "mapped" : "unresolved"}. Access gaps ${s.gate.connectors.join(" and ")} m. ` +
+          "Getting there · " +
+          entries(s.travel)
+            .map(([k, [name, km]]) => k + " " + name + " " + km + " km")
+            .join(" · "),
+      );
+    }
+    for (const t of correction.vertical)
+      add(
+        "recheck",
+        `${t.k} · ${t.shape.slice(0, 12)} · ${t.reason} ${t.actual} m, short by ${t.margin} m. One vertical allowance only. Other gates must clear.`,
+      );
+    for (const t of correction.roadPending)
+      add(
+        "recheck",
+        `${t.k} · ${t.shape.slice(0, 12)} · lift gain ${t.gain} m, return ${t.median} m, lower quartile ${t.p25} m. Road distance at least ${t.lower} m. Missing road coverage, unresolved. Travel distances in the municipal file.`,
+      );
     const expansion = f.expansions[0];
     $("expansion").textContent =
       "The Uonuma pool gained one second-hop lot and " +
@@ -775,7 +812,11 @@
       expansion.boundary.protection.m2 +
       " m², " +
       expansion.boundary.protection.width +
-      " m wide. The return is " +
+      " m wide when clipped before projection. Measuring in metres from the start gives " +
+      correction.control.protection.width_m +
+      " m wide and " +
+      correction.control.protection.depth_m +
+      " m deep. The return is " +
       expansion.median +
       " m and the confirmed road is " +
       expansion.road +
@@ -794,6 +835,7 @@
         $("area").value = "06322";
         let start = 0;
         function display() {
+          $("delta").href = "snowrecon_b71_r12_" + $("area").value + ".json.gz";
           const rows = entries(table.towns[$("area").value]),
             choice = $("admission").value;
           const visible = rows.filter(
@@ -814,7 +856,16 @@
               "lotRows",
               h +
                 " · " +
-                (t.admitted ? "readmitted" : "blocked") +
+                (t.admitted
+                  ? t.trimmed
+                    ? "trimmed"
+                    : "whole"
+                  : "no remainder") +
+                " · retained " +
+                t.retained_m2 +
+                " of " +
+                t.original_m2 +
+                " m²" +
                 " · former stop " +
                 titles[t.previous] +
                 " · " +
@@ -823,9 +874,11 @@
                     ([key, name]) =>
                       name +
                       " " +
-                      (t.clips[key]?.m2 ?? 0) +
+                      (t.clips[key]?.area_m2 ?? 0) +
                       " m², width " +
-                      (t.clips[key]?.width ?? 0) +
+                      (t.clips[key]?.width_m ?? 0) +
+                      " m, depth " +
+                      (t.clips[key]?.depth_m ?? 0) +
                       " m",
                   )
                   .join(" · "),
@@ -978,7 +1031,17 @@
           describe([h, t]) +
             " · " +
             entries(t.boundary || {})
-              .map(([k, v]) => k + " " + v.m2 + " m² · width " + v.width + " m")
+              .map(
+                ([k, v]) =>
+                  k +
+                  " " +
+                  v.area_m2 +
+                  " m² · depth " +
+                  v.depth_m +
+                  " m · width " +
+                  v.width_m +
+                  " m",
+              )
               .join(" · "),
         );
     let offset = 0;

@@ -2,6 +2,7 @@
 
 from collections import Counter
 from hashlib import sha256
+import gzip, math
 import json
 from pathlib import Path
 import re
@@ -15,6 +16,106 @@ def digest(path):
 
 def load(path):
     return json.loads(Path(path).read_bytes())
+
+
+PRIVATE = (
+    r"所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE|/Users/|/tmp/|¥|Edmund"
+)
+
+
+def check_delta(data, forest, reserved):
+    correction = data["correction"]
+    totals = Counter()
+    outcomes = Counter()
+    assert correction["pins"].keys() == forest.keys()
+    for k, rows in forest.items():
+        name = P + "_" + k + ".json.gz"
+        assert digest(name) == correction["pins"][k]
+        raw = gzip.decompress(Path(name).read_bytes()).decode()
+        assert not re.search(PRIVATE, raw, re.I)
+        graph = json.loads(raw)
+        restored = set()
+        changed = set()
+        assert reserved.isdisjoint(graph["members"].values())
+        for h, t in list(rows.items()) + list(graph["prior"].items()):
+            for c in t["clips"].values():
+                assert c["area_m2"] > 0
+                assert c["accepted"] == (max(c["width_m"], c["depth_m"]) <= 5)
+            assert t["trimmed"] == any(not c["accepted"] for c in t["clips"].values())
+            assert 0 <= t["retained_m2"] <= t["original_m2"] + 1e-5
+            if not t["trimmed"]:
+                assert t["retained_m2"] == t["original_m2"]
+            i = t["ordinal"]
+            if h in rows:
+                totals["clips"] += len(t["clips"])
+                assert t["admitted"] == (t["retained_m2"] > 0)
+                if not t["wasAdmitted"]:
+                    totals["returned" if t["admitted"] else "empty"] += 1
+                    if t["admitted"]:
+                        restored.add(i)
+                elif t["trimmed"]:
+                    totals["revised"] += 1
+            else:
+                totals["extra"] += 1
+                totals["extraTrim"] += int(t["trimmed"])
+            if (not t["wasAdmitted"] or t["trimmed"]) and t["retained_m2"]:
+                changed.add(i)
+                assert graph["members"][str(i)] == h
+        assert changed == set(map(int, graph["edges"]))
+        seen = set()
+
+        def record(t, why):
+            assert 1 <= len(t) <= 5 and t == sorted(set(t)) and changed.intersection(t)
+            assert tuple(t) not in seen and all(str(i) in graph["members"] for i in t)
+            seen.add(tuple(t))
+            totals["sets"] += 1
+            totals["newSets"] += int(bool(restored.intersection(t)))
+            outcomes[why] += 1
+
+        for t, reason, value in graph["stops"]:
+            record(t, reason)
+            if reason in ("box", "span"):
+                assert value < 300
+            if reason == "area":
+                assert value < 6000 + 100 * math.pi
+            if reason == "contributor":
+                assert value < 150
+        for q in graph["cases"]:
+            record(q["group"], q["verdict"])
+            assert q["verdict"] != "road pending"
+            missing = sum(graph["tiles"][key] is None for key in q["keys"])
+            assert missing == q.get("missing", 0)
+            if q.get("reason") == "gain" and q["margin"] <= 5:
+                assert "pending" in q["verdict"]
+        assert all((i,) in seen for i in changed)
+        assert graph["lost"] == {h: t for h, t in graph["superseded"].items() if tuple(t) not in seen}
+        totals["superseded"] += len(graph["superseded"])
+        totals["lost"] += len(graph["lost"])
+    assert totals == correction["counts"] and outcomes == correction["outcomes"]
+    assert totals["returned"] + totals["empty"] == 45584
+    assert totals["revised"] > 0 and totals["newSets"] > 0
+    assert totals["returned"] == 30078 and totals["revised"] == 45 and totals["extraTrim"] == 27
+    assert totals["clips"] == 69984
+    assert len(correction["survivors"]) == outcomes["survey pass"] + outcomes["road review"]
+    for x in correction["survivors"]:
+        if x["k"] == "15225":
+            assert len(x["group"]) == 5 and set(
+                load("docs/snowrecon_b71_r10.json")["rows"][0]["group"]
+            ) < set(x["group"])
+        else:
+            assert x["k"] == "06322" and len(x["group"]) == 3 and len(x["perimeter"]) == 31
+            assert Counter(q.get("verdict", q.get("reason")) for q in x["subsets"]) == {
+                "fail": 5,
+                "disconnected": 1,
+            }
+            assert x["median"] == 152.47375057566785 and x["road"] == 624.4473542890081
+        assert x["hazard"]["stats"] and x["gate"]["connectors"]
+
+        assert x["exact"] and x["road"] <= 1000 and len(x["travel"]) == 7
+        assert len(x["replay"]) == 64 and x["perimeter"] and not x["mapped"]["inside"]
+    control = correction["control"]["protection"]
+    assert control["accepted"] and control["depth_m"] == 2.8151348372564033
+    assert control["width_m"] == 2.8372670453559046
 
 
 def audit_forest(data, ledger, reserved):
@@ -36,10 +137,7 @@ def audit_forest(data, ledger, reserved):
         )
         for h, t in items.items():
             assert t["previous"] in t["clips"] and set(t["clips"]) <= {"protection", "national", "A45"}
-            for c in t["clips"].values():
-                assert c["m2"] > 0 and c["accepted"] == (c["width"] <= 5)
-            assert t["admitted"] == all(c["accepted"] for c in t["clips"].values())
-            if t["admitted"]:
+            if t["wasAdmitted"]:
                 count += 1
                 i = str(t["ordinal"])
                 assert g["members"][i] == h and i in g["new"]
@@ -48,6 +146,7 @@ def audit_forest(data, ledger, reserved):
             assert all(str(i) in g["members"] for i in row["group"])
             assert row.get("verdict") != "road pending"
             outcomes[row.get("verdict", row["reason"])] += 1
+    check_delta(data, forest, reserved)
     assert outcomes == summary["outcomes"] and sum(outcomes.values()) == 77225
     assert count == summary["admitted"] == 11299
     assert len(growth["swaps"]) == summary["swaps"] == 528
@@ -67,12 +166,12 @@ def check():
     for ext in (".json", "_ledger.json", ".html", "_forest.json", "_growth.json"):
         raw = Path(P + ext).read_bytes()
         assert not re.search(
-            r"所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE|/Users/|/tmp/|¥|Edmund",
+            PRIVATE,
             raw.decode(),
             re.I,
         ), ext
         stamp.update(raw)
-    assert stamp.hexdigest() == "2fdded77c47b77bee6f3aef23708d462b7bd89d0212cd67aa5378a6d6e19cbef"
+    assert stamp.hexdigest() == "6ead333d247d17a1309991b3a7acb1765083706b6660e30e5cc336aa1884ce40"
     data = load(P + ".json")
     assert data["ledger"] == digest(P + "_ledger.json")
     ledger = load(P + "_ledger.json")
@@ -170,7 +269,7 @@ def check():
             assert all(a["gap"] <= 5 for a in r["perimeter"].values())
             if r["k"] == "06322":
                 assert not r["mapped"]["inside"] and all(
-                    item["width"] <= 5 for item in r["boundary"].values()
+                    max(item["width_m"], item["depth_m"]) <= 5 for item in r["boundary"].values()
                 )
             assert (r["road"] is not None and r["road"] <= 1000) == (r["verdict"] == "pass")
             assert set(rows[r["minimal"]]["group"]) <= set(r["group"])

@@ -1,4 +1,4 @@
-"""Re-screen Honshu forest stops with the same 5 m allowance on all three sources."""
+"""Historical width-only control. Run r12_permit and r12_remainder for current decisions."""
 
 from snowrecon_b71_r12_resume import priority
 from snowrecon_b71_r12_edges import *

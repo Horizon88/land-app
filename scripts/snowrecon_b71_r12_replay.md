@@ -52,7 +52,7 @@ environment. The steps assume the pinned cache and no new downloads.
    compare two alternatives and preserve the remaining comparisons in full.
    Run the scoped checker, browser tests for both lanes, Sweet Grass and Rule 10.
 
-## Forest width correction after the frozen search
+## Historical width-only comparison, superseded below
 
 Use the same private scratch, pinned layers and complete tile cache. In order
 run the scripts with prefix snowrecon_b71_r12_ and suffixes readmit, growth,
@@ -74,3 +74,44 @@ supplement and original census as separate counts. Recheck the surviving
 expansion on the native grid, including the road, neighbours and Rule 10.
 
 Run the scoped checker after the supplement and repeat the browser tests.
+
+## Public land correction for #673
+
+From the same private scratch with the pinned ZIPs, OSM extracts, exclusions,
+snow and tile cache, run the following offline. Use fresh scratch for changed
+inputs. The first two steps use the Tohoku file in the lane 10 cache and
+chubu.pbf in scratch. Preserve the original forest ledger to recover the
+historical order, or use the current one with its wasAdmitted field.
+
+```sh
+python3 scripts/snowrecon_b71_r12_rebuild.py index tohoku
+python3 scripts/snowrecon_b71_r12_rebuild.py index chubu
+python3 scripts/snowrecon_b71_r12_rebuild.py
+python3 scripts/snowrecon_b71_r12_rebuild.py flags
+python3 scripts/snowrecon_b71_r12_permit.py
+python3 scripts/snowrecon_b71_r12_remainder.py
+python3 scripts/snowrecon_b71_r12_delta.py
+python3 scripts/snowrecon_b71_r12_publish_delta.py
+python3 scripts/check_snowrecon_b71_r12.py
+```
+
+Project the original lot and source masks to EPSG 32654 before calling
+permitted_footprint. For each source independently, keep a strip only if
+depth and width are both at most 5 m. Subtract only the offending masks.
+The five-lot control retains its old clip-first width for comparison.
+The census also admitted thin national and A45 strips before the first
+replay. Check these for depth too. Preserve old ordinals and append the
+formerly blocked lots, including empty slots to keep identities stable.
+
+The municipal gzip files hold JSON. Each records hashes, changed adjacency,
+original contacts, and one row per affected connected set. Use the original
+contact graph to find possible neighbours, then check permitted shared
+edges on a micrometre grid. Grow to three lots and to five in the Uonuma
+two-hop pool with a baseline member. Superseded hashes link back to the
+original survey and growth files. Lost sets lack a member or connection.
+Do not add the historical totals to the revised counts. Disconnected parts
+remain unresolved without bridging gaps. Stops hold group, reason and exact
+value. Contributor and span limits are 150 and 300 m, the inset box limit
+is 300 m and the minimum capsule area is 6000 + 100π m². Cases give the
+native result or missing coverage. Tile pins are null for missing keys.
+No new imagery, road or terrain requests are made.
