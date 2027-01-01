@@ -1,6 +1,6 @@
 """Private Montana search on the same 10 m 5070 grid as #567."""
 
-from snowrecon_private91 import *
+from snowrecon_mt_private91 import *
 import ctypes, subprocess
 from affine import Affine
 from pathlib import Path

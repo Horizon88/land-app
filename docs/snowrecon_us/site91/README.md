@@ -53,12 +53,12 @@ Run from the repository root using the established Mac environment. The four scr
 
 ```sh
 python scripts/snowrecon_site91.py land neighbours routes subsets compare mvum gaps
-python scripts/snowrecon_private91.py inventory
-python scripts/snowrecon_private91.py cad
-python scripts/snowrecon_private91.py sma
-python scripts/snowrecon_private91.py union
-python scripts/snowrecon_private91.py getdem east n47w111 n46w110
-python scripts/snowrecon_private91.py getdem west n48w114 n48w115
+python scripts/snowrecon_mt_private91.py inventory
+python scripts/snowrecon_mt_private91.py cad
+python scripts/snowrecon_mt_private91.py sma
+python scripts/snowrecon_mt_private91.py union
+python scripts/snowrecon_mt_private91.py getdem east n47w111 n46w110
+python scripts/snowrecon_mt_private91.py getdem west n48w114 n48w115
 python scripts/snowrecon_s2p91.py scan
 python scripts/snowrecon_s2p91.py stage front n48w113 n49w114 n48w112 n49w112
 python scripts/snowrecon_s2p91.py stage southwest n45w113 n45w114 n45w111 n45w110 n45w109

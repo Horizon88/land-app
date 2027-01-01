@@ -2,7 +2,7 @@
 
 import sys
 from unittest.mock import patch
-from snowrecon_private91 import (
+from snowrecon_mt_private91 import (
     setup,
     BASE,
     OUT,
