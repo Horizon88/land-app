@@ -12794,5 +12794,38 @@
    "flag": "verify area"
   },
   "upm": 0.0
+ },
+ {
+  "cf": "Philippines",
+  "rg": "Occidental Mindoro",
+  "a": "Abra de Ilog",
+  "tp": "land",
+  "t": "land",
+  "beds": null,
+  "usd": 678650,
+  "cur": "PHP",
+  "lp": "38780000",
+  "lat": 13.36383,
+  "lon": 120.75798,
+  "u": "https://www.fazwaz.ph/property-sales/land-for-sale-in-abra-de-ilog-mimaropa-u2499032",
+  "name": "FOR SALE RAWLAND IN MINDORO WITH POSSIBLE EXPANSION TO SHORELINE ADJACENT TO KASAY BEACH",
+  "desc": "",
+  "r": 50,
+  "rb": "src:fazwaz-ph",
+  "perks": [],
+  "source": "FazWaz",
+  "imgs": [
+   "https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJwcm9wZXJ0aWVzXC84MGNlYzUyYy0wMjlhLTRmMmMtOTBlMy04YzgzMzE3ZDM1YzlcL2ViMzA5NDRjLWZlN2MtNDkwOC05MjIwLTk5ODExOWE5OGI5Ni5qcGciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6MjYzLCJoZWlnaHQiOjE3MCwiZml0IjoiY292ZXIifX19"
+  ],
+  "loc_approx": true,
+  "m2": 38780000.0,
+  "plot_m2": 38780000.0,
+  "ac": 9582.738,
+  "v": "coastal",
+  "first_seen": "2027-01-01",
+  "coast_km": 11.45,
+  "ski_km": null,
+  "ski_r": "",
+  "upm": 0.018
  }
 ]
