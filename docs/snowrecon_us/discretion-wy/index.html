@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon County · Easement review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#183a34;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:30px 18px 50px}h1{font:normal clamp(38px,6vw,62px)/1.03 Georgia;margin:16px 0;letter-spacing:-.04em}
+small,label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}p{max-width:68ch;margin:10px 0}
+section{display:grid;gap:16px;margin:24px 0}article{background:#103b35;color:white;padding:18px;border-radius:14px;min-width:0}
+select,button{font:inherit;color:inherit;background:transparent;border:1px solid #71908a;padding:10px;border-radius:7px;cursor:pointer}
+select{width:100%;margin-top:6px;background:white;color:#153832}nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button:disabled{opacity:.4}h2{margin:16px 0 6px;font-size:21px}aside{min-width:0;overflow-wrap:anywhere}
+strong,a{color:#86421c}dl{display:grid;grid-template-columns:auto auto;margin:12px 0;font-size:14px}
+dt,dd{padding:6px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-weight:650;margin:0}
+summary{cursor:pointer;font-weight:650}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px;overflow-wrap:anywhere;border-top:1px solid #bacac0;padding-top:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,16px)}
+td,th{padding:6px 2px;border-bottom:1px solid #c5d1c8;text-align:right}td:first-child,th:first-child{text-align:left}
+@media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
+
+h1{max-width:780px}h3{margin:10px 0}button[aria-pressed=true]{background:#ffe4a6;color:#163d37}
+.actions{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}button{min-height:44px}
+#range{width:auto;max-width:100%}#note{color:#ffe4a6}article{align-self:start}
+aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wrap:anywhere}
+</style></head><body><main>
+<small>SnowRecon &nbsp; / &nbsp; Wyoming &nbsp; / &nbsp; Review only</small>
+<h1>Carbon County</h1>
+<p><strong>The return stays on private land.</strong> The full 513.6852897480994 m descent lies inside a conservation easement. Public fee overlap along it is 0 m. Easement terms and resort affiliation remain unresolved.</p>
+<section><article><nav><button id="single">One lot</button><button id="pair">Same-owner pair</button></nav>
+<div id="map"></div>
+<small>North up · Measured layout</small>
+<p>Gold fill shows PAD-US easements. Brown outlines mark NCED. Red marks the descent and green the cat route.</p>
+<div class="actions"><button id="keep">Keep</button><button id="pass">Pass</button><button id="pin">Pin</button></div>
+<p id="note" aria-live="polite"></p><p>Choices stay in this browser and do not change the review.</p>
+</article><aside id="details" aria-live="polite"></aside></section>
+<footer><a href="carbon-19820210000500.md">Read the full dossier</a> · <a href="cards.json">Exact results</a> · <a href="../interior80/index.html">Wyoming survey</a>
+<p>County tax year 2025 · Wyoming parcels 2026 · USGS 1 m · PAD-US 4.0 · NCED · BLM SMA</p>
+</footer></main><script>
+const $=id=>document.getElementById(id);
+function draw(r){
+ const m=r.map;
+ const rings=g=>g.type==='Polygon'?g.coordinates:g.coordinates.flat();
+ const pts=rings(m.site).flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const left=Math.min(...xs),top=Math.max(...ys);
+ const scale=Math.min(280/(Math.max(...xs)-left),265/(top-Math.min(...ys)));
+ const line=arr=>'M'+arr.map(([x,y])=>[10+(x-left)*scale,10+(top-y)*scale].join(',')).join('L');
+ const area=(g,fill,stroke)=>'<path fill-rule="evenodd" fill="'+fill+'" stroke="'+stroke+'" d="'+rings(g).map(a=>line(a)+'Z').join('')+'"/>';
+ const route=(k,color)=>'<path fill="none" stroke-width="3" stroke="'+color+'" d="'+line(r.survey_lines[k])+'"/>';
+ return '<svg viewBox="0 0 300 290" role="img" aria-label="Private site, easements, cat route and descent">'+
+ area(m.site,'white','#183a34')+area(m.pad,'#e5bf84','none')+area(m.nced,'none','#946935')+
+ route('cat','#006155')+route('return','#b91e38')+'</svg>';
+}
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City of 50,000+',city100k:'City of 100,000+'};
+const key='snowrecon-carbon83';
+let notes={};
+try{notes=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+const rows=pairs=>'<dl>'+pairs.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+fetch('cards.json').then(r=>r.json()).then(data=>{
+ const ids=Object.keys(data).sort();
+ let index=0;
+ function show(i){
+  index=i;
+  const id=ids[i],r=data[id],x=r.terrain,n=notes[id]||{};
+  $('map').innerHTML=draw(r);
+  $('details').innerHTML='<small>Native lidar · 1 m</small><h2>'+r.lots.join(' + ')+'</h2>'+
+   rows([['Return',x.return_m+' m'],['Above floor',x.vertical_m+' m'],['Capacity',x.days+' days'],['Road gap',x.road_m+' m']])+
+   '<p><strong>Majority easement coverage</strong> · '+r.label.percentage+'% of the gross county footprint. Both maps cover 100% of the descent.</p>'+
+   '<p>Both routes avoid sustained steep terrain. The pair adds capacity while keeping the same descent.</p>'+
+   '<details><summary>Snow and steep terrain</summary><p>Six stations · r² '+r.fit.r2+' · floor '+r.fit.floor_m+' m. Above 35° on '+x.steep_pct+'% of the site. Longest steep section '+x.steep_max_run_m+' m. Potential avalanche exposure above the return '+r.exposure_m2+' m².</p></details>'+
+   '<details><summary>Rule 7 and resort review</summary><p>Ranch entity. No positive improvement value or high-value flag. NCED records a 1998 environmental easement. Verify mechanized use, clearing and construction rights. Legal and winter access, deed limits, exchange history, sale and resort affiliation remain unknown.</p></details>'+
+   '<details><summary>Getting there</summary>'+rows(Object.entries(r.getting_there_km).map(([k,v])=>[labels[k],v+' km']))+'</details>';
+  for(const [k,v] of Object.entries({single:i===0,pair:i===1,keep:n.choice==='keep',pass:n.choice==='pass',pin:!!n.pin}))$(k).setAttribute('aria-pressed',String(v));
+  $('note').textContent=ids.filter(k=>notes[k]?.pin).length+' of 2 pinned';
+ }
+ $('single').onclick=()=>show(0);$('pair').onclick=()=>show(1);
+ for(const button of ['keep','pass','pin'])$(button).onclick=()=>{
+  const n=notes[ids[index]]??={};
+  if(button==='pin')n.pin=!n.pin;else n.choice=n.choice===button?null:button;
+  show(index);
+  try{localStorage.setItem(key,JSON.stringify(notes))}catch{$('note').textContent='Temporary choices only'}
+ };
+ show(0)
+}).catch(()=>$('details').textContent='Could not load the review. Reload to retry.');
+</script></body></html>
