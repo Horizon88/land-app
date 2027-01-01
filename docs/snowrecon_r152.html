@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Deferred blocks</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / HOKKAIDO · 152</small>
+  <h1>Returns near the three resorts</h1>
+  <p>
+    Lane 4 survey around Niseko, Rusutsu and Furano · survey only. No new pass
+    or road review. A road review requires every other gate to clear and a
+    confirmed public road beyond 1,000 m.
+  </p>
+  <div id="stats"></div>
+  <section>
+    <h2>Blocks with a measured return</h2>
+    <p>
+      Search blocks can include many parcels. A lift and a continuous return
+      must fit together on a connected cover of at most five lots. No title
+      grouping was assumed.
+    </p>
+    <select id="pick" aria-label="Measured block"></select>
+    <svg
+      id="map"
+      viewBox="0 0 540 290"
+      aria-label="Block, lift and return"
+    ></svg>
+    <div id="tools"></div>
+    <p class="note">
+      Teal outline · orange lift · blue reference descent and return · dark base
+    </p>
+    <p id="summary"></p>
+    <a id="swipe">Review in Plot Swipe ↗</a>
+    <p>
+      Brown marks the confirmed public road where proved. The dotted line
+      measures distance only. The dark base marks the start of the lift. Cover
+      outlines show the smallest tested alternative where available. A road
+      distance is a straight-line measurement to classified GSI geometry. It
+      does not establish access rights or plowing. No site reached the avalanche
+      runout or resort and club assessment. Those layers remain unverified. No
+      ownership, sale or subdivision finding. US checks 6 and 7 do not apply.
+    </p>
+    <details>
+      <summary>Exact limits, 16 grids and cover alternatives</summary>
+      <pre id="exact"></pre>
+    </details>
+    <h2>Getting there</h2>
+    <p>Direct distances from the lift base. Driving routes unverified.</p>
+    <table id="travel"></table>
+  </section>
+  <section>
+    <h2>Twenty closest measured return misses</h2>
+    <p>
+      Lane 4 and Run 152 together, ordered by the largest fractional deficit
+      across median (150 m), lower quartile (135 m) and votes (12). Partial
+      terrain stays unresolved. The 300-key road budget was reached. A zero
+      lower bound means the base tile is missing and distance is unknown. Expand
+      a row for exact margins, snow, view, distance band and travel.
+    </p>
+    <div id="history"></div>
+  </section>
+  <section>
+    <h2>Survey ledger</h2>
+    <p>
+      402 earlier checks plus 2,024 deferred blocks. Only size- and SHA-verified
+      archives were used. Missing archives leave whole blocks unmeasured.
+      Reserved blocks remain outside this survey.
+    </p>
+    <table id="remainder"></table>
+    <details>
+      <summary>Every deferred block</summary>
+      <select id="block" aria-label="Deferred block"></select>
+      <pre id="detail"></pre>
+    </details>
+    <h2>Outer band follow-up</h2>
+    <p>
+      Four routes cleared the void audit and failed return. The other 62 have no
+      qualifying route to certify. Missing route elements are untested, never
+      zero-filled. Unavailable archives prevent a fresh whole-block search for
+      these 62.
+    </p>
+    <details>
+      <summary>All 66 outcomes and void counts</summary>
+      <select id="outer" aria-label="Outer block"></select>
+      <pre id="samples"></pre>
+    </details>
+    <p>
+      <a href="snowrecon_r151.html">Run 151 single-gate table</a>. 小樽 remains
+      on wait and 伊達 on hold. 壮瞥 snow evidence remains Below floor.
+    </p>
+    <details>
+      <summary>New single-gate entries</summary>
+      <pre id="append"></pre>
+    </details>
+    <p>The criteria are Edmund's; here is what remains unmeasured and why.</p>
+    <a href="snowrecon_r152.json">Full measurements and source hashes</a>
+  </section>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r152.json").then((r) => r.json());
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const rows = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+    for (const x of d.cards)
+      $("pick").add(
+        new Option(
+          x.town +
+            " · " +
+            x.block +
+            " · " +
+            fmt(x.median) +
+            " m · " +
+            d.results[x.block].status,
+          x.id,
+        ),
+      );
+    function draw() {
+      const x =
+          d.cards.find((x) => x.id === location.hash.slice(1)) || d.cards[0],
+        z = d.results[x.block],
+        g = rings(x.geometry),
+        road = z.traces[z.index].road,
+        p = project(
+          g.flat().concat(road?.exact ? road.segment.coordinates : []),
+          540,
+          290,
+        ),
+        [a, b] = p(x.point);
+      $("pick").value = x.id;
+      $("map").innerHTML =
+        '<path id="shape" fill-rule="evenodd" fill="#b2d6cd" stroke="#24716a" d="' +
+        g.map((l) => path(l, p) + "Z").join("") +
+        '"/><path id="lift" fill="none" stroke="#c55512" stroke-width="4" d="' +
+        path(x.line, p) +
+        '"/><path id="track" fill="none" stroke="#1357ae" stroke-width="3" d="' +
+        path(x.track, p) +
+        '"/><circle cx="' +
+        a +
+        '" cy="' +
+        b +
+        '" r="5" fill="#0c3738"/>';
+      const t = z.traces[z.index],
+        option = t.cover?.options[0];
+      if (option)
+        $("map").insertAdjacentHTML(
+          "beforeend",
+          '<path id="cover" fill="none" stroke="#692d91" stroke-width="2" stroke-dasharray="5 3" d="' +
+            rings(option.geometry)
+              .map((l) => path(l, p) + "Z")
+              .join("") +
+            '"/>',
+        );
+      if (road?.exact)
+        $("map").insertAdjacentHTML(
+          "beforeend",
+          '<g id="road"><path stroke="#654d36" stroke-width="3" fill="none" d="' +
+            path(road.segment.coordinates, p) +
+            '"/><path stroke="#654d36" stroke-dasharray="3 4" fill="none" d="' +
+            path([x.point, road.point], p) +
+            '"/></g>',
+        );
+      buttons("tools", [
+        ...(road?.exact ? [["Road", "road"]] : []),
+        ...(option ? [["Cover", "cover"]] : []),
+        ["Block", "shape"],
+        ["Lift", "lift"],
+        ["Return", "track"],
+      ]);
+      $("summary").innerHTML =
+        "<b>" +
+        fmt(x.median) +
+        " m return</b> · " +
+        fmt(x.p25) +
+        " m lower quartile · " +
+        x.votes +
+        "/16 votes<br>" +
+        fmt(x.median - 150) +
+        " m relative to the gate · " +
+        x.count +
+        " lots · " +
+        fmt(z.fit.coverage * 100) +
+        "% terrain coverage<br>" +
+        z.status +
+        " · " +
+        z.reason +
+        " · G02-12 " +
+        t.base.mesh["G02-12"] +
+        " cm vs " +
+        t.base.required +
+        " cm" +
+        (t.road?.lower === 0
+          ? "<br>Public road distance unknown · missing base tile"
+          : t.road
+            ? "<br>Public road " +
+              (t.road.exact ? "" : "at least ") +
+              t.road.lower +
+              " m"
+            : "") +
+        (option
+          ? " · " +
+            option.lots.length +
+            "-lot cover · " +
+            option.trial.median +
+            " m median"
+          : "");
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r152";
+      $("travel").innerHTML = rows(
+        Object.entries(x.travel).map(([k, [n, v]]) => [
+          k,
+          n + " · " + fmt(v) + " km",
+        ]),
+      );
+      $("exact").textContent = pretty(z);
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = draw;
+    draw();
+
+    $("stats").innerHTML = Object.entries(d.summary)
+      .map(([k, n]) => "<div><b>" + n + "</b> " + k + "</div>")
+      .join("");
+    $("history").innerHTML = d.frontier
+      .map(
+        (x) =>
+          "<details><summary>" +
+          x.block +
+          " · " +
+          fmt(x.median) +
+          " m · " +
+          x.outcome +
+          "</summary><pre>" +
+          pretty(x) +
+          "</pre></details>",
+      )
+      .join("");
+    $("remainder").innerHTML = rows(
+      Object.entries(d.remainder).map(([k, v]) => [
+        k + "–" + (+k + 10) + " km",
+        Object.entries(v)
+          .map(([a, b]) => a + " · " + b)
+          .join("<br>"),
+      ]),
+    );
+    for (const [key, target, items] of [
+      ["block", "detail", d.results],
+      ["outer", "samples", d.outer],
+    ]) {
+      for (const [i, x] of Object.entries(items))
+        $(key).add(new Option(i + " · " + x.status + " · " + x.reason, i));
+      $(key).onchange = () =>
+        ($(target).textContent = pretty(items[$(key).value]));
+      $(key).onchange();
+    }
+    $("append").textContent = d.append.length
+      ? pretty(d.append)
+      : "No confirmed new single-gate entries.";
+  </script>
+</html>
