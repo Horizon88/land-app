@@ -99,7 +99,81 @@ def frontier(d):
     assert sum(x["sets"] for x in d["area"].values()) == 528
 
 
+def slivers(d):
+    from snowrecon_r160_rules import stops, measure
+
+    q = read("docs/snowrecon_r160_slivers.json")
+    a = q["lots"]
+    out = q["outcomes"]
+    towns = q["towns"]
+    c = read(CENSUS)
+    lane = set(read(inp.R159)["lane"]["members"])
+    assert len(a) == 2435 and len(towns) == 10
+    assert sum(x["flagged"] for x in towns.values()) == 596
+    assert sum(x["restored"] for x in towns.values()) == 552
+    for code, x in towns.items():
+        assert (
+            x["new"] == x["old"] + x["restored"]
+            and x["flagged"] == x["restored"] + x["reserved"] + x["wide"]
+        )
+        assert x["flagged"] == sum(v["code"] == code for v in a.values())
+        assert x["outcomes"] == Counter(
+            out["lot/" + k]["status"]
+            for k, v in a.items()
+            if v["code"] == code and v.get("block")
+        )
+    for k, v in a.items():
+        assert v["original"]["width"] <= 5
+        if v["scope"] == "lane 10":
+            assert k in lane
+        if "sources" not in v:
+            continue
+        assert set(v["sources"]) == {"hoan", "kokuyu", "A45"}
+        for z in v["sources"].values():
+            assert z == measure(z["m2"], z["length"], v["area"])
+        assert v["blocked"] == sorted(
+            set(stops(v["sources"]))
+            | {s for s, t in v.get("depths", {}).items() if t > 5}
+        )
+        if v["scope"] == "corridor" and not v["blocked"]:
+            assert k in out[v["block"]]["members"] and out["lot/" + k]["members"] == [k]
+        if v["scope"] == "extension":
+            assert c["stops"].get(k, []) == v["blocked"]
+    assert Counter(k.split("/")[0] for k in out) == {
+        "lot": 552,
+        "block": 129,
+        "extension": 13,
+    }
+    assert Counter(x["status"] for x in out.values()) == {
+        "inset span": 455,
+        "native relief ceiling": 116,
+        "native coverage unresolved": 90,
+        "outside corridor": 23,
+        "snow hold": 9,
+        "corridor unproven": 1,
+    }
+    assert sum(x.get("roadStatus") == "candidate" for x in out.values()) == 9
+    assert sum("missing" in x for x in out.values()) == 207
+    for k, v in out.items():
+        assert lane.isdisjoint(v["members"]) and len(v["members"]) == v["count"]
+        assert v["status"] not in ("candidate", "pass", "lead")
+        if k.startswith("extension/"):
+            assert (
+                v["count"] <= 5
+                and v["status"] == "outside corridor"
+                and v["margin"] > 0
+            )
+    for tag, budget in [("newDEM", 1500), ("newRoad", 150)]:
+        assert (
+            len(d[tag]) + len(q[tag]) <= budget
+            and set(q[tag]).isdisjoint(d[tag])
+            and set(q[tag]) <= q["pins"].keys()
+        )
+    assert all(float(s.split()[-1].removesuffix("Gi")) >= 6 for s in q["disk"])
+
+
 def verify(d):
+    slivers(d)
     partition(read(CENSUS), d)
     roads(d)
     frontier(d)
@@ -132,4 +206,6 @@ if __name__ == "__main__":
     assert not changes(inp.R160)
     check_r160()
     check_r158()
-    print("Run 160 · 310 road sets, 41787 census sets, 528 constrained trials, no pass")
+    print(
+        "Run 160 · 310 road sets, 41787 census sets, 528 baseline trials, 694 supplemental screens, no pass"
+    )

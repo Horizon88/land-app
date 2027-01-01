@@ -29,7 +29,6 @@ export async function cards(readJSON) {
             " m · legal access and plowing unknown",
           "Return " + x.median + " / " + x.p25 + " m · " + x.votes + "/16",
           x.label + " · " + x.registry,
-          "Site only · " + x.count + " records · ¥" + x.siteOnly[1],
           ...(x.town === "壮瞥町"
             ? ["壮瞥町 · Run 141 evidence Below floor."]
             : []),

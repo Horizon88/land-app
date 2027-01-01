@@ -139,7 +139,7 @@
   <small>SNOWRECON / HOKKAIDO　·　160</small>
   <h1>Inside the road corridor</h1>
   <p>
-    No survey pass. Of 528 sets with a possible lift base within 1,000 m, 515
+    No survey pass. Of the original 528 sets with a possible lift base within 1,000 m, 515
     lacked enough vertical, 12 lacked clearance and one failed pitch. None
     reached the return test.
   </p>
@@ -200,7 +200,7 @@
     <h2>Road review with penalty</h2>
     <p>
       227 Run 158 configurations and 19 additional Run 151 sets. All 246 remain
-      road review, never leads. Adding 64 neighbour variants found no base
+      road review, never leads. Testing the original 64 neighbour variants and 13 restored variants found no base
       inside the corridor.
     </p>
     <select id="old" aria-label="Road review"></select>
@@ -220,6 +220,30 @@
       <pre id="evidence"></pre>
     </details>
     <a href="snowrecon_r158.html">Run 158 road review ↗</a>
+  </section>
+  <section id="slivers">
+    <small>PUBLIC LAND　/　RECHECK</small>
+    <h2>Restored neighbours</h2>
+    <p>596 of the 2,435 narrow public-land stops were in these ten towns.
+    Eight belong to lane 10. A separate A45 overlap exceeded 5 m on 36.
+    The remaining 552 lots (1,687.64 ha) re-entered the screen at full size. Counts compare
+    eligible B71 lots before and after this correction, excluding lane 10.</p>
+    <table><thead><tr><th>Town</th><th>Before</th><th>After</th><th>Added</th></tr></thead>
+    <tbody id="townDiff"></tbody></table>
+    <p>Each source is checked separately. Width follows the review calculation
+    of twice the overlap area divided by its perimeter. A width up to 5 m
+    leaves the parcel intact. Where Run 149 recorded maximum penetration,
+    that measurement is also shown. The 8.366586841085462 m 保安林 depth
+    still excludes 6154f0e8, independently of A45.</p>
+    <p>留寿都村 70c213d5 has a 0.4316664656016993 m² 保安林 overlap,
+    0.058480734138959406 m wide. All 13 additions within the five-lot cap
+    missed the road corridor. Another 16 would require a sixth lot.</p>
+    <p id="deltaSummary"></p>
+    <p>Of nine additional shapes with a confirmed road within 1,000 m of the inset, three lacked relief and six had incomplete terrain. A further 207 lacked full road coverage. Their independent terrain and snow results are included above. No additional pass.</p>
+    <label>Lot or extension hash prefix<input id="lotQuery" value="70c213d5"></label>
+    <details id="deltaDetails"><summary>Exact areas, widths, neighbours and outcomes</summary>
+    <pre id="deltaRecord"></pre></details>
+    <a href="snowrecon_r160_slivers.json">Download the full correction ledger</a>
   </section>
   <section id="ledger">
     <small>03　 /　 COVERAGE</small>
@@ -273,6 +297,22 @@
       fmt = (n) => n.toFixed(2),
       pretty = (v) => JSON.stringify(v, null, 2);
     const d = await fetch("snowrecon_r160.json").then((r) => r.json());
+    const delta = await fetch("snowrecon_r160_slivers.json").then(r=>r.json());
+    for(const v of Object.values(delta.towns)){
+      const row=$("townDiff").insertRow();
+      for(const value of [v.name,v.old,v.new,v.restored])row.insertCell().textContent=value;
+    }
+    const extraCounts={};
+    for(const v of Object.values(delta.outcomes))extraCounts[v.status]=(extraCounts[v.status]||0)+1;
+    $("deltaSummary").textContent="Supplemental screen of 552 lots, 129 connected blocks and 13 extensions. "+Object.entries(extraCounts).map(([k,n])=>n+" "+k).join(" · ")+". Large blocks are search areas. Missing tiles remain unresolved.";
+    function showDelta(){
+      const q=$("lotQuery").value.trim().toLowerCase();
+      const id=Object.keys(delta.lots).find(k=>k.startsWith(q));
+      const x=delta.lots[id];
+      $("deltaRecord").textContent=x?pretty({id,...x,lot:delta.outcomes["lot/"+id],group:delta.outcomes[x.block],tests:Object.fromEntries(Object.entries(delta.outcomes).filter(([k])=>k.endsWith("/"+id)&&k.startsWith("extension/")))}):"No matching hash.";
+    }
+    $("lotQuery").oninput=showDelta;
+    showDelta();
     function project(pts, w, h) {
       const xs = pts.map((p) => p[0]),
         ys = pts.map((p) => p[1]),

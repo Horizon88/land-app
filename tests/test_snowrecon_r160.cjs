@@ -40,6 +40,10 @@ async function test(engine, width) {
     await page.reload();
     await ready(first);
 
+    assert.equal(await page.locator("#townDiff tr").count(), 10);
+    assert.match(await page.textContent("#deltaRecord"), /0.058480734138959406/);
+    await page.fill("#lotQuery", "6154f0e8");
+    assert.match(await page.textContent("#deltaRecord"), /8.366586841085462/);
     assert.equal(await page.locator("#old option").count(), 310);
     assert.equal(await page.locator("#pick option").count(), 33);
     assert.equal(await page.locator("#area option").count(), 128);

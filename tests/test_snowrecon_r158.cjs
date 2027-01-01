@@ -40,7 +40,7 @@ async function test(engine, width) {
     await page.reload();
     await ready(first);
 
-    assert(!(await page.innerText("body")).includes("awaiting Edmund"));
+    assert.doesNotMatch(await page.innerText("body"), /Edmund|¥|reconsidering/);
     assert((await page.innerText("#info")).includes(String(data.rows[first].road - 1000)));
     assert.equal(await page.locator("#pick option").count(), 227);
     assert.equal(await page.locator("#packet tbody tr").count(), 5);
@@ -55,7 +55,7 @@ async function test(engine, width) {
     assert((await page.innerText("#info")).includes("2094.3204566011527"))
     await page.fill("#find", "3555227");
     assert((await page.innerText("#info")).includes("2155.870057157733"));
-    assert((await page.innerText("#info")).includes("13,200"));
+    assert.doesNotMatch(await page.innerText("body"), /13,200|¥|Edmund/);
     assert((await page.innerText("#alternate")).includes("2255.641663889754"));
     await page.fill("#find", "");
     for (const id of [

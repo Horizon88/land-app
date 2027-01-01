@@ -176,7 +176,7 @@
       }
     }
   </style>
-  <header id="edmund">
+  <header id="overview">
     <small class="tag">SnowRecon · Run 158　/　Decision packet</small>
     <h1>Hokkaido road review</h1>
     <strong>road review with penalty</strong>
@@ -186,7 +186,7 @@
     </p>
     <nav>
       <a href="#top">First five</a><a href="#scenarios">Sensitivity</a
-      ><a href="#questions">Questions</a><a href="#review">All records</a>
+      ><a href="#statuses">Status</a><a href="#review">All records</a>
     </nav>
   </header>
   <section id="top">
@@ -218,8 +218,7 @@
     <small class="tag">02　/　One change at a time</small>
     <h2>Sensitivity atlas</h2>
     <p>
-      These are Edmund's criteria. This shows what each would unlock, from
-      measured data only.
+      These hypothetical comparisons leave all thresholds unchanged.
     </p>
     <p>
       Counts show hypothetical survey gates cleared. A site is one 赤井川
@@ -250,9 +249,9 @@
       <pre id="snow"></pre>
     </details>
   </section>
-  <section id="questions">
+  <section id="statuses">
     <small class="tag">03　/　Survey policy</small>
-    <h2>Settled decisions and remaining questions</h2>
+    <h2>Survey status</h2>
     <p>
       The 1,000 m limit stands. 小樽 waits. 伊達 stays on
       hold. 壮瞥町 · Run 141 evidence Below floor.
@@ -291,7 +290,7 @@
     </details>
   </section>
   <section>
-    <h2>Coverage and costs</h2>
+    <h2>Coverage</h2>
     <p>
       216 赤井川 shapes, seven lane 4 covers and five lane 5 covers, with one
       shared 壮瞥 shape counted once. B71 resort distances use the parent block.
@@ -302,15 +301,9 @@
       R149 stores individual parcel areas for alternatives. Combined area is not
       measured there. 195 selected R148 stations differed from the recorded lifts. Their road, return and snow figures now use the matching R147 lift base. Earlier station distances are excluded. R148 travel figures retain the original survey origin.
     </p>
-    <p>
-      Site-only costs assume one record per lot. Access plans count additional
-      identified records only where measured. Map copies are ¥360 each, quantity
-      unknown. No grouping by title before lookup.
-    </p>
-    <a id="fee">Official fee schedule · ¥330 per record</a>
-    <p id="hash"></p>
+    <p>Registry checks remain on hold. No paid requests.</p>
     <a href="snowrecon_r158.json">Download exact packet</a> ·
-    <a href="#edmund">Back to top</a>
+    <a href="#overview">Back to top</a>
   </section>
   <script type="module">
     const $ = (id) => document.getElementById(id),
@@ -366,11 +359,11 @@
       .join("");
     $("snow").textContent = fmt(d.snow);
     $("otari").textContent = fmt(d.otari);
-    $("qs").innerHTML = d.questions
+    $("qs").innerHTML = d.statuses
       .map(
         ([n, q, e]) =>
           "<li>" +
-          ({546:"小樽 stays on wait. No paid lookup.",552:"伊達 stays on hold.",580:"Only a confirmed public road within 1,000 m clears the gate."}[n] || q) +
+          q +
           ' <a href="https://github.com/Horizon88/land-app/pull/' +
           n +
           '">#' +
@@ -380,14 +373,11 @@
           "</small></li>",
       )
       .join("");
-    $("fee").href = d.fee.url;
-    $("hash").textContent = d.fee.checked + " · SHA-256 " + d.fee.sha256;
     function choose(id, jump) {
       const x = d.rows[id];
       if (!x) return;
       const lift = x.lift,
-        missing = "not measured",
-        cost = ([n, y]) => n + " records · ¥" + y.toLocaleString("en-US");
+        missing = "not measured";
       $("pick").value = id;
       const fields = {
         "Lots / area":
@@ -439,13 +429,6 @@
             "none recorded"
           : missing,
         "Rule 10": x.registry,
-        "Site only": cost(x.siteOnly),
-        "With access":
-          x.scenarios === missing
-            ? missing
-            : Object.entries(x.scenarios)
-                .map(([k, v]) => k.toUpperCase() + " · " + cost(v))
-                .join(" / "),
       };
       $("info").innerHTML =
         "<h3>" +
