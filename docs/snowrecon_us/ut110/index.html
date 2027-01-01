@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah return stops · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#152e31;font:16px/1.5 system-ui}header{background:#123739;color:white;padding:26px 5%}header div,nav,main{max-width:1000px;margin:auto}h1{font-size:clamp(28px,5vw,48px);margin:6px 0;letter-spacing:-.04em}h2{font-size:19px;line-height:1.35;margin:.5em 0}small{font-weight:650;letter-spacing:.09em}header small,header a{color:#a4e6ce}nav{display:flex;flex-wrap:wrap;gap:10px;padding:18px 12px;align-items:center}input{max-width:100%;flex:1;min-width:140px}main{display:grid;gap:14px;padding:0 12px 50px;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));align-items:start}article{border-radius:14px;background:white;padding:18px;overflow-wrap:anywhere;border:1px solid #d3dfd9}article small,a{color:#126252}p{margin:10px 0}.metric{font-variant-numeric:tabular-nums;font-size:20px;font-weight:650}details{font-size:14px;margin:14px 0}summary{cursor:pointer}button,input,select{font:inherit;color:inherit;background:white;padding:9px 13px;min-height:44px;border:1px solid #99b5aa;border-radius:8px}button{margin-right:7px;cursor:pointer}button[aria-pressed=true]{background:#145856;color:white}.held{border-top:5px solid #d38b31}.warn{color:#844908}strong{display:block}header p{max-width:60ch}
+</style>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; UTAH &nbsp; / &nbsp; 01 JAN 2027</small>
+<h1>Where the return ends</h1>
+<p>Two pairs meet terrain gates. Both remain held. No new clear among 22 near misses. Road distance measures a straight gap. Legal access and winter service remain unknown.</p>
+<a href="../../../data/ut110/results.md">Stop table</a> · <a href="../../../data/ut110/population.json">All 1,358 layouts</a> · <a href="../../../data/ut110/README.md">Methods</a></div></header>
+<nav><select aria-label="Show"><option>All</option><option>Held pairs</option><option>Near misses</option><option>Population</option><option>Resort exclusions</option><option>Pinned</option><option>Keep</option><option>Pass</option></select>
+<input type="search" aria-label="Find lot" placeholder="County or lot"><span id="count"></span></nav>
+<main>Loading Utah stops…</main>
+<script>
+const main=document.querySelector('main'),filter=document.querySelector('select'),search=document.querySelector('input');
+const prefs=JSON.parse(localStorage.getItem('ut110')||'{}');
+const show=v=>v===true?'yes':v===false?'no':v??'unknown';
+Promise.all(['population','cards'].map(f=>fetch('../../../data/ut110/'+f+'.json').then(r=>r.json()))).then(([rows,cards])=>{
+ const keys=Object.keys(rows).sort((a,b)=>Number(!!cards[b]?.reach)-Number(!!cards[a]?.reach));
+ function render(){
+  main.replaceChildren();
+  for(const k of keys){
+   const v=rows[k],c=cards[k],m=prefs[k]||{},f=filter.value;
+   if(!k.toLowerCase().includes(search.value.toLowerCase()))continue;
+   if(!({'All':!!c,'Held pairs':c?.reach,'Near misses':c&&!c.reach,'Population':true,'Resort exclusions':v.status.startsWith('not a lead'),'Pinned':m.Pin,'Keep':m.Keep,'Pass':m.Pass})[f])continue;
+   const e=document.createElement('article'),[_,county,id]=k.split('|');
+   const line=(s,tag='p',cl='',parent=e)=>{const el=document.createElement(tag);el.textContent=s;el.className=cl;parent.append(el);return el};
+   line(county+' · '+(c?.method||v.basis),'small');
+   line(id.split('+').join(' + '),'h2');
+   line(c?.result||v.status,'strong','warn');
+   if(c){
+    const i=c.inside;
+    line(i?i.return_m+' m ↓ · '+i.road_m+' m to road':'No stop in reach','p','metric');
+    line(c.reach+' in reach · '+c.qualified+' at ≥150 m · '+c.ends+' distinct stops');
+    if(i&&i.return_m<150)line((150-i.return_m)+' m short');
+    if(c.closest&&!c.reach)line('Nearest ≥150 m stop is '+c.closest.road_m+' m from a road.');
+    if(c.reach){
+      e.className='held';
+      line('Connector outside pair · '+i.outside_m+' m. Rule 10 unresolved · '+(county==='Summit'?24:20)+' incomplete comparisons.');
+      line('Read pair evidence ↗','a').href='../report-ready/'+(county==='Summit'?'summit-cd728-729':'cache-16-012-0001-16-012-0004')+'.md';
+    }
+    line('Steep terrain · '+c.steep_pct+'% above 35°, longest '+c.longest_section_m+' m. Exposure '+c.exposure+' m². Avalanche review unresolved.');
+    for(const [lot,b] of Object.entries(c.flags))line(lot+' · building '+show(b.building)+' · high assessment '+show(b.high),'p','warn');
+   }
+   const d=line('','details');line('Measurements and sources','summary','',d);
+   if(c){
+    line('Own floor '+v.floor_m+' m · '+v.n+' stations · r² '+v.r2+' · '+c.days+' days. Cat clear '+show(c.safe.cat)+' · return clear '+show(c.safe.return)+'.', 'p','',d);
+    line('Travel in km · '+Object.entries(v.travel).map(([a,b])=>a+' '+b).join(' · '),'p','',d);
+   }
+   for(const x of v.observations)line(x.source+' · return '+x.return_m+' m · vertical '+show(x.vertical_m)+' · relief '+show(x.relief_m)+' · '+(x.failed.join(', ')||'no recorded miss'),'p','',d);
+   for(const label of ['Keep','Pass','Pin']){
+    const b=line(label,'button');b.setAttribute('aria-pressed',!!m[label]);
+    b.onclick=()=>{if(label!=='Pin')m[label==='Keep'?'Pass':'Keep']=false;m[label]=!m[label];prefs[k]=m;localStorage.setItem('ut110',JSON.stringify(prefs));render()};
+   }
+   main.append(e);
+  }
+  document.querySelector('#count').textContent=main.children.length+' layouts';
+ }
+ filter.onchange=search.oninput=render;render()
+}).catch(()=>main.textContent='Unable to load Utah evidence. Open the stop table above.')
+</script></html>
