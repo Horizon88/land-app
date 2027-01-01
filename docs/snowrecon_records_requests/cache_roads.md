@@ -64,3 +64,7 @@ Parcel IDs 17-009-0003, 17-010-0006
 | 8 | 2671.23–5628.07 | UT260090N0010E0SN010, UT260090N0010E0SN020, UT260090N0020E0SN060 | unknown | unknown |
 | 9 | 5628.07–7398.89 | UT260090N0010E0SN020, UT260100N0010E0SN350 | unknown | unknown |
 | 10 | 7398.89–10082.54 | UT260100N0010E0SN330, UT260100N0010E0SN340, UT260100N0010E0SN350 | unknown | unknown |
+
+## Internal exclusion · omit from any request
+
+16-014-0002 and its 30 combinations are closed under Rule 10. The recorded entity and full mailing tuple match parcels crossed by operating Powder Mountain runs. Keep the existing 17-008-0002 and 17-008-0003 follow-up separate from this exclusion.
