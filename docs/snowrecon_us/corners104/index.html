@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forest corners · Montana and the Cascades</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183e39;font:16px/1.48 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px 66px}
+h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;letter-spacing:-.035em;margin-top:24px}
+h2{font:30px Georgia;margin-top:36px}a{color:#156754;text-underline-offset:3px}p{max-width:72ch}
+small{font-size:13px;letter-spacing:.03em;color:#50625e}aside{border-left:4px solid #d38c40;padding:14px 18px;background:#fff9e8;margin:20px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{padding:18px;border:1px solid #cbd6cc;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}h3{font-size:21px;margin-top:4px}nav{display:flex;align-items:center;gap:8px;padding-top:14px;margin-top:auto}
+nav a{margin-left:auto}button,nav a{border-radius:7px;border:1px solid #9db6a9;padding:10px 14px;font:inherit;background:white;color:#19493c;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#155844}summary{cursor:pointer;padding:10px 0}details{font-size:14px}details p{margin-bottom:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 12px;border-bottom:1px solid #ccd6ce}td:nth-child(2),th:nth-child(2){text-align:left}.excluded{color:#963d26}
+code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-top:18px}section{margin-top:12px}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; FOREST EDGES &nbsp; / &nbsp; 1 JAN 2027</small>
+<h1>Montana and the Cascades</h1>
+<p id="summary">Loading the forest-edge review…</p>
+<aside><strong>Montana rank 96 · steep terrain review</strong>
+<p>The three lots give a 241.3802490234375 m return. Both mapped routes avoid sustained slopes over 35°. The longest steep section on the site is 123.03657992645934 m. A road touches the holding. The distance from the return base to the nearest mapped road is 1,215.5848864151455 m.</p>
+<p>All five layouts share a seven-station floor of 1,946.9524480597918 m. Adding the third lot opens qualifying upper terrain. Sweet Grass has a much longer 482.558837890625 m return and 804.4054647218741 m above its floor. Here the usable height is 237.90912420583322 m.</p>
+<p>Recorded type unknown. No built or high-value flag on these three lots. The conservation map overlaps 0.2909041870000453% of the site. Easement terms, title restrictions, winter access, availability and indirect resort control remain unresolved. <a href="handoff.json">Land checks</a></p></aside>
+<h2>Native lidar checks</h2>
+<p>Keep and Pass save a preference on this device. Pins show the footprint centre. Distances are in kilometres as the crow flies.</p>
+<section id="native" class="cards"></section>
+<h2>Montana · ranks 21–520</h2>
+<p>Rank 1’s unstable five-station estimate is excluded from the ranking key. The first 20 are cited. Batches 18–20 had no qualifying coarse return with enough upper terrain. That leaves 5,456 blocks unevaluated.</p>
+<p id="mt"></p>
+<div class="scroll"><table><thead><tr><th>Batch</th><th>Ranks</th><th>Layouts</th><th>Screened</th><th>Both tests</th><th>Zero streak</th></tr></thead><tbody id="batches"></tbody></table></div>
+<p><a href="ranking.json">Ranking and Sweet Grass citation</a> · <a href="layouts.json">All results</a> · <a href="neighbours.json">Neighbours</a> · <a href="boundary.json">Overlaps</a> · <a href="land.json">Built and high-value flags</a></p>
+<h2>Cascades · nine forest strips</h2>
+<p>134,122 parcel features within 1 km across 31 counties. Coos and Curry have unresolved geometry. King stays contact only. Unverified ownership cannot qualify a block.</p>
+<p>Six Skagit layouts returned 76.24072265625 m. Snohomish rank 18 has 979,812 missing native cells. The alternate Glacier Peak grid reports 1.0000000000000233 m spacing and fails the exact reader check.</p><p id="west"></p>
+<div class="scroll"><table><thead><tr><th>Rank</th><th>County</th><th>Above provisional floor (m)</th><th>Results</th></tr></thead><tbody id="blocks"></tbody></table></div>
+<p><a href="OR-corners.json">Oregon corners</a> · <a href="WA-corners.json">Washington corners</a> · <a href="west-blocks.json">Ranking</a> · <a href="west-layouts.json">All results</a> · <a href="west-neighbours.json">Neighbours</a> · <a href="west-boundary.json">Overlaps</a></p>
+<h2>Resort and club exclusions</h2>
+<section id="excluded" class="excluded"></section>
+<footer><a href="README.md">Methods and gaps</a> · <a href="citations.json">Prior work</a> · <a href="summary.json">Full summary</a></footer></main>
+<script>
+const $=id=>document.getElementById(id),num=n=>n==null?'unknown':n.toFixed(2);
+function travel(t){
+ return '<p>Airstrip '+t.strip+' km · public '+t.public+' · airline '+t.airline+' · major '+t.major+'</p><p>Town '+t.town+' km · city 50k '+t.city50k+' · city 100k '+t.city100k+'</p>';
+}
+function terrain(m,e){
+ return '<p>'+num(m.pct_35p)+'% over 35° · longest stretch '+num(m.steep_max_run_m)+' m. Cat route '+(m.cat_clear?'clear':'unresolved')+', descent '+(m.return_line_clear?'clear':'unresolved')+'. Exposure above return '+(e?.area_m2??'unknown')+' m².</p>';
+}
+function card(parent,id,point,html){
+ const el=document.createElement('article'),key='snow104:'+id;
+ el.innerHTML=html+'<nav><button>Keep</button><button>Pass</button><a href="https://www.google.com/maps?q='+point.lat+','+point.lon+'">Pin ↗</a></nav>';
+ const buttons=el.querySelectorAll('button');
+ const update=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+ buttons.forEach(b=>b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);update()});
+ update();$(parent).append(el);
+}
+const counts=o=>Object.entries(o).filter(([k])=>!k.startsWith('not a lead')).map(([k,v])=>v+' '+k).join(' · ');
+function row(id,list){
+ const tr=$(id).insertRow();
+ for(const v of list)tr.insertCell().textContent=v;
+}
+fetch('summary.json').then(r=>r.json()).then(s=>{
+ $('summary').textContent='500 Montana blocks and 20 Cascades blocks · '+s.cards.length+' lidar checks. Thirteen measured, one unresolved. No new pass. Resort and club exclusions are listed last.';
+ $('mt').textContent=counts(s.Montana.results);
+ $('west').textContent=counts(s.Cascades.results);
+ for(const b of s.batches)row('batches',[b.batch,b.first+'–'+b.last,b.layouts,b.screened,b.coarse,b.streak]);
+ for(const b of s.west)row('blocks',[b.rank,b.county,num(b.above_m),counts(b.reasons)]);
+ for(const x of s.cards){
+  const m=x.measurement;
+  let html='<small>'+(x.county||x.region)+' · rank '+x.ranks[0]+'</small><h3>'+x.reason+'</h3><p>'+x.ids.join(' + ')+'</p>';
+  if(m){
+   const missed=Object.entries(m.gates).filter(([k,v])=>!v.pass&&k!=='steep').map(([k,v])=>k+' '+v.value+' of '+v.threshold);
+   html+='<strong>'+m.return_m+' m return</strong><p>'+m.vertical_m+' m above floor · '+m.base_road_m+' m from base to road</p>'+terrain(m,x.exposure);
+   if(missed.length)html+='<p>Below threshold · '+missed.join(' · ')+'</p>';
+  }
+  html+='<p>'+x.land+' · '+x.fit.n+' stations · floor '+x.fit.floor_m+' m</p><details><summary>Getting there</summary>'+travel(x.travel_km)+'</details>';
+  card('native',x.grid,x.fit,html);
+ }
+ for(const x of s.controls){
+  const p=document.createElement('p');
+  p.textContent=x.source+' · '+x.lots.join(' + ')+' · '+x.land;
+  $('excluded').append(p);
+ }
+}).catch(()=>{$('summary').textContent='The summary could not load. Open the linked ledgers below.'});
+</script></html>

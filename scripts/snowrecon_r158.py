@@ -4,32 +4,32 @@ import json, hashlib
 import shapely as sh
 from check_snowrecon_r147 import read, inp
 
-STATUS = "road review — awaiting Edmund"
+STATUS = "road review with penalty"
 UNKNOWN = "not measured"
-QUESTIONS = [
+STATUSES = [
     [
         546,
-        "The 小樽 snow verdict by year: is it enough to order the four-lot lookup (¥1,320), or should we wait?",
+        "小樽 stays on wait. No paid lookup.",
         "小樽 wait · Run 143 · snow evidence only",
     ],
     [
         552,
-        "伊達: if it is reportable, should the G02-22 hold be revisited for this site, and should its registry lookup be priced?",
+        "伊達 stays on hold.",
         "伊達 hold · six Run 144 records · snow",
     ],
     [
         580,
-        "The decision table keeps the 1,000 m criterion. Which way, if any, should count as access?",
+        "Only a confirmed public road within 1,000 m clears the gate.",
         "All road-review rows · road distances and municipal proof",
     ],
     [
         646,
-        "Is the 5.311999785798363 m deficit worth reconsidering the 80 m minimum?",
+        "The 80 m minimum stands. The 5.311999785798363 m shortfall remains unresolved.",
         "H8003 and Run 156–157 · lift gain",
     ],
     [
         645,
-        "Terrain-ready hills blocked by missing archives or unplaced cadastre: should they be pursued (G空間 or a registry map)? Edmund decides.",
+        "On hold. Missing archives or unplaced cadastre leave parcel boundaries unresolved.",
         "Otari Onsen · map only",
     ],
 ]
@@ -118,7 +118,6 @@ def item(
         legal="unknown",
         plowing="unknown",
         value=UNKNOWN,
-        siteOnly=[n, 330 * n],
         **more,
     )
 
@@ -162,7 +161,6 @@ def packet():
                 cat=compact(q["cat"]),
                 runout=exposure(b["a4"]["exposure"]["c"]),
                 screen=b["resort"]["site"],
-                scenarios={k: [x["lookups"], x["yen"]] for k, x in b["counts"].items()},
                 alternatives={
                     k: dict(
                         road=y["evidence"]["m"],
@@ -310,7 +308,6 @@ def packet():
                 ),
                 neighbours=sum(y.get("member") == False for y in contacts),
                 parentOnly=sum("parentOnly" in y for y in contacts),
-                scenarios={"access": [pp["count"], pp["yen"]]},
             )
         x = item(
             v["town"],
@@ -468,7 +465,7 @@ def atlas(rows):
     scenario(
         "Otari Onsen 公図",
         None,
-        "B71 R9 terrain only. 13 matching sheets use arbitrary coordinates. Missing georeferenced parcel boundaries. Map count and cost pending lane 10.",
+        "B71 R9 terrain only. 13 matching sheets use arbitrary coordinates. Missing georeferenced parcel boundaries. Unresolved.",
     )
     return out, evidence
 
@@ -522,30 +519,17 @@ def build():
             "runout",
             "neighbours",
             "screen",
-            "scenarios",
             "steep",
         ]:
             x.setdefault(k, UNKNOWN)
-    fee = read(inp.R150)["pins"]["fees"]
-    assert (
-        fee["sha256"]
-        == "f5acd1f743201abb033f8192a1ff4452a54ac3808328fe49a579338cf145c069"
-    )
     return dict(
         rows={x["id"]: x for x in rows},
         order=[x["id"] for x in rows],
         shapes=shapes,
         atlas=atlas_rows,
         snow=snow,
-        questions=QUESTIONS,
+        statuses=STATUSES,
         otari=OTARI,
-        fee=dict(
-            url=fee["url"],
-            sha256=fee["sha256"],
-            checked="2027-01-01",
-            yen=330,
-            mapYen=360,
-        ),
     )
 
 

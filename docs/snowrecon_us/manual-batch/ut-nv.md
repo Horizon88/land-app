@@ -11,6 +11,8 @@
 
 ### Summit
 
+* **[CD-729 + CD-738 + CD-739](../discretion-ut/summit-CD-729-738-739.md) · unresolved.** [Unsent packet](../discretion-ut/summit-triple-unsent.md) covers official operating boundaries, plat index and PUD links, current parent and lease control, the same 24 observations, historic sale, mineral interests and winter rights. Utah SOS and EDGAR remain manual after HTTP 403. No duplicate requests.
+
 * **[CD-728 + CD-729](../discretion-ut/summit-CD-729.md) · unresolved.** Nineteen Park City and five Deer Valley comparisons still lack complete evidence. Current control, leases, official limits, CD-729 building status, title, winter rights across nine crossings and sale availability remain unresolved. No outreach.
 * **Cache and Summit control · unresolved.** The prior [Utah registration](https://businessregistration.utah.gov/) denial stands. No controlling relationship is inferred from a shared agent.
 * **Floor misses remain outside the candidate set.** CD-724 has 29 stations and r² 0.3969292035945447, short of 0.4 by 0.0030707964054553227. SSF-223-A-1 has 30 and 0.3957364623052029, short by 0.004263537694797148.

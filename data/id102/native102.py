@@ -14,23 +14,30 @@ def roads(geo):
         return measure.roads(transform(fwd, geo))
 
 
-def measure_one(site, lotdata, folder):
+def measure_one(site, lotdata, folder, *, catalog=None, road_source=None):
     geo = transform(ll, sh.from_wkb(site["shape"]))
     fwd, inv, epsg = w.projector(geo.centroid.x)
     p = polygon(transform(fwd, geo))
-    query = edges.get(
-        PRODUCTS,
-        params=dict(
-            datasets="Digital Elevation Model (DEM) 1 meter",
-            bbox=",".join(map(str, transform(inv, p.buffer(70)).bounds)),
-            max=100,
-            outputFormat="JSON",
-        ),
-    ).json()
-    assert not query["errors"] and query["total"] == len(query["items"])
-    urls = sorted(
-        {a["downloadURL"] for a in query["items"] if a["downloadURL"].endswith(".tif")}
-    )
+    if catalog is not None:
+        urls = sorted(set(catalog(p)))
+    else:
+        query = edges.get(
+            PRODUCTS,
+            params=dict(
+                datasets="Digital Elevation Model (DEM) 1 meter",
+                bbox=",".join(map(str, transform(inv, p.buffer(70)).bounds)),
+                max=100,
+                outputFormat="JSON",
+            ),
+        ).json()
+        assert not query["errors"] and query["total"] == len(query["items"])
+        urls = sorted(
+            {
+                a["downloadURL"]
+                for a in query["items"]
+                if a["downloadURL"].endswith(".tif")
+            }
+        )
     print(folder.name, len(urls), flush=True)
     eligible = []
     for url in urls:
@@ -61,7 +68,7 @@ def measure_one(site, lotdata, folder):
         geo,
         np.load(folder / "block.npy", mmap_mode="r"),
         from_origin(x, y, 1, 1),
-        roads(geo),
+        road_source(p) if road_source else roads(geo),
     )
     assert r["fit"]["floor_m"] == site["fit"]["floor_m"] and not r["missing"]
     gs = r["gates"]
