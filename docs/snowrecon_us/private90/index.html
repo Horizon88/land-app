@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private returns · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{overflow-wrap:anywhere;font:16px/1.48 system-ui;color:#163e38;background:#f7f6ef;margin:0}
+header{background:#123e38;color:#f7f6ef}main,header div{max-width:1050px;margin:auto;padding:24px clamp(16px,4vw,44px)}
+h1,h2,h3{font:normal clamp(38px,6vw,62px)/1.1 Georgia,serif;letter-spacing:-.025em;margin:10px 0}
+h2{font-size:30px;margin-top:24px}h3{font-size:23px}p{max-width:66ch;margin:9px 0}small{font-weight:650;letter-spacing:.09em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:3px}nav{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}
+section{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+article{padding:15px;border:1px solid #c8d4cc;border-radius:12px;background:white;min-width:0;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;font-variant-numeric:tabular-nums;font-size:15px}dd{margin:0;text-align:right}
+strong{font-weight:650}summary{cursor:pointer;font-weight:600}details{border-top:1px solid #cad4cc;padding:10px 0}
+button{min-height:44px;font:inherit;font-weight:550;padding:7px 16px;border-radius:8px;border:1px solid #9db2a8;background:white;color:inherit;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#123e38}
+#warning{border-left:4px solid #bc7a31;padding-left:12px}#results{grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr))}
+</style>
+<header><div><small>SnowRecon / United States / S2-P</small><h1>Private returns</h1>
+<p>Wyoming and eastern Oregon</p></div></header>
+<main>
+<div id="warning" role="status"></div>
+<p>Each 10 m route stays on mapped private parcels. The return may cross lot lines or end below the provisional snow floor. Only an exact layout on native lidar can qualify.</p>
+<nav><a href="../union90/index.html">Parcel coverage</a><a href="../coverage88/index.html#review">16 five-station near misses</a><a href="summary.json">Exact figures</a></nav>
+<h2>Range review</h2>
+<p>Counts use distinct return endpoints. The earlier searches included public land and covered different areas.</p>
+<section id="ranges"></section>
+<details><summary id="nearCount"></summary><p>These layouts have five qualifying station records. Six and an r² of at least 0.4 are required. None has an accepted floor.</p><div id="near"></div></details>
+<h2>Native lidar</h2><p id="note"></p><section id="results"></section>
+<h2>Carbon County</h2>
+<p>The single lot remains preferred. Public access is closed under the 1998 easement. The recorded instrument is still in the manual review batch.</p>
+<h2>Resort and club exclusions</h2>
+<details><summary id="blocked"></summary><div id="excluded"></div></details>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const names={'Medicine Bow':'Snowy Range',Blue:'Blue Mountains',Bighorn:'Bighorns',Absaroka:'Absarokas','Wind River':'Wind Rivers'};
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon90:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+fetch('summary.json').then(r=>r.json()).then(d=>{
+ const pending=d.coverage.WY.pending+d.coverage.EOR.pending;
+ el('warning').textContent=pending?pending+' terrain windows pending. Rankings are provisional.':'All scheduled windows accounted for. Private ownership and access still require verification.';
+ for(const [key,r] of Object.entries(d.ranges)){
+  const card=el('ranges').appendChild(document.createElement('article'));
+  card.innerHTML='<h3>'+(names[key]||key)+'</h3>'+pairs([['Earlier returns · '+r.prior,r.previous],['Earlier checks',r.previous_checks],['Private returns',r.private],['Shortlisted',r.selected],['Native checks',r.measured]])+
+  (r.best_drop_m?'<details><summary>Longest vertical drop</summary>'+r.best_drop_m+' m on 10 m terrain</details>':'')+
+  (r.layouts?'<details><summary>Layout outcomes</summary>'+pairs(Object.entries(r.layouts).map(([s,n])=>[s.replaceAll('_',' '),n]))+'</details>':'');
+ }
+ el('nearCount').textContent=d.near.length+' five-station layouts in this search';
+ for(const r of d.near)el('near').appendChild(document.createElement('p')).textContent=r.id+' · '+(names[r.region]||r.region)+' · r² '+(r.r2??'unknown')+' · '+r.stations.join(', ');
+ el('note').textContent=d.note||'No new native results in this update.';
+ for(const r of d.results){
+  const card=el('results').appendChild(document.createElement('article'));
+  const m=r.metrics;
+  card.innerHTML='<small>'+(names[r.region]||r.region)+' · '+r.source+'</small><h3>'+r.status+'</h3><strong>'+r.id+'</strong>'+
+   pairs([['Snow floor',r.floor_m+' m'],['Return',m.return_m+' m'],['Above floor',m.vertical_m+' m'],['Road gap',m.road_m+' m'],['Capacity',m.days+' days'],['Over 35°',m.steep_pct+'%'],['Longest steep run',m.steep_max_run_m+' m'],['Exposure above return',r.avalanche_m2+' m²'],['Cat avoids steep cells',r.clear.cat?'Yes':'No'],['Return avoids steep cells',r.clear.return?'Yes':'No']])+
+   '<p>Missed checks · '+r.missed.map(k=>({intermediate:'15–25° return',transport:'uphill transport',steep:'steep terrain'}[k]||k)).join(', ')+'</p><p>Return margin against 150 m is '+(m.return_m-150)+' m.</p><p>'+r.rule10+' · '+r.classification.replaceAll('_',' ')+'</p><p>'+r.flags+'</p><p>Deed limits, exchange history, easements, legal and winter access, and sale status are unknown.</p>'+
+   '<details><summary>Getting there</summary>'+pairs(Object.entries(labels).map(([k,label])=>[label,r.getting_there_km[k]+' km']))+'</details>';
+  choices(card,r.id);
+ }
+ el('blocked').textContent=d.excluded.length+' exclusions kept outside the ranking';
+ for(const x of d.excluded)el('excluded').appendChild(document.createElement('p')).textContent=x.id+' · '+x.reason;
+}).catch(()=>el('warning').textContent='Review unavailable. Open the exact figures above.');
+</script>
+</html>
