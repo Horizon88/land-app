@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho • Same-record blocks · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+<style>
+header{max-width:none}header>p{max-width:46rem}
+header aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;padding:1.3rem}
+aside section{border-left:2px solid #84b598;padding-left:1rem}aside h2{font-size:1.65rem}
+article{display:flex;flex-direction:column;height:100%}article[hidden]{display:none}
+article p{margin:.42rem 0}nav{margin-top:auto;padding-top:1rem}
+h1{max-width:15em}label{display:inline-flex;gap:.65rem;align-items:center}article small{letter-spacing:.06em}
+</style>
+<style>
+article h2{font-size:1.35rem;margin-top:.8rem}
+article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
+.bar{height:.6rem;background:#e1ebe5;border-right:2px solid #303e36;margin:.65rem 0}
+.bar span{display:block;height:100%;background:#28776a}
+article details{border-top:1px solid #dde6de}
+header details{background:white;padding:0 1rem;border-radius:.65rem}
+</style>
+<style>
+tr[hidden]{display:none}table{width:100%;border-collapse:collapse;font-size:.93rem;background:white;table-layout:fixed}
+td,th{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid #cedad7}
+th{background:#143f39;color:white}tr:nth-child(even){background:#e8eee9}
+@media(max-width:680px){table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%)}td{border:0;padding:.35rem .7rem}tr{padding:.45rem 0}}
+</style>
+
+
+<style>
+#changes th:first-child{width:22%}#changes td{font-variant-numeric:tabular-nums}
+#changes tr:nth-child(2){background:#d8ece1}
+#contacts{padding:.4rem 1rem;background:#fff;margin:1rem 0;border-radius:10px}
+#changes td:first-child{font-weight:bold}section h2{margin-top:1.4rem}
+</style>
+<header><small>SNOWRECON / IDAHO · 1 JAN 2027</small>
+<h1>Does more land extend the return?</h1>
+<aside>
+<section><small>IDAHO COUNTY</small><h2>143.8876953125 m</h2>Both matching parcels touch at a point. Neither shares an edge.</section>
+<section><small>KOOTENAI</small><h2>143.494384765625 m</h2>All eight connected options keep the same return. Three reach three days of capacity.</section>
+<section><small>REMAINING QUEUE</small><h2><a href="#ledger">30 of 42 rerun ↓</a></h2>17 Bear Lake and 13 Valley layouts checked. Twelve Valley layouts remain pending.</section>
+</aside>
+<p>A stop must reach 150 m and lie within 1 km of a mapped road. Distance to a mapped road does not establish a legal right of access. No qualifying return.</p>
+<details><summary>Sources and limits</summary>
+<p>Every added parcel must share the same recorded block and a positive edge with the layout. Labels are local to this report. Public overlaps up to 5 m remain. Indirect resort ties, subdivision status, title, swap and deed limits, easements, winter access, avalanche safety and availability remain unresolved.</p>
+<a href="README.md">Methods</a><a href="blocks.json">Block evidence</a><a href="queue.json">Full queue</a><a href="stops.json">Routes</a><a href="audit.json">Lidar and controls</a></details></header>
+<section><h2>Single lot → connected layout</h2>
+<p>Each comparison starts from I01 or K01. The road distance is measured from the return stop. All figures are in metres except capacity.</p>
+<table id="changes"><thead><tr><th>Layout</th><th>Return</th><th>Road</th><th>Supported vertical</th><th>Days</th></tr></thead><tbody></tbody></table>
+<details id="contacts"><summary>All neighboring parcels and elevations</summary></details>
+</section>
+<section><h2>Native terrain checks</h2>
+<p>Keep and Pass save local preferences only. The end of each bar marks 150 m.</p>
+<label>Show <select><option value="all">All replays</option><option value="block">Block search</option><option value="queue">Queue</option><option value="saved">Saved</option></select></label>
+<p id="count" aria-live="polite"></p></section><main></main>
+<script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+const yes=x=>x==null?'unknown':x?'yes':'no'
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='idwa111:'+id
+ article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('idwa111:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+async function show(){
+ const [blocks,rows,stops]=await Promise.all(['blocks','queue','stops'].map(async k=>(await fetch(k+'.json')).json()))
+ function draw(group,key,v,flags){
+  const t=v.measurement,s=v.sweep,a=s.longest
+  card(group,key.replaceAll('+','-'),{label:v.county.toUpperCase()+' · '+key,status:v.verdict},`
+   <h2>${s.lots.join(' + ')}</h2><b>${a.drop_m} m return</b>
+   <div class="bar"><span style="width:${100*a.drop_m/150}%"></span></div>
+   <p>${150-a.drop_m} m short · ${a.road_m} m from stop to mapped road</p>
+   <p>${t.vertical_m} m supported vertical · ${t.days} days</p>
+   <details><summary>Floor, steep terrain and routes</summary>
+   <p>${s.endpoints} stops · ${s.qualifying} reached 150 m · relief ${t.relief_m} m</p>
+   <p>Floor ${s.fit.floor_m} m · n = ${s.fit.n} · r² ${s.fit.r2}</p>
+   <p>Above 35° · ${t.steep_pct}% · longest ${t.steep_max_run_m} m · exposure above return ${t.exposure.avalanche_exposure.area_m2} m²</p>
+   <p>Clear cat route ${yes(t.routes.cat.clear)} · clear descent ${yes(t.routes.return.clear)}</p></details>
+   <details><summary>Land and travel</summary><p>No mapped operating trigger. Affiliations unresolved.</p>
+   ${s.lots.map(i=>`<p>${i} · ${flags[i].recorded_class??'unknown'} · improved ${yes(flags[i].improved)} · high value ${yes(flags[i].high_value)}</p>`).join('')}
+   ${travel(s.travel)}</details>`)
+ }
+ const changes=document.querySelector('#changes tbody'),contacts=document.querySelector('#contacts')
+ for(const [county,block] of Object.entries(blocks)){
+  for(const [key,v] of Object.entries(block.cases).sort(([a],[b])=>a.length-b.length||a.localeCompare(b))){
+   const fmt=(label,k)=>`<td>${label}<br>${v.before[k]} → ${v.after[k]}</td>`
+   changes.insertRow().innerHTML=`<td>${key.replaceAll('+',' + ')}</td>${fmt('Return','return_m')}${fmt('Road','road_m')}${fmt('Vertical','vertical_m')}${fmt('Days','days')}`
+   draw('block',key,v,block.ledger.flags)
+  }
+  for(const [i,links] of Object.entries(block.ledger.contacts)){
+   const e=block.extremes[i]
+   contacts.insertAdjacentHTML('beforeend',`<h3>${county} · ${i}</h3><p>Low ${e.low_m} m · high ${e.high_m} m</p>`+links.map(x=>`<p>${x.lot} · ${x.reason} · shared ${x.shared_m} m · gap ${x.gap_m} m · record matches ${yes(x.same_record)}</p>`).join(''))
+  }
+ }
+ for(const [key,v] of Object.entries(stops))draw('queue',key,v,rows[key].records)
+ const body=document.querySelector('#ledger tbody'),region=document.querySelector('#region')
+ for(const [key,x] of Object.entries(rows)){
+  const row=body.insertRow()
+  row.dataset.status=x.status
+  row.innerHTML=`<td><strong>${key} · ${x.county}</strong><br>${x.lots.join(' + ')} · #${x.source_pr}<details><summary>Travel</summary>${travel(x.travel)}</details></td>
+    <td>Prior return ${x.return_m} m<br>Layout road gap ${x.road_m} m</td>
+    <td>Prior vertical ${x.vertical_m} m<br>Relief ${x.relief_m} m</td>
+    <td>${x.status} · ${x.reason||('return '+x.after.return_m+' m · '+x.after.short_m+' m short')}</td>`
+ }
+ region.onchange=()=>Array.from(body.rows).forEach(row=>row.hidden=!!region.value&&row.dataset.status!==region.value)
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+ if(location.hash==='#ledger')document.querySelector('#ledger').scrollIntoView()
+}
+</script>
+<section id="ledger"><h2>All 42 queued layouts</h2>
+<p>In the original <a href="../idwa110/index.html#ledger">#691 ledger</a> order. Earlier measurements remain visible for every layout.</p>
+<label>Coverage <select id="region"><option value="">All 42</option><option value="pending">12 pending</option><option value="done">30 done</option></select></label>
+<table><thead><tr><th>Layout</th><th>Return and road</th><th>Vertical and relief</th><th>Replay</th></tr></thead><tbody></tbody></table>
+</section><script>show()</script></html>
