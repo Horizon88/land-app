@@ -24,6 +24,12 @@ def decide(d, roads):
     return q
 
 
+def classify_window(d):
+    if d["basis"] == "mapped centre" and d["reason"] == "10 m inset length upper bound":
+        d.update(verdict="unresolved (mapped footprint limit)",
+                 reason="The mapped point buffer limits the inset length. Hill terrain remains untested")
+
+
 def build():
     roads = read(T / "roads")
     replays = read(T / "replay")
@@ -85,6 +91,7 @@ def build():
                     contacts=len(cover["lots"]),
                 )
             )
+        classify_window(d)
         rows.append(d)
     counts = Counter(d["verdict"] for d in rows)
     pins = {k: hashfile(locate(k)) for k in sorted(keys)}

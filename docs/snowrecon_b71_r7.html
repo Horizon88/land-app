@@ -203,7 +203,7 @@
     const byId = new Map(data.rows.map((d) => [d.id, d])),
       seeds = new Map(old.cards.map((x) => [x.id, x]));
     $("counts").textContent =
-      "193 windows · 147 failed a gate · 30 fully masked · 15 unresolved. One hill cleared the terrain checks but failed lot cover. No passes or leads.";
+      "193 windows · 130 unresolved because only a point buffer was mapped · 17 failed a gate · 30 fully masked · 15 unresolved due to incomplete measurements. One hill cleared the terrain checks but failed lot cover. No passes or leads.";
     for (const d of data.rows)
       add($("pick"), "option", seeds.get(d.id).name + " · " + d.verdict).value =
         d.id;

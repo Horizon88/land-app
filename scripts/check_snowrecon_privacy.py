@@ -2175,7 +2175,7 @@ def check_b71_r7():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "c90f105e19dfb192e9623e449578901d2c63d1b3ff3954ea29f1d5011cd85aa6", "B71 terrain windows")
+    require(digest.hexdigest() == "28c8fc089555426176afb0b64346cab9adb02d59fc7d704377c2480712b4c15f", "B71 terrain windows")
 
 
 def check_b71_r6():

@@ -49,7 +49,8 @@ def check():
         == d["counts"]
         == {
             "terrain-ready: pass pending lot cover": 1,
-            "fail": 147,
+            "fail": 17,
+            "unresolved (mapped footprint limit)": 130,
             "unresolved (void)": 15,
             "no remaining footprint": 30,
         }
@@ -106,7 +107,11 @@ def check():
                 and np.percentile(vote["drops"], 25) == vote["p25"]
             )
             assert q["lift"]["line"][0] == vote["base"]["point"]
-        if q["verdict"] == "fail":
+        limited = q["basis"] == "mapped centre" and q.get("maxLengthBound", 300) < 300
+        assert limited == (q["verdict"] == "unresolved (mapped footprint limit)")
+        if limited:
+            assert q["actual"] == q["maxLengthBound"] and q["margin"] == 300 - q["actual"]
+        elif q["verdict"] == "fail":
             assert q["margin"] == abs(q["actual"] - q["limit"]) > 0 and q["relative"] > 0
         elif q["verdict"] == "no remaining footprint":
             assert land["ha"] == 0 and not land["geometry"]
