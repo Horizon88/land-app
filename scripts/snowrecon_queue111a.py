@@ -290,7 +290,11 @@ def layers(groups=None):
         cache = W / hashlib.sha256(str((url, params)).encode()).hexdigest()
         if not cache.exists():
             save(cache, request(url, dict({"f": "json"}, **params)))
-        return read(cache)
+        result = read(cache)
+        # A successful ArcGIS returnIdsOnly query reports null for an empty set.
+        if params.get("returnIdsOnly") == "true" and "error" not in result and result["objectIds"] is None:
+            return dict(result, objectIds=[])
+        return result
 
     folder = W / "layer"
     folder.mkdir(exist_ok=True)
