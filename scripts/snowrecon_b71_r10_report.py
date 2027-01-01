@@ -195,6 +195,16 @@ def publish():
                 if f in d
             }
             record["fingerprint"] = fp
+            if d.get("fit", {}).get("capped"):
+                record["cap"] = dict(
+                    tested=len(d["votes"]),
+                    available=d["fit"]["fit_count"],
+                    bestMedian=max(t["median"] for t in d["votes"]),
+                )
+            if "votes" in d:
+                record["bestReturn"] = max(
+                    ([t["median"], t["p25"], t["votes"]] for t in d["votes"]), default=None
+                )
             if "votes" in record and h != primary["shape"]:
                 record.pop("lines")
                 record["votes"] = [
@@ -219,6 +229,7 @@ def publish():
     assert hashfile(T / "fees") == "f5acd1f743201abb033f8192a1ff4452a54ac3808328fe49a579338cf145c069"
     data = dict(
         rows=rows,
+        caps=[dict(shape=h, **t["cap"]) for h, t in results.items() if "cap" in t],
         counts=collections.Counter(t["verdict"] for t in results.values()),
         budget=budget,
         otari=dict(
