@@ -52,3 +52,13 @@ CD-728 + CD-729 remains in steep review. Outstanding evidence covers 24 incomple
 ### Deer Valley parcel check · 1 January 2027
 
 Rule 10 remains **unresolved** for CD-728 + CD-729. The four serial-free county polygons inside OpenSkiMap operating area `b7a200210f3dac1b9a5ca7b71429e6205c8c413e` intersected 23, 2, 25 and 18 standard UGRC Summit / Wasatch parcel geometries respectively. None covered 99% in both directions. The strongest two-way coverage was 12.889997505531087%. [The overlap table](../../../data/id102/deer.json) gives both areas and shares in UTM 12N. No reliable identity was available for an additional entity and mailing comparison. All 24 observations remain incomplete, including 20 with an entity comparison only. Operating boundaries and indirect control remain unverified.
+
+## Boundary replay · 1 January 2027
+
+**CD-729 + CD-738 + CD-739 connects. Rule 10 remains unresolved.** The [comparison](../../../data/id105/diff.json) retains the 0.907034103415655 m state overlap on CD-739. The shared edges through CD-738 measure 1604.0647532975931 and 1595.9958309448891 m. The outer lots touch at a point. The original CD-728 + CD-729 pair has no overlap on any of the three sources and remains unchanged.
+
+The triple meets the physical gates on native USGS 1 m terrain. Return is 189.287109375 m, relief 648.982421875 m and vertical above its own 2565.5235236123567 m floor is 428.2753045126433 m (27 stations, r² 0.40917029759698276). Above 35° is 1.317838147553031% of terrain. The longest section is 47.18376618407356 m. Both mapped routes avoid sustained steepness, with 733 m² of potential avalanche exposure above the return.
+
+The [neighbour ledger](../../../data/ut97/review.json) records eight neighbours per lot and a common ranch entity in 2024. The 24 incomplete operating-land checks still apply. CD-739 has improvements and high value, CD-729 has conflicting building evidence and CD-738 has no mapped building evidence. Current control, swap or deed restrictions, easement coverage, winter access and sale status for the full triple remain unknown. A 0 m mapped road gap does not establish winter access.
+
+Straight-line distances in km are 21.9 to an airstrip, 50.4 to a public airport, 80.9 to airline service and 80.9 to a major airport. The nearest town is 22.8 km away, a city of 50,000 is 69.6 km away and a city of 100,000 is 76.8 km away. No promotion.
