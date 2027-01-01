@@ -185,6 +185,34 @@ class ParseDetail(unittest.TestCase):
             with self.subTest(description=text):
                 self.assert_description_area(text, want)
 
+    def test_numeric_fields_before_garage_preserve_the_list_separator(self):
+        for text in (
+            "bedrooms: 3, garage: 2 cars, internal area: 195 m², total covered area: 260 m².",
+            "Bedrooms: 3, Garage: 2 cars, living area: 195 m².",
+            "Bedrooms: 3, Bathrooms: 2, Carport: 2 cars, internal area: 195 m², Total covered area: 260 m².",
+            "Plot size: 1,250.5 m², carport: 2 vehicles, internal area: 195 m².",
+        ):
+            with self.subTest(description=text):
+                self.assert_description_area(text, 195)
+
+    def test_garage_area_ownership_is_independent_of_capitalization(self):
+        for text, want in (
+            ("Garage: 2 cars, Internal area: 40 m². Main house internal area: 195 m². Total covered area: 260 m².", 195),
+            ("carport: 2 cars, living area: 195 m², bedrooms: 3, bathrooms: 2, total covered area: 260 m².", 195),
+            ("Garage: 2 cars, Internal area: 40 m², Main house internal area: 195 m², Total covered area: 260 m².", 195),
+            ("Garage: 2 cars, Internal area: 195 m², Total covered area: 260 m².", 195),
+            ("Garage: 2 cars, Internal area: 195 m², 3 beds.", 195),
+            ("Garage: 2 cars, Internal area: 195 m², Plot size 600 m².", 195),
+            ("Garage: 2 cars, Internal area: 40 m².", None),
+            ("Garage: 2 cars, Internal area: 40 m² with 2 doors. Total covered area: 195 m².", 195),
+            ("Garage: 2 cars (Internal area: 40 m²). Total covered area: 195 m².", 195),
+            ("Bedrooms: 3, (Garage: 2 cars, Internal area: 40 m²). Total covered area: 195 m².", 195),
+            ("Bedrooms: 3, Garage: 2 cars, Main house internal area: 195 m².", 195),
+        ):
+            for variant in (text, text.lower(), text.upper()):
+                with self.subTest(description=variant):
+                    self.assert_description_area(variant, want)
+
     def test_pool_house_exclusion_or_breakdown_in_prose(self):
         for text in ("The villa has an internal area of 195 m² (excluding the pool house).",
                      "The villa has an internal area of 195 m² excluding the pool house.",

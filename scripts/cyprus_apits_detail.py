@@ -41,7 +41,7 @@ CACHE = cy.DETAILS
 MAX_MINUTES = 9
 DELAY = 1.0
 REFRESH_DAYS = 180          # re-read a cached page after this long
-PARSER = 12                 # bump when parse() changes: description areas and homes without a built area from an
+PARSER = 13                 # bump when parse() changes: description areas and homes without a built area from an
                             # older parser are re-read
 MAX_BAD = 3                 # consecutive non-listing pages before stopping
 SAVE_EVERY = 25
@@ -157,15 +157,19 @@ SENTENCE_END = re.compile(r"[.;!?](?=\s*[A-Z(\u0370-\u03ff]|\s*$)|\n|(?<=[a-z])(
 # value with a unit or a sentence end. A count under a place heading is not an item end: "Basement: 2 rooms,
 # internal area: 40 m²" still names the basement.
 GARAGE = re.compile(r"\b(?:garages?|carports?)\s*$", re.I)
-# After a vehicle count only a lower-case sub-label continues the garage item ("Garage: 2 cars, internal
-# area: 40 m²"). A capitalised label starts a new field ("Garage: 2 cars, Internal area: 195 m²").
-SUB_LABEL = re.compile(r"\s*,\s*[a-z]")
+MAIN_HOME = re.compile(r"\bmain\s+(?:house|home|villa|residence)\s*$", re.I)
 COUNT = r"(?:rooms?|bedrooms?|bathrooms?|beds?|wc|toilets?|en-?suites?|levels?|floors?|storeys?|cars?|vehicles?|spaces?)\b"
-ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d[\d.,]*(?![\d.,])(?P<count>\s*" + COUNT + r")?(?:" + UNIT + r")?|\d" + UNIT
+# Another field after the area, e.g. ", Bedrooms: 3", ", 3 bedrooms" or "Total covered area 260".
+# Without a field separator, require a known label so "with 2 doors" stays part of the garage.
+NEXT_FIELD = re.compile(
+    r"\s*,?\s*(?:[A-Za-z]+(?:\s+[A-Za-z]+){0,4}\s*[:=–—-]\s*\d|\d+\s*" + COUNT +
+    r"|(?:" + LABEL + r"|plot(?:\s+(?:size|area))?|" + COUNT + r")\s+\d)", re.I)
+# Only punctuation between digits belongs to the number. Keep the delimiter in "Bedrooms: 3, Garage: ...".
+ITEM_END = re.compile(r"(?:[:=]|[-–—])\s*\d+(?:[.,]\d+)*(?P<count>\s*" + COUNT + r")?(?:" + UNIT + r")?|\d" + UNIT
                       + r"|[.;!?](?:\s|$)", re.I)
 
 
-def run_before(text, start, width=60):
+def run_before(text, start, width=60, *, item_end=None):
     """The words leading up to `start` since the previous "label: value" item or sentence end:
     "Basement (", "Basement: 2 rooms, ", "Garage - ", but not "Bathrooms: 3" or "Parking: 2 spaces"."""
     offset = max(0, start - width)
@@ -174,13 +178,18 @@ def run_before(text, start, width=60):
     for m in ITEM_END.finditer(head):
         if m.group("count"):
             heading = head[last:m.start()]
-            # "Garage: 2 cars, internal area: ..." continues the garage item. Without the comma the capacity
-            # is a completed field, as with "Parking: 2 spaces". So it is in a comma-separated spec list, where
-            # every field ends with a comma: the garage then follows another item ("Bedrooms: 3, Garage: 2
-            # cars, ...", "3 bedrooms, garage: 2 cars, ...") or the next label is capitalised.
-            if HEADING.search(heading) or (GARAGE.search(heading) and "," not in heading
-                                           and SUB_LABEL.match(text, offset + m.end())):
+            if HEADING.search(heading):
                 continue
+            if item_end is not None and GARAGE.search(heading):
+                # A parenthesized area or an isolated "Garage: 2 cars, internal area: ..." describes
+                # the garage. In a list, a field on either side makes the capacity its own item.
+                gap = head[m.end():].strip()
+                if gap.endswith(("(", "[")):
+                    continue
+                # An earlier field outside "(Garage: 2 cars, internal area: ...)" is unrelated.
+                local_heading = re.split(r"[(\[]", heading)[-1]
+                if gap == "," and "," not in local_heading and not NEXT_FIELD.match(text, item_end):
+                    continue
         last = m.end()
     return head[last:]
 
@@ -189,13 +198,16 @@ def desc_built(text):
     """The home's built m² from description text, or None when absent, a part of the home, or ambiguous."""
     text = text.replace("\u03a4", "T")          # a Greek capital tau typed for "Total"
     seen = []
+    main_areas = set()
     for m in ITEM.finditer(text):
-        lead = run_before(text, m.start("label"))
+        lead = run_before(text, m.start("label"), item_end=m.end())
         if (PART.search(lead) or OTHER.search(lead) or PART.search(m.group("label")) or AFTER.match(text, m.end())
                 or qualified(text, m.end())):
             continue
         if (x := plausible(num(m, 2), BUILT)) is not None:
             seen.append((x, m.group("label")))
+            if MAIN_HOME.search(lead) and WHOLE.search(m.group("label")):
+                main_areas.add(x)
     # Dash bullets ("- Internal area 245 m² - Covered veranda 8 m²") are judged one at a time, except
     # after a one-word part heading ("Basement - internal area 40 m²").
     bullets = []
@@ -224,6 +236,9 @@ def desc_built(text):
                 continue
             if (x := plausible(num(m, 2), BUILT)) is not None:
                 seen.append((x, m.group("label")))
+    # An explicit main-house internal figure disambiguates other internal figures in the same list.
+    if len(main_areas) == 1:
+        return main_areas.pop()
     values = {x for x, _ in seen}
     if len(values) <= 1:
         return values.pop() if values else None
