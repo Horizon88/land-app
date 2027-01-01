@@ -1,0 +1,17 @@
+# Summit and Nevada · 1 January 2027
+
+[Phone cards](../../docs/snowrecon_us/ut108/index.html) · [Summit dossier](../../docs/snowrecon_us/discretion-ut/summit-CD-729-738-739.md) · [Unsent packet](../../docs/snowrecon_us/discretion-ut/summit-triple-unsent.md) · [Public checks](sources.json)
+
+**Summit remains held.** The [native result](review.json) preserves #675’s footprint measurement. Its nested native road gate is the historical parcel distance. The [replayed route](route.json) on the identical 1 m grid ends 1887.695959284603 m from a mapped road. [Endpoint sweep](endpoints.json) found zero qualifying returns within 1 km. The [winter table](winter.json) covers the longest return and all 46 crossings. [Title](title.json) contains a historical BLM sale intersection, a mineral estate intersection and an oil and gas intersection. These do not establish current restrictions. No sale listing was found in the checked sources.
+
+[Operating checks](summit.json) repeat the 2024 entity and full mailing equality test in memory before reusing the same historical [reference observations](../ut101/comparisons.md). Blank coverage is unknown. Park City’s winter map and Deer Valley’s summer map were inspected visually. Neither provides official parcel limits. Woodward failed TLS verification. The [public zoning layers](planning.json) yielded no PUD link. No automated recorder-index lookup, Utah SOS or SEC retry, contact or purchase. No building flag changes eligibility.
+
+## Original-lot overlap audit
+
+[369 layouts](width.json) cover 339 replay rows, 29 Idaho follow-ups and the pair. Retained means the earlier classification stands, including 337 layouts with at least one survey-only source. All 718 source measurements on 211 features were checked with the depth-and-width predicate inside #668’s permitted_footprint at cba2544ee. Zero new trims. No Summit footprint change. The new Nevada geometries and fixture call permitted_footprint directly. The specified 4.9 m depth and 12 m diameter case injects a width reading because a 12 m inscribed disk requires at least 6 m depth. A separate real 9.8 m wide geometry tests removal with 4.9 m depth. Shallow slivers remain untouched.
+
+[Eleven envelope conflicts](nv.json) resolved to survey only. Each statewide APN returned one full feature. Both PAD-US fee and SMA exceed 5 m on every feature. No corner search or private claim. [Release check](gaps.json) covers new geometry for residual gaps only. County catalog searches and the latest statewide results identified no new coverage. Existing Nevada coverage and [prior gap windows](../ut97/windows.md) remain in force. Butte and Lemhi still return zero statewide features. The prior partial Lemhi subset cannot close a county.
+
+## Verification and replay
+
+Extend the [#675 environment](../id105/README.md) with data/id105 and data/ut108. Use fresh .west/nv90 with marker ut108-scratch. Run summit108, public108, planning108, site108 title, site108 native, sweep108 and site108 road. Map review is visual only. Run the width fixture before width108, nv108, gaps108 and catalog108. Run data/s2p90/calibrate90.py into .west/cal108 and publish108.py finish to export the [meter](disk.json) and remove marked scratch. The 70 hashes and S2/S2-P controls are unchanged. Offline checks use PYTHONPATH=scripts python -m pytest -q data/ut108 data/id105 data/id102 and node tests/ut108_browser.cjs. No gate, scoring, tier or claim edits.
