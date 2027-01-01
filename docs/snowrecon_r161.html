@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Corridor growth</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / HOKKAIDO　·　161</small>
+  <h1>Can another lot add enough relief?</h1>
+  <p>No survey pass. The four-lot 神恵内村 site O1-4-1474 has a 135.88 m ceiling.
+  Its six five-lot extensions reached at most 139.38 m, still 5.62 m below
+  the 145 m screen. The lift base must be within 1,000 m of a confirmed public road.</p>
+  <div id="stats"><div><strong>146</strong>seeds</div><div><strong>1,238</strong>growth sets</div><div><strong>5</strong>lot cap</div></div>
+  <p><a href="#ledger">Holds and coverage</a> · <a href="#policy">Road review</a></p>
+  <section>
+    <small>01　 /　 FRONTIER</small>
+    <h2>Twenty closest misses</h2>
+    <p>
+      Ordered by shortfall divided by the gate limit, using a 30° pitch range.
+      The last entry illustrates a rejected lift. A relief ceiling includes
+      an 18 m terrain buffer. A ceiling below 145 m rules out even return
+      discretion.
+    </p>
+    <select id="pick" aria-label="Diagnostic set"></select>
+    <p id="summary"></p>
+    <svg
+      id="map"
+      viewBox="0 0 540 300"
+      aria-label="Block, road corridor, diagnostic base and line"
+    ></svg>
+    <div id="tools"></div>
+    <p class="note">
+      Blue shows the parent where available. Green is the part of the block within 1 km. The dot is a diagnostic base.
+      Brown is the confirmed road, with a dotted direct measurement. Orange
+      shows a rejected lift where a profile was tested.
+    </p>
+    <p id="runout">
+      Avalanche runout is unassessed. No lift qualified for return or cat-route
+      testing. Sustained terrain above 35° requires review.
+    </p>
+    <p id="snow"></p>
+    <p>
+      Survey only. Legal access, plowing, resort and club interests,
+      subdivisions, surrounding buildings and high value remain unverified. Owner grouping unresolved. No paid lookups. 壮瞥町 · Run 141 evidence Below floor.
+    </p>
+    <a id="swipe">Open in Plot Swipe ↗</a>
+    <h2>Getting there</h2>
+    <p>Direct from the marked base. Driving distances unknown.</p>
+    <table id="travel"></table>
+    <details>
+      <summary>Exact measurements and sightlines</summary>
+      <pre id="exact"></pre>
+    </details>
+  </section>
+  <section id="ledger">
+    <small>02　 /　 RECHECKS</small>
+    <h2>What stopped each set</h2>
+    <p>The two ledgers overlap. Growth follows 146 original sets through five lots.
+    Rechecks include unresolved growth, 1,857 terrain holds, 359 snow holds and
+    the public-land correction. The 59 below-floor holds are part of the terrain count.
+    No site under 3 ha qualifies. Narrow public overlaps up to 5 m leave lots intact.</p>
+    <p>Only the original trials with room below five lots were grown. The atlas covers the recheck footprints, including the restored public-land cases. It excludes areas without road proof. A missing road tile is never treated as a road.</p>
+    <h3>Growth</h3><table id="growthCounts"></table>
+    <h3>Rechecks</h3><table id="holdCounts"></table>
+    <p>Of 80 larger search blocks above the site cap, 31 lack relief, one misses the road corridor and 48 remain unresolved. They are search areas only.
+    The 359 original snow holds yielded 346 cases with snow-passing bases but insufficient relief. The remaining 13 lack road proof.
+    Missing road or terrain coverage is unresolved. No missing elevations were filled. Where only the outer buffer had gaps, the ceiling uses all native in-lot pixels and all observed buffer pixels. The screen used GSI DEM1A, experimental_rdcl and G02-12.</p>
+    <label>Growth or hold number<input id="query" value="growth/0"></label>
+    <details><summary>Exact record and neighbours</summary><pre id="record"></pre></details>
+    <h2>Corridor atlas</h2>
+    <p>Recheck footprints by town and distance to the nearest of Niseko, Rusutsu or Furano.
+    Hectares are clipped to proven road coverage and grouped by lot centroid. Snow uses the 159.41 cm G02-12 floor.
+    Measured means a snow-passing lot in a set with a native terrain bound. Missing proof receives no credit.</p>
+    <table><thead><tr><th>Town · km</th><th>Road ha</th><th>Snow ha</th><th>Measured ha</th></tr></thead><tbody id="areas"></tbody></table>
+    <details><summary>Exact coverage in m²</summary><pre id="atlas"></pre></details>
+    <a href="snowrecon_r161_census.json">Frozen census</a> · <a href="snowrecon_r161.json">All measurements</a>
+  </section>
+  <section id="policy"><h2>Road review with penalty</h2>
+    <p>All 246 prior sites and alternatives stay on road review, never leads. 小樽 waits and 伊達 stays on hold.</p>
+    <select id="old" aria-label="Road review"></select><p id="review"></p>
+    <p>The 1,000 m road limit stands. Unresolved items are listed with the sources tried.</p>
+  </section>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r161.json").then((r) => r.json());
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const paths = (g, p) =>
+      rings(g)
+        .map((a) => path(a, p) + "Z")
+        .join("");
+    const line = (a, p, color, dash = "") =>
+      '<path fill="none" stroke="' +
+      color +
+      '" stroke-width="3" stroke-dasharray="' +
+      dash +
+      '" d="' +
+      path(a, p) +
+      '"/>';
+    const dot = (q, p, color) =>
+      '<circle cx="' +
+      p(q)[0] +
+      '" cy="' +
+      p(q)[1] +
+      '" r="5" fill="' +
+      color +
+      '"/>';
+    const poly = (g, p, c) =>
+      '<path fill="' +
+      c +
+      '" fill-rule="evenodd" stroke="#236962" d="' +
+      paths(g, p) +
+      '"/>';
+    const table = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+    for (const [j, x] of d.cards.entries())
+      $("pick").add(
+        new Option(
+          (j < 20 ? "#" + (j + 1) : "Lift " + (j - 19)) +
+            " · " +
+            x.town +
+            " · " +
+            x.count +
+            " lots · " +
+            d.trials[x.key].status,
+          x.id,
+        ),
+      );
+    function draw() {
+      const x =
+          d.cards.find((v) => v.id === location.hash.slice(1)) || d.cards[0],
+        y = d.trials[x.key],
+        p = project(
+          rings(x.geometry).flat().concat(y.segment.coordinates),
+          540,
+          300,
+        );
+      $("pick").value = x.id;
+      $("map").innerHTML =
+        '<g id="shape">' +
+        poly(x.geometry, p, "#f8fbfa") +
+        '</g><g id="corridor">' +
+        poly(x.corridor, p, "#72c7aa") +
+        '</g><g id="parent">' +
+        (x.parent ? poly(x.parent,p,"#66a1dd88") : "") +
+        '</g><g id="road">' +
+        line(y.segment.coordinates, p, "#724729") +
+        line([x.point, y.end], p, "#724729", "5 4") +
+        '</g><g id="lift">' +
+        (y.line ? line(y.line.coordinates, p, "#cd5414") : "") +
+        dot(x.point, p, "#152e35") +
+        "</g>";
+      buttons("tools", [
+        ["Block", "shape"],
+        ["Corridor", "corridor"],
+        ["Base & line", "lift"],
+        ["Road", "road"],
+        ["Runout", "runout"],["Growth", "parent"],
+      ]);
+      $("runout").style.display = "";
+      const u = ["pitch","average"].includes(y.status) ? "°" : " m";
+      $("summary").textContent =
+        x.key +
+        " · " +
+        fmt(x.area / 10000) +
+        " ha · " +
+        fmt(y.road) +
+        " m to road. " +
+        y.status +
+        " " +
+        y.actual +
+        u +
+        " against " +
+        y.limit +
+        u +
+        " · gap " +
+        y.margin +
+        u +
+        ".";
+      $("snow").textContent =
+        "Snow · G02-12 " +
+        x.snow.mesh["G02-12"] +
+        " cm, G02-22 " +
+        x.snow.mesh["G02-22"] +
+        " cm. " +
+        (x.snow.strict
+          ? "Estimates agree."
+          : x.snow.wide
+            ? "Wide agreement."
+            : "Estimates disagree.") +
+        " " +
+        x.band +
+        "–" +
+        (x.band + 10) +
+        " km band · clear views " +
+        (x.view.clear.join(", ") || "none measured");
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r161";
+      $("travel").innerHTML = table(
+        Object.entries(x.travel).map(([k, [n, m]]) => [
+          k,
+          n + " · " + fmt(m) + " km",
+        ]),
+      );
+      $("exact").textContent = pretty({
+        trial: y,
+        areaM2: x.area,
+        view: x.view,
+        km: x.km,
+        snow: x.snow,
+      });
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = draw;
+    draw();
+    for(const [id,list] of [["growthCounts",d.growth.rows],["holdCounts",d.rows]]){
+      const totals={};
+      for(const row of list)totals[row.status]=(totals[row.status]||0)+1;
+      $(id).innerHTML=table(Object.entries(totals));
+    }
+    function lookup(){
+      const [tag,i]=$("query").value.split("/");
+      const row=(tag==="growth"?d.growth.rows:d.rows)[Number(i)];
+      $("record").textContent=row?pretty({row,resolution:d.rows[row.resolution],neighbours:row.members.map(k=>d.growth.contacts[k])}):"Use growth/0 or hold/0";
+    }
+    $("query").oninput=lookup;lookup();
+    $("atlas").textContent=pretty(d.atlas);
+    for(const [k,x] of Object.entries(d.atlas).sort()){
+      const row=$("areas").insertRow(),lo=Number(k.split("/")[1]);
+      for(const t of [x.name+" · "+lo+"–"+(lo+10),...[x.m2,x.snowM2,x.measuredM2].map(n=>fmt(n/10000))])row.insertCell().textContent=t;
+    }
+    for(const [k,x] of Object.entries(d.roadReviews))$("old").add(new Option(x.town+" · "+k.slice(0,10),k));
+    $("old").onchange=()=>{const x=d.roadReviews[$("old").value];$("review").textContent=x.road+" m · road penalty "+x.penalty+" m";};
+    $("old").onchange();
+  </script>
+</html>
