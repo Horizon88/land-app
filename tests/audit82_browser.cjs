@@ -37,6 +37,14 @@ const root=path.resolve('docs');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       }
       await page.selectOption('#view','audit');
+      await page.click('#last');
+      const tail=await page.locator('article').evaluateAll(cards=>cards.map(c=>[c.id,c.querySelector('b').innerText,c.querySelector('p').innerText,c.querySelectorAll('button').length]));
+      const excluded='not a lead: resort or club land';
+      assert.equal(tail.length,18);
+      assert(tail.slice(0,-5).every(r=>r[1]!==excluded));
+      assert(tail.slice(-5).every(r=>r[1]===excluded && /Yellowstone Club|Madison pair/.test(r[2]) && !r[3]));
+      assert(tail.slice(-5).some(r=>r[0]==='audit~25042535101010000+25042536101010000'));
+      assert.equal(tail.slice(-5).filter(r=>r[0].includes('25033610101010000')).length,4);
       await page.fill('#q','MT-U08');
       assert.equal(await page.locator('article').count(),1);
       assert.deepEqual(errors,[]);

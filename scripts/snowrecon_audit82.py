@@ -828,6 +828,18 @@ def evidence():
     )
 
 
+def resort_last(rows):
+    for v in rows.values():
+        if v.get("land") == "operating resort or private club land":
+            v["land"] = gate.EXCLUDED
+            v["exclusion"] = (
+                "Includes a Yellowstone Club control parcel."
+                if set(v["lots"]).intersection(idaho.YC)
+                else "The #411 land screen identifies this Madison pair as operating resort or private club land."
+            )
+    return dict(sorted(rows.items(), key=lambda kv: kv[1].get("land") == gate.EXCLUDED))
+
+
 def audit():
     rows = read(W / "inventory")
     own = read(W / "floors")
@@ -1103,7 +1115,7 @@ def audit():
         ),
     )
     save(DOC / "blocks.json", e)
-    save(DOC / "audit.json", rows)
+    save(DOC / "audit.json", resort_last(rows))
 
 
 def raw_inputs(r):

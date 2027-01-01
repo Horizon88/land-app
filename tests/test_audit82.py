@@ -104,6 +104,9 @@ def test_regional_benchmark():
     } == set(a.idaho.YC)
     flags = [x["land"] == a.gate.EXCLUDED for x in region["layouts"].values()]
     assert flags == sorted(flags) and sum(flags) == 4
+    flags = [v.get("land") == a.gate.EXCLUDED for v in audit.values()]
+    assert flags == sorted(flags) and sum(flags) == 5
+    assert all(v["exclusion"] for v in list(audit.values())[-5:])
     assert all(x["status"] == "floor_near_miss" for x in region["near"].values())
     assert len(region["near"]) == 59
     with gzip.open(a.OUT / "paths.jsonl.gz") as f:
