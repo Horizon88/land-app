@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana · National forest corners</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183e39;font:16px/1.48 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px 66px}
+h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;letter-spacing:-.035em;margin-top:24px}
+h2{font:30px Georgia;margin-top:36px}a{color:#156754;text-underline-offset:3px}p{max-width:72ch}
+small{font-size:13px;letter-spacing:.03em;color:#50625e}aside{border-left:4px solid #d38c40;padding:14px 18px;background:#fff9e8;margin:20px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{padding:18px;border:1px solid #cbd6cc;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}h3{font-size:21px;margin-top:4px}nav{display:flex;align-items:center;gap:8px;padding-top:14px;margin-top:auto}
+nav a{margin-left:auto}button,nav a{border-radius:7px;border:1px solid #9db6a9;padding:10px 14px;font:inherit;background:white;color:#19493c;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#155844}summary{cursor:pointer;padding:10px 0}details{font-size:14px}details p{margin-bottom:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 12px;border-bottom:1px solid #ccd6ce}td:nth-child(2),th:nth-child(2){text-align:left}.excluded{color:#963d26}
+code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-top:18px}section{margin-top:12px}
+</style>
+<main>
+<small>SNOWRECON &nbsp; / &nbsp; MONTANA &nbsp; / &nbsp; 1 JAN 2027</small>
+<h1>National forest corners</h1>
+<p id="summary">Loading the 20 highest-ranked blocks…</p>
+<aside><strong>Lincoln pair · 29.6083984375 m short</strong><br>
+A mapped road intersects the pair (56439508101010000 + 56439517101010000). The 10 m grid showed a maximum drop of 435.9237060546875 m. The best start meeting the upper terrain test gave 268.1290283203125 m. On native lidar the return drops only 120.3916015625 m, compared with Sweet Grass’s 482.558837890625 m. Both routes clear the steep-section test.</aside>
+<p><strong>Three more native checks after restoring shared edges</strong></p>
+<p>The Lincoln trio reaches 126.7845458984375 m, still 23.2154541015625 m short. The Madison pair and trio each reach 103.74755859375 m, both 46.25244140625 m short. All four layouts clear both mapped routes.</p>
+<section id="native" class="cards"></section>
+<p>On the corrected Lincoln pair footprint, all three easement maps cover more than 99.98%. Terms, title, winter access, indirect control and availability remain unresolved. Four listing samples had no hits within 250 m. <a href="handoff.json">Land checks</a></p>
+<h2>Park County · discretion review</h2>
+<p>The pair stays 2.1502685546875 m under 150 m. Two closed oil and gas cases yielded no patent accession. Another 107 Commission records leave verified winter service at 316.2665050629637 of 8,638.964296462387 m. Legal access and reservations remain unresolved. <a href="../discretion-mt/park-49052034401010000.md">Park dossier</a></p>
+<section id="park" class="cards"></section>
+<h2>Top 20 connected holdings</h2>
+<p>Rank uses private area times height above the provisional corner floor. Rank 1 has an unstable five-station fit (r² 0.00001345) with a −14,119.79 m estimate. It cannot qualify a layout. Every layout uses its own footprint. No 10 m measurement qualifies as a pass.</p>
+<div class="scroll"><table><thead><tr><th>Rank</th><th>Corner</th><th>Lots</th><th>ha</th><th>Above floor (m)</th><th>Product (m³)</th></tr></thead><tbody></tbody></table></div>
+<p><a href="replay.json">68 restored layouts</a> · Per-lot widths and depths up to 5 m keep their recorded footprint. All larger overlaps remain under review.</p><p id="counts"></p><p>10 lots are built on and 3 have high assessed value. Operating checks remain unresolved without complete records. Keep and Pass save preferences locally. Pins mark corner cells or measured footprints.</p>
+<section id="results" class="cards"></section>
+<h2>Resort and club exclusions</h2><section id="excluded" class="excluded"></section>
+<footer><a href="README.md">Method</a> · <a href="peaks.json">Corner ledger</a> · <a href="blocks.json">Ranking</a> · <a href="neighbours.json">Neighbours</a> · <a href="boundary.json">Boundaries</a> · <a href="layouts.json">Layout evidence</a> · <a href="near.json">Near misses</a> · <a href="land.json">Land flags</a> · <a href="summary.json">Controls</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=n=>n==null?'unknown':n.toFixed(2);
+function travel(t){
+ return '<p>Airstrip '+t.strip+' km · public '+t.public+' · airline '+t.airline+' · major '+t.major+'</p><p>Town '+t.town+' km · city 50k '+t.city50k+' · city 100k '+t.city100k+'</p>';
+}
+function terrain(m,e){
+ return '<p>'+num(m.pct_35p)+'% over 35° · longest stretch '+num(m.steep_max_run_m)+' m. Cat route '+(m.cat_clear?'clear':'unresolved')+', descent '+(m.return_line_clear?'clear':'unresolved')+'. Exposure above return '+(e?.area_m2??'unknown')+' m².</p>';
+}
+function card(parent,id,point,html){
+ const el=document.createElement('article'),key='snow102:'+id;
+ el.innerHTML=html+'<nav><button>Keep</button><button>Pass</button><a href="https://www.google.com/maps?q='+point.lat+','+point.lon+'">Pin ↗</a></nav>';
+ const buttons=el.querySelectorAll('button');
+ const update=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+ buttons.forEach(b=>b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);update()});
+ update();$(parent).append(el);
+}
+Promise.all(['../sweep100/park','../site93/park','summary','top','layouts'].map(x=>fetch(x+'.json').then(r=>r.json()))).then(([park,old,s,blocks,layouts])=>{
+ const y=layouts['56439508101010000+56439517101010000'];
+ card('native',y.grid,y.fit,'<small>LINCOLN · RANK 7 · FAIL</small><h3>'+y.measurement.return_m+' m return</h3>'+terrain(y.measurement,y.exposure)+'<details><summary>Road and getting there</summary><p>Base to road '+y.measurement.base_road_m+' m · own floor '+y.fit.floor_m+' m</p>'+travel(y.travel_km)+'</details>');
+ const pair=old.layouts[park.pair];
+ card('park',park.pair,pair.fit,'<small>'+pair.lots.join(' + ')+'</small><h3>'+pair.measurement.return_m+' m return</h3>'+terrain(pair.measurement,pair.exposure)+'<details><summary>Getting there</summary>'+travel(pair.travel)+'</details>');
+ $('summary').textContent='11,926 high corners within 5 m of national forest · 7,531 with at least five stations · 5,976 ranked blocks · '+s.layouts+' layouts checked · '+s.native+' native lidar evaluations. No new lead.';
+ for(const b of blocks){
+  const tr=document.querySelector('tbody').insertRow();
+  for(const v of [b.rank,b.corner,b.sample_lots,num(b.area_m2/10000),num(b.above_m),num(b.product)])tr.insertCell().textContent=v;
+ }
+ for(const x of s.controls){
+  const p=document.createElement('p');p.textContent=x.lots.join(' + ')+' · '+x.land;$('excluded').append(p);
+ }
+ $('counts').textContent=Object.entries(s.reasons).map(([k,v])=>v+' '+k).join(' · ');
+ for(const b of blocks.filter(b=>b.rank)){
+  const peak=b.peak,rows=Object.values(layouts).filter(x=>x.block===b.id);
+  let html='<small>Rank '+b.rank+' · '+b.recorded_class.replaceAll('_',' ')+'</small><h3>'+num(peak.high_m)+' m · '+num(peak.cell_gap_m)+' m to forest</h3><p>'+b.corner+'<br>'+num(b.area_m2/10000)+' ha · '+peak.fit.n+' stations · '+num(b.above_m)+' m above provisional floor</p>';
+  if(b.land.startsWith('not a lead'))html+='<strong class="excluded">'+b.land+'</strong>';
+  for(const x of rows){
+   if(x.land.startsWith('not a lead')){
+    const el=document.createElement('details');
+    el.innerHTML='<summary>'+x.land+' · rank '+b.rank+'</summary><p>'+x.lots.join(' + ')+'</p><p>Operating control.'+'</p>'+travel(x.travel_km);
+    $('excluded').append(el);continue;
+   }
+   const flags=Object.entries(x.flags).filter(([i,t])=>t.length).map(([i,t])=>i+' · '+t.join(', ').replaceAll('_',' ')).join('<br>');
+   html+='<details><summary>'+(x.restored?'Restored · ':'')+x.lots.length+' lot(s) · '+x.reason.replaceAll('_',' ')+'</summary><p>'+x.lots.join(' + ')+'</p><p>Own floor '+num(x.fit.floor_m)+' m · '+x.fit.n+' stations · road '+num(x.road_m)+' m</p>';
+   if(x.restored)html+='<p class="width">Maximum overlap width '+x.max_width_m+' m</p>';
+   if(x.screen)html+='<p>10 m maximum drop '+x.screen.max_drop_m+' m</p>';
+   if(x.native)html+='<p>1 m window · '+x.native.missing+' missing cells · '+x.identity.reduce((n,v)=>n+v.valid,0)+' valid comparisons</p>';
+   if(x.measurement)html+='<p>Native return '+x.measurement.return_m+' m · shortfall '+x.under_150_m+' m</p>'+terrain(x.measurement,x.exposure);
+   html+=travel(x.travel_km)+'</details>'+(flags?'<small class="excluded">'+flags+'</small>':'');
+  }
+  card('results',b.id,peak,html);
+ }
+}).catch(e=>{$('summary').textContent='Could not load local evidence.';throw e});
+</script></html>
