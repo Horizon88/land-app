@@ -1,0 +1,85 @@
+{
+  "Cache": {
+    "status": "rule10_unresolved_free_sources_exhausted",
+    "remaining": 20,
+    "rescored": [],
+    "control": "unknown",
+    "reopen_if": [
+      "Free parcel-level operating-area references with complete entity and mailing records",
+      "Published development or parent-control exhibit identifying a pair lot",
+      "Current signed permit boundary or operator terrain polygon covering the relevant parcel identifiers",
+      "Cache or Weber conditional-use exhibit identifying the Whisper Ridge parcel or current leased terrain limits"
+    ],
+    "terrain": [
+      {
+        "source": "Cache Planning/Whisper_Ridge/MapServer/0",
+        "metric": "operator_terrain_overlap",
+        "overlap_m": null,
+        "reason": "legacy planning parcel only",
+        "measurement": {
+          "same_id": false,
+          "has_id": true,
+          "sgid_overlap_m2": 5.262657634433708,
+          "depth_m": 0.006830186113715274,
+          "width_m": 0.0068298473878320234,
+          "county_current": {
+            "distance_m": 0.0,
+            "overlap_m2": 0.0,
+            "intersects": true
+          },
+          "county_zone": {
+            "distance_m": 0.0,
+            "overlap_m2": 0.0,
+            "intersects": true
+          }
+        }
+      },
+      {
+        "source": "OpenSkiMap operating areas, runs and lifts",
+        "metric": "operator_terrain_overlap",
+        "overlap_m": 0,
+        "reason": "trigger only",
+        "distances": {
+          "areas": {
+            "count": 16,
+            "distance_m": {
+              "16-012-0004": 4431.109114377868,
+              "16-012-0001": 5938.064358257533
+            }
+          },
+          "runs": {
+            "count": 2423,
+            "distance_m": {
+              "16-012-0004": 2803.137643096774,
+              "16-012-0001": 4381.431884995872
+            }
+          },
+          "lifts": {
+            "count": 187,
+            "distance_m": {
+              "16-012-0004": 2789.884179677134,
+              "16-012-0001": 4367.999393211287
+            }
+          }
+        }
+      },
+      {
+        "source": "Operator map and county packet searches",
+        "metric": "operator_terrain_overlap",
+        "overlap_m": null,
+        "reason": "no authoritative operating geometry obtained"
+      }
+    ]
+  },
+  "Summit": {
+    "status": "rule10_unresolved_free_sources_exhausted",
+    "remaining": 24,
+    "rescored": [],
+    "control": "unknown",
+    "reopen_if": [
+      "Free parcel-level operating-area references with complete entity and mailing records",
+      "Published development or parent-control exhibit identifying a pair lot",
+      "Current signed permit boundary or operator terrain polygon covering the relevant parcel identifiers"
+    ]
+  }
+}
