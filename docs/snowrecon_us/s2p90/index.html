@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private return check · SnowRecon</title>
+<style>body{max-width:40rem;margin:auto;padding:1rem;background:#eef3ef;color:#153837;font:17px/1.5 system-ui}article,header{padding:1.2rem;border-radius:1rem;margin:1rem 0;background:white}header{background:#123b40;color:white}h1,h2{line-height:1.1}button{padding:.7rem;border:1px solid #457975;border-radius:.6rem;background:white;color:#13433f;font:inherit}button[aria-pressed=true]{color:white;background:#13433f}a{color:inherit}strong{color:#943e16}</style>
+<header><small>SNOWRECON / SEARCH CONTROL</small><h1>Private return check</h1>All 70 lower-48 snow fits match. Both modes found the same 470.4073501808093 m coarse return. Only private terrain can carry the S2-P return.</header>
+<article><h2>Sweet Grass</h2><strong>Steep terrain review</strong><p>40111708101010000 + 40111705101010000 + 40111707101010000</p>
+<p>Native return 482.558837890625 m · vertical 804.4054647218741 m · floor 2236.420707153126 m.</p>
+<p>Cat and return avoid sustained steep terrain. Avalanche exposure still needs review. Rule 10 remains unresolved.</p></article>
+<article><h2>Yellowstone Club</h2><strong>Not a lead: resort or club land</strong><p>All three control lots lie inside the club.</p></article>
+<p>Keep, Pass and Pin save local notes only.</p><a href="../../../data/s2p90/control.json">Control record</a> · <a href="../gate74/calibration.json">Native evidence</a>
+<script>document.querySelectorAll('article').forEach((a,i)=>{const k='s2p90-'+i;for(const n of ['Keep','Pass','Pin']){const b=document.createElement('button');b.textContent=n;a.append(b);b.onclick=()=>{const s=k+(n==='Pin'?'pin':'vote');localStorage.setItem(s,localStorage.getItem(s)===n?'':n);update()}}function update(){for(const b of a.querySelectorAll('button'))b.setAttribute('aria-pressed',localStorage.getItem(k+(b.textContent==='Pin'?'pin':'vote'))===b.textContent)}update()})</script></html>
