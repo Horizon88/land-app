@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Hokkaido · Road review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-padding-top: 20px;
+    }
+    body {
+      margin: 0 auto;
+      padding: 22px;
+      max-width: 1000px;
+      background: #f4f3eb;
+      color: #193838;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header {
+      border-top: 5px solid #174b44;
+      padding: 20px 0;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+    h1 {
+      font-size: clamp(35px, 6vw, 60px);
+      margin: 0.35em 0;
+    }
+    h2 {
+      font-size: 26px;
+    }
+    small,
+    summary,
+    a {
+      font-weight: 650;
+      color: #10584d;
+    }
+    strong {
+      color: #943716;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 0 0 18px;
+    }
+    button,
+    select,
+    input {
+      background: white;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #8daba1;
+      padding: 7px;
+      border-radius: 6px;
+      max-width: 100%;
+    }
+    input,
+    select {
+      width: 100%;
+      margin: 6px 0;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      text-align: left;
+    }
+    button:hover,
+    button:focus {
+      background: #e7f3ef;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 10px 5px;
+      border-bottom: 1px solid #d3dfd8;
+      vertical-align: top;
+    }
+    th {
+      color: #42645e;
+    }
+    details {
+      padding: 10px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 13px;
+      max-height: 26em;
+      overflow: auto;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 2.5fr;
+      gap: 8px;
+    }
+    dd {
+      margin: 0;
+    }
+    dt {
+      color: #456960;
+    }
+    li {
+      margin-bottom: 1em;
+    }
+    .tag {
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .stat {
+      background: #e8f2ea;
+      padding: 14px;
+      border-radius: 8px;
+    }
+    #atlas td:first-child {
+      width: 34%;
+    }
+    #atlas td:last-child {
+      width: 40%;
+    }
+    #packet td:first-child {
+      width: 30%;
+    }
+    #travel td:last-child {
+      text-align: right;
+    }
+    @media (max-width: 580px) {
+      body {
+        padding: 13px;
+      }
+      section {
+        padding: 13px;
+      }
+      td,
+      th {
+        padding: 8px 3px;
+      }
+      table {
+        font-size: 13px;
+      }
+      button {
+        padding: 5px;
+      }
+      dl {
+        display: block;
+      }
+      dt {
+        margin-top: 10px;
+      }
+      #atlas td:last-child {
+        width: 34%;
+      }
+      #packet td:first-child {
+        width: 32%;
+      }
+    }
+  </style>
+  <header id="edmund">
+    <small class="tag">SnowRecon · Run 158　/　Decision packet</small>
+    <h1>Hokkaido road review</h1>
+    <strong>road review — awaiting Edmund</strong>
+    <p>
+      227 configurations across three sites. None meets the 1,000 m confirmed
+      public-road limit. No promotion, purchase or registry request.
+    </p>
+    <nav>
+      <a href="#top">First five</a><a href="#scenarios">Sensitivity</a
+      ><a href="#questions">Questions</a><a href="#review">All records</a>
+    </nav>
+  </header>
+  <section id="top">
+    <small class="tag">01　/　Ranked covers</small>
+    <h2>First five configurations</h2>
+    <p>
+      Ranked by nearest resort, clear views, shorter confirmed road distance and
+      higher median return. The first five are alternatives in the same 留寿都村
+      block.
+    </p>
+    <table id="packet">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Lots</th>
+          <th>Road m</th>
+          <th>Median m</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p id="sites"></p>
+    <small
+      >Table figures rounded for reading. Select a cover for exact values and
+      its source.</small
+    >
+  </section>
+  <section id="scenarios">
+    <small class="tag">02　/　One change at a time</small>
+    <h2>Sensitivity atlas</h2>
+    <p>
+      These are Edmund's criteria. This shows what each would unlock, from
+      measured data only.
+    </p>
+    <p>
+      Counts show hypothetical survey gates cleared. A site is one 赤井川
+      cluster or one B71 parent block. Snow sites use Run 144 regions. Scenarios
+      overlap and cannot be added. Registry and legal checks remain open.
+    </p>
+    <p class="stat">
+      At 2 km only 留寿都村 6721e09 qualifies on distance. At 2.5 km, 225 configurations across two sites clear it. All 227 distances now match lift bases. The seven G02-22 records are separate Run 144 snow holds with no lift in this packet.
+    </p>
+    <table id="atlas">
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Shapes</th>
+          <th>Sites</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>— means not computable without new measurement. No criterion changed.</p>
+    <details>
+      <summary>Otari Onsen · terrain window only</summary>
+      <pre id="otari"></pre>
+    </details>
+    <details>
+      <summary>Seven G02-22 histories · exact evidence</summary>
+      <pre id="snow"></pre>
+    </details>
+  </section>
+  <section id="questions">
+    <small class="tag">03　/　Open decisions</small>
+    <h2>Questions for Edmund</h2>
+    <p>
+      Data for Edmund; no recommendation to relax. 小樽 waits. 伊達 stays on
+      hold. 壮瞥町 · Run 141 evidence Below floor.
+    </p>
+    <ol id="qs"></ol>
+  </section>
+  <section id="review">
+    <small class="tag">04　/　All 227 configurations</small>
+    <h2>Road-review evidence</h2>
+    <label
+      >Find a town, configuration or shape<input
+        id="find"
+        placeholder="赤井川, 3555227, 6721e09…"
+    /></label>
+    <label>Ranked configuration<select id="pick"></select></label>
+    <article id="info"></article>
+    <nav>
+      <a id="swipe">Open in Plot Swipe ↗</a><a id="source">Source dossier ↗</a>
+    </nav>
+    <p id="trace"></p>
+    <p id="alternate"></p>
+    <h3>Getting there</h3>
+    <table id="travel"></table>
+    <small>Direct km from the source survey. No new routing.</small>
+    <details>
+      <summary>Steepness, runout and resort checks</summary>
+      <p>
+        Steepness is a warning. Route exposure carries the source model's
+        limitations. Club interests, title and assessed value remain unknown.
+      </p>
+      <pre id="risk"></pre>
+    </details>
+    <details>
+      <summary>Exact source fields and gaps</summary>
+      <pre id="raw"></pre>
+    </details>
+  </section>
+  <section>
+    <h2>Coverage and costs</h2>
+    <p>
+      216 赤井川 shapes, seven lane 4 covers and five lane 5 covers, with one
+      shared 壮瞥 shape counted once. B71 resort distances use the parent block.
+      Lane 4 views also use the block. Links for alternatives open the
+      corresponding source table where individual anchors are unavailable.
+    </p>
+    <p>
+      R149 stores individual parcel areas for alternatives. Combined area is not
+      measured there. 195 selected R148 stations differed from the recorded lifts. Their road, return and snow figures now use the matching R147 lift base. Earlier station distances are excluded. R148 travel figures retain the original survey origin.
+    </p>
+    <p>
+      Site-only costs assume one record per lot. Access plans count additional
+      identified records only where measured. Map copies are ¥360 each, quantity
+      unknown. No grouping by title before lookup.
+    </p>
+    <a id="fee">Official fee schedule · ¥330 per record</a>
+    <p id="hash"></p>
+    <a href="snowrecon_r158.json">Download exact packet</a> ·
+    <a href="#edmund">Back to top</a>
+  </section>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r158.json")).json(),
+      xs = d.order.map((k) => d.rows[k]),
+      fmt = (v) => JSON.stringify(v, null, 2),
+      key = (x) => x.config || x.id.slice(0, 8),
+      title = (x) => x.town + " · " + key(x),
+      btn = (x) => '<button data-id="' + x.id + '">' + title(x) + "</button>";
+    $("packet").tBodies[0].innerHTML = xs
+      .slice(0, 5)
+      .map(
+        (x) =>
+          "<tr><td>" +
+          btn(x) +
+          "</td><td>" +
+          x.count +
+          "</td><td>" +
+          x.road.toFixed(2) +
+          "</td><td>" +
+          x.median.toFixed(2) +
+          "</td></tr>",
+      )
+      .join("");
+    $("sites").innerHTML =
+      "First cover per site<br>" +
+      xs
+        .filter((x, i) => xs.findIndex((y) => y.site === x.site) === i)
+        .map(btn)
+        .join(" ") +
+      " " +
+      btn(xs.find((x) => x.config == 3555227));
+    $("atlas").tBodies[0].innerHTML = d.atlas
+      .map(
+        (x) =>
+          "<tr><td>" +
+          x.name +
+          "</td><td>" +
+          (x.configurations ?? "—") +
+          "</td><td>" +
+          (x.sites ?? "—") +
+          "</td><td><details><summary>Details</summary>" +
+          (x.confirmed == null ? "" : x.confirmed + " confirmed · " + x.unconfirmed + " unconfirmed at actual bases. Previous station comparison had " + x.previousMatched + " matched and " + x.previousUnmatched + " unmatched. ") +
+          x.why +
+          (x.best
+            ? "<pre>" +
+              fmt(x.best) +
+              "</pre>" +
+              (d.rows[x.best.id] ? btn(d.rows[x.best.id]) : "")
+            : "") +
+          "</details></td></tr>",
+      )
+      .join("");
+    $("snow").textContent = fmt(d.snow);
+    $("otari").textContent = fmt(d.otari);
+    $("qs").innerHTML = d.questions
+      .map(
+        ([n, q, e]) =>
+          "<li>" +
+          q +
+          ' <a href="https://github.com/Horizon88/land-app/pull/' +
+          n +
+          '">#' +
+          n +
+          "</a><br><small>" +
+          e +
+          "</small></li>",
+      )
+      .join("");
+    $("fee").href = d.fee.url;
+    $("hash").textContent = d.fee.checked + " · SHA-256 " + d.fee.sha256;
+    function choose(id, jump) {
+      const x = d.rows[id];
+      if (!x) return;
+      const lift = x.lift,
+        missing = "not measured",
+        cost = ([n, y]) => n + " records · ¥" + y.toLocaleString("en-US");
+      $("pick").value = id;
+      const fields = {
+        "Lots / area":
+          x.count +
+          " lots · " +
+          (typeof x.area === "number" ? x.area + " m²" : missing),
+        Return: x.median + " / " + x.p25 + " m · " + x.votes + "/16 votes",
+        Lift:
+          lift === missing
+            ? missing
+            : lift.length_m +
+              " m · gain " +
+              lift.gain_m +
+              " m · cross " +
+              lift.cross_deg +
+              "°",
+        Snow: "G02-12 " + x.snow.mesh["G02-12"] + " cm · " + x.label,
+        "Difference / lower / lapse":
+          [x.snow.difference, x.snow.lower, x.snow.lapse].join(" / ") + " cm",
+        "Lift base": x.point[1]+" N, "+x.point[0]+" E",
+        "Confirmed road": x.road + " m"+(x.excludedStation?" · excluded station "+x.excludedStation.road+" m":""),
+
+        OSM: Array.isArray(x.osm)
+          ? x.osm[0] + " · " + x.osm[1] + " m · " + x.osm[2]
+          : missing,
+        Access:
+          (x.accessCat
+            ? x.accessCat.cat_route_km + " km modelled approach"
+            : x.access === missing
+              ? missing
+              : x.access + " m modelled") +
+          " · legal access and plowing unknown",
+        "Cat route":
+          x.cat === missing
+            ? missing
+            : x.cat.cat_route_km + " km · max grade " + x.cat.max_grade + "°",
+        Neighbours:
+          x.neighbours +
+          (x.parentOnly
+            ? " · " + x.parentOnly + " parent-only contacts unresolved"
+            : ""),
+        Resorts: Object.entries(x.km)
+          .map(([k, v]) => k + " " + v + " km")
+          .join(" · "),
+        "Clear views": x.clear.join(", ") || "none recorded",
+        "Operating areas": Array.isArray(x.resorts)
+          ? x.resorts.map(([m, n]) => n + " · " + m + " m").join(" / ") ||
+            "none recorded"
+          : missing,
+        "Rule 10": x.registry,
+        "Site only": cost(x.siteOnly),
+        "With access":
+          x.scenarios === missing
+            ? missing
+            : Object.entries(x.scenarios)
+                .map(([k, v]) => k.toUpperCase() + " · " + cost(v))
+                .join(" / "),
+      };
+      $("info").innerHTML =
+        "<h3>" +
+        title(x) +
+        "</h3><strong>" +
+        x.status +
+        "</strong><dl>" +
+        Object.entries(fields)
+          .map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>")
+          .join("") +
+        "</dl>";
+      $("travel").innerHTML =
+        "<tbody>" +
+        Object.entries(x.travel)
+          .map(
+            ([k, [n, m]]) =>
+              "<tr><td>" +
+              k +
+              "</td><td>" +
+              n +
+              "</td><td>" +
+              m.toFixed(2) +
+              " km</td></tr>",
+          )
+          .join("") +
+        "</tbody>";
+      $("alternate").textContent = x.alternatives
+        ? Object.entries(x.alternatives)
+            .map(
+              ([k, v]) =>
+                k.toUpperCase() +
+                " · " +
+                v.status +
+                " · confirmed road " +
+                v.road +
+                " m · nearest OSM " +
+                v.osm.osm +
+                " m · route including connectors " +
+                v.access +
+                " m",
+            )
+            .join(" / ")
+        : "";
+      $("trace").textContent = x.source;
+      $("source").href = x.link;
+      $("swipe").href = "index.html?plot=" + id + "#snowrecon-r158";
+      $("risk").textContent = fmt({
+        steep: x.steep,
+        runout: x.runout,
+        screen: x.screen,
+      });
+      $("raw").textContent = fmt(x);
+      document.body.dataset.ready = id;
+      if (jump) {
+        history.replaceState(null, "", "#" + id);
+        $("review").scrollIntoView();
+      }
+    }
+    function filter() {
+      const q = $("find").value.toLowerCase();
+      $("pick").replaceChildren(
+        ...xs
+          .filter((x) => (title(x) + x.id).toLowerCase().includes(q))
+          .map((x) => new Option(title(x) + " · " + x.count + " lots", x.id)),
+      );
+    }
+    $("find").oninput = () => {
+      filter();
+      choose($("pick").value, false);
+    };
+    $("pick").onchange = () => choose($("pick").value, true);
+    document.onclick = (e) => {
+      if (e.target.dataset.id) {
+        $("find").value = "";
+        filter();
+        choose(e.target.dataset.id, true);
+      }
+    };
+    filter();
+    const id = location.hash.slice(1);
+    choose(d.rows[id] ? id : d.order[0], !!d.rows[id]);
+  </script>
+</html>

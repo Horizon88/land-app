@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Park County · Return sweep</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183e39;font:16px/1.48 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px 66px}
+h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;letter-spacing:-.035em;margin-top:24px}
+h2{font:30px Georgia;margin-top:36px}a{color:#156754;text-underline-offset:3px}p{max-width:72ch}
+small{font-size:13px;letter-spacing:.03em;color:#50625e}aside{border-left:4px solid #d38c40;padding:14px 18px;background:#fff9e8;margin:20px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{padding:18px;border:1px solid #cbd6cc;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}h3{font-size:21px;margin-top:4px}nav{display:flex;align-items:center;gap:8px;padding-top:14px;margin-top:auto}
+nav a{margin-left:auto}button,nav a{border-radius:7px;border:1px solid #9db6a9;padding:10px 14px;font:inherit;background:white;color:#19493c;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#155844}summary{cursor:pointer;padding:10px 0}details{font-size:14px}details p{margin-bottom:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 12px;border-bottom:1px solid #ccd6ce}td:nth-child(2),th:nth-child(2){text-align:left}.excluded{color:#963d26}
+code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-top:18px}section{margin-top:12px}
+</style>
+<main>
+<a href="../corners97/index.html">← Earlier Montana search</a>
+<h1>Park County</h1>
+<aside><strong>Discretion review · 2.1502685546875 m under 150 m</strong><br>
+The best return drops 147.8497314453125 m. None of the 26 connected layouts reaches the threshold. The pair stays on hold for indirect control and title checks.</aside>
+<p>The lower lot provides the longer return and road reach. The upper lot provides 416.57 m above the pair's snow floor. Both mapped routes avoid sustained steep terrain. All six extensions keeping the pair tie its return.</p>
+<section id="park" class="cards"></section>
+<details><summary>All 26 layouts · exact metres</summary>
+<p>Starts include cells below each layout’s snow floor. Overlapping layouts count their starts separately. Another 36 sets were disconnected. Lot 49052034301010000 is built on, has high assessed value and intersects a subdivision.</p>
+<div class="scroll"><table><thead><tr><th>Lots</th><th>Starts</th><th>Best return</th><th>Shortfall</th><th>Floor</th></tr></thead><tbody></tbody></table></div></details>
+<a href="../discretion-mt/park-49052034401010000.md">Park dossier</a> · <a href="park.json">Grid and start counts</a>
+<h2>Montana forest corners</h2>
+<p id="summary">Loading measurements…</p>
+<aside>All eight Carbon County windows returned zero valid 1 m cells. The strongest 10 m drop was 418.36767578125 m. It remains pending lidar. Lot 10027216203010901 is built on and has high assessed value.</aside>
+<p>We ranked sampled groups by connected area times height above the corner’s provisional floor. Five stations suffice for ranking only. Each layout gets its own floor. The 10 m returns guide selection only.</p>
+<p>Title, easements, winter service, availability and indirect control remain unknown. The operating-area comparison lacked complete details for 21 of 917 intersections. Keep and Pass save a preference on this device. Pins show the Park centroid or the Montana corner.</p>
+<p id="counts"></p>
+<section id="results" class="cards"></section>
+<h2>Resort and club exclusions</h2><section id="excluded" class="excluded"></section>
+<footer><a href="README.md">Method</a> · <a href="peaks.json">168 highest cells</a> · <a href="blocks.json">Ranking</a> · <a href="neighbours.json">Neighbours</a> · <a href="boundary.json">Boundaries</a> · <a href="layouts.json">Layout evidence</a> · <a href="near.json">Near misses</a> · <a href="land.json">Land flags</a> · <a href="summary.json">Controls</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=n=>n==null?'unknown':n.toFixed(2);
+function travel(t){
+ return '<p>Airstrip '+t.strip+' km · public '+t.public+' · airline '+t.airline+' · major '+t.major+'</p><p>Town '+t.town+' km · city 50k '+t.city50k+' · city 100k '+t.city100k+'</p>';
+}
+function terrain(m,e){
+ return '<p>'+num(m.pct_35p)+'% over 35° · longest stretch '+num(m.steep_max_run_m)+' m. Cat route '+(m.cat_clear?'clear':'unresolved')+', descent '+(m.return_line_clear?'clear':'unresolved')+'. Exposure above return '+(e?.area_m2??'unknown')+' m².</p>';
+}
+function card(parent,id,point,html){
+ const el=document.createElement('article'),key='snow100:'+id;
+ el.innerHTML=html+'<nav><button>Keep</button><button>Pass</button><a href="https://www.google.com/maps?q='+point.lat+','+point.lon+'">Pin ↗</a></nav>';
+ const buttons=el.querySelectorAll('button');
+ const update=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+ buttons.forEach(b=>b.onclick=()=>{if(localStorage.getItem(key)===b.textContent)localStorage.removeItem(key);else localStorage.setItem(key,b.textContent);update()});
+ update();$(parent).append(el);
+}
+Promise.all(['park','../site93/park','summary','blocks','layouts','peaks'].map(x=>fetch(x+'.json').then(r=>r.json()))).then(([park,old,s,blocks,layouts,peaks])=>{
+ const pair=old.layouts[park.pair],p=park.layouts[park.pair];
+ card('park',park.pair,pair.fit,'<small>'+pair.lots.join(' + ')+'</small><h3>'+p.starts.toLocaleString('en-US')+' starts · steep warning</h3>'+terrain(pair.measurement,pair.exposure)+'<details><summary>Road and getting there</summary><p>Nearest road '+num(pair.measurement.road_m)+' m · base to road '+num(pair.measurement.base_road_m)+' m</p>'+travel(pair.travel)+'</details>');
+ for(const [id,x] of Object.entries(park.layouts)){
+  const tr=document.querySelector('tbody').insertRow();
+  for(const v of [id.split('+').join(' + '),x.starts,x.return_m,x.short_m,x.floor_m])tr.insertCell().textContent=v;
+ }
+ $('summary').textContent='168 of 168 elevation gaps filled. 105 high cells within 5 m of forest, 33 with five or more stations. Top 10 of '+s.blocks+' groups · '+s.layouts+' layouts · '+s.native_attempts+' native windows checked. No new lead.';
+ $('counts').textContent=Object.entries(s.reasons).map(([k,v])=>v+' '+k).join(' · ');
+ for(const b of blocks.filter(b=>b.rank)){
+  const peak=peaks[b.corner],rows=Object.values(layouts).filter(x=>x.block===b.id);
+  let html='<small>Rank '+b.rank+' · '+b.recorded_class.replaceAll('_',' ')+'</small><h3>'+num(peak.high_m)+' m · '+num(peak.cell_gap_m)+' m to forest</h3><p>'+b.corner+'<br>'+num(b.area_m2/10000)+' ha · '+peak.fit.n+' stations · '+num(b.above_m)+' m above provisional floor</p>';
+  if(b.land.startsWith('not a lead'))html+='<strong class="excluded">'+b.land+'</strong>';
+  for(const x of rows){
+   if(x.land.startsWith('not a lead')){
+    const el=document.createElement('details');
+    el.innerHTML='<summary>'+x.land+' · rank '+b.rank+'</summary><p>'+x.lots.join(' + ')+'</p><p>Earlier full entity and mailing match to operating land.'+(x.lots.includes('10035523203010000')?' Lot 10035523203010000 also intersects a mapped operating area.':'')+'</p>'+travel(x.travel_km);
+    $('excluded').append(el);continue;
+   }
+   const flags=Object.entries(x.flags).filter(([i,t])=>t.length).map(([i,t])=>i+' · '+t.join(', ').replaceAll('_',' ')).join('<br>');
+   html+='<details><summary>'+x.lots.length+' lot(s) · '+x.reason+'</summary><p>'+x.lots.join(' + ')+'</p><p>Own floor '+num(x.fit.floor_m)+' m · '+x.fit.n+' stations · road '+num(x.road_m)+' m</p>';
+   if(x.screen)html+='<p>10 m maximum drop '+x.screen.max_drop_m+' m</p>';
+   if(x.native)html+='<p>1 m window · '+x.native.missing+' missing cells · '+x.identity.reduce((n,v)=>n+v.valid,0)+' valid comparisons</p>';
+   if(x.measurement)html+='<p>Native return '+x.measurement.return_m+' m · shortfall '+x.under_150_m+' m</p>'+terrain(x.measurement,x.exposure);
+   html+=travel(x.travel_km)+'</details>'+(flags?'<small class="excluded">'+flags+'</small>':'');
+  }
+  card('results',b.id,peak,html);
+ }
+}).catch(e=>{$('summary').textContent='Could not load local evidence.';throw e});
+</script></html>

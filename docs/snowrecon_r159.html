@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Japan · Native coverage audit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / JAPAN · 159</small>
+  <h1>Where the survey stops</h1>
+  <p>
+    No new pass or road review. All 695 records remain unresolved. No measured
+    change to native terrain on 1 January 2027. The search criteria are
+    unchanged.
+  </p>
+  <div id="stats">
+    <div><strong>1,500</strong>tiles unchanged</div>
+    <div><strong>316</strong>deferred at cap</div>
+    <div><strong>60</strong>verified archives</div>
+  </div>
+  <section>
+    <h2>Coverage by municipality</h2>
+    <p>
+      Teal points mark examples from pinned archives. Orange marks the selected
+      municipality. Points locate records and do not show ownership or the area
+      searched. Towns without verified geometry appear only in the table.
+    </p>
+    <svg
+      id="atlas"
+      viewBox="0 0 540 370"
+      aria-label="Search coverage and native tile centres"
+    ></svg>
+    <div id="layers"></div>
+    <p>
+      Blue marks unchanged tile centres. Red marks deferred keys. Nearby points
+      can coincide at this scale.
+    </p>
+    <label>Municipality<select id="town"></select></label>
+    <p id="state"></p>
+    <p id="slice">
+      No new eligible slice reached 3 ha in the verified scopes. Missing
+      archives have unknown area. Lane 10 retains its census.
+    </p>
+    <table id="methods"></table>
+    <p>
+      Strict, wide and outer band areas use km². Belt areas use ha. Lot and
+      block sums use m². Shared blocks count in each participating town. Scopes
+      overlap, so do not sum them. A missing area means the source gives no
+      separate footprint.
+    </p>
+    <details>
+      <summary>All method figures and archive pins</summary>
+      <pre id="archive"></pre>
+    </details>
+    <p>
+      77 cached filenames, 60 matches and 17 excluded. 647 filesystem warnings
+      limit the scan to readable files. 小谷村 has 13 matching 任意座標 sheets
+      with no usable placement.
+    </p>
+  </section>
+  <section>
+    <h2>Native terrain ledger</h2>
+    <p>
+      171 Run 155 records, 66 former ski hills and 458 Run 157 subsets. Six
+      records include deferred keys. Two route voids have no partial source tile
+      to retry. The remaining 687 have unchanged candidate keys. Subsets inherit
+      the parent block’s void keys.
+    </p>
+    <label>Outcome<select id="cause"></select></label
+    ><label>Record<select id="block"></select></label>
+    <p id="reason"></p>
+    <details>
+      <summary>Exact source record</summary>
+      <pre id="detail"></pre>
+    </details>
+    <label>DEM1A key<select id="key"></select></label>
+    <pre id="tile"></pre>
+    <p>
+      Each tile contains 65,536 pixels. A 404 uses the empty digest. A missing
+      second digest means untested. No fills or substitute elevations.
+    </p>
+    <a href="snowrecon_r159.json">Download complete ledger</a>
+  </section>
+  <section>
+    <h2>Inspect a shortfall</h2>
+    <p>
+      Orange marks a rejected lift test. Brown marks the nearest confirmed
+      public road. The dotted line gives direct distance only. Legal access and
+      winter plowing remain unknown.
+    </p>
+    <select id="pick" aria-label="Survey block"></select
+    ><svg
+      id="map"
+      viewBox="0 0 540 290"
+      aria-label="Search block, diagnostic line and public road"
+    ></svg>
+    <div id="tools"></div>
+    <p id="summary"></p>
+    <p id="other"></p>
+    <p id="cover">
+      No route reached cover selection. No return votes or neighbour additions
+      were tested.
+    </p>
+    <p id="runout">
+      Avalanche runout is unknown. No cat route or descent qualified for review.
+      Sustained slopes above 35° warrant review.
+    </p>
+    <p id="resort">
+      Rule 10 · resort or club interests, buildings, subdivisions and high value
+      remain unverified. No lead.
+    </p>
+    <p class="note">
+      壮瞥町 · Run 141 snow evidence remains Below floor. 小樽 stays on wait and
+      伊達 on hold. Road review requires all other gates to clear.
+    </p>
+    <a id="swipe">Open in Plot Swipe ↗</a>
+    <details>
+      <summary>Exact figures and missing samples</summary>
+      <pre id="exact"></pre>
+    </details>
+    <h2>Getting there</h2>
+    <p>Direct from the marked reference. Driving routes unknown.</p>
+    <table id="travel"></table>
+  </section>
+  <section>
+    <h2>Twenty closest Run 155 shortfalls</h2>
+    <p>
+      The first ten reproduced from native tiles in this audit. Sorted by gap divided by the limit, using a 30° range for pitch. An
+      unresolved measurement cannot establish failure. Other failures may also
+      apply. G02-12 remains the live snow test.
+    </p>
+    <div id="history"></div>
+  </section>
+  <p>
+    Under current criteria, every pinned, searchable slice has been searched.
+    What remains is listed with its blocker. The criteria are Edmund's.
+  </p>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r159.json").then((r) => r.json());
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const rows = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+
+    const unit = (x) =>
+      ["pitch", "average", "cross"].includes(x.reason) ? "°" : " m";
+    for (const x of d.cards)
+      $("pick").add(
+        new Option(
+          x.town +
+            " · " +
+            x.block.slice(0, 12) +
+            " · " +
+            x.reason +
+            " · " +
+            x.outcome,
+          x.id,
+        ),
+      );
+    function draw() {
+      const x =
+          d.cards.find((x) => x.id === location.hash.slice(1)) || d.cards[0],
+        z = d.results[x.block],
+        g = rings(x.geometry),
+        road = x.road,
+        p = project(g.flat().concat(road.segment.coordinates), 540, 290);
+      $("pick").value = x.id;
+      const dot = (q, color) => {
+        const [a, b] = p(q);
+        return (
+          '<circle cx="' + a + '" cy="' + b + '" r="5" fill="' + color + '"/>'
+        );
+      };
+      $("map").innerHTML =
+        '<path id="shape" fill-rule="evenodd" fill="#b2d6cd" stroke="#24716a" d="' +
+        g.map((l) => path(l, p) + "Z").join("") +
+        '"/><g id="lift">' +
+        (x.line
+          ? '<path stroke="#c55512" stroke-width="4" d="' +
+            path(x.line, p) +
+            '"/>'
+          : x.extrema.map((q) => dot(q, "#c55512")).join("")) +
+        '</g><g id="road" fill="none" stroke="#654d36"><path stroke-width="3" d="' +
+        path(road.segment.coordinates, p) +
+        '"/><path stroke-dasharray="4 3" d="' +
+        path([x.point, road.point], p) +
+        '"/></g>' +
+        dot(x.point, "#113833");
+      buttons("tools", [
+        ["Block", "shape"],
+        [x.line ? "Lift diagnostic" : "Extremes", "lift"],
+        ["Road", "road"],
+        ["Cover", "cover"],
+        ["Runout", "runout"],
+        ["Rule 10", "resort"],
+      ]);
+      for (const k of ["cover", "runout", "resort"]) $(k).style.display = "";
+      const a = z.diagnostic.attempt;
+      $("other").textContent =
+        x.band +
+        " km band · G02-12 " +
+        x.snow.mesh["G02-12"] +
+        " cm · " +
+        x.snow.live +
+        " · Clear views " +
+        (x.view.clear.join(", ") || "none") +
+        " · Cross-slope " +
+        (a ? a.cross_deg + "° against 8°." : "untested.");
+      $("summary").textContent =
+        x.outcome +
+        " · " +
+        z.cause +
+        " · " +
+        x.reason +
+        " short by " +
+        x.margin +
+        unit(x) +
+        " · " +
+        x.count +
+        " lots · Public road " +
+        road.lower +
+        " m from " +
+        x.origin;
+      $("exact").textContent = pretty({
+        measurement: z,
+        reference: x.point,
+        snow: x.snow,
+        view: x.view,
+      });
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r159";
+      $("travel").innerHTML = rows(
+        Object.entries(x.travel).map(([k, [n, v]]) => [
+          k,
+          n + " · " + fmt(v) + " km",
+        ]),
+      );
+
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = draw;
+    draw();
+
+    $("history").innerHTML = d.cards
+      .map(({ geometry, line, road, ...x }) => ({ ...x, roadM: road.lower }))
+      .map(
+        (x) =>
+          "<details><summary>" +
+          x.town +
+          " · " +
+          x.block +
+          " · " +
+          x.reason +
+          " · " +
+          x.margin +
+          (["pitch", "cross", "average"].includes(x.reason) ? "°" : " m") +
+          " short · " +
+          x.outcome +
+          "</summary><pre>" +
+          pretty(x) +
+          "</pre></details>",
+      )
+      .join("");
+
+    const { towns, records, tiles } = d;
+    const centre = (k) => {
+      const [z, x, y] = k.split("/").map(Number),
+        n = 2 ** z;
+      return [
+        ((x + 0.5) / n) * 360 - 180,
+        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5)) / n))) * 180) /
+          Math.PI,
+      ];
+    };
+    const coords = Object.keys(tiles).map(centre),
+      pr = project([...coords, ...Object.values(d.examples)], 540, 370);
+    const mark = (p, color, r, code = "") => {
+      const [x, y] = pr(p);
+      return (
+        '<circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" fill="' +
+        color +
+        '" r="' +
+        r +
+        '" data-code="' +
+        code +
+        '"/>'
+      );
+    };
+    $("atlas").innerHTML =
+      '<g id="dots">' +
+      Object.entries(d.examples)
+        .map(([k, p]) => mark(p, "#087769", 4, k))
+        .join("") +
+      '</g><g id="tiles">' +
+      Object.values(tiles)
+        .map((x, i) => mark(coords[i], x.new ? "#2055a4" : "#ce2432", 1.4))
+        .join("") +
+      '</g><g id="chosen"></g>';
+    buttons("layers", [
+      ["Coverage", "dots"],
+      ["Tile changes", "tiles"],
+      ["Slice", "slice"],
+    ]);
+    for (const [k, x] of Object.entries(towns).sort(
+      (a, b) =>
+        Number(b[1].pinned) - Number(a[1].pinned) || a[0].localeCompare(b[0]),
+    ))
+      $("town").add(
+        new Option(
+          k + " " + (x.name || "") + " · " + (x.pinned ? "verified" : "held"),
+          k,
+        ),
+      );
+    $("town").onchange = () => {
+      const k = $("town").value,
+        x = towns[k],
+        p = d.examples[k];
+      $("chosen").innerHTML = p ? mark(p, "#d56513", 6) : "";
+      $("state").textContent =
+        x.reason +
+        " · Slice " +
+        (x.sliceHa === null ? "unknown" : x.sliceHa + " ha") +
+        " " +
+        (x.unplaced || "");
+      $("methods").innerHTML =
+        rows(
+          Object.entries(x.methods).map(([m, v]) => [
+            m,
+            Object.entries(v)
+              .filter(
+                ([k, z]) => typeof z === "number" || typeof z === "string",
+              )
+              .map(([k, z]) => k + " " + z)
+              .join(" · ") || "See evidence below",
+          ]),
+        ) || "<tr><td>No recorded method</td></tr>";
+      $("archive").textContent = pretty({
+        methods: x.methods,
+        extent: d.extents[k],
+        files: x.archives.map((f) => ({
+          file: f,
+          pins: d.pins[f],
+          local: d.archives[f],
+        })),
+      });
+    };
+    $("atlas").onclick = (e) => {
+      if (e.target.dataset.code) {
+        $("town").value = e.target.dataset.code;
+        $("town").onchange();
+      }
+    };
+    $("town").onchange();
+    for (const c of [
+      "all",
+      ...new Set(Object.values(records).map((x) => x.outcome)),
+    ])
+      $("cause").add(new Option(c, c));
+    $("cause").onchange = () => {
+      $("block").replaceChildren();
+      for (const [i, x] of Object.entries(records))
+        if ($("cause").value === "all" || x.outcome === $("cause").value)
+          $("block").add(new Option(i, i));
+      $("block").onchange();
+    };
+    $("block").onchange = () => {
+      const i = $("block").value,
+        x = records[i];
+      $("reason").textContent =
+        x.outcome + " · " + x.reason + " · " + x.deferred.length + " deferred";
+      $("detail").textContent = pretty({
+        record: x,
+        prior: d.results[i] || d.windows[i] || d.subsets[i],
+      });
+      $("key").replaceChildren(...x.keys.map((k) => new Option(k, k)));
+      $("key").onchange();
+    };
+    $("key").onchange = () => {
+      $("tile").textContent = pretty(
+        tiles[$("key").value] || "No candidate key",
+      );
+    };
+    $("cause").onchange();
+  </script>
+</html>
