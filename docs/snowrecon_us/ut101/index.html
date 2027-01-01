@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit land and winter checks · SnowRecon</title>
+<style>
+body{overflow-wrap:anywhere;background:#f1f4ef;color:#152e32;max-width:42rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / SUMMIT · 1 JAN 2027</small>
+<h1>CD-728 + CD-729</h1>
+<p><b>Rule 10 unresolved.</b> No match in 20 available entity checks. Four records lack reliable links, and all 24 lack complete mailing comparisons. Official operating limits and current control remain unknown.</p>
+<a href="../discretion-ut/summit-CD-729.md">Pair dossier</a> · <a href="../../../data/ut101/comparisons.md">24 observations</a> · <a href="../ut100/index.html">All layouts</a></header>
+<h2>Winter access is unverified</h2>
+<p>The return ends 822.36 m from a mapped road. The next two road segments dead-end before a verified plow route. None of the nine crossings has confirmed winter rights.</p>
+<details><summary>Access chain · 1,101.26 m</summary>
+<ol><li>Unmapped gap · 822.36 m · unknown</li><li>Local road · 230.90 m · unknown</li><li>Trail · 48.00 m · unknown</li></ol>
+<p>The gap is a straight measurement. It includes a mapped federal crossing. No road or right of passage is established there.</p></details>
+<details><summary>Control, subdivision and buildings</summary>
+<p>One ranch entity in 2024. No Utah IRS match. EDGAR returned HTTP 403. No recorded subdivision or resort link found in the checked layers. The latest NAIP reference is 10 July 2024.</p>
+<p>CD-729 has 164.59 m² of mapped footprints and zero reported improvement value. CD-728 has no positive building evidence. Neither triggers the high-value warning.</p></details>
+<p>All results remain diagnostic. Keep, Pass and Pin save personal notes on this device.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('ut101')||'{}');
+function routeMap(r){
+ const rings=r.outline.type==='Polygon'?r.outline.coordinates:r.outline.coordinates.flat();
+ const points=rings.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const west=Math.min(...xs),north=Math.max(...ys),cos=Math.cos(north*Math.PI/180);
+ const scale=Math.min(300/((Math.max(...xs)-west)*cos),230/(north-Math.min(...ys)));
+ const toPath=line=>'M'+line.map(([x,y])=>[10+(x-west)*cos*scale,10+(north-y)*scale].join(',')).join('L');
+ return `<svg role="img" aria-label="North up. Cat and return traces on the clipped private lot." viewBox="0 0 320 250" style="display:block;width:100%;background:#eff5f4;border-radius:12px">
+ <path d="${rings.map(ring=>toPath(ring)+'Z').join('')}" fill-rule="evenodd" fill="#cce2d6" stroke="#719788"/>
+ <path d="${toPath(r.routes.cat.line.polyline)}" fill="none" stroke="#005563" stroke-width="2.5"/>
+ <path d="${toPath(r.routes.return.line.polyline)}" fill="none" stroke="#b74a19" stroke-width="3"/>
+ <text x="265" y="26" fill="#123b40">N ↑</text></svg>
+ <div><b style="color:#005563">━ Cat</b> · <b style="color:#b74a19">━ Return</b> · Clipped footprint</div>`;
+}
+function show(d){
+ const rows=[['UT|Summit|CD-728+CD-729',d.pair]];
+ const flag=x=>x===true?'yes':x===false?'no':'unknown';
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value)continue;
+ const a=document.createElement('article'),f=r.fit,l=r.lidar,t=r.travel;
+ const terrain=l?.inputs?`<p>15–25° return ${l.inputs.return_15_25_m} m · vertical above floor ${l.inputs.vert_above_floor_m} m · ${l.gates.capacity.value} days.</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Exposure above return ${l.exposure.avalanche_exposure?.area_m2??'unknown'} m². Cat avoids sustained steep terrain ${flag(l.safe.cat)} · return ${flag(l.safe.return)}.</p>`:`<p>${l?.error||('Missing native cells · '+(l?.grid?.missing??'coverage pending'))}</p>`;
+ const records=r.parts.map(k=>{
+ const f=d.flags[k];
+ return `<p>${k.split('|').pop()} · Built-on ${f.building} · High value ${flag(f.high_assessed_value)}</p>`
+ }).join('')+'<p>Utah, NCED and PAD-US each show 0% mapped easement. Title, winter rights and sale status unknown.</p>';
+ a.innerHTML=`<small>${id.split('|')[1]} · 1 M REVIEW</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>
+ <p>Rule 10 · ${r.land} · no promotion</p>${records}<strong>${r.status} · ${r.terrain}</strong>
+ ${routeMap(r)}
+ <p><b>Return end to road · ${l.inputs.road_m} m</b><br>Footprint to road · ${r.footprint_road_m} m</p>
+ <p>${r.audit.reachable} of ${r.audit.qualified} qualifying endpoints within 1,000 m. ${r.audit.closest?'Closest qualifying gap '+r.audit.closest.road_m+' m.':''}</p>
+ ${r.prior?'<p>Earlier route · '+r.prior.return_m+' m return with '+r.prior.road_m+' m road gap.</p>':''}
+ <p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2} against 0.4.</p>${terrain}
+ <details><summary>Travel and gate margins</summary><p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ ${Object.entries(l?.gates||{}).map(([name,g])=>name+' · '+g.margin).join('<br>')}</details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('ut101',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML='<details><summary>Not a lead: resort or club land</summary>'+Object.entries(d.excluded).map(([k,ids])=>`<p>${k} · ${ids.join(', ')}</p>`).join('')+'</details>';
+}
+fetch('../../../data/ut101/review.json').then(r=>r.json()).then(show).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>

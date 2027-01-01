@@ -1,10 +1,20 @@
-# Steep terrain review; rule 10: unresolved
+# CD-728 + CD-729 · Rule 10 unresolved
 
 **Hold all layouts.** The [Summit 2024 assessment](https://services2.arcgis.com/gyfpgFh2Wj2gglYD/arcgis/rest/services/Parcel_Service_2024/FeatureServer/2) shows one ranch entity across CD-729 and eight adjoining parcels. Current control is unknown. On 1 January 2027 the in-memory entity and full mailing comparisons found no match to excluded Cache 16-014-0002, 82 Utah controls including Powder Mountain and Snowbasin, or the available Summit parcels inside operating polygons.
 
 Park City Mountain had 3,260 complete observations of 3,324, Deer Valley 838 of 845 and Utah Olympic Park 23 of 24. Woodward had all five and Lily Lake both. **The first check left 72 comparisons incomplete.** The 1 January follow-up compared missing records by serial in three alternate public Summit layers (ParcelService, Parcels and TaxParcels). Unique complete records covered 45 Park City, two Deer Valley and one Olympic Park observations. No match. **19 Park City and five Deer Valley comparisons remain incomplete.** Historical snapshots do not establish current control. A polygon with zero Summit observations provides no control evidence. No resort or development name signal, IRS Utah match among 13,283 rows including social clubs, or linked subdivision appeared. Both a plat and a resort link are required. Neither the county subdivision layer nor UGRC indicated a plat. The 16,594.948077946603 m ski-map gap for CD-729 cannot establish official boundaries. Utah business search previously returned HTTP 403. Parent control, leases and official operating limits remain unknown.
 
 **Built-on conflicting.** County improvement value is zero for CD-729, state house count and area are blank, and Microsoft footprints overlap 164.58635378562792 m². No high-value trigger at 0.857025516055046 times the comparable median per hectare. CD-737 and CD-739 show improvements and mapped footprints. CD-739 triggers both total and density warnings at 50.81700158786168 times the median. Other lots lack positive building evidence.
+
+## Pair evidence · 1 January 2027
+
+**Held.** The [24 remaining comparisons](../../../data/ut101/comparisons.md) still lack complete mailing evidence. No match among 20 available entity checks. Four Deer Valley polygons could not be reliably linked. The separate Morgan and Wasatch comparisons produced no positive match in partial coverage. EDGAR full-text returned HTTP 403. Current control and official operating limits remain unresolved. Neither lot showed a subdivision or a resort link. The latest NAIP reference is 10 July 2024 for both. CD-728 has no positive building evidence. CD-729 remains conflicting.
+
+**Winter access unresolved.** The 822.3593132917268 m gap is a straight distance, including a 20.776491026753206 m mapped USFS crossing. The reachable local road continues 230.90031556578643 m and a vehicle trail adds 48.00445635359393 m. The graph then disconnects. All nine crossings have unknown winter treatment and legal access. The separate single-lot approach below does not establish a connection from this return.
+
+**Pair title and sale.** Utah, NCED and PAD-US tie at a maximum of 0% mapped easement. The pair intersects 44 PLSS observations in six sections with no GLO snapshot hits on 30 December 2026. No mapped MLRS acquisition, historical sale, mineral, estate or right-of-way hit, SITLA Dingell or Recreation hit, or USFS project exchange hit. Deeds, reservations and exchanges remain unresolved. Four local listing sources checked 1 January 2027 yielded zero matches within 250 m. Sale status unknown.
+
+[Phone review](../ut101/index.html) · [Control, building and winter tables](../../../data/ut101/README.md)
 
 ## Return-end road test · held (rule 10)
 
@@ -37,4 +47,4 @@ Distances in km are 21.7 to an airstrip, 50.3 to a public airport, 80.5 to airli
 
 ## Summit packet · unsent
 
-[One manual batch](../manual-batch/ut-nv.md#summit) carries the open checks. Use the nine-lot ledger, both traces and the road gaps above. Return only dated outcomes. No outreach.
+CD-728 + CD-729 remains in steep review. Outstanding evidence covers 24 incomplete comparisons, current control and leases, official operating boundaries, CD-729 improvements, deed restrictions, the nine winter crossings and sale status. The [status ledger](../manual-batch/ut-nv.md#summit) records the hold. No correspondence or records requests were sent.
