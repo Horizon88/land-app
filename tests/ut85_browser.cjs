@@ -4,6 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  try{
  for(const width of [390,1280]){
  const page=await browser.newPage({viewport:{width,height:844}});
+ const data=require('../data/ut85/review.json');
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>{
@@ -22,6 +23,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await rows.filter({hasText:'pending_lidar'}).count(),2);
  assert.equal(await rows.filter({hasText:'Steep and avalanche warning'}).count(),13);
  assert.equal(await rows.filter({hasText:'Rule 10 · unresolved'}).count(),15);
+ for(const [i,r] of Object.values(data.attention).entries()){
+ const text=await rows.nth(i).innerText(),t=r.travel;
+ assert(text.includes('Rule 10 · unknown'));
+ assert(text.includes(`strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}`));
+ }
+ const flag=x=>x==null?'unknown':x?'yes':'no';
+ for(const [i,key] of data.selected.entries()){
+ const expected=data.options[key].parts.map(k=>{
+ const f=data.flags.checks[k].flags;
+ return `${k.split('|').pop()} · Built-on ${flag(f.built)} · High value ${flag(f.high)} · Plat ${flag(f.plat)}`;
+ });
+ assert.deepEqual(await rows.nth(i+2).locator('.lot:visible').allInnerTexts(),expected);
+ }
  for(const id of ['16-014-0002','230440010','220060005'])assert((await page.innerText('footer')).includes(id));
  assert(!/undefined|NaN|null/.test(await page.innerText('main')));
  for(const name of ['Keep','Pin','Pass'])await rows.first().getByRole('button',{name}).click();

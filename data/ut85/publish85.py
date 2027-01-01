@@ -96,6 +96,7 @@ def publish():
     flags["checks"] = dict(
         sorted(flags["checks"].items(), key=lambda p: p[1]["land"] == gate.EXCLUDED)
     )
+    audit_rows = flagged()
     output = dict(
         date=date.today().isoformat(),
         module="0105f9648868dce15ed3caf315d675a05dd22e5d",
@@ -103,7 +104,11 @@ def publish():
         discretion_with_steep_review=True,
         meter=meter(W),
         counts=revised["counts"],
-        attention={k: revised["records"][k] for k in revised["attention"]},
+        attention={
+            k: dict(revised["records"][k], travel=audit_rows[k]["travel"],
+                    land=audit_rows[k].get("land") or "unknown")
+            for k in revised["attention"]
+        },
         groups=groups,
         traces=rows,
         flags=flags,
