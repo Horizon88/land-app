@@ -1,9 +1,9 @@
 {
  "generated": "2027-01-01",
  "counts": {
-  "thai_rows": 24207,
+  "thai_rows": 24208,
   "npa_rows": 10935,
-  "score_ge_30": 11048,
+  "score_ge_30": 11049,
   "score_ge_50": 5928,
   "score_ge_70": 656,
   "by_province": {
@@ -49,7 +49,7 @@
    "Roi Et": 35,
    "Kalasin": 32,
    "Kamphaeng Phet": 29,
-   "Ratchaburi": 27,
+   "Ratchaburi": 28,
    "Prachin Buri": 22,
    "Chanthaburi": 22,
    "Tak": 21,
@@ -100,17 +100,17 @@
    "src:dotproperty": 7,
    "src:fazwaz-deep": 7,
    "src:fazwaz-southth": 6,
+   "src:teedin108_th": 6,
    "src:fazwaz": 5,
-   "src:teedin108_th": 5,
    "src:fazwaz-cent-east": 4,
    "src:bkk-rooftop": 2
   },
   "by_reason": {
    "NPA / AMC origin": 10935,
    "below province median": 4859,
-   "stale on market": 3336,
+   "stale on market": 3337,
    "below appraisal": 528,
-   "urgent-sale keywords": 32,
+   "urgent-sale keywords": 33,
    "company-held seller": 14,
    "price cut": 14,
    "bumped while stale": 6,
@@ -119,7 +119,7 @@
   "by_distress_type": {
    "bank_npa": 6188,
    "amc_npa": 4747,
-   "listing": 113
+   "listing": 114
   }
  },
  "top": [
@@ -5027,7 +5027,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125338,
+   "baht_rai": 125351,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
