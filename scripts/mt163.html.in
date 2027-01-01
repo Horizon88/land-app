@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadwater · Section 05 | SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163834;background:#f6f5ef;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{background:#163834;color:#fff;padding:30px max(calc((100vw - 1080px)/2),5%);border-bottom:5px solid #df955a}
+main{width:min(1080px,90%);margin:20px auto 60px}
+h1,h2,h3{font:normal 1.6rem/1.12 Georgia,serif;margin:10px 0}
+h1{font-size:clamp(36px,5vw,62px)}h2{margin-top:38px;font-size:1.9rem}h3{font-size:1.35rem}
+small{letter-spacing:.11em;font-weight:700;text-transform:uppercase}
+p{max-width:80ch}header p{margin-bottom:0}
+article{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid #b2c8c1;border-radius:14px;overflow:hidden;align-items:center}
+article[hidden]{display:none}article>div{padding:18px;min-width:0}
+img{display:block;width:100%;max-height:520px;object-fit:contain;background:#dfebdd}
+dl{display:grid;grid-template-columns:1fr auto;gap:12px 6px;font-size:.95rem}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:8px}button{padding:8px 13px;min-height:44px;border-radius:8px;font:inherit;font-weight:600;color:inherit;background:white;border:1px solid #86a39a}
+button[aria-pressed=true]{background:#155448;color:white}
+.legend{font-size:14px;margin:14px 0}.legend b:first-child{color:#184bb8}.legend b:nth-child(2){color:#b83414}.legend b:last-child{color:#711f82}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:14px;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #d9e4df}
+th{color:white;background:#215249}tr:nth-child(even){background:#eef3ec}
+a{display:inline-block;padding:12px;color:#174b43}
+@media(max-width:850px){
+article{display:block}img{height:auto;max-height:335px}
+article>div{padding:14px}dl{font-size:.86rem}dd{max-width:51vw}
+table,tbody,tr{display:block}thead{display:none}tr{margin:12px 0;border:1px solid #cbd9d1}
+td{display:grid;grid-template-columns:32% 1fr;gap:10px;padding:8px}
+td:before{content:attr(data-label);font-weight:650}
+#options button{font-size:14px;padding:8px}
+}
+</style>
+<!--content-->
+</main>
+<script>
+const cards=[...document.querySelectorAll('article')];
+const tabs=document.querySelector('#options');
+function choose(active){
+ cards.forEach((c,i)=>{c.hidden=i!==active;tabs.children[i].setAttribute('aria-pressed',i===active)});
+}
+cards.forEach((card,i)=>{
+ const tab=tabs.appendChild(document.createElement('button'));
+ tab.textContent=card.dataset.label;tab.onclick=()=>choose(i);
+ const key='snowrecon111a:'+card.dataset.key;
+ const nav=card.querySelector('.actions');
+ let state=JSON.parse(localStorage.getItem(key)||'{}');
+ function update(){
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.textContent==='Pin'?!!state.pin:state.choice===b.textContent);
+ }
+ for(const name of ['Keep','Pass','Pin']){
+  const b=nav.appendChild(document.createElement('button'));
+  b.textContent=name;
+  b.onclick=()=>{
+   if(name==='Pin')state.pin=!state.pin;
+   else state.choice=state.choice===name?null:name;
+   localStorage.setItem(key,JSON.stringify(state));update();
+  };
+ }
+ update();
+});
+choose(0);
+</script></html>
