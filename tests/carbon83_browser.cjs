@@ -22,6 +22,8 @@ const cards = require(path.join(root, 'cards.json'));
         await page.click(i?'#pair':'#single');
         const txt=await page.locator('#details').textContent();
         assert.ok(txt.includes(String(cards[id].terrain.days)) && txt.includes('172.336669921875'));
+        assert.ok(txt.includes(i?'9.723814224345665':'7.3386962740697115'));
+        assert.ok(txt.includes('XA closes public access') && txt.includes('312.7524492248758'));
         assert.ok(!/undefined|NaN/.test(txt));
         assert.equal(await page.locator('svg path').count(),5);
         assert.equal(await page.locator('svg path[d*="NaN"]').count(),0);
