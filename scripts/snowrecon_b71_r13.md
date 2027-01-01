@@ -32,3 +32,35 @@ all remaining survey passes. No Hokkaido or Run 161 members.
 Limit new DEM1A keys to 1200, road keys to 100 and other public requests
 to 60. Two simultaneous GSI requests at most, one retry for network errors.
 Keep 6 GiB free. Stop on refusals. No policy, scoring or deck changes.
+
+## Offline replay
+
+Use the lane 12 replay environment, a fresh private scratch directory and
+the original cache snapshot, including empty GSI responses. Retain the
+pinned forest layers and the lane 10 Tohoku extract. Extract
+`docs/snowrecon_r161_census.json` and `docs/snowrecon_r161.json` with
+`git show` at the product's scope commit into scratch as `run161` and
+`scope161`. Copy the retained public response directory as `public`,
+including its log.json. Do not re-request missing frames or failed sources.
+
+Run the Python modules with prefix `scripts/snowrecon_b71_r13_` in this order.
+
+1. Run `replay` first to validate pinned inputs and close both tile budgets.
+   Run `scope`, `setup`, `controls`, then `native`. The controls and the
+   twelve replays must agree with the baseline before continuing.
+2. Run `flow` with cached WorldCover ranges. The separate `cover` helper
+   was used only for initial acquisition. Run `images 15` with the frozen
+   59-entry log to rebuild the tile index without requests. Run `land`.
+3. Run `cases`, `chords`, `gain` and `report`. The script joins the frozen
+   gain ledger to the width supplement by shape. The old grid supplies
+   ordering bounds for only 54 cases. Missing bounds sort last within town.
+   View is unknown and unused. Missing clearance witnesses cannot reject
+   a case. The second profile checks strict return thresholds on the same
+   lift when gain would consume the single allowance. Road bounds are
+   calculated from the nearest unseen tile edge. The disk low-water mark
+   is specific to each run.
+4. Run `python3 scripts/check_snowrecon_b71_r13.py` on the committed
+   products and `node tests/test_snowrecon_b71_r13.cjs` with Playwright.
+
+The branch uses the existing Plot Swipe deck as a regression control only.
+The separate page contains no new lead, policy change or resort boundary.

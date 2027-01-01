@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Nishikawa · Honshu field notes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1010px;
+      background: #f3f5f0;
+      color: #173632;
+      font: 16px/1.55 system-ui;
+      padding: 20px;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.17;
+    }
+    h1 {
+      font: 500 clamp(38px, 6vw, 66px) / 1.02 Georgia;
+      margin: 0.25em 0;
+    }
+    h2 {
+      font-size: 25px;
+    }
+    header {
+      padding: 24px 0;
+    }
+    small,
+    label {
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    a {
+      color: #006958;
+    }
+    button,
+    select {
+      border: 1px solid #adc2bc;
+      background: white;
+      color: inherit;
+      padding: 11px;
+      border-radius: 7px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #164f47;
+      color: white;
+    }
+    section,
+    details {
+      background: white;
+      border: 1px solid #d4dfd6;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    article {
+      border-top: 1px solid #d2dfda;
+      padding: 10px 0;
+    }
+    b {
+      color: #00614c;
+    }
+    .warn {
+      color: #914009;
+    }
+    svg {
+      display: block;
+      background: #e6f0eb;
+      width: 100%;
+      border-radius: 10px;
+      max-height: 410px;
+    }
+    p {
+      margin: 8px 0 15px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+      gap: 12px;
+    }
+    mark {
+      background: #fff0d3;
+      color: #763607;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+    footer {
+      padding: 32px 0;
+    }
+  </style>
+  <header>
+    <small>SNOWRECON　 /　 HONSHU　 13　 /　 1 JAN 2027</small>
+    <h1>西川町 · Nishikawa</h1>
+    <p>
+      Eleven minimal sets from 74 survey combinations. The three featured pairs
+      are 257.4813302976696, 264.18181307969456 and 266.51626713029765 m from
+      confirmed public roads. The return discretion case is shown separately. No
+      set is a lead.
+    </p>
+    <nav>
+      <a href="#sets">Survey sets</a><a href="#frontier">Nearest misses</a
+      ><a href="#cases">Honshu cases</a><a href="#sources">Evidence</a>
+    </nav>
+  </header>
+  <main id="sets">
+    <label for="pick">SURVEY FOOTPRINT</label>
+    <select id="pick"></select>
+    <div id="site"></div>
+  </main>
+  <section id="frontier">
+    <h2>Nearest misses</h2>
+    <p>
+      All 223 pending gain cases and two additional shortfalls also missed
+      another gate. The closest, in 西川町, missed lift gain by
+      0.08199247826877354 m and cross-slope by 3.961632424146986°. The return
+      median was 94.61611224559823 m short.
+    </p>
+    <p>
+      Twenty closest native shortfalls by fraction of the relevant threshold.
+      One vertical shortfall of at most 5 m, including lift gain, is eligible
+      for discretion only if every other gate clears. View is unavailable in
+      this inventory.
+    </p>
+    <div id="top"></div>
+  </section>
+  <section id="cases">
+    <h2>Honshu cases</h2>
+    <p id="summary"></p>
+    <p>
+      27,910 cases lack tiles within budget. Another 817 had missing or
+      incomplete native coverage and 102 earlier voids remain open. Of 8,384
+      previously unproved lift spans, 1,684 now have a straight line with
+      clearance. A missing witness leaves the span unresolved unless an
+      independent bound rules it out.
+    </p>
+    <select id="town" aria-label="Municipality"></select>
+    <select id="layer" aria-label="Case layer"></select>
+    <div id="results"></div>
+    <button id="back">Previous</button> <button id="more">Next</button>
+  </section>
+  <details id="sources">
+    <summary>Evidence and controls</summary>
+    <p>
+      All sites are surveys. Rules 6 and 7 apply to US sites. Japan checks use
+      free land and access sources. No title grouping. No boundary was inferred
+      from imagery. The pinned Honshu G02-22 snow gate, lift limits, 12 of 16
+      return votes and 150 / 135 m return limits are unchanged.
+    </p>
+    <a href="snowrecon_b71_r13.json"
+      >Complete measurements, tile hashes and source manifest</a
+    >
+    <div id="refs"></div>
+  </details>
+  <footer>Unresolved items are listed with the sources tried.</footer>
+  <script>
+    const el = (id) => document.getElementById(id),
+      entries = Object.entries,
+      vals = Object.values,
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      raw = (x) => "<pre>" + esc(JSON.stringify(x, null, 2)) + "</pre>",
+      fold = (t, s) =>
+        "<details><summary>" + t + "</summary>" + s + "</details>",
+      line = (a, b) => "<article><b>" + esc(a) + "</b><br>" + b + "</article>",
+      each = (x, f) => x.map(f).join(""),
+      lots = (c) =>
+        vals(c.land.lots)
+          .filter((b) => b.member)
+          .map((b) => b.number)
+          .join(" + ");
+    function draw(c) {
+      const g = c.gate,
+        a = [c.road.base, ...g.line, g.target],
+        routes = [
+          ["Lift", c.lift.line, "#155298"],
+          ["Return", c.vote.reference, "#02715c"],
+          ["Cat", c.hazard.cat.path, "#743f97"],
+          ["Winter access · unresolved", a, "#ac4f09"],
+        ];
+      const p = routes.flatMap((x) => x[1]),
+        xs = p.map((i) => i[0]),
+        ys = p.map((i) => i[1]),
+        x = Math.min(...xs),
+        y = Math.max(...ys),
+        ratio = Math.cos((y * Math.PI) / 180),
+        s = Math.min(
+          540 / ((Math.max(...xs) - x) * ratio),
+          335 / (y - Math.min(...ys)),
+        ),
+        xy = (v) => [30 + s * (v[0] - x) * ratio, 30 + s * (y - v[1])];
+      return (
+        '<svg viewBox="0 0 600 395" aria-label="North up route lines and public road point">' +
+        each(
+          routes,
+          ([n, path, color]) =>
+            '<polyline fill="none" stroke="' +
+            color +
+            '" stroke-width="4" points="' +
+            path.map(xy).join(" ") +
+            '"><title>' +
+            n +
+            "</title></polyline>",
+        ) +
+        each(
+          [
+            [g.target, "Public road"],
+            [c.road.base, "Base"],
+          ],
+          ([p, n]) =>
+            '<circle cx="' +
+            xy(p)[0] +
+            '" cy="' +
+            xy(p)[1] +
+            '" r="8" fill="#162e29"><title>' +
+            n +
+            "</title></circle>",
+        ) +
+        "</svg>" +
+        each(
+          routes,
+          ([n, p, col]) => '<b style="color:' + col + '">● ' + n + "　</b>",
+        )
+      );
+    }
+    function show(c) {
+      const h = c.hazard,
+        g = c.gate,
+        m = c.mapped,
+        v = c.vote;
+      el("site").innerHTML =
+        "<section><small>" +
+        c.verdict +
+        "</small><h2>" +
+        lots(c) +
+        "</h2><p>Median return " +
+        v.median +
+        " m · lower quartile " +
+        v.p25 +
+        " m · " +
+        v.votes +
+        "/16 votes · snow " +
+        v.base.cm +
+        " cm. Lift gain " +
+        c.lift.gain_m +
+        " m over " +
+        c.lift.length_m +
+        " m.</p>" +
+        (c.discretion
+          ? "<mark>Return discretion · " + c.discretion + " m short</mark>"
+          : "") +
+        draw(c) +
+        "<p>North up. Access includes straight connectors, with no inference of a traversable route. Public road " +
+        c.road.kind +
+        " at " +
+        c.road.m +
+        " m. Mapped approach " +
+        g.metres +
+        " m plus gaps of " +
+        g.connectors.join(" and ") +
+        " m.</p><small>" +
+        c.unresolved +
+        " unresolved items · then higher median, shorter road distance and fewer lots. No view data.</small></section>" +
+        fold(
+          "Winter access and route status",
+          line(
+            "Base and road connectors",
+            "Classification and plowing unresolved for both gaps. See the road ledger and seasonal maps below.",
+          ) +
+            each(g.segments, (t) =>
+              line(
+                "OSM " + t.way,
+                t.highway + " · access " + t.status + " · winter " + t.winter,
+              ),
+            ) +
+            raw(g.target),
+        ) +
+        fold(
+          "Resorts and historical imagery",
+          each(m.areas, ([d, n]) => line(n, d + " m")) +
+            each(["buildings", "development", "lifts", "pistes"], (k) =>
+              line(k, m[k][0] + " on site · " + m[k][1] + " in the 500 m ring"),
+            ) +
+            each(
+              data.public.filter(
+                (t) =>
+                  t.name.endsWith(".jpg") &&
+                  c.images.includes(
+                    t.url
+                      .split("/xyz/")[1]
+                      .split("/")
+                      .slice(1)
+                      .join("/")
+                      .slice(0, -4),
+                  ),
+              ),
+              (t) =>
+                line(
+                  "◉ " + t.name,
+                  (t.name.startsWith("gazo1") ? "1974–1978" : "1979–1983") +
+                    " · " +
+                    (t.status == 200 ? "ski features unclear" : "unavailable"),
+                ),
+            ),
+        ) +
+        fold(
+          "Steep terrain review and runout",
+          "<p>Above 35° · maximum share " +
+            Math.max(...h.stats.map((t) => t.share)) * 100 +
+            "% · longest sustained " +
+            Math.max(...h.stats.map((t) => t.longest)) +
+            " m across grids. Avalanche exposure remains a warning. Catchment radius " +
+            h.radius +
+            " m. Missing tiles " +
+            (h.missingKeys.join(", ") || "none") +
+            ".</p>" +
+            each(entries(h.segments), ([k, t]) =>
+              line(
+                k,
+                "Release area above route " +
+                  t.raw.releaseM2 +
+                  " m² · after WorldCover discount " +
+                  (t.open?.releaseM2 ?? "unresolved") +
+                  " m² · sustained steep cells on route " +
+                  t.sustained +
+                  " · " +
+                  (t.void || t.edge || t.missing
+                    ? "unresolved coverage"
+                    : "covered"),
+              ),
+            ),
+        ) +
+        fold(
+          "Neighbour and access parcels · " + vals(c.land.lots).length,
+          "<p>Uncovered approach " +
+            c.land.gap +
+            " m. Native bands use available cells only. Narrow overlaps up to 5 m remain intact. A wider separate source still counts.</p>" +
+            each(vals(c.land.lots), (t) =>
+              line(
+                "地番 " +
+                  t.number +
+                  (t.member ? " · member" : "") +
+                  (t.strip ? " · narrow strip" : ""),
+                t.eligibility +
+                  " · " +
+                  (t.roles.join(", ") || "neighbour") +
+                  " · access " +
+                  t.access +
+                  " m · shared " +
+                  t.shared +
+                  " m · gap " +
+                  t.gap +
+                  " m · overlap " +
+                  t.overlap +
+                  " m² · elevation " +
+                  (t.bounds.min == null
+                    ? "unresolved"
+                    : t.bounds.min +
+                      "–" +
+                      t.bounds.max +
+                      " m" +
+                      (t.bounds.missing ? " (partial)" : "")) +
+                  each(
+                    entries(t.cuts),
+                    ([n, b]) =>
+                      "<p>◆ " +
+                      n +
+                      " · " +
+                      b.m2 +
+                      " m² · " +
+                      b.width +
+                      " m wide · " +
+                      (b.accepted ? "accepted whole" : "wider overlap") +
+                      "</p>",
+                  ),
+              ),
+            ),
+        ) +
+        fold(
+          "Conservation and planning",
+          each(c.land.zones, (t) => line(t.layer, t.m2 + " m² · " + t.name)) +
+            raw(c.boundary),
+        ) +
+        fold(
+          "Getting there",
+          each(entries(c.travel), ([k, [n, d]]) =>
+            line(
+              k + " · " + n,
+              d +
+                " km direct · " +
+                (c.routes[k].km == null
+                  ? "mapped route unresolved"
+                  : c.routes[k].km +
+                    " km mapped plus gaps " +
+                    c.routes[k].gaps.join(" / ") +
+                    " m"),
+            ),
+          ),
+        ) +
+        "<section><h2>Free checks</h2>" +
+        each(c.checks, (t) =>
+          line(
+            t.topic,
+            '<strong class="' +
+              (t.status == "unresolved" ? "warn" : "") +
+              '">' +
+              t.status +
+              "</strong> · " +
+              t.reason +
+              "<br><small>" +
+              t.sources +
+              "</small>",
+          ),
+        ) +
+        "</section>";
+    }
+    let data,
+      page = 0;
+    function render() {
+      const a = data.rows.filter(
+        (x) =>
+          (!el("town").value || x.k == el("town").value) &&
+          (!el("layer").value || x.source == el("layer").value),
+      );
+      el("results").innerHTML =
+        "<p>" +
+        a.length +
+        " cases · page " +
+        (page + 1) +
+        "</p>" +
+        each(a.slice(page * 20, page * 20 + 20), (x) =>
+          fold(
+            data.towns[x.k].name +
+              " · " +
+              x.shape.slice(0, 10) +
+              " · " +
+              x.verdict +
+              " · " +
+              x.reason,
+            raw(x),
+          ),
+        );
+      el("back").disabled = !page;
+      el("more").disabled = (page + 1) * 20 >= a.length;
+    }
+    fetch("snowrecon_b71_r13.json")
+      .then((r) => r.json())
+      .then((d) => {
+        data = d;
+        el("pick").innerHTML = each(
+          d.sites,
+          (c, i) =>
+            '<option value="' +
+            i +
+            '">' +
+            (["Primary", "Alternate 1", "Alternate 2"][i] ||
+              (c.rank ? "Rank " + c.rank : "Discretion")) +
+            " · " +
+            lots(c) +
+            "</option>",
+        );
+        el("pick").onchange = () => show(d.sites[+el("pick").value]);
+        show(d.sites[0]);
+        el("top").innerHTML = each(d.frontier, (h) => {
+          let x = d.rows.find((r) => r.shape == h);
+          return line(
+            d.towns[x.k].name + " · " + h.slice(0, 10),
+            x.verdict +
+              " · " +
+              x.reason +
+              " · shortfall " +
+              x.margin +
+              " " +
+              x.unit +
+              " · snow " +
+              (x.snow.cm ?? "unresolved") +
+              " cm · road " +
+              (x.road.exact ? x.road.m : "at least " + x.road.lower) +
+              " m · " +
+              x.basis +
+              (x.gainReview
+                ? "<br>Other misses · " +
+                  entries(x.gainReview.otherMisses)
+                    .map(([k, v]) => k + " " + v)
+                    .join(", ")
+                : "") +
+              fold("Details and travel", raw(x)),
+          );
+        });
+        el("town").innerHTML =
+          '<option value="">All municipalities</option>' +
+          each(
+            entries(d.towns),
+            ([k, t]) => '<option value="' + k + '">' + t.name + "</option>",
+          );
+        el("layer").innerHTML =
+          '<option value="">All layers</option>' +
+          each(
+            [...new Set(d.rows.map((r) => r.source))],
+            (s) => "<option>" + s + "</option>",
+          );
+        el("summary").textContent =
+          d.rows.length +
+          " cases · " +
+          d.rows.filter((x) => x.native).length +
+          " native checks · " +
+          d.rows.filter((x) => x.verdict == "unresolved").length +
+          " unresolved. No new survey pass.";
+        el("town").onchange = el("layer").onchange = () => {
+          page = 0;
+          render();
+        };
+        el("back").onclick = () => {
+          page--;
+          render();
+        };
+        el("more").onclick = () => {
+          page++;
+          render();
+        };
+        render();
+        el("refs").innerHTML =
+          raw(d.controls) +
+          each(d.public, (t) =>
+            line(t.name, esc(t.url) + " · " + (t.status || t.error)),
+          ) +
+          fold("Municipal outcomes", raw(d.towns));
+        document.body.dataset.ready = "all";
+      });
+  </script>
+</html>
