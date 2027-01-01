@@ -2,20 +2,20 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 213527,
- "bytes": 236724424,
+ "total": 213530,
+ "bytes": 236726552,
  "tiers": {
-  "1": 198529,
+  "1": 198532,
   "2": 14998
  },
  "countries": {
   "Croatia": {
-   "rows": 31627,
-   "bytes": 29464289,
+   "rows": 31630,
+   "bytes": 29466673,
    "tier": 1,
    "shards": [
-    "shards/croatia_01.fb51989f052b03fd107883b461337a27cb4c7fe8daf53a97ad8ae8caeda2c70c.json",
-    "shards/croatia_02.ad2c932d283d9c633b0bbe5f87f20afafad225d070c1b734d87be7d011f2d4de.json"
+    "shards/croatia_01.14dc8600e99f543e70a0bdc5225bd20af6cbba217d6278a70eca9a6f5f0b5fee.json",
+    "shards/croatia_02.1d93067597f049dab41850fbe2b0d0a15c9cd783893a047741b4a6fd9b8529ba.json"
    ]
   },
   "Thailand": {
@@ -93,10 +93,10 @@
   },
   "Cyprus": {
    "rows": 5070,
-   "bytes": 9056972,
+   "bytes": 9056716,
    "tier": 1,
    "shards": [
-    "shards/cyprus.173c78717183d53e7020f41d493d68280c449c34b8ce8cea449c0602476af422.json"
+    "shards/cyprus.d7f9f06025187aca0b9f7fea5a7d89c039ee40adef97de132cee363a6f40695c.json"
    ]
   },
   "Albania": {
@@ -550,19 +550,19 @@
  },
  "shards": [
   {
-   "path": "shards/croatia_01.fb51989f052b03fd107883b461337a27cb4c7fe8daf53a97ad8ae8caeda2c70c.json",
+   "path": "shards/croatia_01.14dc8600e99f543e70a0bdc5225bd20af6cbba217d6278a70eca9a6f5f0b5fee.json",
    "cf": "Croatia",
    "slug": "croatia",
    "rows": 25000,
-   "bytes": 23341723,
+   "bytes": 23341616,
    "tier": 1
   },
   {
-   "path": "shards/croatia_02.ad2c932d283d9c633b0bbe5f87f20afafad225d070c1b734d87be7d011f2d4de.json",
+   "path": "shards/croatia_02.1d93067597f049dab41850fbe2b0d0a15c9cd783893a047741b4a6fd9b8529ba.json",
    "cf": "Croatia",
    "slug": "croatia",
-   "rows": 6627,
-   "bytes": 6122566,
+   "rows": 6630,
+   "bytes": 6125057,
    "tier": 1
   },
   {
@@ -646,11 +646,11 @@
    "tier": 2
   },
   {
-   "path": "shards/cyprus.173c78717183d53e7020f41d493d68280c449c34b8ce8cea449c0602476af422.json",
+   "path": "shards/cyprus.d7f9f06025187aca0b9f7fea5a7d89c039ee40adef97de132cee363a6f40695c.json",
    "cf": "Cyprus",
    "slug": "cyprus",
    "rows": 5070,
-   "bytes": 9056972,
+   "bytes": 9056716,
    "tier": 1
   },
   {
