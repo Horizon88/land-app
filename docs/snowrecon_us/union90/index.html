@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private parcel coverage · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#163e38;font:16px/1.5 system-ui}
+header{background:#123e38;color:#faf9ef}main,header div{max-width:990px;margin:auto;padding:26px clamp(16px,4vw,44px)}
+small{letter-spacing:.1em;text-transform:uppercase;font-size:12px;font-weight:650}
+h1,h2{font:normal clamp(35px,5vw,58px)/1.12 Georgia,serif;margin:12px 0}h2{font-size:30px}
+p{max-width:65ch;margin:10px 0}a{color:inherit;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}button{background:white;border:1px solid #8aa49a;border-radius:7px;font:inherit;color:inherit;padding:10px 14px}
+button[aria-pressed=true]{background:#123e38;color:white}article{padding:16px;background:white;border:1px solid #ced9d1;border-radius:12px;min-width:0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+h3{margin:0;font-size:20px}dl{display:grid;grid-template-columns:1fr auto;gap:5px 6px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+summary,button{cursor:pointer}code{display:block;overflow-wrap:anywhere;margin-top:7px}footer{margin-top:26px}
+</style>
+<header><div><small>SnowRecon / United States / Land coverage</small>
+<h1>Private parcel coverage</h1>
+<p>Wyoming and eastern Oregon · Search preparation</p></div></header>
+<main>
+<p>These areas have parcel geometry after mapped public land is removed. Ownership and ski suitability remain unverified. State trust land can border a site but cannot be part of it.</p>
+<p>Gaps are outside the mapped exclusions and lack parcel coverage. They stay out of the search.</p>
+<a href="../coverage88/index.html#review">Review the 16 five-station near misses</a>
+<nav aria-label="Region"></nav><div id="total" aria-live="polite"></div><section></section>
+<footer><a href="coverage.json">Exact areas, hashes and disk log</a></footer>
+</main>
+<script>
+const fmt=n=>(n/1e6).toLocaleString('en-US',{maximumFractionDigits:3})+' km²';
+fetch('coverage.json').then(r=>r.json()).then(data=>{
+ const nav=document.querySelector('nav');
+ function show(group){
+  const item=data.groups[group], state=group==='Wyoming'?'56':'41';
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.textContent===group);
+  document.querySelector('#total').innerHTML='<h2>'+fmt(item.private)+'</h2><p>'+item.counties+' counties · '+fmt(item.gap)+' uncovered</p>';
+  document.querySelector('section').innerHTML=Object.entries(data.counties).filter(([k])=>k.startsWith(state)).sort((a,b)=>a[1].county.localeCompare(b[1].county)).map(([k,r])=>
+   `<article><h3>${r.county}</h3>${k==='41025'?'<p>No R0 floor · two stations</p>':''}
+   <dl><dt>Search area</dt><dd>${fmt(r.private.m2)}</dd><dt>Trust excluded</dt><dd>${fmt(r.trust.m2)}</dd><dt>Coverage gap</dt><dd>${fmt(r.gap.m2)}</dd></dl>
+   <details><summary>Union fingerprint</summary><code>${r.private.sha256}</code></details></article>`).join('');
+ }
+ for(const key of Object.keys(data.groups)){
+  const b=document.createElement('button');b.textContent=key;b.onclick=()=>show(key);nav.append(b)
+ }
+ show('Wyoming');
+}).catch(()=>document.querySelector('#total').textContent='Coverage unavailable. Open the exact data below.');
+</script>
+</html>
