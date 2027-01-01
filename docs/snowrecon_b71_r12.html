@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Uonuma and Nishikawa · Winter access and alternatives</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f4f5ef;
+      color: #172f2c;
+      margin: 0 auto;
+      max-width: 1080px;
+      padding: 24px 18px 60px;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header,
+    small {
+      color: #506762;
+    }
+    header {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 0.65em;
+    }
+    h1 {
+      font:
+        600 clamp(34px, 5vw, 56px) / 1.07 Georgia,
+        serif;
+      margin-top: 12px;
+    }
+    h2 {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    a {
+      color: #036355;
+    }
+    details,
+    article,
+    aside {
+      background: white;
+      border: 1px solid #d3ddd5;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    aside {
+      background: #fcefd6;
+      border-color: #edcd93;
+      color: #633a13;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+      min-height: 32px;
+    }
+    summary + * {
+      margin-top: 12px;
+    }
+    select,
+    button {
+      border: 1px solid #b3c5bb;
+      border-radius: 7px;
+      color: inherit;
+      background: white;
+      font: inherit;
+      max-width: 100%;
+      padding: 9px;
+      margin: 3px 3px 3px 0;
+    }
+    button[aria-pressed="true"] {
+      color: white;
+      background: #1b5047;
+      border-color: #1b5047;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      background: #142e30;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    path {
+      fill: none;
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    section {
+      min-width: 0;
+    }
+    #checks p,
+    #travel p,
+    #towns p,
+    #misses p,
+    #caps p,
+    #ledger p {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e9e1;
+    }
+    .layout {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .label {
+      font-size: 13px;
+      color: #8c5118;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.07em;
+    }
+    #switch {
+      width: 100%;
+    }
+    #links a {
+      display: block;
+      padding: 5px 0;
+    }
+    @media (max-width: 740px) {
+      .layout {
+        display: block;
+      }
+      article {
+        padding: 12px;
+      }
+      body {
+        padding: 18px 14px;
+      }
+      section + section {
+        padding-top: 12px;
+      }
+    }
+  </style>
+  <header>SNOWRECON &nbsp; / &nbsp; HONSHU &nbsp; / &nbsp; 12</header>
+  <h1>Can we reach the base in winter?</h1>
+  <p>
+    The three lots at 魚沼市 fit a lift and return. The confirmed road is 739 m
+    away in a straight line. Two gaps separate the base and road from the mapped
+    route. Neither gap changes the road measurement.
+  </p>
+  <aside>
+    Survey only · No lead. Winter service, legal access and resort or club ties
+    remain unresolved. Rule 10 registry check pending.
+  </aside>
+  <label for="switch">Compare whole sites</label
+  ><select id="switch"></select>
+  <article class="layout">
+    <section>
+      <h2 id="heading"></h2>
+      <div id="buttons"></div>
+      <svg
+        id="map"
+        viewBox="0 0 380 400"
+        aria-label="Site and access schematic from measured geometry, north up"
+      ></svg>
+      <small id="legend"></small>
+      <p><a id="swipe">Open the original trio in Plot Swipe →</a></p>
+    </section>
+    <section>
+      <div class="label">Survey measurements</div>
+      <div id="metrics"></div>
+      <details>
+        <summary>Winter service and road limits</summary>
+        <div id="segments"></div>
+      </details>
+      <details>
+        <summary>Land use and zoning</summary>
+        <div id="zones"></div>
+      </details>
+      <details>
+        <summary>Adjoining lots and access crossings</summary>
+        <div id="lots"></div>
+      </details>
+      <details>
+        <summary>Terrain and runout</summary>
+        <div id="exposure"></div>
+      </details>
+      <details>
+        <summary>Getting there</summary>
+        <div id="travel"></div>
+      </details>
+    </section>
+  </article>
+  <article>
+    <h2>Why keep the original three?</h2>
+    <p>
+      The swaps need four or five lots and leave a longer gap at the base. All
+      retain the same unverified gap at the road. Grouping by title was not
+      requested under the settled policy. The adjoining lots are checked as one
+      site, with a mapped cat route and natural return. Steep sections prompt
+      avalanche review.
+    </p>
+    <p>
+      Only the natural return can use 5 m of discretion on one threshold. No
+      gain shortfall qualifies. The road limit remains 1,000 m. A road-only miss
+      stays under review.
+    </p>
+  </article>
+  <article>
+    <h2>Nishikawa · 西川町</h2>
+    <p id="north"></p>
+    <p id="reduced"></p>
+    <details>
+      <summary>Minimal sets and return discretion</summary>
+      <div id="compact"></div>
+    </details>
+    <p>
+      Use the site selector to inspect the new survey sets. The Niigata notices
+      and aerials below apply only to Uonuma. Nishikawa winter service, road
+      rights, historical ski use, club interests, title restrictions, assessed
+      value and sale status remain unresolved. The pinned Tohoku road and resort
+      layers cannot settle them. No local historical imagery, plow map or urban
+      planning layer was available within the free-source budget. No registry
+      request was made.
+    </p>
+  </article>
+  <h2>What the Uonuma free records establish</h2>
+  <p>
+    Rules 6 and 7 apply to US leads. The checks below cover the corresponding
+    Japanese records. Layer areas are measured separately and overlap.
+  </p>
+  <div id="checks"></div>
+  <details>
+    <summary>Historical imagery · keys and dates</summary>
+    <p>
+      GSI aerial tiles cover the original three lots and 100 m around them. Dots
+      mark tile centres. The imagery review covers the original footprint only.
+      Former use of additional lots remains unresolved. No resort boundary was
+      drawn.
+    </p>
+    <div id="photos"></div>
+  </details>
+  <details>
+    <summary>Public sources and pin inventory</summary>
+    <div id="links"></div>
+  </details>
+  <h2>Forest boundaries · 5 m allowance</h2>
+  <p id="forestTotals"></p>
+  <p id="supplement"></p>
+  <p id="expansion"></p>
+  <details id="boundaryCheck">
+    <summary>Inspect lot widths and re-admissions</summary>
+    <p>
+      Each width is twice the inward buffer radius where the overlap disappears.
+      Each source is tested separately. A lot returns to the pool if no source
+      exceeds 5 m. The lot hashes identify whole geometries.
+    </p>
+    <select id="area" aria-label="Municipality"></select>
+    <select id="admission" aria-label="Decision">
+      <option value="in">Readmitted</option>
+      <option value="out">Still blocked</option>
+      <option value="all">All checks</option>
+    </select>
+    <input type="search" id="lotSearch" placeholder="Lot hash" />
+    <button id="backLots">Previous lots</button
+    ><button id="nextLots">Next lots</button>
+    <p id="lotCount"></p>
+    <div id="lotRows"></div>
+    <a href="snowrecon_b71_r12_forest.json">All three source checks</a> ·
+    <a href="snowrecon_b71_r12_growth.json"
+      >Neighbour combinations and outcomes</a
+    >
+  </details>
+  <h2>Honshu results before readmissions</h2>
+  <p id="totals"></p>
+  <details>
+    <summary>Uonuma additions and swaps</summary>
+    <p id="alt"></p>
+    <div id="candidates"></div>
+  </details>
+  <details>
+    <summary>黒石市 · continued searches</summary>
+    <div id="caps"></div>
+  </details>
+  <details>
+    <summary>Geometric checks and unresolved cases by municipality</summary>
+    <p>
+      All 9,418 original voids remain unresolved. The ledger gives the full
+      breakdown by town. View scores are unavailable for Honshu.
+    </p>
+    <div id="towns"></div>
+  </details>
+  <details>
+    <summary>20 nearest confirmed misses</summary>
+    <p>
+      Ordered by controlling shortfall divided by its limit. View scores apply
+      to Hokkaido only. Road distances are measured from the tested reference,
+      which may be an unsuccessful lift start or an interior point. When road
+      tiles ran out, only a lower bound could be proved. A zero lower bound
+      means the distance is unresolved.
+    </p>
+    <div id="misses"></div>
+  </details>
+  <details>
+    <summary>
+      Lift gains within 5 m · pending, no return discretion applied
+    </summary>
+    <div id="gains"></div>
+  </details>
+  <details>
+    <summary>Road reviews and public boundaries</summary>
+    <div id="reviews"></div>
+  </details>
+  <details>
+    <summary>Trial ledger</summary>
+    <p>
+      Search by the shape hash or municipality code. No inferred parcel numbers.
+    </p>
+    <input
+      id="search"
+      type="search"
+      placeholder="Shape hash or town code"
+    /><button id="prev">Previous</button><button id="next">Next</button>
+    <p id="range"></p>
+    <div id="ledger"></div>
+  </details>
+  <p>
+    <a href="snowrecon_b71_r12.json">Full report</a> ·
+    <a href="snowrecon_b71_r12_ledger.json">Measured trials</a> ·
+    <a href="snowrecon_b71_r10.html">Original survey</a>
+  </p>
+  <footer>Unresolved items are listed with the sources tried.</footer>
+  <script type="module">
+    const $ = (x) => document.getElementById(x),
+      get = async (name) =>
+        (await fetch("snowrecon_b71_" + name + ".json")).json();
+    const [data, base] = await Promise.all([get("r12"), get("r10")]);
+    const sites = [
+        base.rows[0],
+        ...data.sites,
+        ...data.otherSites,
+        ...data.north,
+      ],
+      e = data.evidence;
+    const add = (id, text, tag = "p") => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      $(id).append(el);
+      return el;
+    };
+    const link = (id, label, url) => {
+      const a = add(id, label, "a");
+      a.href = url;
+      return a;
+    };
+    const names = {
+      airstrip: "Airstrip",
+      strip: "Airstrip",
+      public: "Public airport",
+      airline: "Airline airport",
+      major: "Major airport",
+      centre: "Centre",
+      "50k": "Centre ≥50k",
+      "100k": "Centre ≥100k",
+    };
+    const road = (r) =>
+      r.road == null
+        ? r.lower
+          ? "at least " + r.lower + " m (tile limit)"
+          : "unresolved (tile limit)"
+        : r.road + " m";
+    const entries = (o) => Object.entries(o);
+    const numbers = (d) =>
+      Object.values(d.land.lots)
+        .filter((t) => t.member)
+        .map((t) => t.number)
+        .join(" + ");
+    sites.forEach((s, i) => {
+      add(
+        "switch",
+        (s.name === "西川町"
+          ? "西川町 · " + s.id.slice(0, 8)
+          : i
+            ? "魚沼市 alternate " + i
+            : "Original") +
+          " · " +
+          numbers(s),
+        "option",
+      ).value = i;
+    });
+    $("swipe").href =
+      "index.html?plot=" + sites[0].id + "#snowrecon-b71-largelot";
+    let layer = "Winter",
+      current = 0;
+    const buttons = ["Winter", "Terrain", "Zoning", "Imagery"];
+    for (const l of buttons) {
+      const b = add("buttons", l, "button");
+      b.onclick = () => {
+        layer = l;
+        draw();
+      };
+    }
+    function draw() {
+      const s = sites[current],
+        svg = $("map"),
+        items = [],
+        labels = [];
+      svg.replaceChildren();
+      for (const b of $("buttons").children)
+        b.setAttribute("aria-pressed", b.textContent === layer);
+      const line = (coords, color, fill = "", dash = false) => {
+        if (coords?.length) items.push({ coords, color, fill, dash });
+      };
+      const area = (g, color, fill) => {
+        if (!g) return;
+        for (const poly of g.type === "Polygon"
+          ? [g.coordinates]
+          : g.coordinates)
+          items.push({ coords: poly.flat(), rings: poly, color, fill });
+      };
+      for (const g of s.members) area(g, "#fff", "#346857");
+      const gate = s.gate,
+        path = gate.line;
+      const desc = {
+        Winter:
+          "Cyan shows the public road. Yellow shows mapped ways. Dashed orange gaps are unverified. Winter closure limits and plowing are unknown.",
+        Terrain:
+          "Gold T-bar · blue natural return · pink cat route · white whole lots.",
+        Zoning:
+          "Gold shows the selected zone clipped to site lots. A zero overlap has no fill.",
+        Imagery:
+          "GSI z16 · tile centres. Select the imagery evidence below for dates and availability.",
+      };
+      if (layer === "Winter") {
+        line(s.road.geometry.coordinates, "#68eaf1");
+        line(path, "#ffd07e");
+        line([s.point, path[0]], "#ff9264", "", true);
+        line([path.at(-1), s.road.point], "#ff9264", "", true);
+        labels.push([s.point, "Base"], [s.road.point, "Road"]);
+      }
+      if (layer === "Terrain") {
+        line(s.lift.line, "#ffc656");
+        line(s.vote.reference, "#5ccdf9");
+        line(s.hazard.cat.path, "#ff99de");
+      }
+      if (layer === "Zoning") {
+        const z = s.zones || e.zones;
+        const t = z[+$("zone").value];
+        area(t.geometry, "#ffdf95", "#dd923a99");
+        desc.Zoning += " " + t.layer + " · " + t.m2 + " m²";
+      }
+      if (layer === "Imagery" && s.name === "西川町") {
+        desc.Imagery =
+          "Unresolved · no local aerial series in the pinned source set.";
+      } else if (layer === "Imagery") {
+        for (const t of e.imagery.filter((t) => t.key.startsWith("gazo1/"))) {
+          const [, z, x, y] = t.key.split("/").map((v) => parseInt(v));
+          const n = 2 ** z;
+          labels.push([
+            [
+              (360 * (x + 0.5)) / n - 180,
+              (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5)) / n))) *
+                180) /
+                Math.PI,
+            ],
+            x + "/" + y,
+          ]);
+        }
+      }
+      const points = items
+          .flatMap((x) => x.coords)
+          .concat(labels.map((t) => t[0])),
+        xs = points.map((p) => p[0]),
+        ys = points.map((p) => p[1]),
+        x0 = Math.min(...xs),
+        x1 = Math.max(...xs),
+        y0 = Math.min(...ys),
+        y1 = Math.max(...ys),
+        a = Math.cos(((y0 + y1) * Math.PI) / 360),
+        scale = Math.min(260 / ((x1 - x0) * a), 342 / (y1 - y0)),
+        xy = (p) => [
+          190 + (p[0] - (x0 + x1) / 2) * scale * a,
+          200 - (p[1] - (y0 + y1) / 2) * scale,
+        ];
+      const node = (tag, attrs) => {
+        const el = document.createElementNS(svg.namespaceURI, tag);
+        for (const [k, v] of entries(attrs)) el.setAttribute(k, v);
+        svg.append(el);
+        return el;
+      };
+      for (const t of items) {
+        let el = node("path", {
+          d: (t.rings || [t.coords])
+            .map((r) => "M" + r.map(xy).join("L"))
+            .join(""),
+          "fill-rule": "evenodd",
+          stroke: t.color,
+        });
+        if (t.fill) el.style.fill = t.fill;
+        if (t.dash) el.setAttribute("stroke-dasharray", "3 4");
+      }
+      for (const [p, label] of labels) {
+        const [x, y] = xy(p);
+        node("circle", { cx: x, cy: y, r: 4, fill: "#fff" });
+        node("text", {
+          x,
+          y: y - 10,
+          "text-anchor": "middle",
+          "font-size": 12,
+          fill: "white",
+        }).textContent = label;
+      }
+      $("legend").textContent = desc[layer];
+    }
+    function select() {
+      current = +$("switch").value;
+      const s = sites[current];
+      for (const id of [
+        "metrics",
+        "segments",
+        "zones",
+        "lots",
+        "travel",
+        "exposure",
+      ])
+        $(id).replaceChildren();
+      $("heading").textContent = s.name + " · " + s.verdict;
+      const z = s.zones || e.zones;
+      const choice = add("zones", "", "select");
+      choice.id = "zone";
+      choice.setAttribute("aria-label", "Land-use class");
+      z.forEach((t, i) => {
+        const op = document.createElement("option");
+        op.textContent = t.layer;
+        op.value = i;
+        choice.append(op);
+        add(
+          "zones",
+          t.layer +
+            " · " +
+            t.name +
+            " · class " +
+            (t.code || "no match") +
+            " · " +
+            t.m2 +
+            " m²",
+        );
+      });
+      choice.value = z.findIndex((t) => t.m2 > 0);
+      choice.onchange = () => {
+        layer = "Zoning";
+        draw();
+      };
+      if (s.name === "西川町") {
+        add(
+          "metrics",
+          "Nishikawa · winter access and former resort ground unresolved.",
+        );
+        for (const [key, t] of entries(s.boundary))
+          add(
+            "metrics",
+            key +
+              " overlap " +
+              t.m2 +
+              " m² · width " +
+              t.width +
+              " m · within allowance",
+          );
+        add(
+          "zones",
+          "Urban planning and use districts unresolved. The available A09 and A29 cover Niigata only.",
+        );
+      }
+      add("metrics", numbers(s) + " · " + s.snow.cm + " cm snow");
+      add(
+        "metrics",
+        "T-bar " +
+          s.lift.length_m +
+          " m · gain " +
+          s.lift.gain_m +
+          " m · cross-slope " +
+          s.lift.cross_deg +
+          "° · clearance " +
+          s.lift.clearance_m +
+          " m",
+      );
+      add(
+        "metrics",
+        "Natural return " +
+          s.vote.median +
+          " m median · " +
+          s.vote.p25 +
+          " m lower quartile · " +
+          s.vote.votes +
+          "/16 votes",
+      );
+      add(
+        "metrics",
+        "Confirmed road " +
+          s.road.m +
+          " m · mapped approach " +
+          s.gate.metres +
+          " m · unresolved gaps " +
+          s.gate.connectors.join(" m and ") +
+          " m",
+      );
+      const gap = Math.max(0, 150 - s.vote.median, 135 - s.vote.p25);
+      if (gap)
+        add("metrics", "Return discretion · " + gap + " m below one threshold");
+      add(
+        "metrics",
+        "Rule 10 · " +
+          s.rule10.buildings.join(" / ") +
+          " buildings on site / in the 500 m ring. Nearest operating area " +
+          (s.rule10.areas.length
+            ? s.rule10.areas[0][1] + " at " + s.rule10.areas[0][0] + " m."
+            : "none within 15 km."),
+      );
+      add(
+        "metrics",
+        "Mapped operating areas within 15 km · " +
+          s.rule10.areas
+            .filter((t) => t[0] <= 15000)
+            .map((t) => t[1] + " " + t[0] + " m")
+            .join(" · "),
+      );
+      add(
+        "metrics",
+        "Mapped development on site / nearby · " +
+          s.rule10.development.join(" / ") +
+          ". Resort ties, subdivision status and assessed value unresolved.",
+      );
+      add(
+        "segments",
+        "Both gaps have unresolved legal status and winter service. The gate is independent of both.",
+      );
+      for (const t of s.gate.segments)
+        add(
+          "segments",
+          "OSM " +
+            t.way +
+            " · " +
+            t.highway +
+            " · winter service and closure unresolved",
+        );
+      for (const t of Object.values(s.land.lots))
+        add(
+          "lots",
+          t.number +
+            " · " +
+            (t.member ? "member" : t.gap <= 5 ? "neighbour" : "access only") +
+            " · gap " +
+            t.gap +
+            " m · shared " +
+            t.shared +
+            " m · access " +
+            t.access +
+            " m" +
+            (t.narrow ? " · narrow" : "") +
+            (t.stop ? " · " + t.stop : ""),
+        );
+      add("lots", "Outside placed lots " + s.land.unplaced + " m");
+      const h = s.hazard;
+      if (h.missingKeys)
+        add(
+          "exposure",
+          "Run 143 A4 at 3 m · " +
+            h.missingKeys.length +
+            " missing native tiles in the 500 m buffer. Unfilled gaps limit exposure estimates. Forest discount unresolved.",
+        );
+      add(
+        "exposure",
+        "Steep share " +
+          (100 * h.stats[4].share).toFixed(2) +
+          "% · longest " +
+          h.stats[4].longest +
+          " m. Cat route " +
+          h.cat.cat_route_km +
+          " km · maximum " +
+          h.cat.max_grade +
+          "°. Slopes above the return need avalanche review.",
+      );
+      for (const [k, t] of entries(h.segments))
+        add(
+          "exposure",
+          k +
+            " · raw / forest-discounted release " +
+            t.raw.releaseM2 +
+            " / " +
+            (t.open?.releaseM2 ?? "unresolved") +
+            " m² · missing cells " +
+            t.missing +
+            " · sustained steep cells " +
+            t.sustained +
+            (t.void || t.edge
+              ? " · incomplete catchment, exposure unresolved"
+              : ""),
+        );
+      for (const [k, [name, km]] of entries(s.travel))
+        add(
+          "travel",
+          names[k] +
+            " · " +
+            name +
+            " · " +
+            km.toFixed(2) +
+            " km straight · " +
+            (s.routes[k][0] === null
+              ? "road unresolved"
+              : (s.routes[k][0] / 1000).toFixed(2) +
+                " km mapped, excluding gaps"),
+        );
+      draw();
+    }
+    const requested = sites.findIndex((s) => s.id === location.hash.slice(1));
+    if (requested >= 0) $("switch").value = requested;
+    $("switch").onchange = () => {
+      select();
+      history.replaceState(null, "", "#" + sites[current].id);
+    };
+    select();
+    for (const t of e.checks) {
+      add("checks", t.topic + " · " + t.status, "h3");
+      add("checks", t.reason + " Sources · " + t.sources.join(", "));
+    }
+    for (const t of e.imagery)
+      add(
+        "photos",
+        t.years + " · " + t.key + " · " + t.visible + " · HTTP " + t.status,
+      );
+    for (const [name, t] of entries(e.prior)) link("links", name, t.url);
+    for (const t of e.log)
+      link("links", t.name + " · " + (t.status || t.error), t.url);
+    $("north").textContent = data.north
+      .map(
+        (s) =>
+          s.id.slice(0, 8) +
+          " · " +
+          numbers(s) +
+          " · road " +
+          s.road.m +
+          " m · median return " +
+          s.vote.median +
+          " m",
+      )
+      .join(" / ");
+    $("totals").textContent =
+      data.summary +
+      " " +
+      entries(data.counts)
+        .map(([k, v]) => k + " " + v)
+        .join(" · ");
+    document.body.dataset.ready = "site";
+    const f = data.forest;
+    $("forestTotals").textContent =
+      f.checked.toLocaleString("en-US") +
+      " earlier stops checked. " +
+      f.admitted.toLocaleString("en-US") +
+      " lots readmitted across Honshu, all previously stopped by protection forest. National forest and A45 already allowed narrow overlaps. The additional combinations are counted separately below.";
+    $("supplement").textContent =
+      "Of 182,911 added single lots, pairs and trios, 105,686 fell short on contributor span, area or box size. The remaining 77,225 are listed in the neighbour file. " +
+      entries(f.outcomes)
+        .map(([k, n]) => k + " " + n)
+        .join(" · ") +
+      ". Missing native tiles and unproved chords remain unresolved.";
+    const expansion = f.expansions[0];
+    $("expansion").textContent =
+      "The Uonuma pool gained one second-hop lot and " +
+      f.swaps +
+      " additional combinations, including two already in the neighbour file. One five-lot expansion clears survey gates but contains the original three. Its protection forest overlap is " +
+      expansion.boundary.protection.m2 +
+      " m², " +
+      expansion.boundary.protection.width +
+      " m wide. The return is " +
+      expansion.median +
+      " m and the confirmed road is " +
+      expansion.road +
+      " m away. No new minimal site.";
+    const ledger = await get("r12_ledger");
+    $("boundaryCheck").addEventListener(
+      "toggle",
+      async function loadBoundaries() {
+        if (!this.open) return;
+        this.removeEventListener("toggle", loadBoundaries);
+        $("lotCount").textContent = "Loading boundary checks…";
+        const table = await get("r12_forest");
+        const titles = { protection: "保安林", national: "国有林", A45: "A45" };
+        for (const [k, t] of entries(ledger.towns))
+          add("area", t.name + " · " + k, "option").value = k;
+        $("area").value = "06322";
+        let start = 0;
+        function display() {
+          const rows = entries(table.towns[$("area").value]),
+            choice = $("admission").value;
+          const visible = rows.filter(
+            ([h, t]) =>
+              (choice === "all" || t.admitted === (choice === "in")) &&
+              h.includes($("lotSearch").value.toLowerCase()),
+          );
+          $("lotRows").replaceChildren();
+          $("lotCount").textContent =
+            rows.filter(([, t]) => t.admitted).length +
+            " readmitted of " +
+            rows.length +
+            " · " +
+            visible.length +
+            " matches";
+          for (const [h, t] of visible.slice(start, start + 25)) {
+            add(
+              "lotRows",
+              h +
+                " · " +
+                (t.admitted ? "readmitted" : "blocked") +
+                " · former stop " +
+                titles[t.previous] +
+                " · " +
+                entries(titles)
+                  .map(
+                    ([key, name]) =>
+                      name +
+                      " " +
+                      (t.clips[key]?.m2 ?? 0) +
+                      " m², width " +
+                      (t.clips[key]?.width ?? 0) +
+                      " m",
+                  )
+                  .join(" · "),
+            );
+          }
+          $("backLots").disabled = start === 0;
+          $("nextLots").disabled = start + 25 >= visible.length;
+        }
+        for (const id of ["area", "admission", "lotSearch"])
+          $(id).oninput = () => {
+            start = 0;
+            display();
+          };
+        $("backLots").onclick = () => {
+          start -= 25;
+          display();
+        };
+        $("nextLots").onclick = () => {
+          start += 25;
+          display();
+        };
+        display();
+      },
+    );
+    const pairs = entries(ledger.results);
+    const describe = ([h, t]) =>
+      h.slice(0, 12) +
+      " · " +
+      ledger.towns[t.k].name +
+      " · " +
+      t.verdict +
+      " · " +
+      t.reason +
+      (t.margin != null
+        ? " · " +
+          t.actual +
+          " vs " +
+          t.limit +
+          " · gap " +
+          t.margin +
+          " " +
+          t.unit
+        : "") +
+      (t.median != null
+        ? " · road " +
+          road(t) +
+          " · return " +
+          t.median +
+          " m · p25 " +
+          t.p25 +
+          " m" +
+          (t.discretion ? " · return shortfall " + t.discretion + " m" : "") +
+          (t.excess ? " · road excess " + t.excess + " m" : "")
+        : "");
+    const northern = pairs.filter(
+      ([, t]) => t.k === "06322" && t.verdict === "pass",
+    );
+    const unique = northern.filter(([h, t]) => h === t.minimal);
+    $("reduced").textContent =
+      northern.length +
+      " passing combinations reduce to " +
+      unique.length +
+      " minimal sets. The selector compares the three road-nearest pairs. The same lot may appear in multiple sets. All are survey results only.";
+    for (const [h, t] of northern)
+      if (h === t.minimal || t.discretion)
+        add(
+          "compact",
+          describe([h, t]) +
+            " · " +
+            t.group.length +
+            " lots · " +
+            Object.keys(t.perimeter).length +
+            " neighbours within 5 m",
+        );
+    for (const [k, t] of entries(ledger.towns))
+      for (const duplicate of t.sameGeometry || [])
+        add(
+          "towns",
+          t.name +
+            " · " +
+            duplicate.shape +
+            " · additional member indices " +
+            duplicate.group.join(", ") +
+            " share this footprint and its " +
+            ledger.results[duplicate.shape].verdict +
+            " outcome.",
+        );
+    for (const [k, t] of entries(ledger.towns))
+      add(
+        "towns",
+        t.name +
+          " · " +
+          k +
+          " · " +
+          t.examined +
+          " revisited (" +
+          t.unproved +
+          " unproved, " +
+          t.coarse +
+          " coverage gaps) · " +
+          JSON.stringify(t.pending) +
+          " · carried voids " +
+          t.voids +
+          " · " +
+          JSON.stringify(t.outcomes),
+      );
+    $("alt").textContent =
+      data.alt +
+      " Including readmissions, 15,019 combinations were tried and 202 clear the survey gates.";
+    for (const [h, t] of pairs.filter(([, t]) => t.source === "cap"))
+      add(
+        "caps",
+        describe([h, t]) +
+          " · tested " +
+          t.tested +
+          " of " +
+          t.available +
+          " · best median " +
+          t.best +
+          " m",
+      );
+    for (const h of ledger.top) {
+      const t = ledger.results[h];
+      add(
+        "misses",
+        describe([h, t]) +
+          " · " +
+          (t.snow ?? "unresolved") +
+          " cm snow · " +
+          t.basis +
+          " · road " +
+          road(t) +
+          " · " +
+          entries(t.travel)
+            .map(
+              ([k, a]) => names[k] + " " + a[0] + " " + a[1].toFixed(2) + " km",
+            )
+            .join(" · "),
+      );
+    }
+    for (const [h, t] of pairs
+      .filter(([, t]) => t.reason === "gain" && t.margin <= 5)
+      .sort((a, b) => a[1].margin - b[1].margin))
+      add("gains", describe([h, t]));
+    for (const t of data.alternates) add("candidates", t);
+    for (const [h, t] of pairs)
+      if (t.verdict === "road review" || Object.keys(t.boundary || {}).length)
+        add(
+          "reviews",
+          describe([h, t]) +
+            " · " +
+            entries(t.boundary || {})
+              .map(([k, v]) => k + " " + v.m2 + " m² · width " + v.width + " m")
+              .join(" · "),
+        );
+    let offset = 0;
+    function render() {
+      const q = $("search").value.toLowerCase(),
+        rows = pairs.filter(([h, t]) => h.includes(q) || t.k.includes(q));
+      $("ledger").replaceChildren();
+      $("range").textContent =
+        (rows.length ? offset + 1 : 0) +
+        "–" +
+        Math.min(rows.length, offset + 50) +
+        " of " +
+        rows.length;
+      for (const row of rows.slice(offset, offset + 50))
+        add("ledger", describe(row));
+      $("next").disabled = offset + 50 >= rows.length;
+      $("prev").disabled = offset === 0;
+    }
+    $("prev").onclick = () => {
+      offset -= 50;
+      render();
+    };
+    $("next").onclick = () => {
+      offset += 50;
+      render();
+    };
+    $("search").oninput = () => {
+      offset = 0;
+      render();
+    };
+    render();
+    document.body.dataset.ready = "all";
+  </script>
+</html>
