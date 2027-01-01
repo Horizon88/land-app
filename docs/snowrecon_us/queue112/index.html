@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valley and Ravalli · Return checks · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+<style>
+header{max-width:none}header>p{max-width:46rem}
+header aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;padding:1.3rem}
+aside section{border-left:2px solid #84b598;padding-left:1rem}aside h2{font-size:1.65rem}
+article{display:flex;flex-direction:column;height:100%}article[hidden]{display:none}
+article p{margin:.42rem 0}nav{margin-top:auto;padding-top:1rem}
+h1{max-width:15em}label{display:inline-flex;gap:.65rem;align-items:center}article small{letter-spacing:.06em}
+</style>
+<style>
+article h2{font-size:1.35rem;margin-top:.8rem}
+article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
+.bar{height:.6rem;background:#e1ebe5;border-right:2px solid #303e36;margin:.65rem 0}
+.bar span{display:block;height:100%;background:#28776a}
+article details{border-top:1px solid #dde6de}
+header details{background:white;padding:0 1rem;border-radius:.65rem}
+</style>
+<style>
+tr[hidden]{display:none}table{width:100%;border-collapse:collapse;font-size:.93rem;background:white;table-layout:fixed}
+td,th{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid #cedad7}
+th{background:#143f39;color:white}tr:nth-child(even){background:#e8eee9}
+@media(max-width:680px){table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%)}td{border:0;padding:.35rem .7rem}tr{padding:.45rem 0}}
+</style>
+<body>
+<header><small>SNOWRECON / IDAHO + MONTANA · 1 JAN 2027</small>
+<h1>Where the return runs out</h1>
+<aside>
+<section><small>VALLEY COUNTY</small><h2><a href="#valley">12 of 12 ↓</a></h2>These final Idaho layouts complete the queue from #700.</section>
+<section><small>MONTANA</small><h2><a href="#montana">16 of 58 ↓</a></h2>In the original priority order. The seven tied chain layouts are handled separately.</section>
+<section><small>RAVALLI</small><h2><a href="#additions">Two additions ↓</a></h2>Same recorded block, positive shared edges. Easements remain visible.</section>
+</aside>
+<p>The target is a continuous 150 m return ending within 1 km of a mapped road. A mapped road establishes neither legal access nor winter service.</p>
+<details><summary>Sources and unresolved checks</summary>
+<p>The terrain screen uses verified 1 m lidar, a 3 m analysis grid and a separate snow floor for each footprint. Steep terrain needs review even where the cat and descent routes avoid sustained slopes over 35°.</p>
+<p>Indirect resort control, subdivision history, legal access, winter maintenance, title, deed restrictions, land swaps, easement terms, avalanche safety and availability remain unresolved. Distances are straight-line estimates.</p>
+<a href="README.md">Methods</a><a href="audit.json">Grid checks</a><a href="blocks.json">Block search</a><a href="stops.json">Montana tracks</a><a href="valley.json">Valley tracks</a><a href="montana.json">Queue</a></details>
+</header>
+<section id="additions"><h2>Ravalli · Adding the high parcel</h2>
+<p id="highlight">Three lots retain the full 163.6060791015625 m return. Both layouts remain held. The descent crosses 142.48215089948712 m of mapped conservation easement.</p>
+<details><summary>Access, rights and safety</summary><p>The straight gap stays inside both layouts. Passage rights and winter service are unknown. Each has 14,537 m² of avalanche source terrain above the return. Legal terms, indirect control, title and sale remain unresolved.</p><a href="ravalli.md">Field note and travel comparison</a></details><table><thead><tr><th>Rank</th><th>Return, m</th><th>Stop to road, m</th><th>Vertical, m</th><th>Days</th></tr></thead><tbody></tbody></table>
+<p>These layouts share the Ravalli corridor from #701. Easement lengths below use the published Montana intersection only. Other restrictions remain unknown.</p></section>
+<h2>Native checks</h2>
+<p>Keep and Pass record local preferences only. Pin links to a specific layout.</p>
+<label>Show <select><option value="all">All replays</option><option value="block">Additions</option><option value="mt">Montana queue</option><option value="id">Valley</option><option value="saved">Saved</option></select></label>
+<p id="count" aria-live="polite"></p><main></main>
+<script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+const yes=x=>x==null?'unknown':x?'yes':'no'
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='queue112:'+id
+ article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('queue112:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+async function show(){
+ const [valley,mt,stops,blocks]=await Promise.all(['valley','montana','stops','blocks'].map(async k=>(await fetch(k+'.json')).json()))
+ function draw(group,key,v){
+  const s=v.sweep,t=v.measurement||v.terrain,a=s.best||s.longest,r=v.routes,o=r?.overlay
+  const delta=a.drop_m-150
+  card(group,key,{label:(group==='id'?'VALLEY · ':'RAVALLI · ')+key,status:delta<0?'short':'held for review'},`
+   <h2>${s.lots.join(' + ')}</h2><b>${a.drop_m} m return</b>
+   <div class="bar"><span style="width:${Math.min(100,100*a.drop_m/150)}%"></span></div>
+   <p>${Math.abs(delta)} m ${delta<0?'short':'above target'} · ${a.road_m} m from stop to mapped road</p>
+   <p>${t.vertical_m} m supported vertical · ${t.days} days</p>
+   ${o?`<p>Mapped easement · ${o.area_m2} m²<br>Descent ${o.route_m.descent} m · cat ${o.route_m.cat} m</p>`:''}
+   <details><summary>Snow floor and steep terrain</summary>
+   <p>${s.endpoints} stops · ${s.within} meet both limits · relief ${t.relief_m} m</p>
+   <p>Floor ${s.fit.floor_m} m · n = ${s.fit.n} · r² ${s.fit.r2}</p>
+   <p>Above 35° · ${t.steep_pct}% · longest ${t.sustained_m??t.steep_max_run_m} m · exposure above return ${r?r.exposure.area_m2:t.exposure.avalanche_exposure.area_m2} m²</p>
+   <p>Clear cat route ${yes(r?r.clear.cat:t.routes.cat.clear)} · clear descent ${yes(r?r.clear.descent:t.routes.return.clear)}</p></details>
+   <details><summary>Land and travel</summary><p>No mapped operating trigger. Affiliations unresolved.</p>
+   ${Object.entries(v.records).map(([i,f])=>`<p>${i} · improved ${yes(f.built??f.improved)} · high value ${yes(f.high_value)}</p>`).join('')}
+   ${travel(s.travel)}</details>`)
+ }
+ const changes=document.querySelector('#additions tbody')
+ for(const [key,v] of Object.entries(stops).filter(([k])=>k.startsWith('plus'))){
+  const rank=key.slice(4)
+  changes.insertRow().innerHTML='<td>'+rank+'</td>'+['return_m','road_m','vertical_m','days'].map(k=>`<td>${stops[rank].terrain[k]} → ${v.terrain[k]}</td>`).join('')
+  draw('block',key,v)
+ }
+ for(const [key,v] of Object.entries(valley)){
+  draw('id',key,v)
+  document.querySelector('#valley tbody').insertRow().innerHTML=`<td><a href="#id-${key}">${key}</a> · ${v.sweep.lots.join(' + ')}</td><td>${v.before} → ${v.after.return_m}</td><td>${v.after.road_m}</td><td>${v.after.short_m} m short</td>`
+ }
+ const body=document.querySelector('#montana tbody'),region=document.querySelector('#region')
+ for(const x of mt){
+  const v=stops[x.rank],row=body.insertRow()
+  if(v)draw('mt',x.rank,v)
+  row.dataset.status=x.status
+  row.innerHTML=`<td>${v?`<a href="#mt-${x.rank}">Rank ${x.rank}</a>`:'Rank '+x.rank} · priority ${x.priority}<br>${x.lots.join(' + ')}</td>
+   <td>${x.prior.map(p=>`Return ${p.return_m??'unknown'} m · vertical ${p.vertical_m??'unknown'} m · relief ${p.relief_m??'unknown'} m`).join('<br>')}</td>
+   <td>${x.status} · ${v?`${v.terrain.return_m} m return · ${150-v.terrain.return_m} m short · ${v.terrain.road_m} m to road`:x.reason||'grid identity differs'}</td>
+   <td>${blocks[x.rank]?`<details><summary>${blocks[x.rank].length} connected options</summary>${blocks[x.rank].map(b=>`<p>+ ${b.added.join(' + ')} · ${b.status} ${b.reference||''}${b.measured?` · return ${b.measured.return_m} m · road ${b.measured.road_m} m · supported vertical ${b.measured.vertical_m} m · ${b.measured.days} days`:''}</p>`).join('')||'Five-lot limit'}</details>`:v?'Outside trigger band':'Pending'}</td>`
+ }
+ region.onchange=()=>Array.from(body.rows).forEach(row=>row.hidden=!!region.value&&row.dataset.status!==region.value)
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+ if(['#valley','#montana','#additions'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
+}
+</script>
+<section id="valley"><h2>Final 12 Valley layouts</h2>
+<table><thead><tr><th>Layout</th><th>Old → new return, m</th><th>Stop to road, m</th><th>Result</th></tr></thead><tbody></tbody></table></section>
+<section id="montana"><h2>Montana · 58 assigned layouts</h2>
+<label>Coverage <select id="region"><option value="">All 58</option><option value="queued">Queued</option><option value="done">Done</option></select></label>
+<table><thead><tr><th>Layout</th><th>Earlier figures</th><th>Replay</th><th>Block search</th></tr></thead><tbody></tbody></table>
+</section><script>show()</script></body></html>
