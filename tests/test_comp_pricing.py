@@ -21,6 +21,75 @@ def peers(n=5, start=1, **fields):
     return [plot(i, **fields) for i in range(start, start + n)]
 
 
+class LandSegments(unittest.TestCase):
+    def test_same_class_required_even_for_verified_views(self):
+        for name, expected in [("Poljoprivredno zemljište", "agricultural"), ("Šuma", "forest"),
+                               ("forest land", "forest"), ("farmland", "agricultural")]:
+            with self.subTest(name=name):
+                r = plot(0, 60, cf="Croatia", name=name, view_verified=True, days_on_market=400, upm=60)
+                rows = [r] + peers(15, cf="Croatia", name="Građevinsko", upm=100) + peers(15, 20, cf="Croatia")
+                rank.flag_cheap(rows)
+                rank.prepare_feeds(rows)
+                self.assertEqual(r["land_class"], expected)
+                self.assertNotIn("comp", r)
+                self.assertNotIn("bench", r)
+                self.assertNotIn("distressed", r)
+                self.assertNotIn(r["rank_tier"], ("strong", "top"))
+                self.assertFalse(swipe_deck.special(r))
+                self.assertEqual(rows[1]["comp"]["n"], 29)
+                self.assertEqual(rows[-1]["land_class"], "unknown")
+
+    def test_size_view_benchmark_and_country_fallback(self):
+        farm = dict(cf="Croatia", land_use="Agricultural")
+        r = plot(0, 24, **farm)
+        same = [plot(i, 25 + i, **farm) for i in range(1, 14)]
+        other = peers(20, 20, cf="Croatia", name="forest", price=100)
+        rank.rank_listings([r] + same + other)
+        self.assertEqual((r["comp"]["n"], r["comp"]["discount_pct"]), (13, 25))
+        self.assertEqual((r["bench"]["n"], r["bench"]["usd_m2"]), (13, 32))
+        r.update(rg="", a="", usd=1600 * 40, view_verified=True, days_on_market=400)
+        rank.rank_listings([r] + same + other)
+        self.assertEqual(r["bench"]["lvl"], "country")
+        self.assertLess(r["bench"]["disc"], 0)
+        self.assertNotIn(r["rank_tier"], ("strong", "top"))
+
+    def test_thai_radius_and_province_do_not_mix_farms_and_forest(self):
+        r = plot(0, 75, land_use="ที่ดินเพื่อการเกษตร", lp="500000")
+        forest = peers(10, 20, title="forest land", price=400, lp="2000000")
+        same = peers(5, name="ขายที่นา")
+        rank.rank_listings([r] + same + forest)
+        self.assertEqual((r["land_class"], r["comp"]["radius_km"], r["comp"]["n"]), ("agricultural", 3, 5))
+        self.assertEqual(r["comp"]["discount_pct"], 25)
+        self.assertNotIn("bench", r)
+        th_distress_signals.apply([r] + forest)
+        self.assertFalse(any("median" in reason for reason, _ in r["th_distress_reasons"]))
+
+    def test_panama_possession_rights(self):
+        for text in ("ROP", "R.O.P.", "Rights of Possession", "derechos posesorios", "Possessory rights"):
+            with self.subTest(text=text):
+                r = plot(0, 65, cf="Panama", description=text, view_verified=True, days_on_market=400)
+                ordinary = peers(20, 20, cf="Panama", desc="Titled property, not ROP")
+                rank.rank_listings([r] + ordinary)
+                self.assertEqual(r["tenure_class"], "rop")
+                self.assertNotIn("tenure_class", ordinary[0])
+                self.assertEqual(ordinary[0]["comp"]["n"], 19)
+                self.assertFalse(swipe_deck.special(r))
+                self.assertNotIn("comp", r)
+                self.assertNotIn("bench", r)
+                self.assertNotIn(r["rank_tier"], ("strong", "top"))
+                same = peers(10, cf="Panama", tenure="rights of possession", price=80)
+                preview = rank.prepare_feeds([r] + same + ordinary)
+                self.assertEqual((r["comp"]["n"], r["comp"]["discount_pct"]), (10, 18.8))
+                self.assertTrue(swipe_deck.special(r))
+                self.assertTrue(r["comp"]["priority"])
+                slim = next(x for x in preview["rows"] if x["u"] == r["u"])
+                self.assertEqual((slim["land_class"], slim["tenure_class"]), ("unknown", "rop"))
+                r.update(description="Titled property")
+                rank.rank_listings([r] + ordinary)
+                self.assertNotIn("tenure_class", r)
+                self.assertEqual(r["comp"]["n"], 20)
+
+
 class ThaiTenure(unittest.TestCase):
     def test_offered_interest_overrides_underlying_title(self):
         for fields, expected in [
