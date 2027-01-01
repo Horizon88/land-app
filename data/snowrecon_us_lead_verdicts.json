@@ -7,6 +7,7 @@
     "390": "375f6dcd2a08198fce94b4ff2e6c9e57c7774da6",
     "391": "2d21b0c4ee398d6a3fb083ccdd82c413d9847e97",
     "393": "6e05a4120cd8718be2e61475f46c9c5184662c70",
+    "618": "ae8255c7c1edb63793dfa7e777aaa91d908ccc51",
     "main": "598ba6f1acdb79988f886c215ed2ec29a244a656"
   },
   "rules": {
@@ -3261,107 +3262,6 @@
         "public": 38.0,
         "strip": 8.2,
         "town": 29.8
-      },
-      "verdict": "lead_with_open_items",
-      "winter": "unknown"
-    },
-    {
-      "adjacent_lots": {
-        "25:25059906101010000": [
-          "25:25059801101010000",
-          "25:25059905101010000",
-          "25:25059907101010000",
-          "25:25069431101010000"
-        ],
-        "25:25069419101010000": [
-          "25:25069324101010000",
-          "25:25069418101010000",
-          "25:25069420103010000",
-          "25:25069420201010000",
-          "25:25069430101010000"
-        ],
-        "25:25069430101010000": [
-          "25:25069325101010000",
-          "25:25069419101010000",
-          "25:25069429101010000",
-          "25:25069431101010000"
-        ],
-        "25:25069431101010000": [
-          "25:25059906101010000",
-          "25:25069336101010000",
-          "25:25069430101010000",
-          "25:25069432102010000"
-        ]
-      },
-      "alternatives": [],
-      "both_clear": true,
-      "county": "Madison",
-      "drafts": [],
-      "easement_layers": {
-        "title_overlay": 99.99999892007874
-      },
-      "easement_pct": 99.99999892007874,
-      "floor_verified": true,
-      "floor_withdrawn": false,
-      "id": "FSE-19-MT-5C0A3CA49977601A",
-      "legal": "unknown",
-      "lidar": "confirmed_with_steep_review",
-      "listing": "no_listing_found_in_repo_sources",
-      "listing_checked": true,
-      "lots": [
-        "25059906101010000",
-        "25069419101010000",
-        "25069430101010000",
-        "25069431101010000"
-      ],
-      "neighbours": "adjoining ledger",
-      "open_items": [
-        "access",
-        "winter",
-        "easement",
-        "title",
-        "owner type"
-      ],
-      "owner_type": "unknown",
-      "passing_improvement": false,
-      "pending": [],
-      "reason": "access",
-      "return_m": 175.6771240234375,
-      "return_margin_m": 25.6771240234375,
-      "rule3": "both clear",
-      "sale_status": "unknown",
-      "shadow_only": false,
-      "snow": {
-        "floor_m": 1946.9524480597918,
-        "n": 7,
-        "r2": 0.6585592927453803,
-        "se_m": 149.34083923349488,
-        "vertical_basis": "lidar",
-        "vertical_m": 206.07855779958322
-      },
-      "sources": {
-        "data/snowrecon_us_awdb_impact.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
-        "data/snowrecon_us_due_diligence/FSE-19-MT-5C0A3CA49977601A.title.json": "6e05a4120cd8718be2e61475f46c9c5184662c70",
-        "data/snowrecon_us_sale_title/sites.json": "6e05a4120cd8718be2e61475f46c9c5184662c70",
-        "docs/snowrecon_access.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
-        "docs/snowrecon_us/fs-edge/mt.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
-        "docs/snowrecon_us/fs-edge/mt.ledger.json.gz": "598ba6f1acdb79988f886c215ed2ec29a244a656",
-        "docs/snowrecon_us/fs-edge/mt/diligence.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
-        "docs/snowrecon_us/wy-sweep/idaho/fits.json": "598ba6f1acdb79988f886c215ed2ec29a244a656"
-      },
-      "state": "MT",
-      "steep_run_m": 144.0,
-      "terms": "unknown",
-      "title": "incomplete",
-      "title_checked": false,
-      "travel_km": {
-        "airline": 39.4,
-        "city100k": 233.4,
-        "city50k": 40.2,
-        "major": 432.8,
-        "public": 31.2,
-        "strip": 25.9,
-        "town": 26.8
       },
       "verdict": "lead_with_open_items",
       "winter": "unknown"
@@ -9890,6 +9790,141 @@
         "town": 32.2
       },
       "verdict": "lead_with_open_items",
+      "winter": "unknown"
+    },
+    {
+      "adjacent_lots": {
+        "25:25059906101010000": [
+          "25:25059801101010000",
+          "25:25059905101010000",
+          "25:25059907101010000",
+          "25:25069431101010000"
+        ],
+        "25:25069419101010000": [
+          "25:25069324101010000",
+          "25:25069418101010000",
+          "25:25069420103010000",
+          "25:25069420201010000",
+          "25:25069430101010000"
+        ],
+        "25:25069430101010000": [
+          "25:25069325101010000",
+          "25:25069419101010000",
+          "25:25069429101010000",
+          "25:25069431101010000"
+        ],
+        "25:25069431101010000": [
+          "25:25059906101010000",
+          "25:25069336101010000",
+          "25:25069430101010000",
+          "25:25069432102010000"
+        ]
+      },
+      "alternatives": [],
+      "both_clear": true,
+      "county": "Madison",
+      "drafts": [],
+      "easement_layers": {
+        "title_overlay": 99.99999892007874
+      },
+      "easement_pct": 99.99999892007874,
+      "floor_verified": true,
+      "floor_withdrawn": false,
+      "id": "FSE-19-MT-5C0A3CA49977601A",
+      "legal": "unknown",
+      "lidar": "fails_on_lidar",
+      "listing": "no_listing_found_in_repo_sources",
+      "listing_checked": true,
+      "lots": [
+        "25059906101010000",
+        "25069419101010000",
+        "25069430101010000",
+        "25069431101010000"
+      ],
+      "neighbours": "adjoining ledger",
+      "open_items": [],
+      "owner_type": "unknown",
+      "passing_improvement": false,
+      "pending": [],
+      "reason": "failed supported vertical (#618) · floor 1946.9524480597918 → 2013.8242580406386 m · vertical 206.07782537770822 → 139.2060153968614 m · 10.793984603138597 m short of 150 m",
+      "return_m": 175.6771240234375,
+      "return_margin_m": 25.6771240234375,
+      "revised_floor": {
+        "after": "fail",
+        "before": "steep terrain review",
+        "cat": true,
+        "classification": "pass_to_fail",
+        "days": 7.673078486510527,
+        "delegated": null,
+        "descent": true,
+        "labels": [
+          "FSE-19-MT-5C0A3CA49977601A"
+        ],
+        "land": "no resort or club evidence",
+        "lots": [
+          "25059906101010000",
+          "25069419101010000",
+          "25069430101010000",
+          "25069431101010000"
+        ],
+        "margin_m": -10.793984603138597,
+        "old": 1946.9524480597918,
+        "old_vertical_m": 206.07782537770822,
+        "own": 2013.8242580406386,
+        "published": "lead_with_open_items",
+        "relief_m": 637.3460693359375,
+        "return_m": 175.6771240234375,
+        "road_m": 0.0,
+        "run_m": 150.0,
+        "source": "docs/snowrecon_us/fs-edge/mt-corners/FSE-19-MT-5C0A3CA49977601A.json",
+        "travel": {
+          "airline": 39.4,
+          "city100k": 233.4,
+          "city50k": 40.2,
+          "major": 432.8,
+          "public": 31.2,
+          "strip": 25.9,
+          "town": 26.8
+        },
+        "vertical_m": 139.2060153968614
+      },
+      "rule3": "both clear",
+      "sale_status": "unknown",
+      "shadow_only": false,
+      "snow": {
+        "floor_m": 2013.8242580406386,
+        "n": 6,
+        "r2": 0.7588578830894941,
+        "se_m": null,
+        "vertical_basis": "lidar at own footprint floor (#618)",
+        "vertical_m": 139.2060153968614
+      },
+      "sources": {
+        "data/snowrecon_us_awdb_impact.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
+        "data/snowrecon_us_due_diligence/FSE-19-MT-5C0A3CA49977601A.title.json": "6e05a4120cd8718be2e61475f46c9c5184662c70",
+        "data/snowrecon_us_sale_title/sites.json": "6e05a4120cd8718be2e61475f46c9c5184662c70",
+        "docs/snowrecon_access.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
+        "docs/snowrecon_us/fs-edge/mt.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
+        "docs/snowrecon_us/fs-edge/mt.ledger.json.gz": "598ba6f1acdb79988f886c215ed2ec29a244a656",
+        "docs/snowrecon_us/fs-edge/mt/diligence.json": "598ba6f1acdb79988f886c215ed2ec29a244a656",
+        "docs/snowrecon_us/review84/review.json": "ae8255c7c1edb63793dfa7e777aaa91d908ccc51",
+        "docs/snowrecon_us/wy-sweep/idaho/fits.json": "598ba6f1acdb79988f886c215ed2ec29a244a656"
+      },
+      "state": "MT",
+      "steep_run_m": 144.0,
+      "terms": "unknown",
+      "title": "incomplete",
+      "title_checked": false,
+      "travel_km": {
+        "airline": 39.4,
+        "city100k": 233.4,
+        "city50k": 40.2,
+        "major": 432.8,
+        "public": 31.2,
+        "strip": 25.9,
+        "town": 26.8
+      },
+      "verdict": "reject",
       "winter": "unknown"
     }
   ]

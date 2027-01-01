@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSE-19 · Madison County</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#183b35;font:16px/1.5 system-ui;overflow-wrap:anywhere}main{max-width:1070px;margin:auto;padding:20px}header{padding:20px 0}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(36px,6vw,64px)/1.04 Georgia}h2{font:30px Georgia;margin-top:26px}small{font-size:13px;letter-spacing:.04em}a{color:#145e50}button{font:inherit;min-height:44px;padding:8px 18px;border:1px solid #306254;border-radius:8px;color:inherit;background:white;cursor:pointer}button[aria-pressed=true]{background:#185849;color:white}article{background:white;padding:18px;border-radius:12px;min-width:0}article.pinned{outline:3px solid #236353}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}strong{color:#873916}summary{cursor:pointer;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #c7d4ce}th:first-child{text-align:left}.scroll{overflow:auto;margin-bottom:12px}nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}section{margin-bottom:30px}b{font-weight:620}
+</style>
+<main>
+<header><small>SNOWRECON　/　MADISON COUNTY　·　89</small>
+<h1>FSE-19 falls short</h1>
+<p id="verdict"></p>
+<p>The four original lots have a 175.6771240234375 m return. Their own snow floor leaves too little supported vertical. The revised fit uses six stations instead of seven.</p>
+<a href="../site87/recovery.json">Both station fits and all nine comparisons</a></header>
+<h2>Five additions recover vertical</h2>
+<p><strong>Five steep terrain reviews. No raw pass or promotion.</strong></p>
+<p>All five use verified 1 m lidar on the original grid. Both routes avoid the 150 m sustained steep section, the only raw gate miss. Only the first addition gains height at the revised floor. The other four change which weather stations enter the fit.</p>
+<p id="screen"></p><div id="cards"></div>
+<section><h2>Montana coverage</h2>
+<p>Of 2,787 windows, 1,703 have full scans and 1,072 have upper-terrain exclusions. <strong>12 remain pending.</strong></p>
+<p>All 12 border windows include Montana land. USGS returned 404 for n50w111 again on 2027-01-01 after the index showed no replacement. Of 62 earlier omissions, 41 cores are within 5 m of mapped USFS or BLM land. All 62 received buffered scans. Of 11,954 retained corridors, 124 went to parcel checks and 42 distinct private lots touched a federal edge within 5 m.</p>
+<p><a href="regional.json">71 lots and 127 layouts</a> · 119 lacked a qualifying fit and three were near misses. All five with qualifying snow exceeded the 5 m boundary limit. None advanced to regional lidar.</p>
+<p>Built on · 54263102101050000, 54263124101020000, 04252802101020000 and 54242520301010000. No regional high-value flags.</p>
+<p>Ten earlier lidar attempts on nine lot sets remain unresolved. Lot 10027216203010901 is built on with high assessed value.</p>
+<p>Keep and Pass store a personal choice on this device. Pin links to a card.</p>
+<nav><a href="review.json">Review evidence</a><a href="paths.jsonl.gz">Corridors</a><a href="intersections.json">Parcel checks</a><a href="windows.json">Window ledger</a><a href="gaps.json">Agency checks</a><a href="screen.json">Rule 10</a><a href="roads.json">Road chain</a><a href="title.json">Title</a><a href="manual.md">Unsent packet</a><a href="disk.json">Disk log</a></nav></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function pin(){
+ document.querySelectorAll('article').forEach(el=>el.classList.toggle('pinned','#'+el.id===location.hash));
+ document.querySelector('article.pinned')?.scrollIntoView();
+}
+fetch('review.json').then(r=>r.json()).then(d=>{
+ $('verdict').textContent=d.site+' · '+d.verdict;
+ $('screen').textContent='All nine lots belong to one recorded group. No operating-land match, built-on flag or high-value flag was found. Indirect affiliation and parcel zoning remain unverified.';
+ $('cards').innerHTML=Object.entries(d.rows).map(([lot,x])=>{
+ const m=x.measurement,f=x.fit,t=x.travel,key='pending89/'+lot;
+ return `<article id="lot-${lot}"><small>STEEP TERRAIN REVIEW</small><h3>Add ${lot}</h3>
+ <p>${x.lots.join(' + ')}</p>
+ <p><b>Above floor · ${m.vertical_m} m</b> (previous comparison ${x.comparison_m} m)<br>Floor ${f.floor_m} m · n ${f.n} · r² ${f.r2}</p>
+ <p>Near-total mapped easement · ${x.easement.percentage}% (${x.easement.layer}). Terms unknown.</p>
+ <p>Return ${m.return_m} m · ${m.days.toFixed(3)} days · ${m.pct_35p.toFixed(3)}% over 35° · ${x.exposure.area_m2} m² of exposure above the return.</p>
+ <p>Road gap ${m.road_m} m. Return base to road ${m.base_road_m.toFixed(2)} m. Winter service is unverified for 14.04 km. Title, legal access and sale unknown.</p>
+ <p><a href="../discretion-mt/FSE-19-${lot}.md">Read site dossier</a></p>
+ <p>Getting there · km<br>Airstrip ${t.strip} · Public airport ${t.public} · Airline airport ${t.airline} · Major airport ${t.major} · Town ${t.town} · City 50k ${t.city50k} · City 100k ${t.city100k}</p>
+ <details><summary>Station fit and native measurements</summary><pre></pre></details>
+ <nav>${['Keep','Pass','Pin'].map(label=>'<button aria-pressed="'+(localStorage.getItem(key)===label)+'">'+label+'</button>').join('')}</nav></article>`
+ }).join('');
+ for(const [lot,x] of Object.entries(d.rows))$('lot-'+lot).querySelector('pre').textContent=JSON.stringify(x,null,2);
+ $('cards').onclick=e=>{
+ const btn=e.target;if(btn.tagName!=='BUTTON')return;
+ const card=btn.closest('article');
+ if(btn.textContent==='Pin'){location.hash=card.id;return}
+ localStorage.setItem('pending89/'+card.id.slice(4),btn.textContent);
+ card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+ };
+ window.addEventListener('hashchange',pin);pin()
+})
+</script></html>
