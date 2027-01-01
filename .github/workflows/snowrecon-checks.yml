@@ -40,6 +40,7 @@ jobs:
       - run: python3 scripts/check_snowrecon_hok_b71_r2.py
       - run: python3 scripts/check_snowrecon_hok_b71_r3.py
       - run: python3 scripts/check_snowrecon_hok_b71_r4.py
+      - run: python3 scripts/check_snowrecon_hok_b71_r5.py
       - run: python3 scripts/check_snowrecon_r146.py
       - run: python3 scripts/check_snowrecon_r147.py
       - run: python3 scripts/check_snowrecon_r148.py
@@ -178,6 +179,7 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hok_b71_r2.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hok_b71_r3.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hok_b71_r4.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_hok_b71_r5.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_r146.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_r147.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node tests/test_snowrecon_r148.cjs
