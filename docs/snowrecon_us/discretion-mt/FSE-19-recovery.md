@@ -1,8 +1,12 @@
 # Terrain: steep terrain review (routes avoid sustained steep); rule 10 unresolved: verify indirect control, zoning and official operating boundaries; easement: near_total
 
-## Preferred five-lot site
+**Mapped conservation easement coverage is about 99.99%. The deed could prohibit the intended use.**
 
-25059906101010000 + 25069419101010000 + 25069430101010000 + 25069431101010000 + **25069429101010000**. One recorded company or LLC. Of the four distinct additions delivering 206.01996404958322 m above the fitted floor, this one has the lowest share over 35°. Its seven-station floor is 1946.9524480597918 m. The fifth alternative has more capacity but less supported height. All use the same descent on 25069419101010000.
+## Floor sensitivity only for the four northern variants
+
+The four northern additions, including 25069429101010000, add no upper terrain, return or cat route. The entire rise from 139.15 m to 206.02 m comes from moving the centroid and including station 365. The fit changes from 6 stations (2013.82 m, r² 0.759) to 7 stations (1946.95 m, r² 0.659). Only 25059905101010000 adds upper terrain, reaching 190.15 m on the six-station floor. There is no demonstrated physical capacity gain. Modeled capacity is 7.581376683723042 days for the clipped core and 7.672429730292515 for all four northern variants.
+
+The four-lot core is 25059906101010000 + 25069419101010000 + 25069430101010000 + 25069431101010000. Its top stays at 2152.972412109375 m. At the original floor the four northern variants each retain 139.1481540687364 m, short by 10.8518459312636 m. The own-footprint result remains recorded, but the lower floor alone gives no reason to acquire land. The neighbour, travel and road checks below refer to the original comparison footprint with 25069429101010000. The only higher summit is on the layout with 25059905101010000, with 9.433169970661341 modeled days.
 
 | Fifth lot | Supported m | Over 35° (%) | Maximum easement (%) |
 |---|---:|---:|---:|
@@ -12,7 +16,7 @@
 | 25069418101010000 | 206.01996404958322 | 0.7506579358718574 | 99.99499614866221 |
 | 25059905101010000 | 190.1518161781114 | 0.40267447868858963 | 99.99283685738442 |
 
-Across 43 smaller sets retaining the descent lot, 28 disconnect after clipping and 15 fall short of 150 m above their own floors. The best smaller replay reaches 139.1481540687364 m on the clipped native grid. The earlier four-lot comparison remains 139.2060153968614 m. Neither reaches threshold. The 17 external neighbours include nine connected same-group choices. Four intersect the sampled road network. Each would require a swap at the five-lot limit. The recorded alternatives show no gentler return or shorter base gap. Lot 25069428203010000 touches the preferred fifth lot and requires keeping it to connect through that edge. A sixth lot is outside scope.
+Across 43 smaller sets retaining the descent lot, 28 disconnect after clipping and 15 fall short of 150 m above their own floors. The best smaller replay reaches 139.1481540687364 m on the clipped native grid. The earlier four-lot comparison remains 139.2060153968614 m. Neither reaches threshold. The 17 external neighbours include nine connected same-group choices. Four intersect the sampled road network. Each would require a swap at the five-lot limit. The recorded alternatives show no gentler return or shorter base gap. Lot 25069428203010000 touches the comparison lot 25069429101010000 and requires keeping it to connect through that edge. A sixth lot is outside scope.
 
 [All contacts](../site91/neighbours.json) · [Smaller sets](../site91/subsets.json) · [Road reach and all layouts](../site91/site.json)
 

@@ -17,11 +17,11 @@ def evidence(name):
     return s.read(s.OUT / (name + ".json"))
 
 
-def test_distinct_and_best():
+def test_distinct_and_reference():
     data = evidence("site")
     assert len({tuple(sorted(x["lots"])) for x in data["layouts"].values()}) == 5
-    assert data["best"] == s.best == "25069429101010000"
-    assert data["travel"] == s.parent["rows"][s.best]["travel"]
+    assert data["reference_lot"] == s.reference_lot == "25069429101010000"
+    assert data["travel"] == s.parent["rows"][s.reference_lot]["travel"]
     assert len(data["travel"]) == 7
     assert data["max_overlap_m"] == 1.2603076897720245
     assert len(data["identity"]) == 4 and all(
@@ -31,7 +31,7 @@ def test_distinct_and_best():
     assert data["external_count"] == 17 and len(data["reach"]) == 9
     assert sum(x["intersects_road_sample"] for x in data["reach"].values()) == 4
     adj = evidence("neighbours")
-    assert set(adj) == set(data["layouts"][s.best]["lots"])
+    assert set(adj) == set(data["layouts"][s.reference_lot]["lots"])
     assert all(x["boundary"]["kind"] for group in adj.values() for x in group.values())
     assert Counter(x["reason"] for x in evidence("subsets").values()) == {
         "fail": 15,
@@ -243,3 +243,18 @@ def test_blocks():
             ):
                 assert row["decision"] == "steep terrain review"
     assert all(x["land"] == s.gate.EXCLUDED for x in d["controls"])
+
+
+def test_fit_only_is_not_ranked():
+    d = evidence("site")
+    assert "best" not in d and d["sensitivity"] == s.sensitivity()
+    assert sum(v["fit_only"] for v in d["sensitivity"].values()) == 4
+    for k, x in d["sensitivity"].items():
+        if x["fit_only"]:
+            assert (
+                x["at_core_floor_m"] == 139.1481540687364 and x["added_height_m"] == 0
+            )
+        else:
+            assert (
+                k == "25059905101010000" and x["at_core_floor_m"] == 190.1518161781114
+            )

@@ -9,14 +9,32 @@ OLD = l.OUT
 OUT = US / "site91"
 BASE = ROOT / ".west/site91"
 parent = read(OLD / "review.json")
-best = min(
-    parent["rows"],
-    key=lambda k: (
-        len(parent["rows"][k]["lots"]),
-        -parent["rows"][k]["measurement"]["vertical_m"],
-        parent["rows"][k]["measurement"]["pct_35p"],
-    ),
-)
+# Preserve the original neighbour/travel footprint without ranking by fitted height.
+reference_lot = "25069429101010000"
+
+
+def sensitivity():
+    core = read(OUT / "subsets.json")["+".join(sorted(l.prior["parent"]["lots"]))]
+    floor = core["fit"]["floor_m"]
+    top = floor + core["measurement"]["vertical_m"]
+    comparisons = {}
+    for i, x in parent["rows"].items():
+        peak = x["fit"]["floor_m"] + x["measurement"]["vertical_m"]
+        comparisons[i] = dict(
+            top_m=peak,
+            added_height_m=peak - top,
+            at_core_floor_m=peak - floor,
+            floor_drop_m=floor - x["fit"]["floor_m"],
+            fit_only=abs(peak - top) < 1e-6 and x["fit"]["floor_m"] < floor,
+        )
+    return comparisons
+
+
+def update():
+    d = read(OUT / "site.json")
+    d.pop("best", None)
+    d.update(reference_lot=reference_lot, sensitivity=sensitivity())
+    save(OUT / "site.json", d)
 
 
 def run(fn):
@@ -117,7 +135,7 @@ def routes():
 def neighbours():
     l.setup("rings")
     g = {}
-    for f in b.fetchlots(parent["rows"][best]["lots"]):
+    for f in b.fetchlots(parent["rows"][reference_lot]["lots"]):
         a = f["properties"]
         g[str(a["OBJECTID"])] = dict(
             pid=a["PARCELID"],
@@ -226,14 +244,16 @@ def compare():
     l.setup("fse")
     _, _, roads = l.idaho.b.grid("grid")
     fwd = Transformer.from_crs(4326, 32612, always_xy=True).transform
-    geom = read(l.W / "shapes79")[best]
+    geom = read(l.W / "shapes79")[reference_lot]
     d = n.access.build(
         ROOT.home() / ".cache/snowrecon/story/access",
-        [("audit", [[best, None, None, geom]])],
+        [("audit", [[reference_lot, None, None, geom]])],
     )
-    travel = n.travel(d, best)
+    travel = n.travel(d, reference_lot)
     results = read(OUT / "routes.json")
-    tip = transform(fwd, sh.Point(results[best]["return_line"]["polyline"][-1]))
+    tip = transform(
+        fwd, sh.Point(results[reference_lot]["return_line"]["polyline"][-1])
+    )
     neighbours = read(OUT / "neighbours.json")
     external = {
         j: t
@@ -278,7 +298,8 @@ def compare():
     save(
         OUT / "site.json",
         dict(
-            best=best,
+            reference_lot=reference_lot,
+            sensitivity=sensitivity(),
             travel=travel,
             reference="#626 pending89/review.json",
             reach=reach,

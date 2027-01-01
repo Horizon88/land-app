@@ -8,7 +8,8 @@ svg{width:100%;display:block;background:#f3eee2;border-radius:8px}article:first-
 <header><small>SNOWRECON　/　MADISON COUNTY　·　91</small>
 <h1>One descent, five layouts</h1>
 <p><strong>Steep terrain review · Rule 10 unresolved</strong></p>
-<p>Keep the four original lots together and add <b>25069429101010000</b>. Among the four layouts with 206.01996404958322 m above their own snow floor, this one has the smallest steep share. All five use the same 175.6771240234375 m descent.</p>
+<p><strong>Mapped conservation easement coverage is about 99.99%. The deed could prohibit the intended use.</strong></p>
+<p id="sensitivity"><b>Floor sensitivity only.</b> The four northern additions, including 25069429101010000, add no upper terrain, return or cat route. The entire rise from 139.15 m to 206.02 m comes from moving the centroid and including station 365. The fit changes from 6 stations (2013.82 m, r² 0.759) to 7 stations (1946.95 m, r² 0.659). Only 25059905101010000 adds upper terrain, reaching 190.15 m on the six-station floor. There is no demonstrated physical capacity gain. Modeled capacity is 7.581376683723042 days for the clipped core and 7.672429730292515 for all four northern variants.</p>
 <p>Only lot 25069419101010000 carries that descent. Of 43 smaller combinations retaining it, 28 disconnect after clipping and 15 fall short on supported height. Four adjoining alternatives touch the sampled roads. The road remains 1853.7575376379752 m from the return base in all five layouts.</p>
 <p><a href="../discretion-mt/FSE-19-recovery.md">Read the site judgement</a> · <a href="neighbours.json">17 external neighbours</a> · <a href="subsets.json">43 smaller sets</a> · <a href="../pending89/index.html">Original four-lot decision</a></p>
 </header>
@@ -51,16 +52,17 @@ function trace(pair){
 }
 let lat0;
 Promise.all(['site','routes','regional','gaps','field'].map(name=>fetch(name+'.json').then(r=>r.json()))).then(([d,paths,regional,gaps,field])=>{
- lat0=d.layouts[d.best].fit.lat;
- $('cards').innerHTML=Object.entries(d.layouts).sort(([a],[b])=>(b===d.best)-(a===d.best)).map(([lot,x])=>{
+ lat0=d.layouts[d.reference_lot].fit.lat;
+ $('cards').innerHTML=Object.entries(d.layouts).sort(([a],[b])=>(b===d.reference_lot)-(a===d.reference_lot)).map(([lot,x])=>{
  const m=x.measurements,f=x.fit,r=paths[lot],t=d.travel,key='site91/'+lot;
- return `<article id="lot-${lot}"><small>${lot===d.best?'PREFERRED · ':''}STEEP TERRAIN REVIEW</small><h3>Add ${lot}</h3>
+ return `<article id="lot-${lot}"><small>${d.sensitivity[lot].fit_only?'FIT SENSITIVITY · ':'ADDED UPPER TERRAIN · '}STEEP TERRAIN REVIEW</small><h3>Fifth lot ${lot}</h3>
+ <p>${$('sensitivity').innerText}</p><p>At the core floor · ${d.sensitivity[lot].at_core_floor_m} m supported. This comparison does not replace the footprint fit.</p>
  <p>${x.lots.join(' + ')}</p>${trace(r)}
  <p><b>${m.vertical_m} m above floor</b><br>Floor ${f.floor_m} m · n ${f.n} · r² ${f.r2}<br>Capacity ${m.days} days</p>
  <p>Cat ${r.cat.length_m} m · peak ${r.cat.max_deg}°<br>Return ${m.return_m} m vertical · peak ${r.return_line.max_deg}°</p>
  <p>${m.pct_35p}% over 35° · longest ${m.steep_max_run_m} m. Exposure ${x.exposure.area_m2} m² up to ${x.exposure.steepest_deg}°.</p>
- <p>Near-total easement · ${x.easement.percentage}% (${x.easement.layer}). Terms unknown.</p>
- <p>Getting there · km<br>${lot===d.best?'Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+' · Town '+t.town+' · City 50k '+t.city50k+' · City 100k '+t.city100k:'<a href="../discretion-mt/FSE-19-'+lot+'.md">Seven distances in dossier</a>'}</p>
+ <p><strong>Near-total easement may prohibit use</strong> · ${x.easement.percentage}% (${x.easement.layer}). Terms unknown.</p>
+ <p>Getting there · km<br>${lot===d.reference_lot?'Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+' · Town '+t.town+' · City 50k '+t.city50k+' · City 100k '+t.city100k:'<a href="../discretion-mt/FSE-19-'+lot+'.md">Seven distances in dossier</a>'}</p>
  <nav>${['Keep','Pass','Pin'].map(label=>'<button aria-pressed="'+(localStorage.getItem(key)===label)+'">'+label+'</button>').join('')}</nav></article>`
  }).join('');
  $('control').textContent='Crazies rank '+regional.control.rank+' · Sweet Grass trio cited. Private 10 m proxy '+regional.control.drop_m+' m. Prior lidar return '+regional.control.native_m+' m. The proxy is for ranking only.';

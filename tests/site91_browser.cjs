@@ -34,6 +34,11 @@ const root=path.resolve('docs');
       for(const href of await page.locator('a').evaluateAll(links=>links.map(a=>a.href))){
         assert(fs.existsSync(path.join(root,new URL(href).pathname)),href);
       }
+      for(const selector of ['header','#lot-25069429101010000','#lot-25059905101010000']){
+        const copy=await page.locator(selector).innerText();
+        for(const text of ['no upper terrain','6 stations (2013.82 m','7 stations (1946.95 m','190.15 m','25059905101010000','capacity','easement'])assert(copy.includes(text),text);
+        assert(!copy.includes('PREFERRED'));
+      }
       const card=page.locator('article').first();
       assert.equal(await page.locator("article svg polyline").count(),10);
       for(const b of ['Keep','Pass','Pin'])await card.getByText(b,{exact:true}).click();
