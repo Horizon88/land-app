@@ -1,0 +1,1 @@
+{"bounds":[480495,5038104,483891,5041464],"epsg":32612,"observations":[{"url":"https://services.arcgis.com/9ecg2KpMLcsUv1Oh/arcgis/rest/services/Avalanche_Observation_Map/FeatureServer/1/query","count":0},{"url":"https://services.arcgis.com/9ecg2KpMLcsUv1Oh/arcgis/rest/services/Avalanche_Observation_Map/FeatureServer/2/query","count":1}],"path_atlas":"unresolved"}

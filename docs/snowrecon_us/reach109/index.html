@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallatin · The shorter return | SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#173630;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:20px 16px 60px}header,section{padding:22px 0;border-bottom:1px solid #b8c5b9}
+h1,h2{font-family:Georgia,serif;line-height:1.09;margin:.35em 0;font-weight:500}h1{font-size:clamp(38px,6vw,58px)}h2{font-size:30px}p{margin:.7em 0}small,footer{font-size:14px}header small{letter-spacing:.12em;font-weight:700}a,summary{color:#095d54;text-underline-offset:3px}summary{cursor:pointer;font-weight:650;padding:10px 0}
+strong{color:#85370c}aside{padding:12px 15px;background:#f9e4cb;border-left:4px solid #b9521b}button{padding:11px 14px;min-height:44px;background:transparent;color:inherit;border:1px solid #829f91;font:inherit;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#173630;color:white}nav,label{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}input{width:19px;height:19px}
+svg{width:100%;display:block;background:#e8ede5;border-radius:10px}table{font:14px/1.4 system-ui;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #cad4ca;text-align:right;padding:8px 3px}td:first-child,th:first-child{text-align:left}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.legend span:before{content:"";display:inline-block;width:14px;height:5px;background:var(--c);margin-right:5px;vertical-align:middle}footer{padding-top:18px}code{font-size:14px}li{margin-bottom:8px}ul{padding-left:20px}#options p{padding-bottom:10px;border-bottom:1px solid #d0d9d2;font-size:14px}
+
+canvas{background:#e8ede5;width:100%;aspect-ratio:1;border-radius:10px}
+article{padding:14px;background:white;border:1px solid #d6ded4;border-radius:12px;margin:12px 0}
+article p{font-size:14px}article summary{font-size:14px}td{overflow-wrap:anywhere}details p{overflow-wrap:anywhere}footer{overflow-wrap:anywhere}button{font-size:14px;padding:10px 12px}
+</style>
+<main>
+<header><small>SNOWRECON &nbsp; / &nbsp; GALLATIN 96 &nbsp; / &nbsp; FIELD REVIEW</small>
+<h1>A shorter return reaches the road threshold</h1>
+<aside><strong>Steep terrain review · not a lead</strong><br>The 157.92 m descent ends on 09. The nearest mapped road is 784.09 m away and outside the holding. No private route reaches a road in 1,000 m. Avalanche review remains unresolved.</aside>
+<p>The original 241.38 m line ends 1,215.58 m away. It fails by 215.58 m, even with a road touching the lower parcel. The shorter line is a separate loop on 09. It clears the 150 m return threshold by 7.92 m.</p>
+<a href="../mt96/index.html">Original three-lot dossier and snow history ↗</a>
+</header>
+<section>
+<h2>Where the slopes drain</h2>
+<nav id="views"><button>Short loop</button><button>Original</button><button>Approach</button></nav>
+<canvas width="1100" height="1100" aria-label="Lidar hillshade with source cells, D8 drainage, ski routes and road approach"></canvas>
+<div class="legend"><span style="--c:#007560">Descent</span><span style="--c:#154dbe">Cat ascent</span><span style="--c:#ae1646">Source cells</span><span style="--c:#7d3892">D8 flow</span><span style="--c:#cb6604">Exposed segments</span><span style="--c:#403e33">Track variant</span><span style="--c:#995900">Road</span></div>
+<label><input type="checkbox" id="cat" checked>Show cat ascent</label>
+<p id="caption"></p>
+<p><small>North up · UTM 12N. Symbols enlarged. The dotted gap in the approach view measures proximity only. The inset shows the original trio on 1 m lidar.</small></p>
+<p>The new loop has a 435.68 m cat ascent and a 440.95 m descent back to the same base. Maximum grades are 24.91° and 24.61°. Both avoid sustained terrain over 35°. On 04 + 09, 2.084% exceeds 35° and the longest sustained section is 123.04 m.</p>
+<aside><strong>Avalanche review: unresolved</strong><br><small>avalanche_review_evidence</small><br>Terrain drainage is a screening tool. It cannot establish avalanche runout, snow stability or protection from trees.</aside>
+<table><thead><tr><th>Source terrain</th><th>Short</th><th>Original</th></tr></thead><tbody>
+<tr><td>Above return</td><td>325 m²</td><td>1,938 m²</td></tr>
+<tr><td>Steepest cell</td><td>42.10°</td><td>36.62°</td></tr>
+<tr><td>Mean canopy</td><td>50.74%</td><td>67.50%</td></tr></tbody></table>
+<table><thead><tr><th>Downslope target</th><th>Cells</th><th>Max drop</th></tr></thead><tbody id="targets"></tbody></table>
+<p>Each 1 m source cell slopes 30–50° and drains to within 50 m of the return. The same cells can reach more than one target. Canopy is the area-weighted mean of 2024 USFS NLCD cover sampled from 30 m pixels. It has coarser resolution than the terrain.</p>
+<p>One public advisory area and zero observation points intersect the trio’s grid in the Gallatin observation service. No authoritative local path atlas was verified. Zero mapped observations cannot clear the site.</p>
+<details><summary>Inspect individual source cells and paths</summary>
+<label>Return <select id="which"><option>short</option><option>original</option></select></label>
+<label>Cell <input type="number" min="1" value="1" id="cell" style="width:90px;height:42px"></label>
+<p id="detail"></p><a href="short-cells.json">Short cells</a> · <a href="original-cells.json">Original cells</a> · <a href="exposure.json">All segment counts</a></details>
+</section>
+<section><h2>Road access on the ground</h2>
+<p>Only 04 and 05 intersect mapped roads. For all 23 qualifying stops in each of 18 layouts, even the shortest straight line to a road on the same holding is at least 2,179.03 m. The strongest small pair remains 04 + 09. It has lower staging terrain but its best possible private connection is 2,577.60 m.</p>
+<table><thead><tr><th>Lot</th><th>Gap to road</th><th>Road inside</th><th>Clear of easements</th></tr></thead><tbody id="lots"></tbody></table>
+<p>The old 2,307.98 m track crossed 13.27 m of mapped easement and stopped 1.51946 m from its designated contact. No adjoining lot fills the gap. The closest line to a different point on the road is 0.76501 m, entirely within 04 and the easement.</p>
+<p>Avoiding all three mapped easement layers gives a 2,113.15 m track from the original base and 2,823.93 m from the new one. Both leave a gap of 0.83287 m. The final sub-grid link remains unverified. Neither track meets 1,000 m.</p>
+<details><summary>Winter service by segment</summary>
+<p>North from 04, county maintenance does not confirm winter plowing on 650.94 m. Published state service covers the next 37.70 m. The southern route starts across a 784.09 m gap. High-clearance and four-wheel-drive warnings affect the first segment.</p>
+<table><thead><tr><th>South</th><th>Metres</th><th>Winter service</th></tr></thead><tbody id="winter"></tbody></table></details>
+</section>
+<section><h2>Land and capacity</h2>
+<p>Recorded type remains unknown. The six lots still share a complete cadastral comparison. The operating-area, club, subdivision, survey and IRS checks found no direct match. No building or high-value flags surfaced. OpenSkiMap cannot clear indirect control. The Montana corporate affiliation check remains on the manual list.</p>
+<p>Private access rights, reservations, deed and land-swap limits and conservation terms remain unresolved. The exchange and acquisition layers had no intersection. Historical patent indicators do not prove title. Four listing snapshots had zero hits within 250 m. Sale status is unknown.</p>
+<p>At four guests and six laps daily without refill, the pair gives 4.317 days and the original trio 4.516. Lot 03 adds capacity but leaves the gap unchanged. Both support three to four days. Five days would require more snow or lighter use. The nearest depth-gain interval averages 14.17 days.</p>
+</section>
+<section><h2>All 35 layouts</h2>
+<p>Six lots, 44 directed neighbour checks. All public overlaps retained under the 5 m depth and width rule. Eighteen layouts containing 09 share the same 23 qualifying stops from 1,137 endpoints dropping at least 150 m. The other 17 lack a 150 m descent. The road limit has no discretion.</p>
+<details><summary>23 stops and 16 near misses on 09</summary><p>Every in-range stop with at least 145 m drop. Negative margins remain below threshold.</p><table><thead><tr><th>Drop m</th><th>Road m</th><th>Margin m</th></tr></thead><tbody id="stops"></tbody></table></details>
+<p><small>Keep and Pass store a local reading list only. Neither changes a site verdict.</small></p>
+<div id="cards"></div></section>
+<footer><b>Evidence</b><p id="links"></p></footer>
+</main>
+<script src="review.js"></script>
+</html>
