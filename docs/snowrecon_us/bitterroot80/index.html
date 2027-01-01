@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitterroot · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<header><small>SNOWRECON &nbsp; / &nbsp; 31 DEC 2026 &nbsp; / &nbsp; PARTIAL COVERAGE</small>
+<h1>Bitterroot forest parcels</h1>
+<p>Idaho County and Ravalli County · 10 blocks · 13 layouts measured on native 1 m lidar. One discretion review. No new passes.</p>
+<p>The best return fell <b>2.030029296875 m</b> short of 150 m. Both same-owner neighbours touch only at a point. Resort affiliation and legal winter access remain unresolved.</p>
+<details><summary>Search coverage and evidence</summary>
+<p>40,107 paths across 244 cores. The search set aside 2,260 prior paths and checked 747 lines with private-land gaps. All 12 northern windows were rechecked. Their missing cells are outside Idaho. Kenai has 1,281 qualifying fits and zero mapped lidar hits. AK-0 remains unverified.</p>
+<div id="links"></div></details>
+<p>Keep and Pass save personal choices on this device. They do not change the terrain assessment. Pin links open a specific layout.</p></header>
+<main></main>
+<aside><strong>Other holds</strong>
+<p>Flathead 07370203301010000 from <a href="../west79/index.html#MT-847C2E2DD83EEFA5">#591</a> remains a five-station floor near miss. The terrain-only return was 145.01220703125 m, short by 4.98779296875 m.</p>
+<div id="holds"></div></aside>
+<script>
+const links=['README.md','report.json','neighbours.json','handoff.json','near.json','verify.json','calibration.json','windows.json','ID.json.gz','MT.json.gz','ID-parcels.json','MT-parcels.json','citations.json','excluded.json','initial.json','border.json','retry.json','kenai.json','run.json'];
+document.querySelector('#links').innerHTML=links.map(x=>'<a href="'+x+'">'+x+'</a>').join(' ');
+const yn=x=>x==null?'unknown':x?'yes':'no';
+function travel(d){
+ return `Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}`;
+}
+function map(r){
+ const paths=[r.cat,r.return].map(x=>x.line.polyline),all=paths.flat();
+ const x0=Math.min(...all.map(p=>p[0])),y0=Math.max(...all.map(p=>p[1])),c=Math.cos(y0*Math.PI/180);
+ const xy=paths.map(path=>path.map(([x,y])=>[(x-x0)*c,y0-y]));
+ const w=Math.max(...xy.flat().map(p=>p[0])),h=Math.max(...xy.flat().map(p=>p[1])),scale=Math.min(280/w,125/h);
+ return '<svg viewBox="0 0 300 145" role="img" aria-label="Cat route in green and return in orange, north up">'+xy.map((path,i)=>`<polyline fill="none" stroke="${i?'#b45214':'#11695e'}" stroke-width="${i?2.5:4}" points="${path.map(([x,y])=>[(150+(x-w/2)*scale).toFixed(2),(72+(y-h/2)*scale).toFixed(2)].join(',')).join(' ')}"/>`).join('')+'</svg>';
+}
+async function show(){
+ const rows=await (await fetch('report.json')).json();
+ for(const [id,v] of Object.entries(rows)){
+  if(!v.lidar){
+   if(v.land==='operating land review')document.querySelector('#holds').insertAdjacentHTML('beforeend',`<p>${v.lots.join(' + ')} · operating Nordic trail review. The 25 m buffer overlaps ${v.rule10[0].map.overlap_m2} m². Resort boundary unknown.</p><p>${travel(v.getting_there_km)}</p>`);
+   continue;
+  }
+  const l=v.lidar,d=v.outcome==='discretion',card=document.createElement('article');
+  card.id=id;
+  card.innerHTML=`<small>${v.state==='MT'?'RAVALLI · MT':'IDAHO COUNTY · ID'} / ${d?'DISCRETION REVIEW':'BELOW THRESHOLD'}</small>
+  <h2>${l.return_m} m return</h2><b>${-l.margin_m} m short</b><p>${v.lots.join(' + ')}</p>
+  ${map(l.routes)}<small style="color:#11695e">Cat route</small> · <small>Return</small> · north up
+  <p>Vertical above floor ${l.vertical_m} m · ${l.days} days</p>
+  <p>Missed gates · ${Object.keys(l.gates).filter(k=>!l.gates[k].pass).join(', ')}</p>
+  <details><summary>Snow, steep terrain and access</summary>
+  <p>Floor ${v.fit.floor_m} m · n ${v.fit.n} · r² ${v.fit.r2}</p>
+  <p>Above 35° · ${l.steep_pct}% · longest section ${l.steep_max_run_m} m. Avalanche exposure above return ${l.exposure.avalanche_exposure.area_m2} m².</p>
+  <p>Avoids sustained steep terrain · cat ${yn(l.routes.cat.clear)} · return ${yn(l.routes.return.clear)}</p>
+  <p>Road gap ${l.road_m} m · return end ${v.base_gap_m} m from road.</p>
+  ${v.rule10.map(t=>`<p>${t.recorded_class.replaceAll('_',' ')} · improved ${yn(t.improved)} · high value ${yn(t.high_value)} · subdivision ${yn(t.subdivision)}. Ski map gap ${t.map.gap_m} m.</p>`).join('')}
+  <p>Affiliation, deed limits, winter access and sale status unknown. ${d?'NCED and PAD-US easements each mapped 0 m². Statewide verification unavailable.':'Easement status unknown.'}</p>
+  <p>${travel(v.getting_there_km)}</p></details>
+  <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`;
+  const key='bitterroot80:'+id;
+  const mark=()=>card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===localStorage.getItem(key))));
+  card.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(key,b.textContent);mark()});
+  mark();document.querySelector('main').append(card);
+ }
+ function pin(){
+  document.querySelector('article.pinned')?.classList.remove('pinned');
+  const selected=document.getElementById(location.hash.slice(1));
+  if(selected?.matches('article')){
+   selected.classList.add('pinned');
+   selected.scrollIntoView();
+  }
+ }
+ addEventListener('hashchange',pin);
+ pin();
+}
+show();
+</script></html>
