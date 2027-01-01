@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit and Nevada · SnowRecon</title>
+<style>
+body{overflow-wrap:anywhere;background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / SUMMIT · 1 JAN 2027</small>
+<h1>CD-729 · Rule 10 unresolved</h1>
+<p>One ranch entity in the 2024 records for all nine lots. No direct match to operating parcels, the Cache exclusion or 82 Utah controls. No linked subdivision found. 72 incomplete comparisons, current control and official boundaries remain open.</p>
+<p>Building evidence conflicts on CD-729. The county shows no improvement value, but mapped footprints cover 164.59 m².</p>
+<a href="../discretion-ut/summit-CD-729.md">Dossier</a> · <a href="../manual-batch/ut-nv.md">Unsent checks</a> · <a href="../../../data/ut97/review.json">Evidence</a></header>
+<h2>Where the return ends</h2>
+<p>CD-726 adds 30.43310546875 m of return. CD-738 reaches a road, though the three-lot return still ends 2.68 km from it. No winter connection is established. All layouts are held.</p>
+<details><summary>Nevada · 114 gaps checked, no new lidar blocks</summary>
+<p>Toiyabe had 119 preliminary paths touching added geometry and none survived the upper check. Santa Rosa had none. No retained private corridor in covered windows of either range. 113 windows still have gaps. Another 173 paths touching unidentified land in Independence and Jarbidge also stopped at the upper check.</p>
+<p>East Humboldt · pending_lidar_final on 1 January 2027. TNM lists no new product.</p><div id="gaps"></div></details>
+<p>All results remain diagnostic. Keep, Pass and Pin save personal notes on this device.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('ut97')||'{}');
+function routeMap(r){
+ const rings=r.outline.type==='Polygon'?r.outline.coordinates:r.outline.coordinates.flat();
+ const points=rings.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const west=Math.min(...xs),north=Math.max(...ys),cos=Math.cos(north*Math.PI/180);
+ const scale=Math.min(300/((Math.max(...xs)-west)*cos),230/(north-Math.min(...ys)));
+ const toPath=line=>'M'+line.map(([x,y])=>[10+(x-west)*cos*scale,10+(north-y)*scale].join(',')).join('L');
+ return `<svg role="img" aria-label="North up. Cat and return traces on the clipped private lot." viewBox="0 0 320 250" style="display:block;width:100%;background:#eff5f4;border-radius:12px">
+ <path d="${rings.map(ring=>toPath(ring)+'Z').join('')}" fill-rule="evenodd" fill="#cce2d6" stroke="#719788"/>
+ <path d="${toPath(r.routes.cat.line.polyline)}" fill="none" stroke="#005563" stroke-width="2.5"/>
+ <path d="${toPath(r.routes.return.line.polyline)}" fill="none" stroke="#b74a19" stroke-width="3"/>
+ <text x="265" y="26" fill="#123b40">N ↑</text></svg>
+ <div><b style="color:#005563">━ Cat</b> · <b style="color:#b74a19">━ Return</b> · Clipped footprint</div>`;
+}
+function show(d){
+ const rows=d.chosen.map(k=>[k,d.options[k]]);
+ const flag=x=>x===true?'yes':x===false?'no':'unknown';
+ document.querySelector('#gaps').innerHTML=d.nv.windows.map(w=>`<p>#${w.index} · ${w.range} · ${Object.entries(w.missing_by_county_m2).map(([c,v])=>c+' '+v+' m²').join(', ')} · remaining ${w.remaining_m2} m²</p>`).join('');
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value)continue;
+ const a=document.createElement('article'),f=r.fit,l=r.lidar,t=r.travel;
+ const terrain=l?.inputs?`<p>15–25° return ${l.inputs.return_15_25_m} m · vertical above floor ${l.inputs.vert_above_floor_m} m · ${l.gates.capacity.value} days.</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Exposure above return ${l.exposure.avalanche_exposure?.area_m2??'unknown'} m². Cat avoids sustained steep terrain ${flag(l.safe.cat)} · return ${flag(l.safe.return)}.</p>`:`<p>${l?.error||('Missing native cells · '+(l?.grid?.missing??'coverage pending'))}</p>`;
+ const records=r.parts.map(k=>{
+ const lot=d.lots[k],f=lot.flags;
+ return `<p>${k.split('|').pop()} · Built-on ${f.building} · High value ${flag(f.high_assessed_value)} · Ski map gap ${lot.ski_gap_m} m</p>`
+ }).join('')+`<p>Current title, winter rights and for-sale status unknown. ${id===d.chosen[0]?'Utah, NCED and PAD-US each show 0% mapped easement.':'Full layout easements unknown.'}</p>`;
+ a.innerHTML=`<small>${id.split('|')[1]} · 1 M REVIEW</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>
+ <p>Rule 10 · ${r.land} · no promotion</p>${records}<strong>${r.status.replaceAll('_',' ')}</strong>
+ ${routeMap(r)}
+ <p>Road gap from footprint ${l.inputs.road_m} m · from return end ${r.base_to_road_m} m. High point ${r.high_m} m · ${r.high_to_forest_m} m from forest. Below 15° · ${r.gentle_m2} m².</p>
+ <p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2} against 0.4.</p>${terrain}
+ <details><summary>Travel and gate margins</summary><p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ ${Object.entries(l?.gates||{}).map(([name,g])=>name+' · '+g.margin).join('<br>')}</details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('ut97',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML=Object.entries(d.options).filter(([k])=>!d.chosen.includes(k)).map(([k,v])=>`<p>${k} · ${v.status}</p>`).join('')+'<details><summary>Not a lead: resort or club land</summary>'+Object.entries(d.excluded).map(([k,ids])=>`<p>${k} · ${ids.join(', ')}</p>`).join('')+'</details>';
+}
+fetch('../../../data/ut97/review.json').then(r=>r.json()).then(show).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>
