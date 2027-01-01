@@ -25,3 +25,30 @@ or unresolved with reason. No policy or ranking changes. Cap new keys at
 1,500 native and 200 roads, with two GSI workers and 6 GiB minimum free.
 At most 20 distinct new free public sources. No registry, paid services,
 outreach or G空間. Stop on refusal.
+
+## Offline reproduction
+
+Use the lane 14 controls and lane 15 verified geometry and case caches.
+Run the lane 16 Python modules in order, with the same scratch and DEM
+cache variables as lane 15.
+
+1. Run bounds and groups. The one additional direct neighbour uses its
+   position in the frozen whole-lot stream and its normalized hash.
+2. Run roads once, then zone, fit and proof. The corridor is complete.
+   Beyond it the exact margin to the mapped network is distinct from
+   a minimum distance to a potentially closer, unobserved segment.
+3. Run queue, native and shrink. Preserve the request logs with the
+   frozen response cache. Never refresh empty receipts. A capped search
+   stays unresolved if all tested starts already miss live snow. Where
+   one lot clears terrain and road proof is unavailable, larger shrinking
+   subsets containing that lot are recorded as supersets.
+4. Run sources once. Run report with argument `common`, then without
+   arguments, then page. The checker needs only published products.
+   Pool references use the lane 15 JSON, pinned by digest. The site page
+   never loads that file. The Run 165 hash test uses its committed lot
+   keys and the inherited exclusion list.
+
+The immutable source is #708. Site geometry, native grids, road evidence
+and snow are independent. A missing road tile at the start supplies no
+positive distance bound. Count a known terrain failure only when every
+component fails. No inferred common control or title clearance.
