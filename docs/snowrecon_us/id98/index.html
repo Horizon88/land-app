@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho and Washington field notes · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+<style>
+header{max-width:none}header>p{max-width:46rem}
+header aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;padding:1.3rem}
+aside section{border-left:2px solid #84b598;padding-left:1rem}aside h2{font-size:1.65rem}
+article{display:flex;flex-direction:column;height:100%}article[hidden]{display:none}
+article p{margin:.42rem 0}nav{margin-top:auto;padding-top:1rem}
+h1{max-width:15em}label{display:inline-flex;gap:.65rem;align-items:center}article small{letter-spacing:.06em}
+</style>
+<header><small>SNOWRECON / FIELD NOTES · 1 JAN 2027</small>
+<h1>Idaho terrain and Washington parcels</h1>
+<aside>
+<section><small>BIG HOLE · 52 WINDOWS</small><h2>4 screened</h2>All four had full elevation coverage. No qualifying private returns. The other 48 had fewer than five snow stations.</section>
+<section><small>LEMHI &amp; CASSIA</small><h2>14 manual checks</h2>Ten Lemhi traces lack ownership evidence and four lack geometry. All 97 Cassia windows fell below five stations.</section>
+<section><small>KING COUNTY · WASHINGTON</small><h2>60 sites checked</h2>136 neighbor contacts across 18 distinct lots. Recorded ownership remains unknown. 293 sites remain in the queue.</section>
+</aside>
+<p>No new leads. No layout qualified for 1 m lidar. Keep and Pass save preferences on this device. Pin links to a card.</p>
+<details><summary>Evidence and limitations</summary>
+<a href="README.md">Method</a> <a href="summary.json">Controls and meter</a> <a href="windows.json">Big Hole</a> <a href="manual.json">Lemhi</a> <a href="cassia.json">Cassia</a> <a href="wa.json">King County</a> <a href="neighbours.json">Neighbors</a> <a href="tnm.json">Lewis and Pierce</a>
+</details>
+<p><label>Show <select><option value="screened">Screened windows</option><option value="Big">Big Hole</option><option value="Lemhi">Lemhi</option><option value="Cassia">Cassia</option><option value="King">King County</option><option value="saved">Saved choices</option><option value="all">All records</option></select></label></p>
+<p id="count" aria-live="polite"></p></header>
+<main></main>
+<script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+const yes=x=>x==null?'unknown':x?'yes':'no'
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='id98:'+id
+ article.id=id;article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${group==='Big'?'BIG HOLE':group.toUpperCase()} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('id98:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+async function show(){
+ const [big,manual,cassia,wa]=await Promise.all(['windows','manual','cassia','wa'].map(async name=>(await fetch(name+'.json')).json()))
+ for(const [group,rows] of [['Big',big],['Cassia',cassia.windows]]){
+  for(const [key,v] of Object.entries(rows)){
+   const c=v.coverage
+   card(group,key,v,`<h2>${v.counties?.join(' / ')??'Cassia'}</h2><p>Window ${key}</p><b>${v.fit.n} snow stations</b>
+   <p>r² ${v.fit.r2??'unknown'} · window estimate only</p>
+   <p>${c?c.valid+' of '+c.core_cells+' terrain cells · '+c.bottoms+' qualifying endpoints':'Below the five-station minimum. No corridor search.'}</p>`)
+  }
+ }
+ for(const [key,v] of Object.entries(manual))card('Lemhi',key,v,`<h2>Trace ${key}</h2><p>${v.polygons} intersecting polygons · ${v.outside_m} m outside</p><p>${v.drop_m} m coarse return · terrain evidence only</p>${travel(v.travel)}`)
+ for(const [key,v] of Object.entries(wa)){
+  const lots=Object.entries(v.lots)
+  card('King',key,v,`<h2>${lots.length} lots · ${Object.values(v.contacts).flat().length} contacts</h2>
+   <p>${lots.map(([i])=>i).join(' + ')}</p>
+   <b>${lots.filter(([,x])=>x.high_value).length} at $1 million or more</b>
+   <details><summary>Lot and operating checks</summary>${lots.map(([i,x])=>`<p>${i} · ${v.contacts[i].length} contacts · improved ${yes(x.improved)} · high value ${yes(x.high_value)} · ${x.land} · mapped gap ${x.map.gap_m??'unknown'} m</p>`).join('')}</details>${travel(v.travel)}`)
+ }
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+}
+show()
+</script></html>
