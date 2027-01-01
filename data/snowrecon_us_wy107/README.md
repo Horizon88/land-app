@@ -8,7 +8,7 @@ The register sorts by coarse return. The upper field records whether the upper t
 
 ## One station set
 
-The five qualifying GHCN records are USS0010F30S, USS0010F02S, USS0010F29S, USS0010F23S and USS0011F02S. The regression has r² 0.9895205550133657. The nearest sixth, USS0010G02S, lies 61.924480741523425–62.02696297551882 km from the released centroids and 61.81129053143425 km from the earlier single. A sixth unique, complete GHCN SNTL inside 60 km would be necessary. No station was added.
+The five qualifying GHCN records are USS0010F30S, USS0010F02S, USS0010F29S, USS0010F23S and USS0011F02S. The regression has r² 0.9895205550133657. The nearest sixth, USS0010F19S (506:WY:SNTL), lies 61.924480741523425–62.02696297551882 km from the released centroids and 61.81129053143425 km from the earlier single. A sixth unique, complete GHCN SNTL inside 60 km would be necessary. No station was added.
 
 R1/R2 diagnostic — not adopted — not a pass. Both fits appear beside each R0 result. The 1903.8568145907702 m crossing uses the five qualifying stations only. R0 vertical and capacity are unknown. The figures below use that diagnostic crossing.
 
