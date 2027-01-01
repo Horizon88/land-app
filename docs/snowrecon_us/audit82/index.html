@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRecon · Montana field review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#183730;font:16px/1.5 system-ui;overflow-wrap:anywhere}main{max-width:1120px;margin:auto;padding:20px}header{padding:26px 0}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(34px,6vw,62px)/1.06 Georgia}small,label{font-size:13px;letter-spacing:.04em}a{color:#145e50}strong{font-weight:650}button,input,select{font:inherit;padding:10px;border-radius:8px;border:1px solid #a8bbb4;background:#fff;color:inherit;max-width:100%}button,summary{cursor:pointer}button[aria-pressed=true]{background:#185245;color:white}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:14px}article,section{padding:18px;background:white;border:1px solid #d8e0da;border-radius:12px;margin-bottom:14px;min-width:0}article{margin:0}.pinned{border:2px solid #ae6b23}summary{color:#166453}pre{white-space:pre-wrap;font:13px/1.5 monospace}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:6px;border-bottom:1px solid #d6ded9}th:first-child,td:first-child{text-align:left}h3{font-size:18px}b{color:#91510e}#status{color:#943c21}@media(max-width:550px){table{font-size:12px}td,th{padding:4px}main{padding:13px}}
+</style>
+<main>
+<header><small>SNOWRECON　/　USA　·　82</small><h1>Montana field review</h1><p>Exact lots, winter terrain and gaps in the published record.</p><b>Evidence only · No promotions</b></header>
+<div id="status">Loading the ledgers…</div>
+<section id="summary"></section>
+<label for="view">Collection</label>
+<div class="bar"><select id="view"><option value="regional">New Montana layouts</option><option value="original">Reported-site replays</option><option value="audit">All reported lots</option></select><input type="search" id="q" placeholder="Lot, rank, site or decision" aria-label="Filter"><button id="reset">Clear</button></div>
+<p id="count"></p><div class="grid" id="cards"></div><div class="bar"><button id="more">Show more</button><button id="last">Last 18</button></div>
+<footer><p>Keep and Pass save a personal choice on this device. Pin creates a direct link. Exposure describes steep ground draining toward the return. It is not an avalanche forecast.</p>
+<a href="audit.json">Audit</a> · <a href="blocks.json">Reported blocks</a> · <a href="regional.json">Regional evidence</a> · <a href="../../../data/snowrecon_us_audit82/README.md">Method</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=async f=>{let res=await fetch(f+'.json');if(!res.ok)throw Error(f);return res.json()};
+const detail=(title,x)=>'<details><summary>'+title+'</summary><pre>'+esc(JSON.stringify(x,null,2))+'</pre></details>';
+const distance=t=>t?Object.entries(t).map(([k,v])=>k+' '+(v??'unknown')).join(' · '):'See cited source • distances unverified';
+Promise.all(['regional','blocks','audit'].map(get)).then(([d,b,a])=>{
+ $('status').hidden=true;
+ $('summary').innerHTML='<h2>Coverage</h2><p>'+d.prior+' → '+(d.prior+d.screened)+' of '+d.total+' Montana windows. '+d.pending+' remain in scope. Range labels approximate mountain groups using window centres and county coverage. Private counts are distinct parcels at the federal edge.</p><table><tr><th>Range</th><th>Scans</th><th>Paths</th><th>Private</th><th>Sets</th><th>1 m</th></tr>'+Object.entries(d.groups).map(([k,v])=>'<tr><td>'+esc(k)+'</td>'+['windows','kept','private','blocks','measured'].map(i=>'<td>'+(v[i]||0)+'</td>').join('')+'</tr>').join('')+'</table><p>Already cited in the Crazies · Sweet Grass trio, 482.558837890625 m return, steep terrain review.</p>'+detail('Benchmark and controls',d.benchmark)+detail('Operating areas',d.operating)+detail('Coverage and exclusions',d.scope);
+ const sets={regional:d.layouts,original:b.layouts,audit:a};let limit=18;const excluded=r=>r.land==='not a lead: resort or club land';
+ function render(pin=false){
+ const hash=location.hash.slice(1), [v,id]=hash.split('~');
+ if(pin&&sets[v]?.[id]){$('view').value=v;$('q').value=''}
+ const mode=$('view').value,term=$('q').value.toLowerCase();
+ let entries=Object.entries(sets[mode]).filter(([k,r])=>[k,r.site,r.decision,r.names,r.ranks,r.lots,r.scope,r.group].join(' ').toLowerCase().includes(term));
+ entries.sort(([x,l],[y,r])=>Number(excluded(l))-Number(excluded(r))||(pin&&mode===v?Number(y===id)-Number(x===id):0));
+ if(pin&&excluded(sets[v]?.[id]||{}))limit=-18;
+ $('last').hidden=limit<0||entries.length<=limit;
+ $('count').textContent=entries.length+' lot sets';$('more').hidden=entries.length<=limit;$('more').textContent=limit<0?'First 18':'Show more';
+ $('cards').innerHTML=(limit<0?entries.slice(limit):entries.slice(0,limit)).map(([k,r])=>{
+ const tag=mode+'~'+k, choice=localStorage.getItem('audit82/'+tag),m=r.measurement,f=r.fit;
+ const info=mode==='audit'?'<p>'+esc(r.replay_status||r.reason||'')+'</p>'+Object.entries(r.cells).map(([c,s])=>'<p><strong>'+c+'</strong> '+esc(s)+'</p>').join(''):m?'<p>Return <strong>'+m.return_m+' m</strong> · Above floor '+m.vertical_m+' m · Road '+m.road_m+' m</p><p>Over 35° '+m.pct_35p+'% · Longest '+m.steep_max_run_m+' m · Exposure '+(r.exposure?.area_m2??'unknown')+' m²</p><p>Cat route '+(m.cat_clear?'clear':'review')+' · Descent '+(m.return_line_clear?'clear':'review')+'</p>':'';
+ return '<article id="'+esc(tag)+'" class="'+(hash===tag?'pinned':'')+'"><small>'+esc(r.group||r.site||r.state)+' '+esc((r.ranks||[]).join(', '))+'</small><h3>'+esc(r.lots.join(' + ')||k)+'</h3><b>'+esc(excluded(r)?r.land:r.decision||r.scope)+'</b><p>'+esc(r.exclusion||r.land||'')+'</p>'+ (f?'<p>Floor '+(f.floor_m??'unknown')+' · n '+f.n+' · r² '+(f.r2??'unknown')+'</p>':'')+info+'<p>Getting there · km<br>'+esc(distance(r.travel_km||r.travel))+'</p>'+(mode==='audit'?'':'<p>Recorded class '+esc(r.recorded_class)+'. Deed, swap, easement, legal and winter access, sale and affiliation unknown.</p>')+detail('Evidence and sources',r)+'<div class="bar">'+(excluded(r)?[]:['Keep','Pass','Pin']).map(x=>'<button aria-pressed="'+(x===choice)+'">'+x+'</button>').join('')+'</div></article>'
+ }).join('');
+ if(pin&&hash)$(hash)?.scrollIntoView();
+ }
+ $('cards').onclick=e=>{if(e.target.tagName!=='BUTTON')return;let card=e.target.closest('article'),x=e.target.textContent;if(x==='Pin'){location.hash=card.id;return}localStorage.setItem('audit82/'+card.id,x);card.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===e.target))};
+ $('last').onclick=()=>{limit=-18;render()};$('more').onclick=()=>{limit=limit<0?18:limit+24;render()};$('reset').onclick=()=>{$('q').value='';render()};$('q').oninput=$('view').onchange=()=>{limit=18;render()};window.onhashchange=()=>render(true);render(true);
+}).catch(e=>{$('status').textContent='Unable to load evidence • '+e.message;throw e})
+</script></html>
