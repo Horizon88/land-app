@@ -76,6 +76,7 @@ def check():
     queue = c["order"] + l["growth"]
     assert len(l["results"]) == len(queue) and set(l["results"]) == {q["shape"] for q in queue}
     bytown = defaultdict(Counter)
+    gains = []
     for q in queue:
         out = l["results"][q["shape"]]
         bytown[q["k"]][out["verdict"]] += 1
@@ -87,13 +88,27 @@ def check():
         if "cap" in out:
             assert out["cap"]["available"] > out["cap"]["tested"] == len(out["votes"]) == 1000
             assert out["verdict"] in ("unresolved (search cap)", "pass", "road review")
-        if out["verdict"] == "fail":
+        if out["reason"] == "gain" and 0 < 80 - out["actual"] <= 5:
+            assert out["verdict"] == "discretion candidate, pending"
+            assert out["limit"] == 80 and out["margin"] == 80 - out["actual"]
+            gains.append(
+                dict(
+                    shape=q["shape"],
+                    k=q["k"],
+                    actual=out["actual"],
+                    margin=out["margin"],
+                    verdict=out["verdict"],
+                )
+            )
+        elif out["verdict"] == "fail":
             assert out["margin"] == abs(out["actual"] - out["limit"]) > 0
         elif out["verdict"] in ("pass", "road review"):
             assert out["reason"] == "rule-10 registry check pending"
         else:
             assert out["verdict"].startswith("unresolved") or out["verdict"] == "deferred"
         assert set(q["keys"]) - l["pins"].keys() == set(out.get("missing", []))
+    assert len(gains) == 20 and all(t["k"] == "15225" for t in gains)
+    assert d["gains"] == sorted(gains, key=lambda t: (t["margin"], t["shape"]))
     assert bytown == l["bytown"] and sum(bytown.values(), Counter()) == d["counts"]
     top = sorted((v["relative"], h) for h, v in l["results"].items() if v["verdict"] == "fail")[:20]
     primary = d["rows"][0]

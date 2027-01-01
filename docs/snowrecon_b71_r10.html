@@ -136,6 +136,15 @@
   <h1>Where a lift might fit</h1>
   <p id="counts"></p>
   <aside id="flag"></aside>
+  <details>
+    <summary id="gainTitle"></summary>
+    <p>
+      These sets stopped at lift gain. The other gates have not all been
+      checked. No exception has been granted. The ranked list below covers
+      confirmed misses separately.
+    </p>
+    <ol id="gains"></ol>
+  </details>
   <label for="pick">Survey result and nearest misses</label>
   <select id="pick"></select>
   <article>
@@ -230,6 +239,23 @@
         .map(([k, n]) => n.toLocaleString("en-US") + " " + k)
         .join(" · ") + " · Survey only. No lead until registry review.";
     $("flag").textContent = flag;
+    $("gainTitle").textContent =
+      data.gains.length + " lift gain near misses · 魚沼市 · pending";
+    for (const g of data.gains) {
+      const li = add(
+        $("gains"),
+        "li",
+        g.shape.slice(0, 12) +
+          " · " +
+          g.verdict +
+          " · lift gain " +
+          g.actual +
+          " m, " +
+          g.margin +
+          " m short of 80 m",
+      );
+      li.title = g.shape;
+    }
     const free = await (await fetch("snowrecon_b71_r10_free.json")).json();
     const evidence = $("evidence");
     add(

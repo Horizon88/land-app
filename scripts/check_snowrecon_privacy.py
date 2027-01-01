@@ -2219,7 +2219,7 @@ def check_b71_r10():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "52e0cdca93b2099cd5727cee67b08139a4c2090b1eb3e1ef0ddaa9a11bf914c4", "B71 large parcel survey")
+    require(digest.hexdigest() == "452778d65c0edd5012f03ec68088af700a45481afcabf517bf47178c0bf10ea3", "B71 large parcel survey")
 
 
 def check_b71_r9():

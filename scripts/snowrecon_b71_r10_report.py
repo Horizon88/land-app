@@ -119,6 +119,21 @@ def cards(top, c, roads):
     return rows
 
 
+def pending_gains(queue, ledger):
+    """Reclassify first-stop measurements without changing their native fingerprints."""
+    pending = []
+    towns = collections.defaultdict(collections.Counter)
+    for q in queue:
+        h = q["shape"]
+        t = ledger["results"][h]
+        if t["reason"] == "gain" and 0 < t["limit"] - t["actual"] <= 5:
+            t["verdict"] = "discretion candidate, pending"
+            pending.append(dict(shape=h, k=q["k"], **{j: t[j] for j in ("actual", "margin", "verdict")}))
+        towns[q["k"]][t["verdict"]] += 1
+    ledger["bytown"] = towns
+    return sorted(pending, key=lambda t: (t["margin"], t["shape"]))
+
+
 def publish():
     setup()
     c = read(CENSUS)
@@ -156,7 +171,6 @@ def publish():
     sources = warnings(rows)
     results = {}
     members = {}
-    bytown = collections.defaultdict(collections.Counter)
     keys = set()
     for k in sorted(set(q["k"] for q in queue)):
         hashes = ids(lots(k))
@@ -174,7 +188,6 @@ def publish():
             if d["verdict"] == "road pending":
                 assert primary["shape"] == h
                 d.update(verdict=prim, reason=primary["reason"])
-            bytown[k][d["verdict"]] += 1
             record = {
                 f: d[f]
                 for f in [
@@ -220,15 +233,16 @@ def publish():
         members=members,
         growth=growth,
         replay=read(T / "checked"),
-        bytown=bytown,
         warnings=sources,
         pins={k: hashfile(locate(k)) for k in sorted(keys | roadkeys) if locate(k).exists()},
         budget=budget,
     )
+    gains = pending_gains(queue, ledger)
     write(inp.B71_R10_LEDGER, inp.stamped(inp.B71_R10_LEDGER, ledger))
     assert hashfile(T / "fees") == "f5acd1f743201abb033f8192a1ff4452a54ac3808328fe49a579338cf145c069"
     data = dict(
         rows=rows,
+        gains=gains,
         caps=[dict(shape=h, **t["cap"]) for h, t in results.items() if "cap" in t],
         counts=collections.Counter(t["verdict"] for t in results.values()),
         budget=budget,

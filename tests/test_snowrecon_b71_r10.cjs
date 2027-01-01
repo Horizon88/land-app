@@ -42,6 +42,15 @@ async function test(engine, width) {
       /Otari terrain passes.*on hold/,
     );
     assert.doesNotMatch(await page.innerText("body"), /Edmund|¥/);
+    await page.locator("#gainTitle").click();
+    const gainRows = await page.locator("#gains li").allInnerTexts();
+    assert.equal(gainRows.length, 20);
+    data.gains.forEach((g, i) => {
+      assert(gainRows[i].includes(g.shape.slice(0, 12)));
+      assert(gainRows[i].includes(g.margin + " m short of 80 m"));
+      assert(gainRows[i].includes("discretion candidate, pending"));
+    });
+    await page.locator("#gainTitle").click();
     await page.locator("#free summary").click();
     const evidence = await page.innerText("#evidence");
     for (const word of [
