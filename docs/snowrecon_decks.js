@@ -17,8 +17,9 @@ export const regions = {
   'b71-formerski':'Honshu · Former ski areas',
   'hok-b71':'Hokkaido · Steep belt survey',
   'r145':'Hokkaido · Snow agreement misses',
+  'r160':'Hokkaido · Within 1 km',
   'r159':'Japan · Coverage audit',
-  'r158':'Road review · awaiting Edmund',
+  'r158':'Road review with penalty',
   'r157':'Hokkaido lift resolution',
   'r156':'Hokkaido adjoining lots',
   'r155':'Hokkaido archive review',
@@ -69,6 +70,7 @@ japan.add('hok-b71');
 japan.add('b71-formerski');
 japan.add('r145');
 japan.add('r149');
+japan.add('r160');
 japan.add('r159');
 japan.add('r158');
 japan.add('r157');
@@ -158,6 +160,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON), ...await (await import('./snowrecon_hok_b71_r5.js')).cards(readJSON), ...await (await import('./snowrecon_b71_r9.js')).cards(readJSON,true)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
+    if(tab==='r160') return (await import('./snowrecon_r160.js')).cards(readJSON);
     if(tab==='r159') return (await import('./snowrecon_r159.js')).cards(readJSON);
     if(tab==='r158') return (await import('./snowrecon_r158.js')).cards(readJSON);
     if(tab==='r157') return (await import('./snowrecon_r157.js')).cards(readJSON);

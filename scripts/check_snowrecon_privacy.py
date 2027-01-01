@@ -2079,6 +2079,17 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_r160():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js", "_census.json"):
+        path = DOCS / ("snowrecon_r160" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "46970c78cd2043807a8fe1239f162097dc2499b9775e1561edc7e93b6bcfa796", "Run 160 evidence")
+
+
 def check_r159():
     import hashlib
     digest = hashlib.sha256()
@@ -2098,7 +2109,7 @@ def check_r158():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "e45d06320ff3cbaf1c34ed45fb7fd25346eee29fc1ae53c1ac00fb75770f1230", "Run 158 evidence")
+    require(digest.hexdigest() == "c0358bbe0c53a991fd02fa872194a8977ce3e499f97613708ce01591e4578224", "Run 158 evidence")
 
 
 def check_r157():
@@ -3855,6 +3866,7 @@ def main():
     check_r148()
     check_r149()
     check_r150()
+    check_r160()
     check_r159()
     check_r158()
     check_r157()

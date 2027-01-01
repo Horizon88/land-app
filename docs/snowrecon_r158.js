@@ -10,7 +10,7 @@ export async function cards(readJSON) {
       cf: "Japan",
       rg: "Hokkaido",
       a: x.town,
-      name: x.town + " · " + x.status,
+      name: x.town + " · " + "road review with penalty",
       lat,
       lon,
       members,
@@ -21,8 +21,9 @@ export async function cards(readJSON) {
         lot_count: x.count,
         needs: [],
         amxLines: [
-          x.status,
+          "road review with penalty",
           "Run 158 · survey only · no lead",
+          "Road penalty " + (x.road - 1000) + " m over 1,000 m",
           "Confirmed public road " +
             x.road +
             " m · legal access and plowing unknown",

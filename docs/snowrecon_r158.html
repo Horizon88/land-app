@@ -179,10 +179,10 @@
   <header id="edmund">
     <small class="tag">SnowRecon · Run 158　/　Decision packet</small>
     <h1>Hokkaido road review</h1>
-    <strong>road review — awaiting Edmund</strong>
+    <strong>road review with penalty</strong>
     <p>
       227 configurations across three sites. None meets the 1,000 m confirmed
-      public-road limit. No promotion, purchase or registry request.
+      public-road limit. Each extra metre counts against the site. None is a lead. No paid lookup unless free checks resolve access, snow and resort interests first.
     </p>
     <nav>
       <a href="#top">First five</a><a href="#scenarios">Sensitivity</a
@@ -251,10 +251,10 @@
     </details>
   </section>
   <section id="questions">
-    <small class="tag">03　/　Open decisions</small>
-    <h2>Questions for Edmund</h2>
+    <small class="tag">03　/　Survey policy</small>
+    <h2>Settled decisions and remaining questions</h2>
     <p>
-      Data for Edmund; no recommendation to relax. 小樽 waits. 伊達 stays on
+      The 1,000 m limit stands. 小樽 waits. 伊達 stays on
       hold. 壮瞥町 · Run 141 evidence Below floor.
     </p>
     <ol id="qs"></ol>
@@ -370,7 +370,7 @@
       .map(
         ([n, q, e]) =>
           "<li>" +
-          q +
+          ({546:"小樽 stays on wait. No paid lookup.",552:"伊達 stays on hold.",580:"Only a confirmed public road within 1,000 m clears the gate."}[n] || q) +
           ' <a href="https://github.com/Horizon88/land-app/pull/' +
           n +
           '">#' +
@@ -408,6 +408,7 @@
         "Difference / lower / lapse":
           [x.snow.difference, x.snow.lower, x.snow.lapse].join(" / ") + " cm",
         "Lift base": x.point[1]+" N, "+x.point[0]+" E",
+        "Road penalty": (x.road-1000)+" m over the 1,000 m limit",
         "Confirmed road": x.road + " m"+(x.excludedStation?" · excluded station "+x.excludedStation.road+" m":""),
 
         OSM: Array.isArray(x.osm)
@@ -450,7 +451,7 @@
         "<h3>" +
         title(x) +
         "</h3><strong>" +
-        x.status +
+        "road review with penalty · never a lead" +
         "</strong><dl>" +
         Object.entries(fields)
           .map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>")
@@ -496,7 +497,7 @@
         runout: x.runout,
         screen: x.screen,
       });
-      $("raw").textContent = fmt(x);
+      $("raw").textContent = fmt({...x,status:"road review with penalty",penaltyM:x.road-1000});
       document.body.dataset.ready = id;
       if (jump) {
         history.replaceState(null, "", "#" + id);

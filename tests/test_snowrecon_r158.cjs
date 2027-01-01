@@ -40,6 +40,8 @@ async function test(engine, width) {
     await page.reload();
     await ready(first);
 
+    assert(!(await page.innerText("body")).includes("awaiting Edmund"));
+    assert((await page.innerText("#info")).includes(String(data.rows[first].road - 1000)));
     assert.equal(await page.locator("#pick option").count(), 227);
     assert.equal(await page.locator("#packet tbody tr").count(), 5);
     assert.equal(await page.locator("#atlas tbody tr").count(), 9);
@@ -73,7 +75,7 @@ async function test(engine, width) {
       );
       assert(
         (await page.innerText("#info")).includes(
-          "road review — awaiting Edmund",
+          "road review with penalty",
         ),
       );
     }
