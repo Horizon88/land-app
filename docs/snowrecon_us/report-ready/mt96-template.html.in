@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallatin 96 · Short return and access</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#183934;font:16px/1.56 system-ui,sans-serif;overflow-wrap:anywhere}
+main{margin:auto;max-width:800px;padding:clamp(16px,4vw,42px)}
+header{font-size:12px;letter-spacing:2px;font-weight:750}article{margin:1em 0 2.5em;background:#123b37;padding:clamp(16px,3vw,30px);border-radius:15px;color:#fff}
+h1{font:normal clamp(24px,4vw,35px)/1.15 Georgia,serif;margin:0}h2{padding-top:1em;border-top:1px solid #bfcfc6;margin:1.6em 0 .55em;font:600 24px/1.2 Georgia,serif}
+a{color:#116456;text-underline-offset:3px}article a{color:#c1ebd9}article p:first-of-type{font-size:13px;color:#efcc88}
+table{border-collapse:collapse;font-size:clamp(12px,2vw,15px);width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 5px;vertical-align:top;text-align:left;border-bottom:1px solid #bfcfc6}th{background:#dfeae2}td{max-width:30vw}
+figure{margin:1.5em 0}figcaption{font-size:13px;margin-top:8px}figure div{display:flex;height:18px;overflow:hidden;border-radius:4px;background:#89bbac}figure b{background:#f3ca7e;width:20.27%}
+button{font:inherit;border:1px solid #97bbac;color:inherit;background:none;padding:9px 18px;border-radius:30px;margin-right:8px;min-height:44px;cursor:pointer}button[aria-pressed=true]{color:#123b37;background:#c1ebd9}
+small{display:block;margin-top:8px;color:#c1ebd9}
+</style>
+<main><header>SNOWRECON / MT96 &nbsp; · &nbsp; 04 + 09</header>
+<article>
+<!--intro-->
+<figure><div><b></b></div><figcaption>Mapped gap 784.09 m &nbsp;·&nbsp; 158.93 m on 09 (gold) and 625.16 m on exempt land (green). Public passage unknown on both.</figcaption></figure>
+<button aria-pressed="false">Keep</button><button aria-pressed="false">Pass</button><small>Private bookmark on this device only</small>
+</article>
+<!--body-->
+</main>
+<script>
+const key='snowrecon:mt96:04+09:bookmark';
+function mark(value){
+  for(const button of document.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.textContent===value));
+  }
+}
+try{mark(localStorage.getItem(key))}catch{}
+for(const button of document.querySelectorAll('button')){
+  button.onclick=()=>{
+    const value=button.getAttribute('aria-pressed')==='true'?'':button.textContent;
+    mark(value);
+    try{localStorage.setItem(key,value)}catch{}
+  };
+}
+</script></html>
