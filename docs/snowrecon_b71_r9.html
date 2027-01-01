@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Former ski hills · SnowRecon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 820px;
+      padding: 18px;
+      background: #f5f6ef;
+      color: #172f33;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+    header {
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #526461;
+    }
+    section,
+    details {
+      padding: 14px;
+      background: white;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    a {
+      color: #056569;
+    }
+    select,
+    button {
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #b7c8c6;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      width: auto;
+      margin: 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #173f43;
+      color: white;
+    }
+    svg {
+      background: #ecf1f0;
+      width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    li {
+      margin-bottom: 7px;
+    }
+    small {
+      color: #506565;
+    }
+    ol,
+    ul {
+      padding-left: 22px;
+    }
+    #summary {
+      font-weight: 650;
+    }
+    path {
+      vector-effect: non-scaling-stroke;
+    }
+    #key {
+      border-left: 5px solid;
+      padding-left: 10px;
+    }
+  </style>
+  <header>SnowRecon / Japan · Survey 09</header>
+  <h1>Can the old hill fit on five lots?</h1>
+  <p id="counts"></p>
+  <label for="pick">Explore a search area</label
+  ><select id="pick"></select>
+  <section>
+    <h2 id="title"></h2>
+    <p id="key"></p>
+    <p id="summary"></p>
+    <a id="open">Open in Plot Swipe →</a>
+    <svg
+      viewBox="0 0 600 410"
+      role="img"
+      aria-label="Survey window and mapped features, north up"
+    ></svg>
+    <div id="buttons"></div>
+    <p id="hint"></p>
+    <small
+      >North up · violet lot outlines · dashed search window · teal remaining
+      land · red exclusions · orange lift · purple return · blue confirmed road.
+      The road segment shows proximity only. Access rights and winter plowing
+      are unknown.</small
+    >
+    <div id="facts"></div>
+    <a id="prior">Closure evidence and original map →</a>
+  </section>
+  <details open>
+    <summary>Land removed and remaining</summary>
+    <div id="land"></div>
+  </details>
+  <details>
+    <summary>Lift and return measurements</summary>
+    <div id="lines"></div>
+  </details>
+  <details>
+    <summary>Resorts, buildings and access</summary>
+    <div id="checks"></div>
+  </details>
+  <details>
+    <summary>Getting there · straight line from mapped centre</summary>
+    <ul id="travel"></ul>
+    Road travel distances unknown.
+  </details>
+  <details>
+    <summary>All windows by relative shortfall</summary>
+    <p>
+      Known misses are ordered by the fraction of the limiting threshold missed.
+      Different tests use different units. Missing terrain and wholly excluded
+      areas come last.
+    </p>
+    <ol id="rank"></ol>
+  </details>
+  <details>
+    <summary>Archive and DEM1A gaps</summary>
+    <p><span id="totals"></span></p>
+    <ul id="archive"></ul>
+    <ul id="gaps"></ul>
+    <p>
+      Cached tile sizes include empty responses. Route gaps mark the affected
+      search window when individual missing pixels are unknown.
+    </p>
+  </details>
+  <details>
+    <summary>How to read these results</summary>
+    <p>
+      We expanded 86 short drainage windows to 3 km, crossing minor roads and
+      shallow stretches shorter than 50 m. A major road, sustained break or the
+      valley floor can stop a window earlier. Coarse elevations set boundaries
+      only. Missing road tiles can extend a window. The 86 windows gained
+      3,320.16 ha before masks and retain 2,335.52 ha. No prefectural elevation
+      cutoff was available for ordering Honshu, so the search weighted base
+      elevation alongside vertical. The snow gate is unchanged.
+    </p>
+    <p>
+      We checked all connected sets through five lots, including one- and
+      two-lot additions. The ledger records lot indices, inset span and native
+      relief ceiling in metres. Unknown relief never eliminates a set. No usable
+      line means no parcel return measurement. Cross-slope on a lift is a
+      separate limit from steep ski terrain. Cat routes and runout were not
+      assessed because no lot set qualified.
+    </p>
+    <p>
+      At Yuzawa the earlier long return failed coverage. We tested 32,288
+      connected alternatives against two necessary conditions. Even a generous
+      elevation range including an 18 m halo has to reach 145 m. A straight lift
+      needs 300 m inside a 10 m inset. The lane 8 ledger lists lot indices,
+      first stop, inset span and relief ceiling in metres in that order. The
+      larger proportional deficit determines rank.
+    </p>
+    <p>
+      Hokkaido uses G02-12. Honshu uses G02-22 v2. Only a tested lift base can
+      clear the terrain gates. Other distances and snow values describe the
+      mapped centre or station. Missing DEM1A pixels are never filled. Return
+      tests require 12 of 16 votes, median 150 m and p25 135 m. A single deficit
+      of at most 5 m requires all other gates. The 145 m minimum relief already
+      includes that allowance.
+    </p>
+    <p>
+      <span id="budget"></span> Public roads use GSI gate classes only. Unproven
+      distances show bounds from the nearest untested tile. No access is
+      inferred from a track. No registry activity or grouping by title. US
+      diligence and lidar rules apply to US sites only.
+    </p>
+    <p>
+      Archive matches require the filename, byte count and SHA-256 together. The
+      local scan reported 647 diagnostics on inaccessible or changing paths.
+      Missing means no readable local match was found.
+    </p>
+    <a href="snowrecon_b71_r9.json">Results</a> ·
+    <a href="snowrecon_b71_r7_archives.json">Archive pins</a> ·
+    <a href="snowrecon_b71_r8_lots.json">Hill parcels</a> ·
+    <a href="snowrecon_b71_r8_sets.json">Lot index</a> ·
+    <a href="snowrecon_b71_r8_census.json">Prior catchments</a> ·
+    <a href="snowrecon_b71_r9_windows.json">Expanded windows</a> ·
+    <a href="snowrecon_b71_r9_ledger.json">Native trials and source hashes</a>
+  </details>
+
+  <p>
+    The criteria are Edmund's. These would need G空間 or a registry map; whether
+    to pursue them is Edmund's call.
+  </p>
+  <script type="module">
+    import { road } from "./snowrecon_b71_r7.js";
+    import { describe, caveat } from "./snowrecon_b71_r9.js";
+    const $ = (id) => document.getElementById(id),
+      add = (parent, tag, value) => {
+        const el = document.createElement(tag);
+        el.textContent = value;
+        parent.append(el);
+        return el;
+      };
+    const [data, old, archive, census, prior, expanded] = await Promise.all(
+      [
+        "b71_r9",
+        "b71_r6",
+        "b71_r7_archives",
+        "b71_r8_census",
+        "b71_r7",
+        "b71_r9_windows",
+      ].map((k) => fetch("snowrecon_" + k + ".json").then((r) => r.json())),
+    );
+    Object.assign(census.rows, expanded.rows);
+    const byId = new Map(data.rows.map((d) => [d.id, d])),
+      seeds = new Map(old.cards.map((x) => [x.id, x]));
+    $("counts").textContent =
+      "153 hills and the closed Yuzawa search. Four terrain results, zero qualifying sites. " +
+      Object.entries(data.counts)
+        .map(([k, v]) => v + " " + k)
+        .join(" · ") +
+      ". No road reviews or leads.";
+    $("budget").textContent =
+      data.budget.dem +
+      " new DEM1A keys and " +
+      data.budget.road +
+      " road keys.";
+    for (const d of data.rows) {
+      const p = census.rows[d.id];
+      const ref = prior.rows.find((row) => row.id === d.id);
+      d.land = p?.land || ref.land;
+      const x = seeds.get(d.id);
+      if (p) x.window = p.window;
+      else {
+        d.lift = ref.lift;
+        d.vote = ref.vote;
+      }
+    }
+    for (const d of data.rows)
+      add($("pick"), "option", seeds.get(d.id).name + " · " + d.verdict).value =
+        d.id;
+    for (const k of data.ranking) {
+      const d = byId.get(k),
+        x = seeds.get(k),
+        li = add($("rank"), "li", "");
+      add(
+        li,
+        "a",
+        x.name +
+          " · " +
+          (x.pref === "01"
+            ? x.band * 10 + "–" + (x.band * 10 + 10) + " km"
+            : "JP-" + x.pref),
+      ).href = "#" + k;
+      add(
+        li,
+        "div",
+        d.verdict +
+          " · " +
+          d.archive +
+          " · " +
+          road(d) +
+          " · " +
+          (expanded.rows[k] ? "expanded" : "prior window") +
+          " · " +
+          Object.entries(d.land.layers)
+            .map(([k, l]) => k + " " + l.ha + " ha")
+            .join(", ") +
+          " · View " +
+          (x.view?.clear.join(", ") || "none recorded") +
+          " · " +
+          d.reason +
+          (d.margin != null
+            ? " · " +
+              d.margin +
+              d.unit +
+              " (" +
+              (100 * d.relative).toFixed(3) +
+              "%)"
+            : ""),
+      );
+    }
+    const missing = data.rows.filter(
+      (d) => d.archive !== "now usable" || d.verdict.includes("unplaced"),
+    );
+    const gaps = data.rows.filter((d) => d.gap);
+    $("totals").textContent =
+      missing.length +
+      " hills with archive or placement gaps. " +
+      gaps.length +
+      " hills with coverage, route or snow gaps, including partial coverage off a measured route.";
+    for (const d of missing) {
+      const town = archive.towns[d.code];
+      add(
+        add($("archive"), "li", ""),
+        "a",
+        seeds.get(d.id).name +
+          " · " +
+          (d.parcel ? "unplaced" : d.archive) +
+          " · " +
+          (town?.choices
+            .map(
+              (f) =>
+                f +
+                " · " +
+                (archive.pins[f]?.[0]?.size ?? "unknown") +
+                " bytes",
+            )
+            .join(", ") || "file unknown"),
+      ).href = "#" + d.id;
+    }
+    for (const d of gaps)
+      add(
+        add($("gaps"), "li", ""),
+        "a",
+        seeds.get(d.id).name +
+          " · " +
+          d.gap.kind +
+          " · " +
+          d.gap.pixels +
+          " missing pixels · " +
+          d.gap.void +
+          " void routes · " +
+          d.gap.bytes +
+          " cached bytes",
+      ).href = "#" + d.id;
+    let evidence;
+    function parcelDetails(id) {
+      const box = add($("land"), "details", "");
+      add(
+        box,
+        "summary",
+        "Every checked lot and building stop · load evidence (12 MB)",
+      );
+      box.ontoggle = async () => {
+        if (!box.open) {
+          box.querySelector(".retry")?.remove();
+          return;
+        }
+        if (box.querySelector("ol")) return;
+        const list = add(box, "ol", "Loading…");
+        try {
+          evidence ??= fetch("snowrecon_b71_r9_ledger.json").then((r) =>
+            r.json(),
+          );
+          const a = (await evidence).bounds[id];
+          list.replaceChildren();
+          for (const [key, t] of Object.entries(a.lots)) {
+            const layers = Object.entries(t.layers).map(
+              ([name, l]) =>
+                name + " " + l.m2 + " m²" + (l.strip ? " (strip)" : ""),
+            );
+            add(
+              list,
+              "li",
+              key.slice(0, 12) +
+                " · " +
+                (t.member ? "intersects" : "neighbour at " + t.gap + " m") +
+                " · " +
+                t.area +
+                " m²" +
+                (t.strip ? " (strip)" : "") +
+                " · " +
+                (t.stop
+                  ? "stopped by " + t.stop
+                  : "eligible #" + a.ids.indexOf(key)) +
+                " · route distance " +
+                t.routeM +
+                " m · lift " +
+                t.liftM +
+                " m · return " +
+                t.returnM +
+                " m" +
+                (layers.length ? " · " + layers.join(", ") : ""),
+            );
+          }
+        } catch {
+          list.textContent = "Evidence unavailable. Reopen to retry.";
+          evidence = null;
+          list.className = "retry";
+        }
+      };
+    }
+    function render() {
+      const d = byId.get(location.hash.slice(1)) || data.rows[0],
+        x = seeds.get(d.id),
+        r = d.road;
+      const color = d.parcel
+        ? "#066456"
+        : d.verdict === "fail"
+          ? "#b83a2e"
+          : d.verdict === "no remaining footprint"
+            ? "#535b61"
+            : "#996303";
+      for (const k of [
+        "buttons",
+        "hint",
+        "land",
+        "checks",
+        "travel",
+        "facts",
+        "lines",
+      ])
+        $(k).replaceChildren();
+      $("pick").value = d.id;
+      $("title").textContent = x.name;
+      $("key").style.borderColor = color;
+      $("key").textContent = d.verdict + " · " + caveat;
+      const [, summary, ...facts] = describe(d);
+      $("summary").textContent = summary;
+      for (const s of facts) add($("facts"), "p", s);
+      $("open").href =
+        "index.html?plot=" +
+        d.id +
+        "#snowrecon-" +
+        (x.pref === "01" ? "hok-b71" : "b71-formerski");
+      $("prior").href = "snowrecon_b71_r6.html#" + d.id;
+      add(
+        $("land"),
+        "p",
+        "Window · " +
+          d.land.original +
+          " ha. Remaining · " +
+          d.land.ha +
+          " ha.",
+      );
+      for (const [name, v] of Object.entries(d.land.layers))
+        add($("land"), "p", name + " · " + v.ha + " ha removed");
+      if (Math.abs(d.land.projectionResidualM2) > 0.000001)
+        add(
+          $("land"),
+          "p",
+          "Projecting split edges leaves a rounding difference of " +
+            d.land.projectionResidualM2 +
+            " m². The original map pieces fit together without gaps or overlap.",
+        );
+      const hill = expanded.rows[d.id];
+      if (hill)
+        add(
+          $("land"),
+          "p",
+          "Expanded window · gained " +
+            hill.gainedHa +
+            " ha before masks · net change " +
+            hill.netHa +
+            " ha.",
+        );
+      if (d.gap)
+        add(
+          $("facts"),
+          "p",
+          d.gap.pixels +
+            " missing pixels · " +
+            d.gap.void +
+            " unresolved routes · " +
+            d.gap.bytes +
+            " cached bytes.",
+        );
+      if (d.blocks)
+        add(
+          $("lines"),
+          "p",
+          "All 2,367 fits exhausted. Additional batches of " +
+            d.blocks.join(", ") +
+            ".",
+        );
+      if (d.parcel) {
+        const p = d.parcel;
+        add(
+          $("land"),
+          "p",
+          p.file +
+            " · " +
+            p.count +
+            " georeferenced lots · " +
+            p.members +
+            " intersecting · " +
+            p.eligible +
+            " eligible · " +
+            p.neighbours +
+            " additional neighbours within 5 m.",
+        );
+        if (p.members) {
+          parcelDetails(d.id);
+          add(
+            $("land"),
+            "p",
+            "Building overlap on checked parcels totals " +
+              p.buildings +
+              " m². Overlap between eligible lots is " +
+              Math.max(p.overlap, 0) +
+              " m².",
+          );
+          add(
+            $("land"),
+            "p",
+            "Uncovered across all eligible lots · lift " +
+              p.liftOutsideM +
+              " m · return " +
+              p.returnOutsideM +
+              " m. Highlighted lot indices " +
+              p.indices.join(", ") +
+              " · span " +
+              p.span +
+              " m · relief ceiling " +
+              (p.relief ?? "unknown") +
+              " m. Maximum known relief ceiling across sets " +
+              p.maxRelief +
+              " m.",
+          );
+          for (const [reason, count] of Object.entries(p.stops)) {
+            if (reason === "cross") {
+              add(
+                $("land"),
+                "p",
+                count +
+                  " sets failed lift cross-slope. Best " +
+                  p.best.cross +
+                  "° against 8°.",
+              );
+              continue;
+            }
+            const limit = reason === "relief" ? 145 : 300;
+            add(
+              $("land"),
+              "p",
+              count +
+                " sets stopped by " +
+                reason +
+                ". Best upper bound " +
+                p.best[reason] +
+                " m, short by " +
+                (limit - p.best[reason]) +
+                " m.",
+            );
+          }
+        }
+        if (d.discretion)
+          add(
+            $("facts"),
+            "p",
+            "Median is " +
+              d.discretion +
+              " m below 150 m. Discretion would require every other gate to clear. The parcel check failed.",
+          );
+      }
+      if (d.subset) {
+        add(
+          $("land"),
+          "p",
+          "274 eligible lots plus 116 checked neighbours. 23,505 sets were too short and the remaining 8,783 lacked relief. Among sets long enough for a lift, one to three lots reached at most 125.38 m of relief and four lots reached 132.19999999999993 m. The closest set has five lots. Inset span " +
+            d.subset.length +
+            " m. The orange and purple lines and road distance refer only to lane 7. No new lift fit.",
+        );
+      } else {
+        const p = census.rows[d.id];
+        add(
+          $("land"),
+          "p",
+          p.cells +
+            " drainage cells · " +
+            p.stop +
+            " · " +
+            p.roadMissing +
+            " uncached road tiles in the surrounding tile rectangle.",
+        );
+      }
+      add(
+        $("lines"),
+        "p",
+        d.pixels
+          ? d.valid + " of " + d.pixels + " DEM1A pixels measured."
+          : "No new line test required or available.",
+      );
+      if (d.fit)
+        add(
+          $("lines"),
+          "p",
+          (d.fit.profiled ?? 0) +
+            " profiles · " +
+            (d.fit.fit_count ?? 0) +
+            " fits" +
+            (d.fit.capped
+              ? " · 1,000-line cap, " + (d.fit.fit_count - 1000) + " omitted."
+              : ""),
+        );
+      if (d.fit?.capped)
+        add(
+          $("lines"),
+          "p",
+          "Stopped after finding a terrain result. All eligible parcel combinations were still checked.",
+        );
+      if (d.lift)
+        add(
+          $("lines"),
+          "p",
+          (d.subset ? "Historical window lift · " : "Window lift · ") +
+            d.lift.length_m +
+            " m · gain " +
+            d.lift.gain_m +
+            " m. Return and road refer to the window line.",
+        );
+      for (const h of d.historic)
+        add(
+          $("lines"),
+          "p",
+          "Historical lift · " +
+            (h.length_m ?? h.length) +
+            " m · " +
+            (h.reason || "fits") +
+            " · cross-slope " +
+            (h.cross_deg ?? "unknown") +
+            "° · " +
+            (h.outside_m ?? "unknown") +
+            " m outside inset",
+        );
+      if (d.vote)
+        add(
+          $("lines"),
+          "p",
+          "16 return drops in metres · " + d.vote.drops.join(", "),
+        );
+      add(
+        $("checks"),
+        "p",
+        x.classification +
+          " · " +
+          x.note +
+          " Current title, club use, sale, assessed value and resort subdivision history unknown. " +
+          (d.subset
+            ? "No building or derelict lodge overlap found in the cached OSM closed-way screen."
+            : d.parcel?.members
+              ? "Mapped building overlaps are listed in the land section. Unmapped buildings remain possible."
+              : "Building status unknown."),
+      );
+      add(
+        $("checks"),
+        "p",
+        "View · " +
+          (x.view ? x.view.clear.join(", ") || "no clear target" : "unknown"),
+      );
+      add(
+        $("checks"),
+        "p",
+        x.near.length + " operating areas mapped within 15 km",
+      );
+      for (const a of x.near)
+        add($("checks"), "p", (a.name || a.id) + " · " + a.m + " m");
+      for (const [k, [n, km]] of Object.entries(x.travel))
+        add($("travel"), "li", k + " · " + n + " · " + km.toFixed(1) + " km");
+      const svg = document.querySelector("svg");
+      svg.replaceChildren();
+      const paths = (g) =>
+        g.type === "GeometryCollection"
+          ? g.geometries.flatMap(paths)
+          : g.type === "Point"
+            ? [[g.coordinates]]
+            : g.type === "LineString"
+              ? [g.coordinates]
+              : g.type === "MultiPolygon"
+                ? g.coordinates.flat()
+                : g.coordinates;
+      const coords = paths(x.window)
+          .concat(
+            ...(d.subset?.geometry || d.parcel?.geometry || []).map(paths),
+          )
+          .flat()
+          .concat(r.point ? [r.point] : []),
+        c = Math.cos((x.point[1] * Math.PI) / 180),
+        xs = coords.map((p) => p[0]),
+        ys = coords.map((p) => p[1]),
+        left = Math.min(...xs),
+        right = Math.max(...xs),
+        bottom = Math.min(...ys),
+        top = Math.max(...ys),
+        scale = Math.min(550 / ((right - left) * c), 365 / (top - bottom));
+      function layer(name, items, message) {
+        const g = document.createElementNS(svg.namespaceURI, "g");
+        svg.append(g);
+        g.id = "g" + name;
+        for (const [geom, col, dash] of items)
+          for (const line of paths(geom)) {
+            const e = document.createElementNS(svg.namespaceURI, "path");
+            g.append(e);
+            e.setAttribute(
+              "d",
+              line
+                .map(
+                  ([a, b], i) =>
+                    (i ? "L" : "M") +
+                    (300 + (a - (left + right) / 2) * c * scale) +
+                    " " +
+                    (205 - (b - (top + bottom) / 2) * scale),
+                )
+                .join(" ") + (line.length === 1 ? "h1" : ""),
+            );
+            e.setAttribute("stroke", col);
+            e.setAttribute("stroke-width", name === "Lots" ? 1 : 3);
+            e.setAttribute("stroke-linecap", "round");
+            e.setAttribute(
+              "fill",
+              geom.type.includes("Polygon") && !dash ? col : "none",
+            );
+            e.setAttribute("fill-opacity", ".14");
+            if (dash) e.setAttribute("stroke-dasharray", "6 4");
+          }
+        const btn = add($("buttons"), "button", name);
+        btn.setAttribute("aria-pressed", "true");
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", String(!g.style.display));
+          $("hint").textContent = message;
+        };
+      }
+      layer(
+        "Footprint",
+        d.land.geometry ? [[d.land.geometry, "#188c83"]] : [],
+        d.land.ha + " ha remaining",
+      );
+      layer(
+        "Stop",
+        Object.values(d.land.layers)
+          .filter((t) => t.geometry)
+          .map((t) => [t.geometry, "#b83a2e"]),
+        "See the land table for losses by layer.",
+      );
+      layer(
+        "Seed",
+        [[x.geometry, color], ...(hill ? [] : [[x.window, color, true]])],
+        d.verdict,
+      );
+      layer(
+        "Subset",
+        (d.subset?.geometry || d.parcel?.geometry || []).map((t) => [
+          t,
+          "#433196",
+        ]),
+        "Highlighted parcel alternative. No qualifying set.",
+      );
+      layer(
+        "Expanded",
+        hill ? [[hill.window, "#1673b4", true]] : [],
+        hill ? "3 km drainage limit" : "Original window retained.",
+      );
+      layer(
+        "Gap",
+        d.gap ? [[d.gap.geometry || x.window, "#c13679", !d.gap.geometry]] : [],
+        d.gap
+          ? "Missing pixels or affected window. No fill."
+          : "No gap recorded here.",
+      );
+      layer(
+        "Growth",
+        (d.parcel?.growth || []).map((g) => [g, "#976409", true]),
+        "Additional eligible neighbours within 5 m.",
+      );
+      const lift = d.lift || d.fit?.attempt;
+      const line = (coordinates, col) => [
+        { type: "LineString", coordinates },
+        col,
+      ];
+      layer(
+        "Line",
+        [
+          ...x.lifts.map((t) => [t.geometry, "#945e20", true]),
+          ...(lift?.line ? [line(lift.line, "#dd6704")] : []),
+        ],
+        "Dashed former lifts and selected or rejected lift.",
+      );
+      layer(
+        "Return",
+        d.vote?.reference?.length ? [line(d.vote.reference, "#6636aa")] : [],
+        "3 m reference return where available.",
+      );
+      layer(
+        "Road",
+        r.geometry
+          ? [
+              [r.geometry, "#075cce"],
+              [{ type: "Point", coordinates: r.point }, "#075cce"],
+            ]
+          : [],
+        r.exact
+          ? "Nearest confirmed public road"
+          : "Budget-limited road check. See bounds below.",
+      );
+      layer(
+        "Runout",
+        [],
+        "Avalanche runout was not modelled. No site passed the lot check.",
+      );
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = () => {
+      render();
+      window.scrollTo(0, 0);
+    };
+    render();
+  </script>
+</html>
