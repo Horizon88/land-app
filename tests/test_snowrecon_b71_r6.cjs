@@ -148,8 +148,11 @@ async function test(engine, width) {
   }
 }
 (async () => {
-  for (const e of [chromium, webkit])
-    for (const width of [375, 1440]) await test(e, width);
+  await Promise.all(
+    [chromium, webkit].flatMap((e) =>
+      [375, 1440].map((width) => test(e, width)),
+    ),
+  );
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;

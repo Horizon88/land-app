@@ -81,6 +81,9 @@ def check():
     blocks = read(inp.HOK_B71_R4_LEDGER)["deferred"]
     assert len(blocks) == 2024
     reserved = {parent["ids"][i] for b in blocks for i in parent["groups"][int(b)]}
+    reserved.update(read("docs/snowrecon_r151_census.json")["lots"])
+    assert digest("".join(sorted(reserved)).encode()) == read(SCOPE)["reserved"]
+    assert len(reserved) == d["reserved"]
     reserved.update(read("scripts/snowrecon_hok_b71_r5_scope.json")["held"])
     assert not used & reserved and d["reserved"] == read(SCOPE)["count"]
     control = read(inp.HOK_B71_R5)["cards"][0]
