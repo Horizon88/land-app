@@ -184,6 +184,8 @@ HOK_B71_R2_LEDGER = "docs/snowrecon_hok_b71_r2_ledger.json"
 HOK_B71 = "docs/snowrecon_hok_b71.json"
 HOK_B71_CENSUS = "docs/snowrecon_hok_b71_census.json"
 R146 = "docs/snowrecon_r146.json"
+R151_CENSUS = "docs/snowrecon_r151_census.json"
+R151 = "docs/snowrecon_r151.json"
 R150 = "docs/snowrecon_r150.json"
 R149 = "docs/snowrecon_r149.json"
 R148 = "docs/snowrecon_r148.json"
@@ -405,6 +407,17 @@ PRODUCTS = {
                       "scripts/snowrecon_hok_b71_exclusions.json", "scripts/snowrecon_hok_b71_exclusions.py",
                       "scripts/snowrecon_hok_b71_sets.cpp", "scripts/snowrecon_hok_b71.md",
                       "scripts/snowrecon_hok_b71.py", "scripts/snowrecon_r145.py"), "hok_b71.py"),
+    R151_CENSUS: (( "scripts/snowrecon_r151_scope.json", "scripts/snowrecon_r151_method.md",
+            "scripts/snowrecon_r151_bounds.cpp", *(f"scripts/snowrecon_r151{name}.py" for name in
+            ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
+            "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
+            "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R151: ((R151_CENSUS, "scripts/snowrecon_r151_native.py", "scripts/snowrecon_r151_backup.py", "scripts/snowrecon_r151_report.py",
+            R150, R149, R148, R147, R146, R145, R145_CENSUS, R144, OTARU_R143, OTARU_R142, SNOW_R141,
+            FREE_BASE, TBAR_ROAD, HOK_B71, HOK_B71_CENSUS, HOK_B71_R2, HOK_B71_R3,
+            "scripts/snowrecon_access_sources.json", "scripts/snowrecon_moj2026.json",
+            "scripts/snowrecon_hok_b71_r3.py", "scripts/snowrecon_r145.py", "scripts/snowrecon_r145_measure.py",
+            "scripts/snowrecon_r146.cpp", "scripts/snowrecon_free_base.py", "scripts/snowrecon_access.py"), "r151_report.py"),
     R150: ((R149, R147, R144, HOK_B71_CENSUS, LANDUSE, DOYU_TABLE, "scripts/snowrecon_r150_method.md",
             *(f"scripts/snowrecon_{name}.py" for name in ("r150", "r150_scope", "r150_routes", "r150_a4", "r150_land", "r150_sources",
             "r150_report", "r149", "r149_land", "r149_a4", "r148", "r144", "r144_melt", "otaru_r143", "otaru_r142",
