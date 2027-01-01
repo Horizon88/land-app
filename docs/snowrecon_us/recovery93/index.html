@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return recovery · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+
+<header><small>SNOWRECON / 1 JAN 2027 · IDAHO + WASHINGTON</small>
+<h1>Can Kootenai reach 150 m?</h1>
+<aside><small>NATIVE LIDAR · 90,123 STARTS</small>
+<h2>6.505615234375 m short</h2>
+<p>Even with all four adjoining lots, the longest vertical return is 143.494384765625 m. That misses the 5 m allowance.</p>
+<a href="README.md">Method and sources</a> <a href="kootenai.json">Route evidence</a></aside>
+<p>Four Pierce layouts still need verified elevation data. Forty Idaho traces await manual ownership checks. No new leads.</p>
+<label>Show <select><option>Kootenai</option><option>Pierce</option><option>Salmon</option><option value="saved">Saved choices</option><option value="all">All records</option></select></label>
+<p>Keep and Pass save preferences on this device. Pin links to one record.</p>
+<p id="count"></p></header><main></main><aside><details><summary>Operating land controls</summary><div id="controls"></div></details></aside>
+<script>
+function travel(d){
+ return `Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}`;
+}
+
+function trace(line){
+ const x=line.map(p=>p[0]),y=line.map(p=>p[1]),cx=(Math.min(...x)+Math.max(...x))/2,cy=(Math.min(...y)+Math.max(...y))/2;
+ const scale=Math.min(260/(Math.max(...x)-Math.min(...x)),110/(Math.max(...y)-Math.min(...y)));
+ const pts=line.map(([a,b])=>[145+(a-cx)*scale,68-(b-cy)*scale]);
+ return `<svg viewBox="0 0 290 136" role="img" aria-label="Return trace, grid north up, amber start, green finish">
+ <text x="9" y="19" font-size="12">N ↑</text><polyline points="${pts.join(' ')}" fill="none" stroke="#196c60" stroke-width="3"/>
+ ${[pts[0],pts.at(-1)].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="5" fill="${i?'#174138':'#bf6415'}"/>`).join('')}</svg>`;
+}
+
+async function show(){
+ const [k,p,s,summary]=await Promise.all(['kootenai','pierce','Salmon/corridors','summary'].map(async name=>(await fetch(name+'.json')).json()));
+ const select=document.querySelector('select'),main=document.querySelector('main'),rows={};
+ const flags=x=>`${x.recorded_class.replaceAll('_',' ')} · improved ${x.improved??'unknown'} · high value ${x.high_value??'unknown'} · operating ties ${x.land}`;
+ for(const [id,v] of Object.entries(k.layouts).sort((a,b)=>(b[1].terrain?.return_m??0)-(a[1].terrain?.return_m??0))){
+  const t=v.terrain;
+  rows[id]={region:'Kootenai',title:id.split('+').join(' + '),body:t?
+   `<b>Return ${t.return_m} m</b><p>Short by ${v.short_m} m · supported vertical ${t.vertical_m} m · road gap ${t.road_m} m.</p>
+   <details><summary>Terrain and lot checks</summary><p>Floor ${v.fit.floor_m} m · n ${v.fit.n} · r² ${v.fit.r2}</p>
+   <p>Above 35° · ${t.steep_pct}% · longest section ${t.steep_max_run_m} m · overhead exposure ${t.exposure?.avalanche_exposure?.area_m2??'unknown'} m² · clear cat / descent ${t.routes.cat.clear} / ${t.routes.return.clear}</p>
+   ${id.split('+').map(i=>'<p>'+i+' · '+flags(k.checks[i])+'</p>').join('')}</details>`:
+   `<b>Disconnected</b><p>Separate areas of ${v.parts.join(' and ')} m².</p>`,travel:v.travel};
+ }
+ for(const [id,v] of Object.entries(p))rows[id]={region:'Pierce',title:id,travel:v.travel,body:
+ `<b>${v.missing.toLocaleString('en-US')} missing cells</b><p>No native DEM at this site. Legacy point clouds lack matching control cells.</p><p>Crystal Mountain · ${v.check.polygon_m['Crystal Mountain']} m away</p><p>${flags(v.check)}</p><a href="pierce.json">Source checks</a>`};
+ for(const v of s)rows['Salmon-'+v.rank]={region:'Salmon',title:v.counties.join(' / ')+' · '+v.rank,travel:v.travel,body:
+ `<b>Terrain only · ownership unverified</b>${trace(v.line)}<p>10 m grid · ${v.drop_m} m coarse drop · ${v.upper.upper_m} m upper terrain.</p><p>Private by exclusion. Manual ownership check required. No block or candidate.</p><a href="Salmon/corridors.json">Trace evidence</a>`};
+ for(const [id,v] of Object.entries(rows)){
+   const card=document.createElement('article'),key='recovery93:'+id;
+   card.id=id;
+   card.innerHTML=`<small>${v.region.toUpperCase()}</small><h2>${v.title}</h2>${v.body}
+   <details><summary>Access and open questions</summary><p>${v.travel?travel(v.travel):'Disconnected combination. See the individual lot cards.'}</p><p>Deed and swap limits, easements, winter rights and sale status unknown.</p></details>
+   <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`;
+   const mark=()=>card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(key)===b.textContent)));
+   card.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(key,b.textContent);mark()});
+   mark();main.append(card);
+ }
+ function filter(){
+   let count=0;
+   for(const card of main.children){
+    const pin=card.id===location.hash.slice(1),v=rows[card.id];
+    card.classList.toggle('pinned',pin);
+    card.hidden=!pin&&(select.value==='saved'?!localStorage.getItem('recovery93:'+card.id):select.value!=='all'&&v.region!==select.value);
+    if(!card.hidden)count++;
+   }
+   document.querySelector('#count').textContent=count+' of 59 records';
+ }
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin();
+ for(const v of summary.controls){
+   const p=document.createElement('p');p.textContent=v.label+' · '+v.land;document.querySelector('#controls').append(p);
+ }
+}
+show();
+</script></html>
