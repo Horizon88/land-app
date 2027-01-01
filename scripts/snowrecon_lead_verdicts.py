@@ -11,6 +11,7 @@ OUT = "data/snowrecon_us_lead_verdicts.json"
 TABLE = US + "lead-verdicts.md"
 LINES = US + "lead-verdicts.json"
 PINS = {
+    "618": "ae8255c7c1edb63793dfa7e777aaa91d908ccc51",
     "main": "598ba6f1acdb79988f886c215ed2ec29a244a656",
     "388": "c43bc7219c2b63dc06277d79f087307b984401b8",
     "381": "53c75ef7b353ccd9518dff01fc3632dc216357f6",
@@ -291,7 +292,25 @@ def build():
             )
         )
         diligence(record, cite, refs)
+        if k == "FSE-19-MT-5C0A3CA49977601A":
+            # Only the exact four-lot footprint was revised. Alternatives stand alone.
+            report = cite(US + "review84/review.json", "618")
+            revision = report["attention"]["+".join(sorted(lots))]
+            fit = report["fits"][str(revision["own"])]
+            assert revision["labels"] == [k] and revision["after"] == "fail"
+            assert revision["vertical_m"] < 150 and not record.get("passing_improvement")
+            record["revised_floor"] = revision
+            snow.update(floor_m=fit["floor_m"], n=fit["n"], r2=fit["r2"], se_m=None,
+                        vertical_m=revision["vertical_m"], vertical_basis="lidar at own footprint floor (#618)")
+            record["lidar"] = "fails_on_lidar"
         record["verdict"], record["reason"], record["open_items"] = decide(record)
+        if "revised_floor" in record:
+            row = record["revised_floor"]
+            record["reason"] = (
+                f"failed supported vertical (#618) · floor {row['old']} → {row['own']} m · "
+                f"vertical {row['old_vertical_m']} → {row['vertical_m']} m · "
+                f"{-row['margin_m']} m short of 150 m"
+            )
         if record["verdict"] == "lead_with_open_items":
             if record["owner_type"] == "unknown":
                 record["open_items"].append("owner type")
