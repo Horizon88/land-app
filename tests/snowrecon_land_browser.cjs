@@ -169,6 +169,27 @@ async function check(browser,width,japan) {
     assert.equal(await page.locator(state+' .land-name').evaluate(el=>el.getClientRects().length),1);
     assert.ok(await page.isDisabled(state));
   }
+  if (!japan && width===390) {
+    const earth = '#snowEarth button:first-child';
+    const alternate = 'MT-4794AFC2C63919B1';
+    for (const [id,count] of [[plot.split('#')[0],2],[alternate,3]]) {
+      if (id===alternate) {
+        await tap('#landPick summary');
+        await page.locator('#landPick button').filter({hasText:id}).tap();
+      }
+      const box=await page.locator(earth).boundingBox();
+      assert.ok(box.height>=44 && box.x>=0 && box.x+box.width<=width);
+      const [file]=await Promise.all([page.waitForEvent('download'),tap(earth)]);
+      assert.equal(file.suggestedFilename(),'snowrecon-'+id+'.kml');
+      const xml=fs.readFileSync(await file.path(),'utf8');
+      assert.equal(xml.match(/<Polygon>/g).length,count);
+      assert.ok(xml.includes(id) && !xml.includes('40111720401010000'));
+      assert.ok((await page.innerText('.snow-progress')).includes(id));
+    }
+    const [site]=await Promise.all([page.waitForEvent('download'),tap('#snowEarth button:nth-child(2)')]);
+    assert.equal(site.suggestedFilename(),'sweetgrass.kml');
+    assert.deepEqual(fs.readFileSync(await site.path()),fs.readFileSync(path.join(root,'snowrecon_us/sweetgrass/sweetgrass.kml')));
+  }
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(width,plot,'passed');
