@@ -144,9 +144,16 @@ async function test(engine, width) {
         await card.locator("#snowHint").click();
 
       await card.locator("#snowPinBtn").click();
-      await card.locator("#snowMap").click({ position: { x: 157, y: 155 } });
+      const map = card.locator("#snowMap");
+      await map.scrollIntoViewIfNeeded();
+      const box = await map.boundingBox();
+      await map.click({ position: { x: box.width * 0.6, y: box.height * 0.65 } });
       await card.locator(".snow-pin-input").fill("Check route");
-      await card.locator(".snow-pin-save").click();
+      const save = card.locator(".snow-pin-save");
+      await save.scrollIntoViewIfNeeded();
+      // Wait for Leaflet popup auto-pan to finish before WebKit hit testing.
+      await card.locator("#snowMap .leaflet-pan-anim").waitFor({ state: "hidden" });
+      await save.click();
       await card.locator("#snowNotes").fill("Check access");
       for (const [button, label] of [
         ["triKeep", "Kept"],
