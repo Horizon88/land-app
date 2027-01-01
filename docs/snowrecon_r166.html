@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Road evidence</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px) / 1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+    table {
+      table-layout: fixed;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: white;
+    }
+    td button {
+      text-align: left;
+      margin: 0;
+      border: none;
+      color: #08675c;
+      padding: 0;
+    }
+    #stats {
+      justify-content: space-between;
+      max-width: 580px;
+    }
+    #summary {
+      border-left: 4px solid #c67b2c;
+      padding-left: 12px;
+    }
+  </style>
+  <small>SNOWRECON　/　HOKKAIDO　·　166</small>
+  <h1>Do newer maps change road access?</h1>
+  <p>
+    All 246 sites stay in <b>road review with penalty</b>. GSI Vector does not
+    establish which municipal roads meet the public-road rule. No site advances.
+  </p>
+  <div id="stats">
+    <div><strong>115</strong>lift bases</div>
+    <div><strong>359</strong>corridor holds</div>
+    <div><strong>0</strong>new passes</div>
+  </div>
+  <section id="site">
+    <small>01　/　ROAD REVIEW</small>
+    <h2 id="title">Lift base to public road</h2>
+    <select id="pick" aria-label="Road review"></select>
+    <p id="summary"></p>
+    <svg
+      id="map"
+      viewBox="0 0 600 380"
+      aria-label="Lots and straight line to the legacy public road"
+    ></svg>
+    <div id="tools"></div>
+    <p class="note">
+      Gold marks the lift base. Blue shows straight-line distance to the
+      confirmed road. Pink shows excluded Vector features on the Rusutsu sample
+      tile only. No current distance can be established.
+    </p>
+    <details>
+      <summary>Class legend and GSI sources</summary>
+      <p>
+        GSI Vector · road layer, 1 October 2026. Codes 0 国道 and 1 都道府県道
+        match. Code 2 市区町村道 lacks a documented distinction between 市町村道
+        and the excluded 市区町村道等. Codes 3, 5 and 6 are excluded. No partial
+        nearest distances.
+      </p>
+      <p>
+        Tile 14/14605/6039 contains code 2 on 14 ordinary roads and four
+        footpaths. Road type alone cannot establish public status. The legacy
+        rule allows normal sections, bridges and tunnels on eligible roads.
+      </p>
+      <a href="https://github.com/gsi-cyberjapan/gsimaps-vector-experiment"
+        >GSI Vector</a
+      >
+      ·
+      <a href="https://maps.gsi.go.jp/help/pdf/vector/attribute.docx"
+        >Class specification</a
+      >
+      ·
+      <a href="https://maps.gsi.go.jp/help/pdf/vector/dataspec.xlsx"
+        >Feature codes</a
+      >
+    </details>
+    <p id="facts"></p>
+    <a id="swipe">Open in Plot Swipe ↗</a>
+    <details>
+      <summary>Getting there · straight-line km</summary>
+      <table id="travel"></table>
+      Mapped travel distances unknown.
+    </details>
+    <p class="note">
+      Title, deed limits, sale status, legal and winter access, assessed value,
+      buildings and resort or club interests remain unresolved. No registry
+      requests. 壮瞥町 · Run 141 evidence Below floor.
+    </p>
+    <details>
+      <summary>All 246 road reviews</summary>
+      <div id="history">
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>experimental_rdcl (m)</th>
+              <th>GSI Vector (m)</th>
+            </tr>
+          </thead>
+          <tbody id="table"></tbody>
+        </table>
+      </div>
+    </details>
+    <p class="note">
+      227 Run 158 shapes plus 19 additional Run 160 shapes. For 3553623 the old
+      station measured 1,940.3272448240143 m. The actual lift base measures
+      2,094.3204566011527 m.
+    </p>
+  </section>
+  <section>
+    <small>02　/　神恵内村</small>
+    <h2>Where a lift can start</h2>
+    <p id="totals"></p>
+    <select id="hold" aria-label="Corridor hold"></select>
+    <svg
+      id="corridor"
+      viewBox="0 0 600 380"
+      aria-label="Nearest valid lattice point and road reach"
+    ></svg>
+    <div id="layers"></div>
+    <p class="note">
+      The dashed ring marks 1,000 m from the road contact shown. Other road
+      segments are included in the distance test. The dot marks the nearest
+      valid lattice point.
+    </p>
+    <p id="detail"></p>
+    <details>
+      <summary>Ground, source keys and travel</summary>
+      <pre id="audit"></pre>
+    </details>
+  </section>
+  <section>
+    <small>03　/　COVERAGE</small>
+    <h2>Twenty nearest measured misses</h2>
+    <p>
+      Run 165 order by proportional shortfall. Only the 355 span failures are
+      final. 27,825 sets remain unresolved where missing DEM1A may hide a route.
+      A cross-slope of 8.02428527388245° exceeds 8°. Discretion applies only to
+      a sole vertical miss within 5 m above the snow floor.
+    </p>
+    <select id="miss" aria-label="Frontier"></select>
+    <pre id="front"></pre>
+    <p>
+      1,638 archive holds remain. Unpinned archives and missing source terrain
+      stay unresolved. The prior road coverage gaps fall below the relief bound.
+      No review has a confirmed road within 1,000 m on the legacy source.
+      Current coverage is unknown. 小樽 stays on wait and 伊達 on hold.
+    </p>
+    <a href="snowrecon_r166.json">Full evidence</a> ·
+    <a href="snowrecon_r165.html">Native survey</a>
+  </section>
+  The 1,000 m road limit stands. Unresolved items are listed with the sources
+  tried.
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await fetch("snowrecon_r166.json").then((r) => r.json());
+    const pretty = (x) => JSON.stringify(x, null, 2);
+    function map(id, controls, shapes, x, hold = false) {
+      const rings = shapes.flatMap((g) =>
+        g.type === "Polygon" ? g.coordinates : g.coordinates.flat(),
+      );
+      const [a, b] = x.segment.coordinates,
+        pts = [a, b, ...rings.flat()];
+      const dx = Math.cos((a[1] * Math.PI) / 180),
+        xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]);
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2,
+        cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      const s = Math.min(
+        550 / ((Math.max(...xs) - Math.min(...xs)) * dx),
+        330 / (Math.max(...ys) - Math.min(...ys)),
+      );
+      const project = ([u, v]) => [300 + (u - cx) * s * dx, 190 - (v - cy) * s];
+      const path = (ps) => "M" + ps.map(project).join("L");
+      const [u, v] = project(a),
+        [i, j] = project(b);
+      const sample = hold
+        ? []
+        : d.sample.flatMap((t) =>
+            t.geometry.type === "LineString"
+              ? [t.geometry.coordinates]
+              : t.geometry.coordinates,
+          );
+      const names = hold
+        ? ["Site", "Road distance", "1 km ring"]
+        : ["Lots", "experimental_rdcl", "Vector sample"];
+      $(id).innerHTML =
+        '<path fill="#b2e1d0" fill-rule="evenodd" stroke="#116958" stroke-width="2" d="' +
+        rings.map((r) => path(r) + "Z").join("") +
+        '"/>' +
+        '<g><path stroke="#225ca0" stroke-width="3" d="' +
+        path([a, b]) +
+        '"/><circle fill="#225ca0" cx="' +
+        i +
+        '" cy="' +
+        j +
+        '" r="6"/></g>' +
+        (hold
+          ? '<circle fill="none" stroke="#377698" stroke-dasharray="7 5" stroke-width="2" cx="' +
+            i +
+            '" cy="' +
+            j +
+            '" r="' +
+            (Math.hypot(u - i, v - j) * 1000) / x.road +
+            '"/>'
+          : '<path fill="none" stroke="#c66983" stroke-width="2" d="' +
+            sample.map(path).join("") +
+            '"/>') +
+        '<circle fill="#da9029" stroke="#48351a" cx="' +
+        u +
+        '" cy="' +
+        v +
+        '" r="7"/>';
+      $(controls).replaceChildren(
+        ...names.map((label, n) => {
+          const btn = document.createElement("button"),
+            layer = $(id).children[n];
+          btn.textContent = label;
+          btn.setAttribute("aria-pressed", "true");
+          btn.onclick = () => {
+            layer.hidden = !layer.hidden;
+            layer.style.display = layer.hidden ? "none" : "";
+            btn.setAttribute("aria-pressed", String(!layer.hidden));
+          };
+          return btn;
+        }),
+      );
+    }
+    for (const x of d.roads) {
+      const name = x.town + " · " + (x.config || x.id.slice(0, 9));
+      $("pick").add(new Option(name, x.id));
+      const row = $("table").insertRow(),
+        link = document.createElement("button");
+      link.textContent = name;
+      link.onclick = () => {
+        show(x.id);
+        $("site").scrollIntoView();
+      };
+      row.insertCell().append(link);
+      row.insertCell().textContent = x.road;
+      row.insertCell().textContent = x.reason;
+    }
+    function show(id) {
+      const x = d.roads.find((t) => t.id === id) || d.roads[0];
+      $("pick").value = x.id;
+      $("title").textContent = x.town + " · " + x.count + " lots";
+      $("summary").textContent =
+        x.status +
+        " · experimental_rdcl " +
+        x.kind +
+        " " +
+        x.road +
+        " m · penalty " +
+        x.penalty +
+        " m. GSI Vector · " +
+        x.reason +
+        ".";
+      $("facts").textContent =
+        "Return median " +
+        x.median +
+        " m, p25 " +
+        x.p25 +
+        " m. Nearest of Niseko, Rusutsu and Furano " +
+        x.km +
+        " km.";
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r166";
+      $("travel").replaceChildren();
+      for (const [k, [name, km]] of Object.entries(x.travel)) {
+        const row = $("travel").insertRow();
+        row.insertCell().textContent = k;
+        row.insertCell().textContent = name + " · " + km + " km";
+      }
+      map(
+        "map",
+        "tools",
+        x.members.map((k) => d.shapes[k]),
+        x,
+      );
+      history.replaceState(null, "", "#" + x.id);
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => show($("pick").value);
+    const holds = Object.values(d.holds);
+    $("totals").textContent =
+      holds.length +
+      " sets, all 120 DEM1A keys cached. In 226 sets no parcel pixel centre reached the corridor. In 133 sets both valid and void pixels reached it. No lattice point fell inside the road corridor, even before excluding voids. Suitability outside it is unknown.";
+    for (const [k, x] of Object.entries(d.holds))
+      $("hold").add(new Option(k + " · " + x.road.toFixed(2) + " m", k));
+    $("hold").onchange = () => {
+      const x = d.holds[$("hold").value];
+      map("corridor", "layers", [x.geometry], x, true);
+      $("detail").textContent =
+        x.status +
+        ". Nearest valid point " +
+        x.road +
+        " m from road. " +
+        x.finite +
+        " of " +
+        x.nodes +
+        " lattice points have valid terrain. Inside 1 km, " +
+        x.reach.valid +
+        " valid pixels and " +
+        x.reach.void +
+        " voids. " +
+        x.reach.clear +
+        " pixel centres allow the 10 m inset before lattice placement.";
+      const { geometry, ...evidence } = x;
+      $("audit").textContent = pretty(evidence);
+    };
+    $("hold").onchange();
+    for (const [k, x] of Object.entries(d.frontier))
+      $("miss").add(new Option(x.stage + " · " + k, k));
+    $("miss").onchange = () =>
+      ($("front").textContent = pretty(d.frontier[$("miss").value]));
+    $("miss").onchange();
+    show(location.hash.slice(1));
+  </script>
+</html>
