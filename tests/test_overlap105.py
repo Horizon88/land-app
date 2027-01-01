@@ -22,6 +22,13 @@ from snowrecon_overlap105 import (
 
 
 def test_source_independence():
+    import subprocess
+    import snowrecon_field102 as shared
+
+    assert permitted_footprint is shared.permitted_footprint
+    assert Path(shared.__file__).read_bytes() == subprocess.check_output(
+        ["git", "show", "cba2544e:scripts/snowrecon_field102.py"]
+    )
     assert fixture() == read(D / "fixture.json")
     lot = sh.box(0, 0, 20, 100)
     neighbor = sh.box(20, 0, 25, 100)
@@ -32,10 +39,10 @@ def test_source_independence():
             assert abs(v[code]["depth_m"] - width) < 1e-6
             assert p.equals(lot if width <= 5 else lot.difference(part))
             assert (p.boundary.intersection(neighbor.boundary).length > 0) == (width <= 5)
-    # Width can exceed 5 when a narrow parcel overlaps. Depth alone binds.
+    # Width can exceed 5 when a narrow parcel overlaps. Both limits bind.
     narrow = sh.box(0, 0, 8, 100)
     p, v = permitted_footprint(narrow, {"pad": narrow})
-    assert p.equals(narrow) and v["pad"]["width_m"] > 5 > v["pad"]["depth_m"]
+    assert p.is_empty and v["pad"]["width_m"] > 5 > v["pad"]["depth_m"]
 
 
 def test_diff():
@@ -46,10 +53,15 @@ def test_diff():
         assert len(d) == n
         assert dict(Counter(x["change"] for x in d.values())) == summary["stats"][code]
         for i, r in lots.items():
-            assert r["over"] == [s for s, v in r["layers"].items() if v["depth_m"] > 5]
+            assert r["over"] == [
+                s for s, v in r["layers"].items() if max(v["depth_m"], v["width_m"]) > 5
+            ]
             if not r["over"]:
                 assert r["retained_m2"] == r["original_m2"]
         for k, x in d.items():
+            assert x["width_m"] == {
+                i: {s: a["width_m"] for s, a in lots[i]["layers"].items()} for i in x["lots"]
+            }
             assert x["depth_m"] == {
                 i: {s: a["depth_m"] for s, a in lots[i]["layers"].items()} for i in x["lots"]
             }
@@ -73,7 +85,9 @@ def test_diff():
                 sum(x["before"] == "fragmented footprint" and x["part_gap_m"] > 0 for x in d.values())
                 == 3
             )
-            assert d["662:09S36E00400"]["coarse"]["drop_m"] == 56.3751220703125
+            for key in ["09S36E00400", "09S35VE03CB04000", "09S35VE03CB04000+09S35VE04DA00401"]:
+                x = d["662:" + key]
+                assert x["after"] == "survey only" and x["over"] and "coarse" not in x
 
 
 def test_terrain_and_no_promotion():

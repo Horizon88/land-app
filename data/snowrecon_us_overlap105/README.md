@@ -8,21 +8,21 @@ No new lead. The best Wyoming return was 159.459716796875 m, but only five quali
 
 [Fixture](fixture.json) · [Wyoming sources](WY.json) · [Oregon sources](OR.json) · [Nevada sources](NV.json)
 
-The common export uses EPSG:5070 with matching precision for adjoining lots in each parcel layer. A point does not join two lots. Measure each public source against the untouched parcel. Keep every intersection up to 5 m deep, including the 4.9 m PAD-US and 0.1 m SMA fixture. A 5.1 m intersection trims only its own source for survey. A different source cannot inherit that trim.
+The common export uses EPSG:5070 with matching precision for adjoining lots in each parcel layer. A point does not join two lots. Measure each public source against the untouched parcel. Keep every intersection up to 5 m in both depth and width, including the 4.9 m PAD-US and 0.1 m SMA fixture. A 5.1 m intersection trims only its own source for survey. A different source cannot inherit that trim.
 
-The local implementation follows #668 at c5c1d9d3 for source isolation while it awaits merge. Its width check can reject a shallow overlap in a narrow parcel. Under the explicit v21.05 depth rule width is diagnostic. Six Nevada and three Oregon source observations had at least one width above 5 m with depth at most 5 m. The shared modules are unchanged.
+The replay imports #668’s permitted_footprint at cba2544e. A source exceeding either limit triggers a survey-only trim. Six Nevada and three Oregon source observations had at least one width above 5 m with depth at most 5 m. The shared modules are unchanged.
 
 | Prior records | Newly clear of boundary hold | Unchanged boundary disposition | Over 5 m on a source |
 |---|---:|---:|---:|
 | [Wyoming](WY-diff.json) | 262 | 121 | 73 |
-| [Eastern Oregon](OR-diff.json) | 3 | 406 | 173 |
-| [Nevada](NV-diff.json) | 0 | 4,645 | 641 |
+| [Eastern Oregon](OR-diff.json) | 0 | 405 | 177 |
+| [Nevada](NV-diff.json) | 0 | 4,642 | 644 |
 
-These are source records. Overlapping reports repeat layouts. Nevada and Oregon include coverage observations that never became layouts. The change column concerns boundary eligibility only. The after field gives the remaining gate or the original inventory reason. Each row includes per-lot source depths. Source tables add widths, areas and retained footprint hashes. Survey-only results confer no rights.
+These are source records. Overlapping reports repeat layouts. Nevada and Oregon include coverage observations that never became layouts. The change column concerns boundary eligibility only. The after field gives the remaining gate or the original inventory reason. Each row includes per-lot source depths and widths. Source tables add original and retained areas and footprint hashes. Survey-only results confer no rights.
 
 - **#661** rechecked 301 Wyoming layouts. Of 299 boundary holds, 259 now clear the boundary and 40 exceed 5 m. All 259 are five-station near misses. The release of 41171510003100 reflects depths of 4.933062917720864 m on PAD-US and 4.932942265328357 m on SMA.
 - **#667** rechecked the 15 prior layouts, all five remainders, 68 further options and 19 held lots outside those options. Three releases among the 15 duplicate #661. Eleven still exceed 5 m. The remaining layout was already a floor near miss. **#671** contributes 45 Wyoming options and three omitted over-limit lots. Active Wyoming surface records and county public neighbors were evaluated separately from PAD-US and SMA.
-- **#662** covers all 24 Grant layouts. Of 17 holds, 14 remain. The new coarse returns were 56.3751220703125 m and 2.708251953125 m. The third had no connected descent. All three former fragmented singles have two pieces in the original export, with gaps of 18.247073977275146, 4.679201943614457 and 4.593295076240968 m. A real gap is separate from a public overlap. **#666** contributes 558 Grant and Umatilla coverage records. No new eligible combination emerged. No DOGAMI measurement was used.
+- **#662** covers all 24 Grant layouts. All 17 holds remain. The three apparent releases at 06d569a7 involved 09S36E00400 or 09S35VE03CB04000. Both exceed the width limit. All three former fragmented singles have two pieces in the original export, with gaps of 18.247073977275146, 4.679201943614457 and 4.593295076240968 m. A real gap is separate from a public overlap. **#666** contributes 558 Grant and Umatilla coverage records. No new eligible combination emerged. No DOGAMI measurement was used.
 - **#671 Nevada** covers all 5,286 range, source and APN observations with PAD-US, state, SMA and tribal checks. The original [gap ledger](../snowrecon_us_wy103/coverage.json) and [prior citations](../snowrecon_us_wy103/citations.json) stand. The inventory recheck does not constitute a new regional terrain search.
 
 ## Native diagnostics
@@ -37,4 +37,4 @@ Elko ownership remains unverified. The statewide layer and partial county layer 
 
 ## Replay
 
-With the shared GIS environment and PYTHONPATH=scripts:data/gate76d run python scripts/snowrecon_overlap105.py with stages boundary, native and sources in fresh scratch. Run python data/s2p90/calibrate90.py > /tmp/overlap105/cal then the publish stage. Live services can change. Offline checks use python -m pytest -q tests/test_overlap105.py tests/test_wy99.py tests/test_private90.py and node tests/overlap105_browser.cjs. [Meter and sparse cleanup](disk.json) report 544,974,127 bytes total and a minimum pre-request sample of 20,295,872,512 free bytes. Shared tiles are preserved.
+With the shared GIS environment and PYTHONPATH=scripts:data/gate76d run python scripts/snowrecon_overlap105.py with stages boundary, native and sources in fresh scratch. Run python data/s2p90/calibrate90.py > /tmp/overlap105/cal then the publish stage. Live services can change. Offline checks use python -m pytest -q tests/test_overlap105.py tests/test_wy99.py tests/test_private90.py and node tests/overlap105_browser.cjs. [Meter and sparse cleanup](disk.json) report 754,434,799 bytes total and a minimum pre-request sample of 20,295,872,512 free bytes. Shared tiles are preserved.

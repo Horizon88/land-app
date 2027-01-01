@@ -22,6 +22,7 @@ const cards=data.cards;
    assert.equal(await page.locator('article').count(),cards.length);
    await page.locator('summary').evaluateAll(ns=>ns.forEach(n=>n.click()));
    const text=await page.innerText('main');
+   assert.match(text,/All 17 Oregon boundary holds remain/);
    assert.match(text,/Terrain fails/);
    assert.match(text,/159.459716796875 m/);
    assert.match(text,/99000100000002 · not a lead/);

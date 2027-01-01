@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 import json
+from snowrecon_field102 import permitted_footprint
 import snowrecon_wy103 as last
 from snowrecon_wy103 import wy, old, b, nw, u, edge, gate, sp, sh, read, save, transform
 
@@ -13,17 +14,6 @@ D = Path("data/snowrecon_us_overlap105")
 DOC = Path("docs/snowrecon_us/overlap105")
 OR = DOC.parent / "eor100"
 nw.guard = u.guard
-
-
-def permitted_footprint(p, public):
-    # #668 c5c1d9d3 source isolation. v21.05 makes depth binding, width diagnostic.
-    raw = p
-    details = {}
-    for k, m in public.items():
-        details[k] = wy.measure(p, m)
-        if details[k]["depth_m"] > 5:
-            raw = edge.polygon(raw.difference(m))
-    return raw, details
 
 
 def fixture():
@@ -35,7 +25,10 @@ def fixture():
     layers["state"] = sh.box(0, 94.9, 20, 100)
     g, second = permitted_footprint(a, layers)
     assert g.equals(a.difference(layers["state"])) and not wy.m.permitted(second)
-    return [first, second]
+    narrow = sh.box(0, 0, 8, 100)
+    cut, wide = permitted_footprint(narrow, {"pad": narrow})
+    assert cut.is_empty and wide["pad"]["depth_m"] <= 5 < wide["pad"]["width_m"]
+    return [first, second, wide]
 
 
 def setup(code):
@@ -83,7 +76,7 @@ def export(w, url, field, keys, oid="FID"):
 
 def record(w, k, g, layers):
     p, details = permitted_footprint(g, layers)
-    bad = [s for s, x in details.items() if x["depth_m"] > 5]
+    bad = [s for s, x in details.items() if not wy.m.permitted({s: x})]
     row = dict(
         layers=details, over=bad, original_m2=g.area, retained_m2=p.area, sha256=sp.source_hash(p)
     )
@@ -655,6 +648,9 @@ def final_diff():
             travel = orig.get("getting_there_km") or orig.get("travel")
             if travel:
                 x["getting_there_km"] = travel
+            x["width_m"] = {
+                i: {s: a["width_m"] for s, a in table[i]["layers"].items()} for i in x["lots"]
+            }
             x["depth_m"] = {
                 i: {s: a["depth_m"] for s, a in table[i]["layers"].items()} for i in x["lots"]
             }
