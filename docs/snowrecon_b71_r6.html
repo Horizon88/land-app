@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Former hills · SnowRecon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 820px;
+      padding: 18px;
+      background: #f5f6ef;
+      color: #172f33;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+    header {
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #526461;
+    }
+    section,
+    details {
+      padding: 14px;
+      background: white;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    a {
+      color: #056569;
+    }
+    select,
+    button {
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #b7c8c6;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      width: auto;
+      margin: 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #173f43;
+      color: white;
+    }
+    svg {
+      background: #ecf1f0;
+      width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    li {
+      margin-bottom: 7px;
+    }
+    small {
+      color: #506565;
+    }
+    ol,
+    ul {
+      padding-left: 22px;
+    }
+    #summary {
+      font-weight: 650;
+    }
+    path {
+      vector-effect: non-scaling-stroke;
+    }
+    #key {
+      border-left: 5px solid;
+      padding-left: 10px;
+    }
+  </style>
+  <header>SnowRecon / Japan · Survey 06</header>
+  <h1>Former ski hills</h1>
+  <p id="counts"></p>
+  <label for="pick">Explore a search area</label
+  ><select id="pick"></select>
+  <section>
+    <h2 id="title"></h2>
+    <p id="key"></p>
+    <p id="summary"></p>
+    <a id="open">Open in Plot Swipe →</a>
+    <svg
+      viewBox="0 0 600 410"
+      role="img"
+      aria-label="Survey window and mapped features, north up"
+    ></svg>
+    <div id="buttons"></div>
+    <p id="hint"></p>
+    <small
+      >North up · dashed 50 m search boundary. Blue lots are eligible for
+      screening, grey lots stopped or adjacent. Orange shows historical lines or
+      a rejected alignment. Red marks mapped operating areas.</small
+    >
+    <p id="status"></p>
+    <div id="sources"></div>
+  </section>
+  <details>
+    <summary>Land and former lines</summary>
+    <div id="land"></div>
+  </details>
+  <details>
+    <summary>Rule 10 · within 15 km</summary>
+    <ul id="near"></ul>
+  </details>
+  <details>
+    <summary>Getting there · straight-line distances</summary>
+    <ul id="travel"></ul>
+    Road distances and plowing unknown.
+  </details>
+  <details open>
+    <summary>Measured misses by gate</summary>
+    <div id="miss"></div>
+  </details>
+  <details>
+    <summary>20 closest lift lines at 秋ノ宮</summary>
+    <p>
+      These are alternative alignments at one hill. Each exceeds the 8°
+      cross-slope limit. No alignment reached the return or public-road tests.
+    </p>
+    <ol id="lines"></ol>
+  </details>
+  <details>
+    <summary>Missing archives by prefecture</summary>
+    <div id="gaps"></div>
+  </details>
+  <details>
+    <summary>Method and limits</summary>
+    <p>
+      OpenSkiMap and OpenStreetMap contributors · January 2027. A disused lift
+      alone cannot prove closure. Club use, current title, subdivision history
+      and unmarked buildings remain unverified. Development screening uses
+      mapped residential and winter sports polygons. Searches are snapshots. No
+      registry checks or title grouping.
+    </p>
+    <p>
+      Only local archives matching both size and SHA-256 qualify. Zero lots
+      means no match in that archive. Protection and prior footprints stop a
+      lot. National and public forest strips up to 5 m are retained for review.
+      No road or runout is inferred from historical access. A road review
+      requires all other gates and a confirmed public road beyond 1,000 m. US
+      diligence and lidar rules apply to US sites only.
+    </p>
+    <a href="snowrecon_b71_r6_census.json">Source census and pins</a> ·
+    <a href="snowrecon_b71_r6.json">Measured data</a>
+  </details>
+  <p>The criteria are Edmund's; here is what remains and why.</p>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      add = (p, tag, t) => {
+        const e = document.createElement(tag);
+        e.textContent = t;
+        p.append(e);
+        return e;
+      };
+    const { cards } = await (await fetch("snowrecon_b71_r6.json")).json();
+    const measured = cards.filter((x) => x.lots),
+      failed = cards.filter((x) => x.outcome === "fail"),
+      gaps = cards.filter((x) => x.outcome.startsWith("no archive")),
+      pilot = cards.find((x) => x.native);
+    $("counts").textContent =
+      cards.length +
+      " mapped hills · " +
+      measured.length +
+      " checked against local archives · 0 passes · 0 road reviews. " +
+      gaps.length +
+      " lack verified archives. Three operating or reopened hills are excluded. Of the 18 checked, 14 lacked eligible cover, three fell below the snow floor and one failed the lift test.";
+    for (const x of cards)
+      add($("pick"), "option", x.name + " · " + x.outcome).value = x.id;
+    for (const x of failed.sort(
+      (a, b) => a.unit.localeCompare(b.unit) || a.margin - b.margin,
+    ))
+      add(
+        $("miss"),
+        "p",
+        x.name +
+          " · " +
+          x.reason +
+          " · " +
+          x.actual +
+          x.unit +
+          " vs " +
+          x.limit +
+          x.unit +
+          " · gap " +
+          x.margin +
+          x.unit,
+      );
+    for (const t of pilot.native.attempts)
+      add(
+        $("lines"),
+        "li",
+        t.cross_deg +
+          "° · over by " +
+          (t.cross_deg - 8) +
+          "° · gain " +
+          t.gain_m +
+          " m",
+      );
+    for (const pref of [...new Set(gaps.map((x) => x.pref))].sort()) {
+      const group = gaps.filter((x) => x.pref === pref);
+      add(
+        $("gaps"),
+        "p",
+        "JP-" +
+          pref +
+          " (" +
+          group.length +
+          ") · " +
+          group.map((x) => x.name).join(" / "),
+      );
+    }
+    function render() {
+      const x = cards.find((x) => x.id === location.hash.slice(1)) || pilot;
+      $("pick").value = x.id;
+      $("title").textContent = x.name;
+      $("open").href =
+        "index.html?plot=" +
+        x.id +
+        "#snowrecon-" +
+        (x.pref === "01" ? "hok-b71" : "b71-formerski");
+      const color = x.classification.startsWith("operating")
+        ? "#bc3131"
+        : x.classification === "closed, evidenced"
+          ? "#087663"
+          : "#ab6412";
+      $("key").style.borderColor = color;
+      $("key").textContent =
+        x.classification +
+        " · " +
+        x.note +
+        " Conflicting active tags: " +
+        x.conflicts;
+      $("summary").textContent = [
+        x.outcome,
+        x.reason,
+        x.margin != null ? "Missed by " + x.margin + x.unit : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      $("status").textContent =
+        "Mapped vertical " +
+        (x.vertical == null ? "unknown" : x.vertical + " m") +
+        " · " +
+        Object.values(x.towns).join(", ") +
+        " · " +
+        Object.entries(x.archives)
+          .map((e) => e.join(" "))
+          .join(", ");
+      for (const k of ["buttons", "near", "land", "travel", "sources", "hint"])
+        $(k).replaceChildren();
+      if (x.citation)
+        add(
+          $("sources"),
+          "a",
+          x.citation.publisher + " · " + x.citation.date,
+        ).href = x.citation.link;
+      const lots = Object.values(x.lots || {});
+      add(
+        $("land"),
+        "p",
+        x.lots
+          ? lots.filter((l) => l.member).length +
+              " whole lots · " +
+              x.eligible +
+              " eligible · " +
+              lots.filter((l) => !l.member).length +
+              " additional neighbours within 5 m"
+          : "No lot measurement",
+      );
+      for (const [k, v] of Object.entries(x.blockedHa || {}))
+        add($("land"), "p", k + " · " + v + " ha stopped");
+      for (const l of [...x.lifts, ...x.runs])
+        add(
+          $("land"),
+          "p",
+          l.status +
+            " · " +
+            (l.metres == null ? "length unknown" : l.metres + " m") +
+            (l.outsideM == null
+              ? ""
+              : " · " + l.outsideM + " m outside usable area"),
+        );
+      for (const [k, l] of Object.entries(x.lots || {}))
+        add(
+          $("land"),
+          "p",
+          k.slice(0, 12) +
+            " · " +
+            (l.member ? "member" : "neighbour " + l.gap + " m") +
+            " · " +
+            l.area +
+            " m² · " +
+            (l.stop || "screened") +
+            " · " +
+            Object.entries(l.layers)
+              .map(
+                ([n, v]) =>
+                  n + " " + v.m2 + " m²" + (v.strip ? " (strip)" : ""),
+              )
+              .join(", "),
+        );
+      for (const a of x.near)
+        add($("near"), "li", (a.name || a.id) + " · " + a.m + " m");
+      if (!x.near.length) add($("near"), "li", "None mapped");
+      for (const [k, [n, d]] of Object.entries(x.travel))
+        add($("travel"), "li", k + " · " + n + " · " + d.toFixed(1) + " km");
+      const svg = document.querySelector("svg");
+      svg.replaceChildren();
+      const paths = (g) =>
+        g.type === "Point"
+          ? [[g.coordinates]]
+          : g.type === "LineString"
+            ? [g.coordinates]
+            : g.type === "MultiPolygon"
+              ? g.coordinates.flat()
+              : g.coordinates;
+      const coords = paths(x.window).flat(),
+        c = Math.cos((x.point[1] * Math.PI) / 180),
+        xs = coords.map((p) => p[0]),
+        ys = coords.map((p) => p[1]),
+        left = Math.min(...xs),
+        right = Math.max(...xs),
+        bottom = Math.min(...ys),
+        top = Math.max(...ys),
+        scale = Math.min(550 / ((right - left) * c), 365 / (top - bottom));
+      function layer(name, items, message) {
+        const g = document.createElementNS(svg.namespaceURI, "g");
+        svg.append(g);
+        g.id = "g" + name;
+        for (const [geom, col, dash] of items)
+          for (const line of paths(geom)) {
+            const e = document.createElementNS(svg.namespaceURI, "path");
+            g.append(e);
+            e.setAttribute(
+              "d",
+              line
+                .map(
+                  ([a, b], i) =>
+                    (i ? "L" : "M") +
+                    (300 + (a - (left + right) / 2) * c * scale) +
+                    " " +
+                    (205 - (b - (top + bottom) / 2) * scale),
+                )
+                .join(" ") + (line.length === 1 ? "h1" : ""),
+            );
+            e.setAttribute("stroke", col);
+            e.setAttribute("stroke-width", name === "Lots" ? 1 : 3);
+            e.setAttribute("stroke-linecap", "round");
+            e.setAttribute(
+              "fill",
+              geom.type.includes("Polygon") && !dash ? col : "none",
+            );
+            e.setAttribute("fill-opacity", ".14");
+            if (dash) e.setAttribute("stroke-dasharray", "6 4");
+          }
+        const btn = add($("buttons"), "button", name);
+        btn.setAttribute("aria-pressed", "true");
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", String(!g.style.display));
+          $("hint").textContent = message;
+        };
+      }
+      layer(
+        "Resort",
+        x.near.map((a) => [a.geometry, "#c34b48"]),
+        x.near.length +
+          " operating areas within 15 km. Some are outside this view.",
+      );
+      layer(
+        "Seed",
+        [
+          [x.geometry, color],
+          [x.window, color, true],
+        ],
+        x.classification,
+      );
+      layer(
+        "Lots",
+        lots.map((l) => [
+          l.geometry,
+          l.member && !l.stop ? "#2174a0" : "#899598",
+        ]),
+        lots.length + " lots including neighbours",
+      );
+      layer(
+        "Line",
+        [...x.lifts, ...x.runs]
+          .map((l) => [l.geometry, "#de6515"])
+          .concat(
+            x.native
+              ? [
+                  [
+                    {
+                      type: "LineString",
+                      coordinates: x.native.fit.attempt.line,
+                    },
+                    "#de6515",
+                  ],
+                ]
+              : [],
+          ),
+        "Historical lines or best rejected alignment only.",
+      );
+      for (const n of ["Cover", "Road", "Runout"])
+        layer(n, [], n + " unavailable · " + x.outcome);
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = render;
+    render();
+  </script>
+</html>

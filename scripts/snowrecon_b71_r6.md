@@ -37,3 +37,42 @@ use the northern Tohoku snow belt, 1 km cells, 30% at 15–35° and 150 m
 relief, same exclusions and gates. At most 3,000 new DEM1A and 300 road
 keys, two GSI requests concurrently, one transient retry, stop at 403.
 Preserve 5 GiB. No contact, spending, registration or G空間.
+
+## Scope change after registration
+
+The supervisor assigned the northern land-first belt to B72 Run 153.
+No backup blocks were measured or included. Before the handoff, 1,740
+DEM keys were prefetched. Count these in the budget, alongside 11 for
+the actual ski survey and 20 for the 小樽 control. No road keys were
+needed. The cache is shared. No site got to a qualifying lift and return.
+There are fewer than 20 archive-backed seeds. Publish all 18 outcomes,
+with snow deficits and angular misses separate, plus the 20 nearest
+cross-slope misses within the sole native window. These are alternative
+lines, never separate sites. No discretionary vertical result is inferred
+from a lift profile.
+
+## Reproduction
+
+Use an external SNOWRECON_SCRATCH directory. Frozen responses are
+identified by the census pins. The RSS and catalogue snapshots can
+change. Do not apply the recorded article indices to new responses.
+Run the inventory with both area and lift data before selecting runs.
+Use municipalities and correction for the point join. Supply a private
+list of local archive paths in zips, run verify, then the status check
+and census. No cadastral download step exists. Sites with no size pin
+are excluded even when a local ZIP exists.
+
+For the frozen census run gather in snowrecon_b71_r6_measure, using the
+Honshu sweep derivatives and matching archives. Use restore and sources
+for MLIT layers. Run osm with the pinned Geofabrik Tohoku extract and
+the lane 5 Hokkaido file. This is a closed-way screen, not a cadastral
+survey of resort development. Run land for 01, 02, 05 and 06, with an
+empty land03 where no parcel intersects. The buildings step may also
+be applied after the static land overlays. Run pilot for 秋ノ宮 and
+context for travel and mapped operating areas. The report builder
+compares the pilot with a second native replay, then removes one best
+line at a time to identify alternative misses. Earlier footprints are
+stopped before profiling, including repeated sweep indices. Access
+distances are measured from the mapped area centre. No routable base
+was found. The interactive map uses the 50 m window, never a parcel
+claim. Displayed operating outlines are simplified after distance tests.

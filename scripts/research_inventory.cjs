@@ -69,7 +69,7 @@ async function inventory() {
         const live={},audit={},groups={},lists={},report=[],leaders=[],validation=[],largest={};
         const liked=new Set(['HON-EDGE-01','MT-4794AFC2C63919B1','R93-1a6410910877']);
         for(const {id,label,rows} of snowCatalog()){
-          const region=id==='honshu'?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
+          const region=['honshu','b71-formerski'].includes(id)?'Honshu':reviews.country(id)==='Japan'?'Hokkaido':reviews.country(id);
           const before=rows.filter(r=>!r.rejected&&(!r.site||r.snowrecon_id===r.site.representative));
           const all=landRank.lands(rows.map(rankedOption));
           const shown=all.filter(g=>!g.every(hiddenRejection));
