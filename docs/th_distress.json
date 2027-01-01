@@ -1,16 +1,16 @@
 {
  "generated": "2027-01-01",
  "counts": {
-  "thai_rows": 24181,
-  "npa_rows": 10921,
-  "score_ge_30": 11034,
-  "score_ge_50": 5923,
-  "score_ge_70": 659,
+  "thai_rows": 24193,
+  "npa_rows": 10927,
+  "score_ge_30": 11041,
+  "score_ge_50": 5927,
+  "score_ge_70": 656,
   "by_province": {
    "Bangkok": 2501,
    "Samut Prakan": 957,
    "Nonthaburi": 912,
-   "Pathum Thani": 835,
+   "Pathum Thani": 836,
    "Nakhon Ratchasima": 743,
    "Chonburi": 637,
    "Songkhla": 444,
@@ -38,16 +38,16 @@
    "Nakhon Si Thammarat": 65,
    "Kanchanaburi": 63,
    "Krabi": 57,
+   "Sakon Nakhon": 51,
    "Nakhon Nayok": 50,
    "Nong Khai": 50,
-   "Sakon Nakhon": 46,
    "Chiang Rai": 44,
    "Maha Sarakham": 43,
    "Nakhon Sawan": 42,
    "Buri Ram": 39,
    "Suphan Buri": 37,
    "Roi Et": 35,
-   "Kalasin": 31,
+   "Kalasin": 32,
    "Kamphaeng Phet": 29,
    "Ratchaburi": 27,
    "Prachin Buri": 22,
@@ -93,33 +93,33 @@
   "by_source": {
    "src:ghb-npa": 5018,
    "src:bam": 3255,
-   "src:sam-npa": 1478,
+   "src:sam-npa": 1484,
    "src:ktb-npa": 760,
    "src:krungsri-npa": 410,
    "src:propertyhub-th": 77,
    "src:dotproperty": 7,
    "src:fazwaz-deep": 7,
    "src:fazwaz-southth": 6,
+   "src:teedin108_th": 6,
    "src:fazwaz": 5,
-   "src:teedin108_th": 5,
    "src:fazwaz-cent-east": 4,
    "src:bkk-rooftop": 2
   },
   "by_reason": {
-   "NPA / AMC origin": 10921,
-   "below province median": 4846,
-   "stale on market": 3336,
+   "NPA / AMC origin": 10927,
+   "below province median": 4858,
+   "stale on market": 3337,
    "below appraisal": 528,
    "urgent-sale keywords": 32,
    "company-held seller": 14,
-   "price cut": 11,
+   "price cut": 14,
    "bumped while stale": 6,
    "repeated price cuts": 3
   },
   "by_distress_type": {
    "bank_npa": 6188,
-   "amc_npa": 4733,
-   "listing": 113
+   "amc_npa": 4739,
+   "listing": 114
   }
  },
  "top": [
@@ -210,7 +210,7 @@
      15
     ],
     [
-     "35% of Pathum Thani median THB/rai (200 comps)",
+     "36% of Pathum Thani median THB/rai (201 comps)",
      20
     ]
    ],
@@ -369,6 +369,54 @@
    ]
   },
   {
+   "u": "https://www.bam.co.th/th/npa/property/25241",
+   "name": "ที่ดินเปล่า ชัยบาดาล Lopburi",
+   "rg": "Lopburi",
+   "a": "ชัยบาดาล",
+   "tp": "land",
+   "usd": 14000,
+   "lp": "504000",
+   "cur": "THB",
+   "m2": 3200,
+   "rai": 2.0,
+   "baht_rai": 252000,
+   "lat": 15.26975,
+   "lon": 101.10609,
+   "code": "TH-98VAHK",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 504000,
+   "total_drop_pct": 21.2,
+   "days_on_market": 1720,
+   "distress": 86,
+   "th_distress_score": 86,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "price cut 21.2%",
+     25
+    ],
+    [
+     "1720 days on market",
+     15
+    ],
+    [
+     "75% of Lopburi median THB/rai (79 comps)",
+     6
+    ]
+   ],
+   "th_distress_tags": [
+    "below-median",
+    "npa",
+    "price-cut",
+    "stale-730d"
+   ]
+  },
+  {
    "u": "https://www.bam.co.th/th/npa/property/36551",
    "name": "ที่ดินเปล่า หนองเสือ Pathum Thani",
    "rg": "Pathum Thani",
@@ -406,7 +454,7 @@
      15
     ],
     [
-     "35% of Pathum Thani median THB/rai (200 comps)",
+     "36% of Pathum Thani median THB/rai (201 comps)",
      20
     ]
    ],
@@ -455,7 +503,7 @@
      15
     ],
     [
-     "35% of Pathum Thani median THB/rai (200 comps)",
+     "36% of Pathum Thani median THB/rai (201 comps)",
      20
     ]
    ],
@@ -1310,7 +1358,7 @@
    "cur": "THB",
    "m2": 1916,
    "rai": 1.2,
-   "baht_rai": 297286,
+   "baht_rai": 297348,
    "lat": 19.11712,
    "lon": 99.04795,
    "code": "TH-WG1Y18",
@@ -3368,7 +3416,7 @@
    "cur": "THB",
    "m2": 26937,
    "rai": 16.84,
-   "baht_rai": 285110,
+   "baht_rai": 285108,
    "lat": 14.05499,
    "lon": 100.3999,
    "code": "TH-JB6MFG",
@@ -3395,7 +3443,7 @@
      15
     ],
     [
-     "10% of Pathum Thani median THB/rai (200 comps)",
+     "10% of Pathum Thani median THB/rai (201 comps)",
      20
     ]
    ],
@@ -3564,7 +3612,7 @@
    "cur": "THB",
    "m2": 28576,
    "rai": 17.86,
-   "baht_rai": 386338,
+   "baht_rai": 386344,
    "lat": 19.10244,
    "lon": 98.92006,
    "code": "TH-W8KAHK",
@@ -3738,7 +3786,7 @@
      15
     ],
     [
-     "12% of Pathum Thani median THB/rai (200 comps)",
+     "12% of Pathum Thani median THB/rai (201 comps)",
      20
     ]
    ],
@@ -3760,7 +3808,7 @@
    "cur": "THB",
    "m2": 9870,
    "rai": 6.17,
-   "baht_rai": 1604863,
+   "baht_rai": 1604798,
    "lat": 13.78373,
    "lon": 100.8181,
    "code": "TH-0AGHJC",
@@ -3956,7 +4004,7 @@
    "cur": "THB",
    "m2": 32523,
    "rai": 20.33,
-   "baht_rai": 541155,
+   "baht_rai": 541152,
    "lat": 8.34858,
    "lon": 100.18713,
    "code": "TH-3SKP3W",
@@ -3983,7 +4031,7 @@
      15
     ],
     [
-     "22% of Nakhon Si Thammarat median THB/rai (268 comps)",
+     "21% of Nakhon Si Thammarat median THB/rai (269 comps)",
      20
     ]
    ],
@@ -4534,49 +4582,6 @@
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/25241",
-   "name": "ที่ดินเปล่า ชัยบาดาล Lopburi",
-   "rg": "Lopburi",
-   "a": "ชัยบาดาล",
-   "tp": "land",
-   "usd": 14000,
-   "lp": "504000",
-   "cur": "THB",
-   "m2": 3200,
-   "rai": 2.0,
-   "baht_rai": 252000,
-   "lat": 15.26975,
-   "lon": 101.10609,
-   "code": "TH-98VAHK",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 504000,
-   "total_drop_pct": 21.2,
-   "days_on_market": 1720,
-   "distress": 80,
-   "th_distress_score": 80,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "price cut 21.2%",
-     25
-    ],
-    [
-     "1720 days on market",
-     15
-    ]
-   ],
-   "th_distress_tags": [
-    "npa",
-    "price-cut",
-    "stale-730d"
-   ]
-  },
-  {
    "u": "https://www.bam.co.th/th/npa/property/48166",
    "name": "ที่ดินเปล่า ท่าวุ้ง Lopburi",
    "rg": "Lopburi",
@@ -5000,7 +5005,7 @@
      15
     ],
     [
-     "52% of Pathum Thani median THB/rai (200 comps)",
+     "53% of Pathum Thani median THB/rai (201 comps)",
      12
     ]
    ],
@@ -5022,7 +5027,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125338,
+   "baht_rai": 125351,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
@@ -5098,7 +5103,7 @@
      15
     ],
     [
-     "50% of Lopburi median THB/rai (78 comps)",
+     "49% of Lopburi median THB/rai (79 comps)",
      12
     ]
    ],
@@ -5413,8 +5418,8 @@
    "lp": "7500000",
    "cur": "THB",
    "m2": 35592,
-   "rai": 22.25,
-   "baht_rai": 337154,
+   "rai": 22.24,
+   "baht_rai": 337158,
    "lat": 18.21663,
    "lon": 103.34507,
    "code": "TH-6WG6H6",
@@ -6240,7 +6245,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (62 comps)",
+     "32% of Suphan Buri median THB/rai (65 comps)",
      20
     ]
    ],
@@ -6283,7 +6288,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (62 comps)",
+     "31% of Suphan Buri median THB/rai (65 comps)",
      20
     ]
    ],
@@ -6369,7 +6374,7 @@
      15
     ],
     [
-     "32% of Suphan Buri median THB/rai (62 comps)",
+     "32% of Suphan Buri median THB/rai (65 comps)",
      20
     ]
    ],
