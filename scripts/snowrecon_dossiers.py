@@ -18,6 +18,7 @@ SOURCES = {
     "us70": "index.utah index.idaho",
     "lidar69": "index.sites",
     "eor100": "corners",
+    "grant118": "layouts",
     "id83": "report",
     "floor86": "summary.native",
     "gaps88": "layouts summary.grids",
@@ -102,6 +103,21 @@ def records(name, source):
     data = json.loads((base / (file.lstrip("@+") + ".json")).read_text())
     for key in path:
         data = data[key]
+    if name == "grant118":
+        from pyproj import Transformer
+        from shapely import from_wkb
+        from shapely.ops import transform
+        from shapely.geometry import mapping
+
+        project = Transformer.from_crs(5070, 4326, always_xy=True).transform
+        # Map-only generalization of original lots, including the fully cut lot.
+        land = json.loads((base / "recovered.json").read_text())
+        outlines = {
+            key: mapping(transform(project, from_wkb(row["shape"]).simplify(0.5)))
+            for key, row in land.items()
+        }
+        for row in data:
+            row["outlines"] = {k: outlines[k] for k in row["lots"]}
     if isinstance(data, list):
         return enumerate(data, 1)
     return [(name, data)] if "fit" in data else data.items()
@@ -648,6 +664,8 @@ def build_us():
     reports.update(
         {
             "us-wy109": "us-near-miss-wy",
+            "us-front117": "us-front117",
+            "us-mt-o19-native": "us-mt-o19-native",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",
             "us-union90": "us-coverage88",
