@@ -180,6 +180,27 @@ def build_us():
     from pyproj import Transformer
 
     transform = Transformer.from_crs(5070, 4326, always_xy=True).transform
+    # Montana lot identifiers are statewide. Only use published complete
+    # outlines, never borrow a neighbouring lot for a partial layout.
+    outlines = {}
+    for path in sorted(US.rglob("*polygons.json")):
+        for key, shape in json.loads(path.read_text()).items():
+            if re.fullmatch(r"[0-9]{17}", key) and shape.get("type") in (
+                "Polygon",
+                "MultiPolygon",
+            ):
+                outlines.setdefault(key, shape)
+
+    def assembly(lots):
+        if (
+            isinstance(lots, list)
+            and lots
+            and all(isinstance(k, str) and k in outlines for k in lots)
+        ):
+            return dict(
+                type="GeometryCollection", geometries=[outlines[k] for k in lots]
+            )
+
     reports = {}
     for name, sources in SOURCES.items():
         rows = {}
@@ -196,7 +217,9 @@ def build_us():
                     continue
                 if source == "+corners":
                     x = dict(fit=x.get("floor_triage"), id=key.split("|")[-1])
-                geometry = location_for(name, x, transform)
+                geometry = assembly(x.get("lots") or x.get("ids")) or location_for(
+                    name, x, transform
+                )
                 window = name == "recovery93" and source == "pierce"
                 if not geometry:
                     info = (
@@ -379,16 +402,23 @@ def build_us():
     # to its own county's published DEM, including pending queue rows.
     windows = dict(records("idwa111", "audit.grids"))
     rows = []
+
     def add_window(county, lots):
-        rows.append(dict(id=str(len(rows)+1),label="Survey window · "+" + ".join(lots),
-                         geometry=grid_shape(windows[county]["info"])))
+        rows.append(
+            dict(
+                id=str(len(rows) + 1),
+                label="Survey window · " + " + ".join(lots),
+                geometry=grid_shape(windows[county]["info"]),
+            )
+        )
+
     for county, block in records("idwa111", "blocks"):
         for layout in block["cases"]:
-            add_window(county,layout.split("+"))
+            add_window(county, layout.split("+"))
     for _, item in records("idwa111", "queue"):
-        add_window(item["county"],item["lots"])
-    reports["us-idwa111"]="us-idwa111"
-    (OUT/"us-idwa111.json").write_text(json.dumps(rows,separators=(",",":"))+"\n")
+        add_window(item["county"], item["lots"])
+    reports["us-idwa111"] = "us-idwa111"
+    (OUT / "us-idwa111.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     for name in ("idwa110", "stops110"):
         rows = []
         if name == "idwa110":
@@ -470,6 +500,35 @@ def build_us():
         )
     assert [r["id"] for r in rows] == ["18", "41"]
     (OUT / "run73.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    queue = US / "mtqueue111"
+    rows = []
+    for source, key in (("queue", "rank"), ("additions", "measurement")):
+        for _, x in records("mtqueue111", source):
+            rank = x[key]
+            stop = queue / f"stop-{rank}.json"
+            geometry = assembly(x["lots"])
+            if not geometry and stop.exists():
+                geometry = location_for(
+                    "mtqueue111", json.loads(stop.read_text()), transform
+                )
+            if geometry:
+                rows.append(
+                    dict(
+                        id="rank-" + str(rank),
+                        label=" + ".join(x["lots"]),
+                        geometry=geometry,
+                    )
+                )
+    # The additions ledger also references the original ranks 49 and 52.
+    unique = {}
+    for row in rows:
+        assert unique.setdefault(row["id"], row) == row
+    rows = list(unique.values())
+    (OUT / "us-mtqueue111.json").write_text(
+        json.dumps(rows, separators=(",", ":")) + "\n"
+    )
+    reports["us-mtqueue111"] = "us-mtqueue111"
+    reports["us-ravalli-163"] = "us-mtqueue111"
     reports.update(
         {
             "us-wy109": "us-near-miss-wy",
