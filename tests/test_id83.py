@@ -142,3 +142,30 @@ def test_run_only_review():
     assert s.classify_match(["runs"], verified=True) == s.gate.EXCLUDED
     assert s.classify_match([], near=True) == "operating land review"
     assert s.classify_match([]) == "unresolved"
+
+
+def test_subject_polygon_or_run_buffer():
+    lot = s.sh.box(0, 0, 1, 1)
+
+    def result(kind, gap):
+        feature = {"kind": kind, "g": s.sh.box(1 + gap, 0, 3 + gap, 2).wkb_hex}
+        with (
+            patch.object(s, "read", return_value=[feature]),
+            patch.object(
+                s.b.n.w,
+                "projector",
+                return_value=(
+                    lambda x, y: (s.np.asarray(x) * 10000, s.np.asarray(y) * 10000),
+                ),
+            ),
+        ):
+            return s.subject_land([], lot, True, False)
+
+    assert result("ski_areas", -0.5) == s.gate.EXCLUDED
+    assert result("ski_areas", 0.0005) == s.gate.EXCLUDED
+    assert result("ski_areas", 0.00051) == "operating land review"
+    assert result("runs", -0.5) == "operating land review"
+
+
+def test_exact_operator_excludes_without_map_trigger():
+    assert s.subject_land([], None, False, True) == s.gate.EXCLUDED

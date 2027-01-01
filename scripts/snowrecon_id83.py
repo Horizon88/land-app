@@ -302,6 +302,27 @@ def classify_match(types, near=False, verified=False, club=False):
     )
 
 
+def subject_land(types, lot, trigger, operator, club=False):
+    # The combined map trigger includes buffered runs. Check polygons
+    # independently even when a run is closer than the ski-area boundary.
+    inside = False
+    if trigger:
+        project = b.n.w.projector(lot.centroid.x)[0]
+        subject = transform(project, lot)
+        bounds = lot.buffer(0.001).envelope
+        for feature in read(W / "shapes"):
+            if feature["kind"] != "ski_areas":
+                continue
+            polygon = sh.from_wkb(feature["g"])
+            if (
+                bounds.intersects(polygon)
+                and subject.distance(transform(project, polygon)) <= 5
+            ):
+                inside = True
+                break
+    return classify_match(types, near=trigger, verified=inside or operator, club=club)
+
+
 def screen():
     import csv
     import hashlib
@@ -377,9 +398,11 @@ def screen():
                 "zone_available": bool((v.get("Zone_Code") or "").strip()),
                 "match_types": types,
                 "matched_parcels": len(matches),
-                "land": classify_match(
+                "land": subject_land(
                     types,
-                    near=maps[k]["trigger"] or operator,
+                    geo[k],
+                    maps[k]["trigger"],
+                    operator,
                     club="ski_or_club" in hits,
                 ),
             }
