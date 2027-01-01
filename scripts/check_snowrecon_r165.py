@@ -62,6 +62,7 @@ def verify(d, a):
         ),
     )
     assert sum(x["range"] >= 75 for x in rows.values()) == 1509
+    assert sum(x["status"] == "fail" for x in rows.values()) == 355
     for k, x in rows.items():
         old = prior["subsets"][k]
         assert x["range"] == old["observedRange"] and x["span"] == old["lift"]["span"]
@@ -77,7 +78,7 @@ def verify(d, a):
             and x["share"] == (x["pixels"] - x["missing"]) / x["pixels"]
         )
         assert x["status"] == (
-            "unresolved (no void-free route)" if x["stage"] == "corridor" else "fail"
+            "fail" if x["span"] < 300 else "unresolved (DEM1A gaps)"
         )
         assert x["margin"] == abs(x["limit"] - x["actual"]) > 0
         if x["stage"] == "native range":
@@ -114,7 +115,7 @@ def verify(d, a):
         diag = prior["subsets"][x["key"]]["nativeDiagnostic"]
         assert x["context"] == diag["context"] and x["travel"] == diag["travel"]
         assert x["line"] == diag["best"]["line"] and x["base"] == x["snow"]["point"]
-        assert x["status"] == "fail · return" and x["road"] <= 1000
+        assert x["status"] == "unresolved · measured return short" and x["road"] <= 1000
         assert x["corridorValid"] and x["voidDistance"] > 10
         assert x["clearance"] >= 10 - 1e-7 and x["gain"] >= 80 and x["cross"] <= 8
         assert len(x["reduced"]["members"]) == len(x["cover"]["smallest"]) <= 3

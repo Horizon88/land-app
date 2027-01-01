@@ -446,7 +446,7 @@ def context165():
             and ret["medianGap"] > 5
             and v["corridorValid"]
         )
-        v["status"] = "fail · return"
+        v["status"] = "unresolved · measured return short"
         v["line"] = old["best"]["line"]
         v["corridor"] = sh.geometry.mapping(
             geo(sh.LineString(v["xy"]).buffer(10, quad_segs=64))
@@ -586,16 +586,12 @@ def collect():
                 limit=80,
                 margin=80 - r["bound"],
             )
-        r["status"] = (
-            "unresolved (no void-free route)"
-            if r["stage"] in ("no void-free route", "valid endpoints", "corridor")
-            else "fail"
-        )
+        r["status"] = "fail" if r["stage"] in ("span", "prior span") else "unresolved (DEM1A gaps)"
         assert r["status"] != "fail" or r["margin"] > 0
         r["lift"] = bool(r.get("validLines"))
         r["returnTested"] = k in stations
     ranking = sorted(
-        (k for k in ordered["queue"] if rows[k]["status"] == "fail"),
+        (k for k in ordered["queue"] if rows[k]["stage"] != "corridor" and "margin" in rows[k]),
         key=lambda k: (rows[k]["margin"] / (rows[k]["limit"] or 30), k),
     )
     print(Counter(v["stage"] for v in rows.values()))
@@ -782,7 +778,7 @@ def publish():
         priorRoadUnprovenHa=sum(x["ha"] for x in prior["screen"].values()),
         disposition="Unproven atlas land remains below the relief bound. Archive and source gaps retain their Run 164 evidence. A corridor stop records the nearest valid lattice base outside 1,000 m. No off-corridor feasibility or road-only verdict is inferred.",
     )
-    report = f"{counts['return']} sets produced lift lines. Across {sum(map(len,stations.values()))} bases every return median missed by more than 5 m. {counts['corridor']} sets have no valid base inside the proven corridor and remain unresolved. No pass or new road review."
+    report = f"Only 355 span failures are final. Revisit all 27,825 unresolved sets when missing ground becomes available. {counts['return']} sets produced lift lines. Across {sum(map(len,stations.values()))} bases every return median missed by more than 5 m. {counts['corridor']} sets have no valid base inside the proven corridor and remain unresolved. No pass or new road review."
     census.update(
         proof=proof,
         lots=read(T / "bounds")["lots"],

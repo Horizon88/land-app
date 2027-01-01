@@ -41,7 +41,7 @@ async function test(engine, width) {
     await ready(first);
 
     assert.equal(await page.locator("#miss option").count(),20);
-    assert.match(await page.innerText("#summary"),/Fail · return/);
+    assert.match(await page.innerText("#summary"),/Unresolved · measured return short/);
     assert.match(await page.innerText("#review"),/road penalty/);
     assert.match(await page.innerText("body"),/5 m discretion/);
     assert.equal(await page.locator("#grid option").count(),16);

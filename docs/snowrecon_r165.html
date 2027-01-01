@@ -157,9 +157,9 @@
   </section>
   <section>
    <small>02　 /　 CENSUS</small><h2>Where the search stopped</h2>
-   <p>1,509 high-range sets came first, including 72 previously closed on span. A further 26,388 open sets have less than 75 m of available vertical range on valid native pixels. That rules out an 80 m gain even with 5 m discretion. The other 283 earlier span closures remain listed.</p>
+   <p>1,509 high-range sets came first, including 72 previously closed on span. A further 26,388 open sets have less than 75 m of available vertical range on valid native pixels. Ground inside the gaps is unknown. Neither the observed range nor a measured line can close a set. The other 283 earlier span closures remain listed.</p>
    <p id="report"></p><table id="counts"></table>
-   <p>Native samples only. Each missing pixel is excluded from the corridor, side measurements, return tracks and votes. A sole vertical miss can receive 5 m discretion. Length, cross-slope, road, area and snow cannot. No membership or ownership assumptions changed.</p>
+   <p>Native samples only. Each missing pixel is excluded from the corridor, side measurements, return tracks and votes. Only above the snow floor, a sole vertical miss can receive 5 m discretion. Length, cross-slope, road, area and snow cannot. No membership or ownership assumptions changed.</p>
    <a href="snowrecon_r165_ledger.json">All sets and exact margins</a> · <a href="snowrecon_r165.json">Route data</a>
   </section>
   <section>
@@ -259,7 +259,7 @@
         $("vote").textContent=t.valid+" finite nodes · "+t.excluded+" excluded from this grid · "+t.drop+" m drop.";
       };
       $("grid").onchange();
-      $("summary").textContent="Fail · return. Median "+r.median+" m, short by "+r.medianGap+" m. Lower quartile "+r.p25+" m vs 135 m. "+r.votes+"/16 votes. Lift "+fmt(x.length)+" m, gain "+fmt(x.gain)+" m. Public road "+fmt(x.road)+" m.";
+      $("summary").textContent="Unresolved · measured return short. Median "+r.median+" m, short by "+r.medianGap+" m. Lower quartile "+r.p25+" m vs 135 m. "+r.votes+"/16 votes. Lift "+fmt(x.length)+" m, gain "+fmt(x.gain)+" m. Public road "+fmt(x.road)+" m.";
       $("snow").textContent="G02-12 "+x.snow.mesh["G02-12"]+" cm · G02-22 "+x.snow.mesh["G02-22"]+" cm. Smallest cover "+x.reduced.members.length+" lot(s), replay median "+fmt(x.reduced.median)+" m.";
       $("runout").textContent=fmt(x.share*100)+"% native coverage. Steep terrain warning · "+fmt(100*x.context.steepShare)+"% above 35° on observed ground, longest "+fmt(x.context.longestM)+" m. Avalanche runout unresolved on missing ground.";
       $("swipe").href="index.html?plot="+x.id+"#snowrecon-r165";
