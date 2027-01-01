@@ -27,7 +27,10 @@ def verify(d):
         for k, x in land["rows"].items()
         if not x["missing"] and x["observed"] <= 1000 and x["reason"] == "eligible"
     }
-    assert all(not x["stops"] and x["lost"] == 0 for x in land["overlay"].values())
+    assert all(
+        not x["stops"] and (not x["lost"] or "remainder" in x)
+        for x in land["overlay"].values()
+    )
     assert sum(land["sizes"].values()) == 2696841 and max(map(int, land["sizes"])) == 5
     totals = Counter()
     for reason, n in screen["runs"]:

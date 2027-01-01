@@ -1,6 +1,7 @@
 """Full newly proven land census, independent of the previous hold list."""
 
 from snowrecon_r161_finish import *
+from snowrecon_field102 import permitted_footprint
 from collections import Counter, defaultdict
 
 
@@ -76,6 +77,14 @@ if __name__ == "__main__":
     scope()
 
 
+def public_evidence(p, zones):
+    raw, details = permitted_footprint(p, zones)
+    evidence = dict(sources=details, lost=p.difference(raw).area)
+    if not raw.equals(p):
+        evidence["remainder"] = sh.geometry.mapping(geo(raw))
+    return evidence
+
+
 def public_checks():
     d, s, c, gs, codes, r, base = context()
     masks = {name: sh.STRtree(load(name)) for name in PUBLIC}
@@ -99,8 +108,7 @@ def public_checks():
                         ]
                     )
                 )
-        raw, details = permitted_footprint(p, zones)
-        out[k] = dict(sources=details, lost=p.difference(raw).area)
+        out[k] = public_evidence(p, zones)
     print(len(out), Counter(bool(x["lost"]) for x in out.values()), flush=True)
     write(T / "public", out)
 
@@ -113,6 +121,8 @@ def landcheck():
     pub = read(T / "public")
     q = read(T / "wholeScope")
     rows = q["rows"]
+    apply_remainders(gs, pub)
+    roads, refs = load("wholeNetwork")
     for k, x in pub.items():
         p = gs[k]
         v = x["map"] = {}
@@ -127,11 +137,26 @@ def landcheck():
             for tag in ("building", "winter", "resort", "lift", "piste")
             if tag in v and (tag != "building" or v[tag]["area"] > 0)
         ]
-        if x["lost"] > 1e-6:
-            stops.append("wide public overlap")
+
         x["stops"] = stops
         if k in rows and rows[k]["reason"] == "recheck":
-            rows[k]["reason"] = "eligible" if not stops else "land stop"
+            row = rows[k]
+            row["reason"] = "eligible" if not stops else "land stop"
+            if "remainder" in x:
+                z = local(p)
+                row["area"] = z.area
+                if z.is_empty:
+                    row["reason"] = "empty remainder"
+                    continue
+                j = roads.nearest(z)
+                dist = z.distance(roads.geometries[j])
+                row.update(
+                    observed=dist,
+                    tile=refs[j][0],
+                    band=10 * int(min(m.belt.distances(p).values()) // 10),
+                )
+                if dist > 1000:
+                    row.update(reason="outside corridor", margin=dist - 1000)
     q["overlay"] = pub
     print(Counter((x["town"], x["reason"]) for x in rows.values()), flush=True)
     write(T / "pre", q)
@@ -140,6 +165,7 @@ def landcheck():
 def graph():
     d, s, c, gs, codes, r, base = context()
     q = read(T / "pre")
+    apply_remainders(gs, q["overlay"])
     ids = sorted(k for k, v in q["rows"].items() if v["reason"] == "eligible")
     arr = local(np.array([gs[k] for k in ids]))
     index = sh.STRtree(arr)
@@ -202,7 +228,7 @@ def history(ids, groups, gs, d, s, c, r):
     from pathlib import Path
     import re, subprocess
 
-    lookup = {k: i for i, k in enumerate(ids)}
+    lookup = {k: i for i, k in enumerate(ids) if m.few.c.digest(gs[k]) == k}
     match = defaultdict(set)
     pins = {}
     counts = Counter()
@@ -275,7 +301,7 @@ def history(ids, groups, gs, d, s, c, r):
         if "bound" in v:
             add("r161 recheck", v["members"])
     for i, k in enumerate(ids):
-        for h in [k, fingerprint(gs[k]), m.r.gid(gs[k])]:
+        for h in [m.few.c.digest(gs[k]), fingerprint(gs[k]), m.r.gid(gs[k])]:
             for name in hashes.get(h, []):
                 match[(i,)].add(name)
     save("historicHashes", dict(hashes))
@@ -294,6 +320,7 @@ def freeze_land():
     d, s, c, gs, codes, r, base = context()
     ids, arr, adj, blocks, groups = load("graph")
     q = read(T / "pre")
+    apply_remainders(gs, q["overlay"])
     hist = history(ids, groups, gs, d, s, c, r)
     tree, refs = load("wholeNetwork")
     atlas = {}
@@ -343,6 +370,7 @@ def sample():
 
     d, s, c, gs, codes, r, base = context()
     q = read(OUT)
+    apply_remainders(gs, q["overlay"])
     ids = q["ids"]
     needed = {k for i in ids for k in keys(gs[i])}
     queue = sorted(needed - files.keys())
@@ -408,6 +436,7 @@ def compare():
     gs = {}
     for f in sorted(T.glob("01???")):
         gs.update(load(f.name))
+    apply_remainders(gs, read(OUT)["overlay"])
     original = np.array([gs[i] for i in ids])
     del gs
     historical = defaultdict(set, load("historicHashes"))
@@ -449,6 +478,7 @@ def supplemental():
 
     d, s, c, gs, codes, r, base = context()
     q = read(OUT)
+    apply_remainders(gs, q["overlay"])
     ids = q["ids"]
     a = read(T / "survey")
     all_ids = sorted(k for k in gs if codes[k] in {v[:5] for v in q["atlas"]})

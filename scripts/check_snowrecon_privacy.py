@@ -2087,7 +2087,7 @@ def check_r161():
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "ccdeadbf71fb59f7db784a994077ab8afa1ac075776280f0ea3c6df253b287e9", "Run 161 evidence")
+    require(digest.hexdigest() == "52a76c970959fe828d59b3cc49856002323fa2c7e336a14fabdbbe2deb87a96e", "Run 161 evidence")
 
 
 def check_r160():

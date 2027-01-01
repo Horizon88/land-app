@@ -1,13 +1,19 @@
-"""Run 161 follow-up. Full gate diagnostics on the original, unclipped lots."""
+"""Run 161 follow-up. Full gate diagnostics on permitted lot footprints."""
 
 from snowrecon_r161_corridor import *
-from snowrecon_r160_fit import native, lift, map_coordinates
+from snowrecon_r160_fit import native, map_coordinates
 from snowrecon_r151_report import travel
-from snowrecon_field102 import permitted_footprint
 import snowrecon_otaru_r142 as land
 from pathlib import Path
 
 CACHE = Path.home() / ".cache/snowrecon/hok-b71-r5"
+
+
+def apply_remainders(gs, overlay):
+    # Keep original parcel identifiers, but never restore excised land.
+    for k, evidence in overlay.items():
+        if "remainder" in evidence:
+            gs[k] = sh.geometry.shape(evidence["remainder"])
 
 
 def context():
@@ -77,6 +83,7 @@ def detail(z, road, refs):
 
 def first():
     d, s, c, gs, codes, r, base = context()
+    apply_remainders(gs, read(T / "public"))
     cases = {
         str(i): x
         for i, x in enumerate(r["growth"]["rows"])
@@ -216,6 +223,7 @@ def diagnostics():
     from snowrecon_r160_report import view
 
     d, s, c, gs, codes, r, base = context()
+    apply_remainders(gs, read(T / "public"))
     maps = load("mapdata")
     trees = {k: sh.STRtree(v) for k, v in maps.items() if k != "ski"}
     public = read(T / "pre")["overlay"]

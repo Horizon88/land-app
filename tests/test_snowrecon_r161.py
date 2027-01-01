@@ -46,3 +46,47 @@ def test_public_strip_source_independence():
     result, evidence = permitted_footprint(p, {"hoan": keep, "A45": wide})
     assert result.equals(p.difference(wide))
     assert evidence["hoan"]["width_m"] <= 5 < evidence["A45"]["width_m"]
+
+
+def test_wide_overlap_retains_remainder_downstream(monkeypatch):
+    import shapely as sh
+    import snowrecon_r160_roads as roads
+
+    monkeypatch.setattr(roads, "available", dict)
+    import snowrecon_r161_new as land
+
+    lot = sh.box(500000, 4700000, 500100, 4700100)
+    mask = sh.box(500000, 4700000, 500005.1, 4700100)
+    evidence = land.public_evidence(lot, {"A45": mask})
+    assert all(
+        evidence["sources"]["A45"][f] == pytest.approx(5.1)
+        for f in ("depth_m", "width_m")
+    )
+    assert evidence["lost"] == pytest.approx(510)
+    shapes = {"lot": land.geo(lot)}
+    road = sh.STRtree([sh.LineString([(500000, 4700000), (500000, 4700100)])])
+    monkeypatch.setattr(
+        land, "context", lambda: (None, None, None, shapes, None, None, None)
+    )
+    monkeypatch.setattr(
+        land,
+        "load",
+        lambda name: (
+            (road, [["road"]])
+            if name == "wholeNetwork"
+            else {"ski": [], "building": [land.geo(mask.buffer(-1))]}
+        ),
+    )
+    row = {"town":"fixture", "reason": "recheck"}
+    monkeypatch.setattr(
+        land,
+        "read",
+        lambda f: {"lot": evidence} if f.name == "public" else {"rows": {"lot": row}},
+    )
+    monkeypatch.setattr(land, "write", lambda *args: None)
+    land.landcheck()
+    assert row["reason"] == "eligible" and evidence["stops"] == []
+    assert row["area"] == pytest.approx(9490) and row["observed"] == pytest.approx(5.1)
+    restored = {}
+    land.apply_remainders(restored, {"lot": evidence})
+    assert land.local(restored["lot"]).area == pytest.approx(9490)
