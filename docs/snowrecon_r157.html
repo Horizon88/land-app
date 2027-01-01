@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Lift resolution · Hokkaido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+      background: #f4f5ef;
+      color: #173731;
+      font: 16px/1.55 system-ui;
+      overflow-wrap: anywhere;
+    }
+    header {
+      border-top: 5px solid #1d5949;
+      padding-top: 18px;
+    }
+    small,
+    b,
+    a {
+      color: #14624e;
+      font-weight: 650;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 57px);
+      margin: 14px 0;
+    }
+    h2 {
+      font-size: 24px;
+    }
+    section,
+    details {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+    select,
+    button,
+    input {
+      font: inherit;
+      max-width: 100%;
+      padding: 8px;
+      border-radius: 7px;
+      border: 1px solid #96aaa1;
+      background: white;
+      color: inherit;
+    }
+    select,
+    input {
+      width: 100%;
+      margin: 5px 0;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      margin: 3px;
+      font-size: 14px;
+    }
+    button[aria-pressed="true"] {
+      background: #154a40;
+      color: white;
+    }
+    svg {
+      width: 100%;
+      background: #edf2ed;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #dfe9e4;
+      text-align: left;
+      padding: 7px 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      font-size: 14px;
+      table-layout: fixed;
+    }
+    td:last-child {
+      text-align: right;
+    }
+    #travel td:last-child {
+      width: 25%;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+    strong {
+      color: #9b431d;
+    }
+    p {
+      margin: 10px 0;
+    }
+  </style>
+  <header>
+    <small>HOKKAIDO　/　SURVEY 157</small>
+    <h1>Could a finer grid fit a lift?</h1>
+    <strong>No passing lift · no road review · no discretion case</strong>
+    <p>
+      7,684 shapes checked. 7,226 failed and 458 remain unresolved for native
+      terrain gaps. The 171 earlier holds and archive decisions stand.
+    </p>
+    <p>
+      115 of 1,395 earlier gain misses reached 80 m on paper. All 115 lines
+      leave the site. The best gain between endpoints in one connected inset was
+      74.68800021420164 m, still 5.311999785798363 m short. That line also leaves
+      the inset. The old gain figures were sensitive to grid spacing. The
+      combined limits still rule out a fit on the grids tested.
+    </p>
+  </header>
+  <section>
+    <small>44 NATIVE REPLAYS　/　REJECTED DIAGNOSTICS</small>
+    <h2 id="title">Loading survey…</h2>
+    <label>Replay<select id="pick"></select></label>
+    <div id="summary"></div>
+    <div id="tools"></div>
+    <svg
+      viewBox="0 0 600 400"
+      aria-label="Parcel outlines and rejected endpoints"
+      id="map"
+    ></svg>
+    <small
+      >North up · grey dashed coarse, orange refined, blue same-component pair,
+      green road. Lines are rejected diagnostics. No runout model was
+      triggered.</small
+    >
+    <p><a id="swipe">Open in Plot Swipe ↗</a></p>
+    <div id="fig"></div>
+    <p id="risk"></p>
+    <details>
+      <summary>Adjoining lots within 5 m</summary>
+      <pre id="near"></pre>
+    </details>
+    <h2>Getting there</h2>
+    <small
+      >Direct km from the same-component base where available, otherwise the
+      refined base. Road routing and winter access unknown.</small
+    >
+    <table id="travel"></table>
+  </section>
+  <section>
+    <small>ALL SHAPES　/　EXACT MEASUREMENTS</small>
+    <h2>Resolution ledger</h2>
+    <p>
+      1,395 Run 156 sets including all 83 within 5 m. No clearance misses met
+      the 5 m entry condition. H8003 adds 853 subsets and H1518 adds 5,436. Best
+      same-component gains were 74.68800021420164 m and 63.07610036783487 m
+      respectively.
+    </p>
+    <label
+      >Filter by shape hash or group<input
+        id="filter"
+        placeholder="54cf1ab6, 8003, 1518…" /></label
+    ><select id="trial" aria-label="Diagnostic"></select>
+    <pre id="detail"></pre>
+  </section>
+  <details>
+    <summary>Method, controls and limits</summary>
+    <p>
+      From the 10 m inset, retain the original pairs, add a centred 5 m lattice
+      through 30 ha or 10 m above, then 1 m grids ±40 m about the best 20 coarse
+      length-eligible pairs. Compare maximum gain over 300–1,200 m. Without such
+      a pair, the diagnostic shows the sampled elevation span. Empty or
+      single-height samples have no measurable rise pair.
+    </p>
+    <p>
+      One connected inset is necessary for a straight lift. The same-component
+      maximum bounds the sampled gain before the entire line passes clearance,
+      average 8–27°, pitch 0–30° and cross-slope ≤8° every 30 m. No pair in one
+      component reached the 75 m review threshold. One vertical miss through 5 m
+      requires all other gates clear. No return, snow or site approval follows a
+      rejected lift. Road distance alone cannot promote a site.
+    </p>
+    <p>
+      Steep terrain is a warning. No feasible route reached runout review.
+      Operating areas, pistes and buildings checked against mapped layers. Club
+      interests, subdivisions, title, assessed value and plowing unknown. No
+      registry grouping. US checks unchanged. 壮瞥町 · Below floor. 小樽 wait ·
+      伊達 hold.
+    </p>
+    <pre id="controls"></pre>
+  </details>
+  <a href="snowrecon_r157.json">Full results and source pins</a>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r157.json")).json(),
+      rows = d.rows;
+    const label = (k) => {
+      let x = rows[k];
+      return (
+        (x.group === "growth" ? "Run 156" : "H" + x.group) +
+        " · " +
+        x.lots.length +
+        " lots · " +
+        k.slice(0, 12)
+      );
+    };
+    for (let k of d.order) $("pick").add(new Option(label(k), k));
+    const layers = {
+      shape: "Subset",
+      coarse: "Coarse",
+      fine: "Refined",
+      component: "Connected",
+      road: "Road",
+      runout: "Runout",
+    };
+    for (let [id, name] of Object.entries(layers)) {
+      let b = document.createElement("button");
+      b.textContent = name;
+      b.setAttribute("aria-pressed", true);
+      b.onclick = () => {
+        let show = $(id).style.display === "none";
+        $(id).style.display = show ? "" : "none";
+        b.setAttribute("aria-pressed", show);
+      };
+      $("tools").append(b);
+    }
+    function draw(k) {
+      const x = rows[k],
+        lots = x.lots.map((i) => d.parcels[i].geometry);
+      const lines = (g) =>
+        g.type === "Polygon"
+          ? g.coordinates
+          : g.type === "MultiPolygon"
+            ? g.coordinates.flat()
+            : g.type === "LineString"
+              ? [g.coordinates]
+              : g.coordinates;
+      const paths = lots.flatMap(lines),
+        coords = paths.flat(),
+        xs = coords.map((p) => p[0]),
+        ys = coords.map((p) => p[1]),
+        cx = (Math.min(...xs) + Math.max(...xs)) / 2,
+        cy = (Math.min(...ys) + Math.max(...ys)) / 2,
+        cos = Math.cos((cy * Math.PI) / 180),
+        scale = Math.min(
+          540 / (Math.max(...xs) - Math.min(...xs)) / cos,
+          340 / (Math.max(...ys) - Math.min(...ys)),
+        );
+      const path = (p) =>
+        "M" +
+        p
+          .map(([a, b]) => [
+            300 + (a - cx) * scale * cos,
+            200 - (b - cy) * scale,
+          ])
+          .join("L");
+      const layer = (id, ps, color, w, fill = "none", dash = "none") =>
+        '<g id="' +
+        id +
+        '" fill="' +
+        fill +
+        '" stroke="' +
+        color +
+        '" stroke-width="' +
+        w +
+        '" stroke-dasharray="' +
+        dash +
+        '">' +
+        ps.map((a) => '<path d="' + path(a) + '"/>').join("") +
+        "</g>";
+      $("map").innerHTML =
+        layer("shape", paths, "#5b8179", 1.5, "#cce1d7") +
+        layer("road", lines(x.road.segment), "#208453", 4) +
+        layer("fine", [x.fine.line], "#cb5321", 6) +
+        layer(
+          "component",
+          x.component ? [x.component.line] : [],
+          "#175990",
+          3,
+        ) +
+        layer("coarse", [x.coarse.line], "#303b42", 3, "none", "6 5") +
+        '<g id="runout"><text x="15" y="388" fill="#41524c" font-size="20">Runout untested</text></g>';
+      for (let b of $("tools").children) b.setAttribute("aria-pressed", true);
+      $("title").textContent =
+        (x.group === "1518" ? "室蘭市" : "神恵内村") +
+        " · " +
+        x.lots.length +
+        " lots";
+      $("summary").textContent =
+        "Fail · " +
+        x.limit +
+        " · " +
+        x.margin +
+        " m short. Longest inset span " +
+        x.diameter +
+        " m. Return untested.";
+      $("fig").innerHTML = ["coarse", "fine", "component"]
+        .map((i) => {
+          let v = x[i];
+          return (
+            "<p><b>" +
+            layers[i] +
+            "</b>　" +
+            (v
+              ? v.gain +
+                " m gain · " +
+                v.clearance +
+                " m clearance · " +
+                v.cross +
+                "° cross-slope"
+              : "No pair within 300–1,200 m") +
+            "</p>"
+          );
+        })
+        .join("");
+      $("risk").textContent =
+        "Public road " +
+        x.road.lower +
+        " m. Steep share " +
+        (100 * x.steepShare).toFixed(2) +
+        "% · longest " +
+        x.longestM +
+        " m.";
+      $("travel").innerHTML =
+        "<tbody>" +
+        Object.entries(x.travel)
+          .map(
+            ([t, [n, v]]) =>
+              "<tr><td>" +
+              t +
+              "</td><td>" +
+              n +
+              "</td><td>" +
+              v.toFixed(2) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</tbody>";
+      $("near").textContent = JSON.stringify(
+        x.lots.map((i) => [
+          i,
+          Object.entries(d.edges[i])
+            .filter(([j]) => !x.lots.includes(j))
+            .map(([j, v]) => [j, v, d.parcels[j].stops]),
+        ]),
+        null,
+        2,
+      );
+      $("swipe").href = "index.html?plot=" + k + "#snowrecon-r157";
+      $("pick").value = k;
+      history.replaceState(null, "", "#" + k);
+      document.body.dataset.ready = k;
+    }
+    function detail() {
+      $("detail").textContent = JSON.stringify(
+        rows[$("trial").value] || "No match",
+        null,
+        2,
+      );
+    }
+    function filter() {
+      const q = $("filter").value.toLowerCase();
+      $("trial").replaceChildren(
+        ...Object.keys(rows)
+          .filter((k) => k.startsWith(q) || rows[k].group === q)
+          .map((k) => new Option(label(k), k)),
+      );
+      detail();
+    }
+    $("pick").onchange = () => draw($("pick").value);
+    $("filter").oninput = filter;
+    $("trial").onchange = detail;
+    $("controls").textContent = JSON.stringify(d.controls, null, 2);
+    filter();
+    draw(
+      d.order.includes(location.hash.slice(1))
+        ? location.hash.slice(1)
+        : d.order[0],
+    );
+  </script>
+</html>
