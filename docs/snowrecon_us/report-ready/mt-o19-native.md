@@ -10,6 +10,8 @@ Ravalli County · Montana · O19-A · 1 January 2027
 
 The five lots give the most modeled private days among the tested layouts for four people without refill. The three-lot loop remains a smaller option with the same return and road gap. On both, 15 carries the short loop and 11 supplies the summit. The [long ascent](o19/block/high-2.json) avoids sustained slopes over 35°. The five lots have 12.317153444829101% above 35° and a longest sustained section of 177.97770542341368 m. The steep ground remains a warning.
 
+The preferred small layout is 11 + 14 + 15. It supports 9.015862373340758 days and contains 700290 m² above 35° versus 1091286 m² on five lots. We compare [steep share](o19/block/onward/steep.json) across footprints of different sizes. The triple has 13.694917163439623% steep ground versus 12.317153444829101% on five lots, with the same longest steep section and exposure. No measured one-to-three-lot layout reaches three days with a lower steep share. The five lots remain primary for capacity.
+
 |Measure|Pair|Triple|Five lots|
 |---|---|---|---|
 |Return m|172.4990234375|172.4990234375|172.4990234375|
@@ -51,6 +53,57 @@ Across the connector and onward approach, O19-A covers 1.8205033160965618 m, pub
 
 The [endpoint approach](o19/approach/roads.json) has 23708.873941649468 m without verified service, including 4961.527840086892 m near a seasonal classification on segment 1. Only the last 14.329422773943365 m has published MDT service. County inventory and maintenance proximity cannot establish all-season rights.
 
+## Can a vehicle reach the return?
+
+Public passage is unknown. On X2 and X3 the [Montana public-land layer](o19/block/onward/county.json) maps 177.4670637777222 m of Forest Service land along the 177.47948354008807 m public part. The remaining 0.01241976236588016 m is a boundary discrepancy. Neither parcel has a verified designation for this crossing.
+
+On National Forest System land, [36 CFR 212.51](https://www.law.cornell.edu/cfr/text/36/212.51) and [261.13](https://www.law.cornell.edu/cfr/text/36/261.13) govern motor routes. For a snowcat, [212.81](https://www.law.cornell.edu/cfr/text/36/212.81) covers over-snow designation by area, vehicle class and season where appropriate. Under [261.14](https://www.law.cornell.edu/cfr/text/36/261.14), once designations appear on an over-snow vehicle use map, use must follow them unless exempt. No applicable exemption, local over-snow designation or separate authorization was verified.
+
+## Road records beyond the connector
+
+The [seven segments](o19/block/onward/segments.json) follow the actual endpoint. Owner classes are from the [100 crossing intervals](o19/block/walk.json). County inventory and maintenance lengths measure proximity within 15 m. They overlap at junctions and cannot be added. The private_no_record_found label means other ownership throughout with no verified public record in the checked sources. It does not prove a closure.
+
+|TIGER segment / m|Cadastral m|County inventory m|Road record / winter|
+|---|---|---|---|
+|1 · S1400 · 6056.109414282571|public 6056.109414284939|unclassified 5025.403448149157|unknown / unresolved|
+|2 · S1740 · 123.08518154625635|public 123.08518154623174|unclassified 123.08518154623174|unknown / unresolved|
+|3 · S1400 · 3811.0144362158203|other_owner 1373.9348910299577 · public 1787.7278153957732 · unknown 649.3517297907138|PRIVATE RANCH ROAD 34.613871764908566 · unclassified 3811.0144362164447|unknown / unresolved|
+|4 · S1500 · 1540.02101406875|other_owner 1540.0210140668316|PRIVATE RANCH ROAD 853.2099527546275 · unclassified 21.65767716020247|private_no_record_found / unresolved|
+|5 · S1740 · 1464.2070915243658|other_owner 1464.2070915243103|ALSO NON-COUNTY ROAD 501.3542919706035 · PRIVATE RANCH ROAD 1.9904407384283884|private_no_record_found / unresolved|
+|6 · S1400 · 10714.436804011704|other_owner 6677.435514948244 · public 785.1753077085796 · unknown 3251.825981355948|ALSO NON-COUNTY ROAD 986.8021779413536 · COUNTY ROAD 9401.373131014558 · NON-COUNTY ROAD 1026.5367020232914 · STATE HIGHWAY 18.31056458098785 · unclassified 53.23308808212126|unknown / unresolved|
+|7 · S1200 · 14.329422773943365|unknown 14.329422773332062|COUNTY ROAD 13.343872216475225 · STATE HIGHWAY 14.329422773332062|unknown / published service|
+
+The [county layers](o19/block/onward/county.json) show county road and maintenance proximity along 9401.373131014558 m of segment 6. The segment also approaches non-county roads. Segment 7 lies near a state highway and has published winter service for 14.329422773943365 m. The [MDT road log](o19/block/onward/route-log.json) shows state-maintained secondary routes nearby, with 0 m of exact centreline overlap. The precise road of record remains unknown. Neither service nor passage extends back through the chain.
+
+The [MDT map pages](o19/block/onward/sources.json) and [county directory checks](o19/block/onward/inventory.json) produced no usable county system PDF. The [map catalogue](o19/block/onward/atlas.json) identified GIS layers but no county road PDF or local over-snow map. [Federal checks](o19/block/onward/federal.json) on 1 January 2027 timed out for EDW at 14:00:26 and 14:00:46 UTC and MVUM at 14:01:06 and 14:01:26 UTC. Forest road and motor use status remain unknown throughout. MLRS right-of-way intersection was 0 m on each segment. Denied map indexes were left closed.
+
+## Twelve additional native layouts
+
+We ranked the previous 58 estimates by capacity, then vertical, then fewer lots and lot code for ties. The [native grid](o19/block/onward/basin/native.json) matches the earlier grid in four centre checks. Each [independent fit](o19/block/onward/basin/fits.json) gives a floor of 1907.3879356581638 m and a start margin of +90.30957410746123 m. No discretion was used. The [46 queued layouts](o19/block/onward/queue.json) have estimates only, including ties at the cutoff.
+
+|Lots|Screen days / vertical m|Measured days / vertical m|Return / road m|Above 35° % / longest m|
+|---|---|---|---|---|
+|[10 + 11 + 15 + N7](o19/block/onward/stop-13.json)|8.202177766256947 / 214.22558973246123|[8.202177766256947 / 214.22558973246123](o19/block/onward/high-13.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-13.json)|12.152962148221194 / 124.24264068711929|
+|[03a + 10 + 11 + 15 + N7](o19/block/onward/stop-14.json)|8.202177766256947 / 214.22558973246123|[8.202177766256947 / 214.22558973246123](o19/block/onward/high-14.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-14.json)|11.961734759303429 / 124.24264068711929|
+|[03b + 10 + 11 + 15 + N7](o19/block/onward/stop-15.json)|8.202177766256947 / 214.22558973246123|[8.202177766256947 / 214.22558973246123](o19/block/onward/high-15.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-15.json)|11.710399879623749 / 124.24264068711929|
+|[10 + 11 + 15 + N10 + N7](o19/block/onward/stop-16.json)|8.202177766256947 / 214.22558973246123|[8.202177766256947 / 214.22558973246123](o19/block/onward/high-16.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-16.json)|14.332735578984249 / 141.85281374238576|
+|[10 + 11 + 15 + N7 + N9](o19/block/onward/stop-17.json)|8.202177766256947 / 214.22558973246123|[8.202177766256947 / 214.22558973246123](o19/block/onward/high-17.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-17.json)|12.098752235866424 / 124.24264068711929|
+|[03b + 10 + 14 + 15](o19/block/onward/stop-18.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-18.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-18.json)|13.263232189887397 / 177.97770542341368|
+|[10 + 14 + 15 + N10](o19/block/onward/stop-19.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-19.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-19.json)|16.192388598012336 / 177.97770542341368|
+|[10 + 14 + 15 + N9](o19/block/onward/stop-20.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-20.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-20.json)|14.074603263792454 / 177.97770542341368|
+|[03a + 03b + 10 + 14 + 15](o19/block/onward/stop-21.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-21.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-21.json)|13.025969359018847 / 177.97770542341368|
+|[03a + 10 + 14 + 15 + N10](o19/block/onward/stop-22.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-22.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-22.json)|15.80868937526659 / 177.97770542341368|
+|[03a + 10 + 14 + 15 + N9](o19/block/onward/stop-23.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-23.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-23.json)|13.732972750154579 / 177.97770542341368|
+|[03b + 10 + 14 + 15 + N10](o19/block/onward/stop-24.json)|7.319816226948347 / 197.19800184183623|[7.319816226948347 / 197.19800184183623](o19/block/onward/high-24.json)|[172.4990234375 / 179.29998685675005](o19/block/onward/route-24.json)|15.07232496839962 / 177.97770542341368|
+
+The [twelve measurements and travel distances](o19/block/onward/measured.json) retain the same return, mapped gap and 184 m² exposure. All require steep review. The summit and return tracks avoid sustained slopes above 35°. These are terrain comparisons only. The five-lot legal and resort checks cannot clear added parcels.
+
+## Remaining checks · 1 January 2027
+
+The [Stevensville and Florence recheck](o19/block/onward/rules.json) returned two readable pages with no exact parcel tokens or visible price markers. Sale status remains unknown. [Patent evidence](o19/block/patents.json) does not establish deed limits. The [permit data](o19/block/permit.json) do not cover this location, so local boundary distance and indirect resort control remain unknown. The [184 m² avalanche screen](o19/block/hazard.json) leaves stability and runout unresolved.
+
+[Methods](o19/block/onward/README.md) · [Source log](o19/block/onward/requests.json) · [Disk and meter](o19/block/onward/disk.json)
+
 ## Pre-report checks · 1 January 2027
 
 |Check|Evidence and remaining limits|
@@ -66,7 +119,7 @@ Survey remains open. [PAD-US widths](o19/basin/upper-boundary.json) of 7.6948675
 
 ## Connected sets around the return
 
-The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. The other 58 are screening estimates only, at most 8.202177766256947 modeled days before checking route connectivity. They are not final site results.
+The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. That first round left 58 estimates. The second round measured 12 more. Of 75 layouts, 29 now have measurements and 46 remain queued.
 
 |Replay|Floor / start margin m|Return / supported m|Days / gap m|D8 m²|
 |---|---|---|---|---|
