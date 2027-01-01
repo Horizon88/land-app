@@ -137,7 +137,17 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
-    if(tab==='r149') return (await import('./snowrecon_r149.js')).cards(readJSON);
+    if(tab==='r149') {
+      const cards=await (await import('./snowrecon_r149.js')).cards(readJSON);
+      const access=await readJSON('snowrecon_r150.json');
+      for(const card of cards) if(card.snowrecon_id===access.id){
+        const x=access.choices.c;
+        card.review.amxLines.splice(4,1,
+          card.review.amxLines[4].split('Potential avalanche')[0]+'Avalanche model reaches lift, descent and cat route. No modeled reach on the mapped approach. Field assessment required.',
+          'Base 624 · Cat route '+x.cat.length.toFixed(2)+' m at up to '+x.cat.maxDegrees.toFixed(2)+'°. Access '+x.access.total.toFixed(2)+' m including off-road connectors. Legal status unknown.');
+      }
+      return cards;
+    }
     if(tab==='otaru-r143') return (await import('./snowrecon_otaru_r143.js')).cards(readJSON);
     if(tab==='yubari-ring') return (await import('./snowrecon_yubari_ring.js')).cards(readJSON);
     if(tab==='sapporo-verified') return (await import('./snowrecon_sapporo_verified.js')).cards(readJSON);
