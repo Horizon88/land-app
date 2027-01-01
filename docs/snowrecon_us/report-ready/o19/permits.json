@@ -1,0 +1,1 @@
+[{"query":"\"special use permit\" AND \"ski\" AND \"Montana\"","hits":1},{"query":"\"Lolo\" AND \"ski\" AND \"permit\"","hits":0},{"query":"\"Bitterroot\" AND \"ski\" AND \"permit\"","hits":0}]
