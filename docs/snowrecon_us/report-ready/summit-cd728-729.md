@@ -53,3 +53,7 @@ The [TIGER and Summit county chain](../../../data/ut101/winter.json) disconnects
 **Held · rule10_unresolved_free_sources_exhausted.** [All 24 comparisons](../../../data/ut112/ledger.md) remain unresolved. [County zoning and subdivision checks](../../../data/ut112/Summit.json) found no resort or plat match. The nearest operating area, run and lift are respectively 15038.790862745445 m, 15106.702041031276 m and 36021.35781894543 m away. [Permit coverage and indirect control](../../../data/ut112/README.md) remain unknown.
 
 [Five county layers](../../../data/ut112/gap.json) disagree inside the 89.14694877777191 m gap. ParcelService extends CD-728 by 12.11631989198071 m. Parcels shows an unidentified shape over 89.14551929876059 m without usable identity or mail. Neither establishes a continuous block. The state alone indicates 8.196807589212955 m of public land. All disputed portions remain unknown. CD-727 retains zero shared edge to both originals.
+
+## Free-source close · 1 January
+
+**Frozen · rule10_unresolved_free_sources_exhausted.** The [operator geometry and packet audit](../../../data/ut113/README.md) left the comparisons unchanged. Reopen only on [new public evidence](../../../data/ut113/freeze.json). The hold remains in force.
