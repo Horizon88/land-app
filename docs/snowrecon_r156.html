@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Adjoining land</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .pair div {
+      background: #edf4f1;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .pair b {
+      display: block;
+      font-size: 20px;
+    }
+    #map {
+      background: #f3f3eb;
+    }
+    #pick {
+      margin: 8px 0;
+    }
+    select {
+      margin: 5px 0;
+    }
+    h3 {
+      font-size: 16px;
+    }
+  </style>
+  <small>SNOWRECON / HOKKAIDO · 156</small>
+  <h1>Can adjoining land extend the lift?</h1>
+  <p>
+    No new pass or road review. Across 99 small sites in 神恵内村, none of 4,878
+    larger shapes met the lift limits. All 83 lines within 5 m of the lift gain minimum failed additional gates. None reached discretion. Avalanche runout remains unassessed.
+  </p>
+  <div id="stats"></div>
+  <section><h2>83 near-gain checks</h2>
+  <p>Each rejected line was sampled every 30 m or less. Return figures use the actual base on 16 grids. A line leaving the lots has zero boundary clearance.</p>
+  <select id="auditPick" aria-label="Gain shortfall"></select><p id="gates"></p>
+  <details><summary>Full profile and return evidence</summary><pre id="full"></pre></details></section>
+  <section>
+    <h2>Two starting blocks remain unresolved</h2>
+    <p>
+      H8003 has 17 lots and H1518 has 64. Both lack complete native coverage and
+      exceed the five-lot cap before any addition. Neither has a verified
+      smaller cover.
+    </p>
+    <div id="anchors"></div>
+  </section>
+  <section>
+    <small>神恵内村 · 30–40 KM BAND</small>
+    <h2>Compare the lift tests</h2>
+    <label>Original set<select id="pick"></select></label>
+    <label>Adjoining lots<select id="trial"></select></label>
+    <div class="pair">
+      <div id="before"></div>
+      <div id="after"></div>
+    </div>
+    <svg
+      id="map"
+      viewBox="0 0 540 320"
+      aria-label="Original lots, neighbours, additions, test lines and public road"
+    ></svg>
+    <div id="tools"></div>
+    <p class="note">
+      Dark teal marks the original lots and gold marks additions. Pale green
+      neighbours are eligible, grey gaps are unbridged and red marks a land
+      hold. The orange line is a rejected lift test. Brown shows the public road
+      nearest the original base.
+    </p>
+    <p id="summary"></p>
+    <a id="swipe">Open original in Plot Swipe ↗</a>
+    <p id="runout">
+      Avalanche runout unknown. Steep ground above 35° warrants review. The
+      share and longest continuous downslope section use a 3 m grid on native
+      terrain.
+    </p>
+    <p id="resort">
+      Rule 10 · Mapped buildings, pistes and operating resort footprints
+      screened. Club interests, subdivisions and high value remain unverified.
+      No lead.
+    </p>
+    <details>
+      <summary>Exact lift, road, view and live snow evidence</summary>
+      <pre id="exact"></pre>
+    </details>
+    <h3>Neighbours within 5 m</h3>
+    <p id="contacts"></p>
+    <label>Contact<select id="near"></select></label>
+    <pre id="detail"></pre>
+    <h3>Getting there</h3>
+    <p>
+      Direct distances from the original test base. Driving distance, legal
+      access and winter plowing unknown.
+    </p>
+    <table id="travel"></table>
+  </section>
+  <section>
+    <h2>What the gaps mean</h2>
+    <p>
+      The best addition has the smallest shortfall divided by its gate limit.
+      Ties favour fewer lots. A change of gate can mean a different lift line.
+      One vertical shortfall up to 5 m, including lift gain, qualifies for discretion if every other gate clears. A discretion case is neither a pass nor a lead.
+    </p>
+    <p>
+      Of the 4,878 shapes, 2,246 already had measurements. One adjoining parcel
+      lacks 499 native pixels. The 178 affected shapes all missed lift
+      clearance. No heights were filled. Three narrow A45 overlaps remain on
+      hold for boundary review.
+    </p>
+    <p>
+      壮瞥町 · Run 141 snow evidence remains Below floor. 小樽 remains on wait
+      and 伊達 on hold. US lidar and title checks do not apply here.
+    </p>
+    <details>
+      <summary>Source screens and archive decisions</summary>
+      <pre id="audit"></pre>
+    </details>
+    <p>
+      1,638 archive gaps remain. The 伊達市 hold covers 562 blocks with a best
+      coarse drop of 259.5365295410156 m.
+      <a href="snowrecon_r155.html">See the archive list</a>.
+    </p>
+    <details>
+      <summary>171 unchanged DEM1A holds</summary>
+      <pre id="holds"></pre>
+    </details>
+  </section>
+  <p>
+    The criteria are Edmund's. Near misses cannot be closed with eligible
+    adjoining land within 5 lots.
+  </p>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r156.json").then((r) => r.json());
+    for(const [k,p] of Object.entries(d.discretion)) $("auditPick").add(new Option(k.slice(0,12)+" · "+d.sets[k].margin+" m short",k));
+    $("auditPick").onchange=()=>{
+      const k=$("auditPick").value,p=d.discretion[k];
+      $("gates").textContent=d.sets[k].status+" · "+p.gain+" m gain · "+p.clearance+" m clearance · "+p.cross+"° cross-slope · CR-B "+p.median+" m median, "+p.p25+" m p25, "+p.votes+"/16 votes.";
+      $("full").textContent=pretty(p);
+    };
+    $("auditPick").onchange();
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const rows = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+
+    const label = {
+      gain: "Gain",
+      average: "Mean slope",
+      short: "Length",
+      land: "Clearance",
+    };
+    const gap = (x) =>
+      label[x.gate] +
+      " · " +
+      x.margin +
+      (x.gate === "average" ? "°" : " m") +
+      " short";
+    const badge = (x, n) =>
+      n +
+      " lots · " +
+      label[x.gate] +
+      "<b>" +
+      fmt(x.margin) +
+      (x.gate === "average" ? "°" : " m") +
+      "</b>short";
+    $("stats").innerHTML = Object.entries(d.summary)
+      .map(([k, n]) => "<div><b>" + n + "</b> " + label[k] + "</div>")
+      .join("");
+    $("anchors").innerHTML = d.anchors
+      .map(
+        (x) =>
+          "<details><summary>" +
+          x.block +
+          " · " +
+          x.margin +
+          " m short</summary><pre>" +
+          pretty({ roadM: x.road.m, travel: x.travel, snow: x.snow }) +
+          "</pre></details>",
+      )
+      .join("");
+    $("audit").textContent = pretty(d.audit);
+    $("holds").textContent = pretty(d.holds);
+    for (const h of d.order) {
+      const x = d.rows[h];
+      $("pick").add(
+        new Option(x.source + " · " + x.lots.length + " lots · " + gap(x), h),
+      );
+    }
+    function draw() {
+      const id = d.rows[location.hash.slice(1)]
+          ? location.hash.slice(1)
+          : d.order[0],
+        x = d.rows[id];
+      $("pick").value = id;
+      const trials = Object.keys(x.growth).sort(
+        (a, b) =>
+          d.sets[a].margin / d.sets[a].limit -
+          d.sets[b].margin / d.sets[b].limit,
+      );
+      $("trial").replaceChildren(
+        ...trials.map(
+          (k) =>
+            new Option(
+              (k === x.best ? "Best · " : "") +
+                k.slice(0, 8) +
+                " · " +
+                gap(d.sets[k]),
+              k,
+            ),
+        ),
+      );
+      $("trial").value = x.best;
+      $("near").replaceChildren(
+        ...Object.entries(x.contacts).map(
+          ([k, v]) =>
+            new Option(
+              k.slice(0, 10) +
+                " · " +
+                (!v.eligible ? "held" : v.connected ? "eligible" : "gap") +
+                " · " +
+                fmt(v.gap) +
+                " m",
+              k,
+            ),
+        ),
+      );
+      $("near").onchange = () => {
+        const k = $("near").value,
+          { geometry, ...p } = d.parcels[k];
+        $("detail").textContent = pretty({ parcel: k, ...x.contacts[k], ...p });
+      };
+      $("near").onchange();
+      $("contacts").textContent =
+        Object.keys(x.contacts).length +
+        " checked · " +
+        Object.keys(x.growth).length +
+        " growths. Blocked hectares by reason " +
+        (Object.entries(x.blockedHa)
+          .map(([k, n]) => k + " " + n)
+          .join(", ") || "none") +
+        ".";
+      $("trial").onchange = () => {
+        const k = $("trial").value,
+          y = d.sets[k],
+          add = x.growth[k],
+          near = Object.keys(x.contacts),
+          foot = (i) => rings(d.parcels[i].geometry),
+          road = x.road;
+        const p = project(
+          [...x.lots, ...add, ...near]
+            .flatMap(foot)
+            .flat()
+            .concat(road.segment.coordinates),
+          540,
+          320,
+        );
+        const poly = (i, color) =>
+          '<path stroke="#486561" stroke-width=".6" fill-rule="evenodd" fill="' +
+          color +
+          '" d="' +
+          foot(i)
+            .map((a) => path(a, p) + "Z")
+            .join("") +
+          '"/>';
+        const group = (key, v) => '<g id="' + key + '">' + v + "</g>";
+        const line = (pts, color) =>
+          '<path d="' +
+          path(pts, p) +
+          '" fill="none" stroke="' +
+          color +
+          '" stroke-width="3"/>';
+        $("map").innerHTML =
+          group(
+            "neighbours",
+            near
+              .map((i) =>
+                poly(
+                  i,
+                  !x.contacts[i].eligible
+                    ? "#e59c92"
+                    : x.contacts[i].connected
+                      ? "#c1dfcc"
+                      : "#d2d6d3",
+                ),
+              )
+              .join(""),
+          ) +
+          group("shape", x.lots.map((i) => poly(i, "#287873")).join("")) +
+          group("growth", add.map((i) => poly(i, "#eac354")).join("")) +
+          group("road", line(road.segment.coordinates, "#78431d")) +
+          group(
+            "lift",
+            line(x.line, "#152f43") + (y.line ? line(y.line, "#e66016") : ""),
+          );
+        $("runout").style.display = $("resort").style.display = "";
+        buttons("tools", [
+          ["Original", "shape"],
+          ["Neighbours", "neighbours"],
+          ["Growth", "growth"],
+          ["Lift", "lift"],
+          ["Road", "road"],
+          ["Runout", "runout"],
+          ["Rule 10", "resort"],
+        ]);
+        $("before").innerHTML = badge(x, x.lots.length);
+        $("after").innerHTML = badge(y, y.lots.length);
+        $("summary").textContent =
+          "Fail · " +
+          gap(y) +
+          ". Steep share " +
+          fmt(y.steepShare * 100) +
+          "% · longest " +
+          fmt(y.longestM) +
+          " m. Public road " +
+          fmt(road.m) +
+          " m · G02-12 " +
+          x.snow.mesh["G02-12"] +
+          " cm · clear view " +
+          (x.view.clear.join(", ") || "none") +
+          "." +
+          (y.line ? "" : " No grown line stored.") +
+          (y.voidPixels ? " Missing native pixels " + y.voidPixels + "." : "");
+        const { contacts, growth, ...original } = x;
+        $("exact").textContent = pretty({
+          original,
+          grown: y,
+          additionalGates:d.discretion[k],
+          diagnosticBase:
+            d.diagnostics[y.diagnosticRef] ||
+            "Earlier rejected line has no stored base",
+          sameGate: d.sets[x.sameGate],
+          added: add,
+        });
+      };
+      $("trial").onchange();
+      $("swipe").href = "index.html?plot=" + id + "#snowrecon-r156";
+      $("travel").innerHTML = rows(
+        Object.entries(x.travel).map(([k, [name, km]]) => [
+          k,
+          name + " · " + fmt(km) + " km",
+        ]),
+      );
+      document.body.dataset.ready = id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = draw;
+    draw();
+  </script>
+</html>
