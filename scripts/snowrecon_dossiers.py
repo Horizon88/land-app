@@ -180,7 +180,7 @@ def archive_surveys(reports):
     """Use the same survey markers and card IDs as Plot Swipe."""
     prior = json.loads((DOC / "snowrecon_r168.json").read_text())
     points = {x["file"]: x["labelPoint"] for x in prior["rows"]}
-    for name in ("r169",):
+    for name in ("r169", "r170"):
         data = json.loads((DOC / f"snowrecon_{name}.json").read_text())
         rows = [
             dict(

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "R170-01397",
+    "label": "Survey window \u00b7 R170-01397",
+    "plot": "R170-01397",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.8911423863073,
+        42.6919465
+      ]
+    }
+  },
+  {
+    "id": "R170-01409",
+    "label": "Survey window \u00b7 R170-01409",
+    "plot": "R170-01409",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.8470102230844,
+        43.05777
+      ]
+    }
+  },
+  {
+    "id": "R170-01575",
+    "label": "Survey window \u00b7 R170-01575",
+    "plot": "R170-01575",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.9884995,
+        42.578404
+      ]
+    }
+  },
+  {
+    "id": "R170-01584",
+    "label": "Survey window \u00b7 R170-01584",
+    "plot": "R170-01584",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.90449,
+        42.678796999999996
+      ]
+    }
+  },
+  {
+    "id": "R170-01233",
+    "label": "Survey window \u00b7 R170-01233",
+    "plot": "R170-01233",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.02811351047063,
+        42.613437
+      ]
+    }
+  },
+  {
+    "id": "R170-01407",
+    "label": "Survey window \u00b7 R170-01407",
+    "plot": "R170-01407",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.7934645288915,
+        43.041347
+      ]
+    }
+  },
+  {
+    "id": "R170-01401",
+    "label": "Survey window \u00b7 R170-01401",
+    "plot": "R170-01401",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.54248240845072,
+        43.067905999999994
+      ]
+    }
+  },
+  {
+    "id": "R170-01106",
+    "label": "Survey window \u00b7 R170-01106",
+    "plot": "R170-01106",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.1815248525986,
+        42.941345999999996
+      ]
+    }
+  },
+  {
+    "id": "R170-01459",
+    "label": "Survey window \u00b7 R170-01459",
+    "plot": "R170-01459",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        142.60696766352558,
+        43.541229
+      ]
+    }
+  },
+  {
+    "id": "R170-01203",
+    "label": "Survey window \u00b7 R170-01203",
+    "plot": "R170-01203",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.98839996493012,
+        43.130759999999995
+      ]
+    }
+  }
+]
