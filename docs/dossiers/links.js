@@ -147,6 +147,14 @@ function match(el) {
     );
   if (el.dataset.layout) return byKey.get(lotKey(el.dataset.layout)) ?? -1;
   const header = el.querySelector("h2,h3")?.textContent.trim() || "";
+  if (name === "us-ut110" || name === "us-ut111") {
+    const county = el.querySelector("small").textContent.split(" · ")[0];
+    return (
+      parcels["UT|" + county + "|" + lotKey(header)] ??
+      parcels[county + "|" + lotKey(header)] ??
+      -1
+    );
+  }
   const id = el.id.replace(/^lot-|^native-|^comparison~/, "");
   if (name === "us-c68")
     return entries.findIndex(
@@ -189,14 +197,6 @@ function match(el) {
       if (byKey.has(key)) return byKey.get(key);
       keys.push(key);
     }
-  }
-  if (name === "us-ut110" || name === "us-ut111") {
-    const county = el.querySelector("small").textContent.split(" · ")[0];
-    return (
-      parcels["UT|" + county + "|" + lotKey(header)] ??
-      parcels[county + "|" + lotKey(header)] ??
-      -1
-    );
   }
   for (const key of keys) if (Object.hasOwn(parcels, key)) return parcels[key];
   return -1;

@@ -185,6 +185,12 @@ try {
         reason: a.querySelector(".plot-missing")?.textContent,
       }));
     }, report);
+    if (report === "us-ut110") {
+      const comparison = records.find(
+        (r) => r.id === "00-0000-2095 + 00-0000-2111 + 00-0000-2426",
+      );
+      assert(comparison?.href?.includes("D-us-ut110-"), "Morgan comparison");
+    }
     if (report.startsWith("us-") || report === "run73") {
       const expectedCount = {
         "us-id74": 15,

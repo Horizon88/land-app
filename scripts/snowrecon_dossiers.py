@@ -529,6 +529,22 @@ def build_us():
     )
     reports["us-mtqueue111"] = "us-mtqueue111"
     reports["us-ravalli-163"] = "us-mtqueue111"
+    # The Utah 110 population references older measurements. Their
+    # county-specific fit coordinates survive in the compressed comparison.
+    with gzip.open(ROOT / "data/ut85/compare.json.gz") as stream:
+        comparisons = json.load(stream)["records"]
+    population = dict(records("ut110", "@population"))
+    rows = []
+    for lots, measurement in comparisons.items():
+        label = f"UT|{measurement['county']}|{lots}"
+        if label not in population:
+            continue
+        geometry = location_for("ut110", measurement, transform)
+        if geometry:
+            uid = hashlib.sha256(label.encode()).hexdigest()[:16]
+            rows.append(dict(id=uid, label=label, geometry=geometry))
+    reports["us-ut110"] = "us-ut110"
+    (OUT / "us-ut110.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     reports.update(
         {
             "us-wy109": "us-near-miss-wy",
