@@ -60,6 +60,9 @@ def audit_forest(data, ledger, reserved):
 
 
 def check():
+    page = " ".join(Path(P + ".html").read_text().split())
+    assert "including lift gain, qualifies for discretion if every other gate clears" in page
+    assert "no gain shortfall qualifies" not in page.lower()
     stamp = sha256()
     for ext in (".json", "_ledger.json", ".html", "_forest.json", "_growth.json"):
         raw = Path(P + ext).read_bytes()
@@ -69,7 +72,7 @@ def check():
             re.I,
         ), ext
         stamp.update(raw)
-    assert stamp.hexdigest() == "39c8d54c73583f24824453a9df7fef4c399f7fa25de05bcc0c7f78eb06be872a"
+    assert stamp.hexdigest() == "2fdded77c47b77bee6f3aef23708d462b7bd89d0212cd67aa5378a6d6e19cbef"
     data = load(P + ".json")
     assert data["ledger"] == digest(P + "_ledger.json")
     ledger = load(P + "_ledger.json")
