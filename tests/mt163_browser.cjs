@@ -28,8 +28,11 @@ const root=path.resolve('docs/snowrecon_us/report-ready');
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
    }
    const current=await page.innerText('body');
+   const freeze=page.locator('h2').filter({hasText:'free_sources_exhausted'}).locator('xpath=following-sibling::table[1]');
+   assert.equal(await freeze.locator('tbody tr').count(),10);
+   assert.equal(await freeze.locator('th').nth(1).textContent(),'Reopen if');
    assert.ok(!current.includes('13 await lidar'));
-   for (const witness of ['181.16845703125','352.89999161346134','Withdrawn lands in Federal ownership','45804.620021632036']) assert.ok(current.includes(witness));
+   for (const witness of ['free_sources_exhausted','The road layer becomes readable','232113','181.16845703125','352.89999161346134','Withdrawn lands in Federal ownership','45804.620021632036']) assert.ok(current.includes(witness),witness);
    assert.equal(await page.locator('h2').filter({hasText:'Final 13 layouts'}).locator('xpath=following-sibling::table[1]//tbody/tr').count(),13);
    await page.locator('summary').click();
    const report=await page.innerText('body');

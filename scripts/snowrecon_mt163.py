@@ -1112,6 +1112,11 @@ def report():
         ]:
             html.append(f"<dt>{term}</dt><dd>{val}</dd>")
         html.append('</dl><nav class="actions"></nav></div></article>')
+    from snowrecon_corners117 import tables as freeze_tables
+    freeze_tables(section, paragraph, table)
+    link = "../../../data/snowrecon_us_corners117/freeze.json"
+    md.append(f"[Withdrawal code and sources]({link})")
+    html.append(f'<a href="{link}">Withdrawal code and sources</a>')
     update.tables(section, paragraph, table)
     for slug in ("evidence", "results", "flow", "run"):
         link = "../../../data/snowrecon_us_broadwater116/" + slug + ".json"
