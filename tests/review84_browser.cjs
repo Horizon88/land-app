@@ -41,6 +41,9 @@ const root=path.resolve('docs');
       await page.selectOption('#view','grass');
       await page.fill('#q','40111720401010000');
       assert((await page.locator('article').first().innerText()).includes('442.446533203125'));
+      for(const area of [page.locator('#summary'),page.locator('article').first()]){
+        assert((await area.innerText()).includes('40111720401010000 · built on / high assessed value'));
+      }
       await page.selectOption('#view','missing');
       await page.fill('#q','MT-U08');
       assert.equal(await page.locator('article').count(),1);
