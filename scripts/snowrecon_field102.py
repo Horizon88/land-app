@@ -36,7 +36,8 @@ def rings():
             },
         )
     c.rings()
-    print(len(field.polygons()))
+    save(D / "neighbours.json", {x["corner"]: g["links"] for x, g in field.blocks()})
+    restore()
 
 
 def screen():
@@ -154,6 +155,49 @@ def screen():
     save(D / "land.json", details)
 
 
+def restore():
+    """Replay #668's neighbourhood ledger with fresh geometry only."""
+    top = read(D / "blocks.json")[:20]
+    save(F / "top", top)
+    links = read(D / "neighbours.json")
+    ids = sorted(set().union(*(v.keys() for v in links.values())))
+    geo = {}
+    for chunk in a.chunks(ids, 40):
+        res = c.query(
+            "Lot replay",
+            where="PARCELID IN (" + ",".join(map(repr, chunk)) + ")",
+            outFields="PARCELID",
+        )
+        geo.update(
+            {
+                v["properties"]["PARCELID"]: dict(geometry=v["geometry"])
+                for v in res["features"]
+            }
+        )
+    # Fetch all vertices in the same coordinate system, at the same precision.
+    # Mixing the strip's 5070 output with DNRC 4326 can shift a shared line by a metre.
+    for i in links:
+        records = {j: geo[j] for j in links[i]}
+        save(F / ("ring" + i), dict(records=records, links=links[i]))
+    assert field.polygons().keys() == set(ids)
+
+
+def permitted_footprint(p, public):
+    """Measure against the original lot on each source. Never buffer across gaps."""
+    raw = p
+    details = {}
+    for k, m in public.items():
+        overlap = p.intersection(m)
+        details[k] = dict(
+            area_m2=overlap.area,
+            depth_m=edge.ob.overlap(p, overlap)["max_depth_m"] if overlap.area else 0,
+            width_m=a.m.width(overlap) if overlap.area else 0,
+        )
+        if not a.m.permitted({k: details[k]}):
+            raw = edge.polygon(raw.difference(m))
+    return raw, details
+
+
 def layers():
     init()
     masks = {
@@ -215,20 +259,7 @@ def layers():
         public["state"] = sh.union_all([transform(edge.xy, p) for p, z in state])
         nf = edge.clip(forest, area.buffer(2000).envelope)
         for i in g["records"]:
-            p = raw = geo[i]
-            details = {}
-            for k, m in public.items():
-                overlap = p.intersection(m)
-                details[k] = dict(
-                    area_m2=overlap.area,
-                    depth_m=(
-                        edge.ob.overlap(p, overlap)["max_depth_m"]
-                        if overlap.area
-                        else 0
-                    ),
-                    width_m=a.m.width(overlap) if overlap.area else 0,
-                )
-                raw = edge.polygon(raw.difference(m))
+            raw, details = permitted_footprint(geo[i], public)
             save(
                 folder / (i + ".land"),
                 dict(
@@ -359,6 +390,25 @@ def terrain():
 def measure():
     init()
     native.run()
+    # A failed catalog call may be covered by a successful enclosing search.
+    rows = read(F / "measured")
+    jobs = read(F / "jobs")
+    for x in rows.values():
+        if "products" in x:
+            continue
+        k = x["grid"]
+        crs, p, _ = f.gate.rt.project(jobs[k])
+        for other in rows.values():
+            if not other.get("products"):
+                continue
+            ref, q, _ = f.gate.rt.project(jobs[other["grid"]])
+            if crs == ref and q.envelope.covers(p.envelope):
+                save(F / (k + ".json"), other["products"])
+                break
+    if any("OSError" in x["reason"] for x in rows.values()) and not any(
+        y["http"] in (401, 403) for y in r.log["requests"]
+    ):
+        native.run()
 
 
 def handoff():

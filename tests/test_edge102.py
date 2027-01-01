@@ -115,12 +115,12 @@ def test_layouts():
         assert expected == {
             frozenset(x["lots"]) for x in rows.values() if x["block"] == block["id"]
         }
-    assert len(rows) == 176 and sum("screen" in x for x in rows.values()) == 89
+    assert len(rows) == 176 and sum("screen" in x for x in rows.values()) == 174
     assert all(
         set(x["sources"]) == {"pad", "sma", "state", "tribal"}
         for x in boundary.values()
     )
-    (native,) = [x for x in rows.values() if "grid" in x]
+    native = rows["56439508101010000+56439517101010000"]
     assert (
         native["reason"] == "fail"
         and native["measurement"]["return_m"] == 120.3916015625
@@ -211,4 +211,38 @@ def test_pinned_modules():
         assert (
             hashlib.sha256((ROOT / "scripts" / script).read_bytes()).hexdigest()
             == digest
+        )
+
+
+def test_permitted_slivers():
+    with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+        from snowrecon_field102 import permitted_footprint
+    sh = strips.sh
+    p, q = sh.box(0, 0, 20, 100), sh.box(20, 0, 40, 100)
+    for key in ("state", "tribal", "pad", "sma"):
+        band = {key: sh.box(15, 0, 25, 100)}
+        left, measure = permitted_footprint(p, band)
+        right, _ = permitted_footprint(q, band)
+        assert left.equals(p) and right.equals(q)
+        assert strips.c.contact(left, right)["shared_m"] == 100
+        assert 4.99999 < measure[key]["width_m"] <= 5
+        left, _ = permitted_footprint(p, {key: sh.box(14.99, 0, 25, 100)})
+        assert not strips.c.contact(left, right)["connected"]
+    replay = read("replay")
+    before = read("before")
+    rows = read("layouts")
+    assert replay.keys() == {k for k, x in before.items() if x["old_max_m"] <= 5}
+    assert len(replay) == 68
+    sample = "18040903101010000+18040904101010000"
+    assert replay[sample]["before"][sample]["gap_m"] == 0.9983578886047287
+    assert rows[sample]["clipped_contacts"][sample]["shared_m"] == 1520.2748136541863
+    assert len(before) == 85
+    assert all(
+        rows[k]["reason"] == "boundary review" for k in before if k not in replay
+    )
+    for k, x in replay.items():
+        assert x["result"] == rows[k]["reason"]
+        assert x["screen"]["source_sha256"] == rows[k]["source_sha256"]
+        assert x["max_width_m"] == max(
+            w for lot in x["width_m"].values() for w in lot.values()
         )

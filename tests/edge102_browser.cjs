@@ -25,6 +25,8 @@ const root=path.resolve('docs');
       await cards.first().waitFor();
       assert.equal(await cards.count(),22);
       assert.equal(await page.locator('tbody tr').count(),20);
+      assert.equal(await page.locator('.width').count(),68);
+      assert.equal(await page.locator('summary').filter({hasText:'Restored'}).count(),68);
       const layouts=page.locator('#results summary,#excluded p');
       assert.equal(await layouts.count(),178);
       const flags=(await layouts.allTextContents()).map(t=>Number(t.includes('not a lead: resort or club land')));

@@ -18,17 +18,19 @@ code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-
 <small>SNOWRECON &nbsp; / &nbsp; MONTANA &nbsp; / &nbsp; 1 JAN 2027</small>
 <h1>National forest corners</h1>
 <p id="summary">Loading the 20 highest-ranked blocks…</p>
-<aside><strong>Lincoln County · 29.6083984375 m short</strong><br>
+<aside><strong>Lincoln pair · 29.6083984375 m short</strong><br>
 A mapped road intersects the pair (56439508101010000 + 56439517101010000). The 10 m grid showed a maximum drop of 435.9237060546875 m. The best start meeting the upper terrain test gave 268.1290283203125 m. On native lidar the return drops only 120.3916015625 m, compared with Sweet Grass’s 482.558837890625 m. Both routes clear the steep-section test.</aside>
+<p><strong>Three more native checks after restoring shared edges</strong></p>
+<p>The Lincoln trio reaches 126.7845458984375 m, still 23.2154541015625 m short. The Madison pair and trio each reach 103.74755859375 m, both 46.25244140625 m short. All four layouts clear both mapped routes.</p>
 <section id="native" class="cards"></section>
-<p>Conservation easements cover 100% on two maps and 99.9860719553512% on the state map. Terms, title, winter access, indirect control and availability remain unresolved. Four listing samples had no hits within 250 m. <a href="handoff.json">Land checks</a></p>
+<p>On the corrected Lincoln pair footprint, all three easement maps cover more than 99.98%. Terms, title, winter access, indirect control and availability remain unresolved. Four listing samples had no hits within 250 m. <a href="handoff.json">Land checks</a></p>
 <h2>Park County · discretion review</h2>
 <p>The pair stays 2.1502685546875 m under 150 m. Two closed oil and gas cases yielded no patent accession. Another 107 Commission records leave verified winter service at 316.2665050629637 of 8,638.964296462387 m. Legal access and reservations remain unresolved. <a href="../discretion-mt/park-49052034401010000.md">Park dossier</a></p>
 <section id="park" class="cards"></section>
 <h2>Top 20 connected holdings</h2>
 <p>Rank uses private area times height above the provisional corner floor. Rank 1 has an unstable five-station fit (r² 0.00001345) with a −14,119.79 m estimate. It cannot qualify a layout. Every layout uses its own footprint. No 10 m measurement qualifies as a pass.</p>
 <div class="scroll"><table><thead><tr><th>Rank</th><th>Corner</th><th>Lots</th><th>ha</th><th>Above floor (m)</th><th>Product (m³)</th></tr></thead><tbody></tbody></table></div>
-<p id="counts"></p><p>10 lots are built on and 3 have high assessed value. Operating checks remain unresolved without complete records. Keep and Pass save preferences locally. Pins mark corner cells or measured footprints.</p>
+<p><a href="replay.json">68 restored layouts</a> · Per-lot widths and depths up to 5 m keep their recorded footprint. All larger overlaps remain under review.</p><p id="counts"></p><p>10 lots are built on and 3 have high assessed value. Operating checks remain unresolved without complete records. Keep and Pass save preferences locally. Pins mark corner cells or measured footprints.</p>
 <section id="results" class="cards"></section>
 <h2>Resort and club exclusions</h2><section id="excluded" class="excluded"></section>
 <footer><a href="README.md">Method</a> · <a href="peaks.json">Corner ledger</a> · <a href="blocks.json">Ranking</a> · <a href="neighbours.json">Neighbours</a> · <a href="boundary.json">Boundaries</a> · <a href="layouts.json">Layout evidence</a> · <a href="near.json">Near misses</a> · <a href="land.json">Land flags</a> · <a href="summary.json">Controls</a></footer>
@@ -50,11 +52,11 @@ function card(parent,id,point,html){
  update();$(parent).append(el);
 }
 Promise.all(['../sweep100/park','../site93/park','summary','top','layouts'].map(x=>fetch(x+'.json').then(r=>r.json()))).then(([park,old,s,blocks,layouts])=>{
- const y=Object.values(layouts).find(x=>x.measurement);
+ const y=layouts['56439508101010000+56439517101010000'];
  card('native',y.grid,y.fit,'<small>LINCOLN · RANK 7 · FAIL</small><h3>'+y.measurement.return_m+' m return</h3>'+terrain(y.measurement,y.exposure)+'<details><summary>Road and getting there</summary><p>Base to road '+y.measurement.base_road_m+' m · own floor '+y.fit.floor_m+' m</p>'+travel(y.travel_km)+'</details>');
  const pair=old.layouts[park.pair];
  card('park',park.pair,pair.fit,'<small>'+pair.lots.join(' + ')+'</small><h3>'+pair.measurement.return_m+' m return</h3>'+terrain(pair.measurement,pair.exposure)+'<details><summary>Getting there</summary>'+travel(pair.travel)+'</details>');
- $('summary').textContent='11,926 high corners within 5 m of national forest · 7,531 with at least five stations · 5,976 ranked blocks · '+s.layouts+' layouts checked · one native lidar evaluation. No new lead.';
+ $('summary').textContent='11,926 high corners within 5 m of national forest · 7,531 with at least five stations · 5,976 ranked blocks · '+s.layouts+' layouts checked · '+s.native+' native lidar evaluations. No new lead.';
  for(const b of blocks){
   const tr=document.querySelector('tbody').insertRow();
   for(const v of [b.rank,b.corner,b.sample_lots,num(b.area_m2/10000),num(b.above_m),num(b.product)])tr.insertCell().textContent=v;
@@ -74,7 +76,8 @@ Promise.all(['../sweep100/park','../site93/park','summary','top','layouts'].map(
     $('excluded').append(el);continue;
    }
    const flags=Object.entries(x.flags).filter(([i,t])=>t.length).map(([i,t])=>i+' · '+t.join(', ').replaceAll('_',' ')).join('<br>');
-   html+='<details><summary>'+x.lots.length+' lot(s) · '+x.reason.replaceAll('_',' ')+'</summary><p>'+x.lots.join(' + ')+'</p><p>Own floor '+num(x.fit.floor_m)+' m · '+x.fit.n+' stations · road '+num(x.road_m)+' m</p>';
+   html+='<details><summary>'+(x.restored?'Restored · ':'')+x.lots.length+' lot(s) · '+x.reason.replaceAll('_',' ')+'</summary><p>'+x.lots.join(' + ')+'</p><p>Own floor '+num(x.fit.floor_m)+' m · '+x.fit.n+' stations · road '+num(x.road_m)+' m</p>';
+   if(x.restored)html+='<p class="width">Maximum overlap width '+x.max_width_m+' m</p>';
    if(x.screen)html+='<p>10 m maximum drop '+x.screen.max_drop_m+' m</p>';
    if(x.native)html+='<p>1 m window · '+x.native.missing+' missing cells · '+x.identity.reduce((n,v)=>n+v.valid,0)+' valid comparisons</p>';
    if(x.measurement)html+='<p>Native return '+x.measurement.return_m+' m · shortfall '+x.under_150_m+' m</p>'+terrain(x.measurement,x.exposure);
