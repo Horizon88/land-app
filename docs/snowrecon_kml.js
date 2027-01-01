@@ -31,15 +31,15 @@ function geometry(g) {
   return shapes.includes(null) ? null : `<MultiGeometry>${shapes.join('')}</MultiGeometry>`;
 }
 
-export function plotKml(lots) {
+export function plotKml(lots, searchOnly = false) {
   const shapes = lots.map(geometry);
   if (!shapes.length || shapes.includes(null)) return null;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
-<name>SnowRecon selected plots</name>
+<name>SnowRecon ${searchOnly ? 'search area' : 'selected plots'}</name>
 <Style id="plot"><LineStyle><color>ffeed322</color><width>3</width></LineStyle>
 <PolyStyle><color>3315ccfa</color></PolyStyle></Style>
-${shapes.map((shape,i) => `<Placemark><name>Plot ${i+1}</name><styleUrl>#plot</styleUrl>${shape}</Placemark>`).join('\n')}
+${shapes.map((shape,i) => `<Placemark><name>${searchOnly ? 'Search area' : 'Plot'} ${i+1}</name><styleUrl>#plot</styleUrl>${shape}</Placemark>`).join('\n')}
 </Document></kml>`;
 }
 
@@ -75,14 +75,27 @@ function downloadKml(slot, xml, filename) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
-export async function bindEarth(slot, id, lots) {
+export function bindEarth(slot, id, lots) {
   const button = slot.querySelector('button');
   for (const event of ['touchstart','pointerdown','click']) {
     slot.addEventListener(event, e => e.stopPropagation());
   }
-  const layout = layouts.get(id);
   button.disabled = true;
-  let xml = plotKml(lots);
+  if (lots.length) {
+    prepareDownload(slot, button, id, plotKml(lots));
+    return;
+  }
+  // Land options can be cached before the map resolves the selected outline.
+  // Keep the callback scoped to this card, including after a fast swipe.
+  slot.append(' Complete plot boundaries unavailable.');
+  return (geometry, searchOnly) => {
+    slot.replaceChildren(button);
+    prepareDownload(slot, button, id, plotKml([geometry], searchOnly));
+  };
+}
+
+async function prepareDownload(slot, button, id, xml) {
+  const layout = layouts.get(id);
   if (layout && xml) {
     try {
       const response = await fetch(sitePath);
@@ -98,6 +111,10 @@ export async function bindEarth(slot, id, lots) {
       }
     } catch {
       xml = null;
+    }
+    if (!xml) {
+      slot.append(' Sweet Grass KML could not be loaded. Reload to retry.');
+      return;
     }
   }
   if (!xml) {

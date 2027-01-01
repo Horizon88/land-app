@@ -29,3 +29,28 @@ test('missing or invalid boundaries disable download with a visible reason', asy
     assert.match(reason,/boundaries unavailable/);
   }
 });
+
+test('the violet Sweet Grass ascent meets the recorded return, separate from the summit route', () => {
+  const {rows} = require('../docs/snowrecon_us/sweetgrass/sweetgrass.json');
+  const row = rows['base-north-west'];
+  const xml = require('node:fs').readFileSync(require.resolve('../docs/snowrecon_us/sweetgrass/sweetgrass.kml'),'utf8');
+  const folder = xml.split('<Folder id="base-north-west">')[1].split('</Folder>')[0];
+  const lines = new Map([...folder.matchAll(/<styleUrl>#([^<]+)<\/styleUrl>\s*<LineString>[\s\S]*?<coordinates>([^<]+)<\/coordinates>/g)]
+    .map(([,style,coords]) => [style,coords.trim().split(/\s+/).map(pair=>pair.split(',').map(Number))]));
+  assert.match(xml,/<Style id="loop-cat">\s*<LineStyle>\s*<color>ffff83a2<\/color>/);
+  assert.deepEqual(lines.get('loop-cat'),row.loop_cat.polyline);
+  assert.deepEqual(lines.get('cat'),row.cat.polyline);
+  assert.deepEqual(lines.get('return'),row.return_line.polyline);
+  assert.deepEqual(lines.get('loop-cat').at(-1),lines.get('return')[0]);
+});
+
+test('a failed Sweet Grass fetch explains the download failure', async t => {
+  t.mock.method(globalThis,'fetch',async () => ({ok:false}));
+  const button = {};
+  const reason = await new Promise(resolve => {
+    bindEarth({querySelector:()=>button,addEventListener(){},append:resolve},
+      'MT-4794AFC2C63919B1',[lots.base.geometry]);
+  });
+  assert.equal(button.disabled,true);
+  assert.match(reason,/Sweet Grass KML could not be loaded/);
+});

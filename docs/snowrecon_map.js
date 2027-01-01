@@ -1074,6 +1074,8 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
+      // Also runs when late cadastral linework verifies a Japanese boundary.
+      map._onPlotGeometry?.(ft.geometry, row.searchOnly);
       const members = row.members || row.nevada?.parcel_shapes;
       const searchStyle={className:'map-search',color:'#ffc857',weight:2,dashArray:'7 6',fill:false,opacity:.95};
       plotLayer = L.geoJSON(members || ft, {
@@ -2244,6 +2246,7 @@
     map.on('zoomend',scaleParcels);
     map.on('load',scaleParcels);
     map._alternatives = options.alternatives;
+    map._onPlotGeometry = options.onPlotGeometry;
     const inspect=document.getElementById('landLot');
     if(inspect && options.selectedLots){
       let highlight;

@@ -169,6 +169,24 @@ async function check(browser,width,japan) {
     assert.equal(await page.locator(state+' .land-name').evaluate(el=>el.getClientRects().length),1);
     assert.ok(await page.isDisabled(state));
   }
+  if (japan && width===390) {
+    // Each deep link starts with a cold land-option cache. The Japanese
+    // outlines can require a second, asynchronous cadastral face check.
+    const plots=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_plots.geojson'))).features;
+    for (const [id,deck] of [['HON-010','honshu'],['B3-01','japan'],['B3-06','japan'],['BR-13136604101030000','bitterroot']]) {
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+deck,{waitUntil:'domcontentloaded'});
+      const [file]=await Promise.all([page.waitForEvent('download'),tap('#snowEarth button:enabled')]);
+      assert.equal(file.suggestedFilename(),'snowrecon-'+id+'.kml');
+      const xml=fs.readFileSync(await file.path(),'utf8');
+      const expected=deck==='bitterroot' ? JSON.parse(fs.readFileSync(path.join(root,'bitterroot',id+'.json'))).plot :
+        plots.find(f=>f.properties.id===id).geometry;
+      const rings=expected.type==='Polygon'?expected.coordinates:expected.coordinates.flat();
+      const exported=[...xml.matchAll(/<coordinates>(.*?)<\/coordinates>/g)].map(m=>m[1].split(' '));
+      assert.deepEqual(exported.map(r=>r.sort()),rings.map(r=>r.map(([x,y])=>x+','+y).sort()));
+      assert.equal(xml.includes('Search area'),id==='HON-010');
+      assert.doesNotMatch(await page.innerText('#snowEarth'),/unavailable/);
+    }
+  }
   if (!japan && width===390) {
     const earth = '#snowEarth button:first-child';
     const alternate = 'MT-4794AFC2C63919B1';
@@ -183,6 +201,7 @@ async function check(browser,width,japan) {
       assert.equal(file.suggestedFilename(),'snowrecon-'+id+'.kml');
       const xml=fs.readFileSync(await file.path(),'utf8');
       assert.equal(xml.match(/<Polygon>/g).length,count);
+      assert.equal(xml.includes('Cat to return start'),id===alternate);
       assert.ok(xml.includes(id) && !xml.includes('40111720401010000'));
       assert.ok((await page.innerText('.snow-progress')).includes(id));
     }
