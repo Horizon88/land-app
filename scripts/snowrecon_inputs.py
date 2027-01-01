@@ -189,6 +189,8 @@ HOK_B71 = "docs/snowrecon_hok_b71.json"
 HOK_B71_CENSUS = "docs/snowrecon_hok_b71_census.json"
 R146 = "docs/snowrecon_r146.json"
 R151_CENSUS = "docs/snowrecon_r151_census.json"
+R153_CENSUS = "docs/snowrecon_r153_census.json"
+R153 = "docs/snowrecon_r153.json"
 R152 = "docs/snowrecon_r152.json"
 R151 = "docs/snowrecon_r151.json"
 R150 = "docs/snowrecon_r150.json"
@@ -427,6 +429,16 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R153_CENSUS: (("scripts/snowrecon_r153_scope.json", "scripts/snowrecon_r153_layers.json",
+            "scripts/snowrecon_r153_method.md", "scripts/snowrecon_honshu_sweep_sources.json",
+            "scripts/snowrecon_r151_bounds.py", "scripts/snowrecon_honshu_sweep.py",
+            *(f"scripts/snowrecon_r153{suffix}.py" for suffix in ("", "_belt", "_land", "_census"))), "r153_census.py"),
+    R153: ((R152, R153_CENSUS, "scripts/snowrecon_r153_method.md",
+            "scripts/snowrecon_r153_scope.json", "scripts/snowrecon_r153_layers.json",
+            *(f"scripts/snowrecon_r153{suffix}.py" for suffix in ("", "_belt", "_land", "_census", "_native", "_report")),
+            "scripts/snowrecon_r152_measure.py", "scripts/snowrecon_r152_report.py", "scripts/snowrecon_r151_native.py",
+            "scripts/snowrecon_honshu_sweep.py", "scripts/snowrecon_honshu_sweep_sources.json",
+            "scripts/snowrecon_access_sources.json", "scripts/snowrecon_access.py", "data/snowrecon_snowline.json"), "r153_report.py"),
     R152: ((R151, R151_CENSUS, "scripts/snowrecon_r152_method.md", "scripts/snowrecon_r152_scope.json",
             "scripts/snowrecon_r152.py", "scripts/snowrecon_r152_measure.py", "scripts/snowrecon_r152_report.py",
             "scripts/snowrecon_r151_native.py", "scripts/snowrecon_r151_report.py", "scripts/snowrecon_hok_b71_r3.py",
