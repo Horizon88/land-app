@@ -48,3 +48,7 @@ Distances in km are 21.7 to an airstrip, 50.3 to a public airport, 80.5 to airli
 ## Summit packet · unsent
 
 CD-728 + CD-729 remains in steep review. Outstanding evidence covers 24 incomplete comparisons, current control and leases, official operating boundaries, CD-729 improvements, deed restrictions, the nine winter crossings and sale status. The [status ledger](../manual-batch/ut-nv.md#summit) records the hold. No correspondence or records requests were sent.
+
+### Deer Valley parcel check · 1 January 2027
+
+Rule 10 remains **unresolved** for CD-728 + CD-729. The four serial-free county polygons inside OpenSkiMap operating area `b7a200210f3dac1b9a5ca7b71429e6205c8c413e` intersected 23, 2, 25 and 18 standard UGRC Summit / Wasatch parcel geometries respectively. None covered 99% in both directions. The strongest two-way coverage was 12.889997505531087%. [The overlap table](../../../data/id102/deer.json) gives both areas and shares in UTM 12N. No reliable identity was available for an additional entity and mailing comparison. All 24 observations remain incomplete, including 20 with an entity comparison only. Operating boundaries and indirect control remain unverified.
