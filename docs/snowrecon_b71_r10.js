@@ -1,12 +1,25 @@
 export const flag =
-  "Otari terrain passes; parcels unplaceable without 公図. Edmund decides.";
-export function facts(d) {
+  "Otari terrain passes. Its parcels remain unplaced without 公図. Purchases are on hold.";
+export function neighbours(d) {
+  return Object.values(d.land.lots).filter((t) => !t.member && t.gap <= 5);
+}
+export function facts(d, free) {
   const r = d.road;
   return [
     d.name + " · " + d.group.length + " lots · survey only · " + d.verdict,
     ...(d.hazard
       ? [
           "The three lots together fit a lift and a natural return. None of the smaller combinations works. The main risk is reaching the base legally in winter.",
+          "No mapped operating resort overlaps the lots. Suhara opened part of its terrain on 30 December 2026. The former 越後アクシオム ski area is marked abandoned only in map data. Its nearest marker is " +
+            Math.min(
+              ...Object.values(free.ski).map((t) => t.inactive[0]),
+            ).toFixed(1) +
+            " m away. Its boundary, title and possible club use remain unknown.",
+          "Winter service unverified. The nearest mapped road is Route 70/345. Niigata lists two Route 70 winter closures farther away. Neither notice confirms plowing at the road point or along the approach.",
+          neighbours(d).length +
+            " neighbouring lots within 5 m, including " +
+            neighbours(d).filter((t) => t.shared > 0).length +
+            " sharing an edge. No title grouping. The three lots work together without adding neighbours.",
           "Survey only · " +
             d.reason +
             ". Lot numbers " +
@@ -96,7 +109,15 @@ export function facts(d) {
         ", road distances unknown",
     ...Object.entries(d.travel).map(
       ([k, [n, x]]) =>
-        k +
+        ({
+          strip: "Airstrip",
+          public: "Public airport",
+          airline: "Airline airport",
+          major: "Major airport",
+          centre: "Population centre",
+          "50k": "Centre ≥50k",
+          "100k": "Centre ≥100k",
+        })[k] +
         " · " +
         n +
         " · " +
@@ -111,6 +132,7 @@ export function facts(d) {
   ];
 }
 export async function cards(readJSON) {
+  const free = await readJSON("snowrecon_b71_r10_free.json");
   return (await readJSON("snowrecon_b71_r10.json")).rows.map((d) => {
     const [lon, lat] = d.point;
     return {
@@ -130,7 +152,7 @@ export async function cards(readJSON) {
         largeLot: true,
         lot_count: d.group.length,
         needs: [],
-        amxLines: [...facts(d), flag],
+        amxLines: [...facts(d, free)],
       },
     };
   });

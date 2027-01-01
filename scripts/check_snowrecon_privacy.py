@@ -2214,12 +2214,12 @@ def check_r146():
 def check_b71_r10():
     import hashlib
     digest = hashlib.sha256()
-    for suffix in (".json", ".html", ".js", "_ledger.json", "_census.json"):
+    for suffix in (".json", ".html", ".js", "_ledger.json", "_census.json", "_free.json"):
         path = DOCS / ("snowrecon_b71_r10" + suffix)
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "89c0f3d330a4465670a3fd541aa6700a4ab9c969fe7688533c1805281b00e9f1", "B71 large parcel survey")
+    require(digest.hexdigest() == "52e0cdca93b2099cd5727cee67b08139a4c2090b1eb3e1ef0ddaa9a11bf914c4", "B71 large parcel survey")
 
 
 def check_b71_r9():

@@ -153,8 +153,14 @@
     <section>
       <h2 id="summary"></h2>
       <div id="facts"></div>
+      <details id="free">
+        <summary>
+          Resort boundaries, winter roads and sources · 1 Jan 2027
+        </summary>
+        <div id="evidence"></div>
+      </details>
       <details>
-        <summary>Overlaps and measured line</summary>
+        <summary>Neighbours, access crossings and measured line</summary>
         <div id="detail"></div>
       </details>
     </section>
@@ -204,15 +210,11 @@
       Geofabrik. Routing uses the local Chubu extract and excludes unverified
       connectors. Road categories do not establish rights over connecting lots.
     </p>
-    <a href="https://www1.touki.or.jp/getting-started/">Published fees</a> ·
+    <a href="snowrecon_b71_r10_free.json">Free checks and source hashes</a> ·
     <a href="snowrecon_b71_r10.json">Site evidence</a> ·
     <a href="snowrecon_b71_r10_census.json">Census and source pins</a> ·
     <a href="snowrecon_b71_r10_ledger.json">Trials and replay</a>
   </details>
-  <footer>
-    The criteria are Edmund's, including the 1–5-lot rule. Otari needs 公図;
-    whether to obtain it is Edmund's call.
-  </footer>
   <script type="module">
     import { facts, flag } from "./snowrecon_b71_r10.js";
     const $ = (id) => document.getElementById(id),
@@ -227,13 +229,68 @@
       Object.entries(data.counts)
         .map(([k, n]) => n.toLocaleString("en-US") + " " + k)
         .join(" · ") + " · Survey only. No lead until registry review.";
-    $("flag").textContent =
-      flag +
-      " " +
-      data.otari.copies +
-      " copies · ¥" +
-      data.otari.yen.toLocaleString("en-US") +
-      " estimated. Nothing ordered.";
+    $("flag").textContent = flag;
+    const free = await (await fetch("snowrecon_b71_r10_free.json")).json();
+    const evidence = $("evidence");
+    add(
+      evidence,
+      "p",
+      "OpenSkiMap · shortest distance from each whole lot in metres (UTM 54N). Suhara’s trail map shows its runs, not title boundaries. The former area is a point in both OpenSkiMap and the earlier survey.",
+    );
+    for (const [lot, t] of Object.entries(free.ski))
+      add(
+        evidence,
+        "p",
+        lot +
+          " · " +
+          t.operating[1] +
+          " polygon " +
+          t.operating[0] +
+          " m · " +
+          t.inactive[1] +
+          " point " +
+          t.inactive[0] +
+          " m",
+      );
+    add(
+      evidence,
+      "p",
+      "No mapped resort subdivision found. The land-use layers cannot establish control by a club or developer. Historical boundaries and assessed value are unknown.",
+    );
+    add(
+      evidence,
+      "p",
+      "The GSI point is " +
+        free.road[0] +
+        " m from the OSM way tagged 70/345 (小出守門線 / 細野魚沼田中停車場線). It has no winter service tag. Uonuma’s 10 cm dispatch standard applies to municipal roads. The older prefectural plan gives general criteria only.",
+    );
+    for (const [pin, name, , , length, period, distance] of free.closures)
+      add(
+        evidence,
+        "p",
+        "Route 70 · " +
+          name +
+          " · " +
+          length +
+          " m closed all day, " +
+          period +
+          ". Restriction marker " +
+          pin +
+          " lies " +
+          distance +
+          " m in a straight line from the GSI point. Detour via Route 252.",
+      );
+    add(
+      evidence,
+      "p",
+      "Markers are not section boundaries. These notices do not establish whether the approach is open.",
+    );
+    for (const [label, url] of [
+      ...free.sources,
+      ["OSM road segment", "https://www.openstreetmap.org/way/" + free.road[1]],
+      ["Former-area survey", "snowrecon_b71_r6.html#B71-R6-3c8ed6f366d6"],
+    ])
+      add(add(evidence, "p", ""), "a", label).href = url;
     data.rows.forEach(
       (d, i) =>
         (add(
@@ -360,7 +417,8 @@
       draw(d);
       $("summary").textContent = d.name + " · " + d.verdict;
       $("facts").replaceChildren();
-      facts(d)
+      $("free").hidden = d.id !== free.id;
+      facts(d, free)
         .slice(1)
         .forEach((t) => add($("facts"), "p", t));
       $("detail").replaceChildren();
@@ -437,7 +495,10 @@
               " (" +
               id.slice(0, 8) +
               ") · " +
-              (t.member ? "site" : t.stop || "neighbour") +
+              (t.member
+                ? "site"
+                : (t.gap <= 5 ? "neighbour" : "access only") +
+                  (t.stop ? " · " + t.stop : "")) +
               " · " +
               t.area +
               " m² · gap " +

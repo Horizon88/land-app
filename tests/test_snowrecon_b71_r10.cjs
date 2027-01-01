@@ -39,8 +39,21 @@ async function test(engine, width) {
     await ready(first);
     assert.match(
       await page.innerText("#flag"),
-      /Otari terrain passes.*13 copies.*4,680/,
+      /Otari terrain passes.*on hold/,
     );
+    assert.doesNotMatch(await page.innerText("body"), /Edmund|¥/);
+    await page.locator("#free summary").click();
+    const evidence = await page.innerText("#evidence");
+    for (const word of [
+      "631-1",
+      "631-19",
+      "675-17",
+      "須川～向松川",
+      "細野",
+      "Route 252",
+    ])
+      assert(evidence.includes(word));
+    assert.equal(await page.locator("#evidence a").count(), 8);
     assert.equal(await page.locator("#pick option").count(), 21);
     const links = [
       [first, await page.locator("#open").evaluate((a) => a.href)],
@@ -106,6 +119,18 @@ async function test(engine, width) {
       assert((await progress.innerText()).includes(id.slice(0, 12)));
       assert((await card.innerText()).includes("survey only"));
       assert.match(await card.innerText(), /Getting there/);
+      if (id === first) {
+        for (const word of [
+          "Winter service unverified",
+          "越後アクシオム",
+          "21 neighbouring lots",
+          "Major airport",
+          "Niigata Airport",
+          "Tanaka Airstrip",
+          "Centre ≥100k",
+        ])
+          assert((await card.innerText()).includes(word), word);
+      }
       if (await card.locator("#snowHint").isVisible())
         await card.locator("#snowHint").click();
 

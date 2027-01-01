@@ -97,6 +97,29 @@ def check():
     assert bytown == l["bytown"] and sum(bytown.values(), Counter()) == d["counts"]
     top = sorted((v["relative"], h) for h, v in l["results"].items() if v["verdict"] == "fail")[:20]
     primary = d["rows"][0]
+    free = read("docs/snowrecon_b71_r10_free.json")
+    assert free["id"] == primary["id"] and free["roadPoint"] == primary["road"]["point"]
+    assert free["road"][2:] == ["70;345", None] and free["road"][0] < 10
+    assert {r[0] for r in free["closures"]} == {532, 533}
+    assert all(r[6] > r[4] > 0 for r in free["closures"])
+    assert len(free["sources"]) == 6 and all(
+        url.startswith("https://") and len(pin) == 64 for _, url, pin in free["sources"]
+    )
+    lots = list(primary["land"]["lots"].values())
+    assert set(free["ski"]) == {t["number"] for t in lots if t["member"]}
+    assert min(t["operating"][0] for t in free["ski"].values()) == primary["rule10"]["areas"][0][0]
+    for t in free["ski"].values():
+        assert t["inactive"] == t["formerSurvey"] and t["inactive"][2] == "Point"
+        assert t["inactive"][0] > 0 and "Axiom" in t["inactive"][1]
+    neighbours = [t for t in lots if not t["member"] and t["gap"] <= 5]
+    assert len(neighbours) == 21 and sum(t["shared"] > 0 for t in neighbours) == 15
+    assert all(t["member"] or t["gap"] <= 5 or t["access"] > 0 for t in lots)
+    assert set(primary["travel"]) == {"strip", "public", "airline", "major", "centre", "50k", "100k"}
+    for k, (name, km) in primary["travel"].items():
+        assert name and km > 0
+        distance = primary["routes"][k][0]
+        assert (distance is None) == (k in {"public", "airline", "major"})
+        assert distance is None or distance > 0
     h = primary["shape"]
     assert primary["verdict"] == "pass" and primary["road"]["exact"] and primary["road"]["m"] <= 1000
     assert (
