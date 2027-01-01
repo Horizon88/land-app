@@ -1,0 +1,9 @@
+# Run 155 · survey protocol
+
+Base 5b925f5f3ca1f0c1f2faa2c4d9cbc1de01ba2196. Freeze the 1,638 Run 152 archive gaps and the five named towns, plus the 78 incomplete Run 154 replays. Hold the 92 empty footprints and H7767 separately. Use the lane 7 inventory method at c80bf453abdb4f8dcc4988e3e0889076fe6c3640. Require an exact archive name, byte length and SHA-256 together in a committed manifest or source record at the base. Classify all towns verified, partly verified, cached but unpinned or not cached. No public paths or registry data.
+
+Exclude every lane 8 window, reserving 2 km around every former ski point, footprint, lift and run from acc8e48fc0ca544d96bc93ea17b8a62fbb9615de until published. Reserve prior shapes and road-review neighbours. Only assigned incomplete footprints and controls can be replayed. Preserve lane 4 order by 10 km band, return bound, 15–25° preference, clear view then area. Use every connected 1–5 lot subset first through 400 lots. Above that use the lane 4 minimal cover. Prefer 1–3, only use 4–5 when necessary.
+
+Keep DEM1A, free-base Run 140 T-bar, CR-B 12/16 and 150/135 m unrounded. At most one deficit of 5 m with all other gates clear for discretion. No filling or laser substitution. DEM5A is evidence only. Hokkaido keeps G02-12 159.41 cm and three estimates, Honshu keeps Run 154 gates. Preserve the forest hold and rankings. Pass requires all gates and confirmed GSI public_rdcl within 1,000 m. Road review only for a sole road miss. Otherwise fail with exact margin or unresolved with cause. Neither pass nor road review is a lead pending the full dossier. Resort or club land is not a lead.
+
+At most 3,000 new native keys, 300 road keys, two GSI workers. Work offline first. Check df -h / before each download and stop below 6 GiB. Never retry 403. No G空間, registry, contact or payments. Publish 20 nearest fractional shortfalls plus the archive decision list if no survivor.
