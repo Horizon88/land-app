@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana · Forest corners</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183e39;font:16px/1.48 system-ui}main{max-width:1080px;margin:auto;padding:24px 16px 66px}
+h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(38px,6vw,68px)/1.06 Georgia;letter-spacing:-.035em;margin-top:24px}
+h2{font:30px Georgia;margin-top:36px}a{color:#156754;text-underline-offset:3px}p{max-width:72ch}
+small{font-size:13px;letter-spacing:.03em;color:#50625e}aside{border-left:4px solid #d38c40;padding:14px 18px;background:#fff9e8;margin:20px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}article{padding:18px;border:1px solid #cbd6cc;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}h3{font-size:21px;margin-top:4px}nav{display:flex;align-items:center;gap:8px;padding-top:14px;margin-top:auto}
+nav a{margin-left:auto}button,nav a{border-radius:7px;border:1px solid #9db6a9;padding:10px 14px;font:inherit;background:white;color:#19493c;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#155844}summary{cursor:pointer;padding:10px 0}details{font-size:14px}details p{margin-bottom:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 12px;border-bottom:1px solid #ccd6ce}td:nth-child(2),th:nth-child(2){text-align:left}.excluded{color:#963d26}
+code{font-size:13px}footer{margin-top:30px;border-top:1px solid #a2b6ae;padding-top:18px}section{margin-top:12px}
+</style>
+<main>
+<a href="../sweetgrass-result/index.html">← Sweet Grass · title and winter access</a>
+<h1>Montana forest corners</h1>
+<p id="summary">Loading measurements…</p>
+<aside id="finding"></aside>
+<p>West’s highest cell lies 0.901 m from national forest. Its centre is 6.045 m away. The Sweet Grass benchmark keeps West, North and Base together, with a 482.56 m return. It remains on hold.</p>
+<h2>Native 1 m checks</h2>
+<p>Each layout uses its own clipped snow floor. A steep warning calls for a route check. Keep and Pass save a preference on this device only. Pins open the footprint centroid.</p>
+<section class="cards" id="results"></section>
+<h2>Top 20 recorded groups</h2>
+<p>Rank uses connected area in the endpoint sample multiplied by the highest qualifying cell’s elevation above the group floor. These areas cover sampled lots only. Resort and club exclusions appear last, with their original ranks.</p>
+<div class="scroll"><table><thead><tr><th>Rank</th><th>Block · class</th><th>Area (ha)</th><th>High (m)</th><th>Above floor (m)</th><th>Cell gap (m)</th><th>Layouts</th></tr></thead><tbody></tbody></table></div>
+<h2>Coverage and limits</h2>
+<p id="coverage"></p>
+<p>We used the published Montana S2-P endpoints because the statewide union tiles were unavailable. The 5 m test measures distance from the highest cell’s footprint to the USFS fee layer. Elevation gaps stay open. Only traces beyond each group’s earlier top 40 were considered for new measurement.</p>
+<p id="counts"></p>
+<p>Mapped road proximity gives no legal or winter access rights. Title terms, easements, winter service and availability remain unknown. An empty operating-area check leaves indirect control open.</p>
+<details><summary>Resort and club exclusions</summary><div id="excluded"></div></details>
+<footer><a href="README.md">Method</a> · <a href="lots.json">Lots and citations</a> · <a href="peaks.json">Highest cells</a> · <a href="blocks.json">All blocks</a> · <a href="neighbours.json">Neighbours</a> · <a href="boundary.json">Boundary checks</a> · <a href="layouts.json">Exact figures</a> · <a href="near.json">Near misses</a> · <a href="land.json">Operating checks</a> · <a href="summary.json">Source totals</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=n=>n==null?'unknown':n.toFixed(2);
+Promise.all(['summary','blocks','layouts','peaks'].map(x=>fetch(x+'.json').then(r=>r.json()))).then(([s,blocks,layouts,peaks])=>{
+ const rows=Object.values(layouts),measured=rows.filter(x=>x.measurement).sort((a,b)=>b.measurement.return_m-a.measurement.return_m);
+ $('summary').textContent=s.high+' high cells within 5 m of forest · '+s.layouts+' layouts · '+s.native+' native measurements';
+ const best=measured[0].measurement.return_m;
+ $('finding').textContent='Longest new return '+num(best)+' m · '+num(150-best)+' m below 150 m. No new promotion.';
+ $('coverage').textContent='Of '+s.lots+' endpoint lots, '+s.adjacent+' touched or came within 5 m of forest. Complete cached elevation covered '+s.checked+'. The remaining '+(s.adjacent-s.checked)+' need elevation data. '+s.ranked+' groups had a verified corner, a new path, a recorded group and a qualifying provisional floor.';
+ $('counts').textContent=Object.entries(s.reasons).map(([k,v])=>v+' '+k).join(' · ');
+ for(const x of measured){
+  const m=x.measurement, t=x.travel_km,card=document.createElement('article'),key='snow97:'+x.grid;
+  const flags=Object.entries(x.flags).filter(([i,a])=>a.length).map(([i,a])=>i+' · '+a.join(', ')).join('<br>');
+  card.innerHTML='<small>'+x.grid+'</small><h3>'+num(m.return_m)+' m return</h3><p>'+num(x.under_150_m)+' m short · '+num(m.vertical_m)+' m vertical · '+num(m.days)+' days</p><p><code>'+x.lots.join('<br>')+'</code></p><p>'+num(m.pct_35p)+'% over 35° · '+num(m.steep_max_run_m)+' m sustained. Cat '+(m.cat_clear?'clear':'unresolved')+', descent '+(m.return_line_clear?'clear':'unresolved')+'.</p><p>'+x.reason+' · '+x.land+' control</p>'+(flags?'<p>'+flags+'</p>':'')+'<details><summary>Terrain and getting there</summary><p>Floor '+num(x.fit.floor_m)+' m. Road gap '+num(m.road_m)+' m. Base to road '+num(m.base_road_m)+' m. Exposure above return '+(x.exposure?.area_m2??'unknown')+' m².</p><p>Airstrip '+t.strip+' km · public '+t.public+' · airline '+t.airline+' · major '+t.major+'</p><p>Town '+t.town+' km · city 50k '+t.city50k+' · city 100k '+t.city100k+'</p></details><nav><button>Keep</button><button>Pass</button><a href="https://www.google.com/maps?q='+x.fit.lat+','+x.fit.lon+'">Pin ↗</a></nav>';
+  const buttons=card.querySelectorAll('button');
+  const update=()=>buttons.forEach(el=>el.setAttribute('aria-pressed',String(localStorage.getItem(key)===el.textContent)));
+  buttons.forEach(el=>el.onclick=()=>{if(localStorage.getItem(key)===el.textContent)localStorage.removeItem(key);else localStorage.setItem(key,el.textContent);update()});update();$('results').append(card);
+ }
+ for(const x of blocks.filter(x=>x.selection_rank)){
+  const tr=document.querySelector('tbody').insertRow();
+  const excluded=x.land.startsWith('not a lead');
+  if(excluded)tr.className='excluded';
+  for(const v of [x.selection_rank,x.id+' · '+x.recorded_class+(excluded?' · '+x.land:''),num(x.area_m2/10000),num(x.elevation_m),num(x.above_m),num(peaks[x.corner].cell_gap_m),rows.filter(y=>y.block===x.id).length])tr.insertCell().textContent=v;
+ }
+ for(const x of [...rows,...s.controls].filter(x=>x.land.startsWith('not a lead'))){
+  const p=document.createElement('p');p.className='excluded';p.textContent=x.lots.join(' + ')+' · '+x.land;$('excluded').append(p);
+ }
+}).catch(e=>{$('summary').textContent='Could not load the local evidence.';console.error(e)});
+</script></html>
