@@ -176,17 +176,17 @@
       }
     }
   </style>
-  <header id="edmund">
+  <header id="overview">
     <small class="tag">SnowRecon · Run 158　/　Decision packet</small>
     <h1>Hokkaido road review</h1>
-    <strong>road review — awaiting Edmund</strong>
+    <strong>road review with penalty</strong>
     <p>
       227 configurations across three sites. None meets the 1,000 m confirmed
-      public-road limit. No promotion, purchase or registry request.
+      public-road limit. Each extra metre counts against the site. None is a lead. No paid lookup unless free checks resolve access, snow and resort interests first.
     </p>
     <nav>
       <a href="#top">First five</a><a href="#scenarios">Sensitivity</a
-      ><a href="#questions">Questions</a><a href="#review">All records</a>
+      ><a href="#statuses">Status</a><a href="#review">All records</a>
     </nav>
   </header>
   <section id="top">
@@ -218,8 +218,7 @@
     <small class="tag">02　/　One change at a time</small>
     <h2>Sensitivity atlas</h2>
     <p>
-      These are Edmund's criteria. This shows what each would unlock, from
-      measured data only.
+      These hypothetical comparisons leave all thresholds unchanged.
     </p>
     <p>
       Counts show hypothetical survey gates cleared. A site is one 赤井川
@@ -250,11 +249,11 @@
       <pre id="snow"></pre>
     </details>
   </section>
-  <section id="questions">
-    <small class="tag">03　/　Open decisions</small>
-    <h2>Questions for Edmund</h2>
+  <section id="statuses">
+    <small class="tag">03　/　Survey policy</small>
+    <h2>Survey status</h2>
     <p>
-      Data for Edmund; no recommendation to relax. 小樽 waits. 伊達 stays on
+      The 1,000 m limit stands. 小樽 waits. 伊達 stays on
       hold. 壮瞥町 · Run 141 evidence Below floor.
     </p>
     <ol id="qs"></ol>
@@ -291,7 +290,7 @@
     </details>
   </section>
   <section>
-    <h2>Coverage and costs</h2>
+    <h2>Coverage</h2>
     <p>
       216 赤井川 shapes, seven lane 4 covers and five lane 5 covers, with one
       shared 壮瞥 shape counted once. B71 resort distances use the parent block.
@@ -302,15 +301,9 @@
       R149 stores individual parcel areas for alternatives. Combined area is not
       measured there. 195 selected R148 stations differed from the recorded lifts. Their road, return and snow figures now use the matching R147 lift base. Earlier station distances are excluded. R148 travel figures retain the original survey origin.
     </p>
-    <p>
-      Site-only costs assume one record per lot. Access plans count additional
-      identified records only where measured. Map copies are ¥360 each, quantity
-      unknown. No grouping by title before lookup.
-    </p>
-    <a id="fee">Official fee schedule · ¥330 per record</a>
-    <p id="hash"></p>
+    <p>Registry checks remain on hold. No paid requests.</p>
     <a href="snowrecon_r158.json">Download exact packet</a> ·
-    <a href="#edmund">Back to top</a>
+    <a href="#overview">Back to top</a>
   </section>
   <script type="module">
     const $ = (id) => document.getElementById(id),
@@ -366,7 +359,7 @@
       .join("");
     $("snow").textContent = fmt(d.snow);
     $("otari").textContent = fmt(d.otari);
-    $("qs").innerHTML = d.questions
+    $("qs").innerHTML = d.statuses
       .map(
         ([n, q, e]) =>
           "<li>" +
@@ -380,14 +373,11 @@
           "</small></li>",
       )
       .join("");
-    $("fee").href = d.fee.url;
-    $("hash").textContent = d.fee.checked + " · SHA-256 " + d.fee.sha256;
     function choose(id, jump) {
       const x = d.rows[id];
       if (!x) return;
       const lift = x.lift,
-        missing = "not measured",
-        cost = ([n, y]) => n + " records · ¥" + y.toLocaleString("en-US");
+        missing = "not measured";
       $("pick").value = id;
       const fields = {
         "Lots / area":
@@ -408,6 +398,7 @@
         "Difference / lower / lapse":
           [x.snow.difference, x.snow.lower, x.snow.lapse].join(" / ") + " cm",
         "Lift base": x.point[1]+" N, "+x.point[0]+" E",
+        "Road penalty": (x.road-1000)+" m over the 1,000 m limit",
         "Confirmed road": x.road + " m"+(x.excludedStation?" · excluded station "+x.excludedStation.road+" m":""),
 
         OSM: Array.isArray(x.osm)
@@ -438,19 +429,12 @@
             "none recorded"
           : missing,
         "Rule 10": x.registry,
-        "Site only": cost(x.siteOnly),
-        "With access":
-          x.scenarios === missing
-            ? missing
-            : Object.entries(x.scenarios)
-                .map(([k, v]) => k.toUpperCase() + " · " + cost(v))
-                .join(" / "),
       };
       $("info").innerHTML =
         "<h3>" +
         title(x) +
         "</h3><strong>" +
-        x.status +
+        "road review with penalty · never a lead" +
         "</strong><dl>" +
         Object.entries(fields)
           .map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>")
@@ -496,7 +480,7 @@
         runout: x.runout,
         screen: x.screen,
       });
-      $("raw").textContent = fmt(x);
+      $("raw").textContent = fmt({...x,status:"road review with penalty",penaltyM:x.road-1000});
       document.body.dataset.ready = id;
       if (jump) {
         history.replaceState(null, "", "#" + id);
