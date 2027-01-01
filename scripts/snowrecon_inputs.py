@@ -201,6 +201,7 @@ R151_CENSUS = "docs/snowrecon_r151_census.json"
 R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
+R161 = "docs/snowrecon_r161.json"
 R160 = "docs/snowrecon_r160.json"
 R159 = "docs/snowrecon_r159.json"
 R158 = "docs/snowrecon_r158.json"
@@ -470,6 +471,10 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R161: ((R160, R159, R151_CENSUS, HOK_B71_CENSUS, HOK_B71_R4_CENSUS, OTARU_R142,
+            "docs/snowrecon_r160_slivers.json", "docs/snowrecon_r160_census.json",
+            "docs/snowrecon_r161_census.json", "docs/snowrecon_r161_land.json", "docs/snowrecon_r161_screen.json", "scripts/snowrecon_r161_method.md",
+            *("scripts/snowrecon_r161_"+suffix+".py" for suffix in ("growth","corridor","measure","report","finish","new"))), "r161_new.py"),
     R160: ((R159, R158, R157, R156, R152, R151, R151_CENSUS, R149, R147, HOK_B71, HOK_B71_CENSUS,
             HOK_B71_R4, HOK_B71_R4_CENSUS, HOK_B71_R4_LEDGER, HOK_B71_R5, OTARU_R142, VIEW_FIRST,
             "docs/snowrecon_r160_census.json", "docs/snowrecon_r160_slivers.json", "scripts/snowrecon_r160_method.md", "scripts/snowrecon_r160_scope.json",
