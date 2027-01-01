@@ -3,7 +3,7 @@ from pathlib import Path
 
 D = Path(__file__).parent
 sys.path[:0] = [str(D), "scripts"]
-from match81 import match
+from match81 import match, BLOCKED, ruling
 from check_snowrecon_story import safe
 from snowrecon_us72 import category
 
@@ -87,7 +87,7 @@ def test_match():
 def test_block():
     a = r["cache"]
     assert (
-        a["rule10"] == "unresolved"
+        a["rule10"] == BLOCKED
         and a["return_m"] == 167.487060546875
         and len(a["travel"]) == 7
     )
@@ -106,11 +106,21 @@ def test_block():
     assert chain["legal"] == chain["winter"] == "unknown"
     assert get("probes")["https://businessregistration.utah.gov/"] == "HTTP 403"
     assert 'if (D / "probes.json").exists()' in (D / "flags81.py").read_text()
-    assert not re.search(
-        r"pass|lead",
-        Path("docs/snowrecon_us/discretion-ut/cache-16-014-0002.md").read_text(),
-        re.I,
+    assert (
+        BLOCKED
+        in Path("docs/snowrecon_us/discretion-ut/cache-16-014-0002.md").read_text()
     )
+    assert len(a["lots"]) == 10 and set(a["lots"].values()) == set(
+        a["groups"].values()
+    ) == {BLOCKED}
+
+
+def test_operating_run():
+    overlap = [{"block_member": False, "runs": {"length_m": 1}}]
+    assert ruling(True, overlap) == BLOCKED
+    assert ruling(False, overlap) == "unresolved"
+    overlap[0]["runs"]["length_m"] = 0
+    assert ruling(True, overlap) == "unresolved"
 
 
 def test_scope():

@@ -21,10 +21,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const text=await page.innerText('main');
  assert(!/undefined|NaN|null/.test(text));
  assert.equal(await rows.filter({hasText:'discretion with steep review'}).count(),11);
- assert.equal(await rows.filter({hasText:'Rule 10 · unresolved'}).count(),12);
- assert.equal(await page.locator('li').count(),30);
+ assert.equal(await rows.filter({hasText:'Rule 10 · unresolved'}).count(),11);
+ assert.equal(await page.locator('li').filter({hasText:/not a lead: resort or club land.*Powder Mountain/}).count(),30);
  assert.match(await page.innerText('footer'),/not a lead: resort or club land/);
- assert.match(await rows.first().innerText(),/167.487060546875/);
+ assert.match(await rows.last().innerText(),/167.487060546875/);
  for(const name of ['Keep','Pin','Pass'])await rows.first().getByRole('button',{name}).click();
  await page.reload();
  for(const [key,n] of [['Pinned',1],['Keep',0],['Pass',1],['All',12]]){

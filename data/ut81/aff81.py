@@ -70,9 +70,7 @@ def run():
         )
     }
     vals = {i: cand[i.replace("-", "")] for i in keys}
-    assert (
-        all(all(v) for v in vals.values()) and len({v[0] for v in vals.values()}) == 1
-    )
+    assert all(all(v) for v in vals.values()) and len(set(vals.values())) == 1
     areas = operating()
     jobs = [(n, p) for n, p in areas.values() if p.area]
     refs = {}

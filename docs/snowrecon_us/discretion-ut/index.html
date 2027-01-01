@@ -22,7 +22,7 @@ details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
 const filter=document.querySelector('select'), main=document.querySelector('main');
 const notes=JSON.parse(localStorage.getItem('ut81')||'{}');
 function show(d){
- const rows=[['Cache|'+d.cache.id,d.cache],...Object.entries(d.others)];
+ const rows=[...Object.entries(d.others),['Cache|'+d.cache.id,d.cache]];
  function render(){
  main.replaceChildren();
  for(const [id,r] of rows){
@@ -39,7 +39,7 @@ function show(d){
  <p>Floor ${r.fit.floor_m} m · ${r.fit.n} stations · r² ${r.fit.r2}. Vertical above floor ${r.vertical_m} m.</p>
  <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
  <p>${r.records?r.rule7:'Buildings conflicting · high total value · rights, winter and sale unknown. See Cache dossier.'}</p>
- ${r.groups?'<ul>'+Object.keys(r.groups).map(k=>'<li>'+k+' · pending, same hold</li>').join('')+'</ul>':''}</details>`;
+ ${r.groups?'<ul>'+Object.keys(r.groups).map(k=>'<li>'+k+' · '+r.groups[k]+' · '+r.reason+'</li>').join('')+'</ul>':''}</details>`;
  for(const label of ['Keep','Pass','Pin']){
  const b=document.createElement('button'); b.textContent=label;
  b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));

@@ -1,6 +1,7 @@
 """Join exact footprints only. No promotion from this audit."""
 
 from geometry81 import *
+from match81 import apply_ruling
 from check_snowrecon_story import safe
 
 
@@ -121,13 +122,11 @@ def publish():
         id=ROOT,
         source="USGS native 1 m",
         rule7=diligence,
-        rule10="unresolved",
-        reason="Exact entity and mailing match on two other parcels crossed by operating Powder Mountain runs. Verify affiliation and permit boundary.",
-        status="Terrain clears · Rule 10 unresolved",
         ski_gap_m=a["ski_gap_m"],
         flags=audit("flags")[ROOT],
-        groups={k: "pending terrain · Rule 10 hold" for k in block["groups"]}
+        groups=block["groups"]
     )
+    apply_ruling(cache, audit("affiliation"), audit("overlap"))
     report = dict(
         pin=prior["pin"],
         sha256=hashlib.sha256(Path(gate.__file__).read_bytes()).hexdigest(),
