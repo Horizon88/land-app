@@ -2,11 +2,21 @@
 
 **Hold all layouts.** The [Summit 2024 assessment](https://services2.arcgis.com/gyfpgFh2Wj2gglYD/arcgis/rest/services/Parcel_Service_2024/FeatureServer/2) shows one ranch entity across CD-729 and eight adjoining parcels. Current control is unknown. On 1 January 2027 the in-memory entity and full mailing comparisons found no match to excluded Cache 16-014-0002, 82 Utah controls including Powder Mountain and Snowbasin, or the available Summit parcels inside operating polygons.
 
-Park City Mountain had 3,260 complete observations of 3,324, Deer Valley 838 of 845 and Utah Olympic Park 23 of 24. Woodward had all five and Lily Lake both. **72 comparisons remain incomplete.** A polygon with zero Summit observations provides no control evidence. No resort or development name signal, IRS Utah match among 13,283 rows including social clubs, or linked subdivision appeared. Both a plat and a resort link are required. Neither the county subdivision layer nor UGRC indicated a plat. The 16,594.948077946603 m ski-map gap for CD-729 cannot establish official boundaries. Utah business search previously returned HTTP 403. Parent control, leases and official operating limits remain unknown.
+Park City Mountain had 3,260 complete observations of 3,324, Deer Valley 838 of 845 and Utah Olympic Park 23 of 24. Woodward had all five and Lily Lake both. **The first check left 72 comparisons incomplete.** The 1 January follow-up compared missing records by serial in three alternate public Summit layers (ParcelService, Parcels and TaxParcels). Unique complete records covered 45 Park City, two Deer Valley and one Olympic Park observations. No match. **19 Park City and five Deer Valley comparisons remain incomplete.** Historical snapshots do not establish current control. A polygon with zero Summit observations provides no control evidence. No resort or development name signal, IRS Utah match among 13,283 rows including social clubs, or linked subdivision appeared. Both a plat and a resort link are required. Neither the county subdivision layer nor UGRC indicated a plat. The 16,594.948077946603 m ski-map gap for CD-729 cannot establish official boundaries. Utah business search previously returned HTTP 403. Parent control, leases and official operating limits remain unknown.
 
 **Built-on conflicting.** County improvement value is zero for CD-729, state house count and area are blank, and Microsoft footprints overlap 164.58635378562792 m². No high-value trigger at 0.857025516055046 times the comparable median per hectare. CD-737 and CD-739 show improvements and mapped footprints. CD-739 triggers both total and density warnings at 50.81700158786168 times the median. Other lots lack positive building evidence.
 
-## One-site comparison under the hold
+## Return-end road test · held (rule 10)
+
+**CD-728 + CD-729 clears the terrain thresholds with steep review.** The 15–25° return drops 162.698974609375 m and ends 822.3593132917268 m from a TIGER road. The standalone CD-728 route survives the addition of CD-729. Across the pair, 106 of 1,581 qualifying endpoint cells are within 1,000 m. These cells can share the same descent. They are not independent runs.
+
+The 27-station fit has r² 0.40917029759698276 against 0.4 and a floor of 2565.5235236123567 m. The pair has 557.3231560751433 m above that floor and 5.740051959113283 days. Steep share is 3.4453223662200765%, longest 120.21320343559644 m. The 998.5067093990478 m cat trace and return avoid sustained steep sections. The #453 exposure above the return is 8,031 m². Verify avalanche conditions, title and a usable winter road connection before reconsidering. Travel in km for the pair is 21.0 to a strip, 50.3 to a public airport, 81.3 to airline service, 81.3 to a major airport, 23.5 to a town, 70.1 to 50,000 people and 77.2 to 100,000.
+
+CD-726 + CD-729 + CD-738 retains its earlier long descent as evidence. Among its 5,097 qualifying endpoints, the closest road gap is 1884.6974935679946 m. Within 1,000 m the best drop is only 73.679931640625 m. Road misses never receive vertical discretion.
+
+[Return-end cards](../ut100/index.html) · [All layouts and per-lot boundaries](../../../data/ut100/roads.md)
+
+## Earlier one-site comparison using footprint road distance
 
 [Route cards](../ut97/index.html) · [Full precision, margins and contact ledger](../../../data/ut97/review.json)
 
