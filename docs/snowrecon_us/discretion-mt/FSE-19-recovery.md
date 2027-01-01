@@ -1,4 +1,5 @@
-# Terrain: steep terrain review (routes avoid sustained steep); rule 10 unresolved: verify indirect control, zoning and official operating boundaries; easement: near_total
+# Steep terrain review; rule 10: unresolved pending control, zoning and boundary checks; easement: near_total (terms unknown)
+
 
 **Mapped conservation easement coverage is about 99.99%. The deed could prohibit the intended use.**
 
@@ -32,10 +33,16 @@ The largest width or depth across nine lots and three public layers is 1.2603076
 
 [Operating checks](../site91/screen.json) and [indirect checks](../site91/indirect.json) found no direct match, built-on or high-value flag. The cadastral comparison includes operating parcels and the Yellowstone Club controls. IRS, survey and county subdivision screens gave no exclusion. The county map does not establish parcel zoning. MT SOS returned 403 per the planning record. Registered agents, principal addresses, parent companies and officers remain unknown. A common agent alone cannot establish control. Obtain official boundary evidence or Edmund's confirmation.
 
-The MT easement layer is largest. NCED shows 99.97503493491946% with NGO class and PAD-US shows 99.99289392888001%, CONE and NGO. These are separate layers. Terms remain unknown until the recorded deed and amendments are checked. No mapped acquisition or USFS archive intersection surfaced. GLO reservations and mineral or exchange restrictions remain unknown. The 2027-01-01 repository listing screen found no qualifying point within 250 m. Current availability is unknown.
+The MT easement layer is largest at 99.99341097418684%. The [2027-01-01 NCED refresh](../site93/instruments.json) measured 99.97503498828037% on the fresh cadastral union, NGO class. The earlier clipped comparison follows. No applicable program or template was identified. Generic program terms would be template_terms only.  NCED shows 99.97503493491946% with NGO class and PAD-US shows 99.99289392888001%, CONE and NGO. These are separate layers. Terms remain unknown until the recorded deed and amendments are checked. No mapped acquisition or USFS archive intersection surfaced. GLO reservations and mineral or exchange restrictions remain unknown. The 2027-01-01 repository listing screen found no qualifying point within 250 m. Current availability is unknown.
 
 A road touches the footprint, but the return base is 1853.7575376379752 m away. The MDT and county chain covers 14238.594594854516 m, including 14042.030817297686 m without verified winter service. The static MVUM request timed out. Legal ingress and plowing remain unknown.
 
 Distances in km from this layout are 26.1 to an airstrip, 31.5 to a public airport, 39.1 to airline service, 433.2 to a major airport, 27.1 to town, 39.8 to a city of 50,000 and 233.1 to a city of 100,000.
 
 [Title and sale sources](../pending89/title.json) · [Road chain](../pending89/roads.json) · [MVUM](../site91/mvum.json) · [Unsent packet](../site91/manual.md)
+
+## Free-source review · 2027-01-01
+
+Fresh [recorded-group checks](../site93/screen.json) confirmed one company group and no exclusion among the nine lots. The [in-memory comparison](../site93/indirect.json) found no entity, mailing-only or complete match across 903 complete reference tuples. The Yellowstone Club and IRS ski/club checks also returned no match. County subdivision, survey and 39 winter polygons use the same day's #626 evidence. No official operating boundary or indirect-control clearance is established. The Madison homepage returned 404 and the [static road archive](../site93/static.json) timed out again. The GLO search returned HTTP 401. The earlier same-day title and road checks remain the evidence for this footprint.
+
+[Manual list and unsent Madison packet](../site91/manual.md) · [Park and Sweet Grass comparison](../site93/index.html)
