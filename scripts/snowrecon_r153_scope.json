@@ -189,5 +189,7 @@
     "scripts/snowrecon_honshu_sweep_sources.json": "deb7ed7a11d6fbc91c51e42e55908f513d4144e12ef7176fb5e02af0ad049f32",
     "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
     "scripts/snowrecon_snowline.py": "897ed4b9dbb825663bd24faf61d884ce751f89ed0bdf277d5d1131d4e51a5103"
-  }
+  },
+  "publishedLane6": "acc8e48fc0ca544d96bc93ea17b8a62fbb9615de",
+  "restackedBase": "e4628d192dc51838a4df7bef46b9a0fe53de5c3d"
 }
