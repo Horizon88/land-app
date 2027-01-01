@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nevada corridor review · SnowRecon</title>
+<style>
+body{background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / NEVADA · 01 JAN 2027</small>
+<h1>Five ranges, 200 corridors</h1>
+<p>All 200 end on public fee land. None has half its length outside it. Four have short sections outside the mapped boundary.</p>
+<a href="../../../data/nv83/review.json">Exact measurements</a> · <a href="../discretion-ut/index.html">Utah exclusions</a></header>
+<p>10 m terrain ranks the traces. Only a bottom outside public land or at least 50% of the trace outside it triggers parcel lookup. These results cover the sampled corridors only.</p>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('nv83')||'{}');
+function show(d){
+ const rows=[...Object.entries(d.ranges),...Object.entries(d.east.layouts)];
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value) continue;
+ const a=document.createElement('article');
+ if(r.traces){
+ const cuts=r.traces.filter(x=>x.off_m>0);
+ a.innerHTML=`<small>10 M SCREEN · ${r.corridors} CORRIDORS</small><h2>${id}</h2>
+ <strong>${r.off_public} eligible for parcel lookup</strong>
+ <p>${cuts.length} with some length outside public land. Maximum outside length on one trace ${Math.max(...r.traces.map(x=>x.off_m))} m.</p>
+ <p>${r.parcels} parcels · ${r.blocks} blocks · ${r.measured} lidar measurements</p>
+ <details><summary>All 40 traces in rank order</summary><ol>${r.traces.map(x=>`<li>${x.ref} · return ${x.return_m} m · adjusted ${x.rank} m · ${x.off_m} of ${x.length_m} m outside public land</li>`).join('')}</ol></details>`;
+ }else{
+ const t=r.travel;
+ a.innerHTML=`<small>EAST HUMBOLDT · ${d.east.date}</small><h2>${id.replaceAll('+',' + ')}</h2>
+ <strong>${r.status}</strong><p>TNM and the public index showed no new project. LAZ support was 527 and 663 of 113,341 missing centres. Both fall below 99%.</p>
+ <p>Rule 10 · ${d.east.rule10}</p>
+ <details><summary>Floor, travel and records</summary>
+ <p>Own floor ${r.fit.floor_m} m · ${r.fit.n} stations · r² ${r.fit.r2}.</p>
+ <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ <p>Rule 7 · ${d.east.rule7}</p></details>`;
+ }
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('nv83',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render; render();
+}
+fetch('../../../data/nv83/review.json').then(r=>r.json()).then(r=>show(r)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>
