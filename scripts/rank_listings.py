@@ -20,7 +20,7 @@ else:
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
 # description, short coast distance and view score cannot earn three votes.
 WEIGHTS = {
-    "percentile": 32,   # share of cohort peers that cost more per m² (or per bed)
+    "percentile": 32,   # share of cohort peers that cost more per m² (or per bed; capped in BED_CAPPED markets)
     "discount": 8,      # how far below the cohort median; full marks at 50% off
     "scale": 15,        # land area vs 5 ac, living area vs 90 m² (flats) / 200 m²
     "setting": 25,      # best of sea / lift / lake distance, view score, view words, station walk
@@ -34,6 +34,12 @@ WEIGHTS = {
     "bench": 10,        # bonus: high view and a deep, supported discount (bench_deal)
 }
 MIN_COMPS = 8
+# Bedroom counts say nothing about floor area, so in these markets a per-bed cohort never earns
+# discount points, a strong signal or a "cheaper than" reason: its percentile counts at most this much
+# (neutral). Other markets keep their per-bed scoring unchanged.
+BED_PERCENTILE = .5
+BED_CAPPED = {"Cyprus"}
+BED_NOTE = "⚖ bedroom comps only"   # kept in the published feed (prepare_feeds), where other reasons are trimmed
 MIN_LOCAL_PEERS = th_local_comps.MIN_PEERS
 MIN_THAI_LAND_RATIO = .05
 MIN_DEEP_DISCOUNT_PEERS = 10
@@ -51,6 +57,7 @@ SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
     rank_score rank_tier rank_reasons tenure_class comp drop_30d_pct living_unknown bench pin_flag comp_thin_n
+    comp_basis
 """.split()
 
 
@@ -836,6 +843,7 @@ def confirmed_open_view(r):
 
 def score(r, groups, duplicate=False, cohort=None, had_support=None):
     r.pop("comp", None)
+    r.pop("comp_basis", None)
     w = WEIGHTS
     tp = r.get("tp") or "land"
     size, usd = area(r), number(r.get("usd"))
@@ -874,12 +882,18 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         local = bool(cohort.radius_km) if cohort else district_key(key)
         n = len(values) - 1
         regional = (cohort and r.get("pin_flag")) or (r.get("cf") == "Thailand" and not local)
+        per_bed = key[3] == "beds" and r.get("cf") in BED_CAPPED
+        if per_bed:
+            r["comp_basis"] = "beds"
         # A typo or bait price is implausible against any pool. Thai radius
         # cohorts without a local radius keep the 5% district land screen.
         if ratio < .2 and not (cohort and regional):
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
+            if per_bed:
+                reasons.append(f"{BED_NOTE} ({key[4]:g}-bed): under a fifth of {n} bedroom peers' median ask, "
+                               "verify the price")
             break
         if ratio < .2:
             # Distant regional asks are too loose to penalize a cheap Thai
@@ -914,6 +928,12 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
             # This only distinguishes weak from standard, without price points.
             if n < MIN_DEEP_DISCOUNT_PEERS:
                 floor_percentile = .5 if ratio <= 1 else cheaper
+            break
+        if per_bed:
+            # Same bedroom count, any size: a low ask per bed is usually a smaller home, not a
+            # discount. No discount points or leverage, and the app shows no per-m² comp.
+            points += w["percentile"] * min(cheaper, BED_PERCENTILE)
+            reasons.append(f"{BED_NOTE} ({key[4]:g}-bed): no floor area, no discount")
             break
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
@@ -991,16 +1011,23 @@ def priority(r):
 
 def flag_cheap(rows):
     """Refresh the cleaner's bottom-quartile flag within each country and region."""
+    def cohort_key(r):
+        region = (r.get("cf"), r.get("rg"))
+        # Cyprus homes use built m² and plots use lot m². Compare each on its own basis.
+        if r.get("cf") == "Cyprus":
+            return (*region, "land" if (r.get("tp") or "land") == "land" else "built")
+        return region
+
     cohorts = defaultdict(list)
     for r in rows:
         upm = r.get("upm")
         if r.get("cf") and r.get("rg") and isinstance(upm, (int, float)) and upm > 0:
-            cohorts[r["cf"], r["rg"]].append(upm)
+            cohorts[cohort_key(r)].append(upm)
     q1 = {key: sorted(vals)[len(vals) // 4] for key, vals in cohorts.items() if len(vals) >= 8}
     flagged = 0
     for r in rows:
         upm = r.get("upm")
-        key = (r.get("cf"), r.get("rg"))
+        key = cohort_key(r)
         if key in q1 and isinstance(upm, (int, float)) and 0 < upm <= q1[key]:
             r["distressed"] = True
             flagged += 1
@@ -1141,6 +1168,11 @@ def prepare_feeds(rows, limit=PREVIEW_MAX):
                 row["rank_reasons"] = row["rank_reasons"][:1]
             elif VERIFY_REGIONAL in row.get("rank_reasons", ()) and not bench_flag(row):
                 row["rank_reasons"] = [VERIFY_REGIONAL]
+            elif row.get("comp_basis") == "beds":
+                # The app shows rank_reasons, not comp_basis: keep why there is no discount (and a warning).
+                reasons = row.get("rank_reasons") or []
+                row["rank_reasons"] = ([x for x in reasons[:1] if x.startswith("⚠")]
+                                       + [x for x in reasons if x.startswith(BED_NOTE)])[:2]
             else:
                 row.pop("rank_reasons", None)
             # Thai plots and homes always carry their computed basis. Other

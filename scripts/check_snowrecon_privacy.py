@@ -2079,6 +2079,17 @@ def check_registry_worklist():
     require(digest.hexdigest() == "270a925865a9b94c11290ca9edc695c61ad0082a6f8ebab2780c469fe4ae023d", "registry worklist review")
 
 
+def check_r153():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js", "_census.json"):
+        path = DOCS / ("snowrecon_r153" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "e28cb067938c26070b17112a2d8e5ce0b6fa2b504e108f3d843aabe6ab65b493", "Run 153 evidence")
+
+
 def check_r152():
     import hashlib
     digest = hashlib.sha256()
@@ -2154,6 +2165,28 @@ def check_r146():
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
     require(digest.hexdigest() == "00eb77efcd2f27f23cea17f3dee747685dc0703762613491ad96757378455aea", "Run 146 dossier")
+
+
+def check_b71_r8():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js", "_ledger.json", "_windows.json", "_census.json", "_sets.json", "_lots.json"):
+        path = DOCS / ("snowrecon_b71_r8" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "3ed23a4c12d10f5acc59ca6fef8935804283b11fa5e6016fec69e7b8fb09512e", "B71 hill windows")
+
+
+def check_b71_r7():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js", "_ledger.json", "_archives.json"):
+        path = DOCS / ("snowrecon_b71_r7" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "28c8fc089555426176afb0b64346cab9adb02d59fc7d704377c2480712b4c15f", "B71 terrain windows")
 
 
 def check_b71_r6():
@@ -3745,6 +3778,7 @@ def main():
     check_r148()
     check_r149()
     check_r150()
+    check_r153()
     check_r152()
     check_r151()
     check_r145()
@@ -3753,6 +3787,8 @@ def main():
     check_hok_b71_r3()
     check_hok_b71_r5()
     check_b71_r6()
+    check_b71_r7()
+    check_b71_r8()
     check_hok_b71_r4()
     check_r144()
     check_otaru_r143()

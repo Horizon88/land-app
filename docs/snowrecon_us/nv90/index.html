@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morgan and Utah lidar · SnowRecon</title>
+<style>
+body{background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / UTAH &amp; NEVADA</small>
+<h1>Three Cache layouts need steep review</h1>
+<p>Four more missed capacity. No leads promoted.</p>
+<a href="../../../data/nv90/review.json">Review ledger</a></header>
+<p>Cache County confirms the same recorded entity within each layout. Ultimate control remains unknown. The checks against operating areas, resort entities, mailing information and Utah IRS records found no confirmed link. Rule 10 stays open.</p>
+<p>Morgan remains on the manual list after HTTP 403.</p>
+<details><summary>Nevada · private geometry prepared</summary><p>Windows with private geometry out of all windows. <a href="../nv91/index.html">See the completed Nevada S2-P review</a>.</p><section id="summary"></section></details>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('nv90')||'{}');
+function show(d){
+ const rows=Object.entries(d.options);
+ document.querySelector('#summary').innerHTML=Object.entries(d.ranges).map(([k,v])=>`<p>${k} · ${v.nonempty} / ${v.windows}</p>`).join('');
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value) continue;
+ const a=document.createElement('article');
+ const f=r.fit;
+ const label=`<small>${'1 M REVIEW · '+id.split('|')[1]}</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>`;
+ const fit=`<p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2}</p>`;
+ const t=r.travel;
+ const travel=` <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>`;
+ const flag=x=>x===true?'yes':x===false?'no':'unknown';
+ const l=r.lidar,g=l.gates;
+ a.innerHTML=label+`<strong>${r.status}</strong>${r.reason?"<p>"+r.reason+"</p>":""}`+fit+(g?`<p>15–25° return ${g.intermediate.value} m · vertical above floor ${g.floor.value} m · ${g.capacity.value} days.</p>
+ <p>Missed gates · ${Object.entries(g).filter(([,x])=>!x.pass).map(([k,x])=>k+' ('+(x.margin??'unavailable')+')').join(', ')||'none'}</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Upslope exposure ${l.exposure.avalanche_exposure?.share_pct??"unknown"}%. Sustained steep avoided by cat route ${l.safe.cat?'yes':'no'}, return ${l.safe.return?'yes':'no'}.</p>`:`<p>${l.grid.missing} missing centres. The 50 cm state product is excluded.</p>`)+`
+ <p>Rule 10 · ${r.land} · ${r.basis.replaceAll('_',' ')}</p>
+ ${r.parts.map(key=>{
+ const f=d.indicators[key.split('|').pop()];
+ return `<p class="lot">${key.split('|').pop()} · Built-on ${f.building} (county ${flag(f.county_built)}, state ${flag(f.state_built)}) · High value ${flag(f?.high)} · Plat ${flag(f.plat)} · Subdivision overlaps ${f.subdivision}</p>`;
+ }).join('')}
+ <details><summary>Travel and records</summary>
+ ${travel}
+ <p>Recorded class · ${r.parts.map(k=>d.lots[k].blocks?.[k.split('|').pop()]?.kind?.replaceAll('_',' ')||'unknown').join(', ')}</p>
+ <p>Rule 7 · No county conservation entry flagged. Confirm mapped easements, recorded restrictions, exchanges, winter access and sale status. All remain unknown.</p></details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('nv90',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML='<h2>Prior exclusions · resort or club land</h2>'+Object.entries(d.excluded).map(([label,ids])=>`<details><summary>${label}</summary>${ids.join(', ')}</details>`).join('');
+}
+fetch('../../../data/nv90/review.json').then(r=>r.json()).then(r=>show(r)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>

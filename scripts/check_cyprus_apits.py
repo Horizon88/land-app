@@ -58,6 +58,12 @@ class CyprusTest(unittest.TestCase):
         self.path = Path(tmp.name) / "listings.json"
         self.other = {"u": "other", "rb": "src:apits-other"}
         self.write([])
+        # Never read or write the real block record or area cache.
+        self.blocked = Path(tmp.name) / "blocked.json"
+        for name, value in (("BLOCKED", str(self.blocked)), ("DETAILS", str(Path(tmp.name) / "details.json"))):
+            patcher = patch.object(cy, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def write(self, rows):
         self.path.write_text(json.dumps([self.other] + rows))
@@ -131,9 +137,14 @@ class CyprusTest(unittest.TestCase):
             with patch.object(cy, "PATH", str(self.path)), patch.object(cy.time, "sleep"), \
                     patch.object(cy.subprocess, "run", side_effect=replies) as run:
                 with self.assertRaises(SystemExit) as e: cy.main()
-                self.assertEqual(e.exception.code, 2)
+                self.assertEqual(e.exception.code, cy.BLOCKED_EXIT)
                 self.assertEqual(run.call_count, 2)
                 self.assertEqual(self.path.read_bytes(), before)
+                self.assertEqual(cy.blocked_recently(), status)
+                # Within the cooldown the next run requests nothing.
+                with self.assertRaises(SystemExit) as e: cy.main()
+                self.assertEqual((e.exception.code, run.call_count), (cy.BLOCKED_EXIT, 2))
+            self.blocked.unlink()
 
     def test_carry_and_floor(self):
         old = {"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap1/1-for-sale", "rb": cy.SRC, "tp": "villa", "t": "villa",

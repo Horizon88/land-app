@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nevada private terrain · SnowRecon</title>
+<style>
+body{overflow-wrap:anywhere;background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / NEVADA · S2-P</small>
+<h1>Ruby has a route around sustained steep terrain</h1>
+<p>6510019 remains under steep terrain review. Resort affiliation and legal access remain unresolved. No leads promoted.</p>
+<a href="../../../data/nv91/review.json">Evidence</a> · <a href="../discretion-ut/cache-entity-steep.md">Cache dossier</a></header>
+<section id="summary"></section>
+<p>Only scheduled windows with parcel coverage were screened. Private returns use the clipped parcel union. Public terrain may enter the upper screen only. A 10 m result cannot establish a pass.</p>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('nv91')||'{}');
+function routeMap(r){
+ const rings=r.outline.type==='Polygon'?r.outline.coordinates:r.outline.coordinates.flat();
+ const points=rings.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const west=Math.min(...xs),north=Math.max(...ys),cos=Math.cos(north*Math.PI/180);
+ const scale=Math.min(300/((Math.max(...xs)-west)*cos),230/(north-Math.min(...ys)));
+ const toPath=line=>'M'+line.map(([x,y])=>[10+(x-west)*cos*scale,10+(north-y)*scale].join(',')).join('L');
+ return `<svg role="img" aria-label="North up. Cat and return traces on the clipped private lot." viewBox="0 0 320 250" style="display:block;width:100%;background:#eff5f4;border-radius:12px">
+ <path d="${rings.map(ring=>toPath(ring)+'Z').join('')}" fill-rule="evenodd" fill="#cce2d6" stroke="#719788"/>
+ <path d="${toPath(r.alternate.cat.line.polyline)}" fill="none" stroke="#005563" stroke-width="2.5"/>
+ <path d="${toPath(r.alternate.return.line.polyline)}" fill="none" stroke="#b74a19" stroke-width="3"/>
+ <text x="265" y="26" fill="#123b40">N ↑</text></svg>
+ <div><b style="color:#005563">━ Cat</b> · <b style="color:#b74a19">━ Return</b> · Clipped footprint</div>`;
+}
+function show(d){
+ const rows=d.chosen.map(k=>[k,d.options[k]]);
+ document.querySelector('#summary').innerHTML='<h2>Six ranges · 126 corridors checked</h2>'+Object.entries(d.ranges).map(([k,v])=>`<details><summary>${k} · ${v.selected.length} checked · ${v.measured.length} measured</summary><p>${v.origins} private origins · ${v.s2} above proxy cutoff · ${v.s3} retained by upper screen · ${v.terminals} distinct endpoints. ${v.near.length} floor near misses.</p></details>`).join('')+'<p>East Humboldt · 8110001 and 8110902 have five stations each and r² 0.30333091252344213. Both also exceed public overlap limits.</p>';
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value) continue;
+ const a=document.createElement('article');
+ const f=r.fit;
+ const label=`<small>${'1 M REVIEW · '+id.split('|')[1]}</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>`;
+ const fit=`<p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2}</p>`;
+ const t=r.travel;
+ const travel=` <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>`;
+ const flag=x=>x===true?'yes':x===false?'no':'unknown';
+ const l=r.lidar,g=l?.gates;
+ const m=r.maps;
+ const limits=r.parts.map(key=>{
+ const item=d.lots[key];
+ return key.split('|').pop()+' · '+Object.entries(item.boundaries).map(([layer,x])=>layer.toUpperCase()+' width '+(x.width_m??0)+' m, depth '+(x.depth_m??0)+' m').join(' · ');
+ }).join('<br>');
+ a.innerHTML=label+`<strong>${r.status.replaceAll('_',' ')}</strong>`+fit+(g?`<p>15–25° return ${g.intermediate.value} m · vertical ${g.floor.value} m · ${g.capacity.value} days.</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Upslope exposure ${l.exposure.avalanche_exposure.share_pct}%. Cat avoids sustained steep terrain ${flag(l.safe.cat)} · return ${flag(l.safe.return)}.</p>
+ ${r.alternate?`<p>The original cat route crossed sustained steep terrain. The alternate is ${r.alternate.cat.line.length_m} m long with a maximum grade of ${r.alternate.cat.line.max_deg}°. Both paths stay inside the clipped lot. Winter safety remains unknown.</p>${routeMap(r)}`:`<p>Missed gates · ${Object.entries(g).filter(([,x])=>!x.pass).map(([k,x])=>k+' ('+x.margin+')').join(', ')}</p>`}`:`<p>${r.reason||'Incomplete native coverage'}</p>`)+`
+ <p>Rule 10 · ${r.land}. ${r.identity.replaceAll('_',' ')}.</p>
+ ${r.parts.map(k=>{const f=d.lots[k].flags;return `<p class="lot">${k.split('|').pop()} · Built-on ${flag(f.built)} · High assessed value ${flag(f.high_assessed)} · Plat signal ${flag(f.plat_signal)} · Ski map gap ${d.lots[k].ski_gap_m} m</p>`}).join('')}
+ <details><summary>Travel and records</summary><p>${limits}</p>${travel}<p>Rule 7 · Assessor indicates an entity. Mapped easements are ${m.easements.nced.pct}% NCED and ${m.easements.pad.pct}% PAD-US. No verified statewide layer. Acquisition, sales and forest exchange map hits are ${m.hits.acquisitions}, ${m.hits.sales} and ${m.hits.forest_exchange}. Title, deed limits, swaps, winter access and current sale status are unknown.</p><p>No entity or mailing match to the screened ski-map contact. Parent and developer ties remain unknown.</p></details>`;
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('nv91',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML='<h2>Other layouts</h2><details><summary>All held with reasons</summary>'+Object.entries(d.options).filter(([k])=>!d.chosen.includes(k)).map(([k,v])=>`<p>${k} · ${v.status} · ${v.land}<br>${v.parts.map(i=>{const row=d.lots[i];return i.split('|').pop()+' · Built-on '+(row.flags.built??'unknown')+' · High assessed value '+(row.flags.high_assessed??'unknown')+' · '+Object.entries(row.boundaries).filter(([,b])=>!b.ok).map(([n,b])=>n+(b.width_m==null?' coverage unknown':' width '+b.width_m+' m, depth '+b.depth_m+' m')).join(' · ')}).join('<br>')}</p>`).join('')+'</details><p>Prior exclusion · Cache 16-014-0002 remains resort or club land.</p>';
+}
+fetch('../../../data/nv91/review.json').then(r=>r.json()).then(r=>show(r)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>
