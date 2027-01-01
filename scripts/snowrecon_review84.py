@@ -802,8 +802,17 @@ def sites():
     b.anchors()
 
 
+def property_flags(d):
+    for row in d["layouts"].values():
+        row["property_flags"] = {
+            lot: {key: d["checks"][lot].get(key) for key in ("built", "high_value")}
+            for lot in row["lots"]
+        }
+
+
 def report_blocks():
     d = b.evidence()
+    property_flags(d)
     d.update(
         corners=read(W / "corners"),
         operating=read(W / "operating"),

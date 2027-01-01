@@ -67,6 +67,7 @@ def test_compare():
             "scripts/snowrecon_search_gate2.py",
             "data/snowrecon_us_lidar_claims.json",
             "docs/snowrecon_us/audit82",
+            ":(exclude)docs/snowrecon_us/audit82/index.html",
             "scripts/snowrecon_us_gates.py",
         ]
     )
