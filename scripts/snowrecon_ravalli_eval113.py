@@ -142,6 +142,34 @@ def run():
             terrain=terr,
             exposure_m2=track["exposure"]["area_m2"],
         )
+    govern(records)
+
+
+def govern(records):
+    """Keep the pre-addition floor when a changed fit leaves both tracks untouched."""
+    anchor = read(D / "stop-0.json")
+    for i, row in records.items():
+        stop = read(D / f"stop-{i}.json")
+        assert row["uses"] == dict(cat=anchor["lots"], descent=anchor["lots"])
+        assert read(D / f"route-{i}.json")["paths"] == read(D / "route-0.json")["paths"]
+        floor = anchor["fit"]["floor_m"]
+        margin = stop["longest"]["start_m"] - floor
+        assert margin < 0
+        row.update(label="start_below_floor", floor_m=floor, start_margin_m=margin)
+        stop.update(
+            status=row["label"],
+            route_floor_m=floor,
+            route_start_margin_m=margin,
+            fit_only=stop["fit"] != anchor["fit"],
+        )
+        if stop["fit_only"]:
+            row["sensitivity"] = dict(
+                floor_m=stop["fit"]["floor_m"],
+                start_margin_m=stop["longest"]["start_m"] - stop["fit"]["floor_m"],
+                scope="fit_only",
+                **{k: row.pop(k) for k in ("by_lot", "gates", "terrain")},
+            )
+        save(D / f"stop-{i}.json", stop)
     save(D / "evaluation.json", records)
 
 

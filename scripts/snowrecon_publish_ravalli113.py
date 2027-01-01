@@ -103,8 +103,11 @@ def validate(i, row):
         read(D / "basin/native.json")[0]["info"]["sha256"]
         == read(R / "basin/native.json")[0]["info"]["sha256"]
     )
-    assert row["terrain"] == v["terrain"] and row["floor_m"] == v["fit"]["floor_m"]
-    assert v["longest"]["drop_m"] == row["terrain"]["return_m"]
+    assert (
+        row.get("sensitivity", row)["terrain"] == v["terrain"]
+        and row["floor_m"] == v["route_floor_m"]
+    )
+    assert v["longest"]["drop_m"] == v["terrain"]["return_m"]
     return v
 
 
@@ -144,16 +147,13 @@ def build():
     rows = read(D / "evaluation.json")
     stops = {i: validate(i, row) for i, row in rows.items()}
     chosen = rows["8"]
-    assert (
-        chosen["label"] == "discretion_with_steep_review"
-        and chosen["margin_m"] == -2.0390625
-    )
+    assert chosen["label"] == "start_below_floor" and chosen["margin_m"] == -2.0390625
     versions = read(D / "variants.json")
     path = "ravalli/alternative/"
     pieces = [
-        "# terrain gates met (steep review; easement-dependent) / alternative: discretion_with_steep_review, 2.0390625 m under 150 m; open: easement terms, floor sensitivity, legal access, winter service, avalanche review, indirect control, title and sale",
+        "# terrain gates met (steep review; easement-dependent) / alternative: start_below_floor by 44.985198910878125 m, 2.0390625 m under 150 m; open: easement terms, floor sensitivity, legal access, winter service, avalanche review, indirect control, title and sale",
         "Ravalli County · Montana · Q6 · 1 January 2027",
-        "Two lots give the full 163.6060791015625 m return, but both tracks cross a conservation easement. Three lots allow a separate 147.9609375 m return outside it. That route needs a lower snow floor and still misses the return threshold.",
+        "Two lots give the full 163.6060791015625 m return, but both tracks cross a conservation easement. Three lots allow a separate 147.9609375 m return outside it. Both tracks stay on Q03. The six-station route floor governs, so there is no discretion.",
         "[Base pin](https://www.google.com/maps?q=46.05909826386282,-114.11510856518763) · [Alternative stop](https://www.google.com/maps?q=46.0415867201872,-114.13707533712152) · [Alternative start](https://www.google.com/maps?q=46.04314694568244,-114.13253551095278)",
         "## One site, two routes",
         "The original two lots suffice for the smaller loop. Adding lots raises modeled private capacity without changing either track. Before M38, ranks 70 and 56 returned 144.5655517578125 m. M labels follow [the #706 comparison](ravalli/alternative/variants.json) at ed9ecff1. Q labels index the [15 retained lots](ravalli/alternative/basin/retained.json) in cadastral sort order.",
@@ -173,7 +173,11 @@ def build():
             [
                 label + " · " + lots,
                 f"{t['return_m']} / {t['road_m']}",
-                f"{t['days']} / {t['vertical_m']}",
+                (
+                    "Sensitivity only"
+                    if s is stops["8"]
+                    else f"{t['days']} / {t['vertical_m']}"
+                ),
                 f"{t['steep_pct']} / {t['sustained_m']}",
             ]
         )
@@ -201,15 +205,15 @@ def build():
             ),
             "Each original layout has 45 stops meeting both limits. The common descent crosses 142.48215089948712 m of easement and the cat track crosses 138.76176804651283 m. The two-lot slope screen finds 14,537 m² of potential source terrain. The best avoiding stop inside the five lots gives 144.5655517578125 m, short by 5.4344482421875 m. [Original site checks and route](ravalli-163.html).",
             "## Alternative · Q03 + Q04 + Q10",
-            "Both [tracks](ravalli/alternative/route-8.json) lie entirely on Q03. It has 27.29282768073029% below 15° for potential staging, versus 11.12% on the original lower lot. Like the [Sweet Grass trio](mt96/benchmark.json), the block combines a gentler base with high terrain. Q10 adds the high point and 233.34778935398091 skiable acres above the floor. Q04 adds 51.746832143802024 acres. Q01 adds zero in the competing trio. The chosen trio supports more days but has more steep ground. Capacity models connected terrain for four people without refill, not six days on one line.",
+            "Both [tracks](ravalli/alternative/route-8.json) lie entirely on Q03. It has 27.29282768073029% below 15° for potential staging, versus 11.12% on the original lower lot. Like the [Sweet Grass trio](mt96/benchmark.json), the block combines a gentler base with high terrain. In the seven-station sensitivity only, Q10 adds the high point and 233.34778935398091 skiable acres above the floor. Q04 adds 51.746832143802024 acres. Q01 adds zero in the competing trio. The chosen trio supports more days but has more steep ground. Capacity models connected terrain for four people without refill, not six days on one line.",
             "The [neighbour checks](ravalli/alternative/crossings.json) show Q03 shares 834.099733921243 m with Q10, which shares 1074.3331055824478 m with Q04. All are Q6. Point contacts do not connect. The [retained edges](ravalli/alternative/edges.json) use #668 width and depth per source per lot, retaining overlaps up to 5 m and trimming only larger parts. Conservation areas were overlaid separately, never clipped.",
-            "The [144 connected footprints](ravalli/alternative/choices.json) include every one-to-five-lot combination around this path in the 15-lot search. Of these, 76 clear the start floor. We replayed the solo control and all start-clearing sets through three lots, stopping at the smallest size that reaches discretion. Larger sets cannot improve the union ceiling on this route. Other neighbours outside that search are shown separately in the [additional pair checks](ravalli/alternative/pairs/checks.json).",
-            "The result depends on station selection. Q03 alone and Q03 + Q10 fit six stations (r² 0.5660574679814926). The start at 1563.4564208984375 m falls 44.985198910878125 m below that floor. Adding Q04 brings in station 735 (seven stations, r² 0.4529313103559222). The start clears the new floor by 38.56458348510114 m. The line itself does not improve. The higher floor of 1608.4416198093156 m would rule it out. The chosen floor is 1524.8918374133364 m.",
-            "The [2019 native 1 m grid](ravalli/alternative/basin/native.json) matches #704 in both source windows. Each replay gives 147.9609375 m of 15–25° return, a mapped gap of 961.1790221366665 m and 0 m on the easement for both tracks. The [common evaluator](ravalli/alternative/evaluation.json) allows M1 review for the return alone. Road and capacity limits remain strict.",
+            "The [144 connected footprints](ravalli/alternative/choices.json) include every one-to-five-lot combination around this path in the 15-lot search. Of these, 76 clear only the lower diagnostic floor. We replayed the solo control and all such sets through three lots. Larger sets cannot improve the union ceiling on this route. Other neighbours outside that search are shown separately in the [additional pair checks](ravalli/alternative/pairs/checks.json).",
+            "The result depends on station selection. Q03 alone and Q03 + Q10 fit six stations (r² 0.5660574679814926). The start at 1563.4564208984375 m falls 44.985198910878125 m below that floor. Adding Q04 brings in station 735 (seven stations, r² 0.4529313103559222). The start clears the new floor by 38.56458348510114 m. The line itself does not improve. The governing floor is 1608.4416198093156 m. Both Q01 and Q04 change the fit without carrying either track. The lower floor of 1524.8918374133364 m is a sensitivity only, a drop of 83.54978239597926 m.",
+            "The [2019 native 1 m grid](ravalli/alternative/basin/native.json) matches #704 in both source windows. Each replay gives 147.9609375 m of 15–25° return, a mapped gap of 961.1790221366665 m and 0 m on the easement for both tracks. The [route evaluation](ravalli/alternative/evaluation.json) rules out M1 review. Supported metres and days for rows 1, 5, 6 and 8 below are seven-station sensitivities only. Road and capacity limits remain strict.",
             table(
                 [
                     "Replay · lots",
-                    "R0 / start margin m",
+                    "Route R0 / start margin m",
                     "Supported m / days",
                     "Over 35° % / sustained m",
                     "Result",
@@ -218,8 +222,8 @@ def build():
                     [
                         f"[{i}]({path}stop-{i}.json) " + " + ".join(v["lots"]),
                         f"{v['floor_m']} / {v['start_margin_m']}",
-                        f"{v['terrain']['vertical_m']} / {v['terrain']['days']}",
-                        f"{v['terrain']['steep_pct']} / {v['terrain']['sustained_m']}",
+                        f"{stops[i]['terrain']['vertical_m']} / {stops[i]['terrain']['days']}",
+                        f"{stops[i]['terrain']['steep_pct']} / {stops[i]['terrain']['sustained_m']}",
                         v["label"],
                     ]
                     for i, v in rows.items()

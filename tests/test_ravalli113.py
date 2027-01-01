@@ -34,7 +34,7 @@ def test_rebuild_required():
         v = validate(i, row)
         assert v["fit"] == choices[int(i)]["fit"]
         assert row["uses"] == dict(cat=["Q03"], descent=["Q03"])
-        assert row["terrain"]["road_m"] == 961.1790221366665
+        assert v["terrain"]["road_m"] == 961.1790221366665
         assert row["margin_m"] == -2.0390625
         assert row["overlap_m"] == dict(cat=0, descent=0)
         assert set(v["travel"]) == {
@@ -46,20 +46,27 @@ def test_rebuild_required():
             "city50k",
             "city100k",
         }
-    assert rows["0"]["label"] == "start_below_floor"
-    assert {
-        i for i, v in rows.items() if v["label"] == "discretion_with_steep_review"
-    } == {"6", "8"}
+    for i, row in rows.items():
+        assert row["label"] == get("stop-" + i)["status"] == "start_below_floor"
+        assert (
+            row["floor_m"] == 1608.4416198093156
+            and row["start_margin_m"] == -44.985198910878125
+        )
+        if i != "0":
+            assert (
+                row["sensitivity"]["floor_m"] == 1524.8918374133364
+                and "gates" not in row
+            )
     assert all(v["start_margin_m"] < 0 for v in get("pairs/checks").values())
     assert (
-        rows["8"]["by_lot"]["Q04"]["ski_ac_above_floor"] > 51
-        and not rows["6"]["by_lot"]["Q01"]["ski_ac_above_floor"]
+        rows["8"]["sensitivity"]["by_lot"]["Q04"]["ski_ac_above_floor"] > 51
+        and not rows["6"]["sensitivity"]["by_lot"]["Q01"]["ski_ac_above_floor"]
     )
     assert get("route-8")["exposure"]["area_m2"] == 1354
 
 
 def test_m1_only():
-    g = get("evaluation")["8"]["gates"]
+    g = get("evaluation")["8"]["sensitivity"]["gates"]
     row = dict(
         road_m=g["road"]["value"],
         return_15_25_m=g["intermediate"]["value"],

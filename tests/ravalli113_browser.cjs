@@ -26,7 +26,7 @@ const root=path.resolve('docs');
       assert.match(await first.getByText('Base pin').getAttribute('href'), /maps\?q=46\./)
       assert.equal(await page.locator('article').count(),1)
       assert.equal(await page.locator('table').first().locator('tbody tr').count(),5)
-      assert.match(await first.innerText(),/discretion_with_steep_review, 2.0390625 m under 150 m/)
+      assert.match(await first.innerText(),/start_below_floor by 44.985198910878125 m, 2.0390625 m under 150 m/)
       for(const name of ['Alternative stop','Alternative start'])assert.match(await first.getByText(name).getAttribute('href'),/maps\?q=46\./)
       assert.equal(await page.locator('svg').count(),1)
       assert.doesNotMatch(await page.locator('body').innerText(),/lead/i)

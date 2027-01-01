@@ -1,8 +1,8 @@
-# terrain gates met (steep review; easement-dependent) / alternative: discretion_with_steep_review, 2.0390625 m under 150 m; open: easement terms, floor sensitivity, legal access, winter service, avalanche review, indirect control, title and sale
+# terrain gates met (steep review; easement-dependent) / alternative: start_below_floor by 44.985198910878125 m, 2.0390625 m under 150 m; open: easement terms, floor sensitivity, legal access, winter service, avalanche review, indirect control, title and sale
 
 Ravalli County · Montana · Q6 · 1 January 2027
 
-Two lots give the full 163.6060791015625 m return, but both tracks cross a conservation easement. Three lots allow a separate 147.9609375 m return outside it. That route needs a lower snow floor and still misses the return threshold.
+Two lots give the full 163.6060791015625 m return, but both tracks cross a conservation easement. Three lots allow a separate 147.9609375 m return outside it. Both tracks stay on Q03. The six-station route floor governs, so there is no discretion.
 
 [Base pin](https://www.google.com/maps?q=46.05909826386282,-114.11510856518763) · [Alternative stop](https://www.google.com/maps?q=46.0415867201872,-114.13707533712152) · [Alternative start](https://www.google.com/maps?q=46.04314694568244,-114.13253551095278)
 
@@ -16,29 +16,29 @@ The original two lots suffice for the smaller loop. Adding lots raises modeled p
 |70 + M38 · M02 + M04 + M38|163.6060791015625 / 359.27110475571095|8.96559575423003 / 340.3442688625594|2.2208969777170293 / 76.36753236814714|
 |56 + M38 · M01 + M02 + M04 + M38|163.6060791015625 / 359.27110475571095|9.836229951132214 / 340.3442688625594|4.067216113212222 / 102.0|
 |51 · five · Q06 + Q10 + Q11 + Q12 + Q14|163.6060791015625 / 359.27110475571095|10.344999506435594 / 340.3442688625594|3.916657083995461 / 102.0|
-|Alternative · Q03 + Q04 + Q10|147.9609375 / 961.1790221366665|6.401040338750633 / 215.82056493041364|9.863762592616801 / 156.0|
+|Alternative · Q03 + Q04 + Q10|147.9609375 / 961.1790221366665|Sensitivity only|9.863762592616801 / 156.0|
 
 Each original layout has 45 stops meeting both limits. The common descent crosses 142.48215089948712 m of easement and the cat track crosses 138.76176804651283 m. The two-lot slope screen finds 14,537 m² of potential source terrain. The best avoiding stop inside the five lots gives 144.5655517578125 m, short by 5.4344482421875 m. [Original site checks and route](ravalli-163.html).
 
 ## Alternative · Q03 + Q04 + Q10
 
-Both [tracks](ravalli/alternative/route-8.json) lie entirely on Q03. It has 27.29282768073029% below 15° for potential staging, versus 11.12% on the original lower lot. Like the [Sweet Grass trio](mt96/benchmark.json), the block combines a gentler base with high terrain. Q10 adds the high point and 233.34778935398091 skiable acres above the floor. Q04 adds 51.746832143802024 acres. Q01 adds zero in the competing trio. The chosen trio supports more days but has more steep ground. Capacity models connected terrain for four people without refill, not six days on one line.
+Both [tracks](ravalli/alternative/route-8.json) lie entirely on Q03. It has 27.29282768073029% below 15° for potential staging, versus 11.12% on the original lower lot. Like the [Sweet Grass trio](mt96/benchmark.json), the block combines a gentler base with high terrain. In the seven-station sensitivity only, Q10 adds the high point and 233.34778935398091 skiable acres above the floor. Q04 adds 51.746832143802024 acres. Q01 adds zero in the competing trio. The chosen trio supports more days but has more steep ground. Capacity models connected terrain for four people without refill, not six days on one line.
 
 The [neighbour checks](ravalli/alternative/crossings.json) show Q03 shares 834.099733921243 m with Q10, which shares 1074.3331055824478 m with Q04. All are Q6. Point contacts do not connect. The [retained edges](ravalli/alternative/edges.json) use #668 width and depth per source per lot, retaining overlaps up to 5 m and trimming only larger parts. Conservation areas were overlaid separately, never clipped.
 
-The [144 connected footprints](ravalli/alternative/choices.json) include every one-to-five-lot combination around this path in the 15-lot search. Of these, 76 clear the start floor. We replayed the solo control and all start-clearing sets through three lots, stopping at the smallest size that reaches discretion. Larger sets cannot improve the union ceiling on this route. Other neighbours outside that search are shown separately in the [additional pair checks](ravalli/alternative/pairs/checks.json).
+The [144 connected footprints](ravalli/alternative/choices.json) include every one-to-five-lot combination around this path in the 15-lot search. Of these, 76 clear only the lower diagnostic floor. We replayed the solo control and all such sets through three lots. Larger sets cannot improve the union ceiling on this route. Other neighbours outside that search are shown separately in the [additional pair checks](ravalli/alternative/pairs/checks.json).
 
-The result depends on station selection. Q03 alone and Q03 + Q10 fit six stations (r² 0.5660574679814926). The start at 1563.4564208984375 m falls 44.985198910878125 m below that floor. Adding Q04 brings in station 735 (seven stations, r² 0.4529313103559222). The start clears the new floor by 38.56458348510114 m. The line itself does not improve. The higher floor of 1608.4416198093156 m would rule it out. The chosen floor is 1524.8918374133364 m.
+The result depends on station selection. Q03 alone and Q03 + Q10 fit six stations (r² 0.5660574679814926). The start at 1563.4564208984375 m falls 44.985198910878125 m below that floor. Adding Q04 brings in station 735 (seven stations, r² 0.4529313103559222). The start clears the new floor by 38.56458348510114 m. The line itself does not improve. The governing floor is 1608.4416198093156 m. Both Q01 and Q04 change the fit without carrying either track. The lower floor of 1524.8918374133364 m is a sensitivity only, a drop of 83.54978239597926 m.
 
-The [2019 native 1 m grid](ravalli/alternative/basin/native.json) matches #704 in both source windows. Each replay gives 147.9609375 m of 15–25° return, a mapped gap of 961.1790221366665 m and 0 m on the easement for both tracks. The [common evaluator](ravalli/alternative/evaluation.json) allows M1 review for the return alone. Road and capacity limits remain strict.
+The [2019 native 1 m grid](ravalli/alternative/basin/native.json) matches #704 in both source windows. Each replay gives 147.9609375 m of 15–25° return, a mapped gap of 961.1790221366665 m and 0 m on the easement for both tracks. The [route evaluation](ravalli/alternative/evaluation.json) rules out M1 review. Supported metres and days for rows 1, 5, 6 and 8 below are seven-station sensitivities only. Road and capacity limits remain strict.
 
-|Replay · lots|R0 / start margin m|Supported m / days|Over 35° % / sustained m|Result|
+|Replay · lots|Route R0 / start margin m|Supported m / days|Over 35° % / sustained m|Result|
 |---|---|---|---|---|
 |[0](ravalli/alternative/stop-0.json) Q03|1608.4416198093156 / -44.985198910878125|0.0 / 0.0|0.06465043509742821 / 4.242640687119286|start_below_floor|
-|[1](ravalli/alternative/stop-1.json) Q03 + Q01|1524.8918374133364 / 38.56458348510114|76.59204930541364 / 2.1878233926988973|1.9398959520612098 / 144.9411254969543|fail|
-|[5](ravalli/alternative/stop-5.json) Q03 + Q01 + Q04|1524.8918374133364 / 38.56458348510114|91.88160008666364 / 4.2217707777677855|8.282899543051954 / 156.0|fail|
-|[6](ravalli/alternative/stop-6.json) Q03 + Q01 + Q10|1524.8918374133364 / 38.56458348510114|215.82056493041364 / 5.3801312462073305|4.641341644163807 / 144.9411254969543|discretion_with_steep_review|
-|[8](ravalli/alternative/stop-8.json) Q03 + Q04 + Q10|1524.8918374133364 / 38.56458348510114|215.82056493041364 / 6.401040338750633|9.863762592616801 / 156.0|discretion_with_steep_review|
+|[1](ravalli/alternative/stop-1.json) Q03 + Q01|1608.4416198093156 / -44.985198910878125|76.59204930541364 / 2.1878233926988973|1.9398959520612098 / 144.9411254969543|start_below_floor|
+|[5](ravalli/alternative/stop-5.json) Q03 + Q01 + Q04|1608.4416198093156 / -44.985198910878125|91.88160008666364 / 4.2217707777677855|8.282899543051954 / 156.0|start_below_floor|
+|[6](ravalli/alternative/stop-6.json) Q03 + Q01 + Q10|1608.4416198093156 / -44.985198910878125|215.82056493041364 / 5.3801312462073305|4.641341644163807 / 144.9411254969543|start_below_floor|
+|[8](ravalli/alternative/stop-8.json) Q03 + Q04 + Q10|1608.4416198093156 / -44.985198910878125|215.82056493041364 / 6.401040338750633|9.863762592616801 / 156.0|start_below_floor|
 
 The 422.04372260139553 m cat route peaks at 24.924320831207638°. The 427.3158005400376 m descent peaks at 24.919562556914524°. Neither has a sustained section over 35°. The block has 546.5887451171875 m of relief. D8 flow within 50 m identifies 1,354 m² of 30–50° terrain above the return, reaching 46.46807098388672° with 9.590576171875 m drop. This screen cannot establish runout or stability. Avalanche review: unresolved.
 
