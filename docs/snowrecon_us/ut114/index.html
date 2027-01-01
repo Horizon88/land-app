@@ -24,11 +24,11 @@ fetch('../../../data/ut114/cards.json').then(r=>r.json()).then(cards=>{
 
    const a=card.inside,floor=card.fit;
    e.className='held';
-   line(county+' · Terrain diagnostic','small');
+   line(county+' · '+(card.status==='M1 review only'?card.status:'Terrain diagnostic'),'small');
    line(id.split('+').join(' + '),'h2');
    line(card.reason,'p','metric');
    line(a.return_m+' m return · '+a.road_m+' m to mapped road');
-   if(!card.status.startsWith('not a lead'))line('Block · '+card.block.replaceAll('_',' ')+'. Access rights and resort control unresolved.','strong','warn');
+   if(!card.status.startsWith('not a lead'))line('Block · '+card.block.replaceAll('_',' ')+'. Rule 10 '+card.rule10+' · lead blocked. Access rights unresolved.','strong','warn');
    for(const [lot,v] of Object.entries(card.flags)){
      line(lot+' · '+(v.building?'built-on flag':'building unknown')+(v.subdivision?' · subdivision':'')+(v.high_assessed_value===true?' · high total':' · density comparison unavailable'));
    }

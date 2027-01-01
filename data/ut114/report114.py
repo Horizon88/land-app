@@ -23,7 +23,7 @@ def eligibility(start_margin, misses, control, connected):
         or not 0 < next(iter(misses.values())) <= 5
     ):
         return "outside discretion"
-    if control != "clear" or not connected:
+    if not connected:
         return "diagnostic only"
     return "M1 review only"
 
@@ -97,6 +97,8 @@ def report():
             )
         )
         reason = ", ".join(f"{k} short by {x} m" for k, x in misses.items())
+        if status == "M1 review only":
+            reason = f"discretion review · {next(iter(misses.values())):.2f} m short · {reason}"
         if matched:
             reason = (
                 status + " · entity and full mailing match to excluded Weber parcel"
@@ -110,6 +112,7 @@ def report():
                 margin_m=margin,
                 block=block,
                 status=status,
+                rule10="match" if matched else "unresolved",
                 reason=reason,
                 native=native[key],
             )

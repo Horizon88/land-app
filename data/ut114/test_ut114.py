@@ -24,7 +24,7 @@ def test_discretion():
         eligibility(1, {"return": 1}, "match", True)
         == "not a lead: resort or club land"
     )
-    assert eligibility(1, {"return": 1}, "unresolved", True) == "diagnostic only"
+    assert eligibility(1, {"return": 1}, "unresolved", True) == "M1 review only"
     assert eligibility(1, {"return": 1}, "clear", False) == "diagnostic only"
 
 
@@ -56,10 +56,13 @@ def test_scope():
     assert sum(v["endpoints"] for v in cards) == 2570628
     for v in cards:
         assert v["margin_m"] >= 0 and len(v["travel"]) == 7
-        assert v["status"] in ["diagnostic only", "outside discretion"]
+        assert v["status"] in ["diagnostic only", "outside discretion", "M1 review only"]
         assert v["fit"]["n"] >= 6 and v["fit"]["r2"] >= 0.4
         if v["above_within"]:
             assert v["native"]["vertical_m"] < 145
+    assert [c for c in cards if c["status"] == "M1 review only"] == [cards[1]]
+    assert cards[1]["rule10"] == "unresolved"
+    assert cards[1]["inside"]["return_m"] == 147.423583984375
     assert cards[1]["block"] == "verified"
     assert get("230070012-add")["210170001"]["retained_m2"] > 0
 

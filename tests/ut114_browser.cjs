@@ -20,6 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert(!/undefined|NaN|null/.test(await page.innerText('main')));
  assert((await rows.nth(3).innerText()).includes('vertical short by 8.245498018618946'));
  assert((await rows.nth(1).innerText()).includes('Block · verified'));
+ for(const text of ['discretion review · 2.58 m short','147.423583984375 m return','Rule 10 unresolved · lead blocked'])assert((await rows.nth(1).innerText()).includes(text));
  assert(!/short by -/.test(await page.innerText('main')));
  for(const name of ['Keep','Pin','Pass'])await rows.first().getByRole('button',{name}).click();
  await page.reload();await rows.first().waitFor();

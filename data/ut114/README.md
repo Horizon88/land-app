@@ -4,7 +4,7 @@
 
 ## Wasatch · 00-0009-9692 and the recurring return
 
-**Terrain diagnostic only.** No new pass, discretion award, tier change or decision. Cache and Summit remain frozen.
+**One terrain discretion review. Rule 10 unresolved blocks lead status.** No new pass, discretion award, tier change or decision. Cache and Summit remain frozen.
 
 1. **Rule 10 unresolved.** The [operating map](map.json) places the nearest area, run and lift respectively 15805.050515514165, 11958.533968031485 and 17214.725522420227 m from the original layouts. The [Utah boundary layer](areas.json) places Deer Valley 20868.25371643757 m from the selected Wasatch footprints. No mapped contact. OpenSkiMap triggers further work only. The [public ski permit index](permit.json) returned zero polygons in the 60 km search box. Utah coverage is unconfirmed. The [catalog hits](catalog.json) for permit terms included project points and trail services, with no verified local USFS permit boundary. The forest project index previously returned 403 and was not retried.
 2. **Control unknown.** [108 historical parcels](operations.json) intersect mapped operating runs within the 25 km search. None of the 30 candidate keys returned a usable entity and full mailing tuple. Zero comparisons could be completed. The process stopped before retrieving unnecessary reference identities. Neither a missing match nor missing permit geometry clears the row.
@@ -28,7 +28,7 @@ Take one smallest-gap key per historical anchor, sort each round by gap then key
 |Anchor|Done|Finding|
 |---|---:|---|
 |[Wasatch 00-0009-9692](00-0009-9692-stops.json)|14|The same 0.353759765625 m miss and unresolved block|
-|[Weber 230070012](230070012-stops.json)|1|147.423583984375 m at 876.0648619397214 m. Start 59.75799566134856 m above the floor. Both lots flagged built, anchor high total.|
+|[Weber 230070012](230070012-stops.json)|1|230070012 + 230070013 · **discretion review · 2.58 m short** (exact gap 2.576416015625 m). Rule 10 unresolved. Return 147.423583984375 m at 876.0648619397214 m. Start 59.75799566134856 m above the floor. Both lots flagged built, anchor high total.|
 |[Weber 230790001](230790001-stops.json)|13|81.56494140625 m, 68.43505859375 m short. Mixed holdings.|
 |[Morgan 00-0000-2111](00-0000-2111-stops.json)|2|59 supported stops per layout. Best within reach 165.801025390625 m at 237.3596449797468 m. Vertical still fails.|
 
