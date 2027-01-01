@@ -22,7 +22,7 @@ from snowrecon_r160 import collections
 from snowrecon_r160_rules import measure
 import re, subprocess, json
 
-LANE = "fc3569844973025a26e43b6dd62cd969bef19958"
+LANE = "1020c882f61682f50a71ba15e75f2559524fee20"
 
 
 def excluded():
