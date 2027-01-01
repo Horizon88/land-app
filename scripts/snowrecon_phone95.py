@@ -110,6 +110,9 @@ def render():
         else:
             out.append("<p>" + inline(line) + "</p>")
     (OUT / "index.html").write_text("\n".join(out + ["</main></html>"]))
+    from snowrecon_dossiers import install
+    install(OUT / "index.html")
+
 
 
 if __name__ == "__main__":

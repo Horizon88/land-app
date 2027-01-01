@@ -1165,6 +1165,9 @@ def render():
         if v["land"] == gate.EXCLUDED:
             html += f"""<h2>Excluded</h2><article>{place(v)} · {", ".join(v["lots"])}<p>{gate.EXCLUDED} · mapped Lookout Pass overlap {v["rule10"][0]["intersection_m2"]} m²</p>{travel_line(v)}</article>"""
     (DOC / "index.html").write_text(html + "</html>\n")
+    from snowrecon_dossiers import install
+    install(DOC / "index.html")
+
 
 
 if __name__ == "__mp_main__":

@@ -98,6 +98,12 @@ def test_read_only():
     for run in get("runs").values():
         assert run["minimum_free"] >= 5 * 2**30 and run["reserved"] <= 2**31
     assert s.v.idaho.blob(s.gate.__file__) == "639e9d5b48280e4d83a252400cbc9f5b9386950d"
+    # The report now links back to Plot Swipe. Its original evidence and
+    # every other frozen file must still match the baseline byte for byte.
+    import re
+    page = "docs/snowrecon_us/review84/index.html"
+    original = subprocess.check_output(["git", "show", "ef10e5af:" + page])
+    assert re.sub(rb"<!-- dossier -->.*?<!-- /dossier -->\n", b"", Path(page).read_bytes(), flags=re.S) == original
     assert not subprocess.check_output(
         [
             "git",
@@ -110,5 +116,6 @@ def test_read_only():
             "data/snowrecon_us_lidar_claims.json",
             "scripts/snowrecon_us_gates.py",
             "docs/snowrecon_us/review84",
+            ":(exclude)" + page,
         ]
     )

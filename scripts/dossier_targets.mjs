@@ -1,0 +1,114 @@
+// Run from the repository root after updating the viewer catalog.
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { survey, selectors } from "../docs/dossiers/rows.js";
+const read = (file) => JSON.parse(readFileSync("docs/" + file));
+const decks = JSON.parse(
+  process.argv[2]
+    ? readFileSync(process.argv[2])
+    : execFileSync(process.execPath, ["scripts/research_inventory.cjs"], {
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+);
+const catalog = new Map();
+for (const [list, rows] of decks)
+  for (const [id] of rows) {
+    if (!catalog.has(id))
+      catalog.set(
+        id,
+        {
+          montana: "us",
+          orid: "or-id",
+          clearable: "clear",
+          "snowrecon-furano": "furano",
+        }[list] || list,
+      );
+  }
+const targets = {},
+  aliases = {};
+function include(id) {
+  if (catalog.has(id)) targets[id] = catalog.get(id);
+}
+for (const name of Object.keys(selectors)) {
+  for (const { id, plot } of (await survey(name, read)).values()) {
+    const amx = "AMX-" + plot.slice(0, 16);
+    const existing = name === "fewlot_furano" && catalog.has(amx) ? amx : plot;
+    if (catalog.has(existing)) {
+      include(existing);
+      if (existing !== id) (aliases[name] ??= {})[id] = existing;
+    }
+  }
+}
+for (const id of Object.keys(read("snowrecon_crb.json").cards)) include(id);
+for (const x of read("snowrecon_sapporo_fewlot_ops.json").rows)
+  include(x.hash.slice(0, 12));
+for (const id of catalog.keys())
+  if (/^(HB-|R9\d-|FSE-|MT-|ASM-MT-|SR-OG|HR-N|AMX-)/.test(id)) include(id);
+for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
+  for (const row of read("dossiers/" + source + ".json"))
+    if (row.plot) include(row.plot);
+}
+// Index complete US parcel sets only. Keep county-qualified identifiers
+// distinct and suppress unqualified aliases for conflicting locations.
+const candidates = new Map(),
+  parcels = {};
+for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
+  if (!source.startsWith("us-")) continue;
+  for (const row of read("dossiers/" + source + ".json")) {
+    const parts = row.label
+      .split(" · ")
+      .at(-1)
+      .split("+")
+      .map((v) => v.trim());
+    const key = parts
+      .map((x) => x.split("|").at(-1))
+      .sort()
+      .join("+");
+    const scope = parts[0].split("|").slice(0, -1).join("|");
+    let xy = (row.geometry?.geometries?.[0] || row.geometry)?.coordinates;
+    while (Array.isArray(xy?.[0])) xy = xy[0];
+    if (!xy) continue;
+    const ref = targets[row.plot]
+      ? [targets[row.plot], row.plot]
+      : ["dossier-" + source, "D-" + source + "-" + row.id];
+    const score = targets[row.plot]
+      ? 4
+      : row.label.includes("Survey window")
+        ? 0
+        : row.geometry.type === "Point"
+          ? 1
+          : 2;
+    const keys = [];
+    if (row.plot) keys.push(row.plot);
+    if (
+      parts.every(
+        (x) => /^[A-Z0-9_-]{6,}$/.test(x.split("|").at(-1)) && /[0-9]/.test(x),
+      )
+    ) {
+      if (scope) keys.push(scope + "|" + key);
+      if (!scope || key.length >= 7) keys.push(key);
+    }
+    for (const id of keys) {
+      const prior = candidates.get(id);
+      if (prior === null) continue;
+      if (
+        prior &&
+        ((scope && prior.scope && scope !== prior.scope) ||
+          Math.max(
+            Math.abs(prior.xy[0] - xy[0]),
+            Math.abs(prior.xy[1] - xy[1]),
+          ) > 0.15)
+      ) {
+        candidates.set(id, null);
+        continue;
+      }
+      if (!prior || prior.score < score)
+        candidates.set(id, { xy, scope, score, ref });
+    }
+  }
+}
+for (const [id, value] of candidates) if (value) parcels[id] = value.ref;
+writeFileSync(
+  "docs/dossiers/targets.json",
+  JSON.stringify({ targets, aliases, parcels }) + "\n",
+);

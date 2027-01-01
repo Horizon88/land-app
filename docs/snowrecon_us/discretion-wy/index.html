@@ -20,7 +20,9 @@ h1{max-width:780px}h3{margin:10px 0}button[aria-pressed=true]{background:#ffe4a6
 .actions{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}button{min-height:44px}
 #range{width:auto;max-width:100%}#note{color:#ffe4a6}article{align-self:start}
 aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wrap:anywhere}
-</style></head><body><main>
+</style></head><body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-discretion-wy"><a href="../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+<main>
 <small>SnowRecon &nbsp; / &nbsp; Wyoming &nbsp; / &nbsp; Review only</small>
 <h1>Carbon County</h1>
 <p><strong>Terrain clears. Easement terms pending.</strong> The full 513.6852897480994 m descent lies inside a conservation easement. Public fee overlap along it is 0 m. No program template identified. Resort affiliation remains unresolved.</p>
@@ -60,6 +62,7 @@ fetch('cards.json').then(r=>r.json()).then(data=>{
   index=i;
   const id=ids[i],r=data[id],x=r.terrain,n=notes[id]||{};
   $('map').innerHTML=draw(r);
+  document.querySelector('article').dataset.layout=r.lots.join('+');
   $('details').innerHTML='<small>Native lidar · 1 m</small><h2>'+r.lots.join(' + ')+'</h2>'+
    rows([['Return',x.return_m+' m'],['Above floor',x.vertical_m+' m'],['Capacity',x.days+' days'],['Road gap',x.road_m+' m']])+
    '<p><strong>Majority easement coverage</strong> · '+r.label.percentage+'% of the gross county footprint. Both maps cover 100% of the descent.</p>'+

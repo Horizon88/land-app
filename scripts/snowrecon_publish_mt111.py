@@ -244,6 +244,10 @@ def build():
         )
     )
 
+    from snowrecon_dossiers import install
+    install(note.with_suffix(".html"))
+    install(D / "index.html")
+
 
 if __name__ == "__main__":
     for op in sys.argv[1:]:

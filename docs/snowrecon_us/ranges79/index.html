@@ -20,7 +20,9 @@ h1{max-width:780px}h3{margin:10px 0}button[aria-pressed=true]{background:#ffe4a6
 .actions{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}button{min-height:44px}
 #range{width:auto;max-width:100%}#note{color:#ffe4a6}article{align-self:start}
 aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wrap:anywhere}
-</style></head><body><main>
+</style></head><body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-ranges79"><a href="../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+<main>
 <small>SnowRecon &nbsp; / &nbsp; Eastern Oregon &nbsp; / &nbsp; 3DEP</small>
 <h1>Four ranges, 160 more returns</h1>
 <p>Both public maps cover 145 entire routes. The other 15 reached parcel groups. Neither of the two Baker layouts measured on 1 m lidar reached the required 150 m return. No new lead.</p>
@@ -94,6 +96,7 @@ fetch('cards.json').then(r=>r.json()).then(({rows,stats,near,cases})=>{
   trace(r.path);
   const d=cases[r.county],anchors=r.land==='parcel review'?r.anchors:[];
   const layouts=Object.entries(d?.layouts||{}).filter(([k])=>k.split('+').some(x=>anchors.includes(x)));
+  document.querySelector('article').dataset.layout=r.id;
   $('details').innerHTML='<small>'+display(r.region)+' · #'+r.ordinal+'</small><h2>'+r.county_name+' County</h2><strong>'+r.land+'</strong>'+
    (r.excluded.length?'<p>'+r.excluded.join(', ')+' · not a lead: resort or club land. Parcel overlaps mapped operating terrain.</p>':'')+
    '<p>10 m return drop '+r.drop_m+' m · ranking estimate '+r.rank_m+' m.</p>'+

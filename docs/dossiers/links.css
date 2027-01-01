@@ -1,0 +1,65 @@
+.dossier {
+  box-sizing: border-box;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  max-width: min(100vw, 960px);
+  margin: 0 auto;
+  padding: 6px 12px;
+  font: 500 15px/1.4 system-ui;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dossier a,
+a.plot-open,
+.dossier summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  font: 600 15px/1.4 system-ui;
+  text-decoration: underline;
+  background: #edf6f4;
+  color: #12483e;
+  cursor: pointer;
+  margin: 2px 0;
+}
+a.plot-open {
+  background: #095b50;
+  color: #fff;
+}
+.dossier details {
+  width: 100%;
+  margin: 0;
+}
+.dossier details > div {
+  max-height: 45vh;
+  overflow: auto;
+}
+.dossier details a {
+  display: flex;
+  width: 100%;
+}
+.dossier select {
+  max-width: 100%;
+}
+.dossier input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.dossier a:focus-visible,
+a.plot-open:focus-visible {
+  outline: 3px solid #e59228;
+}
+a.plot-open[hidden] {
+  display: none;
+}

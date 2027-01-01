@@ -14,7 +14,9 @@ dt,dd{padding:7px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-wei
 summary{cursor:pointer;font-weight:600}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px}footer{border-top:1px solid #bacac0;padding-top:12px}
 @media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
 </style></head>
-<body><main><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; SEARCH-GATE-2</small>
+<body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-gate74-cascades"><a href="../../index.html#snowrecon">← Back to map viewer</a><a class="plot-open" href="../../index.html?plot=MT-4794AFC2C63919B1#snowrecon-owner-blocks">Base + North + West · Open on map</a><a class="plot-open" href="../../index.html?plot=MB-40111708101010000-40111709101010000#snowrecon-owner-blocks">Base + East · Open on map</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+<main><small>SnowRecon &nbsp; / &nbsp; Oregon + Washington &nbsp; / &nbsp; SEARCH-GATE-2</small>
 <h1>Returns below the snow floor</h1>
 <p>The snow floor applies to the upper slopes. A descent can finish below it. The new search recovered Sweet Grass, with 482.56 m of return on lidar.</p>
 <p id="result"></p>
@@ -56,6 +58,7 @@ fetch('cards.json').then(r=>r.json()).then(({rows,near,regions})=>{
   trace(r.path);
   $('count').textContent=(i+1)+' of '+rows.length;
   $('back').disabled=i===0;$('next').disabled=i===rows.length-1;
+  document.querySelector('article').dataset.layout=r.id;
   $('details').innerHTML='<small>'+(r.region==='eor'?'Eastern Oregon':'Cascades')+' · '+r.land+'</small><h2>'+r.county_name+' County</h2><strong>'+r.rule10+'</strong>'+
   (r.land==='map disagreement'?'<p>PAD-US covers the line. BLM leaves '+r.sma_uncovered_m+' m uncovered. No parcel contains the base or half the line.</p>':'')+
   (r.base_fit?'<p>Base '+r.base_lot+' · '+r.base_fit.status+' · n = '+r.base_fit.n+', r² = '+r.base_fit.r2+'. Recorded improvements $'+r.improvement.toLocaleString()+'. Common ownership unknown.</p>':'')+
