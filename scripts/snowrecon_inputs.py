@@ -187,6 +187,7 @@ HOK_B71 = "docs/snowrecon_hok_b71.json"
 HOK_B71_CENSUS = "docs/snowrecon_hok_b71_census.json"
 R146 = "docs/snowrecon_r146.json"
 R151_CENSUS = "docs/snowrecon_r151_census.json"
+R152 = "docs/snowrecon_r152.json"
 R151 = "docs/snowrecon_r151.json"
 R150 = "docs/snowrecon_r150.json"
 R149 = "docs/snowrecon_r149.json"
@@ -420,6 +421,11 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R152: ((R151, R151_CENSUS, "scripts/snowrecon_r152_method.md", "scripts/snowrecon_r152_scope.json",
+            "scripts/snowrecon_r152.py", "scripts/snowrecon_r152_measure.py", "scripts/snowrecon_r152_report.py",
+            "scripts/snowrecon_r151_native.py", "scripts/snowrecon_r151_report.py", "scripts/snowrecon_hok_b71_r3.py",
+            "scripts/snowrecon_hok_b71_r2.py", "scripts/snowrecon_moj2026.json", "scripts/snowrecon_access_sources.json",
+            "scripts/snowrecon_access.py", MESH, G02_22), "r152_report.py"),
     R151: ((R151_CENSUS, "scripts/snowrecon_r151_native.py", "scripts/snowrecon_r151_backup.py", "scripts/snowrecon_r151_report.py",
             R150, R149, R148, R147, R146, R145, R145_CENSUS, R144, OTARU_R143, OTARU_R142, SNOW_R141,
             FREE_BASE, TBAR_ROAD, HOK_B71, HOK_B71_CENSUS, HOK_B71_R2, HOK_B71_R3,
