@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyoming · Field review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#183a34;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:30px 18px 50px}h1{font:normal clamp(38px,6vw,62px)/1.03 Georgia;margin:16px 0;letter-spacing:-.04em}
+small,label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}p{max-width:68ch;margin:10px 0}
+section{display:grid;gap:16px;margin:24px 0}article{background:#103b35;color:white;padding:18px;border-radius:14px;min-width:0}
+select,button{font:inherit;color:inherit;background:transparent;border:1px solid #71908a;padding:10px;border-radius:7px;cursor:pointer}
+select{width:100%;margin-top:6px;background:white;color:#153832}nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button:disabled{opacity:.4}h2{margin:16px 0 6px;font-size:21px}aside{min-width:0;overflow-wrap:anywhere}
+strong,a{color:#86421c}dl{display:grid;grid-template-columns:auto auto;margin:12px 0;font-size:14px}
+dt,dd{padding:6px 0;border-bottom:1px solid #cfdbd3}dd{text-align:right;font-weight:650;margin:0}
+summary{cursor:pointer;font-weight:650}svg{width:100%;display:block;margin:10px 0}details,footer{font-size:14px;margin-top:14px;overflow-wrap:anywhere;border-top:1px solid #bacac0;padding-top:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,16px)}
+td,th{padding:6px 2px;border-bottom:1px solid #c5d1c8;text-align:right}td:first-child,th:first-child{text-align:left}
+@media(min-width:770px){section{grid-template-columns:1.15fr 1fr;gap:30px}}
+
+h1{max-width:780px}h3{margin:10px 0}button[aria-pressed=true]{background:#ffe4a6;color:#163d37}
+.actions{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}button{min-height:44px}
+#range{width:auto;max-width:100%}#note{color:#ffe4a6}article{align-self:start}
+aside details{padding-bottom:3px}summary{white-space:pre-wrap}#fits{overflow-wrap:anywhere}
+</style></head><body><main>
+<small>SnowRecon &nbsp; / &nbsp; Wyoming &nbsp; / &nbsp; 3DEP</small>
+<h1>Interior range returns</h1>
+<p id="intro"></p>
+<table><thead><tr><th>Range</th><th>Routes</th><th>Lots</th><th>Blocks</th><th>1 m</th></tr></thead><tbody id="ranges"></tbody></table>
+<p>Lots count parcel contacts, including unresolved records. Blocks count distinct layouts within the 5 m boundary limit. The 10 m routes rank terrain only. The cards show the first five uncited routes per range plus the first route to each new parcel.</p>
+<label for="range">Show </label><select id="range"><option value="all">All cards</option><option value="review">Parcel contacts</option><option value="pinned">Pinned routes</option></select>
+<section><article><label for="pick">Range · rank · 10 m terrain estimate</label><select id="pick"></select>
+<svg viewBox="0 0 350 224" role="img" aria-label="North up. White marks the top, gold the base."></svg>
+<nav><button id="back">Previous</button><span id="count"></span><button id="next">Next</button></nav>
+<div class="actions"><button id="keep">Keep</button><button id="pass">Pass</button><button id="pin">Pin</button></div>
+<small id="note"></small><p>Keep or pass in your personal shortlist. Choices and pins stay in this browser and never change the terrain result.</p></article>
+<aside id="details" aria-live="polite"></aside></section>
+<h2>Coverage and holds</h2>
+<details><summary>38 partial cores from the earlier survey</summary><p>The 5 km apron added no terminals. The USGS mosaic still lacks finite heights for these cells. Harney stays at two stations for all 294 layouts. Six are required.</p><div id="seams"></div></details>
+<details><summary>Earlier operating land exclusions</summary><div id="blocked"></div></details>
+<details><summary id="near">Floor near misses</summary><div id="fits"></div></details>
+<footer><a href="../ranges79/index.html">Earlier survey</a> · <a href="cards.json">Exact results</a> · 3DEP · PAD-US · BLM SMA · Wyoming parcels · OpenSkiMap · GHCN
+<p>Private title, recorded restrictions, exchanges, easements, improvements, winter road access and sale status remain unknown. Operating terrain overlap excludes a lot. Distance alone cannot clear ownership or affiliation.</p></footer>
+</main><script>
+const $=id=>document.getElementById(id),pick=$('pick');
+function trace(path){
+ const factor=Math.cos(path[0][1]*Math.PI/180);
+ const xs=path.map(p=>p[0]*factor),ys=path.map(p=>-p[1]);
+ const mid=v=>(Math.max(...v)+Math.min(...v))/2;
+ const scale=Math.min(300/(Math.max(...xs)-Math.min(...xs)),160/(Math.max(...ys)-Math.min(...ys)));
+ const x=mid(xs),y=mid(ys),pts=xs.map((v,i)=>[175+(v-x)*scale,102+(ys[i]-y)*scale]);
+ const dot=(p,color)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+color+'"/>';
+ document.querySelector('svg').innerHTML='<path d="M20 34V16l-5 7m5-7 5 7" fill="none" stroke="white"/><polyline points="'+pts.join(' ')+'" stroke="#ffcd76" stroke-width="3" fill="none"/>'+dot(pts[0],'white')+dot(pts.at(-1),'#ffcd76')+'<g fill="white" font-size="14"><text x="15" y="50">N</text><text x="12" y="212">● Top</text><text x="338" y="212" text-anchor="end" fill="#ffcd76">● Base</text></g>';
+}
+const fmt=x=>x.toLocaleString('en-US');
+const block=(label,html)=>'<details><summary>'+label+'</summary>'+html+'</details>';
+const labels={strip:'airstrip',public:'public airport',airline:'airline airport',major:'major airport',town:'town',city50k:'city 50k+',city100k:'city 100k+'};
+const travel=v=>'<p>Getting there · '+Object.entries(v).map(([k,x])=>labels[k]+' '+x+' km').join(' · ')+'</p>';
+const layers=v=>Object.entries(v).map(([k,x])=>k.toUpperCase()+' depth '+x.depth_m+' m, width '+x.width_m+' m').join('. ');
+const snow=f=>f?'n = '+f.n+', r² = '+(f.r2??'unknown')+(f.floor_m==null?'':' · floor '+f.floor_m+' m')+' · '+f.stations.map(s=>s.ghcn).join(', '):'No remainder';
+const display=s=>s==='Blue'?'Blue Mountains':s;
+const key='snowrecon-interior80';
+let notes={};
+try{notes=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+function overlap(r){
+ const c=r.public_checks, m=c.map;
+ if(!m)return '<p>PAD-US easement overlap '+c.pad_easement_m2+' m². Terms unknown.</p>';
+ const rings=g=>g.type==='Polygon'?g.coordinates:g.coordinates.flat();
+ const pts=rings(m.site).flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const left=Math.min(...xs),top=Math.max(...ys);
+ const scale=Math.min(280/(Math.max(...xs)-left),265/(top-Math.min(...ys)));
+ const line=arr=>'M'+arr.map(([x,y])=>[10+(x-left)*scale,10+(top-y)*scale].join(',')).join('L');
+ const area=(g,fill,stroke)=>'<path fill-rule="evenodd" fill="'+fill+'" stroke="'+stroke+'" d="'+rings(g).map(a=>line(a)+'Z').join('')+'"/>';
+ const route=(k,color)=>'<path fill="none" stroke-width="3" stroke="'+color+'" d="'+line(r.survey_lines[k])+'"/>';
+ const cat=c.route_easement_m.cat;
+ return '<p><strong>'+r.hold+'</strong></p><svg viewBox="0 0 300 290" role="img" aria-label="Easement coverage and measured routes, north up">'+
+ area(m.site,'white','#183a34')+area(m.pad,'#e5bf84','none')+area(m.nced,'none','#946935')+
+ route('cat','#006155')+route('return','#b91e38')+'</svg>'+
+ '<p>Gold fill · PAD-US. Brown outline · NCED. Red · return. Green · cat route.</p>'+
+ '<p>Both maps cover all '+c.route_easement_m.return.total+' m of the return. Of the '+cat.total+' m cat route, PAD-US covers '+cat.pad+' m and NCED covers '+cat.nced+' m.</p>'+
+ '<p>Easement overlap on the layout is '+c.pad_easement_m2+' m² in PAD-US and '+c.nced.overlap_m2+' m² in NCED. BLM acquisition overlap '+c.acquisition.overlap_m2+' m². No listing points within 250 m in the checked sources. Sale status unknown.</p>';
+}
+function measured(r){
+ const x=r.lidar;
+ if(!x)return '';
+ const route=k=>x.routes[k].clear?'clear':'not clear';
+ return '<p>1 m lidar · '+r.status+' · return '+x.return_m+' m, margin '+x.margin_m+' m. Vertical above floor '+x.vertical_m+' m. Capacity '+x.days+' days. Road gap '+x.road_m+' m.</p>'+
+ '<p>Cat route '+route('cat')+', descent '+route('return')+', tracked route '+route('tracked')+'. Over 35° on '+x.steep_pct+'%. Longest run '+x.steep_max_run_m+' m. Potential avalanche exposure above return '+(x.exposure.avalanche_exposure?.area_m2??'unknown')+' m².</p>';
+}
+fetch('cards.json').then(r=>r.json()).then(({rows,stats,near,lots,layouts,seams,blocked})=>{
+ const measuredRows=Object.values(layouts).filter(x=>x.lidar);
+ $('intro').textContent=fmt(Object.values(stats).reduce((n,x)=>n+x.kept,0))+' returns across five ranges. '+measuredRows.length+' Medicine Bow layouts reached native lidar. The longest measured return was '+Math.max(...measuredRows.map(x=>x.lidar.return_m))+' m against a 150 m target. Two layouts share that return. Both need easement and resort review.';
+ $('seams').innerHTML=Object.entries(seams).map(([k,x])=>'<p>'+k+' · '+fmt(x.missing)+' missing cells · '+x.terminals+' terminals</p>').join('');
+ $('blocked').innerHTML=Object.entries(blocked).map(([k,x])=>'<p>'+k+' · '+(x.inside?'inside':x.nearest_m+' m away')+' · not a lead: resort or club land</p>').join('');
+ for(const [name,s] of Object.entries(stats)){
+  $('range').add(new Option(display(name),name));
+  $('ranges').insertAdjacentHTML('beforeend','<tr><td>'+display(name)+'</td><td>'+fmt(s.kept)+'</td><td>'+s.parcels+'</td><td>'+s.blocks+'</td><td>'+s.measured+'</td></tr>');
+ }
+ $('near').textContent=Object.keys(near).length+' snow-floor near misses';
+ $('fits').innerHTML=Object.entries(near).map(([k,r])=>'<p>'+(r.rank?'#'+r.rank+' · ':'')+k.split('/').slice(1).join(' · ')+' · '+snow(r.fit)+'</p>').join('');
+ let list=[],index=0;
+ function show(i){
+  index=pick.selectedIndex=i;
+  const r=list[i];
+  $('back').disabled=i<=0;$('next').disabled=i>=list.length-1;
+  for(const id of ['keep','pass','pin']){
+   $(id).disabled=!r;
+   const n=notes[r?.id]||{};
+   $(id).setAttribute('aria-pressed',String(id==='pin'?!!n.pin:n.choice===id));
+  }
+  $('count').textContent=(r?i+1:0)+' of '+list.length;
+  $('note').textContent='';
+  if(!r){$('details').textContent='Pin a route to see it here.';document.querySelector('svg').replaceChildren();return}
+  trace(r.path);
+  const anchors=r.anchors||[];
+  const linked=Object.entries(layouts).filter(([k])=>k.split('+').some(x=>anchors.includes(x)));
+  $('details').innerHTML='<small>Return · #'+r.ordinal+'</small><h2>'+r.region+'</h2><strong>'+r.land+'</strong>'+
+  '<p>10 m return drop '+r.drop_m+' m · ranking estimate '+r.rank_m+' m.</p>'+
+  block('Exact measurements','<p>Top '+r.top_m+' m. Base '+r.bottom_m+' m. Provisional floor '+r.floor_m+' m. Upper rise '+r.upper_m+' m.</p>'+
+  (r.intersections||[]).map(x=>'<p>'+(x.lot||'Unknown lot')+' · '+x.share*100+'% of line'+(x.base?' · base':'')+'</p>').join('')+(r.reservation_m?'<p>Reservation overlap '+r.reservation_m+' m. Title unknown.</p>':''))+
+  (linked.some(([,x])=>x.hold)?'<p><strong>Carbon County · Easement review</strong></p><p>Both layouts clear terrain gates. The same return lies entirely inside a mapped easement. The smaller layout uses one ranch-entity lot. Expand either review for the 1 m routes and easement map.</p>':'')+
+  linked.filter(([,x])=>x.fit).map(([k,x])=>block(k+' · '+x.status+(x.lidar?' · '+x.lidar.return_m+' m':''),measured(x)+overlap(x)+'<p>'+snow(x.fit)+'</p><p>'+x.rule10+' · zoning envelope '+x.zoning_envelope+'</p>'+travel(x.getting_there_km))).join('')+
+  anchors.map(k=>{const x=lots[k];return block(k+' · '+x.reason,'<p>'+x.rule10+' · operating terrain '+x.terrain.distance_m+' m · '+x.classification+' · improvements unknown · high value '+(x.high_value??'unknown')+'</p><p>'+snow(x.fit||x.whole)+'</p>'+(x.layers?'<p>'+layers(x.layers)+'</p>':'')+travel(x.getting_there_km))}).join('')+
+  linked.filter(([,x])=>!x.fit).map(([k,x])=>'<p>'+k+' · '+x.status+'</p>').join('');
+ }
+ function load(){
+  const filter=$('range').value;
+  list=rows.filter(r=>filter==='all'||filter===r.region||(filter==='review'&&r.land==='parcel contact')||(filter==='pinned'&&notes[r.id]?.pin));
+  pick.replaceChildren(...list.map((r,i)=>new Option(display(r.region)+' #'+r.ordinal+' · '+r.drop_m.toFixed(1)+' m',i)));show(0)
+ }
+ for(const button of ['keep','pass','pin'])$(button).onclick=()=>{
+  const n=notes[list[index].id]??={};
+  if(button==='pin')n.pin=!n.pin;else n.choice=n.choice===button?null:button;
+  if(button==='pin'&&$('range').value==='pinned')load();else show(index);
+  try{localStorage.setItem(key,JSON.stringify(notes))}catch{$('note').textContent='Temporary choices only'}
+ };
+ $('range').onchange=load;pick.onchange=()=>show(pick.selectedIndex);$('next').onclick=()=>show(index+1);$('back').onclick=()=>show(index-1);load()
+}).catch(()=>$('details').textContent='Could not load route data. Reload to retry.');
+</script></body></html>
