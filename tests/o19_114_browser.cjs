@@ -30,6 +30,11 @@ const root=path.resolve('docs');
       for(const name of ['Return head'])assert.match(await first.getByText(name).getAttribute('href'),/maps\?q=46\./)
       assert.match(await page.locator('body').innerText(),/start_below_floor/)
       assert.match(await first.innerText(),/11.299598532890144 modeled days/)
+      for(const [heading,count] of [['Road records beyond',7],['Twelve additional',12]]){
+        const section=page.getByRole('heading',{name:new RegExp(heading)})
+        assert.equal(await section.locator('xpath=following-sibling::table[1]//tbody/tr').count(),count)
+      }
+      assert.match(await page.locator('body').innerText(),/46 queued layouts/)
       await page.locator('details summary').filter({hasText:'All crossing intervals'}).click()
       assert.equal(await page.locator('details[open] tbody tr').count(),100)
       assert.match(await page.locator('body').innerText(),/X43/)
