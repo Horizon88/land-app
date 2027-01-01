@@ -2,6 +2,8 @@
 
 import datetime, hashlib, io, json, os, shutil, subprocess, time, zipfile, http.client
 from pathlib import Path
+import re
+from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
 from snowrecon_r168_recover import read, targets, persist
@@ -45,6 +47,34 @@ def now():
     )
 
 
+UNCAPTURED = "not recorded (header not captured)"
+
+
+def classify_redirect(source, location):
+    """Inspect only the URL, never the destination. A path is not proof of access."""
+    if not location or location == UNCAPTURED:
+        return "unknown"
+    try:
+        target = urlsplit(urljoin(source, location))
+        if target.scheme not in ("https", "http") or not target.hostname:
+            return "unknown"
+        if re.search(
+            r"(?:^|/)(?:log[-_]?in|sign[-_]?in|sign[-_]?up|auth(?:enticate|entication|orize)?|oauth2?|sso|accounts?|register|forms?)(?:$|[./_-])",
+            unquote(target.path),
+            re.I,
+        ):
+            return "sign-in/auth path"
+        if target.hostname != urlsplit(source).hostname:
+            return "different host"
+        return (
+            "same host/new path"
+            if target.path != urlsplit(source).path
+            else "same host/same path"
+        )
+    except ValueError:
+        return "unknown"
+
+
 def request(pin):
     try:
         response = build_opener(NoRedirect).open(pin["url"], timeout=90)
@@ -60,6 +90,13 @@ def request(pin):
             bytes=len(raw),
             sha256=hashlib.sha256(raw).hexdigest(),
         )
+        if 300 <= status < 400:
+            location = response.headers.get("Location")
+            result.update(
+                location=location,
+                contentLength=response.headers.get("Content-Length"),
+                redirectClass=classify_redirect(pin["url"], location),
+            )
         if status != 200:
             return result, "HTTP error or redirect"
         if "html" in mime or raw.lstrip().startswith(b"<"):

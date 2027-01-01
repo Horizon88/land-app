@@ -86,6 +86,11 @@ async function test(engine, width) {
       await ready(x.id);
       const text = await page.innerText("#summary");
       assert(text.includes(x.pin.sha256) && text.includes("HTTP 302"));
+      assert(text.includes("Location · not recorded (header not captured)"));
+      assert(
+        text.includes("Content-Length · not recorded (header not captured)"),
+      );
+      assert(text.includes("Destination type · unknown"));
       if (x.town === "壮瞥町") assert(text.includes("Below floor"));
       assert.equal(
         await page.locator("#cells tr").count(),

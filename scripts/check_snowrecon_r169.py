@@ -2,7 +2,7 @@
 
 import datetime, hashlib, json
 from pathlib import Path
-from snowrecon_r169_fetch import pins, read
+from snowrecon_r169_fetch import pins, read, classify_redirect, UNCAPTURED
 import snowrecon_inputs as inp
 from snowrecon_stale import changes
 
@@ -54,6 +54,7 @@ def verify(d):
             "status",
             "reason",
             "attempts",
+            "redirectTarget",
         }
         assert x["id"] == "R169-" + name[:5] and x["status"] == "unavailable"
         assert all(
@@ -64,6 +65,14 @@ def verify(d):
             r["http"] == 302
             and r["bytes"] == 0
             and r["sha256"] == hashlib.sha256(b"").hexdigest()
+        )
+        assert {"location", "contentLength", "redirectClass"} <= r.keys()
+        assert x["redirectTarget"] == r["location"] == UNCAPTURED
+        assert r["contentLength"] == UNCAPTURED
+        assert (
+            r["redirectClass"]
+            == classify_redirect(pin["url"], r["location"])
+            == "unknown"
         )
         assert r["free"] >= 5 * 2**30 + pin["bytes"]
         start = datetime.datetime.fromisoformat(r["start"])

@@ -131,8 +131,9 @@
     </p>
     <p>
       Each pinned URL returned HTTP 302 with an empty body. Only the original
-      URLs were in scope. No redirect was followed and the destinations are
-      unknown. All archive pins remain unchanged.
+      URLs were in scope. No redirect was followed. The original receipts
+      omitted Location and Content-Length, so we cannot tell whether the files
+      moved or require sign-in. All archive pins remain unchanged.
     </p>
   </header>
   <section>
@@ -315,7 +316,7 @@
       const area = prior.get(x.file);
       draw(area);
       $("summary").innerHTML =
-        `<small>${x.file} · ${x.status}</small><h2>${x.town} · ${fmt(x.liveHa)} ha</h2><p>${fmt(x.corridorHa)} ha in the proven corridor · ${area.tileKeys.length} contributing road tiles. ${x.liveHa ? "" : "No qualifying cells in the pinned coverage."}</p><p>HTTP ${x.attempts[0].http} · ${x.attempts[0].bytes} bytes received · Redirect not followed.</p><p>Expected ${x.pin.bytes.toLocaleString("en-US")} bytes<br>SHA-256 <code>${x.pin.sha256}</code></p>${x.town === "壮瞥町" ? "<p>Run 141 snow evidence Below floor.</p>" : ""}`;
+        `<small>${x.file} · ${x.status}</small><h2>${x.town} · ${fmt(x.liveHa)} ha</h2><p>${fmt(x.corridorHa)} ha in the proven corridor · ${area.tileKeys.length} contributing road tiles. ${x.liveHa ? "" : "No qualifying cells in the pinned coverage."}</p><p>HTTP ${x.attempts[0].http} · ${x.attempts[0].bytes} bytes received · Redirect not followed.</p><p>Location · ${x.redirectTarget}<br>Content-Length · ${x.attempts[0].contentLength}<br>Destination type · ${x.attempts[0].redirectClass}</p><p>Expected ${x.pin.bytes.toLocaleString("en-US")} bytes<br>SHA-256 <code>${x.pin.sha256}</code></p>${x.town === "壮瞥町" ? "<p>Run 141 snow evidence Below floor.</p>" : ""}`;
       table("cells", [
         ["Mesh", "G02-12 cm", "Clipped ha"],
         ...Object.entries(area.cells).map(([k, [cm, ha]]) => [

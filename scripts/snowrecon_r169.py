@@ -3,7 +3,7 @@
 import json, os
 from pathlib import Path
 import snowrecon_inputs as inp
-from snowrecon_r169_fetch import pins, read
+from snowrecon_r169_fetch import pins, read, UNCAPTURED
 
 
 def build(root):
@@ -16,11 +16,19 @@ def build(root):
         log = read(root / (name[:5] + ".json"))
         assert log["file"] == name and log["status"] == "unavailable"
         assert all(a["http"] == 302 and a["bytes"] == 0 for a in log["attempts"])
+        # Preserve the historical gap. A zero-byte body says nothing about
+        # whether Content-Length was present in the response.
+        (attempt,) = log["attempts"]
+        if "location" not in attempt:
+            attempt.update(
+                location=UNCAPTURED, contentLength=UNCAPTURED, redirectClass="unknown"
+            )
         rows.append(
             dict(
                 id="R169-" + name[:5],
                 town=item["town"],
                 pin=pin,
+                redirectTarget=attempt["location"],
                 liveHa=item["liveHa"],
                 corridorHa=item["corridorHa"],
                 band=item["band"],

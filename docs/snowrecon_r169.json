@@ -8,8 +8,8 @@
     "scripts/snowrecon_r168_recover.py": "a2261341496e09c7dd0fd33356be4e47392be0fbbecf2e4f4c8738a22cc3d8c6",
     "scripts/snowrecon_r169_method.md": "42c870507abd9cfe7c2997098109457e6a3e2f04570eeb9262c8661493bc37f3",
     "scripts/snowrecon_r169_targets.json": "b8104017cc06d958140494ea91386727f5001c2e1dfe41199457889900a9d1a2",
-    "scripts/snowrecon_r169_fetch.py": "ec71bf63fca89b2022195e7144c0c158fff08ba06313444ad649f0c905a49396",
-    "scripts/snowrecon_r169.py": "eda33b3bc6ca07e0413da17592aaa03c1a9fd40786234a7f785a0ee43030ff42"
+    "scripts/snowrecon_r169_fetch.py": "bc2417461e4d1a4bf3ce8b5e1507685b38b3cf0bd49e04c6d01da4c11e2aba69",
+    "scripts/snowrecon_r169.py": "02607437344153befec7eedde8907b54afbae2f6d9f90fa7afa26721270683c4"
   },
   "rows": [
     {
@@ -20,6 +20,7 @@
         "bytes": 5386955,
         "sha256": "3b368952429a604b9cbd45d4e524fae6b17a436cae5f034cd9c3b7516c8bde5b"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 130.88918684061107,
       "corridorHa": 131.19771115860908,
       "band": 0,
@@ -34,7 +35,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:14.867+00:00"
+          "end": "2027-01-01T14:47:14.867+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -46,6 +50,7 @@
         "bytes": 4316795,
         "sha256": "ebb535a80e5608e99ec232c1ae494f112c0362e6aa1227717bb7a9469a2c1226"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 3100.9019798593145,
       "corridorHa": 4086.6193102414436,
       "band": 1,
@@ -60,7 +65,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:20.067+00:00"
+          "end": "2027-01-01T14:47:20.067+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -72,6 +80,7 @@
         "bytes": 5929772,
         "sha256": "69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 1342.7257150752312,
       "corridorHa": 2008.0927674487166,
       "band": 1,
@@ -86,7 +95,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:25.444+00:00"
+          "end": "2027-01-01T14:47:25.444+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -98,6 +110,7 @@
         "bytes": 9835663,
         "sha256": "c0f184f3a970ea534779d3de9454333515afb206871cc97b57df324e4910a510"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 728.2284714792079,
       "corridorHa": 854.7339939689737,
       "band": 0,
@@ -112,7 +125,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:30.633+00:00"
+          "end": "2027-01-01T14:47:30.633+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -124,6 +140,7 @@
         "bytes": 21318407,
         "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 615.853990936211,
       "corridorHa": 736.7290987526305,
       "band": 0,
@@ -138,7 +155,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:35.832+00:00"
+          "end": "2027-01-01T14:47:35.832+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -150,6 +170,7 @@
         "bytes": 6133985,
         "sha256": "e32700ccf7f1f3b6f39605873c2393200a8b860a97500b23a3023ce53520ee6b"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 426.61857107919826,
       "corridorHa": 1046.6639444085226,
       "band": 1,
@@ -164,7 +185,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:41.049+00:00"
+          "end": "2027-01-01T14:47:41.049+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -176,6 +200,7 @@
         "bytes": 12370652,
         "sha256": "66eb8b4fb8115f993d3934edab30c10447abcb17af6f2137abc8e85f2418d575"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 2.056894079623239,
       "corridorHa": 4.358814418612561,
       "band": 0,
@@ -190,7 +215,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:46.274+00:00"
+          "end": "2027-01-01T14:47:46.274+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -202,6 +230,7 @@
         "bytes": 25694983,
         "sha256": "7f3e1caf643c36c0ac6b054f8b344c108054b0a9a9e8cc17d08af1491130c156"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 0.0,
       "corridorHa": 0.0,
       "band": 1,
@@ -216,7 +245,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:51.515+00:00"
+          "end": "2027-01-01T14:47:51.515+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -228,6 +260,7 @@
         "bytes": 20427670,
         "sha256": "49ddbc2a4871af75bb81be9d87d2b749f4832bce5d5039c6e9ce3321c0f07d53"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 0.0,
       "corridorHa": 0.0,
       "band": 1,
@@ -242,7 +275,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:47:56.802+00:00"
+          "end": "2027-01-01T14:47:56.802+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     },
@@ -254,6 +290,7 @@
         "bytes": 26672536,
         "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489"
       },
+      "redirectTarget": "not recorded (header not captured)",
       "liveHa": 0.0,
       "corridorHa": 0.0,
       "band": 3,
@@ -268,7 +305,10 @@
           "mime": "text/plain",
           "bytes": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "end": "2027-01-01T14:48:02.003+00:00"
+          "end": "2027-01-01T14:48:02.003+00:00",
+          "location": "not recorded (header not captured)",
+          "contentLength": "not recorded (header not captured)",
+          "redirectClass": "unknown"
         }
       ]
     }
