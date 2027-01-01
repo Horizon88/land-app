@@ -1,16 +1,16 @@
 {
  "generated": "2027-01-01",
  "counts": {
-  "thai_rows": 24205,
+  "thai_rows": 24207,
   "npa_rows": 10935,
-  "score_ge_30": 11049,
+  "score_ge_30": 11048,
   "score_ge_50": 5928,
   "score_ge_70": 656,
   "by_province": {
    "Bangkok": 2504,
    "Samut Prakan": 957,
    "Nonthaburi": 912,
-   "Pathum Thani": 837,
+   "Pathum Thani": 836,
    "Nakhon Ratchasima": 743,
    "Chonburi": 638,
    "Songkhla": 444,
@@ -100,15 +100,15 @@
    "src:dotproperty": 7,
    "src:fazwaz-deep": 7,
    "src:fazwaz-southth": 6,
-   "src:teedin108_th": 6,
    "src:fazwaz": 5,
+   "src:teedin108_th": 5,
    "src:fazwaz-cent-east": 4,
    "src:bkk-rooftop": 2
   },
   "by_reason": {
    "NPA / AMC origin": 10935,
-   "below province median": 4860,
-   "stale on market": 3337,
+   "below province median": 4859,
+   "stale on market": 3336,
    "below appraisal": 528,
    "urgent-sale keywords": 32,
    "company-held seller": 14,
@@ -119,7 +119,7 @@
   "by_distress_type": {
    "bank_npa": 6188,
    "amc_npa": 4747,
-   "listing": 114
+   "listing": 113
   }
  },
  "top": [
@@ -357,7 +357,7 @@
      15
     ],
     [
-     "29% of Bangkok median THB/rai (202 comps)",
+     "29% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -2610,7 +2610,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -2659,7 +2659,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -2708,7 +2708,7 @@
      15
     ],
     [
-     "27% of Bangkok median THB/rai (202 comps)",
+     "27% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -2757,7 +2757,7 @@
      15
     ],
     [
-     "24% of Bangkok median THB/rai (202 comps)",
+     "24% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3002,7 +3002,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3051,7 +3051,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (202 comps)",
+     "25% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3100,7 +3100,7 @@
      15
     ],
     [
-     "25% of Bangkok median THB/rai (202 comps)",
+     "25% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3149,7 +3149,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3198,7 +3198,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3247,7 +3247,7 @@
      15
     ],
     [
-     "23% of Bangkok median THB/rai (202 comps)",
+     "23% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3345,7 +3345,7 @@
      15
     ],
     [
-     "27% of Bangkok median THB/rai (202 comps)",
+     "27% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3590,7 +3590,7 @@
      15
     ],
     [
-     "22% of Bangkok median THB/rai (202 comps)",
+     "22% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -3835,7 +3835,7 @@
      15
     ],
     [
-     "18% of Bangkok median THB/rai (202 comps)",
+     "18% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -4080,7 +4080,7 @@
      15
     ],
     [
-     "28% of Bangkok median THB/rai (202 comps)",
+     "28% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -4423,7 +4423,7 @@
      15
     ],
     [
-     "16% of Bangkok median THB/rai (202 comps)",
+     "16% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -4521,7 +4521,7 @@
      15
     ],
     [
-     "11% of Bangkok median THB/rai (202 comps)",
+     "11% of Bangkok median THB/rai (203 comps)",
      20
     ]
    ],
@@ -5027,7 +5027,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125351,
+   "baht_rai": 125338,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
