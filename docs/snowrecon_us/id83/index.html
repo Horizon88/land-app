@@ -19,7 +19,7 @@ nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
 <header><small>SNOWRECON &nbsp; / &nbsp; 01 JAN 2027 &nbsp; / &nbsp; PARTIAL COVERAGE</small>
 <h1>Idaho &amp; the Cascades</h1>
 <p>Five new lidar checks. No new candidate. Of 80 additional corridors, 75 were public, three had tribal coverage and two reached parcel review in Oregon.</p>
-<aside><strong>Idaho County · discretion review</strong><p>147.969970703125 m return, <b>2.030029296875 m short</b>. Neither corner neighbour has an edge connection. A mailing and entity match on mapped ski terrain excludes this parcel from consideration. Actual operating ties remain unknown.</p>
+<aside><strong>Idaho County · discretion review</strong><p>147.969970703125 m return, <b>2.030029296875 m short</b>. Neither corner neighbour has an edge connection. Operating land review. The timber company owns five other parcels crossed by mapped ski runs. None intersects an operating ski-area polygon. The nearest mapped ski area is 66.08 km away. Operating ties remain unverified.</p>
 <a href="../discretion-id/RP38N14E270010A.md">Read the dossier</a> <a href="#RP38N14E270010A">See the route</a></aside>
 <details><summary>Sources and audit files</summary><div id="links"></div></details>
 <p>Keep and Pass save preferences on this device. Pin opens the layout by link.</p></header><main></main>
@@ -44,7 +44,7 @@ async function show(){
   card.id=id;
   card.innerHTML=`<small>${v.county.toUpperCase()} · ${v.county==='Klamath'?'OR':'ID'} / ${v.outcome.replaceAll('_',' ')}</small>
   <h2>${l.return_m} m return</h2><b>${-l.margin_m} m short</b><p>${id}</p>
-  <p>${d?'Not a lead: resort or club land · matching entity and mailing tuple on mapped ski terrain.':v.outcome==='boundary review'?'Boundary review · PAD-US overlap depth 10.815972813851857 m.':'Operating affiliation unresolved.'}</p>
+  <p>${d?'Operating land review · The timber company owns five other parcels crossed by mapped ski runs. None intersects an operating ski-area polygon. The nearest mapped ski area is 66.08 km away. Operating ties remain unverified.':v.outcome==='boundary review'?'Boundary review · PAD-US overlap depth 10.815972813851857 m.':'Operating affiliation unresolved.'}</p>
   ${map(l.routes)}<small style="color:#11695e">Cat route</small> · <small>Return</small> · north up
   <p>Vertical above floor ${l.vertical_m} m · ${l.days} days</p>
   <p>Missed gates · ${Object.keys(l.gates).filter(k=>!l.gates[k].pass).join(', ')}</p>

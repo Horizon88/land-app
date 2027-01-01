@@ -254,12 +254,14 @@ def reference(county, point):
     # Intersect original county parcels with operating footprints, not envelopes.
     data = read(W / "shapes")
     features = []
+    kinds = []
     for x in data:
         g = sh.from_wkb(x["g"])
         if g.distance(point) > 2:
             continue
         proj = b.n.w.projector(point.x)[0]
         if transform(proj, g).distance(transform(proj, point)) <= 100000:
+            kinds.append(x["kind"])
             features.append(
                 g
                 if x["kind"] == "ski_areas"
@@ -268,6 +270,7 @@ def reference(county, point):
                 )
             )
     refs = {}
+    tree = sh.STRtree([transform(edge.xy, g) for g in features])
     for g in sh.get_parts(sh.union_all(features)):
         from shapely.geometry.polygon import orient
 
@@ -278,12 +281,25 @@ def reference(county, point):
             geometryType="esriGeometryPolygon",
         ):
             if p.intersects(transform(edge.xy, g)):
-                refs[key(v)] = v
+                types = {
+                    kinds[j]
+                    for j in tree.query(p, predicate="intersects")
+                    if p.intersection(tree.geometries[j]).area > 0
+                }
+                refs[key(v)] = (v, types)
     return list(refs.values()), len(features)
 
 
 def exact_match(unit, units):
     return bool(unit and len(unit) >= 4 and all(unit) and unit in units)
+
+
+def classify_match(types, near=False, verified=False, club=False):
+    return gate.land_status(
+        affiliated=verified or "ski_areas" in types,
+        near=near or bool(types),
+        irs_category="ski_or_club" if club else None,
+    )
 
 
 def screen():
@@ -319,8 +335,8 @@ def screen():
         with patch.object(m, "W", W):
             maps = m.operating(geo)
         refs, count = reference(county, next(iter(geo.values())).centroid)
-        units = {address(x) for x in refs if address(x)}
-        people = {person(x) for x in refs if person(x)}
+        units = {address(x) for x, _ in refs if address(x)}
+        people = {person(x) for x, _ in refs if person(x)}
         out = {}
         for v, g, l in rows:
             k = key(v)
@@ -333,7 +349,13 @@ def screen():
             match = exact_match(unit, units)
             name = person(v) in people
             operator = bool(set(person(v)) & ref)
-            trigger = maps[k]["trigger"] or match or name or operator
+            matches = [
+                types
+                for other, types in refs
+                if (person(v) and person(v) == person(other))
+                or exact_match(unit, {address(other)})
+            ]
+            types = sorted(set().union(*matches))
             out[k] = {
                 "length_m": l,
                 "recorded_class": classify(
@@ -353,9 +375,12 @@ def screen():
                     )
                 ),
                 "zone_available": bool((v.get("Zone_Code") or "").strip()),
-                "land": gate.land_status(
-                    affiliated=trigger,
-                    irs_category="ski_or_club" if "ski_or_club" in hits else None,
+                "match_types": types,
+                "matched_parcels": len(matches),
+                "land": classify_match(
+                    types,
+                    near=maps[k]["trigger"] or operator,
+                    club="ski_or_club" in hits,
                 ),
             }
             if county == "Blaine":
@@ -734,6 +759,7 @@ def publish():
                 cards.items(),
                 key=lambda x: (
                     x[1]["land"] == gate.EXCLUDED,
+                    x[1]["land"] == "operating land review",
                     -x[1]["lidar"]["return_m"],
                 ),
             )

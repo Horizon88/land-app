@@ -47,7 +47,8 @@ def test_affiliation():
     assert s.gate.land_status(irs_category=category) == "unresolved"
     screen = get("screen")
     r = screen["Idaho"]["rows"]["RP38N14E270010A"]
-    assert r["tuple_match"] and r["name_match"] and r["land"] == s.gate.EXCLUDED
+    assert r["tuple_match"] and r["name_match"] and r["land"] == "operating land review"
+    assert r["match_types"] == ["runs"] and r["matched_parcels"] == 5
     assert len(screen["Blaine"]["rows"]) == 3
     for k in screen["Blaine"]["rows"]:
         for subject in ["Sun Valley - Dollar Mountain", "Sun Valley - Bald Mountain"]:
@@ -133,3 +134,11 @@ def test_privacy_disk_controls():
     assert t["corridor"]["fit"]["floor_m"] == 2236.420707153126
     assert t["lidar"]["inputs"]["return_15_25_m"] == 482.558837890625
     assert t["lidar"]["inputs"]["vert_above_floor_m"] == 804.4054647218741
+
+
+def test_run_only_review():
+    assert s.classify_match(["runs"]) == "operating land review"
+    assert s.classify_match(["ski_areas", "runs"]) == s.gate.EXCLUDED
+    assert s.classify_match(["runs"], verified=True) == s.gate.EXCLUDED
+    assert s.classify_match([], near=True) == "operating land review"
+    assert s.classify_match([]) == "unresolved"

@@ -25,7 +25,7 @@ const root=path.resolve('docs');
       assert.equal(await page.locator('article').count(),6);
       const last=page.locator('article').last();
       assert.equal(await last.getAttribute('id'),'RP38N14E270010A');
-      assert.match(await last.innerText(),/Not a lead: resort or club land/);
+      assert.match(await last.innerText(),/Operating land review/);
       assert.match(await last.innerText(),/2.030029296875/);
       const card=page.locator('article').first();
       assert((await card.innerText()).includes('1.72802734375'));
