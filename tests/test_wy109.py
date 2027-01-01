@@ -73,3 +73,9 @@ def test_pinned_overlap():
             p, {"pad": box(8, 0, 20, 100), "sma": box(0, 0, 4.9, 100)}
         )
         assert cut.equals(box(0, 0, 8, 100))
+
+
+def test_missing_inputs_stay_open():
+    rows = {r["region"]: r for r in lane.coverage()}
+    for region, field in [("Gem", "corners"), ("Southcentral / Kenai", "private"), ("Southcentral / Kenai", "dossiers")]:
+        assert rows[region][field].startswith("partial (unresolved,")

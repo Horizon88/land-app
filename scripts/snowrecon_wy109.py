@@ -269,7 +269,7 @@ def coverage():
         "Gem",
         "9/29 station eligible, geometry unavailable",
         None,
-        "closed by data (zero open polygons, secured alternative)",
+        "unresolved, zero open polygons, secured alternative",
         None,
         None,
         "666 672",
@@ -342,10 +342,10 @@ def coverage():
         "AK",
         "Southcentral / Kenai",
         "43/103 at #571, 1281 Kenai fits later",
-        "closed by data (no validated 1 m, AWDB blocked)",
+        "unresolved, no validated 1 m, AWDB blocked",
         None,
         ranked("AK"),
-        "closed by data (no 1 m)",
+        "unresolved, no 1 m",
         "571 576 584 594",
     )
     return rows

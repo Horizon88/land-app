@@ -28,7 +28,7 @@ Reused [#681 native measurements and dossiers](../../docs/snowrecon_us/near-miss
 
 ## Coverage conclusion
 
-The 50 regional rows cover nine in-scope states across five methods. Colorado is outside scope. No reviewed range combined an evidenced five-station corner, open parcel geometry and no prior search. No new gap run or lidar acquisition. This conclusion is limited to the published inventories through #684. Missing cells and absent records are unresolved. Early mask-only results do not establish a negative.
+The 50 regional rows cover nine in-scope states across five methods. Colorado is outside scope. Kenai and Gem remain unresolved and are excluded from this conclusion. No reviewed range combined an evidenced five-station corner, open parcel geometry and no prior search. No new gap run or lidar acquisition. This conclusion is limited to the published inventories through #684. Missing cells and absent records are unresolved. Early mask-only results do not establish a negative.
 
 - Oregon and Washington have 8,875 five-or-more station observations in the #676 corner ledger. Coos and Curry lack verified geometry. Eastern Oregon's 1,103 earlier qualifying observations include the original five-county inventory. The 558 later window checks are separate.
 - Nevada’s 58 retained Elko corners already had a forest search. Wyoming’s 42 forest contacts include 32 documented five-or-more fits. Montana's 5,456 unevaluated blocks remain inside an existing inventory.
