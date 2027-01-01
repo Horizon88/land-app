@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho & Cascades · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<header><small>SNOWRECON &nbsp; / &nbsp; 01 JAN 2027 &nbsp; / &nbsp; PARTIAL COVERAGE</small>
+<h1>Idaho &amp; the Cascades</h1>
+<p>Five new lidar checks. No new candidate. Of 80 additional corridors, 75 were public, three had tribal coverage and two reached parcel review in Oregon.</p>
+<aside><strong>Idaho County · discretion review</strong><p>147.969970703125 m return, <b>2.030029296875 m short</b>. Neither corner neighbour has an edge connection. Operating land review. The timber company owns five other parcels crossed by mapped ski runs. None intersects an operating ski-area polygon. The nearest mapped ski area is 66.08 km away. Operating ties remain unverified.</p>
+<a href="../discretion-id/RP38N14E270010A.md">Read the dossier</a> <a href="#RP38N14E270010A">See the route</a></aside>
+<details><summary>Sources and audit files</summary><div id="links"></div></details>
+<p>Keep and Pass save preferences on this device. Pin opens the layout by link.</p></header><main></main>
+<script>
+const links=['README.md','report.json','gap.json','chain.json','screen.json','sources.json','extra.json','match-types.json','areas.json','neighbours.json','boundaries.json','corridors.json','klamath.json','calibration.json','run.json'];
+document.querySelector('#links').innerHTML=links.map(x=>'<a href="'+x+'">'+x+'</a>').join(' ');
+const yn=x=>x==null?'unknown':x?'yes':'no';
+function travel(d){
+ return `Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}`;
+}
+function map(r){
+ const paths=[r.cat,r.return].map(x=>x.line.polyline),all=paths.flat();
+ const x0=Math.min(...all.map(p=>p[0])),y0=Math.max(...all.map(p=>p[1])),c=Math.cos(y0*Math.PI/180);
+ const xy=paths.map(path=>path.map(([x,y])=>[(x-x0)*c,y0-y]));
+ const w=Math.max(...xy.flat().map(p=>p[0])),h=Math.max(...xy.flat().map(p=>p[1])),scale=Math.min(280/w,125/h);
+ return '<svg viewBox="0 0 300 145" role="img" aria-label="Cat route in green and return in orange, north up">'+xy.map((path,i)=>`<polyline fill="none" stroke="${i?'#b45214':'#11695e'}" stroke-width="${i?2.5:4}" points="${path.map(([x,y])=>[(150+(x-w/2)*scale).toFixed(2),(72+(y-h/2)*scale).toFixed(2)].join(',')).join(' ')}"/>`).join('')+'</svg>';
+}
+async function show(){
+ const rows=await (await fetch('report.json')).json();
+ for(const [id,v] of Object.entries(rows)){
+  const l=v.lidar,t=v.rule10,d=v.outcome==='discretion_final',card=document.createElement('article');
+  card.id=id;
+  card.innerHTML=`<small>${v.county.toUpperCase()} · ${v.county==='Klamath'?'OR':'ID'} / ${v.outcome.replaceAll('_',' ')}</small>
+  <h2>${l.return_m} m return</h2><b>${-l.margin_m} m short</b><p>${id}</p>
+  <p>${d?'Operating land review · The timber company owns five other parcels crossed by mapped ski runs. None intersects an operating ski-area polygon. The nearest mapped ski area is 66.08 km away. Operating ties remain unverified.':v.outcome==='boundary review'?'Boundary review · PAD-US overlap depth 10.815972813851857 m.':'Operating affiliation unresolved.'}</p>
+  ${map(l.routes)}<small style="color:#11695e">Cat route</small> · <small>Return</small> · north up
+  <p>Vertical above floor ${l.vertical_m} m · ${l.days} days</p>
+  <p>Missed gates · ${Object.keys(l.gates).filter(k=>!l.gates[k].pass).join(', ')}</p>
+  <details><summary>Snow, steep terrain and access</summary>
+  <p>Floor ${l.fit.floor_m} m · n ${l.fit.n} · r² ${l.fit.r2}</p>
+  <p>Above 35° · ${l.steep_pct}% · longest section ${l.steep_max_run_m} m. Avalanche exposure above return ${l.exposure.avalanche_exposure.area_m2} m².</p>
+  <p>Avoids sustained steep terrain · cat ${yn(l.routes.cat.clear)} · return ${yn(l.routes.return.clear)}</p>
+  <p>Road gap ${l.road_m} m · winter access unknown.</p>
+  <p>Recorded class · ${t.recorded_class.replaceAll('_',' ')} · improved ${yn(t.improved)} · high value ${yn(t.high_value)}. Ski map gap ${t.map.gap_m} m.</p>
+  <p>Deed restrictions, easement terms and sale status unknown.</p>
+  <p>${travel(v.getting_there_km)}</p></details>
+  <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`;
+  const key='id83:'+id;
+  const mark=()=>card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===localStorage.getItem(key))));
+  card.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(key,b.textContent);mark()});
+  mark();document.querySelector('main').append(card);
+ }
+ function pin(){
+  document.querySelector('article.pinned')?.classList.remove('pinned');
+  const selected=document.getElementById(location.hash.slice(1));
+  if(selected?.matches('article')){
+   selected.classList.add('pinned');
+   selected.scrollIntoView();
+  }
+ }
+ addEventListener('hashchange',pin);
+ pin();
+}
+show();
+</script></html>
