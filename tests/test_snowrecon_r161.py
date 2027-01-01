@@ -48,7 +48,15 @@ def test_public_strip_source_independence():
     assert evidence["hoan"]["width_m"] <= 5 < evidence["A45"]["width_m"]
 
 
-def test_wide_overlap_retains_remainder_downstream(monkeypatch):
+def test_wide_overlap_retains_remainder_downstream(tmp_path, monkeypatch):
+    import subprocess
+
+    # Other tests can already have cached modules with a different scratch root.
+    monkeypatch.setenv("SNOWRECON_SCRATCH", str(tmp_path / "r161"))
+    subprocess.run([sys.executable, str(Path(__file__).resolve())], check=True)
+
+
+def check_remainder(monkeypatch):
     import shapely as sh
     import snowrecon_r160_roads as roads
 
@@ -90,3 +98,8 @@ def test_wide_overlap_retains_remainder_downstream(monkeypatch):
     restored = {}
     land.apply_remainders(restored, {"lot": evidence})
     assert land.local(restored["lot"]).area == pytest.approx(9490)
+
+
+if __name__ == "__main__":
+    with pytest.MonkeyPatch.context() as patches:
+        check_remainder(patches)
