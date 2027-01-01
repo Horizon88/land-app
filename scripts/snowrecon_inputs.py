@@ -202,6 +202,7 @@ R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
 R161 = "docs/snowrecon_r161.json"
+R166 = "docs/snowrecon_r166.json"
 R165 = "docs/snowrecon_r165.json"
 R164 = "docs/snowrecon_r164.json"
 R163 = "docs/snowrecon_r163.json"
@@ -475,6 +476,11 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R166: ((R149, R151, R158, R160, R161, R162, R163, R164, R165,
+            "docs/snowrecon_r160_census.json", "docs/snowrecon_r165_ledger.json",
+            "docs/snowrecon_b71_r15.json", "scripts/snowrecon_r165.py",
+            "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json",
+            "scripts/snowrecon_r151_report.py", "scripts/snowrecon_r166_method.md", "scripts/snowrecon_r166.py"), "snowrecon_r166.py"),
     R165: ((R164, "docs/snowrecon_r164_ledger.json", "docs/snowrecon_r163_ledger.json",
             "docs/snowrecon_r162_ledger.json", "docs/snowrecon_r165_ledger.json",
             "scripts/snowrecon_r165_method.md", "scripts/snowrecon_r165.py",
