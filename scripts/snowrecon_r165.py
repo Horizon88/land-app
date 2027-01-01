@@ -793,13 +793,16 @@ def publish():
         fields="Run 163 member indices, Run 164 permitted footprints. Pixel-centre union coverage. Width and depth rule preserved. Range is the order key. Bound is the independent native-only vertical ceiling. All four blocks have complete road proof. Endpoint bounds precede full line tests. Line coordinates in EPSG 32654. ValidLines includes gain discretion probes. Null return means no base qualified for a return search. No ratio or missing sample is a pass.",
     )
     write(FULL, census)
+    nearest = read(T / "frontier")
+    for key, item in nearest.items():
+        item["status"] = rows[key]["status"]
     write(
         OUT165,
         inp.stamped(
             OUT165,
             dict(
                 cards=cards,
-                frontier=read(T / "frontier"),
+                frontier=nearest,
                 roadReviews=prior["roadReviews"],
                 report=report,
                 counts=counts,

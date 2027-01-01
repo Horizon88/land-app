@@ -127,6 +127,7 @@ def verify(d, a):
         and list(d["frontier"]) == a["ranking"]
         and a["replay"] == a["ranking"][:10]
     )
+    assert all(x["status"] == rows[k]["status"] for k, x in d["frontier"].items())
     assert all(len(x["travel"]) == 7 for x in d["frontier"].values())
     assert d["roadReviews"] == read(inp.R164)["roadReviews"]
 
