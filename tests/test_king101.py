@@ -135,3 +135,16 @@ def test_native_controls():
     assert set(data("prior")) <= set().union(
         *(set(v["flags"]) for v in data("Front/contacts").values())
     )
+
+
+def test_no_silent_deferrals():
+    rows = data("Front/layouts")
+    corridors = data("Front/corridors")
+    assert all(x["status"] != "deferred" for x in rows.values())
+    pending = [v for v in rows.values() if v["status"] == "pending_lidar"]
+    assert len(pending) == 805
+    for x in pending:
+        assert x["reason"].strip()
+        rank = x["complete_rank"]
+        assert x["outside_m"][str(rank)] == 0
+        assert x["coarse_return_m"] == corridors[rank - 1]["drop_m"]

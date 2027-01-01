@@ -22,7 +22,7 @@ const root=path.resolve('docs');
       });
       await page.goto('https://land.test/snowrecon_us/king101/index.html');
       await page.waitForSelector('article:visible');
-      assert.equal(await page.locator('article:visible').count(),303);
+      assert.equal(await page.locator('article:visible').count(),1108);
       const card=page.locator('article:visible').first();
       assert.match(await card.innerText(),/VALLEY/);
       for(const choice of ['Keep','Pass']){
@@ -33,12 +33,16 @@ const root=path.resolve('docs');
         assert.equal(await page.locator('article.pinned button[aria-pressed=true]').innerText(),choice);
       }
       await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+      await page.locator('select').selectOption('pending');
+      const drops=await page.locator('[data-group=pending]:visible b').allTextContents();
+      assert.equal(drops.length,805);
+      assert.deepEqual(drops,drops.slice().sort((a,b)=>parseFloat(b)-parseFloat(a)));
       await page.locator('select').selectOption('king');
       assert.equal(await page.locator('article:visible').count(),294);
       await page.locator('select').selectOption('saved');
       assert.equal(await page.locator('article:visible').count(),1);
       await page.locator('select').selectOption('all');
-      assert.equal(await page.locator('article:visible').count(),303);
+      assert.equal(await page.locator('article:visible').count(),1108);
       assert.match(await page.locator('article:last-child').innerText(),/KING/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.doesNotMatch(await page.locator('main').innerText(),/undefined|NaN/);

@@ -49,7 +49,7 @@ header details{background:white;padding:0 1rem;border-radius:.65rem}
 <header><small>SNOWRECON / NORTHWEST · 1 JAN 2027</small>
 <h1>Valley County returns</h1>
 <aside>
-<section><small>IDAHO</small><h2>10 native checks</h2>40 private corridors led to 2,707 connected layouts. Resort affiliations remain unresolved.</section>
+<section><small>IDAHO</small><h2>10 checks on two blocks</h2>Best measured return on those two blocks was 97.007080078125 m. Another 805 layouts await lidar. Resort affiliations remain unresolved.</section>
 <section><small>KING COUNTY</small><h2>293 cases reviewed</h2>253 have tax contacts only. The other 40 lack a usable contact on one lot. No common ownership established.</section>
 <section><small>EASTERN OREGON</small><h2>558 windows filled</h2>214 highest cells within 5 m of forest. No verified upper and return combination.</section>
 </aside>
@@ -57,7 +57,7 @@ header details{background:white;padding:0 1rem;border-radius:.65rem}
 <details><summary>Evidence and limits</summary>
 <a href="README.md">Method</a> <a href="king.json">King cases</a> <a href="sites.json">Corridors</a> <a href="Front/contacts.json">Neighbors</a> <a href="Front/layouts.json">All layouts</a> <a href="prior.json">Earlier checks</a> <a href="fill.json">Oregon</a>
 <p>Recorded control, indirect ski affiliations, built-out subdivisions, deed or swap limits, easements, legal winter access and sale status remain unresolved.</p></details>
-<p><label>Show <select><option value="all">All cards</option><option value="native">Valley lidar</option><option value="king">King County</option><option value="saved">Saved choices</option></select></label></p>
+<p><label>Show <select><option value="all">All cards</option><option value="native">Valley lidar</option><option value="pending">Pending lidar</option><option value="king">King County</option><option value="saved">Saved choices</option></select></label></p>
 <p id="count" aria-live="polite"></p></header><main></main>
 <script>
 const main=document.querySelector('main'),select=document.querySelector('select')
@@ -96,6 +96,13 @@ async function show(){
    ${t.missing?`<p>${t.missing} missing cells</p>`:`<p>Vertical ${t.vertical_m} m · steep ${t.steep_pct}% · longest steep section ${t.steep_max_run_m} m · exposure above return ${t.exposure.avalanche_exposure.area_m2} m² · mapped road gap ${t.road_m} m · cat clear ${yes(t.cat_clear)} · return clear ${yes(t.return_clear)}</p>`}
    ${x.ids.map(i=>`<p>${i} · ${c.flags[i].recorded_class.replaceAll('_',' ')} · improved ${yes(c.flags[i].improved)} · high value ${yes(c.flags[i].high_value)}</p>`).join('')}
    ${travel(x.travel)}</details>`)
+ }
+ const layouts=await (await fetch('Front/layouts.json')).json()
+ const pending=Object.entries(layouts).filter(([,x])=>x.status==='pending_lidar')
+ for(const [key,x] of pending.sort((a,b)=>b[1].coarse_return_m-a[1].coarse_return_m)){
+  card('pending',key,{label:x.county.toUpperCase()+' · RANK '+x.complete_rank,status:x.status},`<h2>${x.ids.join(' + ')}</h2>
+   <b>${x.coarse_return_m} m coarse return</b><p>${x.reason}. 10 m corridor only.</p>
+   <details><summary>Floor and travel</summary><p>Footprint floor ${x.fit.floor_m} m · operating ties ${x.land}</p>${travel(x.travel)}</details>`)
  }
  for(const [key,x] of Object.entries(king.rows)){
   card('king',key,{label:'KING',status:x.status},`<h2>${key.split('+').join(' + ')}</h2><p>Recorded ownership unresolved. No new layout.</p><details><summary>Getting there</summary>${travel(x.travel)}</details>`)

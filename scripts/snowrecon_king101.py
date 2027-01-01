@@ -762,6 +762,19 @@ def cleanup():
     save(W / "cleanup", {"removed_bytes": removed, "free": e.guard()})
 
 
+def label_pending(rows, corridors):
+    for row in rows.values():
+        if row["status"] != "deferred":
+            continue
+        rank = row["complete_rank"]
+        assert row["outside_m"][str(rank)] == 0
+        row.update(
+            status="pending_lidar",
+            reason="Ten-layout native sample limit reached",
+            coarse_return_m=corridors[rank - 1]["drop_m"],
+        )
+
+
 def report():
     rows = read(W / "plans")
     refs = read(D / "prior.json")
@@ -795,6 +808,7 @@ def report():
         records = read(root / "contacts.json")
         corr = previous.corridor_rows(region)
         layouts = {k: v for k, v in rows.items() if v["region"] == region}
+        label_pending(layouts, corr)
         for k, x in layouts.items():
             x["travel"] = travel[k]
             if "grid" not in x:
