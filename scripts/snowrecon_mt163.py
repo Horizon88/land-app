@@ -1063,7 +1063,7 @@ def report():
             + "</tbody></table>"
         )
 
-    title = "Terrain gates met (steep terrain review on extensions) · open: access, winter service, title, resort ties and avalanche exposure"
+    title = "Terrain gates met (both routes avoid sustained steep terrain) · open: access, winter service, title, sale, resort ties and avalanche exposure"
     # The requested headline is shared by the two formats.
     md.append("# " + title)
     html.append(
@@ -1072,7 +1072,7 @@ def report():
         + "</p></header><main>"
     )
     paragraph(
-        "Rank 122 alone clears every terrain gate. Adding the northern parcel gives the greatest capacity of the ten layouts replayed. Both layouts retain one recorded block. Neither mapped road proximity nor a shared block establishes passage."
+        "Rank 122 alone clears every terrain gate. Adding the northern parcel gives the greatest capacity of the original ten layouts. Both layouts retain one recorded block. Neither mapped road proximity nor a shared block establishes passage."
     )
     html.append(
         '<nav id="options"></nav><div class="legend">North up · <b>Cat track</b> · <b>Descent</b> · <b>Road gap</b> · Grey roads · Green parcel edges</div>'
@@ -1103,6 +1103,13 @@ def report():
     paragraph(
         "The single parcel has 1.36401392177277 m of vertical margin. Rank 124 gives the highest capacity among the seven original layouts. Its fresh footprint yields 6.224866127581905 days versus 6.221049954703143 previously. The two-lot northern comparison increases vertical to 287.75584795196164 m. Its larger avalanche source requires review."
     )
+    from snowrecon_broadwater114 import tables
+
+    tables(section, paragraph, table)
+    for slug in ("results", "inventory", "parcels", "evidence"):
+        link = "../../../data/snowrecon_us_broadwater114/" + slug + ".json"
+        md.append(f"[Block {slug}]({link})")
+        html.append(f'<a href="{link}">Block {slug}</a>')
     section("Rule 10 · Resort and club checks")
     table(
         ["Check", "Result", "Source and limit"],
@@ -1166,7 +1173,7 @@ def report():
         "The northern 32 pair adds return and capacity. The 06 pair adds capacity. Neither 08 nor 33 improves the original. No pair shortens the gap at the longest qualifying return. The 33 pair misses vertical by 11.93355928838037 m. The single parcel remains available."
     )
     paragraph(
-        "The ten-replay limit covers seven original layouts and three extra pairs. All contacts on the eight lots are in the parcel ledger. Four outer same-block lots remain outside this replay set. Earlier larger combinations reached 21.356328998705408 days on five lots in review84. Their endpoint distances and access have not been rechecked here. Selection is limited to this run."
+        "The original ten-replay comparison covers seven original layouts and three extra pairs. All contacts on the eight lots are in the parcel ledger. See the expanded survey above for additional neighbours. Earlier larger combinations reached 21.356328998705408 days on five lots in review84. Their endpoint distances and access have not been rechecked here. Selection is limited to this run."
     )
     section("Variant measurements · native 1 m lidar")
     paragraph(
@@ -1282,7 +1289,7 @@ def report():
         ],
     )
     paragraph(
-        "Each straight gap stays on its stated parcel. There is no verified driveway or right beyond the endpoint. MDT on-system, off-system and active winter service layers, BLM public and limited routes and MLRS right-of-way checks found no intersecting grant or service. Earlier county-road evidence flags grant terms and 5.59 km of unknown winter coverage farther out. No record found does not establish that no right exists."
+        "The following findings apply only to the straight gaps, each inside its stated parcel. There is no verified driveway or right beyond the endpoint. MDT on-system, off-system and active winter service layers, BLM public and limited routes and MLRS right-of-way checks found no intersecting grant or service. Earlier county-road evidence flags grant terms and 5.59 km of unknown winter coverage farther out. No record found does not establish that no right exists."
     )
     section("Rule 9 · Straight-line travel in km")
     table(
