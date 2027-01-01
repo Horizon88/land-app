@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana and Oregon · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#results article{border-top:4px solid #be743e}
+select{min-height:44px;font:inherit;padding:6px 14px;margin:10px}#regions a{display:inline-block;padding:8px 5px}
+#ledger details {background:white;padding:13px;margin:6px 0;border-radius:6px}
+#ledger summary{min-height:44px}
+dd{max-width:52vw}
+</style>
+<header><div><small>SnowRecon / Montana and Oregon</small>
+<h1>Montana return checks</h1>
+<p>Ranks 121–165 · 45 layouts · 10,187,938 stops</p></div></header>
+<main>
+<aside><strong>Seven layouts share one qualifying route.</strong>
+<p>All include parcel 43159405101010000. Its 162.933349609375 m return stops 298.75053301348777 m from a mapped road. Legal access, winter passage and indirect club affiliation remain unresolved.</p></aside>
+<nav><a href="#survey">MT-O19 survey</a><a href="#queue">All checks</a><a href="../../../data/snowrecon_us_mtfinish/README.md">Evidence</a></nav>
+<p>Of 11,540 stops with 150 m of return, 2,105 were within 1 km of a road. Of those, 1,531 started at or above the local floor. Each layout counts its own stops.</p>
+<h2>One site, seven layouts</h2>
+<p>Earlier cat and descent routes cleared the steep sections. Review avalanche exposure and access before relying on those routes. Keep, Pass and Pin save choices on this device.</p>
+<section id="ranked"></section>
+<h2 id="survey">MT-O19 · Ravalli County</h2>
+<aside><strong>172.4990234375 m of return · 179.29998685665922 m to mapped road</strong>
+<p>All six share a high lot with a PAD-US intersection 6.027028977097258 m deep and 6.0274863683827595 m wide. The line remains on the retained land after trimming. Boundaries require survey.</p></aside>
+<p>We checked 43 contacts on six lots, including corners. No mapped conservation easement, exchange, building, high-value or direct resort flag appeared on those lots. Ownership type is inferred. Title, sale, winter service, legal passage and indirect affiliations remain unresolved.</p>
+<section id="results"></section>
+<h2 id="queue">All checks</h2>
+<p>Ranks 91–97 shared a composite with 8,339,382 zero-filled cells. Only 91–93 intersected those cells. Native elevations correct their relief. All twelve Oregon layouts still lack two independent lidar controls.</p>
+<label>Show <select id="view"><option value="ranks">MT ranks 121–165</option><option value="layouts">MT ranks 91–97</option><option value="oregon">Oregon retries 11–22</option></select></label>
+<div id="ledger"></div></main>
+<script>
+
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon111a:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+const travel=r=>pairs(Object.entries(labels).map(([k,label])=>[label,r.travel[k]+' km']));
+const lots=id=>id.split('+').join(' + ');
+const metres=x=>x==null?'unknown':x+' m';
+const checks=r=>pairs([
+ ['Recorded class',r.recorded_class.replaceAll('_',' ')],
+ ['Adjoining lots',r.neighbours.length],['Matching edge neighbours',r.matched_edges.length],
+ ['Nearest ski feature',metres(r.nearest_ski_m)],['Built flags',r.built.length],['High value flags',r.high_value.length]
+]);
+function addCard(r,mt){
+ const card=el(mt?'ranked':'results').appendChild(document.createElement('article'));
+ const m=r.earlier;
+ card.innerHTML=`<small>${mt?'Rank '+r.rank:'Survey only'} · ${r.id.split('+').length} lots</small><h3>${lots(r.id)}</h3>
+ <strong>${mt||r.prior_cat_clear?'Steep terrain review':'Prior cat route failed'}</strong>
+ ${pairs([['Vertical',metres(mt?r.stops.vertical_m:r.prior_vertical_m)],['Prior capacity',(mt?r.prior.days:r.prior_days)+' days'],['Own floor',metres(r.fit.floor_m)],['Stations',r.fit.n],['Fit r²',r.fit.r2],['Share over 35°',(mt?m.steep_pct:r.prior_steep_pct)+'%'],['Longest steep run',metres(mt?m.longest_steep_m:r.prior_longest_steep_m)],['Prior exposure',(mt?m.exposure_m2:r.prior_exposure_m2)+' m²']])}
+ <details><summary>Land checks</summary>${checks(r)}<p>Sale and deed terms unknown. No mapped easement or exchange hit. Legal passage and resort affiliation unresolved.</p></details>
+ <details><summary>Getting there</summary>${travel(r)}</details>`;
+ choices(card,r.id);
+}
+fetch('summary.json').then(r=>r.json()).then(data=>{
+ for(const r of data.ranks.filter(r=>r.status.startsWith('existing')))addCard(r,true);
+ for(const r of data.cards)addCard(r,false);
+ function show(){
+  const view=el('view').value;
+  const rows=view==='layouts'?data.diagnosis.layouts:data[view];
+  el('ledger').innerHTML=rows.map(r=>{
+   let detail;
+   if(view==='oregon')detail=r.reason+'. Native tile missing '+r.native_missing+' of '+r.native_required+' cells. '+(r.error?'TNM '+r.error:'Catalog unchanged')+'.';
+   else if(view==='layouts')detail=r.affected_cells+' affected cells · relief '+metres(r.prior_relief_m)+' → '+metres(r.corrected_relief_m)+' · return '+metres(r.return_m)+' · vertical '+metres(r.vertical_m);
+   else detail=pairs([['Stops',r.stops.endpoints],['Both thresholds',r.stops.within],['Prior return',metres(r.prior.return_m)],['Longest return',metres(r.stops.longest.drop_m)],['Road from that stop',metres(r.stops.longest.road_m)],['Best within 1 km',metres(r.stops.inside?.drop_m)],['Vertical margin',metres(r.vertical_margin_m)],['Return margin',metres(r.return_margin_m)],['Prior capacity',r.prior.days+' days']])+checks(r)+(r.rank===129?'The longer line starts below the floor. Keep the 162.933349609375 m parent route.':'');
+   return `<details><summary>${r.rank||r.number} · ${r.status||'Composite checked'}<br>${lots(r.id)}</summary>${detail}${r.travel?travel(r):''}</details>`;
+  }).join('');
+ }
+ el('view').onchange=show;show();
+});
+</script></html>
