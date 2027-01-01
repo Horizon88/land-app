@@ -11,3 +11,11 @@ Keep the 16-014-0002 exclusion in item 1 separate from the [three steep reviews]
 For 16-017-0004, 16-017-0002 and 16-015-0005, verify the recorded entity’s authority, parent and development relationships, operating boundaries, leases, resort service agreements and subdivision build-out. Reconcile state and county building indicators and the high assessment on 16-015-0005. Check the adjoining 16-015-0003, 16-015-0004 and 16-015-0008 for legal road reach and return continuity.
 
 Check the deed chain, mineral reservations, leases, exchanges, conservation instruments, plow maintenance, gated access and current offering status. Return only nonpersonal outcomes. Keep any identity or mailing comparisons in memory.
+
+## v20.92 · outstanding checks, unsent
+
+Resolve the incomplete 11 Snowbasin and 11 Powder Mountain comparisons at Weber County and one Powder Mountain comparison at Cache County. Verify the ultimate parent separately after the Utah SOS HTTP 403 and obtain official operating limits. The 16-014-0002 block remains excluded. Do not conflate this packet with the separate 16-012-0004 search.
+
+For the new Utah layouts, verify ownership wherever the ledger says ownership_unverified. Morgan, Davis, Summit, Iron and Grand remain manual after prior access restrictions. Before considering any layout, verify controlling entities, operating boundaries, subdivisions and improvements, title instruments, conservation maps, winter access and sale status.
+
+For 16-012-0001, 16-012-0003, 16-012-0004 and 16-011-0004, reconcile county and state building indicators on all four lots. The first three trigger the high total assessment flag. Check the one oil and gas map hit and three estate hits against recorded rights. Confirm legal winter access, title, parent control and operating boundaries before reconsidering any combination.
