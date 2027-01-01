@@ -150,6 +150,10 @@
   </section>
   <section id="cases">
     <h2>Honshu cases</h2>
+    <p id="revised"></p>
+    <a href="snowrecon_b71_r12.html#boundaryCheck"
+      >Permitted footprints by municipality</a
+    >
     <p id="summary"></p>
     <p>
       27,910 cases lack tiles within budget. Another 817 had missing or
@@ -369,6 +373,11 @@
                   (t.member ? " · member" : "") +
                   (t.strip ? " · narrow strip" : ""),
                 t.eligibility +
+                  " · retained " +
+                  t.retained_m2 +
+                  " of " +
+                  t.original_m2 +
+                  " m²" +
                   " · " +
                   (t.roles.join(", ") || "neighbour") +
                   " · access " +
@@ -393,11 +402,13 @@
                       "<p>◆ " +
                       n +
                       " · " +
-                      b.m2 +
+                      b.area_m2 +
                       " m² · " +
-                      b.width +
+                      b.width_m +
                       " m wide · " +
-                      (b.accepted ? "accepted whole" : "wider overlap") +
+                      b.depth_m +
+                      " m deep · " +
+                      (b.accepted ? "within allowance" : "source trimmed") +
                       "</p>",
                   ),
               ),
@@ -461,10 +472,16 @@
               " · " +
               x.shape.slice(0, 10) +
               " · " +
+              (data.correction.superseded[x.shape]
+                ? "superseded · previous "
+                : "") +
               x.verdict +
               " · " +
               x.reason,
-            raw(x),
+            raw(x) +
+              (data.correction.superseded[x.shape]
+                ? raw(data.correction.superseded[x.shape])
+                : ""),
           ),
         );
       el("back").disabled = !page;
@@ -474,6 +491,13 @@
       .then((r) => r.json())
       .then((d) => {
         data = d;
+        const c = d.correction;
+        el("revised").textContent =
+          `The earlier 30,547 cases are preserved for comparison. The public-land correction replaces ${Object.keys(c.superseded).length} of them. The revised footprints give 27 failures, 11 voids and 98 with missing tiles. All 136 retain their earlier verdict. The separate lane 12 search covers new lots. Cached tiles allowed ${Object.values(c.updates).reduce((a, t) => a + Object.keys(t).length, 0)} additional measurements there. The two survey passes are the Nishikawa trio and Uonuma expansion from lane 12. Revised terrain outcomes · ` +
+          entries(c.outcomes)
+            .map(([k, v]) => k + " " + v)
+            .join(" · ");
+
         el("pick").innerHTML = each(
           d.sites,
           (c, i) =>

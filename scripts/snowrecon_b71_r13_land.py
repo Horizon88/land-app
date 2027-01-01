@@ -1,7 +1,7 @@
 """Join the 5 m perimeter and the complete approach to the pinned town archive."""
 
 from snowrecon_b71_r13_native import *
-from snowrecon_b71_r12_edges import width, layers
+from snowrecon_b71_r12_permit import measure_lots
 import zipfile, fiona
 
 
@@ -50,7 +50,7 @@ def main():
     tree = sh.STRtree(gs)
     labels = read(T / "labels")
     hashes = ids(gs)
-    masks = dict(layers("06", sh.box(*sh.total_bounds(gs)).buffer(0.001)))
+    sources = {"protection", "national", "A45"}
     cache = {}
     for q in select():
         h = q["shape"]
@@ -68,29 +68,40 @@ def main():
         own = {members(K)[str(i)] for i in q["group"]}
         rows = {}
         used = []
-        for i in sorted(tree.query(v.geo(sh.union_all([m.buffer(6), access]).envelope.buffer(1)))):
+        candidates = sorted(tree.query(v.geo(sh.union_all([m.buffer(6), access]).envelope.buffer(1))))
+        fresh = [
+            i
+            for i in candidates
+            if hashes[i] not in cache
+            and (v.local(gs[i]).distance(m) <= 5 or v.local(gs[i]).intersects(access))
+        ]
+        if fresh:
+            for i, (info, _) in zip(fresh, measure_lots(K, gs[fresh])):
+                name = hashes[i]
+                cache[name] = dict(
+                    number=labels[name],
+                    bounds=band(gs[i]),
+                    cuts=info["clips"],
+                    retained_m2=info["retained_m2"],
+                    original_m2=info["original_m2"],
+                )
+        for i in candidates:
             raw = gs[i]
             part = v.local(raw)
             if part.distance(m) > 5 and not part.intersects(access):
                 continue
             name = hashes[i]
-            if name not in cache:
-                cuts = {}
-                for key, mask in masks.items():
-                    cut = v.local(sh.union_all(sh.intersection(mask.geometries[mask.query(raw)], raw)))
-                    if cut.area:
-                        cuts[key] = dict(
-                            m2=cut.area, width=width(cut), accepted=cut.buffer(-2.5).is_empty
-                        )
-                cache[name] = dict(number=labels[name], bounds=band(raw), cuts=cuts)
             other = m.difference(part) if name in own else m
             overlap = part.intersection(other)
             length = part.intersection(access).length
             if length:
                 used.append(part)
             stop = r["perimeter"].get(name, {}).get("stop")
-            if stop in masks and not any(not c["accepted"] for c in cache[name]["cuts"].values()):
-                stop = None
+            if stop in sources or not stop:
+                if any(not c["accepted"] for c in cache[name]["cuts"].values()):
+                    stop = "permitted remainder" if cache[name]["retained_m2"] else "no remainder"
+                elif stop in sources:
+                    stop = None
             rows[name] = dict(
                 cache[name],
                 member=name in own,

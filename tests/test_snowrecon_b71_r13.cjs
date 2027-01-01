@@ -23,6 +23,7 @@ async function test(engine, width) {
     await page.goto("https://local.test/snowrecon_b71_r13.html");
     await page.waitForSelector("body[data-ready=all]");
     assert.equal(await page.locator("#pick option").count(), 12);
+    assert.match(await page.innerText("#revised"), /replaces 136/);
     for (let i = 0; i < 12; i++) {
       await page.selectOption("#pick", String(i));
       assert.equal(await page.locator("svg polyline").count(), 4);
@@ -43,7 +44,8 @@ async function test(engine, width) {
         "mapped",
       ])
         assert(text.toLowerCase().includes(word), word);
-      if (i === 0) assert.match(text, /m² · .* m wide · accepted whole/);
+      if (i === 0)
+        assert.match(text, /m² · .* m wide · .* m deep · within allowance/);
       if (i === 11) assert(text.includes("0.4635334423620634"));
       assert(
         await page.evaluate(

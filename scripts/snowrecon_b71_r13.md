@@ -64,3 +64,17 @@ Run the Python modules with prefix `scripts/snowrecon_b71_r13_` in this order.
 
 The branch uses the existing Plot Swipe deck as a regression control only.
 The separate page contains no new lead, policy change or resort boundary.
+
+## Offline correction after #673
+
+Run snowrecon_b71_r13_permit.py after the historical report and the corrected
+lane 12 replay, with the same scratch and local cache. It rechecks the site
+unions and original cadastral members separately. Each of the 237 distinct
+lots gets the same per-source depth and width test as the census. Use the
+retained area for eligibility. The original access geometry still describes
+the physical crossing, which does not establish rights.
+
+The historical 30,547 shapes remain addressable. The superseded index links
+the 136 changed cases to the new geometry or exact screen result. The revised
+terrain counts include lane 12's new sets. Only newly complete tile lists
+require additional native replay. Missing keys and voids remain unresolved.

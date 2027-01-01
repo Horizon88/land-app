@@ -12,6 +12,46 @@ def load(name):
     return json.loads(Path(name + ".json").read_bytes())
 
 
+def audit(d):
+    import gzip
+
+    delta = d["correction"]
+    assert delta["memberHashes"] == 131857 and delta["overlap"] == 0
+    before = load(P[:-1] + "2")["correction"]
+    old = {r["shape"]: r for r in d["rows"]}
+    assert delta["updates"].keys() == before["pins"].keys()
+    counts = Counter()
+    touched = set()
+    for k, h in before["pins"].items():
+        data = Path(P[:-1] + "2_" + k + ".json.gz").read_bytes()
+        assert sha256(data).hexdigest() == h
+        town = json.loads(gzip.decompress(data))
+        touched.update(town["superseded"].keys() & old.keys())
+        extra = delta["updates"][k]
+        assert set(extra) <= {q["shape"] for q in town["cases"] if q.get("missing")}
+        for q in town["cases"]:
+            if q["shape"] in extra:
+                assert all(d["pins"][u] for u in q["keys"])
+            counts[extra.get(q["shape"], q)["verdict"]] += 1
+    assert counts == delta["outcomes"]
+    assert touched == delta["superseded"].keys() and len(touched) == 136
+    assert Counter(r["verdict"] for r in delta["superseded"].values()) == {
+        "unresolved (native coverage)": 98,
+        "unresolved (void)": 11,
+        "fail": 27,
+    }
+    assert all(
+        (old[h]["verdict"] == "fail") == (r["verdict"] == "fail") for h, r in delta["superseded"].items()
+    )
+    for site in d["sites"]:
+        for c in site["boundary"].values():
+            assert c["accepted"] and max(c["depth_m"], c["width_m"]) <= 5
+        for lot in site["land"]["lots"].values():
+            assert 0 <= lot["retained_m2"] <= lot["original_m2"] + 1e-5
+            if lot["member"]:
+                assert lot["retained_m2"] == lot["original_m2"]
+
+
 def check():
     stamp = sha256()
     for ext in (".html", ".json"):
@@ -22,8 +62,9 @@ def check():
             re.I,
         )
         stamp.update(raw)
-    assert stamp.hexdigest() == "f8550cea1d8e1ed03fd2cc4fc236e11372d0348ec0fe2d4c44a03fde68d360dc"
+    assert stamp.hexdigest() == "c474d158f39e15bde552e9a30d47cfec3d2b936b2b726b39ef6567b0cee55a2f"
     d = load(P)
+    audit(d)
     for p, h in d["sources"].items():
         assert sha256(Path(p).read_bytes()).hexdigest() == h
     assert d["minimumFreeBytes"] >= 6 * 2**30 and len(d["public"]) <= 60
@@ -87,7 +128,9 @@ def check():
         assert set(b["perimeter"]) <= x["land"]["lots"].keys()
         for t in x["land"]["lots"].values():
             for key, cut in t["cuts"].items():
-                assert cut["m2"] > 0 and cut["accepted"] == (cut["width"] <= 5)
+                assert cut["area_m2"] > 0 and cut["accepted"] == (
+                    max(cut["depth_m"], cut["width_m"]) <= 5
+                )
                 if cut["accepted"]:
                     assert t["eligibility"] != key
     expected = {
