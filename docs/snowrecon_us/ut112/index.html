@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah road access · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#152e31;font:16px/1.5 system-ui}header{background:#123739;color:white;padding:26px 5%}header div,nav,main{max-width:1000px;margin:auto}h1{font-size:clamp(28px,5vw,48px);margin:6px 0;letter-spacing:-.04em}h2{font-size:19px;line-height:1.35;margin:.5em 0}small{font-weight:650;letter-spacing:.09em}header small,header a{color:#a4e6ce}nav{display:flex;flex-wrap:wrap;gap:10px;padding:18px 12px;align-items:center}input{max-width:100%;flex:1;min-width:140px}main{display:grid;gap:14px;padding:0 12px 50px;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));align-items:start}article{border-radius:14px;background:white;padding:18px;overflow-wrap:anywhere;border:1px solid #d3dfd9}article small,a{color:#126252}p{margin:10px 0}.metric{font-variant-numeric:tabular-nums;font-size:20px;font-weight:650}details{font-size:14px;margin:14px 0}summary{cursor:pointer}button,input,select{font:inherit;color:inherit;background:white;padding:9px 13px;min-height:44px;border:1px solid #99b5aa;border-radius:8px}button{margin-right:7px;cursor:pointer}button[aria-pressed=true]{background:#145856;color:white}.held{border-top:5px solid #d38b31}.warn{color:#844908}strong{display:block}header p{max-width:60ch}
+</style>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; UTAH &nbsp; / &nbsp; 01 JAN 2027</small>
+<h1>Two Utah pairs on hold</h1>
+<p>Two terrain clears remain held. All 44 operating parcel checks are unresolved. The straight connectors measure proximity. Legal access and winter service remain unknown.</p>
+<a href="../../../data/ut112/ledger.md">Crossings and comparisons</a> · <a href="../../../data/ut112/README.md">Evidence</a></div></header>
+<nav><select aria-label="Show"><option>All</option><option>Pinned</option><option>Keep</option><option>Pass</option></select><span id="count"></span></nav>
+<main>Loading Utah evidence…</main>
+<script>
+const main=document.querySelector('main'),filter=document.querySelector('select');
+const prefs=JSON.parse(localStorage.getItem('ut112')||'{}');
+fetch('../../../data/ut112/cards.json').then(r=>r.json()).then(cards=>{
+ function render(){
+  main.replaceChildren();
+  for(const card of cards){
+   const k=card.key,m=prefs[k]||{},f=filter.value;
+   if(f!=='All'&&!m[f==='Pinned'?'Pin':f])continue;
+   const e=document.createElement('article'),[_,county,id]=k.split('|');
+   const line=(s,tag='p',cl='',parent=e)=>{const el=document.createElement(tag);el.textContent=s;el.className=cl;parent.append(el);return el};
+
+   const cache=county==='Cache',v=card.after;
+   e.className='held';
+   line(county+' · Rule 10 unresolved','small');
+   line(id.split('+').join(' + '),'h2');
+   line(cache?'Inside one recorded block':'Unmapped gap · 89.14694877777191 m','strong','warn');
+   line(v.road_m+' m to road','p','metric');
+   line(v.return_m+' m return · '+card.days+' days · 1 m replay unchanged');
+   line(cache?'Both buildings conflicting. Both high total assessments.':'CD-729 building conflicting. Neither high assessment. CD-727 matches the block but remains disconnected.');
+   line('Avalanche review unresolved. Sale and deed limits unknown.');
+   line('Nearest mapped operating features · '+Object.entries(card.distance).map(([k,v])=>k+' '+v.toFixed(2)+' m').join(' · '));
+   line(cache?'The named Powder Mountain boundary is 4,090.71 m away. A legacy Whisper Ridge polygon overlaps by 5.263 m² in SGID only.':'CD-727 has zero shared edge. State mapping conflicts with 8.197 m of the gap.');
+   line('Permit limits and indirect control remain unknown.');
+   if(cache){
+    const lots=line('','details');line('Five additions · capacity and access','summary','',lots);
+    for(const r of card.extensions)line(r.lot+' · '+r.days+' days · '+r.measured_m+' m return · '+r.road_m+' m to road · nearest qualifying gap '+r.nearest_m+' m · '+(r.flags.high_assessed_value===true?'high total':'density unknown')+' · building unknown','p','',lots);
+    const road=line('','details');line('Beyond the private connector','summary','',road);
+    for(const r of card.segments)line(r.kind+' · '+r.length_m+' m · county plow alignment '+r.plow_within12_m+' m · UDOT '+r.UDOT_within12_m+' m · rights and winter service unknown','p','',road);
+   }
+   line('Pair evidence ↗','a').href='../report-ready/'+(cache?'cache-16-012-0001-16-012-0004':'summit-cd728-729')+'.md';
+   const d=line('','details');line('Crossings from the stop ('+card.legs.length+')','summary','',d);
+   for(const l of card.legs)line(l.lot+' · '+l.length_m+' m · '+l.status+' '+(l.block||'')+' '+(l.public_layers||[]).join(', '),'p','',d);
+   const a=line('','details');line(card.comparisons.length+' unresolved comparisons','summary','',a);
+   for(const r of card.comparisons)line(r.area+' · '+r.county+' '+r.observation+' · '+r.reason+' · '+r.source+' · '+r.a+' · '+r.b+' · '+r.c,'p','',a);
+   const t=line('','details');line('Travel and terrain','summary','',t);
+   line('Floor '+v.floor_m+' m · '+v.n+' stations · r² '+v.r2+' · vertical '+card.vertical_m+' m','p','',t);
+   line('Distances in km · '+Object.entries(card.travel).map(([a,b])=>a+' '+b).join(' · '),'p','',t);
+   for(const label of ['Keep','Pass','Pin']){
+    const b=line(label,'button');b.setAttribute('aria-pressed',!!m[label]);
+    b.onclick=()=>{if(label!=='Pin')m[label==='Keep'?'Pass':'Keep']=false;m[label]=!m[label];prefs[k]=m;localStorage.setItem('ut112',JSON.stringify(prefs));render()};
+   }
+   main.append(e);
+  }
+  document.querySelector('#count').textContent=main.children.length+' layouts';
+ }
+ filter.onchange=render;render()
+}).catch(()=>main.textContent='Unable to load Utah evidence. Open the crossing table above.')
+</script></html>
