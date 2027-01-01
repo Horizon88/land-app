@@ -26,3 +26,27 @@ login, restricted maps or G空間. Count attempts, including failures.
 At most 1500 native keys, 100 road keys, 40 other public requests, two
 concurrent GSI requests, one network retry, no bypass, 6 GiB disk floor.
 No Hokkaido or Run 161 members. No changes to rankings or earlier products.
+
+## Offline replay after the public-land correction
+
+The request log records the actual batch. Its seed lookup omitted lane 6.
+Akinomiya in 湯沢市 had 199 cm at the attempted lift base. The corrected
+priority list places 61 keys for its 65 cases first. They remain missing.
+The correction is a counterfactual calculation and uses no extra requests.
+
+Run scripts/check_snowrecon_b71_r14.py from the repository root. This reads
+only published files and independently checks both orders. The lane 14
+browser test covers the panels. The lane 10 browser test covers Plot Swipe.
+
+For a full private replay start with the lane 12 and 13 scratch inventories,
+the pinned public response files and the original tile caches. The published
+responses and roads give the ordered used17 and used16 key lists. Restore
+the public array as public/log.json and retain the matching file names.
+Use the snowrecon_b71_r14_ scripts in this order, without fetch options.
+
+1. Run legacy, controls, discretion and remainders. The last step adds five
+   gain misses and 145 relief misses from the corrected footprints.
+2. Run queue and greedy. Plan records both the actual selection and the
+   corrected schedule. Run land, native and frontier on the recorded batch.
+3. Run access, photos and evidence, then report. Recheck the product hashes.
+   Each failed request stays in the log. No new downloads are needed.
