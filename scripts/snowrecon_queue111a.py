@@ -61,7 +61,7 @@ def records():
     )
 
 
-def request(url, params=None, span=None):
+def request(url, params=None, span=None, raw=False):
     before = shutil.disk_usage("/").free
     cap = span[1] - span[0] + 1 if span else 2**25
     if before < 6 * 2**30 or sum(x["bytes"] for x in records()) + cap > 2**30:
@@ -84,19 +84,19 @@ def request(url, params=None, span=None):
                     and len(buf) == cap
                 )
                 return buf, int(res.headers["Content-Range"].split("/")[-1])
-            return json.loads(buf)
+            return buf if raw else json.loads(buf)
     finally:
         with (W / "meter").open("a") as f:
             print(json.dumps(r), file=f)
 
 
-def geom():
+def geom(groups=None):
     folder = W / "lots"
     folder.mkdir(exist_ok=True)
     url = "https://gis.dnrc.mt.gov/arcgis/rest/services/DNRALL/Cadastral/FeatureServer/0/query"
     for k in dict.fromkeys(
         i
-        for group in [*E, *[Q[j][0] for j in range(91, 121)]]
+        for group in groups or [*E, *[Q[j][0] for j in range(91, 121)]]
         for i in group.split("+")
     ):
         path = folder / k
@@ -282,7 +282,7 @@ def distance(g, line):
     return transform(fwd, sh.Point(line[-1])).distance(roads)
 
 
-def layers():
+def layers(groups=None):
     import snowrecon_mt96_extension as ext
     from unittest.mock import patch
 
@@ -295,11 +295,11 @@ def layers():
     folder = W / "layer"
     folder.mkdir(exist_ok=True)
     for prefix in dict.fromkeys(
-        i[:6] for i in [*E, *[Q[j][0] for j in range(91, 121)]]
+        i[:6] for i in groups or [*E, *[Q[j][0] for j in range(91, 121)]]
     ):
         keys = {
             l
-            for k in [*E, *[Q[j][0] for j in range(91, 121)]]
+            for k in groups or [*E, *[Q[j][0] for j in range(91, 121)]]
             if k.startswith(prefix)
             for l in k.split("+")
             if not (folder / l).exists()
