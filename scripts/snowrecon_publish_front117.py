@@ -113,6 +113,7 @@ def results():
 
 
 def build():
+    import snowrecon_maps117 as maps
     data = results()
     groups = group()
     e = read(D / "east.json")
@@ -151,7 +152,7 @@ def build():
         "# West Mountains · all 15 returns below 150 m",
         "Valley County, Idaho · 1 January 2027",
         "The longest native return drops 117.040771484375 m, short by 32.959228515625 m. It starts 132.8535741611597 m above the local floor and ends 160.34522267072253 m from a mapped route. No layout qualifies for discretion.",
-        " · ".join(pins) + " · [MT-O19 freeze](../report-ready/mt-o19-native.html)",
+        maps.links("front117") + " · Grant groups have no group deck row in this inventory. · " + " · ".join(pins) + " · [MT-O19 freeze](../report-ready/mt-o19-native.html)",
         "## Boise and West Mountains queue",
         table(
             ["County", "Reviewed", "Prior corridor", "Queued", "Measured"],
@@ -270,7 +271,7 @@ def build():
             "<!--body-->", "\n".join(map(render, pieces[4:]))
         )
     )
-
+    maps.install(D / "index.html")
 
 if __name__ == "__main__":
     for op in sys.argv[1:]:

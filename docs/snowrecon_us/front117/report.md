@@ -4,7 +4,7 @@ Valley County, Idaho · 1 January 2027
 
 The longest native return drops 117.040771484375 m, short by 32.959228515625 m. It starts 132.8535741611597 m above the local floor and ends 160.34522267072253 m from a mapped route. No layout qualifies for discretion.
 
-[Base 14](https://www.google.com/maps?q=44.4790775433869,-115.86600376236994) · [Return head 14](https://www.google.com/maps?q=44.47877638730276,-115.86287857984723) · [Base 16](https://www.google.com/maps?q=44.6103045975096,-115.9710928493955) · [Return head 16](https://www.google.com/maps?q=44.608050375341186,-115.96969599419677) · [MT-O19 freeze](../report-ready/mt-o19-native.html)
+[Back to map viewer](../../index.html#snowrecon) · [Idaho rank 6 · Open on map](../../index.html?plot=D-us-front117-rank-6#snowrecon-dossier-us-front117) · [Idaho rank 16 · Open on map](../../index.html?plot=D-us-front117-rank-16#snowrecon-dossier-us-front117) · Grant groups have no group deck row in this inventory. · [Base 14](https://www.google.com/maps?q=44.4790775433869,-115.86600376236994) · [Return head 14](https://www.google.com/maps?q=44.47877638730276,-115.86287857984723) · [Base 16](https://www.google.com/maps?q=44.6103045975096,-115.9710928493955) · [Return head 16](https://www.google.com/maps?q=44.608050375341186,-115.96969599419677) · [MT-O19 freeze](../report-ready/mt-o19-native.html)
 
 ## Boise and West Mountains queue
 

@@ -171,6 +171,7 @@ def figure():
 
 
 def build():
+    import snowrecon_maps117 as maps
     data = read(D / "comparison.json")
     pair = data["1"]
     fit = read(D / "floor.json")
@@ -181,7 +182,7 @@ def build():
         + "; open: boundary survey, legal access, winter service, avalanche review, permit boundary, indirect control, deed limits and sale",
         "Ravalli County · Montana · O19-A · 1 January 2027",
         "Frozen after free public checks. The primary layout 10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.",
-        f"[Base pin](https://www.google.com/maps?q={p['bottom'][1]},{p['bottom'][0]}) · [Return head](https://www.google.com/maps?q={p['head'][1]},{p['head'][0]}) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)",
+        maps.links("mt-o19-native") + " · " + f"[Base pin](https://www.google.com/maps?q={p['bottom'][1]},{p['bottom'][0]}) · [Return head](https://www.google.com/maps?q={p['head'][1]},{p['head'][0]}) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)",
         "## The smallest block and the higher-capacity triple",
         "Both short tracks are on 15. It has 12.617233908728773% below 15°, versus 5.613274587833997% on 14. Lot 14 adds the summit. As at Sweet Grass the two roles are judged together. The [prior neighbour checks](mt-o19-survey.md) found a shared edge of 808.0937028010154 m. The point contact of 14 with 10 cannot connect them by itself.",
         "The [six retained footprints](o19/basin/retained.json) are connected. All six lots matched one recorded block in memory. The [source measurements](o19/basin/upper-boundary.json) reproduce #703. On 14, PAD-US depth / width are 14.543943302286731 / 14.544010113868987 m and SMA 14.183717168605307 / 14.231906396317072 m. On 15, PAD-US reaches 6.027028977097258 / 6.0274863683827595 m. Each oversized part alone was trimmed. The smaller state overlaps and SMA on 15 remain. The survey question stays open.",
@@ -376,7 +377,7 @@ def build():
         .replace("<!--body-->", figure() + "\n".join(blocks[4:]))
         .replace("<h2>Ravalli Q03", '<h2 id="floor">Ravalli Q03')
     )
-
+    maps.install(note.with_suffix(".html"))
 
 if __name__ == "__main__":
     for op in sys.argv[1:]:

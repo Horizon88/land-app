@@ -2,6 +2,29 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('docs');
+async function followPlots(page, expected) {
+  await page.waitForSelector('.dossier[data-ready="true"]')
+  const links = await page.locator('a.plot-open').evaluateAll(as=>as.map(a=>a.href))
+  for(const key of expected) assert(links.some(url=>url.includes('plot=D-us-'+key+'#')),key)
+  if(page.viewportSize().width!==390)return
+  const viewer=await page.context().browser().newPage({viewport:page.viewportSize()})
+  await viewer.route('**/*',route=>{
+    const u=new URL(route.request().url())
+    if(u.host!=='land.test')return route.abort()
+    const file=path.resolve(root,'.'+decodeURIComponent(u.pathname))
+    if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404})
+    return route.fulfill({path:file})
+  })
+  for(const href of new Set(links)){
+    const url=new URL(href),id=url.searchParams.get('plot')
+    await viewer.goto('about:blank')
+    await viewer.goto(href)
+    assert.equal(await viewer.locator('#snowRegionTab').inputValue(),url.hash.slice('#snowrecon-'.length))
+    assert((await viewer.locator('.snow-progress').textContent()).includes(id),id)
+    console.log('Opened',id)
+  }
+  await viewer.close()
+}
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -48,6 +71,7 @@ const root=path.resolve('docs');
       assert.equal(await first.getByRole('button',{name:'Pass'}).getAttribute('aria-pressed'),'true')
       for(const u of await page.locator('a').evaluateAll(as=>as.map(a=>a.href).filter(x=>x.startsWith('https://land.test'))))assert.equal(await page.evaluate(async u=>(await fetch(u)).status,u),200)
       assert.match(await page.locator('body').innerText(),/free_sources_exhausted/)
+      await followPlots(page,['mt-o19-native-primary','mt-o19-native-triple'])
       await page.getByText('Idaho continuation').click()
       assert.match(await page.locator('article').innerText(),/117.040771484375 m/)
       assert.equal(await page.locator('table').nth(1).locator('tbody tr').count(),15)
@@ -57,6 +81,7 @@ const root=path.resolve('docs');
       await page.reload()
       assert.equal(await page.getByRole('button',{name:'Pass'}).getAttribute('aria-pressed'),'true')
       for(const u of await page.locator('a').evaluateAll(as=>as.map(a=>a.href).filter(x=>x.startsWith('https://land.test'))))assert.equal(await page.evaluate(async u=>(await fetch(u)).status,u),200)
+      await followPlots(page,['front117-rank-6','front117-rank-16'])
       assert.deepEqual(errors,[])
       console.log(width,'ok')
       await page.close()

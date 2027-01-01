@@ -4,7 +4,7 @@ Ravalli County · Montana · O19-A · 1 January 2027
 
 Frozen after free public checks. The primary layout 10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.
 
-[Base pin](https://www.google.com/maps?q=46.618113149809176,-113.85640817673554) · [Return head](https://www.google.com/maps?q=46.61827333355912,-113.84999028006011) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)
+[Back to map viewer](../../index.html#snowrecon) · [MT-O19 primary · Open on map](../../index.html?plot=D-us-mt-o19-native-primary#snowrecon-dossier-us-mt-o19-native) · [Preferred triple · Open on map](../../index.html?plot=D-us-mt-o19-native-triple#snowrecon-dossier-us-mt-o19-native) · [Base pin](https://www.google.com/maps?q=46.618113149809176,-113.85640817673554) · [Return head](https://www.google.com/maps?q=46.61827333355912,-113.84999028006011) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)
 
 ## Capacity choice · 10 + 11 + 14 + 15 + N7
 
