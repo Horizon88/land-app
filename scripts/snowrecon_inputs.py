@@ -174,6 +174,9 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
 SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
+B71_R7 = "docs/snowrecon_b71_r7.json"
+B71_R7_LEDGER = "docs/snowrecon_b71_r7_ledger.json"
+B71_R7_ARCHIVES = "docs/snowrecon_b71_r7_archives.json"
 B71_R6 = "docs/snowrecon_b71_r6.json"
 B71_R6_CENSUS = "docs/snowrecon_b71_r6_census.json"
 HOK_B71_R5 = "docs/snowrecon_hok_b71_r5.json"
@@ -383,6 +386,12 @@ PRODUCTS = {
     SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
                      "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
                      "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
+    B71_R7: ((B71_R7_LEDGER, "scripts/snowrecon_b71_r7_report.py"), "b71_r7_report.py"),
+    B71_R7_LEDGER: ((B71_R6, B71_R7_ARCHIVES, "scripts/snowrecon_b71_r7.md",
+                     "scripts/snowrecon_b71_r7_scope.json",
+                     *(f"scripts/snowrecon_b71_r7_{k}.py" for k in
+                       ("archives","scope","measure","tiles","land","cover","road","snow","report","controls"))),
+                    "b71_r7_report.py"),
     B71_R6: ((B71_R6_CENSUS, "scripts/snowrecon_b71_r6.md", "scripts/snowrecon_b71_r6_scope.json",
               "scripts/snowrecon_b71_r6.py", "scripts/snowrecon_b71_r6_status.py",
               "scripts/snowrecon_b71_r6_measure.py", "scripts/snowrecon_b71_r6_land.py",

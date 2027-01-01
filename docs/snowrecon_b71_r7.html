@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Former ski terrain · SnowRecon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 820px;
+      padding: 18px;
+      background: #f5f6ef;
+      color: #172f33;
+      font: 16px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+    header {
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #526461;
+    }
+    section,
+    details {
+      padding: 14px;
+      background: white;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    a {
+      color: #056569;
+    }
+    select,
+    button {
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #b7c8c6;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      width: auto;
+      margin: 2px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #173f43;
+      color: white;
+    }
+    svg {
+      background: #ecf1f0;
+      width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    li {
+      margin-bottom: 7px;
+    }
+    small {
+      color: #506565;
+    }
+    ol,
+    ul {
+      padding-left: 22px;
+    }
+    #summary {
+      font-weight: 650;
+    }
+    path {
+      vector-effect: non-scaling-stroke;
+    }
+    #key {
+      border-left: 5px solid;
+      padding-left: 10px;
+    }
+  </style>
+  <header>SnowRecon / Japan · Survey 07</header>
+  <h1>How much of the hill fits?</h1>
+  <p id="counts"></p>
+  <label for="pick">Explore a search area</label
+  ><select id="pick"></select>
+  <section>
+    <h2 id="title"></h2>
+    <p id="key"></p>
+    <p id="summary"></p>
+    <a id="open">Open in Plot Swipe →</a>
+    <svg
+      viewBox="0 0 600 410"
+      role="img"
+      aria-label="Survey window and mapped features, north up"
+    ></svg>
+    <div id="buttons"></div>
+    <p id="hint"></p>
+    <small
+      >North up · dashed search window · teal remaining land · red exclusions ·
+      orange lift · purple return · blue confirmed road. The road segment shows
+      proximity only. Access rights and winter plowing are unknown.</small
+    >
+    <div id="facts"></div>
+    <a id="prior">Closure evidence and original map →</a>
+  </section>
+  <details open>
+    <summary>Land removed and remaining</summary>
+    <div id="land"></div>
+  </details>
+  <details>
+    <summary>Lift and return measurements</summary>
+    <div id="lines"></div>
+  </details>
+  <details>
+    <summary>Resorts, buildings and access</summary>
+    <div id="checks"></div>
+  </details>
+  <details>
+    <summary>Getting there · straight line from mapped centre</summary>
+    <ul id="travel"></ul>
+    Road travel distances unknown.
+  </details>
+  <details>
+    <summary>All windows by relative shortfall</summary>
+    <p>
+      Known misses are ordered by the fraction of the limiting threshold missed.
+      Different tests use different units. Missing terrain and wholly excluded
+      areas come last.
+    </p>
+    <ol id="rank"></ol>
+  </details>
+  <details>
+    <summary>Archive decisions · 119 municipalities</summary>
+    <p>
+      45 windows now have matching archives, seven have unverified local files
+      and 141 lack local files. Only one cleared the terrain tests, and its
+      archive was already available. No additional fetch recommended.
+    </p>
+    <div id="archive"></div>
+  </details>
+  <details>
+    <summary>Methods, budgets and data</summary>
+    <p>
+      The original OpenSkiMap shapes include 153 point-only records. A 50 m
+      circle cannot fit a 300 m lift. These results describe the mapped window
+      only. The 10 m inset bound is the diameter of its largest remaining
+      connected part by span. Land losses are sequential, so overlaps are
+      counted once.
+    </p>
+    <p>
+      Hokkaido uses G02-12. Honshu uses G02-22 v2. Only a tested lift base can
+      clear the terrain gates. Other distances and snow values describe the
+      mapped centre or station. Missing DEM1A pixels are never filled. Return
+      tests require 12 of 16 votes, median 150 m and p25 135 m. A single deficit
+      of at most 5 m requires all other gates. The 145 m relief ceiling already
+      includes that allowance.
+    </p>
+    <p>
+      1,107 new DEM1A keys and 300 road keys. Public roads use GSI gate classes
+      only. The closest distance is proven for 37 selected points. The rest show
+      bounds from the nearest untested tile. No access is inferred from a track.
+      No registry activity or grouping by title. US diligence and lidar rules
+      apply to US sites only.
+    </p>
+    <p>
+      Archive matches require the filename, byte count and SHA-256 together. The
+      local scan reported 647 diagnostics on inaccessible or changing paths.
+      Missing means no readable local match was found.
+    </p>
+    <a href="snowrecon_b71_r7.json">Results</a> ·
+    <a href="snowrecon_b71_r7_archives.json">Archive pins</a> ·
+    <a href="snowrecon_b71_r7_ledger.json">Native trials and source hashes</a>
+  </details>
+  <p>
+    These archives would need G空間. Whether to fetch them is Edmund's call.
+  </p>
+  <script type="module">
+    import { describe, caveat } from "./snowrecon_b71_r7.js";
+    const $ = (id) => document.getElementById(id),
+      add = (parent, tag, value) => {
+        const el = document.createElement(tag);
+        el.textContent = value;
+        parent.append(el);
+        return el;
+      };
+    const [data, old, archive] = await Promise.all(
+      ["b71_r7", "b71_r6", "b71_r7_archives"].map((k) =>
+        fetch("snowrecon_" + k + ".json").then((r) => r.json()),
+      ),
+    );
+    const byId = new Map(data.rows.map((d) => [d.id, d])),
+      seeds = new Map(old.cards.map((x) => [x.id, x]));
+    $("counts").textContent =
+      "193 windows · 147 failed a gate · 30 fully masked · 15 unresolved. One hill cleared the terrain checks but failed lot cover. No passes or leads.";
+    for (const d of data.rows)
+      add($("pick"), "option", seeds.get(d.id).name + " · " + d.verdict).value =
+        d.id;
+    for (const k of data.ranking) {
+      const d = byId.get(k),
+        x = seeds.get(k),
+        li = add($("rank"), "li", "");
+      add(
+        li,
+        "a",
+        x.name +
+          " · " +
+          (x.pref === "01"
+            ? x.band * 10 + "–" + (x.band * 10 + 10) + " km"
+            : "JP-" + x.pref),
+      ).href = "#" + k;
+      add(
+        li,
+        "div",
+        d.cover
+          ? "No lot cover"
+          : d.reason +
+              (d.margin != null
+                ? " · " +
+                  d.margin +
+                  d.unit +
+                  " (" +
+                  (100 * d.relative).toFixed(3) +
+                  "%)"
+                : ""),
+      );
+    }
+    for (const [k, t] of Object.entries(archive.towns).sort()) {
+      const best = data.ranking.find((i) => t.ids.includes(i));
+      add(
+        $("archive"),
+        "a",
+        k +
+          " " +
+          t.name +
+          " · " +
+          t.ids.length +
+          " · " +
+          byId.get(best).verdict,
+      ).href = "#" + best;
+      add(
+        $("archive"),
+        "p",
+        t.status +
+          " · " +
+          (t.choices
+            .map(
+              (f) =>
+                f +
+                " · " +
+                (archive.pins[f]?.find((p) => p.size)?.size || "unknown") +
+                " bytes",
+            )
+            .join(" / ") || "file and size unknown"),
+      );
+    }
+    function render() {
+      const d = byId.get(location.hash.slice(1)) || byId.get(data.ranking[0]),
+        x = seeds.get(d.id),
+        r = d.road;
+      const color = d.cover
+        ? "#066456"
+        : d.verdict === "fail"
+          ? "#b83a2e"
+          : d.verdict === "no remaining footprint"
+            ? "#535b61"
+            : "#996303";
+      for (const k of [
+        "buttons",
+        "hint",
+        "land",
+        "checks",
+        "travel",
+        "facts",
+        "lines",
+      ])
+        $(k).replaceChildren();
+      $("pick").value = d.id;
+      $("title").textContent = x.name;
+      $("key").style.borderColor = color;
+      $("key").textContent = d.verdict + " · " + caveat;
+      const [, summary, ...facts] = describe(d);
+      $("summary").textContent = summary;
+      for (const s of facts) add($("facts"), "p", s);
+      $("open").href =
+        "index.html?plot=" +
+        d.id +
+        "#snowrecon-" +
+        (x.pref === "01" ? "hok-b71" : "b71-formerski");
+      $("prior").href = "snowrecon_b71_r6.html#" + d.id;
+      add(
+        $("land"),
+        "p",
+        "Window · " +
+          d.land.original +
+          " ha. Remaining · " +
+          d.land.ha +
+          " ha.",
+      );
+      for (const [name, v] of Object.entries(d.land.layers))
+        add($("land"), "p", name + " · " + v.ha + " ha removed");
+      if (Math.abs(d.land.projectionResidualM2) > 0.000001)
+        add(
+          $("land"),
+          "p",
+          "Projecting split edges leaves a rounding difference of " +
+            d.land.projectionResidualM2 +
+            " m². The original map pieces fit together without gaps or overlap.",
+        );
+      if (d.cover)
+        add(
+          $("land"),
+          "p",
+          d.cover.alignments +
+            " qualifying lines checked against " +
+            d.cover.archiveLots +
+            " archive lots. " +
+            d.cover.members +
+            " intersecting lots, " +
+            d.cover.eligible +
+            " eligible, " +
+            (d.cover.contacts - d.cover.members) +
+            " additional neighbours within 5 m. The selected route leaves " +
+            d.cover.selected.outsideAllM +
+            " m of return and " +
+            d.cover.selected.liftGapM2 +
+            " m² of lift corridor outside eligible coverage.",
+        );
+      add(
+        $("lines"),
+        "p",
+        d.pixels
+          ? d.valid + " of " + d.pixels + " DEM1A pixels measured."
+          : "No remaining area.",
+      );
+      if (d.fit)
+        add(
+          $("lines"),
+          "p",
+          (d.fit.profiled ?? 0) +
+            " profiles · " +
+            (d.fit.fit_count ?? 0) +
+            " fits" +
+            (d.fit.capped
+              ? " · 1,000-line cap, " + (d.fit.fit_count - 1000) + " omitted."
+              : ""),
+        );
+      for (const h of d.historic)
+        add(
+          $("lines"),
+          "p",
+          "Historical lift · " +
+            (h.length_m ?? h.length) +
+            " m · " +
+            (h.reason || "fits") +
+            " · cross-slope " +
+            (h.cross_deg ?? "unknown") +
+            "° · " +
+            (h.outside_m ?? "unknown") +
+            " m outside inset",
+        );
+      if (d.vote)
+        add(
+          $("lines"),
+          "p",
+          "16 return drops in metres · " + d.vote.drops.join(", "),
+        );
+      add(
+        $("checks"),
+        "p",
+        x.classification +
+          " · " +
+          x.note +
+          " Current title, club use, sale, assessed value and resort subdivision history unknown. " +
+          (d.cover
+            ? "No building or derelict lodge overlap found in the cached OSM closed-way screen."
+            : "Building status unknown."),
+      );
+      add(
+        $("checks"),
+        "p",
+        "View · " +
+          (x.view ? x.view.clear.join(", ") || "no clear target" : "unknown"),
+      );
+      add(
+        $("checks"),
+        "p",
+        x.near.length + " operating areas mapped within 15 km",
+      );
+      for (const a of x.near)
+        add($("checks"), "p", (a.name || a.id) + " · " + a.m + " m");
+      for (const [k, [n, km]] of Object.entries(x.travel))
+        add($("travel"), "li", k + " · " + n + " · " + km.toFixed(1) + " km");
+      const svg = document.querySelector("svg");
+      svg.replaceChildren();
+      const paths = (g) =>
+        g.type === "Point"
+          ? [[g.coordinates]]
+          : g.type === "LineString"
+            ? [g.coordinates]
+            : g.type === "MultiPolygon"
+              ? g.coordinates.flat()
+              : g.coordinates;
+      const coords = paths(x.window)
+          .flat()
+          .concat(r.point ? [r.point] : []),
+        c = Math.cos((x.point[1] * Math.PI) / 180),
+        xs = coords.map((p) => p[0]),
+        ys = coords.map((p) => p[1]),
+        left = Math.min(...xs),
+        right = Math.max(...xs),
+        bottom = Math.min(...ys),
+        top = Math.max(...ys),
+        scale = Math.min(550 / ((right - left) * c), 365 / (top - bottom));
+      function layer(name, items, message) {
+        const g = document.createElementNS(svg.namespaceURI, "g");
+        svg.append(g);
+        g.id = "g" + name;
+        for (const [geom, col, dash] of items)
+          for (const line of paths(geom)) {
+            const e = document.createElementNS(svg.namespaceURI, "path");
+            g.append(e);
+            e.setAttribute(
+              "d",
+              line
+                .map(
+                  ([a, b], i) =>
+                    (i ? "L" : "M") +
+                    (300 + (a - (left + right) / 2) * c * scale) +
+                    " " +
+                    (205 - (b - (top + bottom) / 2) * scale),
+                )
+                .join(" ") + (line.length === 1 ? "h1" : ""),
+            );
+            e.setAttribute("stroke", col);
+            e.setAttribute("stroke-width", name === "Lots" ? 1 : 3);
+            e.setAttribute("stroke-linecap", "round");
+            e.setAttribute(
+              "fill",
+              geom.type.includes("Polygon") && !dash ? col : "none",
+            );
+            e.setAttribute("fill-opacity", ".14");
+            if (dash) e.setAttribute("stroke-dasharray", "6 4");
+          }
+        const btn = add($("buttons"), "button", name);
+        btn.setAttribute("aria-pressed", "true");
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", String(!g.style.display));
+          $("hint").textContent = message;
+        };
+      }
+      layer(
+        "Footprint",
+        d.land.geometry ? [[d.land.geometry, "#188c83"]] : [],
+        d.land.ha + " ha remaining",
+      );
+      layer(
+        "Stop",
+        Object.values(d.land.layers)
+          .filter((t) => t.geometry)
+          .map((t) => [t.geometry, "#b83a2e"]),
+        "See the land table for losses by layer.",
+      );
+      layer(
+        "Seed",
+        [
+          [x.geometry, color],
+          [x.window, color, true],
+        ],
+        d.verdict,
+      );
+      const lift = d.lift || d.fit?.attempt;
+      const line = (coordinates, col) => [
+        { type: "LineString", coordinates },
+        col,
+      ];
+      layer(
+        "Line",
+        [
+          ...x.lifts.map((t) => [t.geometry, "#945e20", true]),
+          ...(lift?.line ? [line(lift.line, "#dd6704")] : []),
+        ],
+        "Dashed former lifts and selected or rejected lift.",
+      );
+      layer(
+        "Return",
+        d.vote?.reference?.length ? [line(d.vote.reference, "#6636aa")] : [],
+        "3 m reference return where available.",
+      );
+      layer(
+        "Road",
+        r.geometry
+          ? [
+              [r.geometry, "#075cce"],
+              [{ type: "Point", coordinates: r.point }, "#075cce"],
+            ]
+          : [],
+        r.exact
+          ? "Nearest confirmed public road"
+          : "Budget-limited road check. See bounds below.",
+      );
+      layer(
+        "Runout",
+        [],
+        "Avalanche runout was not modelled. No site passed the lot check.",
+      );
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = () => {
+      render();
+      window.scrollTo(0, 0);
+    };
+    render();
+  </script>
+</html>
