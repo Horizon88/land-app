@@ -174,6 +174,9 @@ SKITHROUGH_PREVIEW = "docs/snowrecon_skithrough_preview.json"
 SKITHROUGH_PREVIEW_PACKET = "data/snowrecon_handoff_skithrough_preview.csv"
 CRB = "docs/snowrecon_crb.json"
 SNOW_OBS_R141 = "data/snowrecon_r141_observations.json"
+HOK_B71_R4_LEDGER = "docs/snowrecon_hok_b71_r4_ledger.json"
+HOK_B71_R4 = "docs/snowrecon_hok_b71_r4.json"
+HOK_B71_R4_CENSUS = "docs/snowrecon_hok_b71_r4_census.json"
 HOK_B71_R3 = "docs/snowrecon_hok_b71_r3.json"
 HOK_B71_R3_LEDGER = "docs/snowrecon_hok_b71_r3_ledger.json"
 HOK_B71_R2 = "docs/snowrecon_hok_b71_r2.json"
@@ -370,6 +373,15 @@ PRODUCTS = {
     SNOW_OBS_R141: ((MESH, G02_22, "docs/snowrecon_snow_r141_method.md",
                      "scripts/snowrecon_snow_r141.py", "scripts/snowrecon_opportunity.py",
                      "scripts/snowrecon_snowline.py"), "snow_r141.py --observations"),
+    HOK_B71_R4: ((HOK_B71_R4_LEDGER,"scripts/snowrecon_access_sources.json","scripts/snowrecon_hok_b71_r4_report.py"), "hok_b71_r4_report.py build"),
+    HOK_B71_R4_LEDGER: ((HOK_B71_R4_CENSUS,"scripts/snowrecon_hok_b71_r4_measure.py",
+                         "scripts/snowrecon_hok_b71_r4_report.py","scripts/snowrecon_r146.cpp",
+                         "scripts/snowrecon_r145_measure.py","scripts/snowrecon_otaru_r143.py",
+                         "scripts/snowrecon_crb.cpp","scripts/snowrecon_hok_b71_r2_measure.py"), "hok_b71_r4_report.py build"),
+    HOK_B71_R4_CENSUS: ((HOK_B71_R3,HOK_B71_R3_LEDGER,HOK_B71_R2,HOK_B71,HOK_B71_CENSUS,
+                         "scripts/snowrecon_hok_b71_r4_scope.json","scripts/snowrecon_hok_b71_r4_scope.py",
+                         "scripts/snowrecon_hok_b71_r4.md","scripts/snowrecon_hok_b71_r4.py",
+                         "scripts/snowrecon_hok_b71_r4.cpp","scripts/snowrecon_hok_b71_r3.py"), "hok_b71_r4.py census4"),
     HOK_B71_R3: ((HOK_B71_R3_LEDGER,"scripts/snowrecon_access_sources.json"), "hok_b71_r3.py build"),
     HOK_B71_R3_LEDGER: ((HOK_B71_R2, HOK_B71_R2_LEDGER, HOK_B71, HOK_B71_CENSUS, R145_CENSUS,
                         "scripts/snowrecon_hok_b71_r3_scope.json","scripts/snowrecon_hok_b71_r3_scope.py",

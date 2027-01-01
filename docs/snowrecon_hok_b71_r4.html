@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hokkaido · Eligible land and road review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0c1c26;
+      color: #e2edf2;
+      font: 16px/1.5 system-ui;
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    small,
+    a,
+    summary,
+    header {
+      color: #7ee3cd;
+    }
+    header {
+      letter-spacing: 0.13em;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #507082;
+      background: #183544;
+      color: white;
+      padding: 9px;
+      border-radius: 7px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    nav {
+      margin: 10px 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    svg {
+      background: #132c38;
+      width: 100%;
+      border-radius: 12px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    section > * {
+      min-width: 0;
+    }
+    article,
+    details {
+      border-top: 1px solid #36515e;
+      padding: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      margin: 0.5rem 0 1rem;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 9px;
+      text-align: left;
+      border-bottom: 1px solid #36515e;
+      min-width: 110px;
+      overflow-wrap: normal;
+    }
+    td:first-child,
+    th:first-child {
+      position: sticky;
+      left: 0;
+      background: #0c1c26;
+      min-width: 64px;
+    }
+    #summary {
+      font-size: 14px;
+    }
+    #summary p {
+      margin: 0 0 8px;
+    }
+    footer {
+      font-size: 1.2rem;
+      margin: 24px 0;
+      color: #ffe693;
+    }
+    @media (max-width: 710px) {
+      section {
+        display: block;
+      }
+      body {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+    .map {
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+    @media (max-width: 710px) {
+      .map {
+        position: static;
+      }
+    }
+    #summary strong,
+    h1 em {
+      color: #ffe693;
+      font-style: normal;
+    }
+    button {
+      border-bottom: 3px solid var(--color);
+    }
+    #open {
+      display: inline-block;
+      padding: 10px 0;
+      font-weight: 700;
+    }
+  </style>
+  <header>SNOWRECON / HOKKAIDO · B71 / 04</header>
+  <h1>Two blocks clear the terrain checks. <em>Both need road review.</em></h1>
+  <p>
+    No passes or leads. Seven overlapping lot sets in two blocks miss the public
+    road limit. Two more sets miss both return and road. The three maps show the
+    single lot, the smallest qualifying Rusutsu cover and the closest road
+    option.
+  </p>
+  <select id="pick" aria-label="Site"></select>
+  <section>
+    <div class="map">
+      <nav aria-label="Layers"></nav>
+      <svg
+        viewBox="0 0 530 450"
+        aria-label="North up. Terrain, cadastral boundaries and access"
+        role="img"
+      ></svg>
+      <button id="zoom">Show full approach</button>
+      <a id="open">Open in Plot Swipe →</a>
+      <p>
+        North up · The dot marks the base. The dashed line is the coarse return
+        used for ordering. The red line traces the longest potential avalanche
+        path to the return.
+      </p>
+    </div>
+    <article id="summary"></article>
+  </section>
+  <h2>All nine covers</h2>
+  <p>
+    Each route was replayed inside its own lots. The road gate is 1,000 m. A
+    return can use one shortfall of at most 5 m only if every other check
+    passes. Overlapping alternatives are not independent finds.
+  </p>
+  <div class="scroll" id="all"></div>
+  <h2>Where the search stopped</h2>
+  <div id="funnel"></div>
+  <details>
+    <summary>Ten closest return misses · replayed</summary>
+    <div id="miss" class="scroll"></div>
+  </details>
+  <details>
+    <summary>Steep terrain by first stop</summary>
+    <p>
+      Approximate hectares on 15–35° slopes within 40 km. Each 30 m cell centre
+      counts once. Holds and prior claims are applied before land-use stops.
+    </p>
+    <div id="loss"></div>
+  </details>
+  <p>
+    小樽 stays on wait and 伊達 on hold. Seven prior 洞爺湖町 routes still fail
+    at 91 cm. The earlier 9,408 lines had no eligible cover. Their terrain was
+    not fetched.
+  </p>
+  <a href="snowrecon_hok_b71_r4_census.json"
+    >Block census and coarse estimates</a
+  >
+  ·
+  <a href="snowrecon_hok_b71_r4_ledger.json">Measurements and deferred queue</a>
+  ·
+  <a href="snowrecon_hok_b71_r4.json">Dossiers</a>
+  <script type="module">
+    import { travel } from "./snowrecon_hok_b71_r2.js";
+    const d = await (await fetch("snowrecon_hok_b71_r4.json")).json(),
+      $ = (s) => document.querySelector(s),
+      pick = $("#pick"),
+      fmt = (n) => n.toLocaleString("en"),
+      by = (id) => d.covers.find((x) => x.id === id);
+    function table(id, headers, rows) {
+      const t = document.createElement("table");
+      for (const values of [headers, ...rows]) {
+        const row = t.insertRow();
+        for (const v of values) row.insertCell().textContent = v;
+      }
+      $(id).replaceChildren(t);
+    }
+    table(
+      "#all",
+      [
+        "ID",
+        "Lots",
+        "Outcome",
+        "Median m",
+        "p25 m",
+        "Median minus 150 m",
+        "Road m",
+        "Over by m",
+      ],
+      d.covers.map((x) => [
+        x.id.slice(0, 8),
+        x.group.length,
+        x.status === "road review" ? x.status : "fail · return and road",
+        x.trial.median,
+        x.trial.p25,
+        x.trial.median - 150,
+        x.road.m,
+        x.road.m - 1000,
+      ]),
+    );
+    table(
+      "#miss",
+      ["Block", "Median m", "p25 m", "Short m", "Votes"],
+      Object.entries(d.misses)
+        .sort((a, b) => b[1].margin - a[1].margin)
+        .map(([i, t]) => [i, t.median, t.p25, -t.margin, t.votes]),
+    );
+    table(
+      "#loss",
+      ["Screen", "ha"],
+      Object.entries(d.loss).map(([k, n]) => [k, (n * 0.09).toFixed(2)]),
+    );
+    const total = Object.values(d.stages).reduce((a, b) => a + b);
+    $("#funnel").textContent =
+      total +
+      " blocks reached the native queue within the 3,000 new DEM1A and " +
+      d.newRoad +
+      " new road keys used. " +
+      Object.entries(d.stages)
+        .map(([k, n]) => n + " " + k)
+        .join(" · ") +
+      ". " +
+      fmt(d.deferred) +
+      " deferred at budget, including " +
+      d.extra +
+      " with partial cache-only work. No coarse miss was treated as a rejection. All fitting lines were retained in the ordered search. See the ledger for exact counts.";
+    for (const c of d.cards) {
+      const x = by(c.id);
+      pick.add(
+        new Option(
+          x.town + " · " + x.group.length + " lots · " + c.id.slice(0, 8),
+          c.id,
+        ),
+      );
+    }
+    const colors = {
+      Block: "#597585",
+      Bound: "#baa5ed",
+      Cover: "#fbf9ed",
+      Lift: "#ffbb59",
+      Return: "#47edbc",
+      Cat: "#62baff",
+      Road: "#d4ec87",
+      Runout: "#ff716a",
+    };
+    let full = false;
+    function draw() {
+      const c = d.cards.find((c) => c.id === pick.value),
+        x = by(c.id),
+        h = x.terrain,
+        t = x.trial,
+        p = t.base.point;
+      const rings = (g) =>
+        g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+      const layers = {
+        Block: rings(c.block),
+        Bound: [c.bound],
+        Cover: x.members.flatMap(rings),
+        Lift: [x.lift.line],
+        Return: [t.reference],
+        Cat: [h.cat.path],
+        Road: [h.access.path, [p, x.road.point]],
+        Runout: [h.segments.return.path],
+      };
+      const coords = (
+        full
+          ? [...layers.Cover, ...layers.Road]
+          : [...layers.Cover, ...layers.Runout]
+      ).flat();
+      const dx = (q) => (q[0] - p[0]) * Math.cos((p[1] * Math.PI) / 180),
+        dy = (q) => p[1] - q[1];
+      const xx = coords.map(dx),
+        yy = coords.map(dy),
+        a = Math.min(...xx),
+        b = Math.min(...yy),
+        w = Math.max(...xx) - a,
+        l = Math.max(...yy) - b,
+        s = Math.min(490 / w, 410 / l);
+      const point = (q) => [
+        (dx(q) - a - w / 2) * s + 265,
+        (dy(q) - b - l / 2) * s + 225,
+      ];
+      const svg = $("svg");
+      svg.replaceChildren();
+      $("nav").replaceChildren();
+      for (const [k, lines] of Object.entries(layers)) {
+        const group = document.createElementNS(svg.namespaceURI, "g");
+        group.id = "g" + k;
+        svg.append(group);
+        const button = document.createElement("button");
+        button.textContent = k;
+        button.style.setProperty("--color", colors[k]);
+        button.setAttribute("aria-pressed", "true");
+        $("nav").append(button);
+        button.onclick = () => {
+          group.style.display = group.style.display ? "" : "none";
+          button.setAttribute("aria-pressed", String(!group.style.display));
+        };
+        for (const [j, line] of lines.entries()) {
+          if (!line.length) continue;
+          const path = document.createElementNS(svg.namespaceURI, "path");
+          path.setAttribute("d", "M" + line.map(point).join("L"));
+          path.setAttribute("stroke", colors[k]);
+          path.setAttribute("fill", "none");
+          path.setAttribute(
+            "stroke-width",
+            k === "Block" ? 1 : k === "Cover" ? 1.8 : 3,
+          );
+          if (k === "Bound" || k === "Cat" || (k === "Road" && j))
+            path.setAttribute("stroke-dasharray", k === "Cat" ? "3 4" : "8 6");
+          group.append(path);
+        }
+      }
+      const [cx, cy] = point(p);
+      svg.insertAdjacentHTML(
+        "beforeend",
+        '<circle fill="white" stroke="#162632" r="6" cx="' +
+          cx +
+          '" cy="' +
+          cy +
+          '"/>',
+      );
+      $("#zoom").textContent = full ? "Zoom to lots" : "Show full approach";
+    }
+    function show() {
+      const c =
+          d.cards.find((c) => c.id === location.hash.slice(1)) || d.cards[0],
+        x = by(c.id),
+        t = x.trial,
+        b = t.base,
+        r = x.road,
+        h = x.terrain,
+        u = h.segments.return;
+      pick.value = x.id;
+      full = false;
+      draw();
+      $("#open").href = "index.html?plot=" + x.id + "#snowrecon-hok-b71";
+      const summary = $("#summary");
+      summary.replaceChildren();
+      function note(title, body) {
+        let p = document.createElement("p"),
+          s = document.createElement("strong");
+        s.textContent = title + " · ";
+        p.append(s, body);
+        summary.append(p);
+      }
+      note(
+        "Road review",
+        x.town +
+          " · " +
+          (x.area / 10000).toFixed(2) +
+          " ha. " +
+          r.kind +
+          " is " +
+          r.m +
+          " m away, " +
+          (r.m - 1000) +
+          " m over the limit. OSM " +
+          r.osm.kind +
+          " at " +
+          r.osm.m +
+          " m is context only.",
+      );
+      note(
+        "Return",
+        t.median +
+          " m median, " +
+          t.p25 +
+          " m p25 · " +
+          t.votes +
+          "/16. Lift " +
+          x.lift.length_m +
+          " m with " +
+          x.lift.gain_m +
+          " m gain.",
+      );
+      note(
+        "Snow",
+        "G02-12 passes at " +
+          b.mesh["G02-12"] +
+          " cm. G02-22 gives " +
+          b.mesh["G02-22"] +
+          " cm. Adjusted lower estimate " +
+          b.lower +
+          " cm and lapse estimate " +
+          b.lapse +
+          " cm both fall below " +
+          b.required +
+          " cm.",
+      );
+      note(
+        "Terrain",
+        "Over 35° on " +
+          (100 * h.stats[4].share).toFixed(2) +
+          "% of the 3 m grid. Longest steep section across 16 grids " +
+          Math.max(...h.stats.map((v) => v.longest)) +
+          " m. Cat route " +
+          h.cat.cat_route_km +
+          " km, maximum " +
+          h.cat.max_grade +
+          "°.",
+      );
+      note(
+        "Avalanche exposure",
+        u.release_m2 +
+          " m² of 30–45° terrain in the return catchment. The longest modelled runout reaching it is " +
+          u.longest_m +
+          " m. This needs field review.",
+      );
+      note(
+        "Access",
+        h.access.cat_route_km +
+          " km modelled approach, not a right of way. The dashed road connection is the measured distance. Permissions, winter plowing, assessed value and sale status unknown.",
+      );
+      note(
+        "Rule-10 registry check pending",
+        "No mapped development, buildings, pistes, lifts or operating area on these lots. Nearby operating areas within 15 km · " +
+          x.resorts.map(([m, n]) => n + " " + m + " m").join(" · "),
+      );
+      note(
+        "Lot choice",
+        x.group.length === 1
+          ? "One lot covers the route."
+          : x.group.length === 4
+            ? "No smaller cover held this route."
+            : "This alternative brings the base closer to a public road. The smaller cover remains available.",
+      );
+      note(
+        "Getting there",
+        travel(x).join(" · ") +
+          " · straight-line distances. No confirmed drive from the base.",
+      );
+      note(
+        "Neighbours",
+        Object.keys(x.contacts).length +
+          " lots within 5 m. Narrow means no interior wider than 5 m. No title grouping.",
+      );
+      for (const [id, v] of Object.entries(x.contacts))
+        note(
+          id.slice(0, 8),
+          v.screen +
+            " · " +
+            v.area +
+            " m² · gap " +
+            v.gap +
+            " m · shared edge " +
+            v.shared +
+            " m · overlap " +
+            v.overlap +
+            " m² · " +
+            (v.strip ? "narrow" : "wider"),
+        );
+      note(
+        "Land warnings",
+        Object.entries(x.warnings)
+          .map(([k, v]) => k + " " + v + " m²")
+          .join(" · "),
+      );
+      document.body.dataset.ready = c.id;
+    }
+    $("#zoom").onclick = () => {
+      full = !full;
+      draw();
+    };
+    pick.onchange = () => (location.hash = pick.value);
+    window.onhashchange = show;
+    show();
+  </script>
+</html>
