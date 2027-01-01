@@ -37,7 +37,8 @@ def hillside(x):
                 roads.extend(
                     core.to_metres(shape(f["geometry"]), 3857)
                     for f in read(fpath)["features"]
-                    if f["geometry"]["type"] == "LineString" and f["properties"].get("rdCtg") in ("国道","都道府県道")
+                    if f["geometry"]["type"] == "LineString"
+                    and f["properties"].get("rdCtg") in ("国道", "都道府県道")
                 )
     seen = (
         rasterize([(t, 1) for t in roads], out_shape=heights.shape, transform=tf, all_touched=True)
@@ -63,39 +64,44 @@ def hillside(x):
         grade[use] = slope[use]
         offsets[use] = dy * width + dx
     pos = y * width + z
-    route=[]
-    flat=0
-    pixel=step*math.cos(math.radians(x["point"][1]))
+    route = []
+    flat = 0
+    pixel = step * math.cos(math.radians(x["point"][1]))
     while True:
         route.append(pos)
         if seen.flat[pos]:
-            stop="major mapped road"
+            stop = "major mapped road"
             break
         if not np.isfinite(heights.flat[pos]):
-            stop="coarse void"
+            stop = "coarse void"
             break
-        delta=int(offsets.flat[pos])
+        delta = int(offsets.flat[pos])
         if not delta:
-            stop="valley floor or radius"
+            stop = "valley floor or radius"
             break
-        flat=flat+pixel*(math.sqrt(2) if abs(delta) not in (1,width) else 1) if grade.flat[pos]<math.tan(math.radians(5)) else 0
-        pos+=delta
-        if flat>=50:
+        flat = (
+            flat + pixel * (math.sqrt(2) if abs(delta) not in (1, width) else 1)
+            if grade.flat[pos] < math.tan(math.radians(5))
+            else 0
+        )
+        pos += delta
+        if flat >= 50:
             route.append(pos)
-            stop="50 m sustained valley break"
+            stop = "50 m sustained valley break"
             break
-    mask=np.zeros_like(region)
-    mask.flat[route]=True
-    idx=np.flatnonzero(offsets)
+    mask = np.zeros_like(region)
+    mask.flat[route] = True
+    idx = np.flatnonzero(offsets)
     for q in idx[np.argsort(heights.flat[idx])]:
-        if mask.flat[q+offsets.flat[q]]:mask.flat[q]=True
+        if mask.flat[q + offsets.flat[q]]:
+            mask.flat[q] = True
     area = sh.union_all(
         [sh.make_valid(shape(g)) for g, _ in shapes(mask.astype("uint8"), mask=mask, transform=tf)]
     )
     crs = core.local_crs(clip)
     whole = core.to_metres(area, crs, 3857).buffer(50)
-    earlier=shape(prior[x["id"]]["window"])
-    whole=whole.union(core.to_metres(earlier,crs))
+    earlier = shape(prior[x["id"]]["window"])
+    whole = whole.union(core.to_metres(earlier, crs))
     g = core.from_metres(whole, crs).intersection(clip)
     h = heights[mask & np.isfinite(heights)]
     return dict(
@@ -106,38 +112,72 @@ def hillside(x):
         cells=int(mask.sum()),
         stop=stop,
         relief=float(np.ptp(h)) if h.size else None,
-        base=float(heights[w,u]) if np.isfinite(heights[w,u]) else None,
-        flatM=flat,routeCells=len(route),
+        base=float(heights[w, u]) if np.isfinite(heights[w, u]) else None,
+        flatM=flat,
+        routeCells=len(route),
     )
 
 
 def build():
     setup()
-    out={}
-    for x in sorted(expanded,key=lambda x:(x["pref"]!="01",x["band"] if x["pref"]=="01" else 100,not (x["view"] or {}).get("clear"))):
-        file=T/("hill"+x["id"])
-        if not file.exists():write(file,hillside(x))
-        out[x["id"]]=read(file)
+    out = {}
+    for x in sorted(
+        expanded,
+        key=lambda x: (
+            x["pref"] != "01",
+            x["band"] if x["pref"] == "01" else 100,
+            not (x["view"] or {}).get("clear"),
+        ),
+    ):
+        file = T / ("hill" + x["id"])
+        if not file.exists():
+            write(file, hillside(x))
+        out[x["id"]] = read(file)
+
     def priority(x):
-        d=out[x["id"]]
-        if x["pref"]=="01":return (0,x["band"],not (x["view"] or {}).get("clear"),x["id"])
-        return (1,-(x["vertical"] or d["relief"] or 0)-(d["base"] or 0)*0.1,x["id"])
-    out={x["id"]:out[x["id"]] for x in sorted(expanded,key=priority)}
-    write(T/"hills",out)
+        d = out[x["id"]]
+        if x["pref"] == "01":
+            return (0, x["band"], not (x["view"] or {}).get("clear"), x["id"])
+        return (1, -(x["vertical"] or d["relief"] or 0) - (d["base"] or 0) * 0.1, x["id"])
+
+    out = {x["id"]: out[x["id"]] for x in sorted(expanded, key=priority)}
+    write(T / "hills", out)
+
+
 def windows():
-    return [dict(xs[k],window=t['window']) for k,t in read(T/'hills').items()]
+    return [dict(xs[k], window=t["window"]) for k, t in read(T / "hills").items()]
+
+
 def masks():
-    grouped=defaultdict(list)
-    for x in windows():grouped[x["pref"]].append(x)
-    for pre,g in sorted(grouped.items()):
-        print(pre,flush=True)
-        forest.land(pre,g)
-    data=read(T/'hills')
-    pins={}
-    for k,hill in data.items():
-        layer=read(T/("land"+xs[k]["pref"]))
+    grouped = defaultdict(list)
+    for x in windows():
+        grouped[x["pref"]].append(x)
+    for pre, g in sorted(grouped.items()):
+        print(pre, flush=True)
+        forest.land(pre, g)
+    data = read(T / "hills")
+    pins = {}
+    for k, hill in data.items():
+        layer = read(T / ("land" + xs[k]["pref"]))
         pins.update(layer["pins"])
-        land=layer['rows'][k]
-        hill.update(land=land,gainedHa=land['original']-prior[k]['land']['original'],netHa=land['ha']-prior[k]['land']['ha'])
-    write(C9,dict(rows=data,coarse={path(t).name:hashfile(path(t)) for t in sorted({t for x in expanded for t in tilekeys(x)})},layers=pins))
-if __name__=="__main__":build()
+        land = layer["rows"][k]
+        hill.update(
+            land=land,
+            gainedHa=land["original"] - prior[k]["land"]["original"],
+            netHa=land["ha"] - prior[k]["land"]["ha"],
+        )
+    write(
+        C9,
+        dict(
+            rows=data,
+            coarse={
+                path(t).name: hashfile(path(t))
+                for t in sorted({t for x in expanded for t in tilekeys(x)})
+            },
+            layers=pins,
+        ),
+    )
+
+
+if __name__ == "__main__":
+    build()
