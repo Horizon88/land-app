@@ -48,6 +48,9 @@ async function test(engine, width) {
     assert((await page.innerText("#atlas")).includes("1992.5262592543108"));
     await page.locator("#packet button").nth(1).click();
     await ready(data.order[1]);
+    assert((await page.innerText("#atlas")).includes("1 confirmed · 0 unconfirmed"))
+    await page.fill("#find","3553623")
+    assert((await page.innerText("#info")).includes("2094.3204566011527"))
     await page.fill("#find", "3555227");
     assert((await page.innerText("#info")).includes("2155.870057157733"));
     assert((await page.innerText("#info")).includes("13,200"));

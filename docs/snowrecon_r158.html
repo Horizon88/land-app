@@ -227,9 +227,7 @@
       overlap and cannot be added. Registry and legal checks remain open.
     </p>
     <p class="stat">
-      At 2 km, two configurations would clear the distance test. At 2.5 km, 225
-      would clear it across the same two sites. 壮瞥 remains beyond both
-      distances.
+      At 2 km only 留寿都村 6721e09 qualifies on distance. At 2.5 km, 225 configurations across two sites clear it. All 227 distances now match lift bases. The seven G02-22 records are separate Run 144 snow holds with no lift in this packet.
     </p>
     <table id="atlas">
       <thead>
@@ -302,9 +300,7 @@
     </p>
     <p>
       R149 stores individual parcel areas for alternatives. Combined area is not
-      measured there. R147 lift figures are shown only where the recorded base
-      matches the selected R148 station. 195 configurations have no matching
-      lift profile at the selected base. Missing figures receive no credit.
+      measured there. 195 selected R148 stations differed from the recorded lifts. Their road, return and snow figures now use the matching R147 lift base. Earlier station distances are excluded. R148 travel figures retain the original survey origin.
     </p>
     <p>
       Site-only costs assume one record per lot. Access plans count additional
@@ -357,6 +353,7 @@
           "</td><td>" +
           (x.sites ?? "—") +
           "</td><td><details><summary>Details</summary>" +
+          (x.confirmed == null ? "" : x.confirmed + " confirmed · " + x.unconfirmed + " unconfirmed at actual bases. Previous station comparison had " + x.previousMatched + " matched and " + x.previousUnmatched + " unmatched. ") +
           x.why +
           (x.best
             ? "<pre>" +
@@ -410,7 +407,9 @@
         Snow: "G02-12 " + x.snow.mesh["G02-12"] + " cm · " + x.label,
         "Difference / lower / lapse":
           [x.snow.difference, x.snow.lower, x.snow.lapse].join(" / ") + " cm",
-        "Confirmed road": x.road + " m",
+        "Lift base": x.point[1]+" N, "+x.point[0]+" E",
+        "Confirmed road": x.road + " m"+(x.excludedStation?" · excluded station "+x.excludedStation.road+" m":""),
+
         OSM: Array.isArray(x.osm)
           ? x.osm[0] + " · " + x.osm[1] + " m · " + x.osm[2]
           : missing,

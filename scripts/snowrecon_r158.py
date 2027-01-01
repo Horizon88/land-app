@@ -87,7 +87,9 @@ def item(
 ):
     n = len(members)
     assert len(travel) == 7 and base["live"] == "pass" and road > 1000 and n <= 5
+    assert lift["line"][0] == base["point"]
     return dict(
+        liftBase=lift["line"][0],
         id=shape_id(members),
         town=town,
         site=site,
@@ -138,11 +140,20 @@ def packet():
         trial = dict(z, votes=pair[3])
         main = key == str(b["config"])
         lift = a["choices"]["c"]["line"] if main else p["cases"][key]["line"]
-        if lift["line"][0] != st["point"]:
-            lift = None
         assert st["road"]["m"] == z["public"]
-        way = str(st["road"]["way"])
         more = {}
+        if lift["line"][0] != st["point"]:
+            more["excludedStation"] = dict(
+                point=st["point"], road=z["public"], station=z["base"]
+            )
+            trial = p["cases"][key]
+            st = p["stations"][trial["station"]]
+            assert any(
+                r[1:]
+                == [trial["median"], trial["p25"], trial["votes"], trial["station"]]
+                for r in trial["review"]
+            )
+        way = str(st["road"]["way"])
         if main:
             q = b["choices"]["c"]
             more = dict(
@@ -175,13 +186,20 @@ def packet():
             trial,
             st,
             lift,
-            z["public"],
+            st["road"]["m"],
             v["km"],
             v["view"],
             v["travel"],
             v["resorts"],
             f"R149 configurations/{key} · R148 rows/{key}, stations/{z['base']}"
-            + (" · R150 C and B" if main else " · R147 cases/" + key),
+            + (
+                " · R150 C and B"
+                if main
+                else " · R147 cases/"
+                + key
+                + " · actual lift station "
+                + str(p["cases"][key]["station"])
+            ),
             "snowrecon_r150.html#c" if main else "snowrecon_r149.html#trial",
             [way, st["road"]["osm"], t["ways"].get(way, {}).get("status", UNKNOWN)],
             config=key,
@@ -355,7 +373,21 @@ def atlas(rows):
         scenario(
             f"Confirmed road ≤ {m} m",
             [x for x in rows if x["road"] <= m],
-            "R149 and B71 R4/R5 road-only configurations. Registry, resort interests, legal access and winter checks remain open. Snow evidence labels stand.",
+            "Actual lift bases from R147, R149 and B71 R4/R5 road-only configurations. Registry, resort interests, legal access and winter checks remain open. Snow evidence labels stand.",
+        )
+        excluded = [
+            x
+            for x in rows
+            if x.get("excludedStation", {}).get("road", float("inf")) <= m
+        ]
+        out[-1].update(
+            confirmed=len(out[-1]["ids"]),
+            unconfirmed=0,
+            previousUnmatched=len(excluded),
+            previousMatched=sum(
+                "excludedStation" not in x and x["road"] <= m for x in rows
+            ),
+            excludedStationIds=[x["id"] for x in excluded],
         )
     ways = [
         v["status"]
@@ -423,7 +455,7 @@ def atlas(rows):
     scenario(
         "G02-22 difference estimate",
         evidence,
-        "R144 selected histories with mesh source as sole recorded hold. Six 伊達 and one 赤井川. Methods disagree. Registry checks pending. Earlier evidence without a complete gate history earns no credit.",
+        "Run 144 snow holds only, no lift in this packet. R144 selected histories with mesh source as sole recorded hold. Six 伊達 and one 赤井川. Methods disagree. Registry checks pending. Earlier evidence without a complete gate history earns no credit.",
     )
     f = read(inp.R146)
     held = sum(y["held"] for y in f["forest"]["towns"].values())
