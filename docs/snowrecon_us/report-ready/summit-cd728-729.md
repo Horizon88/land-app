@@ -41,3 +41,9 @@ The [TIGER and Summit county chain](../../../data/ut101/winter.json) disconnects
 |Inactive #411 comparison|Effect|
 |---|---|
 |reportable_with_stated_unknowns|Would disclose the open checks alongside terrain. Flag off. The mapped-distance question is already in the sent batch.|
+
+## 1 January · parcel access update
+
+**Same-owner reach unresolved.** The [crossing table](../../../data/ut111/ledger.md) starts on CD-728. SGID leaves 89.14694877777191 m without a parcel. Only 0.0014025874912867978 m of that gap intersects the county CD-727 shape. CD-727 matches the recorded block, but [per-source trimming](../../../data/ut111/gap.json) leaves 464963.3190785459 m² without a shared edge to the pair. The 45.922073935614094 m public end does not establish passage. The earlier nine rights observations and the new parcel overlay split different boundaries.
+
+[Fresh checks](../../../data/ut111/README.md) leave 24 comparisons unresolved, including four without a reliable join. The IRS check found no match. The [1 m replay and listing check](../../../data/ut111/replay.json) reproduce both the return and road gap with zero listings found. [UDOT](../../../data/ut111/winter.json) has no snow network within 12 m of the straight connector. The county official roads overlap within 12 m for 57.708120241392294 m. Winter service and legal rights remain unknown on every segment.
