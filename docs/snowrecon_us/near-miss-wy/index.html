@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyoming · Snow evidence · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#results article{border-top:4px solid #be743e}
+</style>
+<header><div><small>SnowRecon / 1 January 2027</small>
+<h1>Wyoming snow evidence</h1><p>Teton County · Four 1 m terrain checks</p></div></header>
+<main><aside><strong>One station short</strong>
+<p>All 259 released layouts share five qualifying stations. The nearest sixth lies 61.924–62.027 km away. The limit is 60 km. An earlier near miss, shown first, has the longest measured return.</p>
+<p>No adopted floor. Diagnostic only. Keep, Pass and Pin save local notes.</p></aside>
+<nav><a href="../../../data/snowrecon_us_wy107/register.json">259 layouts and station audit</a><a href="summary.json">Figures</a></nav>
+<h2>Four floor near misses</h2><section id="results"></section>
+<h2>Snow depth comparison</h2>
+<p>SNODAS diagnostic — not R0 — not a pass. Mean days with ≥50 cm depth from December to March, winters ending 2017–2026. The comparison uses cells within 5 km at or above the indicated elevation. Full-season depth and peak SWE are unavailable as spatial windows.</p>
+<section id="snow"></section></main>
+<script>
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+const flag=x=>{
+ const values=x&&typeof x==='object'?Object.values(x):[x];
+ return values.includes(true)?'flagged':values.every(v=>v===false)?'no flag':'unknown';
+};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon107:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+const travel=r=>pairs(Object.entries(labels).map(([k,label])=>[label,r.getting_there_km[k]+' km']));
+const dist=n=>n==null?'unknown':n+' m';
+fetch('summary.json').then(r=>r.json()).then(d=>{
+ for(const x of d.cards){
+
+  const card=el('results').appendChild(document.createElement('article'));
+  const sources=Object.entries(x.layers).map(([id,s])=>'<b>'+id+'</b>'+pairs(Object.entries(s).map(([k,v])=>[k+' depth / width',dist(v.depth_m)+' / '+dist(v.width_m)]))).join('');
+  const route=ok=>ok?'Clear':'Unconfirmed';
+  card.innerHTML='<small>1 m lidar · '+x.region+(x.survey_only?' · Survey only':'')+'</small><h3>'+x.id.split('+').join(' + ')+'</h3><strong>'+'Floor near miss · Five stations'+'</strong>'+
+   pairs([['Return',dist(x.return_m)],['Relief',dist(x.relief_m)],['Road gap',dist(x.road_m)],['Snow floor',dist(x.fit.floor_m)],['Stations',x.fit.n],['R²',x.fit.r2],['Sixth station',x.sixth_km+' km']])+
+   '<details><summary>Five-station estimate only</summary>'+pairs([['Diagnostic crossing',dist(x.crossing_m)],['Vertical above crossing',dist(x.diagnostic.vertical_m)],['Capacity',x.diagnostic.days+' days']])+'</details>'+
+   '<details><summary>Routes and exposure</summary>'+pairs([['Cat route',route(x.clear.cat)],['Return',route(x.clear.return)],['Above 35°',x.steep_pct+'%'],['Sustained run',dist(x.steep_max_run_m)],['Avalanche exposure',x.exposure==null?'unknown':x.exposure+'%']])+'</details>'+
+   '<details><summary>Land and boundaries</summary><p>'+x.rule10+' · Built on '+flag(x.built_on)+' · High value '+flag(x.high_value)+'</p>'+sources+'</details>'+
+   '<details><summary>Getting there</summary>'+travel(x)+'</details>';
+  const link=card.appendChild(document.createElement('a'));
+  link.href=x.id+'.md';link.textContent='Read the dossier';
+  choices(card,x.id);
+ }
+ el('snow').innerHTML=pairs(Object.entries(d.snow).map(([id,v])=>[id,v.context_days+' days at ≥'+dist(v.level_m)]));
+});
+</script></html>
