@@ -49,14 +49,14 @@ header details{background:white;padding:0 1rem;border-radius:.65rem}
 <header><small>SNOWRECON / SOUTH &amp; EAST IDAHO · 1 JAN 2027</small>
 <h1>High corners along the forest</h1>
 <aside>
-<section><small>11 COUNTIES</small><h2>3,927 edge features</h2>2,061 had a highest cell within 5 m of a national forest or grassland.</section>
+<section><small>11 COUNTIES</small><h2>3,963 edge features</h2>2,087 had a highest cell within 5 m of a national forest or grassland.</section>
 <section><small>16 BLOCKS</small><h2>82 layouts</h2>Single parcels and adjoining lots with matching records. Coarse returns are for screening only.</section>
 <section><small>PARTIAL COVERAGE</small><h2 id="headline">Native checks</h2><span id="outcome"></span></section>
 </aside>
-<p>Eight layouts await lidar after the ten-layout limit. Another 110 corner records remain in the ranking backlog. Bingham lacks complete geometry. Cassia has too few stations and Gem lacks open parcel boundaries.</p>
+<p>Eight layouts await lidar after the ten-layout limit. Another 113 corner records remain in the ranking backlog. Bingham lacks complete geometry. Cassia has too few stations and Gem lacks open parcel boundaries.</p>
 <p>Operating ties, subdivision status, improvements, assessed value, deed and swap limits, easements, winter rights and sale status remain unresolved. Keep and Pass only save local choices.</p>
 <details><summary>Coverage and evidence</summary>
-<a href="README.md">Methods</a> <a href="closure.json">Prior checks</a> <a href="gem.json">Gem County</a> <a href="strips.json">Strips</a> <a href="peaks.json">Corners</a> <a href="blocks.json">All ranks</a> <a href="neighbors.json">Neighbors</a> <a href="overlaps.json">Boundaries</a> <a href="grids.json">Lidar grids</a></details>
+<a href="comparison.json">Overlap comparison</a> <a href="README.md">Methods</a> <a href="closure.json">Prior checks</a> <a href="gem.json">Gem County</a> <a href="strips.json">Strips</a> <a href="peaks.json">Corners</a> <a href="blocks.json">All ranks</a> <a href="neighbors.json">Neighbors</a> <a href="overlaps.json">Boundaries</a> <a href="grids.json">Lidar grids</a></details>
 <p><label>Show <select><option value="all">All layouts</option><option value="native">Native lidar</option><option value="pending_lidar">Pending lidar</option><option value="boundary review">Boundary review</option><option value="saved">Saved choices</option></select></label></p>
 <p id="count" aria-live="polite"></p></header><main></main>
 <script>
@@ -85,7 +85,7 @@ function filter(){
  document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
 }
 async function show(){
- const rows=await (await fetch('layouts.json')).json()
+ const [rows,changes]=await Promise.all(['layouts','comparison'].map(async name=>(await fetch(name+'.json')).json()))
  const measured=Object.values(rows).filter(x=>x.native&&!x.native.missing)
  document.querySelector('#headline').textContent=measured.length+' measured layouts'
  document.querySelector('#outcome').textContent=measured.length?'Best measured return '+Math.max(...measured.map(x=>x.native.return_m))+' m in Bear Lake block 4.':'No complete lidar coverage.'
@@ -99,6 +99,7 @@ async function show(){
   <p>Own floor ${f.floor_m??'unknown'} m · n ${f.n} · r² ${f.r2??'unknown'}</p>
   <details><summary>Terrain, boundaries and travel</summary>
   <p>Largest public overlap width or depth ${x.edge_max_m} m · ${x.parts} private parts · operating ties ${x.land}</p>
+  <p>Before the overlap correction · block ${changes[key].old.rank} · ${changes[key].old.status} · ${changes[key].old.coarse_m??'no'} m coarse return. Original polygon areas in m² · ${changes[key].original_parts_m2.join(' + ')}</p>
   <p>Road gap ${x.road_m??'unknown'} m</p>
   ${t&&!t.missing?`<p>Steep ${t.steep_pct}% · longest section ${t.steep_max_run_m} m · exposure above return ${t.exposure.avalanche_exposure.area_m2} m² · cat clear ${yes(t.routes.cat.clear)} · descent clear ${yes(t.routes.return.clear)}</p>`:''}
   ${travel(x.travel)}</details>`)

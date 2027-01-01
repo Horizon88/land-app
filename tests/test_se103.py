@@ -61,15 +61,15 @@ def test_scope():
 
 def test_parcel_boundaries_and_corners():
     peaks = data("peaks")
-    assert len(peaks) == len({(x["county"], x["oid"]) for x in peaks.values()}) == 3927
+    assert len(peaks) == len({(x["county"], x["oid"]) for x in peaks.values()}) == 3963
     assert len(peaks) == sum(
         v.get("counts", {}).get("edge", 0) for v in data("strips").values()
     )
-    assert sum(x.get("cell_gap_m", 6) <= 5 for x in peaks.values()) == 2061
+    assert sum(x.get("cell_gap_m", 6) <= 5 for x in peaks.values()) == 2087
     for v in peaks.values():
         if "fit" in v:
             assert (v["status"] == "floor_triage") == (v["fit"]["n"] < 5)
-    assert len(data("blocks")) == 1310
+    assert len(data("blocks")) == 1328
     selected = [x for x in data("blocks") if "rank" in x]
     assert len({x["block"] for x in selected}) == 16
 
@@ -125,6 +125,10 @@ def test_gate_and_missing_cases():
 
 def test_privacy_meter_controls():
     d = data("summary")
+    assert (
+        d["footprint"]
+        == "f18158854768b0b087cf533154a38e8d5ad530fb0c08622d86e2da5a7fb00734"
+    )
     assert d["gate"] == sha256(Path(b.scan.gate.__file__).read_bytes()).hexdigest()
     assert (
         d["private"] == sha256(Path(b.scan.private.__file__).read_bytes()).hexdigest()
@@ -134,3 +138,42 @@ def test_privacy_meter_controls():
     assert d["cleanup"]["removed_bytes"] > 0
     for p in b.D.glob("*.json"):
         safe(b.read(p))
+
+
+def test_permitted_footprint():
+    box = b.sh.box
+    p, q = box(0, 0, 20, 100), box(20, 0, 40, 100)
+    for detailed in [False, True]:
+        for width in [4.9, 5, 5.1]:
+            layers = {
+                "pad": box(20 - width, 0, 20 + width, 100),
+                "sma": box(0, 0, 40, 0.1),
+            }
+            a, metrics = b.permitted_footprint(p, layers, detailed=detailed)
+            c, _ = b.permitted_footprint(q, layers, detailed=detailed)
+            if width <= 5:
+                assert a.equals(p) and c.equals(q)
+                assert a.boundary.intersection(c.boundary).length == 100
+            else:
+                assert a.equals(p.difference(layers["pad"]))
+                assert c.equals(q.difference(layers["pad"]))
+                assert a.disjoint(c)
+            if detailed:
+                assert abs(metrics["pad"]["width_m"] - width) < 1e-5
+                assert abs(metrics["sma"]["width_m"] - 0.1) < 1e-5
+
+
+def test_original_outlines():
+    changes = data("comparison")
+    assert sum(x["old"] is not None for x in changes.values()) == 82
+    for key, x in data("layouts").items():
+        change = changes[key]
+        assert change["new"]["status"] == x["status"]
+        assert set(change["sources"]) == set(x["ids"])
+        if x["edge_max_m"] <= 5:
+            assert x["status"] != "boundary review"
+            assert x["parts"] == len(change["original_parts_m2"])
+            assert abs(x["area_m2"] - sum(change["original_parts_m2"])) < 1e-6
+    lot = changes["Caribou-6114"]
+    assert lot["original_shared_m"] == 0 and len(lot["original_parts_m2"]) == 2
+    assert lot["new"]["area_m2"] > lot["old"]["area_m2"]

@@ -1,6 +1,7 @@
 """Public parcel edges in southern and eastern Idaho. Names stay in memory."""
 
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 import numpy as np
 import snowrecon_king101 as k
+from snowrecon_field102 import permitted_footprint as shared_footprint
 from snowrecon_king101 import W, e, g, m, previous, read, save, scan, sh, transform, u
 
 D = k.D.parent / "se103"
@@ -228,6 +230,31 @@ def mask(name, bounds):
     return u.mask(layers()[name], bounds)
 
 
+def permitted_footprint(lot, public, *, detailed=True):
+    """#668 c5c1d9d3. Test each mask against the same unmodified lot."""
+
+    if detailed:
+        return shared_footprint(lot, public)
+    # Strip inventory only. Test the two buffer thresholds without
+    # running binary searches on every county feature.
+    result = lot
+    for layer in public.values():
+        cut = lot.intersection(layer)
+        if cut.area and (
+            lot.buffer(-5, quad_segs=128).intersection(cut).area > 0
+            or not cut.buffer(-2.5, quad_segs=128).is_empty
+        ):
+            result = e.fs.polygon(result.difference(layer))
+    return result, {}
+
+
+def public_layers(lot, bounds):
+    return {
+        "idl": lot.difference(mask("idl", bounds)),
+        **{n: mask(n, bounds) for n in ("pad", "sma", "tribal")},
+    }
+
+
 def strips():
     trees = layers()
     old = prior()
@@ -258,7 +285,7 @@ def strips():
                 if not land.area:
                     counts["outside IDL private"] += 1
                     continue
-                p = u.cut(a, land, [mask(n, bounds) for n in ("pad", "sma", "tribal")])
+                p, _ = permitted_footprint(a, public_layers(a, bounds), detailed=False)
                 if not p.area:
                     counts["no private remainder"] += 1
                     continue
@@ -635,7 +662,11 @@ def compare(c, peaks, clubs):
             links[i] = []
             for j in sorted(ids):
                 a, b = e.fs.polygon(geos[i]), e.fs.polygon(geos[j])
-                shared = a.boundary.intersection(b.boundary).length
+                shared = (
+                    a.boundary.intersection(b.boundary).length
+                    if a.area and b.area
+                    else 0.0
+                )
                 same = g.same(tokens[i], tokens[j]) if tokens[i] and tokens[j] else None
                 links[i].append(
                     {
@@ -755,8 +786,8 @@ def ranking():
 
 
 def bounds():
-    from snowrecon_rank_mt59 import width
 
+    records = read(D / "neighbors.json")
     options = read(W / "options")
     ids = {i for x in options.values() for i in x["ids"]}
     cuts = {}
@@ -768,20 +799,8 @@ def bounds():
                 continue
             a = e.fs.polygon(a)
             bounds = a.envelope.buffer(0.2).envelope
-            metrics = {}
-            layers()
-            p = a
-            for name in ("idl", "pad", "sma", "tribal"):
-                b = mask(name, bounds)
-                cut = a.difference(b) if name == "idl" else a.intersection(b)
-                metrics[name] = {
-                    "area_m2": cut.area,
-                    "width_m": width(cut) if cut.area else 0,
-                    "depth_m": e.fs.ob.overlap(a, cut)["max_depth_m"]
-                    if cut.area
-                    else 0,
-                }
-                p = p.difference(cut)
+            assert lot == records[key]["lot"]
+            p, metrics = permitted_footprint(a, public_layers(a, bounds))
             cuts[key] = {
                 "layers": metrics,
                 "raw": a.wkb_hex,
@@ -1073,6 +1092,9 @@ def report():
     save(D / "grids.json", grids)
     print(Counter(x["status"] for x in rows.values()))
     summary = {
+        "footprint": hashlib.sha256(
+            inspect.getsource(shared_footprint).encode()
+        ).hexdigest(),
         "checked": date.today().isoformat(),
         "calibration": json.loads((W / "cal.log").read_text().splitlines()[-1]),
         "pins": read(W / "pins"),
@@ -1088,6 +1110,53 @@ def report():
     )
     summary["cleanup"] = read(W / "cleanup")
     save(D / "summary.json", summary)
+
+
+def comparison():
+    import subprocess
+
+    before = json.loads(
+        subprocess.check_output(
+            [
+                "git",
+                "show",
+                "e86dee337550accf8dd89fe8a35091ec77a7c978:docs/snowrecon_us/se103/layouts.json",
+            ]
+        )
+    )
+    rows = read(D / "layouts.json")
+    cuts = read(W / "cuts")
+
+    def snapshot(x):
+        return {
+            "rank": x["rank"],
+            "status": x["status"],
+            "area_m2": x["area_m2"],
+            "parts": x["parts"],
+            "floor_m": x["fit"]["floor_m"],
+            "coarse_m": x["terrain"]["best_m"],
+            "return_m": x.get("native", {}).get("return_m"),
+        }
+
+    assert before.keys() <= rows.keys()
+    diff = {}
+    for key, row in rows.items():
+        raw = sh.union_all([sh.from_wkb(cuts[i]["raw"]) for i in row["ids"]])
+        pieces = list(sh.get_parts(raw))
+        if row["edge_max_m"] <= 5:
+            assert row["area_m2"] == raw.area and row["parts"] == len(pieces)
+        diff[key] = {
+            "old": snapshot(before[key]) if key in before else None,
+            "new": snapshot(row),
+            "original_parts_m2": sorted(g.area for g in pieces),
+            "original_shared_m": pieces[0]
+            .boundary.intersection(pieces[1].boundary)
+            .length
+            if len(pieces) == 2
+            else None,
+            "sources": {i: cuts[i]["layers"] for i in row["ids"]},
+        }
+    save(D / "comparison.json", diff)
 
 
 def cleanup():
@@ -1108,7 +1177,6 @@ def cleanup():
         "idl",
         "sma",
         "shapes",
-        "cuts",
         "boxes",
         "options",
         "selected",
@@ -1148,5 +1216,6 @@ if __name__ == "__main__":
             scope,
             cleanup,
             report,
+            comparison,
         ]
         next(step for step in steps if step.__name__ == name)()
