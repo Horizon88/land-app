@@ -510,6 +510,33 @@ def render():
             f"| {r['rank']} | {r['id']} | {' + '.join(h['lots'])} | {t['drop_m']} | {t['upper_m']} | {v['fit']['n']} | {v['fit']['r2']} | {detail} |"
         )
     text = "\n\n".join(lines[: -len(hits) - 1] + ["\n".join(lines[-len(hits) - 1 :])])
+    # The frozen own-footprint fit stores the retained lot union's centroid.
+    centers = {}
+    points = []
+    for h in hits:
+        row = next(r for r in rows if r["rank"] == h["rank"])
+        fit = next(v["fit"] for v in row["layouts"] if v["lots"] == h["lots"])
+        key = row["id"]
+        xy = (fit["lon"], fit["lat"])
+        centers[key] = {"audit": tuple(round(d, 7) for d in xy)}
+        points.append(
+            dict(
+                id=key,
+                label="Survey window · " + " + ".join(h["lots"]),
+                geometry=dict(type="Point", coordinates=xy),
+            )
+        )
+    save(US.parent / "dossiers/us-corners117.json", points)
+    with patch.object(a.nw.n.access, "centers", return_value=centers):
+        access = a.nw.n.access.build(Path.home() / ".cache/snowrecon/story/access", [])
+    text += "\n\n## Getting there · straight-line km from the retained footprint centroid\n\n| Rank | Airstrip | Public | Airline | Major | Town | City 50k | City 100k |\n|---|---:|---:|---:|---:|---:|---:|---:|\n"
+    for h, key in zip(hits, centers):
+        km = a.nw.n.travel(access, key)
+        text += (
+            f"| {h['rank']} [Open on map](../../docs/index.html?plot=D-us-corners117-{key}#snowrecon-dossier-us-corners117) | "
+            + " | ".join(map(str, km.values()))
+            + " |\n"
+        )
     text += "\n\n## All layouts · estimates only\n\n"
     text += "Within each opaque block, letters follow sorted parcel keys. The [ledger](screen.json) gives the full lot sets, 196 directed neighbour checks, station IDs, public overlap widths and depths, and individual flags. We kept permissible overlaps and screened the remainder after larger cuts. Seventeen lots have improvements and four have high assessed values.\n\n"
     text += "| Rank | Block | Lots | Median m | P90 m | n | r² | Floor m | Built | High value | Outcome |\n|---|---|---|---:|---:|---:|---:|---:|---|---|---|\n"

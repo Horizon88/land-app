@@ -17,6 +17,14 @@ Both shortlisted layouts have five stations. The governing floor is unknown in e
 | 538 | MT-E413C24BB0D33319 | 51129204101010000 + 51129204201100000 + 51129204201200000 | 206.680419921875 | 51.97119140625 | 5 | 0.9371935793850704 | pending lidar · no TNM product |
 | 540 | MT-F0893359E6645AD8 | 04232307401110000 | 206.8072509765625 | 260.23779296875 | 5 | 0.30415479834822257 | pending lidar · no valid cells · 2 products, 60,706 missing cells including 5 m buffer |
 
+## Getting there · straight-line km from the retained footprint centroid
+
+| Rank | Airstrip | Public | Airline | Major | Town | City 50k | City 100k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 538 [Open on map](../../docs/index.html?plot=D-us-corners117-MT-E413C24BB0D33319#snowrecon-dossier-us-corners117) | 21.2 | 21.2 | 22.5 | 418.1 | 17.7 | 112.7 | 297.2 |
+| 540 [Open on map](../../docs/index.html?plot=D-us-corners117-MT-F0893359E6645AD8#snowrecon-dossier-us-corners117) | 8.4 | 26.5 | 26.5 | 404.9 | 5.3 | 32.6 | 225.4 |
+
+
 ## All layouts · estimates only
 
 Within each opaque block, letters follow sorted parcel keys. The [ledger](screen.json) gives the full lot sets, 196 directed neighbour checks, station IDs, public overlap widths and depths, and individual flags. We kept permissible overlaps and screened the remainder after larger cuts. Seventeen lots have improvements and four have high assessed values.

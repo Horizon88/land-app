@@ -1373,9 +1373,12 @@ def report():
     html.append("</details>")
     (DOC / "mt-43159405-163.md").write_text("\n\n".join(md) + "\n")
     template = Path("scripts/mt163.html.in").read_text()
-    (DOC / "mt-43159405-163.html").write_text(
-        template.replace("<!--content-->", "\n".join(html))
-    )
+    import snowrecon_dossiers as dossiers
+
+    page = DOC / "mt-43159405-163.html"
+    page.write_text(template.replace("<!--content-->", "\n".join(html)))
+    dossiers.broadwater()
+    dossiers.install(page)
 
 
 if __name__ == "__main__":
