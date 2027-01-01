@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana · Return checks · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+<style>
+header{max-width:none}header>p{max-width:46rem}
+header aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;padding:1.3rem}
+aside section{border-left:2px solid #84b598;padding-left:1rem}aside h2{font-size:1.65rem}
+article{display:flex;flex-direction:column;height:100%}article[hidden]{display:none}
+article p{margin:.42rem 0}nav{margin-top:auto;padding-top:1rem}
+h1{max-width:15em}label{display:inline-flex;gap:.65rem;align-items:center}article small{letter-spacing:.06em}
+</style>
+<style>
+article h2{font-size:1.35rem;margin-top:.8rem}
+article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
+.bar{height:.6rem;background:#e1ebe5;border-right:2px solid #303e36;margin:.65rem 0}
+.bar span{display:block;height:100%;background:#28776a}
+article details{border-top:1px solid #dde6de}
+header details{background:white;padding:0 1rem;border-radius:.65rem}
+</style>
+<style>
+tr[hidden]{display:none}table{width:100%;border-collapse:collapse;font-size:.93rem;background:white;table-layout:fixed}
+td,th{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid #cedad7}
+th{background:#143f39;color:white}tr:nth-child(even){background:#e8eee9}
+@media(max-width:680px){table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%)}td{border:0;padding:.35rem .7rem}tr{padding:.45rem 0}}
+</style>
+<body>
+<header><small>SNOWRECON / MONTANA · 1 JAN 2027</small>
+<h1>Where the longest return starts</h1>
+<aside>
+<section><small>RANK 15</small><h2>218.21 m</h2>The longest return starts 185.92 m below the local snow floor.</section>
+<section><small>ROAD AND RETURN</small><h2>317 stops</h2>All 317 meet both distance targets. None starts at or above the floor.</section>
+<section><small>42 LAYOUTS</small><h2><a href="#montana">28 measured ↓</a></h2>Six unresolved. Eight assigned to the Ravalli search.</section>
+</aside>
+<p>A continuous 15–25° return needs at least 150 m of drop and an endpoint within 1 km of a mapped road. Road proximity establishes neither legal access nor winter service.</p>
+<details><summary>Coverage and sources</summary>
+<p>Sixteen replays have a qualified snow floor. The other 12 show only physical terrain and route measurements. They cannot establish supported vertical or capacity. None triggered a block expansion.</p>
+<p>Indirect resort control, title, access, development restrictions, easements, avalanche safety and sale status remain unresolved. No easements were cut from the terrain.</p>
+<a href="README.md">Methods</a><a href="queue.json">Full queue</a><a href="routes.json">Tracks</a><a href="blocks.json">Expansion checks</a><a href="audit.json">Grid identities</a></details></header>
+<h2>Measured layouts</h2>
+<p>Rank 15 is shown first. Keep and Pass save local preferences. Pin links to one layout.</p>
+<label>Show <select><option value="all">All measurements</option><option value="qualified">Qualified snow floor</option><option value="no_R0_floor">No snow floor</option><option value="saved">Saved</option></select></label>
+<p id="count" aria-live="polite"></p><main></main>
+<script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+const yes=x=>x==null?'unknown':x?'yes':'no'
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='queue113:'+id
+ article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('queue113:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+const fmt=(n,u=' m')=>n==null?'unknown':n+u
+async function show(){
+ const [rows,routes]=await Promise.all(['queue','routes'].map(async k=>(await fetch(k+'.json')).json()))
+ const body=document.querySelector('#montana tbody'),region=document.querySelector('#region')
+ const measured=rows.filter(x=>x.status==='done')
+ for(const v of measured.sort((a,b)=>b.terrain.return_m-a.terrain.return_m)){
+  const {sweep:s,routes:r}=routes[v.rank],t=v.terrain,f=v.fit
+  card(f.status,v.rank,{label:'RANK '+v.rank,status:v.disposition},`
+   <h2>${v.lots.join(' + ')}</h2><b>${t.return_m} m return</b>
+   <div class="bar"><span style="width:${Math.min(100,100*t.return_m/150)}%"></span></div>
+   <p>${v.reason}</p><p>${t.road_m} m from stop to mapped road</p>
+   <p>Start ${fmt(t.start_m)} · floor ${fmt(f.floor_m)}<br>n = ${f.n} · r² ${f.r2}</p>
+   <p>${s.endpoints} stops · ${s.within} meet both distance limits · ${s.above_within??'unknown'} also start above or at the floor</p>
+   <details><summary>Vertical, capacity and steep terrain</summary>
+   <p>Relief ${fmt(t.relief_m)} · supported vertical ${fmt(t.vertical_m)} · capacity ${fmt(t.days,' days')}</p>
+   <p>Over 35° · ${t.steep_pct}% · longest sustained section ${t.sustained_m} m · exposure above return ${r.exposure.area_m2} m²</p>
+   <p>Clear cat route ${yes(r.clear.cat)} · clear descent ${yes(r.clear.descent)}</p></details>
+   <details><summary>Recorded lots and travel</summary>
+   <p>${v.operating.near_run_or_lift?'Operating land review · mapped run or lift at '+v.run_or_lift_m+' m.':'No mapped operating trigger.'} Indirect affiliation unresolved.</p>
+   ${Object.entries(v.records).map(([i,x])=>`<p>${i} · block ${x.block} · built ${yes(x.built)} · high value ${yes(x.high_value)}</p>`).join('')}
+   ${travel(v.travel)}</details>`)
+ }
+ for(const x of rows){
+  const row=body.insertRow(),v=x.terrain
+  row.dataset.status=x.status
+  row.innerHTML=`<td>${v?`<a href="#${x.fit.status}-${x.rank}">Rank ${x.rank}</a>`:'Rank '+x.rank} · priority ${x.priority}<br>${x.lots.join(' + ')}</td>
+   <td>${x.prior.map(p=>`Return ${fmt(p.return_m)} · vertical ${fmt(p.vertical_m)} · relief ${fmt(p.relief_m)}`).join('<br>')}</td>
+   <td>${x.status} · ${v?`${v.return_m} m return · ${v.road_m} m to road`:''}</td>
+   <td>${x.reason}${x.travel?`<details><summary>Travel</summary>${travel(x.travel)}</details>`:''}</td>`
+ }
+ region.onchange=()=>Array.from(body.rows).forEach(row=>row.hidden=!!region.value&&row.dataset.status!==region.value)
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+ if(location.hash==='#montana')document.querySelector('#montana').scrollIntoView()
+}
+</script>
+<section id="montana"><h2>All 42 layouts in priority order</h2>
+<label>Coverage <select id="region"><option value="">All 42</option><option value="queued">6 unresolved</option><option value="done">28 measured</option><option value="excluded">8 Ravalli exclusions</option></select></label>
+<table><thead><tr><th>Layout</th><th>Earlier figures</th><th>Replay</th><th>Reason</th></tr></thead><tbody></tbody></table>
+</section><script>show()</script></body></html>
