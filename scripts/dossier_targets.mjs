@@ -48,6 +48,11 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   for (const row of read("dossiers/" + source + ".json"))
     if (row.plot) include(row.plot);
 }
+// Earlier survey decks reuse these IDs. Prefer the road-review evidence
+// with verified lift-base distances and the current seven travel figures.
+const roadCards = new Set(decks.find(([list]) => list === "r166")[1].map(([id]) => id));
+for (const row of read("dossiers/r171.json"))
+  if (roadCards.has(row.plot)) targets[row.plot] = "r166";
 // Index complete US parcel sets only. Keep county-qualified identifiers
 // distinct and suppress unqualified aliases for conflicting locations.
 const candidates = new Map(),
