@@ -334,7 +334,7 @@ function overlap(a,b){
 // Historic screens and saved IDs refer to the sampling footprint. Never spread
 // their terrain, gates or parcel count into a new whole-lot measurement.
 export function searchOnly(r){
-  return r.deck==='north44'&&!r.surveyArea?.lots.length ||
+  return r.review?.formerSki===true || r.deck==='north44'&&!r.surveyArea?.lots.length ||
     r.deck==='honshu'&&r.t==='OSM footprint, not a parcel' ||
     r.deck==='resort-belt'&&!r.resolution;
 }

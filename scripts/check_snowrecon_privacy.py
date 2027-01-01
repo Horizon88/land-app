@@ -2156,6 +2156,17 @@ def check_r146():
     require(digest.hexdigest() == "00eb77efcd2f27f23cea17f3dee747685dc0703762613491ad96757378455aea", "Run 146 dossier")
 
 
+def check_b71_r6():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js", "_census.json"):
+        path = DOCS / ("snowrecon_b71_r6" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "46463e4000babba312bc830781d4cf6aff715a9820b672f68f5880137e701e2f", "B71 former ski survey")
+
+
 def check_hok_b71_r5():
     import hashlib
     digest = hashlib.sha256()
@@ -3741,6 +3752,7 @@ def main():
     check_hok_b71_r2()
     check_hok_b71_r3()
     check_hok_b71_r5()
+    check_b71_r6()
     check_hok_b71_r4()
     check_r144()
     check_otaru_r143()

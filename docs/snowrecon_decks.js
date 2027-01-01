@@ -14,6 +14,7 @@ export {landNotice,landLabel} from './snowrecon_us/land-status.js';
 
 // Shards stay outside the listing inventory and the verified planner lanes.
 export const regions = {
+  'b71-formerski':'Honshu · Former ski areas',
   'hok-b71':'Hokkaido · Steep belt survey',
   'r145':'Hokkaido · Snow agreement misses',
   'r152':'Hokkaido · Deferred blocks',
@@ -58,6 +59,7 @@ const japan = new Set(['discretion-sweep','backlog-106','backlog-105','capacity-
   'multiparcel','rankoshi','snowrecon-furano']);
 japan.add('furano-amx');
 japan.add('hok-b71');
+japan.add('b71-formerski');
 japan.add('r145');
 japan.add('r149');
 japan.add('r152');
@@ -133,12 +135,13 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
       listing.rejected=failed;
       return listing;
     }
+    if(tab==='b71-formerski') return (await import('./snowrecon_b71_r6.js')).cards(readJSON,false);
     if(tab==='hok-b71') {
       const belt=await import('./snowrecon_hok_b71.js');
       const road=await import('./snowrecon_hok_b71_r2.js');
       const gaps=await import('./snowrecon_hok_b71_r3.js');
       const blocks=await import('./snowrecon_hok_b71_r4.js');
-      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON), ...await (await import('./snowrecon_hok_b71_r5.js')).cards(readJSON)];
+      return [...await belt.cards(readJSON), ...await road.cards(readJSON), ...await gaps.cards(readJSON), ...await blocks.cards(readJSON), ...await (await import('./snowrecon_hok_b71_r5.js')).cards(readJSON), ...await (await import('./snowrecon_b71_r6.js')).cards(readJSON,true)];
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='r152') return (await import('./snowrecon_r152.js')).cards(readJSON);
