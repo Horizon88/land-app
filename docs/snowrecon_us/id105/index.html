@@ -57,7 +57,7 @@ async function start(){
    card.innerHTML='<small>'+a.group+' / '+a.parts[0].split('|')[1]+'</small><h2>'+a.parts.map(label).join(' + ')+'</h2>'+
     '<strong>'+a.old+' → '+a.new+'</strong><p>'+a.reason+'</p>'+
     (excluded(a)?'':'Rule 10 · '+a.rule10)+
-    (a.new==='review'?'<p>24 incomplete controls. CD-728 + CD-729 is unchanged. Current ownership, easements, deed limits, winter access and sale status for this triple remain unverified.</p>':'')+
+    (a.new==='review'?'<p><a href="../ut108/index.html">Endpoint check</a> · 1887.695959284603 m to a road exceeds the limit. The road figure below measures the parcel boundary. 24 incomplete controls. CD-728 + CD-729 is unchanged. Current ownership, easements, deed limits, winter access and sale status for this triple remain unverified.</p>':'')+
     (a.basis?'<p>'+a.basis+'</p>':'')+
     (n?.inputs?'<h3>'+n.inputs.return_15_25_m+' m return · 1 m lidar</h3>'+
      (n.shortfall_m>0?n.shortfall_m+' m short':'')+
