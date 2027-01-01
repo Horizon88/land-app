@@ -164,9 +164,10 @@ def assemble():
         prior=fingerprint(read(T / "excluded")),
     )
     if Path(CENSUS).exists():
-        assert read(CENSUS)["order"] == allrows
-    else:
-        write(CENSUS, data)
+        initial = read(CENSUS)
+        assert initial["order"] == [q for q in allrows if not initial["towns"][q["k"]].get("missing")]
+        assert all(cached.get(k) == h for k, h in initial["cache"].items())
+    write(CENSUS, data)
 
 
 if __name__ == "__main__":

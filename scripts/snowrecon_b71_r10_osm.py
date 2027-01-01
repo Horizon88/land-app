@@ -68,6 +68,6 @@ if __name__ == "__main__":
     for region, p in [
         ("hok", Path.home() / ".cache/snowrecon/hok-b71-r5/hokkaido.osm.pbf"),
         ("chubu", Path("/tmp/hbnew/chubu.pbf")),
-        ("tohoku", Path("/tmp/hbnew/tohoku.osm.pbf")),
+        ("tohoku", Path.home() / ".cache/snowrecon/hok-b71-r10/tohoku.osm.pbf"),
     ]:
         build(region, p)

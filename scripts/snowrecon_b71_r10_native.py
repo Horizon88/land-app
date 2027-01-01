@@ -51,7 +51,21 @@ def measure(q):
     x = dict(id=h, pref=q["k"][:2], point=base, lifts=[], window=mapping(g))
     source = lru_cache(1)(lambda p: vsource(p, q["keys"]))
     vsource = v.source
-    with patch.object(v, "source", lambda p, keys: source(p)):
+    # The shared diagnostic assumes that a nonempty candidate list
+    # includes a finite profile. Preserve the all-void case as pending.
+    search = v.m.free.lift.search
+
+    def checked(*args, **kwargs):
+        res = search(*args, **kwargs)
+        if kwargs.get("diagnose") == "pairs":
+            pairs = res[1]["pairs"]
+            if pairs and all(row[-1] == "no_pair" for row in pairs):
+                raise ValueError("All-NaN profile set")
+        return res
+
+    with patch.object(v.m.free.lift, "search", checked), patch.object(
+        v, "source", lambda p, keys: source(p)
+    ):
         d = n.native.measure(x, dict(geometry=x["window"]))
     d["basis"] = "interior reference only"
     if d.get("fit", {}).get("capped") and d["verdict"] != "road pending":
@@ -138,6 +152,15 @@ def nearest(rows):
     return good, [t[-1] for t in sorted(top)[:20]]
 
 
+def road_input(q):
+    d = read(T / ("result" + q["shape"]))
+    attempt = d.get("fit", {}).get("attempt")
+    if attempt and not d.get("votes"):
+        d["reference"] = snow(attempt["line"][0], attempt["base_m"], q["k"].startswith("01"))
+        d["basis"] = "failed lift start"
+    return d
+
+
 def replay(rows):
     good, top = nearest(rows)
     checks = {}
@@ -146,7 +169,7 @@ def replay(rows):
         checks[h] = fingerprint(measure(q))
         assert checks[h] == fingerprint(read(T / ("result" + h)))
     write(T / "checked", checks)
-    n.road.roads([read(T / ("result" + q["shape"])) for q in good + top])
+    n.road.roads([road_input(q) for q in good + top])
 
 
 if __name__ == "__main__":
