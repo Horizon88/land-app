@@ -1113,6 +1113,10 @@ def report():
             html.append(f"<dt>{term}</dt><dd>{val}</dd>")
         html.append('</dl><nav class="actions"></nav></div></article>')
     update.tables(section, paragraph, table)
+    for slug in ("evidence", "results", "flow", "run"):
+        link = "../../../data/snowrecon_us_broadwater116/" + slug + ".json"
+        md.append(f"[Final {slug}]({link})")
+        html.append(f'<a href="{link}">Final {slug}</a>')
     for slug in ("evidence", "layouts", "flow", "run"):
         link = "../../../data/snowrecon_us_broadwater115/" + slug + ".json"
         md.append(f"[Updated {slug}]({link})")

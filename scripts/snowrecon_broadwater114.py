@@ -1157,7 +1157,7 @@ def tables(section, paragraph, table):
         f"Among layouts with one to three lots, {top['code']} has the highest measured capacity at {top['days']} days. Its return drops {top['return_m']} m and ends {top['stop_road_m']} m from mapped TIGER linework. The maximum across the 20 layouts is {largest['days']} days on {largest['code']}. Extensions need their own access and title checks. A and A+B remain separate options."
     )
     paragraph(
-        "Both controls reproduced before adding land. Of 56 connected layouts, five others retain earlier measurements and 31 remain pending lidar at the replay cap. All same-block neighbours with a positive edge to A or B were tested. The four targeted extensions came first, then compact northern alternatives, elevation above each footprint’s own floor and area. The inventory contains ranking estimates only."
+        "Both controls reproduced before adding land. Of 56 connected layouts, this run measured 20 and retained five earlier measurements. The two later runs above completed the remaining 31. All same-block neighbours with a positive edge to A or B were tested. The four targeted extensions came first, then compact northern alternatives, elevation above each footprint’s own floor and area. The inventory contains ranking estimates only."
     )
     parcels = read(D / "parcels.json")
     aliases = results["aliases"]
