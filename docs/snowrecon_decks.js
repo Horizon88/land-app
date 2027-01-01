@@ -19,6 +19,7 @@ export const regions = {
   'hok-b71':'Hokkaido · Steep belt survey',
   'r145':'Hokkaido · Snow agreement misses',
   'r161':'Hokkaido · Corridor growth',
+  'r162':'Hokkaido · Relief first',
   'r160':'Hokkaido · Within 1 km',
   'r159':'Japan · Coverage audit',
   'r158':'Road review with penalty',
@@ -74,6 +75,7 @@ japan.add('b71-largelot');
 japan.add('r145');
 japan.add('r149');
 japan.add('r161');
+japan.add('r162');
 japan.add('r160');
 japan.add('r159');
 japan.add('r158');
@@ -166,6 +168,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='r161') return (await import('./snowrecon_r161.js')).cards(readJSON);
+    if(tab==='r162') return (await import('./snowrecon_r162.js')).cards(readJSON);
     if(tab==='r160') return (await import('./snowrecon_r160.js')).cards(readJSON);
     if(tab==='r159') return (await import('./snowrecon_r159.js')).cards(readJSON);
     if(tab==='r158') return (await import('./snowrecon_r158.js')).cards(readJSON);
