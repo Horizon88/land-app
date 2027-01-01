@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honshu · Terrain coverage | SnowRecon 14</title>
+<style>
+*{box-sizing:border-box}body{background:#edf1ef;color:#19372f;margin:0;font:16px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:24px 18px 60px}header{background:#113830;color:white;padding:32px max(18px,calc((100% - 1024px)/2))}h1{font:clamp(35px,5.5vw,62px)/1.05 Georgia;margin:18px 0}h2,h3{line-height:1.22}h2{font-size:25px;margin-top:4px}small{font-size:13px;font-weight:650;letter-spacing:.04em}header small{color:#c5e4ce}header p{max-width:720px}.numbers{display:flex;gap:15px;flex-wrap:wrap;margin-top:22px}.numbers div{min-width:125px;flex:1}.numbers b{display:block;font:34px Georgia;color:#e3f9ca;font-variant-numeric:tabular-nums}nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}button,select,input{font:inherit;color:inherit;min-height:43px;max-width:100%;border:1px solid #bdcfc5;border-radius:7px;background:white;padding:8px 11px}button{cursor:pointer}button[aria-pressed=true]{background:#185544;color:white}button:disabled{opacity:.4}a{color:#125441}article{background:white;border:1px solid #d3ded9;padding:clamp(14px,3vw,29px);border-radius:12px;margin-bottom:14px}details{border-top:1px solid #dce6e2;margin-top:8px;padding:9px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}pre{font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f5;padding:10px}section{overflow-wrap:anywhere}.note{padding:13px;background:#fff4dc;border-left:4px solid #ac6824}.track{display:flex;height:17px;overflow:hidden;border-radius:4px;margin:15px 0}.track i{background:#277960}.track i+ i{background:#dca456}.row{border-top:1px solid #dce6e2;padding:10px 0}.row strong{color:#175f4c}.filters{display:flex;gap:6px;flex-wrap:wrap}.muted{color:#45665e;font-size:14px}.tag{color:#974806;font-weight:600}.loading{min-height:250px}footer{font-size:14px;margin-top:25px}
+</style>
+<header><small>SNOWRECON　 /　 HONSHU　 /　 FIELD NOTES 14</small>
+<h1>Where the terrain data ends</h1>
+<p>No new survey pass or road review. The search started with 28,829 open cases. It ruled out 946 and left 27,883 unresolved.</p>
+<div class="numbers"><div><b>27,910</b>short of tiles</div><div><b>2,539</b>new native checks</div><div><b>1,593</b>with terrain gaps</div><div><b>919</b>prior voids</div></div></header>
+<main>
+<nav id="nav" aria-label="Report sections"></nav>
+<section id="content" class="loading">Loading the survey ledger…</section>
+<footer><a href="snowrecon_b71_r14.json">Download full evidence and hashes</a> · <a href="snowrecon_b71_r13.html">Earlier survey routes</a><p>Unresolved items are listed with the sources tried.</p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), entries=Object.entries,values=Object.values,
+esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),
+raw=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>',
+fold=(t,b)=>'<details><summary>'+esc(t)+'</summary>'+b+'</details>',
+row=(t,b)=>'<div class="row"><strong>'+esc(t)+'</strong><br>'+b+'</div>',
+each=(a,f)=>a.map(f).join(''),
+fmt=n=>n.toLocaleString('en-US'),options=a=>each(a,x=>'<option>'+esc(x)+'</option>'),
+box=(t,b)=>'<article><h2>'+esc(t)+'</h2>'+b+'</article>',
+travel=t=>fold('Getting there',each(entries(t),([k,[name,d]])=>row(k,esc(name)+' · '+d+' km direct')))
+let d
+function list(title,body,items,render){
+ $('content').innerHTML=box(title,body+'<div class="filters"><select id="filter" aria-label="Layer">'+options(['All',...new Set(items.map(x=>x.layer))])+'</select><input type="search" id="query" placeholder="Town, ID or key" aria-label="Find a record"></div><p id="total"></p><div id="list"></div><button id="back">Previous</button> <button id="more">Next</button>')
+ let page=0
+ const show=()=>{
+ const q=$('query').value.trim().toLowerCase()
+ const group=items.filter(x=>($('filter').value=='All'||$('filter').value==x.layer)&&x.search.toLowerCase().includes(q))
+ $('total').textContent=fmt(group.length)+' records · page '+(page+1)
+ $('list').innerHTML=each(group.slice(page*15,page*15+15),render)
+ $('back').disabled=page===0;$('more').disabled=(page+1)*15>=group.length
+ }
+ $('filter').onchange=$('query').oninput=()=>{page=0;show()}
+ $('back').onclick=()=>{page--;show()};$('more').onclick=()=>{page++;show()};show()
+}
+function coverage(){
+ let items=entries(d.rows).map(([h,r])=>({h,r,layer:r.after,search:[h,r.k,d.towns[r.k].name,...r.keys].join(' ')}))
+ items.push(...entries(d.remainingVoids).map(([h,r])=>({h,r,layer:'Prior void',search:[h,r.k,d.towns[r.k]?.name].join(' ')})))
+ list('Coverage by case','<p>Of 27,910 cases beyond the earlier tile budget, 25,371 still need at least one unrequested key. The other 919 open cases from the previous survey retain their voids.</p><div class="track"><i style="width:37.26%"></i><i style="flex:1"></i></div><p>Of the 2,539 newly checked cases, 946 failed a measured gate and 1,593 remain unresolved on native terrain. A partial tile can still cover all the required pixels.</p><p class="muted">The layer describes the current tile list. Open a case to see its previous state and the per-key evidence.</p>',items,({h,r,layer})=>{
+ let result=d.results[h],title=(d.towns[r.k]?.name||r.k)+' · '+h.slice(0,10)+' · '+(result?.verdict||'unresolved')
+ return fold(title,raw({id:h,...r,result,tiles:r.keys?.map(k=>[k,d.before[k],d.responses[k]||null])}))
+ })
+}
+function keys(){
+ const items=d.log.map((t,i)=>({layer:'Fetched',search:t.key,t,i:i+1}))
+ items.push(...d.remainingKeys.map(([key,demand,completed],i)=>({layer:'Remaining',search:key,t:{key,demand,completed},i:i+1})))
+ list('Greedy key order','<p>Two of 1,500 elevation requests rechecked empty Nishikawa tiles. Both stayed empty. The other 1,498 requests went to Iwate. Each step favored the key that completed the most case lists in the active belt, then the most shared key.</p><p>Former ski municipalities came first, followed by Iwate, other northern towns, deep snow and finally Nishikawa and Uonuma alternates. The top quarter starts at '+d.meta.quartile+' cm above the snow gate. Snow cells are for priority only.</p><p class="muted">The remaining list ranks unrequested keys by demand. Completions show what one more key could finish today.</p>',items,({t,i,layer})=>fold(i+' · '+t.key+' · '+t.completed+' complete · '+t.demand+' shared',raw({layer,...t,response:d.responses[t.key]})))
+}
+function discretion(){
+ const items=entries(d.vertical).map(([h,t])=>({layer:t.gate,search:h+' '+t.k+' '+(d.towns[t.k]?.name||''),t,h}))
+ list('One vertical allowance','<p class="note">The existing 西川町 return missed by 0.4635334423620634 m. It remains the only qualifying exception. The closest previous gain miss was 0.08199247826877354 m, with cross-slope also 3.961632424146986° over the limit.</p><p>245 gain misses had other failures. The 929 native ceilings were within 5 m of the 145 m screen. Even waiving the screen leaves less than 145 m for a 150 m return. The allowance cannot be spent twice.</p>',items,({t,h})=>fold(t.k+' · '+t.gate+' · '+t.margin+' m · '+t.status,raw({id:h,...t})))
+}
+function frontier(){
+ $('content').innerHTML=box('Twenty nearest native misses','<p>New checks ranked by shortfall as a fraction of the gate. A lower road bound leaves the nearest distance unresolved. Interior references are not lift bases.</p>'+each(d.top,(h,i)=>{
+ const t=d.results[h],r=d.rows[h]
+ return row((i+1)+' · '+d.towns[r.k].name+' · '+t.reason+' · fail','Missed by '+t.margin+' '+t.unit+' · '+t.actual+' against '+t.limit+'<br>Snow '+(t.snow.cm??'unresolved')+' cm · road '+(t.road.exact?t.road.m:'at least '+t.road.lower)+' m · '+t.basis+travel(t.travel)+fold(h.slice(0,12)+' · measurements',raw(t)))
+ }))
+}
+function sites(){
+ $('content').innerHTML=box('Five existing survey sets','<p>Title, club interests and continuous winter access remain unresolved. No site is a lead. Each public road distance is a straight line. A mapped approach is not evidence of access rights.</p><select id="pick" aria-label="Survey">'+options(['西川町 · Primary','西川町 · Alternate 1','西川町 · Alternate 2','魚沼市 · Trio','魚沼市 · Five lots'])+'</select><div id="site"></div>')
+ function select(){
+ const x=d.sites[$('pick').selectedIndex]
+ $('site').innerHTML='<h3>'+x.status+'</h3><p>Median return '+x.median+' m · road '+x.road+' m · mapped '+x.routeM+' m</p>'+each(x.checks,t=>row(t.topic+' · '+t.status,esc(t.reason)+'<br><span class="muted">'+esc(t.sources.join(' · '))+'</span>'))+fold('Winter and access segments',raw(x.segments))+fold('Historical image samples','<p>1984–86 frames cover the 100 m envelopes. The 1945–50 sample uses only the base tile. All returned 404. Presence remains unknown.</p>'+raw(x.images))+fold('Operating areas within 15 km',raw(x.areas))+fold('Public overlaps by source',raw(x.overlaps))+travel(x.travel)
+ }
+ $('pick').onchange=select;select()
+}
+function sources(){
+ $('content').innerHTML=box('Public-land checks','<p>Each layer was tested separately with the #668 method. Seven overlaps are under 5 m wide but extend deeper than 5 m. All affected sites retain a whole-site measurement alongside the permitted footprint. Both gave the same verdict for all 81 cases. Overlaps within both limits were kept whole.</p><p>The earlier Uonuma five-lot width of 2.837257811503391 m reproduces with the earlier clipping order. Projecting before intersecting in #668 gives 2.8372670453559046 m. Both retain the entire lot.</p>'+each(entries(d.land),([k,t])=>fold(d.towns[k].name+' · '+values(t).length+' intersecting lots',raw(t))))+box('Source record',fold('Controls and pins',raw({controls:d.controls,pins:d.pins,scope:d.run161}))+each(d.public,t=>fold(t.name+' · '+(t.status||t.error),raw(t))))
+}
+const tabs={'Coverage':coverage,'Greedy keys':keys,'Discretion':discretion,'Near misses':frontier,'Free checks':sites,'Sources':sources}
+fetch('snowrecon_b71_r14.json').then(r=>r.json()).then(x=>{
+ d=x
+ for(const [label,fn] of entries(tabs)){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{for(const t of $('nav').children)t.setAttribute('aria-pressed',String(t===b));fn()};$('nav').append(b)
+ }
+ $('nav').firstChild.click();document.body.dataset.ready='all'
+}).catch(e=>{$('content').textContent='Could not load the survey ledger.';throw e})
+</script></html>
