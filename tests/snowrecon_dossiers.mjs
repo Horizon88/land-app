@@ -6,7 +6,12 @@ import { createRequire } from "node:module";
 import { selectors, archiveRows, archive } from "../docs/dossiers/rows.js";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const read = (file) => JSON.parse(fs.readFileSync("docs/" + file));
-const pages = fs
+const focus117 = process.argv.includes("--front117");
+const reports117 = new Map([
+  ["us-front117", "docs/snowrecon_us/front117/index.html"],
+  ["us-mt-o19-native", "docs/snowrecon_us/report-ready/mt-o19-native.html"],
+]);
+const pages = focus117 ? [...reports117.values()] : fs
   .readdirSync("docs", { recursive: true })
   .filter((f) =>
     /^(snowrecon.*|evidence\/run[^/]+\/index|bitterroot\/methods)\.html$/.test(
@@ -20,7 +25,8 @@ const navigationOnly = new Set([
   "docs/snowrecon_components.html",
   "docs/snowrecon_rankoshi_finish.html",
 ]);
-const sample = new Set([
+const sample = new Set(focus117 ? reports117.keys() : [
+  ...reports117.keys(),
   "us-us70",
   "us-id74",
   "us-reach109",
@@ -325,7 +331,25 @@ try {
       records: records.length,
       unmatched: records.filter((r) => r.reason),
     };
-    if (sample.has(report)) {
+    if (reports117.has(report)) {
+      assert.equal(file, reports117.get(report));
+      const header = page.locator(".dossier a.plot-open");
+      const expected = report === "us-front117"
+        ? ["rank-6", "rank-16"]
+        : ["primary", "triple"];
+      assert.equal(await header.count(), expected.length);
+      for (const [i, key] of expected.entries()) {
+        const url = new URL(await header.nth(i).getAttribute("href"), base);
+        const id = "D-" + report + "-" + key;
+        assert.equal(url.searchParams.get("plot"), id);
+        assert.equal(url.hash, "#snowrecon-dossier-" + report);
+        assert.deepEqual(read("dossiers/targets.json").parcels[id], [
+          "dossier-" + report, id,
+        ]);
+        extra.push(url.href);
+      }
+      sample.delete(report);
+    } else if (sample.has(report)) {
       console.log("Sampling", report);
       const selected =
         records.find((r) => r.href)?.href ||
@@ -378,7 +402,8 @@ try {
       JSON.stringify(inventory, null, 2),
     );
   assert.deepEqual(errors, []);
-  assert.equal(examples.length, 4);
+  assert.equal(examples.length, focus117 ? 0 : 4);
+  if (focus117) assert.equal(extra.length, 4);
   assert.equal(sample.size, 0);
   for (const href of [...examples, ...extra]) {
     const url = new URL(href, "https://land.test/" + site);
@@ -411,7 +436,7 @@ try {
   }
   console.log(
     pages.length,
-    "reports checked, including both Sweet Grass outlines and",
+    focus117 ? "reports checked with" : "reports checked, including both Sweet Grass outlines and",
     extra.length,
     "additional viewer opens",
   );

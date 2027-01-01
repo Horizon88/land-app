@@ -1,49 +1,50 @@
-"""Publish unranked Plot Swipe outlines from the retained survey polygons."""
+"""Stable report-local map IDs for the two Montana and two Idaho layouts."""
 
 import json
 from pyproj import Transformer
 from shapely.geometry import mapping, shape
 from shapely.ops import transform
-from snowrecon_dossiers import OUT, US, install
+
+
+# Source paths are relative to snowrecon_us. Never join short local lot codes
+# across the separate surveys.
+SITES = {
+    "front117": {
+        "front117/stop-14": ("rank-6", "Idaho rank 6", "front117/6"),
+        "front117/stop-16": ("rank-16", "Idaho rank 16", "front117/16"),
+    },
+    "mt-o19-native": {
+        "report-ready/o19/block/stop-2": (
+            "primary",
+            "MT-O19 primary",
+            "report-ready/o19/block/basin",
+        ),
+        "report-ready/o19/stop-3": (
+            "triple",
+            "Preferred triple",
+            "report-ready/o19/block/basin",
+        ),
+    },
+}
+
+
+def record(base, name, source):
+    key, title, folder = SITES[name][source]
+    lots = json.loads((base / (source + ".json")).read_text())["lots"]
+    polygons = json.loads((base / folder / "retained.json").read_text())
+    project = Transformer.from_crs(5070, 4326, always_xy=True).transform
+    return key, dict(
+        id=title + " · " + " + ".join(lots),
+        outlines={k: mapping(transform(project, shape(polygons[k]))) for k in lots},
+    )
 
 
 def links(name):
     slug = "us-" + name
-    project = Transformer.from_crs(5070, 4326, always_xy=True).transform
-    if name == "front117":
-        base = US / "front117"
-        sites = [
-            (f"rank-{rank}", f"Idaho rank {rank}", str(rank), f"stop-{stop}")
-            for rank, stop in [(6, 14), (16, 16)]
-        ]
-    else:
-        assert name == "mt-o19-native"
-        base = US / "report-ready/o19"
-        sites = [
-            ("primary", "MT-O19 primary", "block/basin", "block/stop-2"),
-            ("triple", "Preferred triple", "block/basin", "stop-3"),
-        ]
-    rows = []
-    for key, title, folder, stop in sites:
-        lots = json.loads((base / (stop + ".json")).read_text())["lots"]
-        polygons = json.loads((base / folder / "retained.json").read_text())
-        rows.append(
-            dict(
-                id=key,
-                label=title + " · " + " + ".join(lots),
-                geometry=dict(
-                    type="GeometryCollection",
-                    geometries=[
-                        mapping(transform(project, shape(polygons[k]))) for k in lots
-                    ],
-                ),
-            )
-        )
-    (OUT / (slug + ".json")).write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     return " · ".join(
         ["[Back to map viewer](../../index.html#snowrecon)"]
         + [
             f"[{title} · Open on map](../../index.html?plot=D-{slug}-{key}#snowrecon-dossier-{slug})"
-            for key, title, *_ in sites
+            for key, title, _ in SITES[name].values()
         ]
     )
