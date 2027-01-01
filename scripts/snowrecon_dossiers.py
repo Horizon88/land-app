@@ -656,6 +656,9 @@ def build_us():
             "us-mt96-157": "us-reach109",
         }
     )
+    from dossier_recent import register
+
+    register(reports)
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 

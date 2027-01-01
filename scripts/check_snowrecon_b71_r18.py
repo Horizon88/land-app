@@ -17,7 +17,7 @@ def check():
             re.I,
         )
         stamp.update(raw)
-    assert stamp.hexdigest() == "70a75fb9480cab4c3f1fc114972ee4c6132bb34a42812f2646dc551e5d13385d"
+    assert stamp.hexdigest() == "768419972a46251bd88139feecc1b28554a7420d2b442d248f93cf3599891297"
     z = json.loads(raw)
     assert render(z) == P.with_suffix(".html").read_text()
     raw = Path("docs/snowrecon_b71_r17.json").read_bytes()
