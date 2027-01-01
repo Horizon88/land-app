@@ -2,7 +2,7 @@
 
 Ravalli County · Montana · O19-A · 1 January 2027
 
-10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.
+Frozen after free public checks. The primary layout 10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.
 
 [Base pin](https://www.google.com/maps?q=46.618113149809176,-113.85640817673554) · [Return head](https://www.google.com/maps?q=46.61827333355912,-113.84999028006011) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)
 
@@ -24,6 +24,32 @@ The preferred small layout is 11 + 14 + 15. It supports 9.015862373340758 days a
 |Full relief m|588.6629638671875|605.6905517578125|677.235595703125|
 |Above 35° %|16.333567580229563|13.694917163439623|12.317153444829101|
 |Longest steep m|177.97770542341368|177.97770542341368|177.97770542341368|
+
+## Frozen · free_sources_exhausted
+
+Vehicle passage and season remain unknown. The [Bitterroot and Lolo winter pages](o19/block/freeze/winter.json) each returned 403 on 1 January 2027. No district winter travel PDF was available to verify an OSVUM or MVUM designation on the 177.4670637777222 m Forest Service portion or onward segments 1 and 3. No denied page or timed-out map service was retried.
+
+Reopen only with documented access or route designations, new survey, title, sale or resort evidence, or site-specific winter service or avalanche evidence. [Freeze record and reopen_if](o19/block/freeze/result.json).
+
+## All measured small layouts versus five lots
+
+We tested all seven remaining small layouts. Every row has a 172.4990234375 m return, gap of 179.29998685675005 m to a mapped route and 184 m² of D8 exposure. The start clears each floor by 90.30957410746123 m. The short tracks avoid sustained steep slopes. Steep area counts 9 m² per cell above 35° on the analysis grid. The single lot misses three days by 0.11278647738812486 days. Capacity has no discretion.
+
+|Lots|Days|Steep %|Steep m²|Longest steep m|
+|---|---|---|---|---|
+|[14 + 15](o19/stop-1.json)|6.011474827264323|16.333567580229563|627552|177.97770542341368|
+|[10 + 14 + 15](o19/stop-2.json)|7.319816226948347|14.237966317913155|912078|177.97770542341368|
+|[11 + 14 + 15](o19/stop-3.json)|9.015862373340758|13.694917163439623|700290|177.97770542341368|
+|[10 + 11 + 14 + 15 + N7](o19/block/stop-2.json)|11.299598532890144|12.317153444829101|1091286|177.97770542341368|
+|[10 + 11 + 15](o19/block/freeze/stop-25.json)|7.122790303176785|12.733883647798741|816354|124.24264068711929|
+|[10 + 15](o19/block/freeze/stop-26.json)|4.31450227589289|14.468709559357887|743616|124.24264068711929|
+|[03a + 10 + 15](o19/block/freeze/stop-27.json)|4.31450227589289|13.99699423521231|786240|124.24264068711929|
+|[03b + 10 + 15](o19/block/freeze/stop-28.json)|4.31450227589289|13.256288414190193|927468|124.24264068711929|
+|[10 + 15 + N10](o19/block/freeze/stop-29.json)|4.31450227589289|16.69339225278217|1219887|141.85281374238576|
+|[10 + 15 + N9](o19/block/freeze/stop-30.json)|4.31450227589289|14.253882133451118|778374|124.24264068711929|
+|[15](o19/block/freeze/stop-31.json)|2.887213522611875|17.824446152770985|459090|124.24264068711929|
+
+The best small option by capacity remains 11 + 14 + 15. The 10 + 11 + 15 alternative has a shorter sustained steep section and 7.122790303176785 days. The [39 remaining estimates](o19/block/freeze/queue.json) all have four or five lots. [Native checks](o19/block/freeze/basin/native.json) · [Idaho continuation](../front117/index.html).
 
 The chosen set has 44 qualifying stops out of 248,287. All measurements use [native USGS centre samples](o19/block/basin/native.json). The 1997.697509765625 m start clears both the route floor and the five-lot floor. Both fits use the same eight stations, r² 0.4661805576253947. No station change or discretion is involved.
 
@@ -79,7 +105,7 @@ The [MDT map pages](o19/block/onward/sources.json) and [county directory checks]
 
 ## Twelve additional native layouts
 
-We ranked the previous 58 estimates by capacity, then vertical, then fewer lots and lot code for ties. The [native grid](o19/block/onward/basin/native.json) matches the earlier grid in four centre checks. Each [independent fit](o19/block/onward/basin/fits.json) gives a floor of 1907.3879356581638 m and a start margin of +90.30957410746123 m. No discretion was used. The [46 queued layouts](o19/block/onward/queue.json) have estimates only, including ties at the cutoff.
+We ranked the previous 58 estimates by capacity, then vertical, then fewer lots and lot code for ties. The [native grid](o19/block/onward/basin/native.json) matches the earlier grid in four centre checks. Each [independent fit](o19/block/onward/basin/fits.json) gives a floor of 1907.3879356581638 m and a start margin of +90.30957410746123 m. No discretion was used. The [46 queued layouts](o19/block/onward/queue.json) at that point included ties at the cutoff. Seven subsequently received native checks in the final round.
 
 |Lots|Screen days / vertical m|Measured days / vertical m|Return / road m|Above 35° % / longest m|
 |---|---|---|---|---|
@@ -119,7 +145,7 @@ Survey remains open. [PAD-US widths](o19/basin/upper-boundary.json) of 7.6948675
 
 ## Connected sets around the return
 
-The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. That first round left 58 estimates. The second round measured 12 more. Of 75 layouts, 29 now have measurements and 46 remain queued.
+The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. That first round left 58 estimates. The second round measured 12 more. The final round measured seven smaller layouts. Of 75 layouts, 36 now have measurements and 39 remain estimates.
 
 |Replay|Floor / start margin m|Return / supported m|Days / gap m|D8 m²|
 |---|---|---|---|---|

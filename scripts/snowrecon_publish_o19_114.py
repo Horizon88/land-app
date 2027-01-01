@@ -180,7 +180,7 @@ def build():
         + pair["label"]
         + "; open: boundary survey, legal access, winter service, avalanche review, permit boundary, indirect control, deed limits and sale",
         "Ravalli County · Montana · O19-A · 1 January 2027",
-        "10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.",
+        "Frozen after free public checks. The primary layout 10 + 11 + 14 + 15 + N7 supports 11.299598532890144 modeled days. The 172.4990234375 m return and gap of 179.29998685675005 m to a mapped route are unchanged. The straight connector reaches public land. The onward approach crosses other ownership. Passage and winter service remain unknown.",
         f"[Base pin](https://www.google.com/maps?q={p['bottom'][1]},{p['bottom'][0]}) · [Return head](https://www.google.com/maps?q={p['head'][1]},{p['head'][0]}) · [Ravalli Q03 audit](#floor) · [Block sources](o19/block/requests.json) · [Pair sources](o19/requests.json)",
         "## The smallest block and the higher-capacity triple",
         "Both short tracks are on 15. It has 12.617233908728773% below 15°, versus 5.613274587833997% on 14. Lot 14 adds the summit. As at Sweet Grass the two roles are judged together. The [prior neighbour checks](mt-o19-survey.md) found a shared edge of 808.0937028010154 m. The point contact of 14 with 10 cannot connect them by itself.",
