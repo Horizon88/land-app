@@ -31,7 +31,7 @@ def osm():
 
     p = T / "tohoku.osm.pbf"
     retrieve("https://download.geofabrik.de/asia/japan/tohoku-latest.osm.pbf", p)
-    print(digest(p), flush=True)
+    assert digest(p) == read("docs/snowrecon_r153_census.json")["osm"]["osm"]
     zone = sh.union_all(
         [
             sh.box(*sh.from_wkb(x["wkb"]).bounds).buffer(0.002)

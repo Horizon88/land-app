@@ -6,13 +6,14 @@ import snowrecon_honshu_ledger as ledger
 import pyogrio.raw
 from collections import Counter, defaultdict
 
-H = T / "handoff"
+
 C = hs.ROOT
 M = read("scripts/snowrecon_honshu_sweep_sources.json")
 FLOOR = hs.FITS[0]["floor_v2"]
 
 
 def inventory():
+    windows()
     d = read(T / "seeds")
     assert digest(T / "seeds") == S["seedHash"]
     rows = {}
@@ -59,8 +60,31 @@ def inventory():
 
 
 def cells153():
-    assert digest(T / "belt") == S["preliminaryCells"]
-    data = read(T / "belt")
+    if (T / "belt").exists():
+        assert digest(T / "belt") == S["preliminaryCells"]
+        data = read(T / "belt")
+    else:
+        # Recover just the measured cells and source pins, never handover parcels.
+        published = read("docs/snowrecon_r153_census.json")
+        data = dict(
+            cells={},
+            pins=published["sources"],
+            codes=sorted(
+                k for k, x in published["towns"].items() if x["status"] == "verified"
+            ),
+        )
+        for k, x in published["cells"].items():
+            data["cells"][k] = {
+                a: x[a]
+                for a in ("cm", "towns", "source", "lo", "hi", "share", "relief")
+                if a in x
+            }
+            data["cells"][k]["stop"] = x["preliminary"]
+    assert (
+        hashlib.sha256(json.dumps(data["cells"], sort_keys=True).encode()).hexdigest()
+        == "3bc02407860eb047bb7d2f8cdd5456fe332dec955009ab84cc4b5ec172781600"
+    )
+    dump(T / "sourcePins", data["pins"])
     rows = read(T / "towns")
     assert sorted(k for k, x in rows.items() if x["status"] == "verified") == sorted(
         data["codes"]

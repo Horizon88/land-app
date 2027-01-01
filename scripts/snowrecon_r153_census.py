@@ -226,9 +226,9 @@ def census():
         projected=len({k for i in gs for k in d["rows"][i]["keys"]}),
         scope=digest("scripts/snowrecon_r153_scope.json"),
         osm=read(T / "osmpins"),
-        sources=read(T / "belt")["pins"],
+        sources=read(T / "sourcePins"),
     )
-    dump(CENSUS153, d)
+    dump(CENSUS153, inp.stamped(inp.R153_CENSUS, d))
 
 
 if __name__ == "__main__":

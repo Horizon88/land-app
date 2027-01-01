@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Northern Japan · Land-first survey</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / NORTHERN JAPAN · 153</small>
+  <h1>Where the return falls short</h1>
+  <p>
+    Hokkaido and northern Tohoku · 188 blocks checked. No new pass or road
+    review. A road review requires every other gate to clear and a confirmed
+    public road beyond 1,000 m.
+  </p>
+  <div id="stats"></div>
+  <p>
+    黒石市 came closest with a 137.14 m median return, 12.86 m below the gate.
+    All four traced returns missed by more than 5 m. Missing terrain remains
+    unresolved.
+  </p>
+  <p class="note">
+    Hokkaido · 2 failed, 120 unresolved. Northern Tohoku · 12 failed, 54
+    unresolved. The Hokkaido live test uses G02-12. The region field describes
+    the inherited snow model, not municipal boundaries.
+  </p>
+  <section>
+    <h2>Blocks with a measured return</h2>
+    <p>
+      Search blocks can include many parcels. A lift and a continuous return
+      must fit together on a connected cover of at most five lots. No title
+      grouping was assumed.
+    </p>
+    <select id="pick" aria-label="Measured block"></select>
+    <svg
+      id="map"
+      viewBox="0 0 540 290"
+      aria-label="Block, lift and return"
+    ></svg>
+    <div id="tools"></div>
+    <p class="note">
+      Teal outline · orange lift · blue reference descent and return · dark base
+    </p>
+    <p id="summary"></p>
+    <a id="swipe">Review in Plot Swipe ↗</a>
+    <p>
+      Brown marks the confirmed public road where proved. The dotted line
+      measures distance only. The dark base marks the start of the lift. Cover
+      outlines show the smallest tested alternative where available. A road
+      distance is a straight-line measurement to classified GSI geometry. It
+      does not establish access rights or plowing. No site reached the avalanche
+      runout or resort and club assessment. Those layers remain unverified. No
+      ownership, sale or subdivision finding. US checks 6 and 7 do not apply.
+    </p>
+    <details>
+      <summary>Exact limits, 16 grids and cover alternatives</summary>
+      <pre id="exact"></pre>
+    </details>
+    <h2>Getting there</h2>
+    <p>Direct distances from the lift base. Driving routes unverified.</p>
+    <table id="travel"></table>
+  </section>
+  <section>
+    <h2>Twenty closest measured shortfalls</h2>
+    <p>
+      Ranked by fractional deficit. For returns we use the largest gap against
+      150 m median, 135 m lower quartile and 12 votes. Pitch uses a 30° range. A
+      small lift deficit tells us nothing about an untested return. Unresolved
+      rows describe partial terrain. An interior reference locates a block
+      without a lift and cannot establish access. The 300-tile road cap left
+      four lower bounds. The other 16 distances are exact. Road rights and
+      winter plowing remain unknown.
+    </p>
+    <div id="history"></div>
+  </section>
+  <section>
+    <h2>Northern Tohoku snow belt</h2>
+    <p>
+      14 municipalities had verified archives. Another 75 lacked archives and
+      nine lacked a size pin. Of 751 connected blocks, 682 were under 3 ha and
+      three had less than 300 m of room for the lift after inset. Each dot marks
+      a 1 km mesh centre. The live snow gate uses G02-22 at 182.7093405229941
+      cm. Qualifying cells also need 30% at 15–35° and at least 150 m relief
+      across nine cells. Blank areas are outside the sampled archives.
+    </p>
+    <select id="tier" aria-label="Cell filter"></select>
+    <svg
+      id="belt"
+      viewBox="0 0 400 340"
+      aria-label="Northern mesh coverage"
+    ></svg>
+    <p id="n"></p>
+    <details>
+      <summary>Municipalities, archive status and cell areas</summary>
+      <select id="town"></select>
+      <pre id="area"></pre>
+    </details>
+    <details>
+      <summary>All northern components and bounds</summary>
+      <select id="outer"></select>
+      <pre id="samples"></pre>
+    </details>
+    <a href="snowrecon_r153_census.json">Frozen census and parcel exclusions</a>
+  </section>
+  <section>
+    <h2>Survey ledger</h2>
+    <p>
+      122 Hokkaido replays and 66 northern blocks. No route reached cover
+      selection. Runout, subdivision, high assessed value and club interests
+      remain unknown. Operating ski areas, pistes and buildings were screened in
+      the northern census.
+    </p>
+    <table id="remainder"></table>
+    <details>
+      <summary>Each native outcome</summary>
+      <select id="block"></select>
+      <pre id="detail"></pre>
+    </details>
+    <details>
+      <summary>1,638 Hokkaido archive gaps by town</summary>
+      <pre id="append"></pre>
+    </details>
+    <p>
+      小樽 remains on wait and 伊達 on hold. 壮瞥 snow evidence remains Below
+      floor.
+    </p>
+    <a href="snowrecon_r153.json">Measurements and source hashes</a>
+    <p>
+      The criteria are Edmund's. These archives would need G空間 once allowed;
+      whether to fetch them is Edmund's call.
+    </p>
+  </section>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r153.json").then((r) => r.json());
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const rows = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+    for (const x of d.cards)
+      $("pick").add(
+        new Option(
+          x.town +
+            " · " +
+            x.block +
+            " · " +
+            fmt(x.median) +
+            " m · " +
+            d.results[x.block].status,
+          x.id,
+        ),
+      );
+    function draw() {
+      const x =
+          d.cards.find((x) => x.id === location.hash.slice(1)) || d.cards[0],
+        z = d.results[x.block],
+        g = rings(x.geometry),
+        road = z.traces[z.index].road,
+        p = project(
+          g.flat().concat(road?.exact ? road.segment.coordinates : []),
+          540,
+          290,
+        ),
+        [a, b] = p(x.point);
+      $("pick").value = x.id;
+      $("map").innerHTML =
+        '<path id="shape" fill-rule="evenodd" fill="#b2d6cd" stroke="#24716a" d="' +
+        g.map((l) => path(l, p) + "Z").join("") +
+        '"/><path id="lift" fill="none" stroke="#c55512" stroke-width="4" d="' +
+        path(x.line, p) +
+        '"/><path id="track" fill="none" stroke="#1357ae" stroke-width="3" d="' +
+        path(x.track, p) +
+        '"/><circle cx="' +
+        a +
+        '" cy="' +
+        b +
+        '" r="5" fill="#0c3738"/>';
+      const t = z.traces[z.index],
+        option = t.cover?.options[0];
+      if (option)
+        $("map").insertAdjacentHTML(
+          "beforeend",
+          '<path id="cover" fill="none" stroke="#692d91" stroke-width="2" stroke-dasharray="5 3" d="' +
+            rings(option.geometry)
+              .map((l) => path(l, p) + "Z")
+              .join("") +
+            '"/>',
+        );
+      if (road?.exact)
+        $("map").insertAdjacentHTML(
+          "beforeend",
+          '<g id="road"><path stroke="#654d36" stroke-width="3" fill="none" d="' +
+            path(road.segment.coordinates, p) +
+            '"/><path stroke="#654d36" stroke-dasharray="3 4" fill="none" d="' +
+            path([x.point, road.point], p) +
+            '"/></g>',
+        );
+      buttons("tools", [
+        ...(road?.exact ? [["Road", "road"]] : []),
+        ...(option ? [["Cover", "cover"]] : []),
+        ["Block", "shape"],
+        ["Lift", "lift"],
+        ["Return", "track"],
+      ]);
+      $("summary").innerHTML =
+        "<b>" +
+        fmt(x.median) +
+        " m return</b> · " +
+        fmt(x.p25) +
+        " m lower quartile · " +
+        x.votes +
+        "/16 votes<br>" +
+        fmt(x.median - 150) +
+        " m relative to the gate · " +
+        x.count +
+        " lots · " +
+        fmt(z.fit.coverage * 100) +
+        "% terrain coverage<br>" +
+        z.status +
+        " · " +
+        z.reason +
+        " · " +
+        Object.entries(t.base.mesh)
+          .map((pair) => pair.join(" "))
+          .join(" · ") +
+        " cm vs " +
+        t.base.required +
+        " cm" +
+        (t.road?.lower === 0
+          ? "<br>Public road distance unknown · missing base tile"
+          : t.road
+            ? "<br>Public road " +
+              (t.road.exact ? "" : "at least ") +
+              t.road.lower +
+              " m"
+            : "") +
+        (option
+          ? " · " +
+            option.lots.length +
+            "-lot cover · " +
+            option.trial.median +
+            " m median"
+          : "");
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r153";
+      $("travel").innerHTML = rows(
+        Object.entries(x.travel).map(([k, [n, v]]) => [
+          k,
+          n + " · " + fmt(v) + " km",
+        ]),
+      );
+      $("exact").textContent = pretty(z);
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = draw;
+    draw();
+
+    $("stats").innerHTML = Object.entries(d.summary)
+      .map(([k, n]) => "<div><b>" + n + "</b> " + k + "</div>")
+      .join("");
+    $("history").innerHTML = d.frontier
+      .map(
+        (x) =>
+          "<details><summary>" +
+          x.town.join(" / ") +
+          " · " +
+          x.block +
+          " · " +
+          x.reason +
+          " · " +
+          x.margin +
+          (["pitch", "cross", "average"].includes(x.reason) ? "°" : " m") +
+          " short · " +
+          x.outcome +
+          "</summary><pre>" +
+          pretty(x) +
+          "</pre></details>",
+      )
+      .join("");
+    $("append").textContent = pretty(d.archiveGaps);
+    const counts = {};
+    for (const z of Object.values(d.results)) {
+      const key = z.status + " · " + z.reason;
+      counts[key] = (counts[key] || 0) + 1;
+    }
+    $("remainder").innerHTML = rows(Object.entries(counts));
+    const c = await fetch("snowrecon_r153_census.json").then((r) => r.json());
+    const cells = Object.entries(c.cells).map(([k, v]) => [
+      [
+        100 + (+k.slice(2, 4) * 80 + 10 * k[5] + +k[7] + 0.5) / 80,
+        (+k.slice(0, 2) * 80 + 10 * k[4] + +k[6] + 0.5) / 120,
+      ],
+      v.stop,
+    ]);
+    const pos = project(
+      cells.map((a) => a[0]),
+      400,
+      340,
+    );
+    for (const key of ["qualified", "slope", "snow", "snow unavailable"])
+      $("tier").add(new Option(key, key));
+    $("tier").onchange = () => {
+      const on = cells.filter((a) => a[1] === $("tier").value);
+      $("belt").innerHTML = on
+        .map(([pt]) => {
+          const [x, y] = pos(pt);
+          return (
+            '<circle cx="' + x + '" cy="' + y + '" r="1.35" fill="#09675c"/>'
+          );
+        })
+        .join("");
+      $("n").textContent =
+        on.length + " of " + cells.length + " cells · " + $("tier").value;
+    };
+    $("tier").onchange();
+    for (const [key, target, items] of [
+      ["block", "detail", d.results],
+      ["outer", "samples", c.rows],
+      ["town", "area", c.towns],
+    ]) {
+      for (const [i, x] of Object.entries(items))
+        $(key).add(
+          new Option(
+            [i, x.name, x.status, x.reason || (!x.name ? "native" : "")]
+              .filter(Boolean)
+              .join(" · "),
+            i,
+          ),
+        );
+      $(key).onchange = () =>
+        ($(target).textContent = pretty(items[$(key).value]));
+      $(key).onchange();
+    }
+  </script>
+</html>

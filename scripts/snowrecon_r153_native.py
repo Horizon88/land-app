@@ -63,7 +63,9 @@ def live(pt, z, *unused):
 def honshu():
     return (
         patch.object(m, "snow", live),
-        patch.object(old, "snow_values", lambda: None),
+        patch.object(
+            old, "snow_values", __import__("functools").lru_cache()(lambda: None)
+        ),
         patch.object(old, "label", lambda v: "G02-22 v2 " + str(v["live"])),
     )
 
