@@ -61,3 +61,7 @@ A single repeat of the county and operating-footprint comparison reproduced the 
 | Powder Mountain | not_checked (gis.cachecounty.gov) | 1 | 0 |
 
 No additional comparison completed. No available entity or full mailing match to the operating controls or 16-014-0002. The Cache and Weber UGRC LIR schemas offered no mailing field. The pinned operating map and refreshed Utah and Idaho IRS extracts supplied no substitute identity. Verify the 23 records, ultimate control and official operating limits manually. Keep all three layouts under steep terrain review and keep the earlier resort exclusion intact.
+
+## 1 January 2027 · alternate reference check
+
+**Rule 10 unresolved for all three layouts.** The UGRC Weber LIR geometry confirmed all 22 outstanding reference positions. The county parcel viewer found all 11 Snowbasin and 11 Powder Mountain parcels, but no complete additional comparisons were possible. Both groups remain not_checked (maps.webercountyutah.gov, 2027-01-01). One Powder Mountain record remains not_checked (services1.arcgis.com, 2027-01-01) because Cache LIR has no identity or mailing fields. The count stays at 567 complete out of 590. Confirm the remaining comparisons, official limits and ultimate control before reconsideration. [Manual list](manual.md)

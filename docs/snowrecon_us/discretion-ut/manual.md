@@ -19,3 +19,11 @@ Resolve the incomplete 11 Snowbasin and 11 Powder Mountain comparisons at Weber 
 For the new Utah layouts, verify ownership wherever the ledger says ownership_unverified. Morgan, Davis, Summit, Iron and Grand remain manual after prior access restrictions. Before considering any layout, verify controlling entities, operating boundaries, subdivisions and improvements, title instruments, conservation maps, winter access and sale status.
 
 For 16-012-0001, 16-012-0003, 16-012-0004 and 16-011-0004, reconcile county and state building indicators on all four lots. The first three trigger the high total assessment flag. Check the one oil and gas map hit and three estate hits against recorded rights. Confirm legal winter access, title, parent control and operating boundaries before reconsidering any combination.
+
+## 1 January 2027 · consolidated Cache packet, unsent
+
+For [16-012-0001 and 16-012-0004](cache-16-012-0001.md), establish official operating and leased limits, principal control and developer links. Check shared principal addresses or an agent plus address in memory only. The Utah business search was previously blocked. Verify improvements on each parcel against 2024-06-24 imagery and current permits. The state house count conflicts with absent county figures and no Microsoft footprint overlap. Both trigger the total assessment warning.
+
+Confirm reservations, GLO patents, SITLA and Uinta-Wasatch-Cache exchanges, deed restrictions, winter rights and plowing to UDOT 0165PM, including all 47 mapped crossings. Verify sale availability. Retain the unmeasured outer contacts for any extension review.
+
+For both Cache groups, keep the 22 Weber and one Cache gaps open. The alternate Weber viewer found the 22 geometries but did not complete any tuple. The UGRC Cache LIR source lacks the identity fields. The separate actual-run check has incomplete rows too. Do not sum overlapping references. Return only match outcomes and evidence dates.
