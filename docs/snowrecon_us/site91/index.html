@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madison County · Route review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#183b35;font:16px/1.5 system-ui;overflow-wrap:anywhere}main{max-width:1070px;margin:auto;padding:20px}header{padding:20px 0}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(36px,6vw,64px)/1.04 Georgia}h2{font:30px Georgia;margin-top:26px}small{font-size:13px;letter-spacing:.04em}a{color:#145e50}button{font:inherit;min-height:44px;padding:8px 18px;border:1px solid #306254;border-radius:8px;color:inherit;background:white;cursor:pointer}button[aria-pressed=true]{background:#185849;color:white}article{background:white;padding:18px;border-radius:12px;min-width:0}article.pinned{outline:3px solid #236353}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}strong{color:#873916}summary{cursor:pointer;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #c7d4ce}th:first-child{text-align:left}.scroll{overflow:auto;margin-bottom:12px}nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}section{margin-bottom:30px}b{font-weight:620}
+svg{width:100%;display:block;background:#f3eee2;border-radius:8px}article:first-child{border:2px solid #286653} .legend{font-size:14px} .route{color:#146295} .cat{color:#a94f10}td{white-space:nowrap} </style>
+<main>
+<header><small>SNOWRECON　/　MADISON COUNTY　·　91</small>
+<h1>One descent, five layouts</h1>
+<p><strong>Steep terrain review · Rule 10 unresolved</strong></p>
+<p><strong>Mapped conservation easement coverage is about 99.99%. The deed could prohibit the intended use.</strong></p>
+<p id="sensitivity"><b>Floor sensitivity only.</b> The four northern additions, including 25069429101010000, add no upper terrain, return or cat route. The entire rise from 139.15 m to 206.02 m comes from moving the centroid and including station 365. The fit changes from 6 stations (2013.82 m, r² 0.759) to 7 stations (1946.95 m, r² 0.659). Only 25059905101010000 adds upper terrain, reaching 190.15 m on the six-station floor. There is no demonstrated physical capacity gain. Modeled capacity is 7.581376683723042 days for the clipped core and 7.672429730292515 for all four northern variants.</p>
+<p>Only lot 25069419101010000 carries that descent. Of 43 smaller combinations retaining it, 28 disconnect after clipping and 15 fall short on supported height. Four adjoining alternatives touch the sampled roads. The road remains 1853.7575376379752 m from the return base in all five layouts.</p>
+<p><a href="../discretion-mt/FSE-19-recovery.md">Read the site judgement</a> · <a href="neighbours.json">17 external neighbours</a> · <a href="subsets.json">43 smaller sets</a> · <a href="../pending89/index.html">Original four-lot decision</a></p>
+</header>
+<section><h2>What still needs checking</h2>
+<p>All nine lots belong to one recorded group. No direct operating match or built-on or high-value flag surfaced. Check indirect control, official boundaries and zoning. Near-total easement coverage requires deed review. Winter service remains unverified for 14042.030817297686 m. Sale status and legal access are unknown.</p>
+<nav><a href="screen.json">Rule 10</a><a href="indirect.json">Control checks</a><a href="../pending89/roads.json">Roads</a><a href="mvum.json">MVUM</a><a href="../pending89/title.json">Title</a><a href="manual.md">Unsent packet</a></nav></section>
+<h2>Five distinct additions</h2>
+<p>North up · <b class="cat">Orange cat route</b> · <b class="route">Blue return</b>. Both avoid the 150 m sustained steep section. The exposure screen identifies slopes above the return for field review.</p>
+<p>Keep and Pass save your choices here. Pin links to a layout.</p>
+<div id="cards"></div>
+<section>
+<h2>Montana private terrain</h2>
+<p id="control"></p>
+<div class="scroll"><table><thead><tr><th>Range</th><th>Earlier S2</th><th>Private</th><th>Checked</th></tr></thead><tbody id="groups"></tbody></table></div>
+<p id="field"></p>
+<p><strong>Discretion review with a steep warning · 2.1502685546875 m under 150 m</strong><br>49052034401010000 + 49052035301010000 have a 147.8497314453125 m return. Both routes avoid sustained steep terrain. The exposure screen covers 6,789 m². Neither lot triggered a built-on or high-value flag. Rule 10 remains unresolved.</p>
+<p>The 482.558837890625 m measurement below repeats the <a href="../sweetgrass/close.json">Sweet Grass north and south combination</a>. The cited benchmark uses north and west. Neither is a new discovery.</p>
+<div id="attempts"></div>
+<details><summary>Built-on and high-value flags</summary><div id="flags"></div></details>
+<details><summary>Resort and club exclusions</summary><div id="excluded"></div></details>
+<nav><a href="union.json">Private coverage</a><a href="regional.json">Window counts</a><a href="paths.jsonl.gz">Corridors</a><a href="queue.geojson">Shortlist</a><a href="intersections.json">Parcel checks</a><a href="field.json">Block decisions</a></nav>
+<h2>Remaining gaps</h2>
+<p>2,775 of 2,787 Montana windows accounted for. Twelve Montana border windows remain pending after two HTTP 404 responses for n50w111. Ten incomplete 1 m attempts across nine lot sets lack a validated replacement.</p>
+<details><summary>Windows and missing cells</summary><div id="gaps"></div></details>
+<nav><a href="gaps.json">Source checks</a><a href="disk.json">Disk and transfer log</a><a href="README.md">Method</a></nav>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+function pin(){
+ document.querySelectorAll('article').forEach(el=>el.classList.toggle('pinned','#'+el.id===location.hash));
+ document.querySelector('article.pinned')?.scrollIntoView();
+}
+function trace(pair){
+ const lines=[pair.cat,pair.return_line].map(x=>x.polyline.map(([lon,lat])=>[lon*Math.cos(lat0*Math.PI/180),-lat]));
+ const all=lines.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ const left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top;
+ const scale=Math.min(324/width,194/height);
+ const coords=([x,y])=>[174+(x-left-width/2)*scale,109+(y-top-height/2)*scale].map(v=>v.toFixed(2)).join(',');
+ return '<svg viewBox="0 0 348 218" role="img" aria-label="Mapped cat route and descent">'+lines.map((line,i)=>'<polyline fill="none" stroke="'+(i?'#146295':'#a94f10')+'" stroke-width="'+(i?4:2)+'" points="'+line.map(coords).join(' ')+'"/>').join('')+'</svg>'
+}
+let lat0;
+Promise.all(['site','routes','regional','gaps','field'].map(name=>fetch(name+'.json').then(r=>r.json()))).then(([d,paths,regional,gaps,field])=>{
+ lat0=d.layouts[d.reference_lot].fit.lat;
+ $('cards').innerHTML=Object.entries(d.layouts).sort(([a],[b])=>(b===d.reference_lot)-(a===d.reference_lot)).map(([lot,x])=>{
+ const m=x.measurements,f=x.fit,r=paths[lot],t=d.travel,key='site91/'+lot;
+ return `<article id="lot-${lot}"><small>${d.sensitivity[lot].fit_only?'FIT SENSITIVITY · ':'ADDED UPPER TERRAIN · '}STEEP TERRAIN REVIEW</small><h3>Fifth lot ${lot}</h3>
+ <p>${$('sensitivity').innerText}</p><p>At the core floor · ${d.sensitivity[lot].at_core_floor_m} m supported. This comparison does not replace the footprint fit.</p>
+ <p>${x.lots.join(' + ')}</p>${trace(r)}
+ <p><b>${m.vertical_m} m above floor</b><br>Floor ${f.floor_m} m · n ${f.n} · r² ${f.r2}<br>Capacity ${m.days} days</p>
+ <p>Cat ${r.cat.length_m} m · peak ${r.cat.max_deg}°<br>Return ${m.return_m} m vertical · peak ${r.return_line.max_deg}°</p>
+ <p>${m.pct_35p}% over 35° · longest ${m.steep_max_run_m} m. Exposure ${x.exposure.area_m2} m² up to ${x.exposure.steepest_deg}°.</p>
+ <p><strong>Near-total easement may prohibit use</strong> · ${x.easement.percentage}% (${x.easement.layer}). Terms unknown.</p>
+ <p>Getting there · km<br>${lot===d.reference_lot?'Airstrip '+t.strip+' · Public '+t.public+' · Airline '+t.airline+' · Major '+t.major+' · Town '+t.town+' · City 50k '+t.city50k+' · City 100k '+t.city100k:'<a href="../discretion-mt/FSE-19-'+lot+'.md">Seven distances in dossier</a>'}</p>
+ <nav>${['Keep','Pass','Pin'].map(label=>'<button aria-pressed="'+(localStorage.getItem(key)===label)+'">'+label+'</button>').join('')}</nav></article>`
+ }).join('');
+ $('control').textContent='Crazies rank '+regional.control.rank+' · Sweet Grass trio cited. Private 10 m proxy '+regional.control.drop_m+' m. Prior lidar return '+regional.control.native_m+' m. The proxy is for ranking only.';
+ $('groups').innerHTML=Object.entries(regional.groups).map(([k,x])=>'<tr><th>'+k+'</th><td>'+x.prior+'</td><td>'+(x.s2p||0)+'</td><td>'+(x.selected||0)+'</td></tr>').join('');
+ $('field').textContent=field.summary;
+ const flags=Object.entries(field.checks).filter(([,x])=>x.built||x.high_value);
+ $('flags').innerText=flags.map(([i,x])=>i+' · '+[x.built?'built on':'',x.high_value?'high assessed value':''].filter(Boolean).join(', ')).join('\n')||'None flagged';
+ const excluded=new Set();
+ for(const x of Object.values(field.layouts)){
+   if(x.land==='not a lead: resort or club land'){
+     excluded.add(x.lots.join(' + ')+' · '+x.land);continue
+   }
+   if(!x.measurement&&!x.attempted_grid)continue;
+   const m=x.measurement,t=x.travel_km,detail=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');
+   const verdict=x.decision==='discretion_with_steep_review'?'discretion review with steep warning · '+x.under_150_m+' m under 150 m':x.decision;
+   summary.innerText=x.lots.join(' + ')+' · '+verdict+(x.comparison_only?' · prior comparison':'');
+   const evidence=m?[
+    'Return '+m.return_m+' m · '+m.vertical_m+' m above floor · capacity '+m.days+' days',
+    m.pct_35p+'% over 35° · longest '+m.steep_max_run_m+' m · cat avoids sustained steep '+m.cat_clear+' · return avoids '+m.return_line_clear,
+    'Road gap '+m.road_m+' m · exposure '+(x.exposure?.area_m2??'unknown')+' m²',
+    ...(x.under_150_m>0?['Return shortfall '+x.under_150_m+' m']:[]),
+    ...Object.entries(m.gates).filter(([k,g])=>!g.pass&&k!=='steep').map(([k,g])=>k+' · '+g.value+' against '+g.threshold)
+   ]:['Missing cells · '+(x.grid_missing_cells??'unknown')];
+   p.innerText=[...evidence,'Recorded group · '+x.recorded_class.join(', ').replaceAll('_',' '),'Rule 10 · '+x.land,'Built and assessed value · '+x.lots.map(i=>i+' '+(field.checks[i].built?'built on':'no build flag')+', '+(field.checks[i].high_value?'high value':'no high-value flag')).join(' / '),'Getting there in km · '+Object.entries(t).map(([key,value])=>key+' '+(value??'unknown')).join(' · '),'Title, legal access, easement terms, winter service and sale unknown'].join('\n');
+   detail.append(summary,p);$('attempts').append(detail)
+ }
+ $('excluded').innerText=Array.from(excluded).join('\n')||'None in this shortlist';
+ $('gaps').innerText=gaps.windows.join(', ')+'\n'+Object.entries(gaps.grids).map(([key,x])=>key+' · '+x.missing+' cells').join('\n');
+ $('cards').onclick=e=>{
+ const btn=e.target;if(btn.tagName!=='BUTTON')return;
+ const card=btn.closest('article');
+ if(btn.textContent==='Pin'){location.hash=card.id;return}
+ localStorage.setItem('site91/'+card.id.slice(4),btn.textContent);
+ card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+ };
+ window.addEventListener('hashchange',pin);pin()
+})
+</script></html>
