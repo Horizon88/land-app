@@ -733,15 +733,15 @@ def overlays():
         save(W / "overlays", results)
 
 
-def maps():
+def maps(layouts=None):
     from PIL import Image, ImageDraw
     from scipy.ndimage import gaussian_filter
 
     f = a.nw.n.w.projector(-111)[0]
     x, y, X, Y = read(W / "block.info")["bounds"]
     dem = np.load(W / "block.npy", mmap_mode="r")
-    for n in [0, 1, 8]:
-        v = read(W / ("layout" + str(n)))
+    for n in layouts or [0, 1, 8]:
+        v = layouts[n] if layouts else read(W / ("layout" + str(n)))
         g = a.retained(v["id"])
         p = a.transform(f, g)
         l, b, r, h = map(round, p.buffer(55).bounds)
@@ -1063,7 +1063,10 @@ def report():
             + "</tbody></table>"
         )
 
-    title = "Terrain gates met (both routes avoid sustained steep terrain) · open: access, winter service, title, sale, resort ties and avalanche exposure"
+    import snowrecon_broadwater115 as update
+
+    choices = update.options(read(update.D / "layouts.json"))
+    title = "Terrain gates met (clear tracks, steep review on five lots) · open: access, winter service, title, sale, resort ties and avalanche exposure"
     # The requested headline is shared by the two formats.
     md.append("# " + title)
     html.append(
@@ -1072,13 +1075,19 @@ def report():
         + "</p></header><main>"
     )
     paragraph(
-        "Rank 122 alone clears every terrain gate. Adding the northern parcel gives the greatest capacity of the original ten layouts. Both layouts retain one recorded block. Neither mapped road proximity nor a shared block establishes passage."
+        "One recorded ranch block. The three-lot option keeps the northern return and adds capacity. The five-lot alternative adds steep ground. Neither layout has verified public passage or winter service from the stop."
     )
     html.append(
         '<nav id="options"></nav><div class="legend">North up · <b>Cat track</b> · <b>Descent</b> · <b>Road gap</b> · Grey roads · Green parcel edges</div>'
     )
-    for j, label in [(0, "Rank 122"), (8, "Northern pair"), (1, "Rank 124")]:
-        r = v[j]
+    for j, label in [
+        ("primary", "Primary · 3 lots"),
+        ("alternative", "Steep review · 5 lots"),
+        (0, "Rank 122"),
+        (8, "Northern pair"),
+        (1, "Rank 124"),
+    ]:
+        r = choices[j] if j in choices else v[j]
         key = r["id"]
         image = f"mt-43159405-{j}.webp"
         md.append(
@@ -1089,7 +1098,10 @@ def report():
         )
         for term, val in [
             ("Return", str(r["return_m"]) + " m"),
-            ("Road from stop", str(r["road_from_stop_m"]) + " m"),
+            (
+                "Road from stop",
+                str(r["stop_road_m"] if j in choices else r["road_from_stop_m"]) + " m",
+            ),
             ("Vertical above floor", str(r["vertical_m"]) + " m"),
             ("Capacity", str(r["days"]) + " days"),
             ("Accessible ski area", str(r["gates"]["floor"]["ski_ac"]) + " acres"),
@@ -1100,6 +1112,15 @@ def report():
         ]:
             html.append(f"<dt>{term}</dt><dd>{val}</dd>")
         html.append('</dl><nav class="actions"></nav></div></article>')
+    update.tables(section, paragraph, table)
+    for slug in ("evidence", "layouts", "flow", "run"):
+        link = "../../../data/snowrecon_us_broadwater115/" + slug + ".json"
+        md.append(f"[Updated {slug}]({link})")
+        html.append(f'<a href="{link}">Updated {slug}</a>')
+    html.append(
+        "<details><summary>Earlier comparisons and controls · original 20 replays</summary>"
+    )
+    section("Earlier comparison · queue status superseded above")
     paragraph(
         "The single parcel has 1.36401392177277 m of vertical margin. Rank 124 gives the highest capacity among the seven original layouts. Its fresh footprint yields 6.224866127581905 days versus 6.221049954703143 previously. The two-lot northern comparison increases vertical to 287.75584795196164 m. Its larger avalanche source requires review."
     )
@@ -1340,6 +1361,7 @@ def report():
         link = "../../../data/snowrecon_us_mt163/" + k + ".json"
         md.append(f"[{k.title()}]({link})")
         html.append(f'<a href="{link}">{k.title()}</a>')
+    html.append("</details>")
     (DOC / "mt-43159405-163.md").write_text("\n\n".join(md) + "\n")
     template = Path("scripts/mt163.html.in").read_text()
     (DOC / "mt-43159405-163.html").write_text(
