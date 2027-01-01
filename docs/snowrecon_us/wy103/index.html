@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyoming and Nevada · Forest edges · SnowRecon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#1f3935;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main,header div{width:min(100%,1040px);margin:auto;padding:24px clamp(16px,4vw,42px)}
+header{background:#173d38;color:#fffdf5;border-bottom:4px solid #c4864c}
+h1,h2,h3{font:normal clamp(34px,6vw,58px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:30px;margin:25px 0 10px}h3{font-size:23px}p{max-width:68ch;margin:8px 0}
+small{font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+article,aside{border:1px solid #cdd9d1;border-radius:12px;background:#fff;padding:16px;min-width:0}
+aside{background:#ecf0e7}
+#ranges{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:7px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+summary{font-weight:600;cursor:pointer}details{padding:12px 0;border-top:1px solid #d7dcd1}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+button{min-height:44px;border:1px solid #72968d;font:inherit;border-radius:8px;background:white;color:inherit;cursor:pointer;padding:6px 16px}
+button[aria-pressed=true]{background:#173d38;color:white}
+strong{color:#87451f}#results article{border-top:4px solid #be743e}
+</style>
+<header><div><small>SnowRecon / Forest edges · 103</small>
+<h1>Wyoming &amp; Nevada</h1><p>1 January 2027 · Terrain and ownership review</p></div></header>
+<main>
+<nav><a href="#wy">Wyoming</a><a href="#nv">Nevada</a><a href="#blocked">Exclusions</a><a href="summary.json">Exact figures</a></nav>
+<aside><strong>No new lead</strong>
+<p>Wyoming stopped after two batches with no qualifying return. All 58 Nevada corners retained for review lack verified ownership. No new layout reached 1 m lidar.</p></aside>
+<p>Keep, Pass and Pin save notes on this device. They do not change the terrain results. Title, deed limits, easements, winter access and sale status remain unknown. Steep terrain alone does not rule a site out.</p>
+<h2 id="wy">Wyoming · 32 blocks</h2>
+<p>Two blocks exceeded the boundary allowance. The other 30 yielded 45 layouts. Eleven had no connected 15–25° descent. The best coarse returns were 141.908935546875 m and 74.3546142578125 m. These are screening estimates.</p>
+<details><summary>Three operating-land checks remain unresolved</summary><div id="retries"></div></details>
+<section id="results"></section>
+<h2 id="nv">Nevada · 58 ownership holds</h2>
+<p>Of 473 high cells within 5 m of forest, 58 had at least five nearby stations. Thirteen of those parcels qualify on their own snow fit. Elko assessor access returned HTTP 403. Building status, high assessed value and indirect resort ties remain unknown. Distance to an operating area cannot clear a parcel.</p>
+<p>Ruby 6510019 remains a <a href="../nv91/index.html">steep terrain review</a> with 157.402587890625 m of measured return. East Humboldt still lacks 113,341 native cells. R2-NV-8090013 has no qualifying floor.</p>
+<section id="holds"></section>
+<h2>Prior resort and club exclusions</h2><div id="blocked"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const pairs=rows=>'<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const labels={strip:'Airstrip',public:'Public airport',airline:'Airline airport',major:'Major airport',town:'Town',city50k:'City ≥50k',city100k:'City ≥100k'};
+const flag=x=>{
+ const values=x&&typeof x==='object'?Object.values(x):[x];
+ return values.includes(true)?'flagged':values.every(v=>v===false)?'no flag':'unknown';
+};
+function choices(card,key){
+ const nav=card.appendChild(document.createElement('nav'));
+ const id='snowrecon103:'+key;
+ let saved=JSON.parse(localStorage.getItem(id)||'{}');
+ const update=()=>{for(const button of nav.children)button.setAttribute('aria-pressed',button.textContent==='Pin'?!!saved.pin:saved.choice===button.textContent)};
+ for(const text of ['Keep','Pass','Pin']){
+  const btn=nav.appendChild(document.createElement('button'));btn.textContent=text;
+  btn.onclick=()=>{if(text==='Pin')saved.pin=!saved.pin;else saved.choice=saved.choice===text?null:text;localStorage.setItem(id,JSON.stringify(saved));update()};
+ }
+ update();
+}
+const travel=r=>pairs(Object.entries(labels).map(([k,label])=>[label,r.getting_there_km[k]+' km']));
+const dist=n=>n==null?'unknown':n+' m';
+fetch('summary.json').then(r=>r.json()).then(d=>{
+ for(const [id,x] of Object.entries(d.retries)){
+  el('retries').insertAdjacentHTML('beforeend','<p>'+id.split('+').join(' + ')+' · unresolved</p>'+travel(x));
+ }
+ for(const x of d.cards){
+  const nv='high_m' in x;
+  const card=el(nv?'holds':'results').appendChild(document.createElement('article'));
+  const info=nv?[['High cell',dist(x.high_m)],['Forest gap',dist(x.gap_m)],['Operating area',dist(x.operating_gap_m)],['Snow fit',x.fit.replaceAll('_',' ')]]:[['Coarse return',x.drop_m==null?'No path':dist(x.drop_m)]];
+  card.innerHTML='<small>'+x.group+'</small><h3>'+x.id.split('+').join(' + ')+'</h3><strong>'+(x.status==='return test'?'Below the return threshold':x.status)+'</strong>'+
+   pairs([...info,['Stations',x.n],['Footprint floor',x.floor==null?'Unqualified':dist(x.floor)]])+
+   '<details><summary>Getting there</summary>'+travel(x)+'</details>';
+  choices(card,x.id);
+ }
+ for(const x of d.excluded)el('blocked').insertAdjacentHTML('beforeend','<p><strong>'+x.id+' · '+x.status+'</strong></p><details><summary>Getting there</summary>'+travel(x)+'</details>');
+});
+</script>
+</html>
