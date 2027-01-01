@@ -2,7 +2,7 @@ export async function cards(readJSON) {
   const d = await readJSON("snowrecon_r161.json");
   return d.cards.map((x) => {
     const [lon, lat] = x.point,
-      y = d.trials[x.key],
+      y = d.trials[x.key], review = d.discretion.cases[x.key],
       unit = ["pitch","average"].includes(y.status) ? "°" : " m";
     return {
       snowrecon_id: x.id,
@@ -10,7 +10,7 @@ export async function cards(readJSON) {
       cf: "Japan",
       rg: "Hokkaido",
       a: x.town,
-      name: x.town + " · " + y.status + " · survey only",
+      name: x.town + " · " + (review ? review.label : y.status) + " · survey only",
       lon,
       lat,
       u: "https://www.google.com/maps?q=" + lat + "," + lon + "#" + x.id,
@@ -26,7 +26,7 @@ export async function cards(readJSON) {
           "Public road " +
             y.road +
             " m · 1,000 m limit · legal access and plowing unknown",
-          "Return untested · G02-12 " +
+          (review ? "Discretion candidate · rejected lift ("+review.status+") · diagnostic median "+review.return.median+" m · G02-12 " : "Return untested · G02-12 ") +
             x.snow.mesh["G02-12"] +
             " cm · " +
             x.band +

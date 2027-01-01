@@ -142,15 +142,14 @@
   Its six five-lot extensions reached at most 139.38 m, still 5.62 m below
   the 145 m screen. The lift base must be within 1,000 m of a confirmed public road.</p>
   <div id="stats"><div><strong>146</strong>seeds</div><div><strong>1,238</strong>growth sets</div><div><strong>5</strong>lot cap</div></div>
-  <p><a href="#ledger">Holds and coverage</a> · <a href="#policy">Road review</a></p>
+  <p><a href="#cases">74 discretion candidates</a> · <a href="#added">New land</a> · <a href="#ledger">Holds and coverage</a> · <a href="#policy">Road review</a></p>
   <section>
     <small>01　 /　 FRONTIER</small>
     <h2>Twenty closest misses</h2>
     <p>
       Ordered by shortfall divided by the gate limit, using a 30° pitch range.
       The last entry illustrates a rejected lift. A relief ceiling includes
-      an 18 m terrain buffer. A ceiling below 145 m rules out even return
-      discretion.
+      an 18 m terrain buffer. The 19 highest ceilings are 144.69 m. We tested the lift and return for every ceiling within 5 m of 145 m.
     </p>
     <select id="pick" aria-label="Diagnostic set"></select>
     <p id="summary"></p>
@@ -166,13 +165,12 @@
       shows a rejected lift where a profile was tested.
     </p>
     <p id="runout">
-      Avalanche runout is unassessed. No lift qualified for return or cat-route
-      testing. Sustained terrain above 35° requires review.
+      Avalanche runout is unassessed. The return at a rejected base is diagnostic. No lift qualified for a cat route. Sustained terrain above 35° requires review.
     </p>
     <p id="snow"></p>
     <p>
       Survey only. Legal access, plowing, resort and club interests,
-      subdivisions, surrounding buildings and high value remain unverified. Owner grouping unresolved. No paid lookups. 壮瞥町 · Run 141 evidence Below floor.
+      subdivision status and high value remain unresolved. See the mapped checks below. Owner grouping unresolved. No paid lookups. 壮瞥町 · Run 141 evidence Below floor.
     </p>
     <a id="swipe">Open in Plot Swipe ↗</a>
     <h2>Getting there</h2>
@@ -182,6 +180,28 @@
       <summary>Exact measurements and sightlines</summary>
       <pre id="exact"></pre>
     </details>
+  </section>
+  <section id="cases">
+    <small>DISCRETION REVIEW</small>
+    <h2>All 74 candidates miss the lift and return</h2>
+    <p>All clear 3 ha, snow and road reach. The first lift limit missed was length for 64, gain for five, clearance for four and average slope for one. We measured all 16 returns from the same rejected base. The highest median was 59.418145390975916 m against 150 m.</p>
+    <select id="candidate" aria-label="Discretion candidate"></select>
+    <p id="gates"></p>
+    <table id="limits"></table>
+    <p id="surroundings"></p>
+    <p>OpenSkiMap and OpenStreetMap show mapped features only. Owner grouping, resort or club interests, historical boundaries, high assessed value and winter access remain unresolved. No registry checks. Steep terrain is a warning. No viable line was available for a runout assessment.</p>
+    <h3>Getting there · direct km</h3>
+    <table id="journey"></table>
+    <details><summary>All gates, coordinates, neighbours and strip contacts</summary><pre id="evidence"></pre></details>
+  </section>
+  <section id="added">
+    <small>NEW ROAD COVERAGE</small>
+    <h2>843 lots in 57 connected blocks</h2>
+    <p>Of 7,869 lots near the 200 added road keys, 6,948 still lack complete road coverage and 78 lie beyond 1,000 m. The table covers the other 843. It overlaps earlier surveys. Measured hectares have snow at or above 159.41 cm and a complete native terrain bound.</p>
+    <table><thead><tr><th>Town · km</th><th>Road ha</th><th>Snow ha</th><th>Measured ha</th></tr></thead><tbody id="more"></tbody></table>
+    <p id="totals"></p>
+    <p>Each connected group of one to five lots has one outcome. We checked published shape hashes and reconstructed memberships across Runs 139–160 and B71. No separate lane 11 product was found. A snow stop uses the highest value in any mesh touching the group. Missing elevations remain unresolved where snow still allows a base.</p>
+    <a href="snowrecon_r161_land.json">Frozen lot graph and source pins</a> · <a href="snowrecon_r161_screen.json">All outcomes and exact inputs</a>
   </section>
   <section id="ledger">
     <small>02　 /　 RECHECKS</small>
@@ -342,6 +362,12 @@
         y.margin +
         u +
         ".";
+      const candidate = d.discretion.cases[x.key];
+      if(candidate){
+        $("summary").textContent += " Discretion candidate · lift stopped on "+candidate.status+" · return median "+candidate.return.median+" m.";
+        $("candidate").value=x.key;
+        showCase();
+      }
       $("snow").textContent =
         "Snow · G02-12 " +
         x.snow.mesh["G02-12"] +
@@ -367,7 +393,7 @@
         ]),
       );
       $("exact").textContent = pretty({
-        trial: y,
+        trial: y, diagnostic: d.discretion.cases[x.key],
         areaM2: x.area,
         view: x.view,
         km: x.km,
@@ -376,6 +402,23 @@
       document.body.dataset.ready = x.id;
     }
     $("pick").onchange = () => (location.hash = $("pick").value);
+    const cases=d.discretion.cases;
+    for(const [key,x] of Object.entries(cases).sort((a,b)=>b[1].relief-a[1].relief))
+      $("candidate").add(new Option(key+" · "+x.relief+" m · "+x.status,key));
+    function showCase(){
+      const key=$("candidate").value,x=cases[key],p=x.profile,v=x.return;
+      $("gates").textContent=key+" · discretion candidate · "+x.relief+" m relief ceiling, "+x.gap+" m short of 145 m. Rejected lift, diagnostic return only.";
+      $("limits").innerHTML=table([
+        ["Area",x.area+" m² / 30,000"],["Road",x.road+" m / 1,000"],["G02-12",x.snow.mesh["G02-12"]+" cm / 159.41"],
+        ["Lift length",p.length+" m / 300–1,200"],["Gain",p.gain+" m / 80"],["Average",p.average+"° / 8–27°"],
+        ["Pitch",p.minPitch+"° to "+p.maxPitch+"° / 0–30°"],["Cross-slope",p.cross+"° / 8°"],["Clearance",p.clearance+" m / 10"],
+        ["Return votes",v.votes+" / 16 · need 12"],["Median",v.median+" m / 150"],["Lower quartile",v.p25+" m / 135"],
+        ["Above 35°",fmt(100*x.steepShare)+"% · longest "+x.longestM+" m"]]);
+      $("surroundings").textContent=x.neighbours.length+" adjoining lots within 5 m. Buildings on site "+x.rule10.building.on+", within 500 m outside "+x.rule10.building.ring+". Mapped pistes "+x.rule10.piste.on+", lifts "+x.rule10.lift.on+". Operating areas within 15 km "+(x.operatingKm15.map(([n,m])=>n+" "+m+" m").join(", ")||"none mapped")+".";
+      $("journey").innerHTML=table(Object.entries(x.travel).map(([k,[n,km]])=>[k,n+" · "+fmt(km)]));
+      $("evidence").textContent=pretty({candidate:x,contacts:x.members.map(k=>d.growth.contacts[k]),strips:x.neighbours.map(k=>[k,d.discretion.strips[k]])});
+    }
+    $("candidate").onchange=showCase;
     window.onhashchange = draw;
     draw();
     for(const [id,list] of [["growthCounts",d.growth.rows],["holdCounts",d.rows]]){
@@ -397,5 +440,11 @@
     for(const [k,x] of Object.entries(d.roadReviews))$("old").add(new Option(x.town+" · "+k.slice(0,10),k));
     $("old").onchange=()=>{const x=d.roadReviews[$("old").value];$("review").textContent=x.road+" m · road penalty "+x.penalty+" m";};
     $("old").onchange();
+    for(const [k,x] of Object.entries(d.added.atlas).sort()){
+      const row=$("more").insertRow(),lo=Number(k.split("/")[1]);
+      for(const t of [x.name+" · "+lo+"–"+(lo+10),...[x.ha,x.snowHa,x.measuredHa].map(fmt)])row.insertCell().textContent=t;
+    }
+    const counts=d.added.counts;
+    $("totals").textContent="2,696,841 sets · "+counts.duplicate+" previously covered, "+counts.snow+" below snow floor, "+counts.relief+" below relief screen and "+counts.unresolved+" unresolved on DEM1A. Highest remaining measured ceiling "+d.added.peak.bound+" m.";
   </script>
 </html>

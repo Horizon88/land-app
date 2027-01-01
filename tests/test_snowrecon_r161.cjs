@@ -40,6 +40,13 @@ async function test(engine, width) {
     await page.reload();
     await ready(first);
 
+    assert.equal(await page.locator("#candidate option").count(),74);
+    assert.equal(await page.locator("#more tr").count(),7);
+    assert.match(await page.innerText("#gates"),/discretion candidate.*144.69/);
+    assert.match(await page.innerText("#limits"),/45.33319/);
+    assert.equal(await page.locator("#journey tr").count(),7);
+    await page.selectOption("#candidate","growth/277");
+    assert.match(await page.innerText("#gates"),/growth\/277/);
     assert.equal(await page.locator("#areas tr").count(),8);
     assert.equal(await page.locator("#old option").count(),246);
     assert.equal(await page.locator("#pick option").count(),21);

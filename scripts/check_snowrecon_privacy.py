@@ -2082,12 +2082,12 @@ def check_registry_worklist():
 def check_r161():
     import hashlib
     digest = hashlib.sha256()
-    for suffix in (".json", ".html", ".js", "_census.json"):
+    for suffix in (".json", ".html", ".js", "_census.json", "_land.json", "_screen.json"):
         path = DOCS / ("snowrecon_r161" + suffix)
         raw = path.read_bytes()
         require(not re.search("所有者|氏名|登記名義|住所|代表者|owner_name|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
         digest.update(raw)
-    require(digest.hexdigest() == "62a146e2639d58f73d50a5345f3c92f6b61980cd9a3027fc382f87d417323ed4", "Run 161 evidence")
+    require(digest.hexdigest() == "ccdeadbf71fb59f7db784a994077ab8afa1ac075776280f0ea3c6df253b287e9", "Run 161 evidence")
 
 
 def check_r160():
