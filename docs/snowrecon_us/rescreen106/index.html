@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idaho and Washington • Boundary checks · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style>
+<style>
+header{max-width:52rem} h1{color:#143f39}
+article{min-width:0} article:first-child{border-top:1px solid #d7ddd4}
+article.loss{border-top:4px solid #b56d1f}
+.meter{height:10px;background:linear-gradient(90deg,#edf1ed 59.5%,#233d35 59.5% 60%,#edf1ed 60%);margin:.25rem 0 .65rem}
+.meter i{display:block;height:100%;background:#12665d99}.loss .new i{background:#b56d1fcc}
+select{font:inherit;max-width:100%;padding:.65rem;border:1px solid #51756c;border-radius:6px;background:#fff;color:#183e39}
+</style>
+<style>
+header{max-width:54rem} header aside{background:#123e36;color:#fff}aside small{color:#c8e4cf}
+header aside a{color:white;padding-left:0}article.pinned{scroll-margin-top:1rem}
+article summary{font-size:.94rem}article b{color:#784017}
+</style>
+
+<style>
+header{max-width:none}header>p{max-width:46rem}
+header aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;padding:1.3rem}
+aside section{border-left:2px solid #84b598;padding-left:1rem}aside h2{font-size:1.65rem}
+article{display:flex;flex-direction:column;height:100%}article[hidden]{display:none}
+article p{margin:.42rem 0}nav{margin-top:auto;padding-top:1rem}
+h1{max-width:15em}label{display:inline-flex;gap:.65rem;align-items:center}article small{letter-spacing:.06em}
+</style>
+<style>
+article h2{font-size:1.35rem;margin-top:.8rem}
+article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
+.bar{height:.6rem;background:#e1ebe5;border-right:2px solid #303e36;margin:.65rem 0}
+.bar span{display:block;height:100%;background:#28776a}
+article details{border-top:1px solid #dde6de}
+header details{background:white;padding:0 1rem;border-radius:.65rem}
+</style>
+<header><small>SNOWRECON / IDAHO + WASHINGTON · 1 JAN 2027</small>
+<h1>What changed at the parcel edge?</h1>
+<aside>
+<section><small>PUBLIC BOUNDARIES</small><h2>5 m retained</h2>Each source is checked on each full lot. Wider or deeper cuts are for survey review only.</section>
+<section><small>IDAHO · NATIVE LIDAR</small><h2 id="best">Measuring returns</h2><span id="outcome"></span></section>
+<section><small>WASHINGTON · BLUE MOUNTAINS</small><h2>30 high corners</h2>All 30 have five stations and r² 0.6122076903424987. None qualified for lidar.</section>
+</aside>
+<p>Coarse returns are screening figures. No new lead. Five supplemental parcel holds have unresolved records and forest contact. Operating ties, title, deed and swap restrictions, easements, winter rights and sale status remain unresolved unless recorded. Keep and Pass are local bookmarks.</p>
+<details><summary>Coverage and evidence</summary><a href="README.md">Methods</a><a href="diff.json">All prior layouts</a><a href="sources.json">Depths by lot</a><a href="grids.json">Lidar grids</a><a href="bear.json">Bear Lake</a><a href="windows.json">Windows</a><a href="strips.json">Strips</a><a href="corners.json">Corners</a><a href="garfield.json">Garfield</a><a href="holds.json">Supplemental holds</a><a href="areas.json">Operating areas</a></details>
+<p><label>Show <select><option value="all">All highlighted layouts</option><option value="native">Overlap replay · 1 m</option><option value="bear">Bear Lake · 1 m</option><option value="pending_lidar">Pending lidar</option><option value="wa">Washington corners</option><option value="excluded">Excluded land</option><option value="saved">Saved choices</option></select></label></p>
+<p id="count" aria-live="polite"></p></header><main></main>
+<script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+const yes=x=>x==null?'unknown':x?'yes':'no'
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='rescreen106:'+id
+ article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('rescreen106:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+async function show(){
+ const [rows,native,bear,corners,blocks]=await Promise.all(['diff','native','bear','corners','blocks'].map(async name=>(await fetch(name+'.json')).json()))
+ const measurements=[...Object.values(native),...Object.values(bear)].map(x=>x.measurement).filter(t=>!t.missing)
+ document.querySelector('#best').textContent=measurements.length+' measured layouts'
+ document.querySelector('#outcome').textContent='Best native return '+Math.max(...measurements.map(t=>t.return_m))+' m. The target is 150 m.'
+ const id=k=>k.replaceAll(' ','_').replaceAll('/','-')
+ function measured(group,key,v){
+   const t=v.measurement,x=rows[key]
+   card(group,id(key),{label:group==='bear'?'BEAR LAKE · PRIOR EIGHT':'NATIVE · '+x.county.toUpperCase(),status:v.status},'<h2>'+(x?x.ids.join(' + '):key.replaceAll('Bear Lake-',''))+'</h2>'+
+     (t.missing?'<b>'+t.missing+' missing cells</b>':'<b>'+t.return_m+' m return</b><p>Vertical '+t.vertical_m+' m · '+Math.abs(t.shortfall_m)+' m '+(t.shortfall_m>0?'below':'above')+' target</p>')+
+     '<p>Own floor '+t.fit.floor_m+' m · '+v.land+'</p><details><summary>Terrain and travel</summary>'+
+     (t.missing?'':'<p>Steep '+t.steep_pct+'% · longest section '+t.steep_max_run_m+' m · exposure above return '+t.exposure.avalanche_exposure.area_m2+' m² · cat clear '+yes(t.routes.cat.clear)+' · descent clear '+yes(t.routes.return.clear)+'</p><p>Road gap '+(t.road_m??'unknown')+' m</p>')+travel(v.travel)+'</details>')
+ }
+ for(const [key,x] of Object.entries(native))measured('native',key,x)
+ for(const [key,x] of Object.entries(bear))measured('bear',key,x)
+ for(const [key,x] of Object.entries(rows).filter(([k,x])=>x.new==='pending_lidar').sort((a,b)=>b[1].coarse_m-a[1].coarse_m)){
+   card('coarse',id(key),{label:x.county,status:x.new},'<h2>'+x.ids.join(' + ')+'</h2><b>'+x.coarse_m+' m coarse return</b><p>'+x.reason+'</p><details><summary>Before and after</summary><p>'+x.old+' · largest overlap '+x.max_m+' m</p>'+travel(x.travel)+'</details>')
+ }
+ for(const [key,x] of Object.entries(blocks)){
+   const t=corners[key]
+   card('wa',id(key),{label:t.county,status:'floor_near_miss'},'<h2>'+t.lot+'</h2><p>Highest cell '+t.high_m+' m · '+t.cell_gap_m+' m from forest edge</p><p>'+x.status.replaceAll('_',' ')+' · '+x.neighbors+' neighbors</p><details><summary>Travel distances</summary>'+travel(x.travel)+'</details>')
+ }
+ for(const [key,x] of Object.entries(rows))if(x.new==='operating land review'||x.new.startsWith('not a lead')){
+   card('excluded',id(key),{label:x.county,status:x.new},'<h2>'+x.ids.join(' + ')+'</h2><p>'+(x.reason||'Prior operating-land exclusion retained. Entity and full mailing tuple matched operating downhill land.')+'</p>')
+ }
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+}
+show()
+</script></html>
