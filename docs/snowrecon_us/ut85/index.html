@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah floor review · SnowRecon</title>
+<style>
+body{background:#f1f4ef;color:#152e32;max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui}
+h1,h2{line-height:1.18;letter-spacing:-.03em}h2{font-size:1.2rem}
+header{background:#123b40;color:white;border-radius:1rem;padding:1.2rem}
+a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem;margin:1rem 0}
+article{background:white;border-radius:1rem;padding:1rem;overflow-wrap:anywhere;border:1px solid #d8e2de}
+strong{color:#94421b}button,select{color:inherit;background:white;border:1px solid #648583;border-radius:.6rem;padding:.65rem;margin:.25rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#134e50;color:white}
+details{margin:.7rem 0}summary{cursor:pointer}small{letter-spacing:.09em}
+</style>
+<header><small>SNOWRECON / UTAH · 01 JAN 2027</small>
+<h1>Two Morgan layouts lose qualifying vertical</h1>
+<p>1,197 floors compared · 1,195 unchanged · No promotions</p>
+<p>Comparison only. Published ratings remain unchanged.</p>
+<a href="../../../data/ut85/compare.json.gz">Floor ledger ↓</a> · <a href="../../../data/ut85/review.json">Evidence</a></header>
+<section id="summary"></section>
+<p>Keep, Pass and Pin save personal notes on this device. They leave the assessment unchanged.</p>
+<label>Show <select id="filter"><option>All</option><option>Keep</option><option>Pass</option><option>Pinned</option></select></label>
+<main></main><footer></footer>
+<script>
+const filter=document.querySelector('select'), main=document.querySelector('main');
+const notes=JSON.parse(localStorage.getItem('ut85')||'{}');
+function show(d){
+ const rows=[...Object.entries(d.attention),...d.selected.map(k=>[k,d.options[k]])];
+ document.querySelector('#summary').innerHTML='<h2>160 uncited corridors</h2>'+Object.entries(d.groups).map(([k,v])=>`<p><b>${k}</b> · ${v.off_public} of ${v.corridors} off public · ${v.anchors.length} new parcels including mixed traces · ${v.blocks} layouts · ${v.measured} measured</p>`).join('')+'<details><summary>Floor near misses · r² below 0.4</summary>'+Object.entries(d.near).map(([k,v])=>`<p>${k} · ${v.n} stations · r² ${v.r2}</p>`).join('')+'</details>';
+ function render(){
+ main.replaceChildren();
+ for(const [id,r] of rows){
+ const v=notes[id]??={};
+ if(filter.value==='Pinned'?!v.pin:filter.value!=='All'&&v.vote!==filter.value) continue;
+ const a=document.createElement('article');
+ const f=r.fit;
+ const label=`<small>${r.change?'COMPARE ONLY · MORGAN':'1 M REVIEW · '+id.split('|')[1]}</small><h2>${id.split('|').pop().replaceAll('+',' + ')}</h2>`;
+ const fit=`<p>Own floor ${f.floor_m} m · ${f.n} stations · r² ${f.r2}</p>`;
+ if(r.change){
+ a.innerHTML=label+`<strong>Terrain pass → fail</strong><p>Return ${r.return_m} m. Supported vertical drops from ${r.old.vertical_m} to ${r.own.vertical_m} m against 150 m required.</p><p>Earlier floor ${r.old_floor_m} m</p>`+fit;
+ }else{
+ const l=r.lidar,g=l.gates,t=r.travel;
+ a.innerHTML=label+`<strong>${r.status}</strong>`+fit+(g?`<p>15–25° return ${g.intermediate.value} m · vertical above floor ${g.floor.value} m · ${g.capacity.value} days.</p>
+ <p>Missed gates · ${Object.entries(g).filter(([,x])=>!x.pass).map(([k,x])=>k+' ('+x.margin+')').join(', ')}</p>
+ <p>Steep and avalanche warning · ${l.steep_pct}% over 35°, longest ${l.longest_m} m. Upslope exposure ${l.exposure.avalanche_exposure.share_pct}%. Sustained steep avoided by cat route ${l.safe.cat?'yes':'no'}, return ${l.safe.return?'yes':'no'}.</p>`:`<p>${l.grid.missing} missing centres. The 50 cm state product is excluded.</p>`)+`
+ <p>Rule 10 · ${r.land} · ${r.basis.replaceAll('_',' ')}</p>
+ <details><summary>Travel and records</summary>
+ <p>Distances in km · strip ${t.strip}, public ${t.public}, airline ${t.airline}, major ${t.major}, town ${t.town}, 50k ${t.city50k}, 100k ${t.city100k}.</p>
+ <p>Rule 7 · ${d.rule7}</p></details>`;
+ }
+ for(const label of ['Keep','Pass','Pin']){
+ const b=document.createElement('button'); b.textContent=label;
+ b.setAttribute('aria-pressed',String(label==='Pin'?!!v.pin:v.vote===label));
+ b.onclick=()=>{if(label==='Pin')v.pin=!v.pin;else v.vote=v.vote===label?'':label;
+ localStorage.setItem('ut85',JSON.stringify(notes));render()};
+ a.append(b);
+ }
+ main.append(a);
+ }
+ }
+ filter.onchange=render;render();
+ document.querySelector('footer').innerHTML='<h2>Rule 10 exclusions</h2><p>Not a lead: resort or club land. Recorded entity and full mailing match to confirmed resort references.</p>'+Object.entries(d.excluded).map(([label,ids])=>`<details><summary>${label} · ${ids.length}</summary><p>${ids.join(', ')}</p></details>`).join('');
+}
+fetch('../../../data/ut85/review.json').then(r=>r.json()).then(r=>show(r)).catch(()=>main.textContent='Review unavailable. Reload to retry.');
+</script></html>

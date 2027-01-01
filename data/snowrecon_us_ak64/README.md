@@ -39,3 +39,7 @@ Original card travel records remain in the [access inventory](../../docs/snowrec
 From the repository root use an empty private SG_WORK directory. Include scripts, this directory, data/snowrecon_us_sweetgrass_rule10 and data/snowrecon_us_mt_cadastral in PYTHONPATH. Run floor64.py first, then ledger64.py, zones64.py, values64.py, ladder64.py, audit64.py and cards64.py. Run pytest here and on tests/test_ak_owner_blocks.py. Run controls.cjs and browser.cjs with Node. Preserve the shared tile cache.
 
 The 5 GiB guard ran before acquisitions. Free space started at 38 GiB and stayed above 34 GiB at observed checks. Response meters recorded 1,026,775,372 bytes combined, below 2 GiB. No AWDB or NRCS call was made.
+
+### AK-0 unblock note · 2027-01-01
+
+NRCS AWDB is location-blocked from this host, and the GitHub Actions billing lock prevents a hosted workflow. One US-hosted run with AWDB access would allow the AK-0b AWDB versus GHCN equivalence test for the 51 matched SNTL stations and retrieval of the longer Jacks Peak and Porter Canyon, Nevada records. No request was made. Alaska remains AK-0 unverified.
