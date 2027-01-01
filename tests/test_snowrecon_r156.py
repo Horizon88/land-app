@@ -58,3 +58,11 @@ def test_drift(field):
         d["replayed"].pop()
     with pytest.raises(AssertionError):
         verify(d)
+
+
+def test_gain_only_cannot_fail():
+    d = read(inp.R156)
+    p = next(iter(d["discretion"].values()))
+    p.update(median=150, p25=135, pitchMin=0, pitchMax=25, cross=7, clearance=11, inside=True, failures={})
+    with pytest.raises(AssertionError):
+        verify(d)

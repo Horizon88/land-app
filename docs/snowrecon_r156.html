@@ -166,10 +166,13 @@
   <h1>Can adjoining land extend the lift?</h1>
   <p>
     No new pass or road review. Across 99 small sites in 神恵内村, none of 4,878
-    larger shapes met the lift limits. No return or avalanche runout could be
-    assessed.
+    larger shapes met the lift limits. All 83 lines within 5 m of the lift gain minimum failed additional gates. None reached discretion. Avalanche runout remains unassessed.
   </p>
   <div id="stats"></div>
+  <section><h2>83 near-gain checks</h2>
+  <p>Each rejected line was sampled every 30 m or less. Return figures use the actual base on 16 grids. A line leaving the lots has zero boundary clearance.</p>
+  <select id="auditPick" aria-label="Gain shortfall"></select><p id="gates"></p>
+  <details><summary>Full profile and return evidence</summary><pre id="full"></pre></details></section>
   <section>
     <h2>Two starting blocks remain unresolved</h2>
     <p>
@@ -232,8 +235,7 @@
     <p>
       The best addition has the smallest shortfall divided by its gate limit.
       Ties favour fewer lots. A change of gate can mean a different lift line.
-      The 5 m discretion rule applies only to a single return shortfall after
-      all other checks clear. It cannot waive the 80 m lift minimum.
+      One vertical shortfall up to 5 m, including lift gain, qualifies for discretion if every other gate clears. A discretion case is neither a pass nor a lead.
     </p>
     <p>
       Of the 4,878 shapes, 2,246 already had measurements. One adjoining parcel
@@ -268,6 +270,13 @@
       fmt = (n) => n.toFixed(2),
       pretty = (v) => JSON.stringify(v, null, 2);
     const d = await fetch("snowrecon_r156.json").then((r) => r.json());
+    for(const [k,p] of Object.entries(d.discretion)) $("auditPick").add(new Option(k.slice(0,12)+" · "+d.sets[k].margin+" m short",k));
+    $("auditPick").onchange=()=>{
+      const k=$("auditPick").value,p=d.discretion[k];
+      $("gates").textContent=d.sets[k].status+" · "+p.gain+" m gain · "+p.clearance+" m clearance · "+p.cross+"° cross-slope · CR-B "+p.median+" m median, "+p.p25+" m p25, "+p.votes+"/16 votes.";
+      $("full").textContent=pretty(p);
+    };
+    $("auditPick").onchange();
     function project(pts, w, h) {
       const xs = pts.map((p) => p[0]),
         ys = pts.map((p) => p[1]),
@@ -486,6 +495,7 @@
         $("exact").textContent = pretty({
           original,
           grown: y,
+          additionalGates:d.discretion[k],
           diagnosticBase:
             d.diagnostics[y.diagnosticRef] ||
             "Earlier rejected line has no stored base",

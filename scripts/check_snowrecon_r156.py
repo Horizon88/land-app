@@ -63,11 +63,44 @@ def verify(data):
 
     assert data["replayed"] == sorted(sets, key=score)[:10]
     assert sum(x["previous"] is not None for x in sets.values()) == 2246
+    assert set(data["discretion"]) == {
+        k for k, t in sets.items() if t["gate"] == "gain" and t["margin"] <= 5
+    }
+    assert len(data["discretion"]) == 83
     for k, t in sets.items():
+        if k in data["discretion"]:
+            p = data["discretion"][k]
+            assert abs(p["gain"] - t["actual"]) < 1e-8 and len(p["drops"]) == 16
+            assert p["votes"] == sum(v > 0 for v in p["drops"])
+            assert p["road"]["exact"] and p["snow"]["point"] == p["line"][0]
+            assert all(
+                p["failures"].get(name, 0) == max(0, gap)
+                for name, gap in {
+                    "median": 150 - p["median"],
+                    "p25": 135 - p["p25"],
+                    "votes": 12 - p["votes"],
+                    "cross": p["cross"] - 8,
+                    "pitch": max(-p["pitchMin"], p["pitchMax"] - 30),
+                    "average": max(8 - p["average"], p["average"] - 27),
+                    "clearance": 10 - p["clearance"],
+                    "short": 300 - p["length"],
+                    "long": p["length"] - 1200,
+                }.items()
+            )
+            if t["status"] == "fail":
+                assert p["failures"] and (
+                    p["median"] < 150
+                    or p["p25"] < 135
+                    or p["cross"] > 8
+                    or p["clearance"] < 10
+                    or p["votes"] < 12
+                )
+            else:
+                assert t["status"] == "discretion case" and not p["failures"]
         assert len(set(t["lots"])) == len(t["lots"]) <= 5
         assert all(not parcels[i]["stops"] for i in t["lots"])
         assert (
-            t["status"] == "fail"
+            (t["status"] == "fail" or k in data["discretion"])
             and t["margin"] > 0
             and abs(t["limit"] - t["actual"] - t["margin"]) < 1e-10
         )

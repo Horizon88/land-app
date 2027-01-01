@@ -36,7 +36,8 @@ export async function cards(readJSON) {
             " cm · public road " +
             x.road.m +
             " m from original diagnostic base.",
-          "Return and runout untested. Resort interests and high value unverified.",
+          d.discretion[x.best] ? "Return median "+d.discretion[x.best].median+" m · cross-slope "+d.discretion[x.best].cross+"°" : "Return untested.",
+          "Runout and resort interests unverified.",
           "壮瞥町 · Run 141 evidence remains Below floor.",
           ...Object.entries(x.travel).map(
             ([k, [n, v]]) =>

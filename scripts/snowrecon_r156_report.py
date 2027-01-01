@@ -189,6 +189,9 @@ def report():
     active = set(data["parcels"])
     assert not active.intersection(lane["ids"])
     data.update(lane8=remote, reserved=len(lane["ids"]))
+    from snowrecon_r156_discretion import examine
+
+    examine(data)
     dump(T / "report", data)
     dump(inp.R156, inp.stamped(inp.R156, data))
 

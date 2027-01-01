@@ -46,6 +46,8 @@ async function test(engine, width) {
     assert((await page.innerText("#detail")).includes("overlap"));
     await page.selectOption("#trial", { index: 1 });
     assert((await page.innerText("#summary")).includes("Fail"));
+    assert.equal(await page.locator("#auditPick option").count(),83);
+    assert((await page.innerText("#gates")).includes("79.871785"));
     const body = await page.innerText("body");
     for (const word of [
       "No new pass or road review",

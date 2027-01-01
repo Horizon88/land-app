@@ -453,7 +453,7 @@ PRODUCTS = {
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
     R156: ((R145_CENSUS, R145, R146, R147, R149, R150, R151, R152, R154, R155,
             HOK_B71_R2, HOK_B71_R3, HOK_B71_R4, HOK_B71_R4_CENSUS, HOK_B71_R5,
-            "scripts/snowrecon_r156_scope.json", "scripts/snowrecon_r156_method.md",
+            "scripts/snowrecon_r156_discretion.py", "scripts/snowrecon_tbar.py", "scripts/snowrecon_r156_scope.json", "scripts/snowrecon_r156_method.md",
             *(f"scripts/snowrecon_r156{name}.py" for name in ("", "_scope", "_growth", "_native", "_roads", "_report")),
             "scripts/snowrecon_r145_measure.py", "scripts/snowrecon_free_base.py",
             "scripts/snowrecon_access.py", "scripts/snowrecon_access_sources.json"), "r156_report.py"),
