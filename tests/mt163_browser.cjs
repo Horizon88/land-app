@@ -27,8 +27,10 @@ const root=path.resolve('docs/snowrecon_us/report-ready');
     }
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
    }
+   const report=await page.innerText('body');
+   for (const evidence of ['16.549615801234065','249.711181640625','8987.5974874852','132 after','no_record_found']) assert.ok(report.includes(evidence));
    assert.equal(await page.locator('table:last-of-type tbody tr').count(),12);
-   assert.doesNotMatch(await page.innerText('body'),/undefined|NaN|null|\blead\b/i);
+   assert.doesNotMatch(await page.innerText('body'),/\b(?:undefined|NaN|null|lead)\b/i);
    await page.reload();
    assert.equal(await page.locator('.actions button[aria-pressed=true]').count(),6);
    assert.deepEqual(errors,[]);
