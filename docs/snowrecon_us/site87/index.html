@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sweet Grass · Two alternatives</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#183b35;font:16px/1.5 system-ui;overflow-wrap:anywhere}main{max-width:1070px;margin:auto;padding:20px}header{padding:20px 0}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(36px,6vw,64px)/1.04 Georgia}h2{font:30px Georgia;margin-top:26px}small{font-size:13px;letter-spacing:.04em}a{color:#145e50}button{font:inherit;min-height:44px;padding:8px 18px;border:1px solid #306254;border-radius:8px;color:inherit;background:white;cursor:pointer}button[aria-pressed=true]{background:#185849;color:white}article{background:white;padding:18px;border-radius:12px;min-width:0}article.pinned{outline:3px solid #236353}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}strong{color:#873916}summary{cursor:pointer;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #c7d4ce}th:first-child{text-align:left}.scroll{overflow:auto;margin-bottom:12px}nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}section{margin-bottom:30px}b{font-weight:620}
+</style>
+<main><header><small>SNOWRECON　/　MONTANA　·　87</small><h1>Sweet Grass alternatives</h1>
+<p>Two ranch groups, two unresolved affiliation checks. Neither layout is a new lead.</p>
+<strong>Lot 40111720401010000 is built on and has high assessed value. An authorized oil and gas lease covers almost half of it.</strong></header>
+<div id="cards">Loading site evidence…</div>
+<section><h2>How the terrain compares</h2><div class="scroll" id="comparison"></div>
+<p>Base + South + next south follows the exact Base + East return line. It adds no return or supported vertical. Capacity falls from 5.32 to 5.03 days and the road gap increases by 98.82 m. The benchmark retains its steep terrain warning. The lease is a title issue and does not change the public boundary result.</p>
+<p>Exposure counts steep terrain draining toward the return. It does not predict avalanche risk. Distances to a mapped road cannot establish legal or winter access.</p>
+<div id="sources"></div></section>
+<section id="supervisor"></section><section id="coverage"></section>
+<p>Keep and Pass record a choice on this device. Pin links to a layout. Published decisions are unchanged.</p>
+<nav><a href="sites.json">Lot evidence</a><a href="sources.json">Source checks</a><a href="recovery.json">FSE-19</a><a href="gaps.json">Grid gaps</a><a href="east.json">Window fits</a><a href="runs.json">Disk log</a></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const details=(label,x)=>'<details><summary>'+label+'</summary><pre>'+esc(JSON.stringify(x,null,2))+'</pre></details>';
+const get=async f=>{const r=await fetch(f+'.json');if(!r.ok)throw Error(f);return r.json()};
+Promise.all(['sites','sources','recovery','gaps','east'].map(get)).then(([d,s,r,g,e])=>{
+const rows=Object.entries(d.layouts), names=['Benchmark trio','Base + East','Base + South + next south','Western group'];
+$('cards').innerHTML=rows.slice(2).map(([k,x],i)=>{
+const choice=localStorage.getItem('site87/'+k),lots=x.lots.map(id=>d.ledger[id]);
+return `<article id="${k}"><small>${k}</small><h3>${names[i+2]}</h3><b>${x.rule10}</b>
+<p>${x.lots.join(' + ')}</p>
+<p>One recorded ranch entity · Group ${x.blocks[0]}. ${x.same_as_base?'Same group as Base.':'All three are together, separate from Base. This explains the earlier different-group finding for 49111613101010000.'}</p>
+${lots.map((l,j)=>l.flags.built||l.flags.high_value?'<p><strong>Lot '+x.lots[j]+' · '+[l.flags.built&&'built on',l.flags.high_value&&'high assessed value'].filter(Boolean).join(' / ')+'</strong></p>':'').join('')}
+<p>Return ${x.return_m} m · Supported vertical ${x.vertical_m} m · ${x.days.toFixed(2)} days</p>
+<p>Cat route and descent both avoid sustained slopes over 35°. Road gap ${x.road_m.toFixed(2)} m. Base to road ${x.base_road_m.toFixed(2)} m.</p>
+<p>${i?'The shorter return reaches a base far from the road despite a small parcel gap.':'Same return as Base + East. South has 4.36 m² of authorized lease overlap and next south has 1,291,590.69 m².'}</p>
+<p>Lease share ${(100*x.lease_share).toFixed(4)}% · Easement ${x.easement.easement_label.replaceAll('_',' ')} (${x.easement.percentage.toFixed(4)}%). Terms, exchange limits, title, legal and winter access and sale status unknown.</p>
+<p>Getting there · km<br>${['Airstrip','Public airport','Airline airport','Major airport','Town','City 50k','City 100k'].map((label,j)=>label+' '+x.travel[['strip','public','airline','major','town','city50k','city100k'][j]]).join(' · ')}</p>
+${details('Lot evidence and neighbours',{...x,parcels:Object.fromEntries(x.lots.map(id=>[id,d.ledger[id]]))})}
+<nav>${['Keep','Pass','Pin'].map(b=>'<button aria-pressed="'+(choice===b)+'">'+b+'</button>').join('')}</nav></article>`
+}).join('');
+$('cards').onclick=event=>{const button=event.target;if(button.tagName!=='BUTTON')return;const card=button.closest('article');if(button.textContent==='Pin'){location.hash=card.id;return}localStorage.setItem('site87/'+card.id,button.textContent);card.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',button===el))};
+const metrics={'Lots':x=>x.lots.length,'Return m':x=>x.return_m,'Supported m':x=>x.vertical_m,'Days':x=>x.days,'Road gap m':x=>x.road_m,'Over 35° %':x=>x.pct_35p,'Longest m':x=>x.steep_max_run_m,'Exposure m²':x=>x.exposure.area_m2,'Easement':x=>x.easement.easement_label.replaceAll('_',' '),'Lease %':x=>100*x.lease_share};
+$('comparison').innerHTML='<table><tr><th>Site</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+Object.entries(metrics).map(([name,fn])=>'<tr><th>'+name+'</th>'+rows.map(([,x])=>{const value=fn(x);return '<td>'+(typeof value==='number'?+value.toFixed(3):value)+'</td>'}).join('')+'</tr>').join('')+'</table>';
+$('sources').innerHTML='<p>Section 8 has a Forest Service exchange patent. Current deed limits are unknown. The benchmark road chain ends on an MDT plowed segment. County maintenance and private connections remain unverified. No listing within 250 m in the four repository sources checked '+s.checked+'.</p>'+details('Reference layouts, county and MDT segments, sale and land sources',{references:rows.slice(0,2),chain:d.chain,roads:d.roads,layers:d.sources,...s});
+$('supervisor').innerHTML='<h2>FSE-19 · Supervisor review</h2><p>The published four-lot layout is '+r.shortfall_m+' m short. Five of nine same-owner additions recover at least 150 m on the archived grid. Adding 25059905101010000 reaches 190.2433689124864 m at the revised floor. Four other additions reach 206.07782537770822 m through a lower footprint floor. One has a near-miss fit. These figures leave all other gates open for review.</p>'+details('Both station fits and all nine additions',r);
+$('coverage').innerHTML='<h2>Montana gaps</h2><p>Ten attempts on nine distinct lot sets remain pending across four grids. Lot 10027216203010901 is built on and has high assessed value. USGS returned '+g.http+' for '+g.tile+' and the '+g.checked+' product index supplied no replacement for 12 windows.</p><p>'+Object.keys(e.windows).length+' prior upper-bound windows revisited. '+Object.values(e.windows).filter(x=>x.fit?.n<5).length+' had fewer than five stations. The other 11 remain below the upper terrain requirement from #609. No new leads.</p>'+details('Native grid and product checks',g);
+function showPin(){
+ document.querySelectorAll('article').forEach(el=>el.classList.toggle('pinned','#'+el.id===location.hash));
+ document.querySelector('article.pinned')?.scrollIntoView();
+}
+window.addEventListener('hashchange',showPin);showPin();
+}).catch(err=>{$('cards').textContent='Could not load evidence';throw err})
+</script></html>
