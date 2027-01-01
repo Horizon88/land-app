@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hokkaido · Terrain evidence</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      padding: 22px 14px 70px;
+      max-width: 980px;
+      color: #18383b;
+      background: #f5f7f4;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55em 0;
+    }
+    h1 {
+      font: 600 clamp(32px, 6vw, 54px)/1.1 Georgia;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    section {
+      margin: 18px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cadad6;
+      border-radius: 14px;
+    }
+    small,
+    b,
+    a {
+      color: #08675c;
+    }
+    small {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+    a {
+      font-weight: 650;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #91afab;
+      border-radius: 8px;
+      background: white;
+      color: #15393b;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      margin: 6px 3px 0 0;
+    }
+    button[aria-pressed="true"] {
+      background: #155854;
+      color: white;
+    }
+    svg {
+      background: #e9f1f0;
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.5 monospace;
+      max-height: 380px;
+      overflow: auto;
+    }
+    details {
+      padding: 9px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #125452;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 6px;
+      border-bottom: 1px solid #dce5e4;
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      width: 32%;
+    }
+    #history {
+      max-height: 550px;
+      overflow: auto;
+    }
+    #history details {
+      font-size: 13px;
+    }
+    #history pre {
+      width: min(420px, 48vw);
+    }
+    .note {
+      color: #546c6f;
+      font-size: 14px;
+    }
+    #summary {
+      font-variant-numeric: tabular-nums;
+    }
+    a,
+    body {
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <small>SNOWRECON / HOKKAIDO　·　164</small>
+  <h1>Can the missing ground change the result?</h1>
+  <p><b>No survey pass.</b> None of the 22 native tiles with gaps inside lots had a usable 5 m counterpart. The terrain ceiling for all 28,180 sets remains unknown. A short inset can still rule out a 300 m lift.</p>
+  <div id="stats"><div><strong>28,180</strong>native holds</div><div><strong id="closed"></strong>too short</div><div><strong id="open"></strong>still open</div></div>
+  <p><a href="#recovery">Archive search</a> · <a href="#atlas">Corridor atlas</a> · <a href="#misses">Vertical review</a></p>
+  <section>
+   <small>GSI DEM5A　 /　 ZOOM 15</small>
+   <h2>Terrain evidence</h2>
+   <p><b>5 m evidence only, not a gate.</b> Missing pixels were never filled. The observed range measures only available heights. It cannot cap a return across unknown ground. A final evidence label closes a survey question only. All native holds remain in place.</p>
+   <p id="classes"></p>
+   <h3>Nine diagnostic lift lines</h3>
+   <p>These five-lot sets have a line within the sampled lift limits on observed native ground. None has a verified return. The lines use direct terrain samples, without the full native gate replay. Steep terrain is a warning. Runout, winter access, ownership, club interests and valuation remain unresolved.</p>
+   <select id="diagnostic" aria-label="Native diagnostic line"></select>
+   <p id="metrics"></p>
+   <details><summary>Line, neighbours, buildings, operating areas and seven direct distances</summary><pre id="profile"></pre></details>
+   <div id="nativeTools"></div>
+   <div id="classLayer">
+    <select id="kind" aria-label="Evidence class"></select>
+    <select id="example" aria-label="Evidence record"></select>
+    <pre id="record"></pre>
+   </div>
+   <div id="sources">
+    <select id="tile" aria-label="Evidence tile"></select><pre id="keyClass"></pre>
+   </div>
+   <p>The closest short inset spans 296.45246974078924 m, 3.5475302592107596 m below 300 m. Length has no discretionary allowance. Earlier gap 2294 has a complete evidence range of 10.680000000000007 m. The other ten gaps, all 55 groups and three endpoints still lack evidence.</p>
+   <details><summary>Three endpoints, 11 gaps and 55 earlier groups</summary><pre id="legacy"></pre></details>
+   <a href="snowrecon_r164_ledger.json">Every set, source and exact measurement</a>
+  </section>
+  <section id="recovery">
+   <small>OFFLINE　 /　 HOKKAIDO</small>
+   <h2>Local archive search</h2>
+   <p>Only an exact filename, byte count and SHA-256 match could reopen a block. No new archive qualified. The 1,638 blocks still lack at least one verified input. Permission errors limit the search to readable locations.</p>
+   <p id="coverage"></p>
+   <div id="landTools"></div>
+   <div id="archiveStatus"><select id="town" aria-label="Archive town"></select><pre id="archive"></pre></div>
+   <p id="census">New belt census · 0 recovered towns, 0 new blocks measured. No new road or native requests. The previous corridor and measured misses follow below.</p>
+  </section>
+  <section>
+   <small>01　 /　 FRONTIER</small>
+   <h2>Twenty closest Run 162 misses</h2>
+   <p>Replayed the first ten and the best return on native terrain. Ranked by shortfall divided by the relevant limit. All twenty are in 神恵内村 and exceed the 8° cross-slope limit. Vertical discretion cannot waive cross-slope.</p>
+   <select id="pick" aria-label="Frontier site"></select><p id="summary"></p>
+   <svg id="map" viewBox="0 0 540 300" aria-label="Permitted land, confirmed road, corridor and lift"></svg>
+   <div id="tools"></div>
+   <p class="note">Green shows land inside the corridor. Orange marks a rejected lift. The dotted line measures direct distance to the road in brown. It does not establish legal access.</p>
+   <p id="runout"></p><p id="snow"></p>
+   <p>Survey only. Owner grouping, club interests, former boundaries, deed limits, assessed value, sale status, winter plowing and legal access remain unresolved. No registry requests. 壮瞥町 · Run 141 evidence Below floor.</p>
+   <a id="swipe">Open in Plot Swipe ↗</a>
+   <h3>Getting there</h3><p>Direct from the marked base. Driving distances unresolved.</p><table id="travel"></table>
+   <details><summary>Exact line, neighbours, terrain and travel</summary><pre id="exact"></pre></details>
+  </section>
+  <section id="atlas">
+   <small>02　 /　 ROAD PROOF</small><h2>Snow-passing hectares</h2>
+   <p>Town and distance band from Niseko, Rusutsu or Furano, grouped by block. The G02-12 floor is 159.41 cm. Complete road coverage proves 162.83 ha inside the corridor and 195.10 ha outside. Road status remains unproven on 121.69 ha. The highest relief bound among the 36 affected entries was 124.4853515625 m. Every snow-qualified portion there fell below the 140 m relief screen before road acquisition. No new road keys were needed. The 48 older areas overlap the study and are excluded from these totals.</p>
+   <table><thead><tr><th>Town · km</th><th>Inside</th><th>Outside</th><th>Unproven</th></tr></thead><tbody id="areas"></tbody></table>
+   <details><summary>Distribution by block, relief in m and area in ha</summary><pre id="distribution"></pre></details>
+   <h3>Block evidence</h3>
+   <p>Filter the 366 Run 162 blocks and 48 earlier areas. Copernicus relief with an 18 m buffer is an offline screen. Only native DEM1A can support a pass. The Run 162 road log records the blocks completed by each tile in acquisition order.</p>
+   <select id="filter" aria-label="Block outcome"><option>road proof</option><option>coarse relief below 140 m</option><option>snow</option></select>
+   <select id="block" aria-label="Block"></select>
+   <div id="layers"></div><p id="relief"></p><p id="corridorStatus"></p><pre id="keylog"></pre>
+   <details><summary>Exact bounds, lowest cell and missing tiles</summary><pre id="bounds"></pre></details>
+  </section>
+  <section id="misses">
+   <small>03　 /　 VERTICAL REVIEW</small><h2>No isolated vertical miss</h2>
+   <p>In Run 162, 97 relief ceilings, 11 lift gains and one lower quartile missed by at most 5 m. Every case also missed another requirement. In the best return, the lower quartile reached 131.59810954623418 m against 135 m, but the median missed by more than 5 m. Where no inset or station exists there is no return to measure.</p>
+   <select id="near" aria-label="Vertical miss"></select><pre id="vertical"></pre>
+  </section>
+  <section id="audit">
+   <small>04　 /　 ACCOUNTING</small><h2>What happened to each set</h2>
+   <h3>Run 162 screening history</h3>
+   <p>The 6,948 lots and 169 previous proofs led to 8,175 lots with eligible neighbours. Public overlays left 15 empty. The 251 partial trims retained their remaining land. Contacts no wider or deeper than 5 m stayed intact.</p>
+   <p>351 blocks fell below the 140 m screening threshold and 11 missed snow. Of the 48 larger areas, 27 missed relief and 19 missed snow. The two remaining areas exhausted their finite lift pairs in batches of 200 with no fitting line. The 717-lot block also produced no line to cover with five lots. Missing endpoints remain unresolved.</p>
+   <p>Four smaller blocks yielded 49,608 connected sets through five lots. 20,583 stopped at native relief, 28,180 have incomplete native coverage and 845 went to lift screening. No elevations were filled. The 11 prior native gaps and 55 prior groups remain unresolved after checking the cache and retrying eligible old empty keys.</p>
+   <table id="outcomes"></table>
+   <p>Run 164 used no new road keys and no paid checks. The area is confined to Hokkaido. B71 lanes 12–15 cover Honshu.</p>
+   <a href="snowrecon_r164.json">Summary and frontier</a> · <a href="snowrecon_r164_ledger.json">Evidence ledger</a> · <a href="snowrecon_r162_ledger.json">Run 162 public overlap measurements</a>
+  </section>
+  <section id="policy"><h2>Road review with penalty</h2>
+    <p>All 246 prior sites and alternatives stay on road review, never leads. 小樽 waits and 伊達 stays on hold.</p>
+    <select id="old" aria-label="Road review"></select><p id="review"></p>
+    <p>The 1,000 m road limit stands. Unresolved items are listed with the sources tried.</p>
+  </section>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toFixed(2),
+      pretty = (v) => JSON.stringify(v, null, 2);
+    const d = await fetch("snowrecon_r164.json").then((r) => r.json());
+    const entries=Object.entries(d.pins);
+    $("closed").textContent=d.closed.toLocaleString("en-US");
+    $("open").textContent=(28180-d.closed).toLocaleString("en-US");
+    $("classes").textContent=entries.length+" source tiles including earlier referrals and the endpoint block. "+d.summary;
+    for(const [k,v] of entries)$("tile").add(new Option(k+" · "+v.status,k));
+    $("tile").onchange=()=>$("keyClass").textContent=pretty(d.pins[$("tile").value]);
+    $("tile").onchange();
+    for(const [k,v] of Object.entries(d.examples))$("kind").add(new Option(k+" · "+v.count,k));
+    $("kind").onchange=()=>{
+      $("example").replaceChildren();
+      for(const k of Object.keys(d.examples[$("kind").value].rows))$("example").add(new Option(k,k));
+      $("example").onchange();
+    };
+    $("example").onchange=()=>$("record").textContent=pretty(d.examples[$("kind").value].rows[$("example").value]);
+    $("kind").onchange();
+    const diagnostics=d.examples["native void"].rows;
+    for(const [k,x] of Object.entries(diagnostics))if(x.nativeDiagnostic?.context)$("diagnostic").add(new Option(k,k));
+    $("diagnostic").onchange=()=>{
+      const x=diagnostics[$("diagnostic").value].nativeDiagnostic,b=x.best;
+      $("metrics").textContent=fmt(b.length)+" m lift · "+fmt(b.gain)+" m gain · "+fmt(b.cross)+"° cross-slope · "+fmt(b.road)+" m to public road. "+fmt(x.context.steepShare*100)+"% of observed terrain above 35° · longest "+fmt(x.context.longestM)+" m.";
+      $("profile").textContent=pretty(x);
+    };
+    $("diagnostic").onchange();
+    $("legacy").textContent=pretty(d.legacy);
+    $("coverage").textContent="Searched "+d.recovery.scope.join(", ")+". "+d.recovery.denied+" access-denied entries. Scan warnings by location · "+Object.entries(d.recovery.warnings).map(([k,v])=>k+" "+v).join(", ")+".";
+    for(const [k,v] of Object.entries(d.recovery.towns))$("town").add(new Option(v.town+" · "+v.status,k));
+    $("town").onchange=()=>$("archive").textContent=pretty(d.recovery.towns[$("town").value]);
+    $("town").onchange();
+    buttons("nativeTools",[["Evidence classes","classLayer"],["Source pins","sources"]]);
+    buttons("landTools",[["Recovery","archiveStatus"],["New belt","census"]]);
+    function project(pts, w, h) {
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]),
+        x = Math.min(...xs),
+        y = Math.min(...ys),
+        dx = Math.max(...xs) - x,
+        dy = Math.max(...ys) - y,
+        s = Math.min((w - 34) / dx, (h - 34) / dy / 1.36);
+      return ([u, v]) => [
+        w / 2 + (u - x - dx / 2) * s,
+        h / 2 - (v - y - dy / 2) * 1.36 * s,
+      ];
+    }
+    const rings = (g) =>
+      g.type === "Polygon" ? g.coordinates : g.coordinates.flat();
+    const path = (ps, p) =>
+      "M" + ps.map((v) => p(v).map(fmt).join(",")).join("L");
+    function buttons(id, names) {
+      $(id).replaceChildren(
+        ...names.map(([label, key]) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.setAttribute("aria-pressed", "true");
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") === "true";
+            b.setAttribute("aria-pressed", String(!on));
+            $(key).style.display = on ? "none" : "inline";
+          };
+          return b;
+        }),
+      );
+    }
+    const paths = (g, p) =>
+      rings(g)
+        .map((a) => path(a, p) + "Z")
+        .join("");
+    const line = (a, p, color, dash = "") =>
+      '<path fill="none" stroke="' +
+      color +
+      '" stroke-width="3" stroke-dasharray="' +
+      dash +
+      '" d="' +
+      path(a, p) +
+      '"/>';
+    const dot = (q, p, color) =>
+      '<circle cx="' +
+      p(q)[0] +
+      '" cy="' +
+      p(q)[1] +
+      '" r="5" fill="' +
+      color +
+      '"/>';
+    const poly = (g, p, c) =>
+      '<path fill="' +
+      c +
+      '" fill-rule="evenodd" stroke="#236962" d="' +
+      paths(g, p) +
+      '"/>';
+    const table = (items) =>
+      items
+        .map(([a, b]) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>")
+        .join("");
+    for(const [i,x] of d.cards.entries())$("pick").add(new Option((i+1)+" · "+x.town+" · "+x.count+" lots · "+fmt(x.trial.actual)+"°",x.id));
+    function draw(){
+      const x=d.cards.find(v=>v.id===location.hash.slice(1))||d.cards[0],y=x.trial;
+      $("pick").value=x.id;
+      const p=project(rings(x.geometry).flat().concat(y.segment.coordinates),540,300);
+      $("map").innerHTML='<g id="shape">'+poly(x.geometry,p,"#fff")+'</g><g id="corridor">'+poly(x.corridor,p,"#72c7aa")+'</g><g id="lift">'+line(y.line.coordinates,p,"#cd5414")+dot(x.point,p,"#122e35")+'</g><g id="road">'+line(y.segment.coordinates,p,"#724729")+line([x.point,y.end],p,"#724729","5 4")+'</g>';
+      $("runout").style.display="";
+      buttons("tools",[["Land","shape"],["Corridor","corridor"],["Lift","lift"],["Road","road"],["Runout","runout"]]);
+      $("summary").textContent=fmt(x.area/10000)+" ha · "+fmt(y.road)+" m to road · "+x.band+"–"+(x.band+10)+" km band. Cross-slope "+y.actual+"°, over by "+y.margin+"°. Diagnostic return "+y.return.median+" m.";
+      $("runout").textContent=fmt(x.steepShare*100)+"% above 35° · longest "+fmt(x.longestM)+" m. Steep terrain warning. Runout unresolved because no route qualified.";
+      $("snow").textContent="G02-12 "+x.snow.mesh["G02-12"]+" cm · G02-22 "+x.snow.mesh["G02-22"]+" cm. Clear views "+(x.view.clear.join(", ")||"none measured")+". Buildings on site "+x.mapped.building.on+", within 500 m "+x.mapped.building.ring+". Mapped operating areas within 15 km "+(x.ski.map(([n,m])=>n+" "+fmt(m)+" m").join(", ")||"none")+".";
+      $("exact").textContent=pretty(x);
+      $("swipe").href="index.html?plot="+x.id+"#snowrecon-r164";
+      $("travel").innerHTML=table(Object.entries(x.travel).map(([k,[n,m]])=>[k,n+" · "+fmt(m)+" km"]));
+      document.body.dataset.ready=x.id;
+    }
+    $("pick").onchange=()=>location.hash=$("pick").value;
+    window.onhashchange=draw;
+    for(const [tag,x] of Object.entries(d.atlas).sort()){
+      const row=$("areas").insertRow(),lo=Number(tag.split("/")[1]);
+      for(const v of [x.name+" · "+lo+"–"+(lo+10),...Object.values(x.ha).map(fmt)])row.insertCell().textContent=v;
+    }
+    $("distribution").textContent=pretty({atlas:d.atlas,screen:d.screen});
+    function block(){
+      const k=$("block").value,v=d.blocks[k];
+      $("relief").textContent="Coarse relief "+v.bound+" m · "+v.reason+" · highest snow "+v.maximum+" cm.";
+      $("corridorStatus").textContent="Road status · "+v.roadStatus+" · "+v.missing.length+" missing tiles. Closest observed segment "+v.observed+" m from the block.";
+      $("keylog").textContent=pretty(d.log.filter(x=>x.forBlock===k||x.complete.includes(k)));
+      $("bounds").textContent=pretty(v);
+    }
+    $("filter").onchange=()=>{
+      $("block").replaceChildren();
+      for(const [k,x] of Object.entries(d.blocks).filter(([k,x])=>x.reason===$("filter").value).sort((a,b)=>b[1].bound-a[1].bound))
+        $("block").add(new Option(k.slice(0,17)+" · "+fmt(x.bound)+" m · "+x.lots+" lots",k));
+      block();
+    };
+    $("filter").onchange();$("block").onchange=block;
+    buttons("layers",[["Relief bound","relief"],["Corridor status","corridorStatus"],["Key log","keylog"]]);
+    for(const [k,x] of Object.entries(d.vertical).sort((a,b)=>Number("p25" in b[1].vertical)-Number("p25" in a[1].vertical)))$("near").add(new Option(Object.keys(x.vertical).join(", ")+" · "+k,k));
+    $("near").onchange=()=>$("vertical").textContent=pretty({fields:["actual m","limit m","gap m"],...d.vertical[$("near").value]});
+    $("near").onchange();$("outcomes").innerHTML=table(Object.entries(d.trialCounts));draw();
+    for(const [k,x] of Object.entries(d.roadReviews))$("old").add(new Option(x.town+" · "+k.slice(0,10),k));
+    $("old").onchange=()=>{const x=d.roadReviews[$("old").value];$("review").textContent=x.road+" m · road penalty "+x.penalty+" m";};
+    $("old").onchange();
+  </script>
+</html>
