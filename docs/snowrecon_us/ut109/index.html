@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vertical discretion comparison · SnowRecon</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:72rem;background:#f1f3ec;color:#193632;font:16px/1.5 system-ui;overflow-wrap:anywhere;padding:1rem}
+header{color:#fff;background:#143b37;border-radius:1rem;padding:clamp(1rem,4vw,2.5rem)}
+h1,h2,h3{line-height:1.15;margin:.5rem 0}h1{font-size:clamp(2rem,6vw,3.25rem);letter-spacing:-.045em}
+header p{max-width:48rem}a{color:inherit}small{letter-spacing:.08em}main{display:grid;gap:1rem;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,29rem),1fr))}
+article,aside{background:white;padding:1.15rem;border:1px solid #d0dad3;border-radius:1rem}aside,nav{margin:1rem 0}
+button,select{font:inherit;background:white;color:inherit;padding:.6rem .9rem;border:1px solid #748d85;border-radius:.6rem;margin:.2rem}
+button[aria-pressed=true]{background:#175248;color:white}summary{cursor:pointer;padding:.6rem 0;font-weight:600}
+details,section{border-top:1px solid #d9e3da}strong{color:#934517}section{padding:.7rem 0}p{margin:.7rem 0}
+</style>
+<header><small>SNOWRECON / M1B · 1 JAN 2027</small>
+<h1>0 class changes</h1>
+<p>130 records within 5 m of the vertical or relief threshold. The existing rules already give discretion to 28. The other 102 fail additional checks.</p>
+<p>Comparison only · flag off · no promotions</p>
+<a href="../../../data/ut109/comparison.json">Comparison data</a> · <a href="../../../data/ut109/sources.json">County checks</a></header>
+<aside><h2>Summit triple · closed</h2>
+<p>CD-729 + CD-738 + CD-739 fails road reach. Its 189.287109375 m return ends 1887.695959284603 m from a mapped road. None of 1,475 qualifying endpoints lies within 1 km. Rule 10 remains unresolved. <a href="../ut108/index.html">See evidence</a></p>
+<details open><summary>Unresolved checks</summary>
+<p><a href="../ut101/index.html">Summit CD-728 + CD-729</a> · 162.698974609375 m return, 822.3593132917268 m to road. 24 incomplete comparisons.</p>
+<p><a href="../discretion-ut/cache-16-012-0001.md">Cache 16-012-0001 + 16-012-0004</a> · 20 incomplete comparisons.</p>
+<p><a href="../discretion-nv/ruby-6510019.md">Ruby 6510019</a> · steep review. Operating control remains unknown.</p></details></aside>
+<nav><select aria-label="Filter records"><option>All</option><option>Changes</option><option>Discretion</option><option>Fail</option><option>Relief</option><option>Pinned</option><option>Keep</option><option>Pass</option></select> <span></span>
+<p>Each card represents a saved calculation. Some sites appear more than once. Keep and Pass are private notes on this device.</p></nav>
+<main>Loading comparison…</main>
+<script>
+const main=document.querySelector('main'),filter=document.querySelector('select'),storage='snowrecon-ut109';
+const labels={floor:'Vertical above floor',vertical:'Relief',intermediate:'Return',road:'Road reach',capacity:'Capacity',transport:'Transport',steep:'Steep terrain'};
+const notes=JSON.parse(localStorage.getItem(storage)||'{}');
+function add(parent,tag,text){
+ const el=document.createElement(tag); el.textContent=text; parent.append(el);return el;
+}
+async function start(){
+ const data=await (await fetch('../../../data/ut109/comparison.json')).json();
+ function render(){
+   main.replaceChildren();
+   data.records.forEach((r,i)=>{
+     const key=JSON.stringify([r.source,r.path]),note=notes[key]||{},f=filter.value;
+     if(!(f==='All'||f==='Changes'&&r.old!==r.new||f.toLowerCase()===r.new||f==='Relief'&&r.shortfall_m.vertical||f==='Pinned'&&note.pin||f===note.choice))return;
+     const card=add(main,'article','');
+     add(card,'small','RECORD '+(i+1)+' / '+data.records.length);
+     add(card,'h2',r.old+' → '+r.new);
+     for(const [gate,miss] of Object.entries(r.shortfall_m))add(card,'p',labels[gate]+' · '+miss+' m short');
+     add(card,'strong',r.failed.map(k=>labels[k]).join(' · '));
+     const detail=add(card,'details','');
+     add(detail,'summary','Source and record path');
+     add(detail,'p',r.source);add(detail,'p',r.path.join(' / '));
+     for(const name of ['Keep','Pass','Pin']){
+       const btn=add(card,'button',name),pin=name==='Pin';
+       btn.setAttribute('aria-pressed',String(pin?!!note.pin:note.choice===name));
+       btn.onclick=()=>{if(pin)note.pin=!note.pin;else note.choice=note.choice===name?'':name;
+         notes[key]=note;localStorage.setItem(storage,JSON.stringify(notes));render()};
+     }
+   });
+   document.querySelector('nav span').textContent=main.childElementCount+' records';
+   if(!main.childElementCount)add(main,'aside',filter.value==='Changes'?'Neither class changed in this comparison.':'No records in this view.');
+ }
+ filter.onchange=render;render();
+}
+start().catch(e=>{main.textContent='Could not load the comparison. Refresh to retry.';throw e});
+</script>
+</html>

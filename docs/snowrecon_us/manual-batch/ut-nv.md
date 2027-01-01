@@ -4,6 +4,8 @@
 
 ## Utah
 
+[1 January 2027 public catalog check](../../../data/ut109/sources.json) · No new complete comparison source found. Summit’s pair retains 24 incomplete observations and Cache’s pair retains 20.
+
 * **Cache 16-012-0001 + 16-012-0004.** The alternate public check recovered all 20 geometries and no additional complete comparisons. All 20 incomplete operating observations out of 189 remain unresolved (eight Weber and one Cache at Powder Mountain, eleven Weber at Snowbasin). Building evidence conflicts on both lots. Check [Cache records](https://www.cachecounty.gov/recorder/) and [Weber parcels](https://webercountyutah.gov/parcelsearch/). The [pair dossier](../discretion-ut/cache-16-012-0001.md) identifies the outstanding winter rights and title checks.
 * **Earlier Cache layouts** around 16-017-0004, 16-017-0002 and 16-015-0005. Can the same two county viewers resolve the 23 remaining comparisons out of 590, covering 11 Weber Snowbasin, 11 Weber Powder Mountain and one Cache observation? Treat samples separately. Keep 16-014-0002 excluded.
 * **Morgan** 00-0000-2111, 00-0000-2129 and 00-0000-2426. Does the [assessor](https://www.morgancountyutah.gov/assessor) confirm common recorded ownership, improvements and any resort affiliation across the addition? Prior HTTP 403.
@@ -11,7 +13,7 @@
 
 ### Summit
 
-* **[CD-729 + CD-738 + CD-739](../discretion-ut/summit-CD-729-738-739.md) · unresolved.** [Unsent packet](../discretion-ut/summit-triple-unsent.md) covers official operating boundaries, plat index and PUD links, current parent and lease control, the same 24 observations, historic sale, mineral interests and winter rights. Utah SOS and EDGAR remain manual after HTTP 403. No duplicate requests.
+* **[CD-729 + CD-738 + CD-739](../discretion-ut/summit-CD-729-738-739.md) · closed on road distance. Rule 10 unresolved.** [Unsent packet](../discretion-ut/summit-triple-unsent.md) covers official operating boundaries, plat index and PUD links, current parent and lease control, the same 24 observations, historic sale, mineral interests and winter rights. Utah SOS and EDGAR remain manual after HTTP 403. No duplicate requests.
 
 * **[CD-728 + CD-729](../discretion-ut/summit-CD-729.md) · unresolved.** Nineteen Park City and five Deer Valley comparisons still lack complete evidence. Current control, leases, official limits, CD-729 building status, title, winter rights across nine crossings and sale availability remain unresolved. No outreach.
 * **Cache and Summit control · unresolved.** The prior [Utah registration](https://businessregistration.utah.gov/) denial stands. No controlling relationship is inferred from a shared agent.
