@@ -107,6 +107,7 @@ SOURCES = {
     "ut119": "@population",
     "mt119": "+map",
     "ut120": "@sites",
+    "pilot120": "+map",
 }
 
 
@@ -410,7 +411,7 @@ def build_us():
                     label = str(key)
                 if name == "id102":
                     label = "Survey window · " + x["lots"][str(x["corner"])]["parcel"]
-                if name == "mt119":
+                if name in ("mt119", "pilot120"):
                     geometry = location_for(name, x, transform)
                 if name == "corners118":
                     label = f"MT {x['rank']} · " + label

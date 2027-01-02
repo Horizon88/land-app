@@ -118,7 +118,7 @@ def test_extensions():
                     t["role"] != "centroid_only" and len(t) >= 3
                     for t in x["roles"].values()
                 )
-    assert len(recovered) == 4
+    assert len(recovered) == 2
     trio = "40111705101010000+40111707101010000+40111708101010000"
     assert trio in recovered and extended[trio]["fit"]["floor_m"] == 2236.420707153126
     assert terrain[trio]["measurement"]["return_m"] == 482.558837890625
@@ -126,13 +126,16 @@ def test_extensions():
     assert not any(
         t["candidate"] or t["lead"] or t["discretion"] for t in terrain.values()
     )
-    for k in recovered:
-        if k.startswith("180496"):
-            assert (
-                terrain[k]["kind"] == "estimate"
-                and terrain[k]["reason"] == "no qualifying upper terrain"
-            )
-            assert "measurement" not in terrain[k]
+    sensitive = {k for k, v in extended.items() if v.get("status") == "floor_sensitive"}
+    assert len(sensitive) == 2
+    for k in sensitive:
+        assert extended[k]["fit"]["floor_m"] is None
+        assert terrain[k]["reason"] == "no route floor"
+        assert "measurement" not in terrain[k]
+        assert any(
+            c["extensions"].get(k, {}).get("status") == "floor_sensitive"
+            for c in changes.values()
+        )
 
 
 def test_disk_privacy_archive():
