@@ -1,0 +1,72 @@
+{
+  "site": "Bear Lake-5702",
+  "date": "2027-01-02",
+  "status": "terrain only",
+  "resort_or_club": "unresolved",
+  "evidence": {
+    "record_class": "family_trust_or_estate",
+    "operating_match": false,
+    "county_reference_count": 457,
+    "county_keyword_match": false,
+    "keyword": false,
+    "osm": {
+      "areas": {
+        "nearest_m": 51340.06775066557,
+        "beaver_m": 52297.880062539385,
+        "within25km": 0
+      },
+      "runs": {
+        "nearest_m": 51111.320985411905,
+        "beaver_m": null,
+        "within25km": 0
+      },
+      "lifts": {
+        "nearest_m": 51345.326956992045,
+        "beaver_m": null,
+        "within25km": 0
+      }
+    },
+    "PADUS4_easement_m2": 0.0,
+    "permit_m": [
+      890352.7385660454,
+      891660.5043672562,
+      896614.1004528042,
+      898993.3130846489,
+      899350.0785247165
+    ]
+  },
+  "unknowns": {
+    "mailing": "unknown",
+    "parents": "unknown",
+    "private_club": "unknown",
+    "built_out_subdivision": "unknown",
+    "improved": "unknown",
+    "high_assessment": "unknown",
+    "deed": "unknown",
+    "swap": "unknown",
+    "sale": "unknown",
+    "winter_service": "unknown",
+    "public_passage": "unknown",
+    "avalanche": "unknown"
+  },
+  "travel_km": {
+    "strip": 19.8,
+    "public": 19.8,
+    "airline": 119.5,
+    "major": 190.2,
+    "town": 8.3,
+    "city50k": 88.3,
+    "city100k": 190.3
+  },
+  "permit_limit": "Five distant polygons only. No local completeness.",
+  "county": "Public county snowplow application is not a site permit. Assessor, planning, clerk and treasurer pages establish no lot-specific rights or sale status.",
+  "sources": [
+    "https://www.bearlakecounty.info/",
+    "https://www.bearlakecounty.info/clerk.html",
+    "https://www.bearlakecounty.info/assessor.html",
+    "https://www.bearlakecounty.info/treasurer.html",
+    "https://www.bearlakecounty.info/planning-and-zoning.html",
+    "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "https://services7.arcgis.com/F4iYwOOvXLYhkPXF/arcgis/rest/services/Ski_Area_Special_Use_Permit_Boundary/FeatureServer/1"
+  ]
+}

@@ -1,0 +1,545 @@
+[
+  {
+    "host": "www.ormap.net",
+    "tag": "ormap",
+    "url": "https://www.ormap.net/",
+    "free": 20103614464,
+    "utc": "2027-01-02T09:52:43.421333+00:00",
+    "status": 302,
+    "bytes": 0,
+    "retry_after": null
+  },
+  {
+    "host": "www.bakercountyor.gov",
+    "tag": "county",
+    "url": "https://www.bakercountyor.gov/map/map.html",
+    "free": 20103659520,
+    "utc": "2027-01-02T09:52:44.994702+00:00",
+    "status": 200,
+    "bytes": 32747,
+    "retry_after": null
+  },
+  {
+    "host": "www.bakercountyor.gov",
+    "tag": "roads",
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "free": 20103573504,
+    "utc": "2027-01-02T09:52:46.999918+00:00",
+    "status": 200,
+    "bytes": 37031,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "trans",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer?f=json",
+    "free": 20103528448,
+    "utc": "2027-01-02T09:52:47.248068+00:00",
+    "status": 200,
+    "bytes": 31631,
+    "retry_after": null
+  },
+  {
+    "host": "www.arcgis.com",
+    "tag": "index",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "free": 20103569408,
+    "utc": "2027-01-02T09:52:48.532767+00:00",
+    "status": 200,
+    "bytes": 10960,
+    "retry_after": null
+  },
+  {
+    "host": "ormap.net",
+    "tag": "home",
+    "url": "https://ormap.net/",
+    "free": 19590410240,
+    "utc": "2027-01-02T09:53:09.637575+00:00",
+    "status": 200,
+    "bytes": 1249,
+    "retry_after": null
+  },
+  {
+    "host": "www.bakercountyor.gov",
+    "tag": "countyMap",
+    "url": "https://www.bakercountyor.gov/map/Baker_County_Detailed_Map.pdf",
+    "free": 19162300416,
+    "utc": "2027-01-02T09:53:10.690779+00:00",
+    "status": 200,
+    "bytes": 2425824,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "ownership",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/349?f=json",
+    "free": 18253221888,
+    "utc": "2027-01-02T09:53:13.283594+00:00",
+    "status": 200,
+    "bytes": 3526,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "all",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164?f=json",
+    "free": 17854230528,
+    "utc": "2027-01-02T09:53:15.283664+00:00",
+    "status": 200,
+    "bytes": 4555,
+    "retry_after": null
+  },
+  {
+    "host": "ormap.net",
+    "tag": "app.js",
+    "url": "https://ormap.net/js/app.js",
+    "free": 17839173632,
+    "utc": "2027-01-02T09:53:27.300561+00:00",
+    "status": 200,
+    "bytes": 1634,
+    "retry_after": null
+  },
+  {
+    "host": "ormap.net",
+    "tag": "bundle.js",
+    "url": "https://ormap.net/dist/bundle.js",
+    "free": 17841258496,
+    "utc": "2027-01-02T09:53:29.305656+00:00",
+    "status": 200,
+    "bytes": 5009498,
+    "retry_after": null
+  },
+  {
+    "host": "ormap.net",
+    "tag": "viewer",
+    "url": "https://ormap.net/gis/index.html",
+    "free": 17712300032,
+    "utc": "2027-01-02T09:54:34.163174+00:00",
+    "status": 200,
+    "bytes": 4079,
+    "retry_after": null
+  },
+  {
+    "host": "gis.blm.gov",
+    "tag": "plss",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+    "free": 17710292992,
+    "utc": "2027-01-02T09:54:35.458650+00:00",
+    "status": 200,
+    "bytes": 47696,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "164",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164/query",
+    "free": 17709998080,
+    "utc": "2027-01-02T09:54:36.731429+00:00",
+    "status": 200,
+    "bytes": 343000,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "349",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/349/query",
+    "free": 17713958912,
+    "utc": "2027-01-02T09:54:38.736494+00:00",
+    "status": 200,
+    "bytes": 323556,
+    "retry_after": null
+  },
+  {
+    "host": "gis.odot.state.or.us",
+    "tag": "310",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "free": 17715396608,
+    "utc": "2027-01-02T09:54:40.741132+00:00",
+    "status": 200,
+    "bytes": 5470,
+    "retry_after": null
+  },
+  {
+    "host": "ormap.net",
+    "tag": "config",
+    "url": "https://ormap.net/gis/config.json",
+    "free": 17714511872,
+    "utc": "2027-01-02T09:54:49.868401+00:00",
+    "status": 200,
+    "bytes": 13119,
+    "retry_after": null
+  },
+  {
+    "host": "www.arcgis.com",
+    "tag": "webmap",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/19c0c6ae838e4efcbc09c595bc51f841/data",
+    "free": 17714335744,
+    "utc": "2027-01-02T09:54:50.865555+00:00",
+    "status": 200,
+    "bytes": 28051,
+    "retry_after": null
+  },
+  {
+    "host": "utility.arcgis.com",
+    "tag": "layers",
+    "url": "https://utility.arcgis.com/usrsvcs/servers/78bbb0d0d9c64583ad5371729c496dcc/rest/services/Secure/DOR_ORMAP/MapServer",
+    "free": 17693253632,
+    "utc": "2027-01-02T09:54:59.318414+00:00",
+    "status": 200,
+    "bytes": 151,
+    "retry_after": null
+  },
+  {
+    "host": "www.arcgis.com",
+    "tag": "ORMapNum",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "free": 17691107328,
+    "utc": "2027-01-02T09:55:14.677519+00:00",
+    "status": 200,
+    "bytes": 93205,
+    "retry_after": null
+  },
+  {
+    "host": "www.arcgis.com",
+    "tag": "Oregon taxlots state ORMAP",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "free": 17691426816,
+    "utc": "2027-01-02T09:55:16.681070+00:00",
+    "status": 200,
+    "bytes": 5053,
+    "retry_after": null
+  },
+  {
+    "host": "www.bakercountyor.gov",
+    "tag": "assessor",
+    "url": "https://www.bakercountyor.gov/assessors/assessor.html",
+    "free": 17636593664,
+    "utc": "2027-01-02T09:55:39.902418+00:00",
+    "status": 200,
+    "bytes": 28743,
+    "retry_after": null
+  },
+  {
+    "host": "gis.blm.gov",
+    "tag": "plssmeta",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer",
+    "free": 16521846784,
+    "utc": "2027-01-02T10:01:50.029230+00:00",
+    "status": 200,
+    "bytes": 5182,
+    "retry_after": null
+  },
+  {
+    "host": "gis.blm.gov",
+    "tag": "plss1",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/1/query",
+    "free": 16521789440,
+    "utc": "2027-01-02T10:01:52.029614+00:00",
+    "status": 200,
+    "bytes": 15650,
+    "retry_after": null
+  },
+  {
+    "host": "gis.blm.gov",
+    "tag": "plss2",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+    "free": 16533897216,
+    "utc": "2027-01-02T10:02:35.088345+00:00",
+    "status": 200,
+    "bytes": 66321,
+    "retry_after": null
+  },
+  {
+    "host": "gis.blm.gov",
+    "tag": "plss3",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/3/query",
+    "free": 16533811200,
+    "utc": "2027-01-02T10:02:37.093419+00:00",
+    "status": 200,
+    "bytes": 502687,
+    "retry_after": null
+  },
+  {
+    "host": "tnmaccess.nationalmap.gov",
+    "tag": "Caribou-3659",
+    "url": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "free": 16504164352,
+    "utc": "2027-01-02T10:03:34.882906+00:00",
+    "status": "error",
+    "bytes": 0,
+    "retry_after": null,
+    "failure": "ReadTimeout"
+  },
+  {
+    "host": "tnmaccess.nationalmap.gov",
+    "tag": "Bear Lake-5702",
+    "url": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "free": 16481595392,
+    "utc": "2027-01-02T10:03:53.513119+00:00",
+    "status": "error",
+    "bytes": 0,
+    "retry_after": null,
+    "failure": "ReadTimeout"
+  },
+  {
+    "host": "www2.census.gov",
+    "tag": "tl_2025_16029_roads.zip",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_16029_roads.zip",
+    "free": 16414777344,
+    "utc": "2027-01-02T10:04:12.150555+00:00",
+    "status": 200,
+    "bytes": 1522611,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "projectsID_",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16401031168,
+    "utc": "2027-01-02T10:04:46.962409+00:00",
+    "status": 200,
+    "bytes": 2507,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "projectsUT_",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16399937536,
+    "utc": "2027-01-02T10:04:48.967472+00:00",
+    "status": 200,
+    "bytes": 4576,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexID_2023BlaineCaribou_C25",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16401698816,
+    "utc": "2027-01-02T10:05:01.524403+00:00",
+    "status": 200,
+    "bytes": 15659,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexID_FEMAHQ_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16401633280,
+    "utc": "2027-01-02T10:05:03.529491+00:00",
+    "status": 200,
+    "bytes": 308,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexID_Franklin_Bear_2017",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16401575936,
+    "utc": "2027-01-02T10:05:05.534587+00:00",
+    "status": 200,
+    "bytes": 315,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexID_SouthernGaps_D23",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16401563648,
+    "utc": "2027-01-02T10:05:07.537283+00:00",
+    "status": 200,
+    "bytes": 19989,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexID_SouthernID_2018_D19",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16400437248,
+    "utc": "2027-01-02T10:05:09.542387+00:00",
+    "status": 200,
+    "bytes": 87730,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_BearLake_Cache_2016",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16400224256,
+    "utc": "2027-01-02T10:05:11.547526+00:00",
+    "status": 200,
+    "bytes": 316,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_BoxElder_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16400138240,
+    "utc": "2027-01-02T10:05:13.548025+00:00",
+    "status": 200,
+    "bytes": 310,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_BoxElder_TL_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16399081472,
+    "utc": "2027-01-02T10:05:15.553250+00:00",
+    "status": 200,
+    "bytes": 313,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_FEMAHQ_2018_D18",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16397975552,
+    "utc": "2027-01-02T10:05:17.558338+00:00",
+    "status": 200,
+    "bytes": 10088,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_Northern_QL1_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16396914688,
+    "utc": "2027-01-02T10:05:19.559058+00:00",
+    "status": 200,
+    "bytes": 314,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "indexUT_Northern_QL2_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16396853248,
+    "utc": "2027-01-02T10:05:21.564130+00:00",
+    "status": 200,
+    "bytes": 314,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "olderID_Franklin_Bear_2017",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16394436608,
+    "utc": "2027-01-02T10:05:41.396922+00:00",
+    "status": 200,
+    "bytes": 86753,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "olderUT_BearLake_Cache_2016",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16394428416,
+    "utc": "2027-01-02T10:05:43.398835+00:00",
+    "status": 200,
+    "bytes": 73701,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "olderID_FEMAHQ_2018",
+    "url": "https://prd-tnm.s3.amazonaws.com/",
+    "free": 16394420224,
+    "utc": "2027-01-02T10:05:45.404270+00:00",
+    "status": 200,
+    "bytes": 164624,
+    "retry_after": null
+  },
+  {
+    "host": "tnmaccess.nationalmap.gov",
+    "tag": "Caribou-3659-halo",
+    "url": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "free": 16394199040,
+    "utc": "2027-01-02T10:05:45.980264+00:00",
+    "status": "error",
+    "bytes": 0,
+    "retry_after": null,
+    "failure": "ReadTimeout"
+  },
+  {
+    "host": "tnmaccess.nationalmap.gov",
+    "tag": "Bear Lake-5702-halo",
+    "url": "https://tnmaccess.nationalmap.gov/api/v1/products",
+    "free": 16342859776,
+    "utc": "2027-01-02T10:06:04.579970+00:00",
+    "status": 200,
+    "bytes": 4457,
+    "retry_after": null
+  },
+  {
+    "host": "prd-tnm.s3.amazonaws.com",
+    "tag": "gnis",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_ID_Text.zip",
+    "free": 16200531968,
+    "utc": "2027-01-02T10:12:25.359190+00:00",
+    "status": 200,
+    "bytes": 1345607,
+    "retry_after": null
+  },
+  {
+    "host": "www.bearlakecounty.info",
+    "tag": "bearcounty",
+    "url": "https://www.bearlakecounty.info/",
+    "free": 16197914624,
+    "utc": "2027-01-02T10:12:28.093432+00:00",
+    "status": 200,
+    "bytes": 40065,
+    "retry_after": null
+  },
+  {
+    "host": "www.bearlakecounty.info",
+    "tag": "clerk",
+    "url": "https://www.bearlakecounty.info/clerk.html",
+    "free": 16079032320,
+    "utc": "2027-01-02T10:12:57.766395+00:00",
+    "status": 200,
+    "bytes": 35444,
+    "retry_after": null
+  },
+  {
+    "host": "www.bearlakecounty.info",
+    "tag": "id-assessor",
+    "url": "https://www.bearlakecounty.info/assessor.html",
+    "free": 15946653696,
+    "utc": "2027-01-02T10:16:05.411550+00:00",
+    "status": 200,
+    "bytes": 33289,
+    "retry_after": null
+  },
+  {
+    "host": "www.bearlakecounty.info",
+    "tag": "id-treasurer",
+    "url": "https://www.bearlakecounty.info/treasurer.html",
+    "free": 15946637312,
+    "utc": "2027-01-02T10:16:07.421618+00:00",
+    "status": 200,
+    "bytes": 34765,
+    "retry_after": null
+  },
+  {
+    "host": "www.bearlakecounty.info",
+    "tag": "id-planning-and-zoning",
+    "url": "https://www.bearlakecounty.info/planning-and-zoning.html",
+    "free": 15977496576,
+    "utc": "2027-01-02T10:16:09.427795+00:00",
+    "status": 200,
+    "bytes": 54952,
+    "retry_after": null
+  },
+  {
+    "host": "www2.census.gov",
+    "tag": "tl_2025_16041_roads.zip",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_16041_roads.zip",
+    "free": 15977140224,
+    "utc": "2027-01-02T10:17:14.719242+00:00",
+    "status": 200,
+    "bytes": 1307332,
+    "retry_after": null
+  }
+]

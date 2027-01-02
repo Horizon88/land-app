@@ -1,0 +1,422 @@
+[
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bannock-1121_422",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 13422669824,
+    "utc": "2027-01-02T09:58:01.578176+00:00",
+    "status": 200,
+    "bytes": 36384,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bannock-1121_423",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 13421592576,
+    "utc": "2027-01-02T09:58:02.788403+00:00",
+    "status": 200,
+    "bytes": 46523,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Caribou-1115_426",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/37",
+    "free": 13420470272,
+    "utc": "2027-01-02T09:58:03.998817+00:00",
+    "status": 200,
+    "bytes": 51682,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bannock-1120_425",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 13420388352,
+    "utc": "2027-01-02T09:58:05.209489+00:00",
+    "status": 200,
+    "bytes": 288886,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bannock-1123_423",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 13419974656,
+    "utc": "2027-01-02T09:58:06.419801+00:00",
+    "status": 200,
+    "bytes": 53252,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Franklin-1118_420",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/16",
+    "free": 13419757568,
+    "utc": "2027-01-02T09:58:07.630483+00:00",
+    "status": 200,
+    "bytes": 43299,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Franklin-1121_422",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/16",
+    "free": 13425528832,
+    "utc": "2027-01-02T09:58:08.841104+00:00",
+    "status": 200,
+    "bytes": 192295,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bear Lake-1113_424",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "free": 13424648192,
+    "utc": "2027-01-02T09:58:10.051413+00:00",
+    "status": 200,
+    "bytes": 82744,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Bannock-1124_427",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 13424250880,
+    "utc": "2027-01-02T09:58:11.256144+00:00",
+    "status": 200,
+    "bytes": 17888,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "Franklin-1117_422",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/16",
+    "free": 13423075328,
+    "utc": "2027-01-02T09:58:12.466678+00:00",
+    "status": 200,
+    "bytes": 59257,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBannock-1121_422",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13398810624,
+    "utc": "2027-01-02T09:58:13.133877+00:00",
+    "status": 200,
+    "bytes": 102,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBannock-1121_423",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13374648320,
+    "utc": "2027-01-02T09:58:14.344048+00:00",
+    "status": 200,
+    "bytes": 78,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlCaribou-1115_426",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13373345792,
+    "utc": "2027-01-02T09:58:15.554372+00:00",
+    "status": 200,
+    "bytes": 134,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBannock-1120_425",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13373206528,
+    "utc": "2027-01-02T09:58:16.754853+00:00",
+    "status": 200,
+    "bytes": 126,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBannock-1123_423",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850537984,
+    "utc": "2027-01-02T09:58:17.955356+00:00",
+    "status": 200,
+    "bytes": 94,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlFranklin-1118_420",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850484736,
+    "utc": "2027-01-02T09:58:19.161523+00:00",
+    "status": 200,
+    "bytes": 70,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlFranklin-1121_422",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850542080,
+    "utc": "2027-01-02T09:58:20.371937+00:00",
+    "status": 200,
+    "bytes": 102,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBear Lake-1113_424",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850513408,
+    "utc": "2027-01-02T09:58:21.572574+00:00",
+    "status": 200,
+    "bytes": 78,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlBannock-1124_427",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850513408,
+    "utc": "2027-01-02T09:58:22.782910+00:00",
+    "status": 200,
+    "bytes": 102,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idlFranklin-1117_422",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850546176,
+    "utc": "2027-01-02T09:58:23.983901+00:00",
+    "status": 200,
+    "bytes": 86,
+    "retry_after": null
+  },
+  {
+    "host": "services2.arcgis.com",
+    "tag": "idl0",
+    "url": "https://services2.arcgis.com/1cvrwLhZRFh3okEF/arcgis/rest/services/Idaho_Surface_Management_Agency/FeatureServer/6",
+    "free": 13850501120,
+    "utc": "2027-01-02T09:58:25.194181+00:00",
+    "status": 200,
+    "bytes": 161734,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBannock-1121_422",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13850427392,
+    "utc": "2027-01-02T09:58:25.883418+00:00",
+    "status": 200,
+    "bytes": 84,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBannock-1121_423",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13850349568,
+    "utc": "2027-01-02T09:58:27.093671+00:00",
+    "status": 200,
+    "bytes": 84,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaCaribou-1115_426",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13848256512,
+    "utc": "2027-01-02T09:58:28.303813+00:00",
+    "status": 200,
+    "bytes": 136,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBannock-1120_425",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13848141824,
+    "utc": "2027-01-02T09:58:29.505695+00:00",
+    "status": 200,
+    "bytes": 111,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBannock-1123_423",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13848199168,
+    "utc": "2027-01-02T09:58:30.715945+00:00",
+    "status": 200,
+    "bytes": 99,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaFranklin-1118_420",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13848174592,
+    "utc": "2027-01-02T09:58:31.925916+00:00",
+    "status": 200,
+    "bytes": 91,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaFranklin-1121_422",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13848166400,
+    "utc": "2027-01-02T09:58:33.136149+00:00",
+    "status": 200,
+    "bytes": 149,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBear Lake-1113_424",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13850198016,
+    "utc": "2027-01-02T09:58:34.343410+00:00",
+    "status": 200,
+    "bytes": 72,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaBannock-1124_427",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13850157056,
+    "utc": "2027-01-02T09:58:35.548697+00:00",
+    "status": 200,
+    "bytes": 115,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "smaFranklin-1117_422",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13851717632,
+    "utc": "2027-01-02T09:58:36.753538+00:00",
+    "status": 200,
+    "bytes": 115,
+    "retry_after": null
+  },
+  {
+    "host": "services1.arcgis.com",
+    "tag": "sma0",
+    "url": "https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/Surface_Management_Agency_WesternUS/FeatureServer/0",
+    "free": 13851713536,
+    "utc": "2027-01-02T09:58:37.960519+00:00",
+    "status": 200,
+    "bytes": 254904,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "reference",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "free": 16205561856,
+    "utc": "2027-01-02T10:11:53.216381+00:00",
+    "status": 200,
+    "bytes": 1940,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "operating comparison",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "free": 16205520896,
+    "utc": "2027-01-02T10:11:54.543927+00:00",
+    "status": 200,
+    "bytes": 31888,
+    "retry_after": null
+  },
+  {
+    "host": "services7.arcgis.com",
+    "tag": "permit",
+    "url": "https://services7.arcgis.com/F4iYwOOvXLYhkPXF/arcgis/rest/services/Ski_Area_Special_Use_Permit_Boundary/FeatureServer/1",
+    "free": 16201572352,
+    "utc": "2027-01-02T10:12:20.558947+00:00",
+    "status": 200,
+    "bytes": 98,
+    "retry_after": null
+  },
+  {
+    "host": "services7.arcgis.com",
+    "tag": "permit extended",
+    "url": "https://services7.arcgis.com/F4iYwOOvXLYhkPXF/arcgis/rest/services/Ski_Area_Special_Use_Permit_Boundary/FeatureServer/1",
+    "free": 16052256768,
+    "utc": "2027-01-02T10:12:54.608150+00:00",
+    "status": 200,
+    "bytes": 98,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "prior outlines",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "free": 16078090240,
+    "utc": "2027-01-02T10:12:55.522748+00:00",
+    "status": 200,
+    "bytes": 10771,
+    "retry_after": null
+  },
+  {
+    "host": "services7.arcgis.com",
+    "tag": "permit sample",
+    "url": "https://services7.arcgis.com/F4iYwOOvXLYhkPXF/arcgis/rest/services/Ski_Area_Special_Use_Permit_Boundary/FeatureServer/1",
+    "free": 16073265152,
+    "utc": "2027-01-02T10:13:35.607038+00:00",
+    "status": 200,
+    "bytes": 29936,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "validate Bannock",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/2",
+    "free": 15858286592,
+    "utc": "2027-01-02T10:19:22.762894+00:00",
+    "status": 200,
+    "bytes": 5104,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "validate Bear Lake",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/3",
+    "free": 15858249728,
+    "utc": "2027-01-02T10:19:23.991752+00:00",
+    "status": 200,
+    "bytes": 1630,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "validate Caribou",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/37",
+    "free": 15858298880,
+    "utc": "2027-01-02T10:19:25.202256+00:00",
+    "status": 200,
+    "bytes": 1418,
+    "retry_after": null
+  },
+  {
+    "host": "services.arcgis.com",
+    "tag": "validate Franklin",
+    "url": "https://services.arcgis.com/FvF9MZKp3JWPrSkg/arcgis/rest/services/Idaho_Grazing_Hunting_and_Parcels_(1)/FeatureServer/16",
+    "free": 15858298880,
+    "utc": "2027-01-02T10:19:26.412628+00:00",
+    "status": 200,
+    "bytes": 4173,
+    "retry_after": null
+  }
+]

@@ -1,0 +1,1789 @@
+{
+  "Bannock-9591": [
+    {
+      "id": "Bannock-238",
+      "gap_m": 0.0,
+      "edge_m": 1495.89496266066,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45907",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45908",
+      "gap_m": 0.0,
+      "edge_m": 1615.957365297507,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9481",
+      "gap_m": 0.0,
+      "edge_m": 753.9989224425942,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9590",
+      "gap_m": 0.0,
+      "edge_m": 792.4894341297679,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9592",
+      "gap_m": 0.0,
+      "edge_m": 812.6057499600706,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9592": [
+    {
+      "id": "Bannock-238",
+      "gap_m": 0.0,
+      "edge_m": 785.9346110054834,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 742.1114200612087,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9481",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9492",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9585",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9589",
+      "gap_m": 0.0,
+      "edge_m": 1217.8473809410368,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9590",
+      "gap_m": 0.0,
+      "edge_m": 373.8993073006746,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9591",
+      "gap_m": 0.0,
+      "edge_m": 812.6057499600706,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9479": [
+    {
+      "id": "Bannock-9478",
+      "gap_m": 0.0,
+      "edge_m": 385.13024004872517,
+      "overlap_m2": 1.1102999808746823,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9481",
+      "gap_m": 0.0,
+      "edge_m": 400.72406965409465,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9482",
+      "gap_m": 0.0,
+      "edge_m": 407.0162171213122,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9483",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9486",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9490",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9492",
+      "gap_m": 0.0,
+      "edge_m": 404.54566120494763,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9589",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9591",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9592",
+      "gap_m": 0.0,
+      "edge_m": 742.1114200612087,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-9481": [
+    {
+      "id": "Bannock-45907",
+      "gap_m": 0.0,
+      "edge_m": 403.52777971317903,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45908",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 400.72406965409465,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9482",
+      "gap_m": 0.0,
+      "edge_m": 760.2444719711823,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9591",
+      "gap_m": 0.0,
+      "edge_m": 753.9989224425942,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9592",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9478": [
+    {
+      "id": "Bannock-9465",
+      "gap_m": 0.0,
+      "edge_m": 1.7838658350846797,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9476",
+      "gap_m": 0.0,
+      "edge_m": 357.25117802469407,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9477",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 385.13024004872517,
+      "overlap_m2": 1.1102999808754248,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9480",
+      "gap_m": 0.0,
+      "edge_m": 408.81806576999617,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9482",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9483",
+      "gap_m": 0.0,
+      "edge_m": 406.0076454946329,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9486",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9490",
+      "gap_m": 0.0,
+      "edge_m": 809.2115387852306,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9482": [
+    {
+      "id": "Bannock-45907",
+      "gap_m": 0.0,
+      "edge_m": 406.85392464606485,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9478",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 407.0162171213122,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9481",
+      "gap_m": 0.0,
+      "edge_m": 760.2444719711823,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9483",
+      "gap_m": 0.0,
+      "edge_m": 766.5691058050377,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-9483": [
+    {
+      "id": "Bannock-45907",
+      "gap_m": 0.0,
+      "edge_m": 406.8325091482853,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9478",
+      "gap_m": 0.0,
+      "edge_m": 406.0076454946329,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9479",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9480",
+      "gap_m": 0.0,
+      "edge_m": 772.9237776244536,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9482",
+      "gap_m": 0.0,
+      "edge_m": 766.5691058050377,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Caribou-6486": [
+    {
+      "id": "Caribou-1234",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 764.967926235457,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-6064",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 1067.4484362379371,
+      "same_record": false
+    },
+    {
+      "id": "Caribou-6375",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 4.673320142980319,
+      "same_record": false
+    },
+    {
+      "id": "Caribou-6378",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Caribou-6484",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 2.332922731104655,
+      "same_record": false
+    },
+    {
+      "id": "Caribou-6489",
+      "gap_m": 0.0,
+      "edge_m": 1970.3700055703907,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Caribou-6489": [
+    {
+      "id": "Caribou-1212",
+      "gap_m": 0.41848074848625527,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-1234",
+      "gap_m": 0.06328610114651989,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-6484",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 5.7874675143231045,
+      "same_record": true
+    },
+    {
+      "id": "Caribou-6486",
+      "gap_m": 0.0,
+      "edge_m": 1970.3700055703907,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Caribou-6492",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 16.557002288587682,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-6496",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 23.225397362071817,
+      "same_record": true
+    }
+  ],
+  "Bannock-6907": [
+    {
+      "id": "Bannock-45804",
+      "gap_m": 0.0,
+      "edge_m": 799.9811848877891,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45805",
+      "gap_m": 0.0,
+      "edge_m": 1209.5416953504714,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-6900",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6908",
+      "gap_m": 0.0,
+      "edge_m": 1208.8200076272205,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6909",
+      "gap_m": 0.0,
+      "edge_m": 1618.0341279871375,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6947",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6951",
+      "gap_m": 0.0,
+      "edge_m": 799.5109914029454,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-6908": [
+    {
+      "id": "Bannock-45789",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45791",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45805",
+      "gap_m": 0.0,
+      "edge_m": 397.74020025660104,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-6907",
+      "gap_m": 0.0,
+      "edge_m": 1208.8200076272205,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6951",
+      "gap_m": 0.0,
+      "edge_m": 397.336907422381,
+      "overlap_m2": 0.1564000269492567,
+      "same_record": true
+    }
+  ],
+  "Caribou-3659": [
+    {
+      "id": "Caribou-1260",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-1278",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 8.917948219976097,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-1298",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 2.3028996236069488,
+      "same_record": null
+    },
+    {
+      "id": "Caribou-3661",
+      "gap_m": 0.0,
+      "edge_m": 1611.0050574733182,
+      "overlap_m2": 0.0,
+      "same_record": null
+    }
+  ],
+  "Bannock-238": [
+    {
+      "id": "Bannock-9591",
+      "gap_m": 0.0,
+      "edge_m": 1495.8949626606602,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9592",
+      "gap_m": 0.0,
+      "edge_m": 785.9346110054834,
+      "overlap_m2": 0.0,
+      "same_record": null
+    }
+  ],
+  "Bannock-6900": [
+    {
+      "id": "Bannock-45085",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.13033308209106018,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45337",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.1262104509921187,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45338",
+      "gap_m": 0.0021835773915442865,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45339",
+      "gap_m": 0.002427030590787278,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45360",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 1.3151940850776263,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45799",
+      "gap_m": 0.0,
+      "edge_m": 399.9184053027789,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45804",
+      "gap_m": 0.0,
+      "edge_m": 404.0603088648714,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-6899",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 3616.030650024595,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6902",
+      "gap_m": 0.0,
+      "edge_m": 1212.1485383687184,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6907",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6909",
+      "gap_m": 0.0,
+      "edge_m": 1599.264490534816,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6912",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-6902": [
+    {
+      "id": "Bannock-45360",
+      "gap_m": 0.0,
+      "edge_m": 399.2488559784423,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-45799",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45804",
+      "gap_m": 0.0,
+      "edge_m": 1204.1395819642457,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-6716",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6900",
+      "gap_m": 0.0,
+      "edge_m": 1212.1485383687184,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-6901",
+      "gap_m": 0.0,
+      "edge_m": 607.0424561521156,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-6906",
+      "gap_m": 0.0,
+      "edge_m": 599.525896060313,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9376": [
+    {
+      "id": "Bannock-9368",
+      "gap_m": 0.0,
+      "edge_m": 406.3110237245108,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9373",
+      "gap_m": 0.0,
+      "edge_m": 395.8711185473985,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9377",
+      "gap_m": 0.0,
+      "edge_m": 398.8829083828314,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9378",
+      "gap_m": 0.0,
+      "edge_m": 405.8829295495967,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9380",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9385",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9388",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9393",
+      "gap_m": 0.0,
+      "edge_m": 795.9822406732517,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-9378": [
+    {
+      "id": "Bannock-45933",
+      "gap_m": 0.0,
+      "edge_m": 404.6020108697614,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9376",
+      "gap_m": 0.0,
+      "edge_m": 405.8829295495967,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9377",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9380",
+      "gap_m": 0.0,
+      "edge_m": 799.3894676299666,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9385",
+      "gap_m": 0.0,
+      "edge_m": 798.3709604355765,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9393",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-9393": [
+    {
+      "id": "Bannock-45940",
+      "gap_m": 0.0,
+      "edge_m": 406.55400871239283,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9368",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9376",
+      "gap_m": 0.0,
+      "edge_m": 795.9822406732517,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9378",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9385",
+      "gap_m": 0.0,
+      "edge_m": 811.6473091687005,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9386",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9388",
+      "gap_m": 0.0,
+      "edge_m": 1161.4611656426964,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9389",
+      "gap_m": 0.0,
+      "edge_m": 200.43079129716963,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9390",
+      "gap_m": 0.0,
+      "edge_m": 200.43079129694013,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9391",
+      "gap_m": 0.0,
+      "edge_m": 416.124679373939,
+      "overlap_m2": 7.632378517873917,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9392",
+      "gap_m": 0.0,
+      "edge_m": 400.8796059917282,
+      "overlap_m2": 6.670131254575729,
+      "same_record": true
+    }
+  ],
+  "Franklin-10075": [
+    {
+      "id": "Franklin-10068",
+      "gap_m": 0.0,
+      "edge_m": 1587.0523286823334,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-10073",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-10074",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-10077",
+      "gap_m": 0.0,
+      "edge_m": 1690.3920702904245,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-10082",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3072",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3986",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 3812.40800556718,
+      "same_record": null
+    }
+  ],
+  "Franklin-701": [
+    {
+      "id": "Franklin-10553",
+      "gap_m": 0.0,
+      "edge_m": 796.1720654144182,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-11184",
+      "gap_m": 0.0,
+      "edge_m": 403.89136286843495,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-2411",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-698",
+      "gap_m": 0.0,
+      "edge_m": 407.4056274770605,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-702",
+      "gap_m": 0.0,
+      "edge_m": 787.8517609356861,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Franklin-702": [
+    {
+      "id": "Franklin-11184",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.020132053881075283,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-1375",
+      "gap_m": 0.0,
+      "edge_m": 407.294760117221,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-2411",
+      "gap_m": 0.0,
+      "edge_m": 401.8949235579739,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-3896",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 13664.422854973938,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-5411",
+      "gap_m": 0.0,
+      "edge_m": 380.0360889441062,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-698",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-701",
+      "gap_m": 0.0,
+      "edge_m": 787.8517609356861,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bear Lake-5702": [
+    {
+      "id": "Bear Lake-11247",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-2139",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-2142",
+      "gap_m": 0.0,
+      "edge_m": 1204.1696738277865,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bear Lake-5686",
+      "gap_m": 0.0,
+      "edge_m": 1620.8522689594586,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5705",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5706",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5712",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5713",
+      "gap_m": 0.0,
+      "edge_m": 826.0635241666594,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5720",
+      "gap_m": 0.0,
+      "edge_m": 404.9144214246988,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-5796",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bear Lake-5797",
+      "gap_m": 0.0,
+      "edge_m": 1617.0882843018694,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bear Lake-7111",
+      "gap_m": 0.0,
+      "edge_m": 402.6917483630824,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bear Lake-7713",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-5117": [
+    {
+      "id": "Bannock-45985",
+      "gap_m": 0.0,
+      "edge_m": 802.0815596626757,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45986",
+      "gap_m": 0.0,
+      "edge_m": 809.6219948717998,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45987",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-5116",
+      "gap_m": 0.0,
+      "edge_m": 404.5575144526831,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-5118",
+      "gap_m": 0.0,
+      "edge_m": 398.3897855117498,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-5118": [
+    {
+      "id": "Bannock-45985",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45986",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45987",
+      "gap_m": 0.0,
+      "edge_m": 404.5635327118884,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45988",
+      "gap_m": 0.0,
+      "edge_m": 1200.9515344918236,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-5116",
+      "gap_m": 0.0,
+      "edge_m": 398.31958588525697,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-5117",
+      "gap_m": 0.0,
+      "edge_m": 398.3897855117498,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Franklin-1362": [
+    {
+      "id": "Franklin-1363",
+      "gap_m": 0.0,
+      "edge_m": 1180.4826849200763,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3820",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 27597.960747989953,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-7604",
+      "gap_m": 0.0,
+      "edge_m": 777.6475889145509,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Franklin-1363": [
+    {
+      "id": "Franklin-1359",
+      "gap_m": 0.0,
+      "edge_m": 139.85434883173897,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-1362",
+      "gap_m": 0.0,
+      "edge_m": 1180.4826849200765,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3820",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 26110.61692978125,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-5226",
+      "gap_m": 4.8820043593052285,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-5227",
+      "gap_m": 4.8820043593052285,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-5239",
+      "gap_m": 4.883185787007055,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-7604",
+      "gap_m": 0.0,
+      "edge_m": 815.5737564439238,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Franklin-1375": [
+    {
+      "id": "Franklin-3896",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 14855.191381288842,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-5411",
+      "gap_m": 0.0,
+      "edge_m": 404.2248281591382,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-681",
+      "gap_m": 0.0,
+      "edge_m": 405.9716074044203,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-702",
+      "gap_m": 0.0,
+      "edge_m": 407.294760117221,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Franklin-5411": [
+    {
+      "id": "Franklin-1375",
+      "gap_m": 0.0,
+      "edge_m": 404.2248281591382,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-2411",
+      "gap_m": 0.0,
+      "edge_m": 382.18986237224016,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-2413",
+      "gap_m": 0.0,
+      "edge_m": 406.7919334570072,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-5412",
+      "gap_m": 0.0,
+      "edge_m": 195.81674902851375,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-5414",
+      "gap_m": 0.0,
+      "edge_m": 994.3482977163239,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-681",
+      "gap_m": 0.0,
+      "edge_m": 403.8352640616899,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-683",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-684",
+      "gap_m": 0.0,
+      "edge_m": 388.3529200353186,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-702",
+      "gap_m": 0.0,
+      "edge_m": 380.0360889441062,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-7601",
+      "gap_m": 0.0,
+      "edge_m": 84.44581769908667,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Franklin-681": [
+    {
+      "id": "Franklin-1375",
+      "gap_m": 0.0,
+      "edge_m": 405.9716074044203,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3896",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 14829.464914968052,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-5411",
+      "gap_m": 0.0,
+      "edge_m": 403.8352640616899,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-683",
+      "gap_m": 0.0,
+      "edge_m": 404.4738777809897,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-684",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Franklin-7604": [
+    {
+      "id": "Franklin-1355",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-1356",
+      "gap_m": 0.0,
+      "edge_m": 371.92188681055904,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-1359",
+      "gap_m": 0.0,
+      "edge_m": 7.766208856472661,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-1362",
+      "gap_m": 0.0,
+      "edge_m": 777.6475889145509,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-1363",
+      "gap_m": 0.0,
+      "edge_m": 815.5737564439238,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-214",
+      "gap_m": 0.0,
+      "edge_m": 68.56332839062478,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3820",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 53212.66163153354,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-7605",
+      "gap_m": 0.0,
+      "edge_m": 1167.2027450296516,
+      "overlap_m2": 0.0,
+      "same_record": false
+    }
+  ],
+  "Bannock-9373": [
+    {
+      "id": "Bannock-45932",
+      "gap_m": 0.0,
+      "edge_m": 9.111092140850245,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45933",
+      "gap_m": 0.0,
+      "edge_m": 405.3815940567293,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9340",
+      "gap_m": 0.0,
+      "edge_m": 391.4219689796017,
+      "overlap_m2": 1.9177999512388624,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9343",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9368",
+      "gap_m": 0.0,
+      "edge_m": 805.3204994263785,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9374",
+      "gap_m": 0.0,
+      "edge_m": 412.1811539843464,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9376",
+      "gap_m": 0.0,
+      "edge_m": 395.8711185473985,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9377",
+      "gap_m": 0.0,
+      "edge_m": 1208.173125949107,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9379",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    }
+  ],
+  "Bannock-9377": [
+    {
+      "id": "Bannock-45933",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9373",
+      "gap_m": 0.0,
+      "edge_m": 1208.173125949107,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-9376",
+      "gap_m": 0.0,
+      "edge_m": 398.8829083828314,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9378",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Bannock-9379",
+      "gap_m": 0.0,
+      "edge_m": 405.38974851390486,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-9380",
+      "gap_m": 0.0,
+      "edge_m": 405.8713698943797,
+      "overlap_m2": 0.0,
+      "same_record": null
+    }
+  ],
+  "Franklin-2411": [
+    {
+      "id": "Franklin-2413",
+      "gap_m": 0.0,
+      "edge_m": 402.4609548762283,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-5411",
+      "gap_m": 0.0,
+      "edge_m": 382.18986237224016,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-698",
+      "gap_m": 0.0,
+      "edge_m": 381.31669580542655,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-701",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-702",
+      "gap_m": 0.0,
+      "edge_m": 401.8949235579739,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Franklin-3287": [
+    {
+      "id": "Franklin-3275",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3279",
+      "gap_m": 0.0,
+      "edge_m": 781.9634658672828,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3282",
+      "gap_m": 0.0,
+      "edge_m": 231.1648286396713,
+      "overlap_m2": 0.0,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-3283",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 1.7720229961236789,
+      "same_record": true
+    },
+    {
+      "id": "Franklin-3286",
+      "gap_m": 0.0,
+      "edge_m": 583.1251743837989,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3291",
+      "gap_m": 0.0,
+      "edge_m": 408.0127425709412,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Franklin-3298",
+      "gap_m": 0.0,
+      "edge_m": 1600.1442624026545,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Franklin-3885",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 8.12375338019176,
+      "same_record": null
+    }
+  ],
+  "Bannock-5116": [
+    {
+      "id": "Bannock-45985",
+      "gap_m": 0.0,
+      "edge_m": 801.7460306150001,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45988",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-5117",
+      "gap_m": 0.0,
+      "edge_m": 404.5575144526831,
+      "overlap_m2": 0.0,
+      "same_record": false
+    },
+    {
+      "id": "Bannock-5118",
+      "gap_m": 0.0,
+      "edge_m": 398.31958588525697,
+      "overlap_m2": 0.0,
+      "same_record": true
+    }
+  ],
+  "Bannock-45988": [
+    {
+      "id": "Bannock-45786",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45984",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 6.384200377797534,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45985",
+      "gap_m": 0.0,
+      "edge_m": 398.3935352137013,
+      "overlap_m2": 70.73568807976517,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45987",
+      "gap_m": 0.0,
+      "edge_m": 1212.71104644758,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45989",
+      "gap_m": 0.0,
+      "edge_m": 1614.4518756390396,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45997",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-45998",
+      "gap_m": 0.0,
+      "edge_m": 1594.5898515450344,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-5116",
+      "gap_m": 0.0,
+      "edge_m": 0.0,
+      "overlap_m2": 0.0,
+      "same_record": null
+    },
+    {
+      "id": "Bannock-5118",
+      "gap_m": 0.0,
+      "edge_m": 1200.9515344918236,
+      "overlap_m2": 0.0,
+      "same_record": null
+    }
+  ]
+}
