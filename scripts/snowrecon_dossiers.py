@@ -25,6 +25,7 @@ SOURCES = {
     "eor100": "corners",
     "front117": "front117/stop-14 front117/stop-16",
     "mt-o19-native": "report-ready/o19/block/stop-2 report-ready/o19/stop-3",
+    "grant118": "layouts",
     "id83": "report",
     "floor86": "summary.native",
     "gaps88": "layouts summary.grids",
@@ -118,6 +119,21 @@ def records(name, source):
         data = data[key]
     if name == "corners118":
         return [("+".join(v["lots"]), dict(v, rank=r["rank"])) for r in data for v in r["layouts"]]
+    if name == "grant118":
+        from pyproj import Transformer
+        from shapely import from_wkb
+        from shapely.ops import transform
+        from shapely.geometry import mapping
+
+        project = Transformer.from_crs(5070, 4326, always_xy=True).transform
+        # Map-only generalization of original lots, including the fully cut lot.
+        land = json.loads((base / "recovered.json").read_text())
+        outlines = {
+            key: mapping(transform(project, from_wkb(row["shape"]).simplify(0.5)))
+            for key, row in land.items()
+        }
+        for row in data:
+            row["outlines"] = {k: outlines[k] for k in row["lots"]}
     if isinstance(data, list):
         return enumerate(data, 1)
     return [(name, data)] if "fit" in data else data.items()

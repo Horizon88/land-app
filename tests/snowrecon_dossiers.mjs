@@ -27,6 +27,7 @@ const navigationOnly = new Set([
 ]);
 const sample = new Set(focus117 ? reports117.keys() : [
   ...reports117.keys(),
+  "us-grant118",
   "us-elko117",
   "us-salmon118",
   "us-peaks118",
