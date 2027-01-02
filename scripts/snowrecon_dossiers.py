@@ -13,6 +13,8 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "salmon118": "layouts",
+    "peaks118": "+peaks",
     "elko117": "corners windows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
