@@ -31,6 +31,7 @@ const sample = new Set(focus117 ? reports117.keys() : [
   "us-elko117",
   "us-salmon118",
   "us-mt121",
+  "us-sweep122",
   "us-peaks118",
   "us-corners118",
   "us-us70",
