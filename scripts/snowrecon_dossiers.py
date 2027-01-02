@@ -13,16 +13,21 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r25": "snowrecon_b71_r25.newSites",
+    "b71_r24": "snowrecon_b71_r24.newSites",
     "b71_r23": "snowrecon_b71_r23.newSites",
     "b71_r22": "snowrecon_b71_r22.newSites",
     "b71_r21": "snowrecon_b71_r21.sites",
     "salmon118": "layouts",
     "mt121": "layouts",
     "sweep122": "layouts",
+    "ends123": "layouts",
+    "residue124": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
     "r172": "rows",
+    "r177": "rows",
     "r176": "rows",
     "r175": "rows",
     "r174": "rows",
@@ -55,6 +60,8 @@ SOURCES = {
     "eor120": "locations",
     "recovery121": "locations",
     "baker122": "locations",
+    "eor123": "locations",
+    "wa124": "locations",
     "audit82": "audit blocks.layouts regional.layouts",
     "bitterroot80": "report near",
     "corners97": "layouts",
@@ -352,7 +359,7 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
-        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23"):
+        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24", "b71_r25"):
             reports[name] = name
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
@@ -361,7 +368,7 @@ def build_us():
         if name == "r172":
             peak_directory(reports)
             continue
-        if name in ("r171", "r173", "r174", "r175", "r176"):
+        if name in ("r171", "r173", "r174", "r175", "r176", "r177"):
             site_index(reports,name)
             continue
         rows = {}

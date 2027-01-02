@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baker County · 186.71 m return</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f3eb;color:#183c35;font:16px/1.5 system-ui;margin:auto;padding:1.1rem;max-width:67rem;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.12;letter-spacing:-.025em;margin:.65em 0}h1{font-size:clamp(1.85rem,4vw,3rem);max-width:28ch}
+header,section{max-width:47rem}small{font-weight:750;color:#85531f}
+article,section{background:white;border:1px solid #d6ded6;border-radius:12px;padding:1rem;margin:1rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.8rem}article:first-child{border-top:5px solid #267161}
+a{color:#125b50}article a.plot-open{display:inline-block;background:#145e50;color:white;padding:12px 16px;border-radius:8px;text-decoration:none}
+summary{padding:.7em 0;cursor:pointer;font-weight:bold}li{margin-bottom:.55em}
+#outcome{font-family:monospace;font-size:.95rem}details p{font-size:.94rem}svg{display:block;width:100%;max-height:240px}
+</style><body><!-- dossier --><link rel="stylesheet" href="../../../dossiers/links.css">
+<div class="dossier" data-report="us-eor123"><a href="../../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../../dossiers/links.js"></script><!-- /dossier -->
+
+<header><small>BAKER COUNTY · OREGON · 2 JANUARY 2027</small>
+<h1>Terrain and capacity met on 1 m lidar (steep-avoided); open: avalanche, access, title, affiliation, sale and summit evidence</h1>
+<p id="outcome"></p>
+<p>One measured loop, three overlapping options. The four-lot block supplies 3.026 days of capacity. The larger options use the same return. Their capacities cannot be added.</p>
+</header>
+<main></main>
+<section>
+<h2>What changes with each lot?</h2>
+<p>B02035 carries both tracks and sets the floor independently. Each other lot in the four-lot block is needed for three days. B02067 connects B02061 in the final option. It supplies surplus capacity in the B02050 alternative and does not set the floor.</p>
+<p>All 50 positive-edge contacts across six lots were checked. Twelve are public, 21 are in the same block, 15 are other holdings and two remain unknown. Counts include reciprocal contacts. No outside same-block contact comes within 840 m of the measured tracks. None shortens the stop gap or provides a local bypass of the exposure. No additional native replay was justified.</p>
+<details><summary>Neighbours and shared edges</summary><ol id="ring"></ol></details>
+</section>
+<section>
+<h2>Resort and club review</h2>
+<p>One company group across six lots. No improvement or high assessed value flag. Neither operating-area record matched by entity, contract or full mailing details. The Oregon active-business search found three matching rows and no ski, club or development terms. Indirect control and built-out subdivision status remain unknown.</p>
+<p>Within 25 km, the nearest operating run is 10,177.64 m away, the nearest area polygon 10,663.86 m and the nearest lift 11,309.42 m. Proximity prompts a check. The nearest of five sample permit polygons is 273,305.57 m away. Local permit coverage is incomplete. County planning and zoning documents describe rules, not the recorded plat.</p>
+</section>
+<section>
+<h2>Title, conservation and sale</h2>
+<p>Patent reservations, deed and exchange limits remain unknown. The GLO API required authorization and the forest project page denied access. The mapped BLM acquisition and right-of-way layers returned no local records. Oregon’s state land inventory returned no features in the 2 km search envelope. Neither result establishes ownership or access.</p>
+<p>NCED, PAD-US and ORBIC mapped 0 m² of easements on each retained lot and 0 m along each track. County restrictions are unknown. Map gaps cannot rule out unrecorded or missing interests. No listing established sale status.</p>
+</section>
+<section>
+<h2>Winter approach</h2>
+<p>The measured stop is 75.924843 m from a TIGER local road. Oregon’s All Public Roads inventory maps a Wallowa-Whitman segment 51.591244 m away. Neither gap is a route or a documented right. Public passage and winter service remain unknown.</p>
+<p>The separate TIGER network check follows 15.017 km from the mapped road to a highway-class line. Agency overlap within 20 m is a proximity check. Both federal road services timed out twice. Baker County prioritizes collectors and school routes and excludes private drives. No source established plowing or snowmobile authorization for this approach.</p>
+<details><summary>Approach segments</summary><ol id="segments"></ol></details>
+</section>
+<section>
+<h2>Avalanche review: unresolved</h2>
+<p>Both tracks avoid sustained terrain over 35°. The D8 flow screen found 1,820 m² of potential source terrain entering the 50 m descent corridor. The steepest source is 49.649364°. The highest source drops 16.914795 m to the corresponding return point. The archived summary does not locate individual cells. Segment-specific source slope, aspect and entry drop remain unknown.</p>
+<p>The <a href="https://wallowaavalanchecenter.org/forecasts/#/elkhorns">Elkhorns forecast zone</a> covers both tracks. Forecast coverage does not establish avalanche safety or mapped paths.</p>
+<details><summary>USFS tree cover along each track</summary><p>Approximate 30 m canopy samples within 50 m of each segment. These describe the corridor, not individual source cells.</p><ol id="canopy"></ol></details>
+</section>
+<section>
+<h2>Summit · prepared (not yet reported)</h2>
+<p>Photo and summit unknown. The native maximum is 2,437.363525 m. Its coordinates were not archived. GNIS places Wind Creek Peak 2,611.20 m from the route head. That distance cannot identify the summit above the high cell. Several photo searches failed, so no image is attributed.</p>
+<details><summary>Dated sources and limitations</summary><ul id="sources"></ul></details>
+<a href="evidence.json">Download the measurements and source log</a>
+</section>
+<script type="module">
+const d=await fetch('evidence.json').then(r=>r.json())
+document.querySelector('#outcome').textContent=d.outcome
+const add=(id,text)=>{const el=document.createElement('li');el.textContent=text;document.getElementById(id).append(el)}
+for(const [i,v] of d.options.entries()){
+ const a=document.createElement('article'),t=v.travel
+ const label=v.id.split('-').join(' + ')
+ a.dataset.layout=label
+ a.innerHTML=`<small>${i===0?'PRIMARY · FOUR LOTS':'ALTERNATIVE · FIVE LOTS'}</small>
+ <h2>${label}</h2><h3>${v.days.toFixed(4)} days</h3>
+ <p>Return ${v.return_m} m<br>Start ${v.start_m} m<br>Floor ${v.floor_m} m<br>Above floor ${v.above_floor_m} m<br>Road gap ${v.road_m} m</p>
+ <p>${v.steep_pct.toFixed(3)}% over 35° · longest stretch ${v.sustained_m.toFixed(2)} m · ${v.exposure.area_m2} m² overhead</p>
+ <details><summary>Remove one lot</summary>${Object.entries(v.roles).map(([k,r])=>'<p>'+k+' · '+r.role+'<br>'+(r.without||'At most '+r.without_days_upper_bound+' days without it')+'</p>').join('')}</details>
+ <details><summary>Getting there · km</summary><p>Strip ${t.strip} · public airport ${t.public} · airline ${t.airline} · major ${t.major}<br>Town ${t.town} · 50k ${t.city50k} · 100k ${t.city100k}</p></details>
+ <nav><a class="plot-open" href="../../../index.html?plot=${v.plot}#snowrecon-dossier-us-eor123">Open on map</a></nav>`
+ document.querySelector('main').append(a)
+}
+for(const v of d.neighbors)add('ring',v.lot+' / '+v.neighbor+' · '+v.class+' · '+v.edge_m+' m')
+for(const v of d.access.segments)add('segments',(v.tiger||'Gap')+' · '+v.m.toFixed(2)+' m · '+(Object.keys(v.inventory_within_20m||{}).join(' / ')||'agency unknown')+' nearby · '+v.right+' · winter unknown')
+for(const [k,rows] of Object.entries(d.canopy))for(const v of rows)add('canopy',k+' · '+v.start_m+'–'+(v.start_m+v.length_m).toFixed(1)+' m · '+v.canopy_pct_mean.toFixed(1)+'% mean cover')
+for(const v of d.http)add('sources',v.utc.slice(0,10)+' · '+v.tag+' · '+v.host+' · HTTP '+v.status)
+</script></body></html>
