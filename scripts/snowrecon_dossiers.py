@@ -13,6 +13,11 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "salmon118": "layouts",
+    "peaks118": "+peaks",
+    "elko117": "corners windows",
+    "b71_r20": "snowrecon_b71_r20.sites",
+    "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
@@ -89,6 +94,7 @@ SOURCES = {
     "ut97": "@review.options",
     "ut100": "@review.options",
     "ut101": "@review.pair",
+    "ut119": "@population",
     "mt119": "+map",
     "pilot120": "+map",
 }
@@ -113,6 +119,8 @@ def records(name, source):
 
 
 def location_for(name, x, transform):
+    if name == "elko117" and "bbox" in x:
+        return grid_shape(dict(epsg=4326, bounds=x["bbox"]))
     if name == "mt96":
         shapes = json.loads((US / name / "polygons.json").read_text())
         return {
@@ -198,6 +206,61 @@ def broadwater():
     (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def site_index(reports):
+    name = "r171"
+    data = json.loads((DOC / "snowrecon_r171.json").read_text())
+    rows = [
+        dict(
+            id=x["id"],
+            plot=x["id"],
+            label="Survey window · " + x["id"][:12],
+            geometry=dict(type="Point", coordinates=x["point"]),
+        )
+        for x in data[SOURCES[name]]
+    ]
+    reports[name] = name
+    (OUT / "r171.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
+def archive_surveys(reports):
+    """Use the same survey markers and card IDs as Plot Swipe."""
+    prior = json.loads((DOC / "snowrecon_r168.json").read_text())
+    points = {x["file"]: x["labelPoint"] for x in prior["rows"]}
+    for name in ("r169", "r170"):
+        data = json.loads((DOC / f"snowrecon_{name}.json").read_text())
+        rows = [
+            dict(
+                id=x["id"],
+                label=f"Survey window · {x['id']}",
+                plot=x["id"],
+                geometry=dict(type="Point", coordinates=points[x["file"]]),
+            )
+            for x in data["rows"]
+        ]
+        reports[name] = name
+        (OUT / f"{name}.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
+def honshu20(source):
+    file, key = source.split(".")
+    report = json.loads((DOC / (file + ".json")).read_text())
+    return [
+        dict(
+            id=d["id"],
+            label=f'{town if town.isdigit() else "15225"} · {d["id"][:8]} · Survey',
+            geometry=dict(type="LineString", coordinates=d["lift"]["line"]),
+        )
+        for town, d in report[key].items()
+    ] + [
+        dict(
+            id=r["shape"],
+            label=f'{r["k"]} · {r["shape"][:8]} · Survey window',
+            geometry=dict(type="Point", coordinates=r["snow"]["point"]),
+        )
+        for r in report["frontier"]
+    ]
+
+
 def build_us():
     from pyproj import Transformer
 
@@ -225,6 +288,15 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
+        if name == "b71_r20":
+            reports[name] = name
+            (OUT / (name + ".json")).write_text(
+                json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
+            )
+            continue
+        if name == "r171":
+            site_index(reports)
+            continue
         rows = {}
         pool = (
             dict(records(name, "grids"))
@@ -265,6 +337,11 @@ def build_us():
                     label = " + ".join(label)
                 else:
                     label = str(x.get("id") or x.get("root") or x.get("lot") or key)
+                if name == "elko117":
+                    if source == "windows":
+                        label = f"Survey window · ELKO117-AK-{key}"
+                    else:
+                        label = f"Elko · ELKO117-NV-{x['index']}"
                 if window:
                     label = "Survey window · " + label
                 if name == "site87" and key.startswith("base-"):
@@ -674,6 +751,10 @@ def build_us():
     (OUT / "us-ut110.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     reports.update(
         {
+            "us-weber-230070012-triple": "us-weber117",
+            "us-weber-230070012-triple-freeze": "us-weber117",
+            "us-ut117": "us-ut117",
+            "us-utah-forest-118": "us-ut117",
             "us-wy109": "us-near-miss-wy",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",
@@ -685,6 +766,10 @@ def build_us():
     )
     broadwater()
     reports["us-mt-43159405-163"] = "us-mt-43159405-163"
+    archive_surveys(reports)
+    from dossier_recent import register
+
+    register(reports)
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 
