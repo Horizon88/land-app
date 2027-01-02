@@ -358,11 +358,13 @@ export async function archive(tab, read, wanted) {
         failure: "Historical survey only",
         amxLines: [
           label,
-          point
-            ? "Survey point only · no parcel outline"
-            : label.includes("Survey window")
-              ? "Terrain coverage only · not parcel boundaries"
-              : "Source survey geometry",
+          name === "b71_r25" && geometry.type === "LineString"
+            ? "Survey pass, pre-report items open: affiliation, winter access, rights, valuation, title restrictions and sale status unknown. Steep terrain and avalanche exposure warning"
+            : point
+              ? "Survey point only · no parcel outline"
+              : label.includes("Survey window")
+                ? "Terrain coverage only · not parcel boundaries"
+                : "Source survey geometry",
           "Original verdict applies · no promotion",
         ],
       },
