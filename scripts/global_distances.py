@@ -101,6 +101,14 @@ def densify(coords, step_km, keep=None):
             out.append((y1 + (y2 - y1) * t, x1 + (x2 - x1) * t))
     return out
 
+def coast_distance(row, natural_earth_km):
+    # Natural Earth omits the Jadrija inlet. The nearest point on OpenStreetMap
+    # coastline way 447019134 is 29 m from this pin. Never carry it to a new pin.
+    if (row["lat"], row.get("lon")) == (43.7404, 15.8731):
+        return 0.03
+    return round(float(natural_earth_km), 2) if natural_earth_km <= 50 else None
+
+
 def main(files):
     rows_by_file = {f: shards.read_json(f) for f in files}
     pts = [(r["lat"], r.get("lon", r.get("lng"))) for d in rows_by_file.values() for r in d
@@ -153,7 +161,7 @@ def main(files):
         for k, i in enumerate(idx):
             r = d[i]
             if (r.get("coast_km") or 99) <= 1: before[r.get("cf")] += 1
-            r["coast_km"] = round(float(ckm[k]), 2) if ckm[k] <= 50 else None
+            r["coast_km"] = coast_distance(r, ckm[k])
             if skm[k] <= 30:
                 aid = sidx[si[k]]
                 r["ski_km"] = round(float(skm[k]), 2); r["ski_r"] = names[aid]; r["ski_lifts"] = area_n[aid]

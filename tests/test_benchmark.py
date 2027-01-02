@@ -223,7 +223,8 @@ class ReviewFindings(unittest.TestCase):
                              dict(name="Poljoprivredno zemljište"), dict(name="Terreno rústico con vistas"),
                              dict(name="ขายที่ดิน ส.ป.ก วิวทะเล"), dict(name="農地 海が見える")],
             "unbuildable": [dict(zoning="freiland"), dict(zoning="市街化調整区域"),
-                            dict(name="Šumsko zemljište uz more"), dict(name="Unbuildable lot, sea view")],
+                            dict(name="Unbuildable lot, sea view")],
+            "forest": [dict(name="Šumsko zemljište uz more")],
             "mixed": [dict(name="Građevinsko i poljoprivredno zemljište"),
                       dict(name="Building plot with olive grove")],
             "building": [dict(zoning="Residential", name="Olive grove views"), dict(name="Građevinsko zemljište, Krk"),
@@ -251,8 +252,8 @@ class ReviewFindings(unittest.TestCase):
             self.assertFalse(rank.bench_deal(dict(farm, bench=dict(farm["bench"], disc=60, conf="high"))))
             self.assertFalse(any("💎" in x for x in farm["rank_reasons"]))
             self.assertFalse(swipe_deck.bench_pick(farm))
-        self.assertEqual(mixed["bench"]["n"], 10)              # mixed stays with building land
-        self.assertGreaterEqual(mixed["bench"]["disc"], 30)
+        self.assertNotIn("bench", mixed)  # neither pure building nor pure farm land
+        self.assertNotIn("comp", mixed)
         self.assertFalse(rank.bench_deal(mixed))
         self.assertNotEqual(mixed["rank_tier"], "top")
         self.assertFalse(rank.acquisition(dict(farms[0], comp={"priority": True})))
@@ -309,14 +310,14 @@ class ReReview(unittest.TestCase):
         # Negated building land, typos and abbreviations.
         "unbuildable": [dict(name="Zlobin, Brdo - negrađevinsko zemljište 7.470 m²"),
                         dict(name="Vrbovec, Fuka - negrađevinsko zemljiše sa zidanom kućicom"),
-                        dict(name="Klana - negrađevinsko zemljište, šuma"),
                         dict(name="Zemljište izvan građevinske zone, 3000 m2"),
                         dict(name="Plot is not buildable, sea view"),
-                        dict(name="Terreno non edificabile vista mare"),
-                        dict(name="Poljoprivredno zemljište - šuma 4720m2"),
-                        dict(name="Pošumljeno zemljište kod Plaškog"),
-                        dict(name="Šumsko zemljište uz more"),
-                        dict(name="MAŠEVO, VINODOLSKA OPĆINA, ŠUMSKI TEREN 8094 m2")],
+                        dict(name="Terreno non edificabile vista mare")],
+        "forest": [dict(name="Klana - negrađevinsko zemljište, šuma"),
+                   dict(name="Poljoprivredno zemljište - šuma 4720m2"),
+                   dict(name="Pošumljeno zemljište kod Plaškog"),
+                   dict(name="Šumsko zemljište uz more"),
+                   dict(name="MAŠEVO, VINODOLSKA OPĆINA, ŠUMSKI TEREN 8094 m2")],
         "agricultural": [dict(name="Vinišće, poljopriv. zemljište 837 m2, prvi red do mora"),
                          dict(name="Marina, poljoprivedno zemljište, prodaja"),
                          dict(name="Prodaje se maslinik"), dict(name="Oranica u Valturi"),
@@ -347,17 +348,22 @@ class ReReview(unittest.TestCase):
                 with self.subTest(fields=fields):
                     row = plot(0, **fields)
                     self.assertEqual(rank.land_use(row), expected)
-                    pool = "land_rural" if expected in ("agricultural", "unbuildable") else "land"
-                    self.assertEqual(rank.bench_basis(row), pool)
+                    rank.classify_market(row)
+                    self.assertEqual(row["land_class"], expected or "unknown")
+                    pool = expected if expected in rank.NOT_BUILDABLE else None
+                    self.assertEqual(rank.market_segment(row), (pool, None))
                     self.assertEqual(rank.not_buildable(row), expected in rank.NOT_BUILDABLE)
 
-    def test_negated_building_land_prices_against_rural_land(self):
+    def test_negated_building_land_prices_against_unbuildable_land_only(self):
         subject = plot(0, 20, name="negrađevinsko zemljište, pogled na more", view_score=80, coast_km=.1)
         building = town()
         rural = town(10, 400, prices=[10, 12, 14, 16, 18, 20, 22, 24, 26, 28], name="Poljoprivredno zemljište")
         bench([subject] + building + rural)
+        self.assertNotIn("bench", subject)
+        same = town(10, 600, prices=list(range(21, 31)), name="Unbuildable lot")
+        bench([subject] + building + rural + same)
         self.assertEqual(subject["bench"]["n"], 10)
-        self.assertLess(subject["bench"]["usd_m2"], 30)   # rural peers, not $100 building plots
+        self.assertAlmostEqual(subject["bench"]["usd_m2"], 25.5, places=1)
 
     def view_comp_rows(self, **fields):
         # A photo-backed view plot at 90% of five local view peers earns comp.priority.
@@ -374,7 +380,7 @@ class ReReview(unittest.TestCase):
             with self.subTest(fields=fields):
                 subject, rows = self.view_comp_rows(**fields)
                 rank.rank_listings(rows)
-                self.assertNotIn("priority", subject["comp"])
+                self.assertNotIn("comp", subject)
                 self.assertFalse(rank.acquisition(subject))
         subject, rows = self.view_comp_rows()
         real = rank.benchmark
@@ -438,7 +444,8 @@ class SpacedNegations(unittest.TestCase):
             with self.subTest(fields=fields):
                 row = plot(0, **fields)
                 self.assertEqual(rank.land_use(row), "unbuildable")
-                self.assertEqual(rank.bench_basis(row), "land_rural")
+                rank.classify_market(row)
+                self.assertEqual(rank.market_segment(row), ("unbuildable", None))
                 self.assertTrue(rank.not_buildable(row))
         # "ne" inside another word is no negation.
         self.assertEqual(rank.land_use(plot(0, name="Jedne građevinsko zemljište")), "building")
@@ -477,7 +484,7 @@ class SpacedNegations(unittest.TestCase):
                 self.assertEqual(rank.land_use(plot(0, **fields)), expected)
 
     def test_forest_holding_and_typo(self):
-        for name, expected in [("Prostran šumski posjed", "unbuildable"),
+        for name, expected in [("Prostran šumski posjed", "forest"),
                                ("Belej, Otok Cres - Poljprivredno, 163670 M2", "agricultural"),
                                ("Brač:Splitska 55000m2 poljprivredno", "agricultural"),
                                ("Kloštar Ivanić, Poljprivredno zemljište, bunar, 1841 m2", "agricultural"),
