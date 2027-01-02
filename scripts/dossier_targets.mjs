@@ -79,6 +79,7 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
           ? 1
           : 2;
     const keys = [];
+    if (source === "us-extension119") keys.push(ref[1]);
     if (row.plot) keys.push(row.plot);
     if (
       parts.every(
