@@ -1,7 +1,9 @@
 {
+  "b71_r23": "b71_r23",
   "b71_r22": "b71_r22",
   "us-salmon118": "us-salmon118",
   "us-mt121": "us-mt121",
+  "us-sweep122": "us-sweep122",
   "us-peaks118": "us-peaks118",
   "us-elko117": "us-elko117",
   "us-mask70": "us-mask70",
@@ -29,6 +31,8 @@
   "us-reach109": "us-reach109",
   "us-extension119": "us-extension119",
   "us-eor120": "us-eor120",
+  "us-recovery121": "us-recovery121",
+  "us-baker122": "us-baker122",
   "us-audit82": "us-audit82",
   "us-bitterroot80": "us-bitterroot80",
   "us-corners97": "us-corners97",
@@ -137,6 +141,9 @@
   "b71_r21": "b71_r21",
   "us-ut120": "us-ut120",
   "r173": "r173",
+  "us-ut121": "us-ut121",
+  "us-ut122": "us-ut122",
+  "us-ut123": "us-ut123",
   "r174": "r174",
   "r175": "r175",
   "r176": "r176"

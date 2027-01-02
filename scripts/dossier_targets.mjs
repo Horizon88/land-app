@@ -95,11 +95,11 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
           : 2;
     const keys = [];
     // Use the full dossier ID, never short survey-local codes as parcel aliases.
-    if (["us-front117", "us-mt-o19-native", "us-extension119", "us-eor120"].includes(source))
+    if (["us-front117", "us-mt-o19-native", "us-extension119", "us-eor120", "us-recovery121", "us-baker122"].includes(source))
       keys.push(ref[1]);
     if (row.plot) keys.push(row.plot);
     if (
-      source !== "us-eor120" &&
+      !["us-eor120", "us-recovery121", "us-baker122"].includes(source) &&
       parts.every(
         (x) => /^[A-Z0-9_-]{6,}$/.test(x.split("|").at(-1)) && /[0-9]/.test(x),
       )
@@ -131,6 +131,8 @@ for (const row of read("dossiers/b71_r20.json"))
   targets["D-b71_r20-" + row.id] = "dossier-b71_r20";
 for (const row of read("dossiers/b71_r21.json"))
   targets["D-b71_r21-" + row.id] = "dossier-b71_r21";
+for (const row of read("dossiers/b71_r23.json"))
+  targets["D-b71_r23-" + row.id] = "dossier-b71_r23";
 for (const row of read("dossiers/b71_r22.json"))
   targets["D-b71_r22-" + row.id] = "dossier-b71_r22";
 for (const [id, value] of candidates) if (value) parcels[id] = value.ref;

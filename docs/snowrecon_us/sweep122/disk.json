@@ -1,0 +1,1 @@
+{"before_cleanup":28081119232,"after_cleanup":28455309312,"bytes":857211820,"tiles":[{"key":"tile-0","bytes":295385383,"used":"CRS check","deleted":true},{"key":"tile-0-window","bytes":295385383,"used":"window and cell identity","deleted":true},{"key":"tile-1-window","bytes":265617489,"used":"window and cell identity","deleted":true}]}
