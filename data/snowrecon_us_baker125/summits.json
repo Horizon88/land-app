@@ -1,0 +1,72 @@
+[
+  {
+    "gnis": "1129214",
+    "summit": "Wind Creek Peak",
+    "coords": [
+      -118.1762306,
+      44.8231505
+    ],
+    "from_footprint_m": 682.6508520668937,
+    "from_track_head_m": 2611.2049893727853
+  },
+  {
+    "gnis": "1136165",
+    "summit": "Columbia Hill",
+    "coords": [
+      -118.2279401,
+      44.8653082
+    ],
+    "from_footprint_m": 1506.9907850427182,
+    "from_track_head_m": 3833.977432439632
+  },
+  {
+    "gnis": "1738077",
+    "summit": "Elkhorn Mountains",
+    "coords": [
+      -118.1692949,
+      44.8837742
+    ],
+    "from_footprint_m": 4201.096948133614,
+    "from_track_head_m": 4589.362528113888
+  },
+  {
+    "gnis": "1125889",
+    "summit": "Red Mountain",
+    "coords": [
+      -118.16933,
+      44.8838085
+    ],
+    "from_footprint_m": 4202.216257821595,
+    "from_track_head_m": 4592.019143312263
+  },
+  {
+    "gnis": "1126378",
+    "summit": "Mount Ruth",
+    "coords": [
+      -118.2314463,
+      44.8939324
+    ],
+    "from_footprint_m": 4151.782835094648,
+    "from_track_head_m": 6405.795642233745
+  },
+  {
+    "gnis": "1126169",
+    "summit": "Rock Creek Butte",
+    "coords": [
+      -118.1036244,
+      44.816668
+    ],
+    "from_footprint_m": 5638.080617188717,
+    "from_track_head_m": 7430.003366317523
+  },
+  {
+    "gnis": "1119594",
+    "summit": "Crown Point",
+    "coords": [
+      -118.2934972,
+      44.852896
+    ],
+    "from_footprint_m": 6591.0805463180695,
+    "from_track_head_m": 8318.910178711183
+  }
+]

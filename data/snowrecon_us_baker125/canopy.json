@@ -1,0 +1,114 @@
+{
+  "cat": [
+    {
+      "start_m": 0,
+      "length_m": 99.99999999988312,
+      "canopy_pct_mean": 44.04545454545455,
+      "samples": 22,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 100,
+      "length_m": 100.00000000027808,
+      "canopy_pct_mean": 44.3,
+      "samples": 20,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 200,
+      "length_m": 99.99999999974283,
+      "canopy_pct_mean": 39.35294117647059,
+      "samples": 17,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 300,
+      "length_m": 100.00000000018827,
+      "canopy_pct_mean": 38.31818181818182,
+      "samples": 22,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 400,
+      "length_m": 99.9999999997175,
+      "canopy_pct_mean": 33.285714285714285,
+      "samples": 21,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 500,
+      "length_m": 8.99199077328613,
+      "canopy_pct_mean": 29.0,
+      "samples": 10,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    }
+  ],
+  "descent": [
+    {
+      "start_m": 0,
+      "length_m": 100.00000000020815,
+      "canopy_pct_mean": 31.63157894736842,
+      "samples": 19,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 100,
+      "length_m": 99.99999999947792,
+      "canopy_pct_mean": 35.142857142857146,
+      "samples": 21,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 200,
+      "length_m": 100.00000000025354,
+      "canopy_pct_mean": 37.91304347826087,
+      "samples": 23,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 300,
+      "length_m": 99.99999999974594,
+      "canopy_pct_mean": 44.31578947368421,
+      "samples": 19,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 400,
+      "length_m": 100.0000000003088,
+      "canopy_pct_mean": 46.40909090909091,
+      "samples": 22,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    },
+    {
+      "start_m": 500,
+      "length_m": 30.08030252796774,
+      "canopy_pct_mean": 40.30769230769231,
+      "samples": 13,
+      "source_aspect": "unknown",
+      "source_slope": "unknown",
+      "source_entry_drop": "unknown"
+    }
+  ]
+}
