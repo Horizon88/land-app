@@ -7,6 +7,9 @@ const {chromium} = require('playwright');
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:844}});
    const errors=[];
+   page.on('response',r=>{
+    if(r.url().includes('/docs/dossiers/') && !r.ok())errors.push(r.status()+' '+r.url());
+   });
    page.on('pageerror',e=>errors.push(e.message));
    page.setDefaultTimeout(10000);
    await page.route('**/*',route=>{
@@ -19,6 +22,12 @@ const {chromium} = require('playwright');
    const report='https://land.test/docs/snowrecon_us/report-ready/utah-forest-118.html';
    await page.goto(report);
    await page.waitForSelector('.dossier[data-ready=true]');
+   const bar=page.locator('.dossier[data-report="us-utah-forest-118"]');
+   const links=bar.locator('a.plot-open');
+   const ids=JSON.parse(fs.readFileSync('docs/dossiers/us-ut117.json')).map(x=>x.id);
+   assert.equal(await links.count(),ids.length);
+   for(const id of ids)assert.equal(await bar.locator('a[href$="?plot=D-us-ut117-'+id+'#snowrecon-dossier-us-ut117"]').count(),1);
+   assert.deepEqual(errors,[]);
    const cards=page.locator('article:visible');
    assert.equal(await cards.count(),6);
    await page.locator('details').evaluateAll(ds=>ds.forEach(d=>d.open=true));
@@ -39,7 +48,8 @@ const {chromium} = require('playwright');
     await page.selectOption('select',value);assert.equal(await cards.count(),n);
    }
    if(width===390){
-    await cards.first().getByRole('link',{name:'Open on map'}).click();
+    await bar.locator('summary').click();
+    await bar.locator('a[href*="D-us-ut117-B02-2#"]').click();
     await page.waitForSelector('#snowRegionTab');
     assert.equal(await page.locator('#snowRegionTab').inputValue(),'dossier-us-ut117');
     assert.match(await page.locator('.snow-progress').textContent(),/D-us-ut117-B02-2/);
