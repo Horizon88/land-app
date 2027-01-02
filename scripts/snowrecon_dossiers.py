@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r21": "snowrecon_b71_r21.sites",
     "salmon118": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
@@ -282,10 +283,18 @@ def archive_surveys(reports):
 def honshu20(source):
     file, key = source.split(".")
     report = json.loads((DOC / (file + ".json")).read_text())
+    extra = []
+    if file == "snowrecon_b71_r21":
+        closest = min(
+            (r["trial"]["distance"], h, r["trial"]["point"])
+            for h, r in report["corridor"]["shapes"].items() if "trial" in r
+        )
+        extra.append(dict(id=closest[1], label="15225 · Survey window",
+                          geometry=dict(type="Point", coordinates=closest[2])))
     return [
         dict(
             id=d["id"],
-            label=f'{town if town.isdigit() else "15225"} · {d["id"][:8]} · Survey',
+            label=f'{d.get("town", town if town.isdigit() else "15225")} · {d["id"][:8]} · Survey',
             geometry=dict(type="LineString", coordinates=d["lift"]["line"]),
         )
         for town, d in report[key].items()
@@ -296,7 +305,7 @@ def honshu20(source):
             geometry=dict(type="Point", coordinates=r["snow"]["point"]),
         )
         for r in report["frontier"]
-    ]
+    ] + extra
 
 
 def build_us():
@@ -326,7 +335,7 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
-        if name == "b71_r20":
+        if name in ("b71_r20", "b71_r21"):
             reports[name] = name
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
