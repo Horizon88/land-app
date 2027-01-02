@@ -243,7 +243,7 @@ def documents():
     )
 
 
-def roads():
+def roads(geometry_only=False):
     from collections import defaultdict
     import math, heapq, itertools
 
@@ -298,6 +298,8 @@ def roads():
         paths = list(part)
         pieces.append((k, sh.LineString([paths[0][1]] + [z[2] for z in paths])))
     out = []
+    if geometry_only:
+        return pieces
     county = list(features("agency"))
     for k, o in pieces:
         row = dict(

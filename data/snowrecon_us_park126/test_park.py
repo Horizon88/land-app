@@ -119,3 +119,123 @@ def test_registration_union():
             if group != "parcels" or rev == "192e39812":
                 assert all(data[group][k] == v for k, v in prev[group].items())
     assert load("peak")["viewer"] in page.read_text()
+
+
+def test_update_controls_and_restrictions():
+    a = load("evidence127")
+    assert a["travel_km"] == load("reproduction")["travel_km"]
+    assert a["rechecked"] == ["operating.json", "identity.json", "neighbors.json"]
+    assert set(a["trust_ring"]) == set(load("neighbors")["directed"])
+    assert [x["count"] for x in a["exchange_envelope"] if x["id"] in (162, 163)] == [
+        0,
+        0,
+    ]
+    assert len(a["chain"]) == 9
+    for v, old in zip(a["chain"], load("winter")["chain"]):
+        assert v["segment"] == old["segment"] and v["length_m"] == old["length_m"]
+        assert v["passage"] == "no_record_found" and v["parcel_classes_m"]
+    assert a["chain"][0]["parcel_classes_m"]["ranch_entity"] == pytest.approx(
+        386.126213
+    )
+    assert [
+        i for i, v in enumerate(a["chain"]) if v["winter"] == "not_winter_maintained"
+    ] == [2, 3]
+    assert sum(v["row_intersection_m"] for v in a["chain"]) == pytest.approx(770.241970)
+    assert not a["union"]["ROW"]["lot_m2"]
+    assert any(
+        x["CSE_DISP"] == "Authorized" and x["lot_m2"] > 2572200
+        for x in a["withdrawals"]
+    )
+    ira = next(v for v in a["managed"] if v["Des_Tp"] == "IRA")
+    assert ira["lot_m2"] == pytest.approx(3200.414239) and not any(
+        ira["route_m"].values()
+    )
+    assert a["sale_pages"]["hall"]["exact_identifier_matches"] == 0
+    assert "sale" in a["unknowns"]
+
+
+def test_update_peak_and_hazard():
+    (p,) = load("prepared_peaks")
+    assert p["origin"] == load("reproduction")["high"]
+    assert p["viewer"] in page.read_text() and len(p["candidates"]) == 8
+    assert p["candidates"][0]["gnis"] == "806040"
+    assert all(x["rise_m"] <= 0 or not x["visible"] for x in p["candidates"])
+    assert p["status"] == "unknown" and p["photos"] == []
+    assert p["photo_log"]["commons"]["status"] == 403
+    assert p["viewer"] not in (E.parent / "peaks120/peaks.json").read_text()
+    av = load("avalanche")
+    for i, seg in enumerate(load("evidence127")["avalanche_segments"]):
+        cells = [v for v in av["cells"] if v["segment"] == i]
+        assert len(cells) == seg["area_m2"]
+        for k in (
+            "slope_deg",
+            "aspect_deg",
+            "canopy_pct",
+            "entry_drop_m",
+            "route_drop_m",
+        ):
+            values = [v[k] for v in cells]
+            assert seg[k] == ([min(values), max(values)] if values else None)
+
+
+def test_request_limits():
+    from check_snowrecon_story import safe
+    from datetime import datetime
+
+    a = list(map(json.loads, (D / "requests127.jsonl").read_text().splitlines()))
+    safe(a)
+    assert sum(e["bytes"] for e in a) < 2**30
+    prior = {}
+    for e in a:
+        assert e["free"] >= 6 * 2**30
+        if e["host"] in prior:
+            old = prior[e["host"]]
+            assert old["status"] not in (401, 403, 499)
+            assert datetime.fromisoformat(e["utc"]).timestamp() - old["end"] >= (
+                120 if old["status"] == "ReadTimeout" else 10
+            )
+        prior[e["host"]] = e
+
+
+def test_front_opr():
+    from snowrecon_ak124 import controls_ok
+
+    v = load("front127")
+    assert (
+        v["required_with_buffer"] == v["prior_missing"] == 1986326
+        and v["opr_missing"] == 0
+    )
+    assert v["msl_crop_missing"] == 102 and v["required"] == v["covered"] == 1953969
+    assert sum(c["common"] for c in v["controls"]) == v["covered"]
+    assert len({x["id"] for x in v["controls"]}) == 4 and controls_ok(
+        False, v["controls"]
+    )
+    assert [x["id"] for x in v["controls"] if not x["within_tolerance"]] == ["358290"]
+    for c in v["controls"]:
+        assert c["within_tolerance"] == (
+            abs(c["return_delta_m"]) <= 0.5
+            and abs(c["vertical_delta_m"]) <= 0.5
+            and c["steep_unchanged"]
+        )
+        assert (
+            c["events"]
+            == c["mosaic_events"]
+            == v["msl_events"]
+            == v["phase6_events"]
+            == ["fetched", "used", "deleted"]
+        )
+    s = v["stops"]
+    assert s["endpoints"] == 50511 and s["qualifying"] == s["above_within"] == 0
+    assert (
+        s["fit"]["n"] == 6
+        and v["margin_m"] == s["longest"]["start_m"] - s["fit"]["floor_m"] > 0
+    )
+    assert (
+        v["short_m"] == 150 - s["longest"]["drop_m"] > 5
+        and v["short_days"] == 3 - v["terrain"]["days"] > 0
+    )
+    assert v["contacts"]["complete"] and len(v["additions"]) == 2
+    assert all(
+        x["track10_m"] == 0 and x["role"] == "centroid_only"
+        for x in v["additions"].values()
+    )
