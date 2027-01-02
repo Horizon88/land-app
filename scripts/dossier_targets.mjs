@@ -67,7 +67,7 @@ const candidates = new Map(),
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   if (!source.startsWith("us-")) continue;
   // Report-local ranks, survey pins and connectors cannot identify parcels.
-  if (/^us-(ut11[345]|ut12[67]|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
+  if (/^us-(ut11[345]|ut12[67]|wy128|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
     continue;
   for (const row of read("dossiers/" + source + ".json")) {
     const parts = row.label
