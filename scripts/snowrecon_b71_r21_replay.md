@@ -19,7 +19,7 @@ node tests/test_snowrecon_b71_r21.cjs
 ```
 
 Set HONSHU_PHOTO_CACHE to the lane21 evidence directory to verify the
-original three image hashes and decode all three in each browser. Without
+five image hashes and decode all five in each browser. Without
 that directory the test checks the card, source and licence text offline.
 No image bytes are in the products.
 
@@ -30,6 +30,7 @@ or terrain acquisition stage exists. Keep source requests disabled for replay.
 The scripts below share the snowrecon_b71_r21_ prefix.
 
 1. peaks.py traces native ascent, then checks the cached coarser grids.
+   Named OSM natural=peak and natural=volcano nodes compete together.
    Endpoint tolerance is 10 m. The fallback ranks by published elevation
    where available, otherwise DEM. cards.py reads the saved Commons
    metadata, confirmed file hashes and published Sumon elevation.

@@ -11,14 +11,14 @@ def read(file):
     return json.loads(Path(file).read_bytes())
 
 
-def cards():
-    info = read(U / "sumon")["query"]["pages"]
+def verified_photos(source, ids, subject):
+    info = read(U / source)["query"]["pages"]
     photos = []
-    for key in ("5847947", "2003466", "72509254"):
+    for key in ids:
         file = info[key]
         im = file["imageinfo"][0]
         meta = im["extmetadata"]
-        assert "守門岳" in file["title"]
+        assert subject in meta["ImageDescription"]["value"] or subject in file["title"]
         src = im["url"].split("?")[0]
         digest = hashlib.sha256((U / ("image" + key)).read_bytes()).hexdigest()
         assert any(r["url"] == src and r.get("sha256") == digest for r in read(U / "photos"))
@@ -34,6 +34,12 @@ def cards():
                 sha256=digest,
             )
         )
+    return photos
+
+
+def cards():
+    photos = verified_photos("sumon", ("5847947", "2003466", "72509254"), "守門岳")
+    iwaki = verified_photos("iwaki", ("158128071", "15405324"), "Iwaki")
     records = {}
     previous = read("docs/snowrecon_b71_r20.json")["sites"]
     for h, x in read(U / "peaks")["rows"].items():
@@ -46,8 +52,8 @@ def cards():
                 if peak["end"] <= 10
                 else "Highest mapped summit in the 5 km ascent sector. The traced climb stops short."
             )
-            if peak["name"] == "鳥海山":
-                method += " Aomori, on the Iwaki massif."
+            if peak["node"] == 4382929357:
+                images = iwaki
             if peak["name"] == "守門岳":
                 images = photos
                 assert "1,537.2" in BeautifulSoup((U / "wiki3").read_bytes(), "html.parser").get_text()

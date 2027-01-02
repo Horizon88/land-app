@@ -86,11 +86,12 @@ def run():
     for n0 in (
         osmium.FileProcessor(path)
         .with_filter(osmium.filter.EntityFilter(osmium.osm.NODE))
-        .with_filter(osmium.filter.TagFilter(("natural", "peak")))
+        .with_filter(osmium.filter.TagFilter(("natural", "peak"), ("natural", "volcano")))
     ):
         if n0.tags.get("name"):
             names[n0.id] = dict(
                 node=n0.id,
+                natural=n0.tags["natural"],
                 name=n0.tags["name"],
                 point=[n0.location.lon, n0.location.lat],
                 published=n0.tags.get("ele"),
