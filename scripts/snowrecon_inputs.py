@@ -202,6 +202,7 @@ R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
 R161 = "docs/snowrecon_r161.json"
+R173 = "docs/snowrecon_r173.json"
 R172 = "docs/snowrecon_r172.json"
 R171 = "docs/snowrecon_r171.json"
 R170 = "docs/snowrecon_r170.json"
@@ -482,6 +483,11 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R173: ((R172, OTARU_R142, OTARU_R143, "docs/snowrecon_r173_census.json",
+            "scripts/snowrecon_r173_method.md", "scripts/snowrecon_r173_census.py",
+            "scripts/snowrecon_r173_preserve.py", "scripts/snowrecon_moj2026.json",
+            "scripts/snowrecon_r169_targets.json", "scripts/snowrecon_r167_fit.py",
+            "scripts/snowrecon_access_sources.json", "scripts/snowrecon_r173.py"), "snowrecon_r173.py"),
     R172: ((R171, R149, OTARU_R142, OTARU_R143, HOK_B71_R4, HOK_B71_R5, R159,
             "docs/snowrecon_r167_census.json", "docs/snowrecon_peaks_hokkaido.json",
             "scripts/snowrecon_r172_method.md", "scripts/snowrecon_r172.py"), "r172.py --rebuild"),
