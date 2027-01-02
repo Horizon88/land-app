@@ -50,6 +50,62 @@ class LandSegments(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertEqual(rank.land_use(fields), "forest")
 
+    def test_project_and_street_names_are_not_parcel_uses(self):
+        for name in ("The Glades at Timberland Heights San Mateo Rizal", "TIMBERLAND ESTATES",
+                     "Timberland Village", "Timberland Hills Subdivision", "12 Timberland Ave.",
+                     "Forest Land Ridge Rd", "Timberland Dr", "timberland heights"):
+            with self.subTest(name=name):
+                row = dict(cf="Philippines", name=name)
+                self.assertIsNone(rank.land_use(row))
+                self.assertEqual(rank.land_use(dict(row, desc="Residential lot")), "building")
+        self.assertEqual(rank.land_use({"name": "Timberland Heights", "desc": "Includes timberland"}), "forest")
+        self.assertEqual(rank.land_use({"name": "Timberland Near Oak Village"}), "forest")
+        self.assertEqual(rank.land_use({"name": "Residential Lot Timberland Heights"}), "building")
+
+    def test_shortened_timberland_heights_project_names(self):
+        for name in ("Lot at The Glades Timberland", "Celestia Timberland by Filinvest",
+                     "Timberland Lot for Sale in San Mateo Rizal"):
+            with self.subTest(name=name):
+                self.assertIsNone(rank.land_use(dict(cf="Philippines", rg="Rizal", name=name)))
+        self.assertEqual(rank.land_use(dict(cf="USA", name="Timberland Lot for Sale")), "forest")
+        self.assertEqual(rank.land_use(dict(cf="Philippines", rg="Rizal", name="Mature timberland lot")), "forest")
+
+    def test_neighbouring_forest_in_either_direction(self):
+        for desc in ("National forest land borders the ranch",
+                     "National forest land borders most of the ranch",
+                     "Forest parcel adjoins this property", "Forest land is nearby",
+                     "National forest land runs from the back boundary to the river bank",
+                     "Hunting across public forestland",
+                     "Big game hunting across vast public and private forestland",
+                     "The gated lot borders open space and forest land"):
+            with self.subTest(desc=desc):
+                self.assertIsNone(rank.land_use(dict(cf="USA", desc=desc)))
+                self.assertEqual(rank.land_use(dict(cf="USA", name="Residential", desc=desc)), "building")
+        for desc in ("Mature timberland, a stocked pond", "Forest land borders a creek",
+                     "Trails across 500 acres of timberland", "Timberland road access included",
+                     "Forest land for sale near the ranch", "Near public forest land, includes timberland"):
+            with self.subTest(desc=desc):
+                self.assertEqual(rank.land_use(dict(cf="USA", desc=desc)), "forest")
+
+    def test_unaccented_suma_needs_croatian_source(self):
+        for cf in ("Spain", "Costa Rica", None):
+            with self.subTest(cf=cf):
+                self.assertIsNone(rank.land_use(dict(cf=cf, desc="Terreno de suma belleza")))
+        self.assertEqual(rank.land_use(dict(cf="Croatia", name="Suma")), "forest")
+        for text in ("Šuma", "Šumsko", "Šumsko zemljište"):
+            with self.subTest(text=text):
+                self.assertEqual(rank.land_use(dict(name=text)), "forest")
+
+    def test_japanese_protection_forest_share(self):
+        for desc in ("A13 国有林 100% · 保安林 0%", "Forest: 保安林 0.0% · 国有林 0%",
+                     "保安林：０．００％", "保安林 0.00 %", "保安林なし", "保安林 不明", "保安林=false"):
+            with self.subTest(desc=desc):
+                self.assertIsNone(rank.land_use(dict(cf="Japan", desc=desc)))
+                self.assertEqual(rank.land_use(dict(cf="Japan", name="住居", desc=desc)), "building")
+        for desc in ("保安林", "保安林 0.07%", "保安林 10%", "保安林 0% · 山林", "保安林 0% · 保安林 3%"):
+            with self.subTest(desc=desc):
+                self.assertEqual(rank.land_use(dict(cf="Japan", desc=desc)), "forest")
+
     def test_thai_crops_keep_ordinary_radius_peers(self):
         for crop in ("สวนยาง", "สวนปาล์ม", "ที่นา", "เกษตรกรรม", "Rubber plantation",
                      "ที่ดินเพื่อการเกษตร"):
