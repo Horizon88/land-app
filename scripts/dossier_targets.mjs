@@ -62,6 +62,18 @@ for (const row of read("dossiers/r171.json"))
   if (roadCards.has(row.plot)) targets[row.plot] = "r166";
 // Index complete US parcel sets only. Keep county-qualified identifiers
 // distinct and suppress unqualified aliases for conflicting locations.
+// Preserve the published Audit82, Park77 and Mask70 parcel links when
+// newer reports cover the same lots. Scope and location conflicts still win.
+const preferredReports = new Map([
+  ["03524006", "us-mask70"],
+  ["03524009", "us-mask70"],
+  ["43159405101010000", "us-audit82"],
+  ["43159405101010000+43169529101010000+43169532101010000", "us-audit82"],
+  ["43159405101010000+43169532101010000", "us-audit82"],
+  ["43159405101010000+43159406101010000+43159408101010000", "us-audit82"],
+  ["13146728201010000", "us-park77"],
+  ["13146728201010000+13146728201020000", "us-park77"],
+]);
 const candidates = new Map(),
   parcels = {};
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
@@ -121,8 +133,9 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
         candidates.set(id, null);
         continue;
       }
-      if (!prior || prior.score < score)
-        candidates.set(id, { xy, scope, score, ref });
+      const priority = preferredReports.get(id) === source ? 5 : score;
+      if (!prior || prior.score < priority)
+        candidates.set(id, { xy, scope, score: priority, ref });
     }
   }
 }
