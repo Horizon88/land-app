@@ -1,0 +1,729 @@
+{
+ "pins": [
+  {
+   "name": "02201-4200-2026.zip",
+   "sha256": "670fa40d931f7d1731bf17bbff3301fe0561b4877eda7071222fc7e62eb0bd9f",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02202-4202-2026.zip",
+   "sha256": "a14b78d620acd1574d59618cc2814fadd2c368933985a095c50d7d89907ecae5",
+   "size": 120448180,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02204-4202-2026.zip",
+   "sha256": "e123da1bd8d186120a93362ff98261ca30465dbc137f7c30d7bad7dc7a3fd228",
+   "size": 33272561,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02206-4234-2026.zip",
+   "sha256": "ea0ee18e894b77dc61054784c30bf2f50ebd226393537441eddc7c04484f26b4",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02210-4202-2026.zip",
+   "sha256": "a9137c3fe4903340b8f7b5278554a61e0e2275f496e230d97c07687574efd3ad",
+   "size": 38902432,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02321-4201-2026.zip",
+   "sha256": "433c9307f769723faea0b097a236f96afd34ea66b6d2f00ef9740b09bd8efccb",
+   "size": 27161369,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02323-4201-2026.zip",
+   "sha256": "193053e99340327c46799b8c7109f8800dcf748a51d9f8134aedca3809199d94",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "02343-4202-2026.zip",
+   "sha256": "06d0eb420bd010738a1e22c5333cdc9009588a100bdf87b5bfbdb2e77cbc59f4",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03201-4000-2026.zip",
+   "sha256": "832e8f0dde69c65b593023279368c664c012fd457462adfc2336bc22e8216d54",
+   "size": 145866804,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03213-4002-2026.zip",
+   "sha256": "fbad73c782dc402198c576730e7fbe45cd464f26d6054b65405dbe7a047dd691",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03214-4000-2026.zip",
+   "sha256": "a8bcf828cf0fcada1c8140ba7a7ca8899479df203cffcb33e33d7bf01cd57b09",
+   "size": 67294909,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03216-4000-2026.zip",
+   "sha256": "4cf76d448fbce08be3dd954bc63d269b04ebdd97e0e8502649c9e22c6925e05f",
+   "size": 28204946,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03301-4000-2026.zip",
+   "sha256": "0d268b08b6c5272972359c14765ab3a99d60878d118abf6652278451f7dc3b3e",
+   "size": 42719660,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03302-4000-2026.zip",
+   "sha256": "7d8ff490a6290120568c1086c9c566c3631c6468b8b6e790cd00282a01c48cf7",
+   "size": 25283210,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03303-4000-2026.zip",
+   "sha256": "a35936252eef58352ed7fc8282f17288c668c9c76acc11671f624ad90fc90e02",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03366-4001-2026.zip",
+   "sha256": "60e01ee3b349488a1d5291843d8756e653c5e49c3be7031b5613bb1582002127",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "03483-4004-2026.zip",
+   "sha256": "79230deeea27840ae0869d5ef4fd34d140d5fdef38442e074f89e915f70ef0bd",
+   "size": 34652035,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "04324-3701-2026.zip",
+   "sha256": "1d0df2befe34a988fcbefddd83fb461796f31bb2af699cd0535699d4c0c61c43",
+   "size": 28630340,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_reopen_queue.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05207-4106-2026.zip",
+   "sha256": "0c1e3bf055d1925c85d9947217a93f97e7b8ca031291e5fb76deb6d9f7d800bd",
+   "size": 116919943,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05210-4102-2026.zip",
+   "sha256": "458ff3fcac7a3dd5d6fd130d9e3bf9fe7dbfe76b8f85f51dec9c1ea963436b18",
+   "size": 238929004,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05213-4103-2026.zip",
+   "sha256": "d13244c9afa95bab80c067b042f50d4adfaf89b7ef360969fda699e82e5a9669",
+   "size": 111986653,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05215-4106-2026.zip",
+   "sha256": "1a3fa6b004405cbb04410ae524ffe78c211421739ede745e1f0e21d900015be9",
+   "size": 89081440,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05327-4103-2026.zip",
+   "sha256": "761b2de48599386d14f8d355984be19821b514383107c4fc2fee9ef60f127b9c",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "05464-4106-2026.zip",
+   "sha256": "cd31f551d2db0281082b3a9e7024827d998ba27cedf4f2dfabfc1072470dbf1b",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_iwate_p2_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06201-3900-2026.zip",
+   "sha256": "a1be7d62a1a2275730b0c5a8594ec22275a7481b2fec0facd934203828ae8829",
+   "size": 149316976,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_reopen_queue.json",
+    "scripts/snowrecon_honshu_swarm_a_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06203-3904-2026.zip",
+   "sha256": "39d7a8271c776476c754cc8022b950e5fa8d0f45aa4219984634f86b4367dfb5",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 228863796
+  },
+  {
+   "name": "06212-3909-2026.zip",
+   "sha256": "5ee8b887f7bd44387091955fe5d44c57843045c67e4195331249197671924a49",
+   "size": 64498178,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06322-3901-2026.zip",
+   "sha256": "8e8f8947f7f95cc31f548f25ec65237d5e3f54753c3330728012204881d06aab",
+   "size": 30468020,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06362-3902-2026.zip",
+   "sha256": "d7a16affe8f0df93c8604cf0e97111ec0b287e082b21cd7a3698b16dd5864ab2",
+   "size": 26882506,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_swarm_b_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06365-3902-2026.zip",
+   "sha256": "748ec17c74edcc6674d2fa05d40b33f59844e5f724fdd26a71e41097c7352c96",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 14925905
+  },
+  {
+   "name": "06367-3902-2026.zip",
+   "sha256": "660fad2ddbc42427d40a028bbae93d23f2b8183dee54b9572efddba521e37d6d",
+   "size": 18734548,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "06401-3903-2026.zip",
+   "sha256": "0b1d68b9ccf53cae0481ca199459b99a24f01f48358d9741a24e39721f13b1e0",
+   "size": 41748433,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_sweep_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "07210-3808-2026.zip",
+   "sha256": "737197753c74901d84057bfc5de6020efe79a45f256b31055b658cbec9112568",
+   "size": 159799204,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_reopen_queue.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "10211-0704-2026.zip",
+   "sha256": "e8995fb5d47dcc049e4a58b4a2b433d379fe465fe8b34e632150a884ba52943b",
+   "size": 108808833,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "15210-1131-2026.zip",
+   "sha256": "6140a2e92aee15d7b7e6053f126ab0ca6d7c49356ca17336d995e4978a0d64ee",
+   "size": 277852063,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 277852063
+  },
+  {
+   "name": "15217-1107-2026.zip",
+   "sha256": "9e26577885826161016f32e9350e01f4eb6ec70f191fd6c5ec93a5544b2dce60",
+   "size": 125267589,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "15225-1106-2026.zip",
+   "sha256": "f3775444e84fdf6d5bc8bed67029926192a7a94e7661e282227a597e77a5e27b",
+   "size": 128248533,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 128248533
+  },
+  {
+   "name": "15226-1106-2026.zip",
+   "sha256": "5c4d739e8ce4254f0d917f5fada006b611077a2d9e6219c331e839921d9f9c1a",
+   "size": 121269766,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 121269766
+  },
+  {
+   "name": "15461-1106-2026.zip",
+   "sha256": "f94c1d741d03f7efe359ab03163881164a2be38f599ecc69003bcf22a85d5bc9",
+   "size": 16759698,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "15482-1131-2026.zip",
+   "sha256": "54fc21e4d166a81eef6a7fa45d4f4ee541207590da7abbe6355c6cfab9aed454",
+   "size": 56632345,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 56632345
+  },
+  {
+   "name": "15581-1103-2026.zip",
+   "sha256": "53552cf834d6f161ca84773cca776738bcc4de1daad5e591d43d6f78ba787a78",
+   "size": 29319401,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "16210-2303-2026.zip",
+   "sha256": "f6fddf00e9fdb78fd58840118fcc856ba2eef496acc828031372ee690f7fce85",
+   "size": 213695732,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 213695732
+  },
+  {
+   "name": "20201-1000-2026.zip",
+   "sha256": "d7aee7a21671cb535c312ea24d95ba75b02f7bee3d8ef96ed5d62d8a75899153",
+   "size": 414467277,
+   "manifests": [
+    "scripts/snowrecon_honshu_reopen_queue.json",
+    "scripts/snowrecon_honshu_swarm_a_sources.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "20202-1004-2026.zip",
+   "sha256": "7857f9b495ae1e6479a069fa05bf36ae896b6fed20e2107f8363bbaff8140b2c",
+   "size": 179255715,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 179255715
+  },
+  {
+   "name": "20206-1007-2026.zip",
+   "sha256": "910ce1c684f924cd0b12497dd568d1c5127591146dfb739fa2e8c5f1242ddbcc",
+   "size": 43445994,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 43445994
+  },
+  {
+   "name": "20211-1001-2026.zip",
+   "sha256": "6f754a71361ef897a29961df8fdce83b3b7edf7e380823df8fe2cef718f3322c",
+   "size": 69117766,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 69117766
+  },
+  {
+   "name": "20213-1001-2026.zip",
+   "sha256": "2ecad50530594179ca6a94b3fc40cecd7621b273a5186835b0dc4d02f78261a7",
+   "size": 81698673,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 81698673
+  },
+  {
+   "name": "20214-1007-2026.zip",
+   "sha256": "30d171bcb29b31fc492fa0325c3e4b27fa16b1f663339883e0e2d8d02f7fc87f",
+   "size": 75585675,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 75585675
+  },
+  {
+   "name": "20321-1003-2026.zip",
+   "sha256": "56d74bbffd34d476040ec609643ee9c0f008cebd58a9647c2f4064b7af46822f",
+   "size": 30089435,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 30089435
+  },
+  {
+   "name": "20324-1003-2026.zip",
+   "sha256": "5921a1914394c8f8eddbbcc7cb57ce02a805f7f97f7cc9bd1e9c8238cc6ce143",
+   "size": 23865917,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 23865917
+  },
+  {
+   "name": "20350-1002-2026.zip",
+   "sha256": "3c417f5877b7d847c6dbdd6919f0eb0e7d8fe32ab75712dcd6228a666d7331a2",
+   "size": 27056133,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 27056133
+  },
+  {
+   "name": "20425-1005-2026.zip",
+   "sha256": "974ea2f3899fcf479e9a3fbbd56467ee91797ec581d3204788150a3f99cf7e74",
+   "size": 12635365,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 12635365
+  },
+  {
+   "name": "20485-1006-2026.zip",
+   "sha256": "ba7253624837ff57df91bcd29ed2fc0aa5455cef90ab61c8ec8ce18e0633b5de",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 36426031
+  },
+  {
+   "name": "20486-1006-2026.zip",
+   "sha256": "0e111d4841a30200f841b88881130c2901de87f3733863987fd4c92d3946e43b",
+   "size": 38302290,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 38302290
+  },
+  {
+   "name": "20561-1001-2026.zip",
+   "sha256": "9f4570b639c88d5b4959950291e4bb20cb1e18426c9552d8d8744013b1c6c88c",
+   "size": 18989481,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "20562-1001-2026.zip",
+   "sha256": "7facc3726a82077a83c00ec40dedb8b379e461a734ec56095a401974756d3eb5",
+   "size": 15993588,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "20563-1001-2026.zip",
+   "sha256": "176e8ec6fd561dbc194c7a25749aaea200a8904fe3bfd597a2cc3c8e65df92e6",
+   "size": 14620598,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "absent"
+  },
+  {
+   "name": "20583-1000-2026.zip",
+   "sha256": "a8f5d022f02127f39d51aa770fe6f7432e64b7bd9faaa8529abe383849500204",
+   "size": 31272860,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json",
+    "scripts/snowrecon_moj2026.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 31272860
+  },
+  {
+   "name": "20602-1001-2026.zip",
+   "sha256": "5642b66ce7f03a9ffc07b123589b560bbcfd9221281104045559836eb4eff2f0",
+   "size": 26457188,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 26457188
+  },
+  {
+   "name": "21203-2005-2026.zip",
+   "sha256": "33d5e5b7f83525a37bafc67b97ef9eb6fb831103c81b54e31fbb11cfd3130a80",
+   "size": 196265787,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 196265787
+  },
+  {
+   "name": "21217-2005-2026.zip",
+   "sha256": "9d9578a528602fcd13619a9e2a11143d6ba96f0fbbde7578bd51046160f57e86",
+   "size": null,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 88148906
+  },
+  {
+   "name": "21604-2005-2026.zip",
+   "sha256": "42225b37a85bccb1ec8f864d4e422f773c005644a4bf2511426ef37ce7f4f28a",
+   "size": 10850308,
+   "manifests": [
+    "docs/snowrecon_b71_r6_census.json",
+    "scripts/snowrecon_honshu_closed_sources.json",
+    "scripts/snowrecon_honshu_snowbelt_sources.json"
+   ],
+   "status": "preserved",
+   "verifiedBytes": 10850308
+  }
+ ],
+ "added": 0,
+ "restoreRequests": 0
+}
