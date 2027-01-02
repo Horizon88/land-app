@@ -20,6 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const card=page.locator('[data-us-peak="'+plot+'"]');
   await card.waitFor({timeout:15000});
   assert.match(await card.innerText(),/Elk Mountain.*Doc Searls/s);
+  if(i===0) assert.match(await card.innerText(),/4092 m away/);
   assert.ok(await card.locator('[href*="23442550"]').count());
   console.log(plot,'390px OK');
  }

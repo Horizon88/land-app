@@ -41,6 +41,72 @@ def photo_status(found, complete):
     return "verified" if found else "no photo found" if complete else "unknown"
 
 
+def followup():
+    directory = D.parent / "snowrecon_us_carbon126"
+    road, b, access = [
+        json.loads((directory / (name + ".json")).read_text())
+        for name in ["road", "b", "access"]
+    ]
+    h = """<h2>B alone · native 1 m</h2>
+    <p>The connected area outside mapped interests covers 591174.9102022719 m². It has the same six-station floor as B. The common evaluator with M1 on returns <b>fail</b>. Supported vertical is 214.65947483368745 m. The tracked model gives 2.434531705172162 days on 122.73526613168929 reachable ski acres.</p>"""
+    h += table(
+        "Gate|Measured|Threshold|Margin",
+        [
+            [k, r["value"], r["threshold"], r["margin"]]
+            for k, r in b["evaluation"]["gates"].items()
+        ],
+    )
+    h += "<p>All three paths stay on B. Overlap lengths are metres. The straight connection is a geometric test only.</p>"
+    h += table(
+        "B path|Length m|Max grade °|PAD-US|NCED|WY 2019|Public CE",
+        [
+            [
+                k,
+                r["length_m"],
+                r["max_grade_deg"] or "unknown",
+                *r["overlap_m"].values(),
+            ]
+            for k, r in b["lines"].items()
+        ],
+    )
+    h += "<p>Over 35° on 2.3953193504529415% of usable terrain. Longest steep section 40.242640687119284 m. D8 identifies 4547 m² of potential source cells within B’s usable footprint up to 49.67500305175781°. Outside sources are unmeasured. Avalanche review unresolved.</p>"
+    h += "<details><summary>B · winter approach and rights</summary><p>2 January 2027. The six parcel crossings follow the mapped track for 7405.997356758636 m. No mapped state-board, USFS or BLM length. County inventory ends 1.544772492744381 m from the trace. Legal passage, jurisdiction and winter service remain unknown. The four interest checks above cover the paths on B only. The same-day title, operating-area and public road sources below apply. No new parcel was selected.</p>"
+    h += (
+        table(
+            "Segment|m|Public record|Plowing",
+            [
+                [k, v, road_status(False), "unknown"]
+                for k, v in [
+                    ("B straight link", b["inputs"]["road_m"]),
+                    *[
+                        (str(i + 1) + " " + r["classification"], r["length_m"])
+                        for i, r in enumerate(access["segments"])
+                    ],
+                    ("County gap", access["county_gap_m"]),
+                ]
+            ],
+        )
+        + "</details>"
+    )
+    h += "<h2>N1 · road_reach_short</h2><p><b>no_road_lot_available</b>. A shares positive edges with B and N2. Neither adds any of the missing 415.5003132326484 m of land along the direct gap. N1 has no other same-block edge beyond A. Adding land cannot move an existing stop or track. Replaying the qualifying footprints yields the same 234.4580078125 m return. The fixed 1000 m limit has no discretion. Five-station rows show geometry only.</p>"
+    h += table(
+        "Layout|Stations|Floor m|Before m|After m|Added on gap m|Result",
+        [
+            [
+                r["layout"],
+                r["fit"]["n"],
+                r["fit"]["floor_m"] or "unknown",
+                r["before_m"],
+                r["after_m"],
+                r["added_on_gap_m"],
+                r["outcome"],
+            ]
+            for r in road["layouts"]
+        ],
+    )
+    return h
+
+
 def build():
     n = read("native")
     a = read("access")
@@ -58,7 +124,7 @@ body{font:17px/1.52 system-ui;color:#172f35;background:#f7f8f4;margin:30px auto;
 <nav><a class="plot-open" href="../../../index.html?plot=D-us-discretion-wy-7f02d6365d694e37#snowrecon-dossier-us-discretion-wy">Open on map · A</a>
 <a class="plot-open" href="../../../index.html?plot=D-us-discretion-wy-24f2685a79b9fb06#snowrecon-dossier-us-discretion-wy">Open on map · A+B</a></nav>
 <p><b>A alone is primary.</b> The 172.336669921875 m return and the entire link to the mapped track are under a perpetual conservation easement. No published instrument established whether commercial recreation or grooming is allowed. Winter passage is unverified.</p>
-<aside><b>B offers a second descent outside mapped easements.</b> Discretion review — 2.734619140625 m under 150 m. The 147.265380859375 m return runs 417.073159852918 m entirely on B. The straight 437.9801862556429 m track connection stays on B with zero mapped easement overlap. A straight connection does not establish a usable road or a right. Separate cat route, capacity, hazards and legal access remain unknown.</aside>
+<aside><b>B offers a second descent outside mapped easements.</b> Two misses prevent discretion. The return is 2.734619140625 m under 150 m and capacity is 0.565468294827838 days under three days. The 147.265380859375 m return runs 417.073159852918 m entirely on B. The straight 437.9801862556429 m track connection stays on B with zero mapped easement overlap. A straight connection does not establish a usable road or a right. The cat route also avoids all four mapped interests. Avalanche exposure and legal access remain unresolved.</aside>
 <h2>Native replay and lot roles</h2>
 <p>All four selected routes use A. Each starts at 2678.309814453125 m, 139.81109144875154 m above 2538.4987230043735 m (six stations, r² 0.8006402793054568). Each avoids sustained slopes over 35° on both cat and descent paths. The longest steep section refers to the footprint. Native 1 m elevations feed the pinned 3 m routing grid.</p>"""
     h += table(
@@ -103,6 +169,7 @@ body{font:17px/1.52 system-ui;color:#172f35;background:#f7f8f4;margin:30px auto;
             for r in read("avoidance")["A+B"]["outside"]["alternatives"]
         ],
     )
+    h += followup()
     h += "<h2>Connected neighbours</h2><p>9 directed contacts around A and B, 34 through N1 and N2. Public classification uses agency text. Each lot retains permitted slivers. Only N2 needed trimming, at fee depth / width 37.15234625442339 / 36.36061145297357 m and surface-management depth / width 46.75243611913297 / 45.633308128091585 m. Conservation stays in the primary footprint. Each fitted polygon contains A and all requested lots.</p>"
     h += table(
         "Connected part|n|Sixth km|r²|Floor m|County edge gap m",
@@ -215,7 +282,7 @@ body{font:17px/1.52 system-ui;color:#172f35;background:#f7f8f4;margin:30px auto;
         "Layout|Strip|Public|Airline|Major|Town|50k|100k",
         [[r["lots"], *r["travel_km"].values()] for r in original["replays"]],
     )
-    h += """<h2>Elk Mountain · prepared (not yet reported)</h2><p>From A’s native high cell (2747.760009765625 m), GNIS 1588237 is 4092.2575798638977 m away at 102.34471380443166°, elevation 3397.870117188 m. The previous sampled profile has an 86.83903980024206 m obstruction. The summit association remains unresolved. The viewer uses the prior coarse origin and shows the <a href="https://commons.wikimedia.org/w/index.php?curid=23442550">oblique aerial by Doc Searls</a> under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> as context. Other photos PHOTO_STATUS.</p>"""
+    h += """<h2>Elk Mountain · prepared (not yet reported)</h2><p>From A’s native high cell (2747.760009765625 m), GNIS 1588237 is 4092.2575798638977 m away at 102.34471380443166°, elevation 3397.870117188 m. The new profile from the native origin has an 85.91444359756088 m modeled obstruction. At 200 m toward Elk Mountain, native ground is 60.030029296875 m lower. All six nearby GNIS summit directions descend at 200 m. The uphill association remains unresolved. The viewer shows the <a href="https://commons.wikimedia.org/w/index.php?curid=23442550">oblique aerial by Doc Searls</a> under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> as context. Other photos PHOTO_STATUS.</p>"""
     h += (
         "<details><summary>Public checks · 2 January 2027</summary>"
         + table(
