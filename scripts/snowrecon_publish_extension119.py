@@ -28,7 +28,7 @@ def publish():
                 )
                 for j in r["lots"]
             }
-            v["id"] = "Grant · " + " + ".join(r["lots"]) + " · " + k
+            v["id"] = " + ".join(r["lots"]) + " · " + k
         locations[k] = v
     save(D / "locations.json", locations)
     dossiers.build_us()

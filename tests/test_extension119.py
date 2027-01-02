@@ -96,6 +96,12 @@ def test_fit_alone_is_insufficient():
     assert status(True, -0.01, "discretion") == "start_below_floor"
 
 
+def test_dossier_privacy():
+    from check_snowrecon_privacy import check_dossiers
+
+    check_dossiers()
+
+
 def test_disk_and_links(tmp_path):
     shared = tmp_path / "shared"
     shared.mkdir()

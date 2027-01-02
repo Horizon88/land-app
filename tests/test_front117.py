@@ -142,3 +142,19 @@ def test_privacy_meter():
         for v in calls.values()
         for x in v["requests"]
     )
+
+
+def test_public_map_labels(tmp_path):
+    from check_snowrecon_privacy import check_dossiers
+    from snowrecon_dossiers import US
+    from snowrecon_maps117 import SITES, record
+    import shutil
+
+    for name, sources in SITES.items():
+        path = ROOT / "docs/dossiers" / f"us-{name}.json"
+        expected = dict(record(US, name, source) for source in sources)
+        assert {r["id"]: r["label"] for r in read(path)} == {
+            key: row["id"] for key, row in expected.items()
+        }
+        shutil.copyfile(path, tmp_path / path.name)
+    check_dossiers(tmp_path)

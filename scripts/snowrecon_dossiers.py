@@ -13,11 +13,16 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "salmon118": "layouts",
+    "peaks118": "+peaks",
+    "elko117": "corners windows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
     "lidar69": "index.sites",
     "eor100": "corners",
+    "front117": "front117/stop-14 front117/stop-16",
+    "mt-o19-native": "report-ready/o19/block/stop-2 report-ready/o19/stop-3",
     "grant118": "layouts",
     "id83": "report",
     "floor86": "summary.native",
@@ -94,6 +99,10 @@ SOURCES = {
 
 
 def records(name, source):
+    if name in ("front117", "mt-o19-native"):
+        from snowrecon_maps117 import record
+
+        return [record(US, name, source)]
     file, *path = source.split(".")
     if file.startswith("@"):
         base = ROOT / "data" / ("" if "/" in file else name)
@@ -125,6 +134,8 @@ def records(name, source):
 
 
 def location_for(name, x, transform):
+    if name == "elko117" and "bbox" in x:
+        return grid_shape(dict(epsg=4326, bounds=x["bbox"]))
     if name == "mt96":
         shapes = json.loads((US / name / "polygons.json").read_text())
         return {
@@ -191,6 +202,23 @@ def grid_shape(grid):
             [project(i, j) for i, j in [(a, b), (c, b), (c, d), (a, d), (a, b)]]
         ],
     }
+
+
+def broadwater():
+    """Use each exact option's return trace, even where two options share a line."""
+    def load(directory, file):
+        return json.loads((ROOT / "data" / ("snowrecon_us_" + directory) / file).read_bytes())
+
+    orig = load("mt163", "layouts.json")["replayed"]
+    newer = load("broadwater115", "layouts.json")
+    by_code = {r["code"]: r for r in load("broadwater114", "results.json")["rows"] + newer["queue"] if "days" in r}
+    rows = []
+    for item in [by_code[newer["primary"]], by_code[newer["alternative"]], orig[0], orig[8], orig[1]]:
+        lots = item["id"]
+        rows.append(dict(id=hashlib.sha256(lots.encode()).hexdigest()[:16],
+                         label="Return trace · " + lots.replace("+", " + "),
+                         geometry=dict(type="LineString", coordinates=item["routes"]["return"]["line"]["polyline"])))
+    (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
 def build_us():
@@ -260,6 +288,11 @@ def build_us():
                     label = " + ".join(label)
                 else:
                     label = str(x.get("id") or x.get("root") or x.get("lot") or key)
+                if name == "elko117":
+                    if source == "windows":
+                        label = f"Survey window · ELKO117-AK-{key}"
+                    else:
+                        label = f"Elko · ELKO117-NV-{x['index']}"
                 if window:
                     label = "Survey window · " + label
                 if name == "site87" and key.startswith("base-"):
@@ -282,6 +315,8 @@ def build_us():
                 uid = hashlib.sha256((source + ":" + str(key)).encode()).hexdigest()[
                     :16
                 ]
+                if name in ("front117", "mt-o19-native"):
+                    uid = key  # Preserve published deep links across rebuilds.
                 rows[label] = dict(id=uid, label=label, geometry=geometry)
                 if re.fullmatch(r"(?:MT|ID|WY)-[A-F0-9]{16}", str(key)):
                     rows[label]["plot"] = key
@@ -665,8 +700,6 @@ def build_us():
     reports.update(
         {
             "us-wy109": "us-near-miss-wy",
-            "us-front117": "us-front117",
-            "us-mt-o19-native": "us-mt-o19-native",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",
             "us-union90": "us-coverage88",
@@ -675,6 +708,8 @@ def build_us():
             "us-mt96-157": "us-reach109",
         }
     )
+    broadwater()
+    reports["us-mt-43159405-163"] = "us-mt-43159405-163"
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 
@@ -719,7 +754,7 @@ def navigation(page, html):
 
     if (
         US in page.parents
-        and name != "gate74d"
+        and name not in ("gate74d", "mt-o19-native")
         and re.search(r"Sweet Grass|40111708101010000", html, re.I)
     ):
         sweet = link("Base + North + West", "owner-blocks", TRIO) + link(
