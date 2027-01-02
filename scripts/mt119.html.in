@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana • Five-station review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#163d36;font:16px/1.45 system-ui}header{background:#143e37;color:white;padding:24px max(5%,(100% - 1100px)/2);border-bottom:5px solid #d19755}
+h1,h2{margin:.4em 0;font:normal 2rem Georgia,serif}h2{font-size:1.55rem}p{max-width:74ch}
+main{max-width:1100px;width:90%;margin:1.5em auto}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:1em}article{padding:17px;background:white;border:1px solid #ced9d2;border-radius:12px;overflow-wrap:anywhere}small{font-weight:bold;letter-spacing:.04em}article>div{font:14px/1.4 monospace}nav{display:flex;gap:6px;margin:1em 0 .5em}
+button,select{background:white;color:#164339;border:1px solid #73938b;padding:9px 14px;border-radius:9px;font:inherit;min-height:44px;max-width:100%}button[aria-pressed=true]{background:#164339;color:white}a{color:inherit}summary,button,select{cursor:pointer}select{margin-bottom:14px}article[data-state=missing_cache]{border-top:4px solid #c87531}
+</style></head><body>
+<header><small>SNOWRECON · MONTANA</small><h1>One station short</h1>
+<p>118 of 1,075 Montana layouts met the distance and terrain thresholds for a neighbour check. Four combinations gained a qualifying snow floor with evidence for each added lot. Two repeat the benchmark area. The other two lack qualifying upper terrain on the 10 m screen.</p>
+<p>Map points show layout centroids. The numbered stations are the next qualifying stations beyond the original five. The 60 km rule is unchanged. Estimates are for ranking only. No new lidar measurements or leads.</p>
+<p>20 older comparisons lack cached centroids. Additional layouts with missing footprints remain unresolved. See the <a href="../../../data/snowrecon_us_mt119/README.md">evidence index</a> and <a href="../../../data/snowrecon_us_mt119/extensions.json">all additions</a>.</p></header>
+<main><label>Show <select><option value="">All mapped layouts</option><option value="recovered">Floor via extension</option><option value="checked">Originals checked for additions</option><option value="listed">Other originals</option><option value="alternative">Other additions</option></select></label>
+<section><!--cards--></section></main>
+<script>
+const cards=document.querySelectorAll('article');
+document.querySelector('select').onchange=e=>cards.forEach(c=>c.hidden=!!e.target.value&&c.dataset.state!==e.target.value);
+for(const card of cards){
+ const key='mt119:'+card.dataset.layout;
+ let state=JSON.parse(localStorage.getItem(key)||'{}');
+ const buttons=card.querySelector('nav');
+ function repaint(){for(const b of buttons.children)b.setAttribute('aria-pressed',b.textContent==='Pin'?!!state.pin:state.choice===b.textContent)}
+ for(const text of ['Keep','Pass','Pin']){
+  const b=buttons.appendChild(document.createElement('button'));b.textContent=text;
+  b.onclick=()=>{if(text==='Pin')state.pin=!state.pin;else state.choice=state.choice===text?null:text;localStorage.setItem(key,JSON.stringify(state));repaint()}
+ }
+ repaint();
+}
+</script></body></html>

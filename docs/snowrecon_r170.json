@@ -1,0 +1,617 @@
+{
+  "_inputs": {
+    "docs/snowrecon_r169.json": "1da23b6779e825a65faa832036667434f7cec535a52e287a500f764f41253c88",
+    "docs/snowrecon_r168.json": "c9e11d77a530e972a0718a290a96345b915fd276834d61ec64234ba7399df14e",
+    "docs/snowrecon_r167.json": "be93e376df37ced404a0dc2fca7ef7e1cbac613540b358ee4bd52b47291dcc89",
+    "docs/snowrecon_r166.json": "a68686f5004d995440a1a22e0ade50bdd05260cc8bf8df3b63c4bff3bf739773",
+    "docs/snowrecon_hok_b71_r4_census.json": "2a7c153052858d8fcc8a7bbe2ac61c2f83d2fb577a30a7de8055975539489a1f",
+    "data/snowrecon_doyu_municipalities.json": "a1db8bcd2df9807f7b3b195a9e07494d69df9ac7e7cefbcbe24c5730776a6d86",
+    "docs/snowrecon_r167_census.json": "87362587e70ac06cfc2c7d689c52490fc7eb2610f2b1db3a321d740c863adce2",
+    "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
+    "scripts/snowrecon_r169_targets.json": "b8104017cc06d958140494ea91386727f5001c2e1dfe41199457889900a9d1a2",
+    "scripts/snowrecon_r169_fetch.py": "bc2417461e4d1a4bf3ce8b5e1507685b38b3cf0bd49e04c6d01da4c11e2aba69",
+    "scripts/snowrecon_doyu_watch.py": "6ced54fe2a333a96daa23fcfcd1dd88f26c700b2dd6d9a197171d1c8a8af4c36",
+    "scripts/snowrecon_r170_method.md": "254e5f69262717cc8429aaf0e8e855865f4a0a566e2bc68bee87a753d0249fc4",
+    "scripts/snowrecon_r170_sources.py": "4d9bc58e82778017896bbe3bbe7e951d14532295cc6bdead1a5f33a8b63d38f4",
+    "scripts/snowrecon_r170.py": "19954e30b01d11fc8d0d113e113eb616c78727232ce84759fee00216a8be04ad"
+  },
+  "rows": [
+    {
+      "id": "R170-01397",
+      "file": "01397-4334-2026.zip",
+      "town": "留寿都村",
+      "band": 0,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/10000c2d-0e51-480e-a244-ae88a33bfcb9/resource/64df3b1a-8ba4-41e6-82bb-42c30c483a11/download/01397-4334-2026.zip",
+        "bytes": 5386955,
+        "sha256": "3b368952429a604b9cbd45d4e524fae6b17a436cae5f034cd9c3b7516c8bde5b"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/10000c2d-0e51-480e-a244-ae88a33bfcb9/resource/64df3b1a-8ba4-41e6-82bb-42c30c483a11/download/01397-4334-2026.zip",
+        "free": 11153031168,
+        "start": "2027-01-01T15:32:51.970+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:32:52.116+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01397",
+        "free": 11103379456,
+        "start": "2027-01-01T15:33:42.925+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:43.854+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 130.88918684061107,
+      "corridorHa": 131.19771115860908
+    },
+    {
+      "id": "R170-01409",
+      "file": "01409-4304-2026.zip",
+      "town": "赤井川村",
+      "band": 1,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/17d89103-3f7f-42be-9f10-c3f08dee5062/resource/cfab8309-5d7a-40de-83dd-669065530c26/download/01409-4304-2026.zip",
+        "bytes": 4316795,
+        "sha256": "ebb535a80e5608e99ec232c1ae494f112c0362e6aa1227717bb7a9469a2c1226"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/17d89103-3f7f-42be-9f10-c3f08dee5062/resource/cfab8309-5d7a-40de-83dd-669065530c26/download/01409-4304-2026.zip",
+        "free": 10473906176,
+        "start": "2027-01-01T15:32:57.334+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:32:57.420+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01409",
+        "free": 11103293440,
+        "start": "2027-01-01T15:33:44.869+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:45.045+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 3100.9019798593145,
+      "corridorHa": 4086.6193102414436
+    },
+    {
+      "id": "R170-01575",
+      "file": "01575-4302-2026.zip",
+      "town": "壮瞥町",
+      "band": 1,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/3445e14a-1e87-4c26-a36d-f7dd185ff59a/resource/5954ca2d-81e2-4c07-bf7d-fe2ccbef6352/download/01575-4302-2026.zip",
+        "bytes": 5929772,
+        "sha256": "69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/3445e14a-1e87-4c26-a36d-f7dd185ff59a/resource/5954ca2d-81e2-4c07-bf7d-fe2ccbef6352/download/01575-4302-2026.zip",
+        "free": 9067507712,
+        "start": "2027-01-01T15:33:02.628+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:02.729+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01575",
+        "free": 11100590080,
+        "start": "2027-01-01T15:33:46.056+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:46.235+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 1342.7257150752312,
+      "corridorHa": 2008.0927674487166
+    },
+    {
+      "id": "R170-01584",
+      "file": "01584-4302-2026.zip",
+      "town": "洞爺湖町",
+      "band": 0,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/95f3cf12-2dfc-4782-9d33-1819b6ad2743/resource/c48d715e-a411-4291-a0a5-ad58ba93d9db/download/01584-4302-2026.zip",
+        "bytes": 9835663,
+        "sha256": "c0f184f3a970ea534779d3de9454333515afb206871cc97b57df324e4910a510"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/95f3cf12-2dfc-4782-9d33-1819b6ad2743/resource/c48d715e-a411-4291-a0a5-ad58ba93d9db/download/01584-4302-2026.zip",
+        "free": 8275927040,
+        "start": "2027-01-01T15:33:07.946+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:08.031+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01584",
+        "free": 11051061248,
+        "start": "2027-01-01T15:33:47.251+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:47.498+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 728.2284714792079,
+      "corridorHa": 854.7339939689737
+    },
+    {
+      "id": "R170-01233",
+      "file": "01233-4302-2026.zip",
+      "town": "伊達市",
+      "band": 0,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/ce79b5a0-5cde-47b8-befb-39c986efd9d6/resource/179c6229-9a44-45f5-969e-a74194d9c458/download/01233-4302-2026.zip",
+        "bytes": 21318407,
+        "sha256": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/ce79b5a0-5cde-47b8-befb-39c986efd9d6/resource/179c6229-9a44-45f5-969e-a74194d9c458/download/01233-4302-2026.zip",
+        "free": 11091156992,
+        "start": "2027-01-01T15:33:13.248+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:13.420+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01233",
+        "free": 11053441024,
+        "start": "2027-01-01T15:33:48.514+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:48.714+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 615.853990936211,
+      "corridorHa": 736.7290987526305
+    },
+    {
+      "id": "R170-01407",
+      "file": "01407-4304-2026.zip",
+      "town": "仁木町",
+      "band": 1,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/80cc9b35-c0bf-44dd-ab89-990e92ddc187/resource/4f8432dc-414f-410f-83ed-69bb41cc0616/download/01407-4304-2026.zip",
+        "bytes": 6133985,
+        "sha256": "e32700ccf7f1f3b6f39605873c2393200a8b860a97500b23a3023ce53520ee6b"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/80cc9b35-c0bf-44dd-ab89-990e92ddc187/resource/4f8432dc-414f-410f-83ed-69bb41cc0616/download/01407-4304-2026.zip",
+        "free": 11094777856,
+        "start": "2027-01-01T15:33:18.635+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:18.729+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01407",
+        "free": 11051454464,
+        "start": "2027-01-01T15:33:49.732+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:49.908+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 426.61857107919826,
+      "corridorHa": 1046.6639444085226
+    },
+    {
+      "id": "R170-01401",
+      "file": "01401-4334-2026.zip",
+      "town": "共和町",
+      "band": 0,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/21e19c7d-bfa8-4bae-8b73-b97b0ee8399b/resource/36fd3fd7-6abd-4ee6-b71b-ee5a277cd78a/download/01401-4334-2026.zip",
+        "bytes": 12370652,
+        "sha256": "66eb8b4fb8115f993d3934edab30c10447abcb17af6f2137abc8e85f2418d575"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/21e19c7d-bfa8-4bae-8b73-b97b0ee8399b/resource/36fd3fd7-6abd-4ee6-b71b-ee5a277cd78a/download/01401-4334-2026.zip",
+        "free": 11092131840,
+        "start": "2027-01-01T15:33:23.937+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:24.029+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01401",
+        "free": 11051376640,
+        "start": "2027-01-01T15:33:50.924+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:51.173+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 2.056894079623239,
+      "corridorHa": 4.358814418612561
+    },
+    {
+      "id": "R170-01106",
+      "file": "01106-4307-2026.zip",
+      "town": "札幌市",
+      "band": 1,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/1dc91b17-7349-49f4-9a85-ccf3a1a42ca7/resource/30a817c7-c1ef-4009-986f-58293f75101b/download/01106-4307-2026.zip",
+        "bytes": 25694983,
+        "sha256": "7f3e1caf643c36c0ac6b054f8b344c108054b0a9a9e8cc17d08af1491130c156"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/1dc91b17-7349-49f4-9a85-ccf3a1a42ca7/resource/30a817c7-c1ef-4009-986f-58293f75101b/download/01106-4307-2026.zip",
+        "free": 11104661504,
+        "start": "2027-01-01T15:33:29.243+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:29.331+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01106",
+        "free": 11051278336,
+        "start": "2027-01-01T15:33:52.190+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:52.388+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 0.0,
+      "corridorHa": 0.0
+    },
+    {
+      "id": "R170-01459",
+      "file": "01459-4500-2026.zip",
+      "town": "美瑛町",
+      "band": 1,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/b6dac1d2-a81f-4bd6-a39d-c47946919c64/resource/0290fd93-af5a-4bdb-87ef-78509193cf31/download/01459-4500-2026.zip",
+        "bytes": 20427670,
+        "sha256": "49ddbc2a4871af75bb81be9d87d2b749f4832bce5d5039c6e9ce3321c0f07d53"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/b6dac1d2-a81f-4bd6-a39d-c47946919c64/resource/0290fd93-af5a-4bdb-87ef-78509193cf31/download/01459-4500-2026.zip",
+        "free": 11101057024,
+        "start": "2027-01-01T15:33:34.547+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:34.633+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01459",
+        "free": 11051274240,
+        "start": "2027-01-01T15:33:53.397+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:53.571+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 0.0,
+      "corridorHa": 0.0
+    },
+    {
+      "id": "R170-01203",
+      "file": "01203-4304-2026.zip",
+      "town": "小樽市",
+      "band": 3,
+      "pin": {
+        "url": "https://www.geospatial.jp/ckan/dataset/50c0fc2a-f596-4c4c-9b27-86811f467fb8/resource/be7c750c-07bb-44b4-90aa-b732855f700a/download/01203-4304-2026.zip",
+        "bytes": 26672536,
+        "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489"
+      },
+      "archive": {
+        "url": "https://www.geospatial.jp/ckan/dataset/50c0fc2a-f596-4c4c-9b27-86811f467fb8/resource/be7c750c-07bb-44b4-90aa-b732855f700a/download/01203-4304-2026.zip",
+        "free": 11102703616,
+        "start": "2027-01-01T15:33:39.852+00:00",
+        "http": 302,
+        "location": "https://aigid.jp/2026/12/3563/",
+        "contentLength": "0",
+        "mime": "text/plain",
+        "redirectClass": "different host",
+        "end": "2027-01-01T15:33:39.937+00:00"
+      },
+      "catalogue": {
+        "url": "https://www.geospatial.jp/ckan/api/3/action/package_search?q=01203",
+        "free": 11053309952,
+        "start": "2027-01-01T15:33:54.587+00:00",
+        "http": 503,
+        "location": null,
+        "contentLength": "0",
+        "mime": "text/plain",
+        "end": "2027-01-01T15:33:54.847+00:00"
+      },
+      "status": "unavailable",
+      "reason": "Different host, no direct ZIP identified. Catalogue service unavailable.",
+      "liveHa": 0.0,
+      "corridorHa": 0.0
+    }
+  ],
+  "source": {
+    "n03": "075eaa5ddd53689a4d2efb647fb85a8aed44d9a364d574402cb9208470254dc9",
+    "roads": 1715,
+    "segments": 970,
+    "mesh": "G02-12",
+    "floorCm": 159.41,
+    "limitM": 1000,
+    "crs": 32654,
+    "quadSegments": 128
+  },
+  "totalHa": 6347.2748093493965,
+  "forest": {
+    "page": {
+      "url": "https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html",
+      "free": 11102691328,
+      "start": "2027-01-01T15:33:40.028+00:00",
+      "http": 503,
+      "location": null,
+      "contentLength": null,
+      "mime": "text/html",
+      "end": "2027-01-01T15:33:41.346+00:00"
+    },
+    "districts": {
+      "1991200": {
+        "url": "https://www.fics.pref.hokkaido.lg.jp/FILE/2021DOPFILE/DLD1/1991200.zip",
+        "free": 11103383552,
+        "start": "2027-01-01T15:33:41.351+00:00",
+        "http": null,
+        "location": null,
+        "contentLength": null,
+        "error": "gaierror",
+        "detail": "[Errno 8] nodename nor servname provided, or not known",
+        "end": "2027-01-01T15:34:11.384+00:00"
+      },
+      "1991300": {
+        "url": "https://www.fics.pref.hokkaido.lg.jp/FILE/2021DOPFILE/DLD1/1991300.zip",
+        "free": 11047493632,
+        "start": "2027-01-01T15:34:11.393+00:00",
+        "http": null,
+        "location": null,
+        "contentLength": null,
+        "error": "gaierror",
+        "detail": "[Errno 8] nodename nor servname provided, or not known",
+        "end": "2027-01-01T15:34:41.405+00:00"
+      },
+      "1991600": {
+        "url": "https://www.fics.pref.hokkaido.lg.jp/FILE/2021DOPFILE/DLD1/1991600.zip",
+        "free": 11102470144,
+        "start": "2027-01-01T15:34:41.410+00:00",
+        "http": null,
+        "location": null,
+        "contentLength": null,
+        "error": "gaierror",
+        "detail": "[Errno 8] nodename nor servname provided, or not known",
+        "end": "2027-01-01T15:35:11.416+00:00"
+      },
+      "1991900": {
+        "url": "https://www.fics.pref.hokkaido.lg.jp/FILE/2021DOPFILE/DLD1/1991900.zip",
+        "free": 13113200640,
+        "start": "2027-01-01T15:35:11.421+00:00",
+        "http": null,
+        "location": null,
+        "contentLength": null,
+        "error": "gaierror",
+        "detail": "[Errno 8] nodename nor servname provided, or not known",
+        "end": "2027-01-01T15:35:41.429+00:00"
+      }
+    },
+    "towns": [
+      {
+        "code": "01394",
+        "town": "蘭越町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 39062,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01395",
+        "town": "ニセコ町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 37067,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01396",
+        "town": "真狩村",
+        "district": "1991200",
+        "region": "後志",
+        "held": 27167,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01398",
+        "town": "喜茂別町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 30844,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01399",
+        "town": "京極町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 31400,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01400",
+        "town": "倶知安町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 43128,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01571",
+        "town": "豊浦町",
+        "district": "1991200",
+        "region": "後志",
+        "held": 31455,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01209",
+        "town": "夕張市",
+        "district": "1991300",
+        "region": "胆振",
+        "held": 294,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01210",
+        "town": "岩見沢市",
+        "district": "1991600",
+        "region": "空知",
+        "held": 1147,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01215",
+        "town": "美唄市",
+        "district": "1991600",
+        "region": "空知",
+        "held": 14131,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01218",
+        "town": "赤平市",
+        "district": "1991600",
+        "region": "空知",
+        "held": 14526,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01225",
+        "town": "滝川市",
+        "district": "1991600",
+        "region": "空知",
+        "held": 692,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01228",
+        "town": "深川市",
+        "district": "1991600",
+        "region": "空知",
+        "held": 1867,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01424",
+        "town": "奈井江町",
+        "district": "1991600",
+        "region": "空知",
+        "held": 8857,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01425",
+        "town": "上砂川町",
+        "district": "1991600",
+        "region": "空知",
+        "held": 2471,
+        "released": 0,
+        "areaOverlap": null
+      },
+      {
+        "code": "01462",
+        "town": "南富良野町",
+        "district": "1991900",
+        "region": "上川南部",
+        "held": 9854,
+        "released": 0,
+        "areaOverlap": null
+      }
+    ],
+    "held": 293962,
+    "released": 0,
+    "reason": "No complete official polygon coverage. Overlap unknown."
+  },
+  "scope": {
+    "region": "Hokkaido",
+    "lane19": "7df7e315e241d3dc9d3ec69ff7eeac86fb78f93d",
+    "sha256": "2bd7e386d48b1e5cf4fcf1f50ee013f0beac92544c5c4047eb02a9cf8637b2c2",
+    "honshuReference": 131895,
+    "intersection": 0,
+    "newGeometry": 0
+  },
+  "redirectsFollowed": 0,
+  "archiveChecks": 10,
+  "archiveDownloads": 0,
+  "catalogueReads": 10,
+  "forestRequests": 5,
+  "newDEM": 0,
+  "newRoad": 0,
+  "status": "unresolved",
+  "census": "blocked",
+  "terrain": "untested",
+  "discretion": "not assessed"
+}

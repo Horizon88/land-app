@@ -6,7 +6,13 @@ from pathlib import Path
 P = Path("docs/snowrecon_b71_r16.json")
 
 
-def render(d):
+def render(data):
+    from snowrecon_dossiers import navigation
+
+    return navigation(P.with_suffix(".html"), _render(data))
+
+
+def _render(d):
     thin = {k: d[k] for k in ("counts", "survey", "five", "public", "frontier", "pending")}
     z = d["zone"]
     thin["pending"] = [
