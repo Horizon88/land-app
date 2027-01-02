@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Hokkaido · A · Municipal archives</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 18px;
+      max-width: 1060px;
+      background: #f5f5ee;
+      color: #182f32;
+      font: 16px/1.5 system-ui;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font: normal clamp(2rem, 6vw, 3.7rem) / 1.1 Georgia;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    header,
+    section,
+    footer {
+      padding: 20px 0;
+      border-top: 1px solid #aec4bb;
+    }
+    small,
+    b,
+    th {
+      color: #385e57;
+    }
+    a {
+      color: #00615e;
+    }
+    button,
+    select {
+      max-width: 100%;
+      border: 1px solid #83a29a;
+      padding: 10px;
+      background: white;
+      font: inherit;
+      color: inherit;
+      border-radius: 6px;
+    }
+    button[aria-pressed="false"] {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      background: #e2e8e3;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #cedad2;
+      padding: 6px 2px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    td:last-child {
+      text-align: right;
+    }
+    #tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .split {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .split > * {
+      min-width: 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #00615e;
+    }
+    #summary {
+      overflow-wrap: anywhere;
+    }
+    #verdict {
+      color: #903c21;
+      font-weight: 700;
+    }
+    #swipe {
+      display: inline-block;
+      margin-top: 12px;
+    }
+    @media (max-width: 740px) {
+      .split {
+        display: block;
+      }
+      .split > div + div {
+        margin-top: 18px;
+      }
+    }
+  </style><!-- dossier --><body><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r170"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+  <header>
+    <small>SNOWRECON　/　HOKKAIDO　·　170</small>
+    <h1>Hokkaido land coverage</h1>
+    <p id="verdict">
+      Unresolved · No public archive recovered or forest hold released
+    </p>
+    <p>
+      <b id="sum"></b> of snow cells meet the live floor within the confirmed
+      road corridor. These are cell areas only. Parcel boundaries, private land
+      eligibility and terrain remain unknown.
+    </p>
+    <p>
+      All ten map URLs returned HTTP 302 to the same page on another host. The
+      catalogue returned HTTP 503 for every municipality. The prefecture’s
+      forest page was also unavailable, and the district server could not be
+      resolved.
+    </p>
+  </header>
+  <section>
+    <h2>A · Municipal archives</h2>
+    <select id="pick" aria-label="Archive"></select>
+    <div class="split">
+      <div>
+        <svg
+          id="map"
+          viewBox="0 0 450 380"
+          aria-label="Municipality in the search zone, road corridor and live snow cells"
+        ></svg>
+        <div id="tools">
+          <button>Zone</button><button>Corridor</button
+          ><button>Live snow</button>
+        </div>
+        <p>
+          <small
+            >North up · white shows the municipality inside the 40 km search
+            zone. Blue shows the confirmed 1,000 m road corridor. Green marks
+            the part meeting G02-12 ≥159.41 cm. Turn off green to see the full
+            corridor.</small
+          >
+        </p>
+      </div>
+      <div>
+        <div id="summary"></div>
+        <a id="swipe">Open search area in Plot Swipe ↗</a>
+        <details>
+          <summary>Cell measurements</summary>
+          <table id="cells"></table>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="split">
+    <div>
+      <h2>Run 168 areas in hectares</h2>
+      <table id="coverage"></table>
+      <p>
+        <small
+          >Zero means no qualifying area in the pinned road coverage. Roads
+          beyond that coverage remain unknown. Hectares use the union of
+          confirmed road buffers, clipped to N03 boundaries, the search zone and
+          live snow cells. Map outlines are simplified for display.</small
+        >
+      </p>
+    </div>
+    <div>
+      <h2>Public source checks</h2>
+      <p>
+        1 January 2027 · One request per original URL, then a public CKAN search
+        by municipality code. No redirects followed. The shared destination is
+        shown as received. Its contents are unknown.
+      </p>
+      <table id="requests"></table>
+    </div>
+  </section>
+  <section>
+    <h2>B · Prefectural forest holds</h2>
+    <p id="forest"></p>
+    <div class="split">
+      <div>
+        <table id="districts"></table>
+        <p>
+          <small
+            >DNS failure means the server name could not be resolved. No HTTP
+            response or polygon file was obtained. The maintenance status is
+            unknown.</small
+          >
+        </p>
+      </div>
+      <div>
+        <table id="held"></table>
+        <p>
+          <small
+            >Counts are from the earlier mapped census inside the 40 km zone.
+            They do not measure forest overlap. Release requires complete
+            official polygons and a verified zero overlap.</small
+          >
+        </p>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Survey status</h2>
+    <div id="stages">
+      <p>
+        <b>Census</b> · No newly searchable land. The ten missing archives
+        retain cell areas only.
+      </p>
+      <p><b>Bounds</b> · Terrain untested. No DEM or road keys downloaded.</p>
+      <p>
+        <b>Sites</b> · No base, lift or return measured. No pass, lead or
+        discretion case. Discretion requires a snow-qualified start and only one
+        vertical shortfall within 5 m.
+      </p>
+    </div>
+    <p>
+      小樽 wait · 伊達 hold · 壮瞥 Run 141 snow evidence Below floor. All
+      sixteen 道有林 holds remain.
+    </p>
+  </section>
+  <footer>
+    <a href="snowrecon_r170.json">Pins and request evidence</a>
+    <p>
+      The 1,000 m road limit stands. Unresolved items are listed with the
+      sources tried.
+    </p>
+  </footer>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      d = await (await fetch("snowrecon_r170.json")).json(),
+      earlier = await (await fetch("snowrecon_r168.json")).json(),
+      fmt = (n) =>
+        n.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
+      table = (id, rows) =>
+        ($(id).innerHTML = rows
+          .map(
+            (row) =>
+              "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+          )
+          .join(""));
+    $("sum").textContent = fmt(d.totalHa) + " ha";
+    const prior = new Map(earlier.rows.map((x) => [x.file, x]));
+    const f = d.forest;
+    $("forest").textContent =
+      "Official DOP page · HTTP " +
+      f.page.http +
+      ". All " +
+      f.held.toLocaleString("en-US") +
+      " previously mapped lots in 16 municipalities stay held. No releases.";
+    table("districts", [
+      ["District", "ZIP", "Result"],
+      ...Object.entries(f.districts).map(([k, v]) => [
+        f.towns.find((t) => t.district === k).region,
+        k,
+        v.error === "gaierror" ? "DNS failure" : v.http,
+      ]),
+    ]);
+    table("held", [
+      ["Town", "District", "Held", "Released"],
+      ...f.towns.map((t) => [
+        t.town,
+        t.region,
+        t.held.toLocaleString("en-US"),
+        t.released,
+      ]),
+    ]);
+
+    table("coverage", [
+      ["Archive", "Corridor", "Live snow"],
+      ...d.rows.map((x) => [
+        x.town + " " + x.file.slice(0, 5),
+        fmt(x.corridorHa),
+        fmt(x.liveHa),
+      ]),
+    ]);
+    table("requests", [
+      ["Code", "Archive", "Catalogue"],
+      ...d.rows.map((x) => [
+        x.file.slice(0, 5),
+        "HTTP " + x.archive.http,
+        "HTTP " + x.catalogue.http,
+      ]),
+    ]);
+    for (const x of d.rows)
+      $("pick").add(new Option(x.town + " · " + x.file.slice(0, 5), x.id));
+    function draw(x) {
+      const cos = Math.cos((x.labelPoint[1] * Math.PI) / 180),
+        pts = x.zone.coordinates.flat(Infinity),
+        xs = pts.filter((_, i) => i % 2 === 0),
+        ys = pts.filter((_, i) => i % 2 === 1);
+      const mid = (a) => (Math.max(...a) + Math.min(...a)) / 2,
+        dx = mid(xs),
+        dy = mid(ys),
+        scale = Math.min(
+          410 / ((Math.max(...xs) - Math.min(...xs)) * cos),
+          340 / (Math.max(...ys) - Math.min(...ys)),
+        );
+      const xy = ([a, b]) => [
+          225 + (a - dx) * cos * scale,
+          190 - (b - dy) * scale,
+        ],
+        path = (g) =>
+          '<path fill-rule="evenodd" d="' +
+          (g.type === "LineString"
+            ? [g.coordinates]
+            : g.type === "Polygon"
+              ? g.coordinates
+              : g.coordinates.flat()
+          )
+            .map(
+              (r) =>
+                "M" +
+                r.map(xy).join("L") +
+                (g.type === "LineString" ? "" : "Z"),
+            )
+            .join("") +
+          '"/>';
+
+      $("map").innerHTML =
+        '<g fill="#fffdf6" stroke="#84938d">' +
+        path(x.zone) +
+        '</g><g fill="#9bc3ee" stroke="#3671a4">' +
+        (x.corridorHa ? path(x.corridor) : "") +
+        '</g><g fill="#13856c">' +
+        (x.live ? path(x.live) : "") +
+        "</g>";
+      for (const [i, el] of [...$("tools").children].entries()) {
+        el.setAttribute("aria-pressed", "true");
+        el.onclick = () => {
+          const g = $("map").children[i];
+          g.style.display = g.style.display ? "" : "none";
+          el.setAttribute("aria-pressed", String(!g.style.display));
+        };
+      }
+    }
+    function show() {
+      const x =
+        d.rows.find((v) => v.id === location.hash.slice(1)) || d.rows[0];
+      $("pick").value = x.id;
+      const area = prior.get(x.file);
+      draw(area);
+      $("summary").innerHTML =
+        `<small>${x.file} · ${x.status}</small><h2>${x.town} · ${fmt(x.liveHa)} ha</h2><p>${fmt(x.corridorHa)} ha in the proven corridor · ${area.tileKeys.length} contributing road tiles. ${x.liveHa ? "" : "No qualifying cells in the pinned coverage."}</p><p>Archive HTTP ${x.archive.http} · Content-Length ${x.archive.contentLength}<br>Location · <span id="target"></span><br>Destination type · ${x.archive.redirectClass}</p><p>Catalogue HTTP ${x.catalogue.http} · No resource metadata received.</p><p>Expected ${x.pin.bytes.toLocaleString("en-US")} bytes<br>SHA-256 <code>${x.pin.sha256}</code></p>${x.town === "壮瞥町" ? "<p>Run 141 snow evidence Below floor.</p>" : ""}`;
+      $("target").textContent = x.archive.location;
+      table("cells", [
+        ["Mesh", "G02-12 cm", "Clipped ha"],
+        ...Object.entries(area.cells).map(([k, [cm, ha]]) => [
+          k,
+          cm ?? "unknown",
+          ha,
+        ]),
+      ]);
+      $("swipe").href = "index.html?plot=" + x.id + "#snowrecon-r170";
+      document.body.dataset.ready = x.id;
+    }
+    $("pick").onchange = () => (location.hash = $("pick").value);
+    window.onhashchange = show;
+    show();
+  </script>
+</html>
