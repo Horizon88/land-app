@@ -1,0 +1,341 @@
+{
+  "D-b71_r19-8cf7ac429e94b2ff6244b76a53aacd204316b270f30f35816d971378067fcb22": {
+    "peak": {
+      "node": 4382929357,
+      "natural": "volcano",
+      "name": "岩木山",
+      "point": [
+        140.3030679,
+        40.6559087
+      ],
+      "published": "1624.62",
+      "delta": 3.245573806694125,
+      "m": 4762.190133755897,
+      "dem": 1624.49,
+      "end": 4472.234312076956
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "title": "Mount Iwaki seen from the Ou Main Line in snowy day.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "credit": "掬茶",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "95dd5cd16730acd2ea97309871e9fcbd46520508f99be7ecaf03bd396d972652"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Iwakisan2.jpg",
+        "title": "Iwakisan2.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Iwakisan2.jpg",
+        "credit": "Bouldernavigator",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "embed": true,
+        "sha256": "5a95c604ce5af0b4bb005af4de6b88d13674275807e87bada328dc5d9c86ebf3"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r20-8cf7ac429e94b2ff6244b76a53aacd204316b270f30f35816d971378067fcb22": {
+    "peak": {
+      "node": 4382929357,
+      "natural": "volcano",
+      "name": "岩木山",
+      "point": [
+        140.3030679,
+        40.6559087
+      ],
+      "published": "1624.62",
+      "delta": 3.245573806694125,
+      "m": 4762.190133755897,
+      "dem": 1624.49,
+      "end": 4472.234312076956
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "title": "Mount Iwaki seen from the Ou Main Line in snowy day.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "credit": "掬茶",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "95dd5cd16730acd2ea97309871e9fcbd46520508f99be7ecaf03bd396d972652"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Iwakisan2.jpg",
+        "title": "Iwakisan2.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Iwakisan2.jpg",
+        "credit": "Bouldernavigator",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "embed": true,
+        "sha256": "5a95c604ce5af0b4bb005af4de6b88d13674275807e87bada328dc5d9c86ebf3"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r21-8cf7ac429e94b2ff6244b76a53aacd204316b270f30f35816d971378067fcb22": {
+    "peak": {
+      "node": 4382929357,
+      "natural": "volcano",
+      "name": "岩木山",
+      "point": [
+        140.3030679,
+        40.6559087
+      ],
+      "published": "1624.62",
+      "delta": 3.245573806694125,
+      "m": 4762.190133755897,
+      "dem": 1624.49,
+      "end": 4472.234312076956
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "title": "Mount Iwaki seen from the Ou Main Line in snowy day.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Iwaki_seen_from_the_Ou_Main_Line_in_snowy_day.jpg",
+        "credit": "掬茶",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "95dd5cd16730acd2ea97309871e9fcbd46520508f99be7ecaf03bd396d972652"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Iwakisan2.jpg",
+        "title": "Iwakisan2.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Iwakisan2.jpg",
+        "credit": "Bouldernavigator",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "embed": true,
+        "sha256": "5a95c604ce5af0b4bb005af4de6b88d13674275807e87bada328dc5d9c86ebf3"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r19-8c53ee76ca7b6ae560673a691e882796fc37300cad3d7e24127876a10bf5c138": {
+    "peak": {
+      "node": 14095335919,
+      "natural": "peak",
+      "name": "八ッ楯山",
+      "point": [
+        140.0272982,
+        38.470789
+      ],
+      "published": "1009",
+      "delta": 0.22708093395098672,
+      "m": 822.6130655657341,
+      "dem": 1009.0400000000001,
+      "end": 3.642691942955485
+    },
+    "method": "Ascent reaches the mapped summit.",
+    "photos": [],
+    "status": "unknown"
+  },
+  "D-b71_r20-8c53ee76ca7b6ae560673a691e882796fc37300cad3d7e24127876a10bf5c138": {
+    "peak": {
+      "node": 14095335919,
+      "natural": "peak",
+      "name": "八ッ楯山",
+      "point": [
+        140.0272982,
+        38.470789
+      ],
+      "published": "1009",
+      "delta": 0.22708093395098672,
+      "m": 822.6130655657341,
+      "dem": 1009.0400000000001,
+      "end": 3.642691942955485
+    },
+    "method": "Ascent reaches the mapped summit.",
+    "photos": [],
+    "status": "unknown"
+  },
+  "D-b71_r21-8c53ee76ca7b6ae560673a691e882796fc37300cad3d7e24127876a10bf5c138": {
+    "peak": {
+      "node": 14095335919,
+      "natural": "peak",
+      "name": "八ッ楯山",
+      "point": [
+        140.0272982,
+        38.470789
+      ],
+      "published": "1009",
+      "delta": 0.22708093395098672,
+      "m": 822.6130655657341,
+      "dem": 1009.0400000000001,
+      "end": 3.642691942955485
+    },
+    "method": "Ascent reaches the mapped summit.",
+    "photos": [],
+    "status": "unknown"
+  },
+  "D-b71_r19-f226383ce990699d9b3049bdfd55513c1ec90f0031c99d05f7f93f0617c63b91": {
+    "peak": {
+      "node": 3261275220,
+      "name": "守門岳",
+      "point": [
+        139.1365776,
+        37.3977645
+      ],
+      "published": "1537.2",
+      "delta": 27.604611652244216,
+      "m": 4379.465273601574,
+      "dem": 1533.72,
+      "end": 4177.166894846201,
+      "publishedSource": "https://ja.wikipedia.org/wiki/守門岳"
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "栃堀地区より望む冬の守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Hiropan2",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "63135e6bc810d8ad8717aba636aea1475e8ad18d77a6ca70c724e43c81d10ffb"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "入広瀬村からの守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Yuniko",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "82e77e3429fc0b2b3935f377b0f93e5fc60cfbb3eae5b4160cd2c8963da691c3"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "title": "青雲岳からの守門岳（袴岳）.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "credit": "Koda6029",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "a7c728e6a4140f2f605cc9dbe91ad6dfb835280563ce6d8a9cf298c4603365ec"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r20-f226383ce990699d9b3049bdfd55513c1ec90f0031c99d05f7f93f0617c63b91": {
+    "peak": {
+      "node": 3261275220,
+      "name": "守門岳",
+      "point": [
+        139.1365776,
+        37.3977645
+      ],
+      "published": "1537.2",
+      "delta": 27.604611652244216,
+      "m": 4379.465273601574,
+      "dem": 1533.72,
+      "end": 4177.166894846201,
+      "publishedSource": "https://ja.wikipedia.org/wiki/守門岳"
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "栃堀地区より望む冬の守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Hiropan2",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "63135e6bc810d8ad8717aba636aea1475e8ad18d77a6ca70c724e43c81d10ffb"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "入広瀬村からの守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Yuniko",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "82e77e3429fc0b2b3935f377b0f93e5fc60cfbb3eae5b4160cd2c8963da691c3"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "title": "青雲岳からの守門岳（袴岳）.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "credit": "Koda6029",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "a7c728e6a4140f2f605cc9dbe91ad6dfb835280563ce6d8a9cf298c4603365ec"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r21-f226383ce990699d9b3049bdfd55513c1ec90f0031c99d05f7f93f0617c63b91": {
+    "peak": {
+      "node": 3261275220,
+      "name": "守門岳",
+      "point": [
+        139.1365776,
+        37.3977645
+      ],
+      "published": "1537.2",
+      "delta": 27.604611652244216,
+      "m": 4379.465273601574,
+      "dem": 1533.72,
+      "end": 4177.166894846201,
+      "publishedSource": "https://ja.wikipedia.org/wiki/守門岳"
+    },
+    "method": "Highest mapped summit in the 5 km ascent sector. The traced climb stops short.",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "栃堀地区より望む冬の守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E6%A0%83%E5%A0%80%E5%9C%B0%E5%8C%BA%E3%82%88%E3%82%8A%E6%9C%9B%E3%82%80%E5%86%AC%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Hiropan2",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "63135e6bc810d8ad8717aba636aea1475e8ad18d77a6ca70c724e43c81d10ffb"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "title": "入広瀬村からの守門岳.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%85%A5%E5%BA%83%E7%80%AC%E6%9D%91%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3.jpg",
+        "credit": "Yuniko",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "embed": true,
+        "sha256": "82e77e3429fc0b2b3935f377b0f93e5fc60cfbb3eae5b4160cd2c8963da691c3"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "title": "青雲岳からの守門岳（袴岳）.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E9%9D%92%E9%9B%B2%E5%B2%B3%E3%81%8B%E3%82%89%E3%81%AE%E5%AE%88%E9%96%80%E5%B2%B3%EF%BC%88%E8%A2%B4%E5%B2%B3%EF%BC%89.jpg",
+        "credit": "Koda6029",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "embed": true,
+        "sha256": "a7c728e6a4140f2f605cc9dbe91ad6dfb835280563ce6d8a9cf298c4603365ec"
+      }
+    ],
+    "status": "verified"
+  },
+  "D-b71_r19-e68a3285944d48da0cc11d7b307c756e31f2e4e7ec573b355d6f9793f65a09b3": {
+    "peak": null,
+    "method": "No named peak in the cached ascent sector. Coverage incomplete.",
+    "photos": [],
+    "status": "unknown"
+  },
+  "D-b71_r21-e68a3285944d48da0cc11d7b307c756e31f2e4e7ec573b355d6f9793f65a09b3": {
+    "peak": null,
+    "method": "No named peak in the cached ascent sector. Coverage incomplete.",
+    "photos": [],
+    "status": "unknown"
+  }
+}

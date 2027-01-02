@@ -124,6 +124,31 @@ async function savedViews(rows, visible=['Thailand']){
   return {...api,...views,elements,pkg};
 }
 
+test('saved offer guidance never widens across land class or possession rights', async ()=>{
+  const plot={cf:'Panama',rg:'Colon',tp:'land',m2:1000,usd:20000,lat:9,lon:-79};
+  const farm={...plot,land_class:'agricultural'}, rop={...farm,tenure_class:'rop'};
+  const rows=[{...rop,u:'subject'}, ...[20,25,30,35,40].map((upm,i)=>({...rop,upm,u:'r'+i})),
+    ...[50,55,60,65,70].map((upm,i)=>({...farm,upm,u:'f'+i})),
+    ...[200,300,400].map((upm,i)=>({...plot,land_class:'building',upm,u:'b'+i}))];
+  const {loadComps,fairValue}=await savedViews({'Panama.json':rows},['Panama']);
+  await loadComps(['Panama']);
+  assert.equal(fairValue({...plot,u:'subject'}).medUpm,30);
+  assert.equal(fairValue({...farm,usd:45000,u:'other'}).medUpm,60);
+  assert.equal(fairValue({...farm,u:'other'}),null); // deep discount needs ten asks
+  assert.equal(fairValue({...plot,u:'other'}).medUpm,300);
+  assert.equal(fairValue({...plot,u:'other',land_class:'forest'}),null);
+  assert.equal(fairValue({...plot,u:'other',tenure_class:'rop'}),null);
+});
+
+test('national ROP peers cannot price a remote island listing', async ()=>{
+  const plot={cf:'Panama',rg:'',tp:'land',m2:5961,usd:80000,tenure_class:'rop'};
+  const rows=[70,80,90,100,110].map((upm,i)=>({...plot,u:String(i),upm}));
+  const {loadComps,fairValue}=await savedViews({'Panama.json':rows},['Panama']);
+  await loadComps(['Panama']);
+  assert.equal(fairValue({...plot,u:'island',usd:400000}),null);
+  assert.equal(fairValue({...plot,u:'island'}),null);
+});
+
 test('Croatian town pins are regional evidence only, for both subjects and peers', async ()=>{
   const plot = {cf:'Croatia',rg:'Istra',tp:'land',m2:1000,usd:150000,lat:45,lon:14};
   const rows = [100,150,200].map((upm,i)=>({...plot,u:String(i),upm,lat:45+i/100}));

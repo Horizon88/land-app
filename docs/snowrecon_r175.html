@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sapporo snow survey · Run 175</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #15332d;
+        font: 16px/1.55 system-ui;
+      }
+      main {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #036357;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        margin: 0.5rem 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #cedfd9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 0.6rem;
+        color: inherit;
+        background: white;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      #open {
+        display: inline-block;
+        color: white;
+        background: #105949;
+        padding: 0.6rem 1rem;
+        border-radius: 0.4rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r175"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+    <main>
+      <small>HOKKAIDO / RUN 175</small>
+      <h1>Snow across six Sapporo wards</h1>
+      <p>
+        None of the 372 distinct cells reached the live snow floor. 清田区 came
+        closest at 145 cm. The search stopped before opening parcel records.
+      </p>
+      <section>
+        <h2>Ward coverage</h2>
+        <table
+          style="
+            width: 100%;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+          "
+        >
+          <thead>
+            <tr>
+              <th scope="col">Ward</th>
+              <th scope="col">Area<br />ha</th>
+              <th scope="col">Peak<br />cm</th>
+              <th scope="col">Pass<br />ha</th>
+            </tr>
+          </thead>
+          <tbody id="coverage"></tbody>
+        </table>
+        <p>
+          Areas use the ward share of each 1 km cell. A boundary cell can appear
+          in more than one ward.
+        </p>
+      </section>
+      <section>
+        <h2>Explore a ward</h2>
+        <select id="pick" aria-label="Ward"></select>
+        <ul id="facts"></ul>
+        <a id="open">Open on map</a>
+        <details>
+          <summary>Direct distances from the survey marker</summary>
+          <ul id="travel"></ul>
+        </details>
+      </section>
+      <h2>Evidence and limits</h2>
+      <p>
+        The six archived files matched their original checksums. The survey used
+        N03 ward boundaries, G02-12 v1 and Copernicus DEM cell elevations.
+        G02-22 was unavailable for cell 64415395. All 372 cells had live G02-12
+        values.
+      </p>
+      <p>
+        Zero parcels entered the corridor census, so there were no lot roles,
+        bounds, routes, near misses or new leads. Road access and resort
+        affiliation remain unknown.
+      </p>
+      <p>
+        Archive restoration remains closed until 4 January 2027 JST, 72 hours
+        since the last retry and confirmed publisher reopening. The earliest
+        notice check is 5 January at 05:11:32.038 JST. No requests were made.
+      </p>
+      <a href="snowrecon_r175.json">Cell measurements and archive checksums</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { facts } from "./snowrecon_r175.js";
+      const d = await (await fetch("snowrecon_r175.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick");
+      function list(id, items) {
+        el(id).replaceChildren(
+          ...items.map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+      }
+      for (const x of d.rows) {
+        pick.add(new Option(x.town, x.id));
+        const row = el("coverage").insertRow();
+        for (const v of [
+          x.town.slice(3),
+          x.tiers.below.toFixed(2),
+          d.cells[x.high].mesh["G02-12"],
+          x.tiers.strict + x.tiers.wide + x.tiers["live only"],
+        ])
+          row.insertCell().textContent = v;
+      }
+      function show() {
+        const x =
+          d.rows.find((r) => r.id === location.hash.slice(1)) || d.rows[0];
+        pick.value = x.id;
+        list("facts", facts(x, d));
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r175";
+        list(
+          "travel",
+          Object.entries(x.travel).map(
+            ([k, [n, v]]) => k + " · " + n + " · " + v + " km",
+          ),
+        );
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>

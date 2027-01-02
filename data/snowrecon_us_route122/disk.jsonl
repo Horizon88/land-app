@@ -1,0 +1,40 @@
+{"stage":"start","before":{"utc":"2027-01-02T06:42:23.774903+00:00","free":24327868416},"after":{"utc":"2027-01-02T06:42:23.791078+00:00","free":24327868416},"removed_bytes":0,"paths":0}
+{"utc":"2027-01-02T06:42:23.807699+00:00","free":24327864320,"kind":"DNRC shapes","region":"MT","host":"gis.dnrc.mt.gov","bytes":4293,"status":200}
+{"utc":"2027-01-02T06:42:49.227515+00:00","free":24310685696,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":1,"status":206}
+{"utc":"2027-01-02T06:42:50.346815+00:00","free":24179400704,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":524288,"status":206}
+{"utc":"2027-01-02T06:42:52.367866+00:00","free":24047951872,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4036119,"status":206}
+{"utc":"2027-01-02T06:42:52.381477+00:00","free":24047902720,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4018489,"status":206}
+{"utc":"2027-01-02T06:42:52.341768+00:00","free":24051052544,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4001055,"status":206}
+{"utc":"2027-01-02T06:42:52.354159+00:00","free":24051052544,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3970431,"status":206}
+{"utc":"2027-01-02T06:42:52.395510+00:00","free":24047902720,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3943436,"status":206}
+{"utc":"2027-01-02T06:42:52.316296+00:00","free":24051089408,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3980293,"status":206}
+{"utc":"2027-01-02T06:42:55.318519+00:00","free":25840242688,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3862842,"status":206}
+{"utc":"2027-01-02T06:42:55.363966+00:00","free":25826713600,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3854526,"status":206}
+{"utc":"2027-01-02T06:42:55.581351+00:00","free":25591087104,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3857766,"status":206}
+{"utc":"2027-01-02T06:42:55.306685+00:00","free":25840668672,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3902815,"status":206}
+{"stage":"MT complete","before":{"utc":"2027-01-02T06:46:07.718386+00:00","free":27871154176},"after":{"utc":"2027-01-02T06:46:07.752134+00:00","free":28025499648},"removed_bytes":217841664,"paths":26}
+{"utc":"2027-01-02T06:46:07.770991+00:00","free":28025495552,"kind":"opr","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":308,"status":200}
+{"utc":"2027-01-02T06:46:08.774696+00:00","free":28083052544,"kind":"dem","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":307,"status":200}
+{"utc":"2027-01-02T06:46:09.787659+00:00","free":28083224576,"kind":"ngs","region":"AK","host":"geodesy.noaa.gov","bytes":2,"status":200}
+{"utc":"2027-01-02T06:46:12.286209+00:00","free":28078825472,"kind":"dggs","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":7149,"status":200}
+{"utc":"2027-01-02T06:46:27.432100+00:00","free":28225433600,"kind":"Kenai 002603","region":"AK","host":"rockyweb.usgs.gov","bytes":3212763,"status":200}
+{"utc":"2027-01-02T06:46:58.901577+00:00","free":28167815168,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6210,"status":200}
+{"utc":"2027-01-02T06:46:58.893797+00:00","free":28167819264,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5724,"status":200}
+{"utc":"2027-01-02T06:47:01.149874+00:00","free":28168646656,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6331,"status":200}
+{"utc":"2027-01-02T06:47:03.554458+00:00","free":28164321280,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6034,"status":200}
+{"utc":"2027-01-02T06:47:01.120116+00:00","free":28168658944,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6069,"status":200}
+{"utc":"2027-01-02T06:47:06.196126+00:00","free":28157669376,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5579,"status":200}
+{"utc":"2027-01-02T06:47:07.302125+00:00","free":28157644800,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5934,"status":200}
+{"utc":"2027-01-02T06:47:06.913046+00:00","free":28157751296,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5589,"status":200}
+{"utc":"2027-01-02T06:47:08.990399+00:00","free":28085501952,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5271,"status":200}
+{"utc":"2027-01-02T06:47:08.410146+00:00","free":28086312960,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5889,"status":200}
+{"utc":"2027-01-02T06:47:10.137888+00:00","free":28085080064,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6275,"status":200}
+{"utc":"2027-01-02T06:47:11.251729+00:00","free":28083666944,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":12902,"status":200}
+{"utc":"2027-01-02T06:47:10.778342+00:00","free":28083986432,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5777,"status":200}
+{"utc":"2027-01-02T06:47:14.264908+00:00","free":28082126848,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":7966,"status":200}
+{"utc":"2027-01-02T06:47:15.627757+00:00","free":28455129088,"kind":"DGGS DTM","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":6198,"status":200}
+{"utc":"2027-01-02T06:48:36.295209+00:00","free":26365272064,"kind":"DGGS CRS","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":5724,"status":200}
+{"utc":"2027-01-02T06:48:38.788881+00:00","free":26368933888,"kind":"DGGS CRS","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":12902,"status":200}
+{"utc":"2027-01-02T06:48:44.409484+00:00","free":26283327488,"kind":"TNM DEM","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":718,"status":200}
+{"utc":"2027-01-02T06:50:13.920735+00:00","free":26186588160,"kind":"TNM DEM","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":718,"status":200}
+{"stage":"end","before":{"utc":"2027-01-02T06:50:30.635293+00:00","free":28249509888},"after":{"utc":"2027-01-02T06:50:30.648743+00:00","free":28252790784},"removed_bytes":3313664,"paths":10}

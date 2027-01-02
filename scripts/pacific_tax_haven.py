@@ -68,11 +68,13 @@ from urllib3.util import Retry
 if __package__:
     from .view_fields import VIEW_CARRY
     from . import shards
+    from .land_classes import possession_rights
     from .listings_update import locked_listings
     from .ca_signals import FOREIGN as CA_FOREIGN, signals
 else:
     from view_fields import VIEW_CARRY
     import shards
+    from land_classes import possession_rights
     from listings_update import locked_listings
     from ca_signals import FOREIGN as CA_FOREIGN, signals
 
@@ -1359,7 +1361,7 @@ def casa_page(soup, url):
                      tp=kind[0], t=kind[1], price=price, beds=int(float(beds)) if beds else None,
                      living_m2=None if kind[0] == "land" else living, plot_m2=plot or (living if kind[0] == "land" else None),
                      town=town.title() if town.isupper() else town, region=prov,
-                     desc=blurb(ld.get("description")),
+                     desc=blurb(ld.get("description")), rop=possession_rights(title, ld.get("description")),
                      imgs=imgs[:10], places=(addr, title, prov))
 
 # ---------------------------------------------------------------- Nicaragua: RE/MAX
@@ -1779,6 +1781,7 @@ def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery,
         if individual_lot_price(title, detail, price[0], plot, price_text):
             plot = None
     return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
+                     rop=cf == "Panama" and possession_rights(title, overview),
                      places=(town, region), lat=lat, lon=lon, price=price, plot_m2=plot,
                      tp=tp, t=label, beds=int(bed[0]) if bed else None, imgs=imgs, desc=desc)
 
@@ -2046,6 +2049,8 @@ def to_row(key, c, today):
     if key in ESTATES and plot:
         sig, km = signals(c["title"] + " " + row["desc"], row["lat"], row["lon"], row["ac"], cf)
         if len(sig) >= 2: row.update(ca_signals=sig, pacific_km=km)
+    if cf == "Panama" and c.get("rop"):
+        row["tenure"] = "rights of possession"
     if c.get("side"): row["coast_side"] = c["side"]
     return row
 
@@ -2077,6 +2082,8 @@ def merge(path, fresh, today, dest=None):
                 new[row["u"]] = prev; continue
             if prev:
                 row["first_seen"] = prev.get("first_seen") or today
+                if cf == "Panama" and prev.get("tenure_verified"):
+                    row.update(tenure=prev["tenure"], tenure_verified=True)
                 if prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
                     for k in CARRY:
                         if k in prev: row[k] = prev[k]

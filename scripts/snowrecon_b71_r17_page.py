@@ -100,7 +100,13 @@ def plan(z, x, t):
     )
 
 
-def render(z):
+def render(data):
+    from snowrecon_dossiers import navigation
+
+    return navigation(P.with_suffix(".html"), _render(data))
+
+
+def _render(z):
     rank = z["ranked"]
     x = z["rows"][rank[0]]
     t = z["proofs"][dict(x["proof"])[x["best"]]]

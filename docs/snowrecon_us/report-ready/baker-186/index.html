@@ -33,24 +33,27 @@ summary{padding:.7em 0;cursor:pointer;font-weight:bold}li{margin-bottom:.55em}
 </section>
 <section>
 <h2>Title, conservation and sale</h2>
-<p>Patent reservations, deed and exchange limits remain unknown. The GLO API required authorization and the forest project page denied access. The mapped BLM acquisition and right-of-way layers returned no local records. Oregon’s state land inventory returned no features in the 2 km search envelope. Neither result establishes ownership or access.</p>
-<p>NCED, PAD-US and ORBIC mapped 0 m² of easements on each retained lot and 0 m along each track. County restrictions are unknown. Map gaps cannot rule out unrecorded or missing interests. No listing established sale status.</p>
+<p>Patent reservations, deed and exchange limits remain unknown. The corrected GLO section 28 request also returned HTTP 401 and the forest project page denied access. The mapped BLM acquisition and right-of-way layers returned no local records. Oregon’s state land inventory returned no features in the 2 km search envelope. Neither result establishes ownership or access.</p>
+<p>NCED, PAD-US and ORBIC mapped 0 m² of easements on each retained lot and 0 m along each track. County restrictions are unknown. Map gaps cannot rule out unrecorded or missing interests. On 2 January 2027 the readable RMLS and Zillow pages had no exact lot identifier match. Sale status remains unknown.</p>
 </section>
 <section>
 <h2>Winter approach</h2>
 <p>The measured stop is 75.924843 m from a TIGER local road. Oregon’s All Public Roads inventory maps a Wallowa-Whitman segment 51.591244 m away. Neither gap is a route or a documented right. Public passage and winter service remain unknown.</p>
-<p>The separate TIGER network check follows 15.017 km from the mapped road to a highway-class line. Agency overlap within 20 m is a proximity check. Both federal road services timed out twice. Baker County prioritizes collectors and school routes and excludes private drives. No source established plowing or snowmobile authorization for this approach.</p>
+<p>The separate TIGER network check follows 15.017 km from the mapped road to a highway-class line. Agency overlap within 20 m is a proximity check. The EDW and MVUM retries failed. ODOT district 13 covers the approach. Only the final segment meets a mapped maintenance line (unit 5301, highway 410). Road-of-record status, winter service level and over-snow designations remain unknown. Baker County prioritizes collectors and school routes and excludes private drives. No source established plowing or snowmobile authorization for this approach.</p>
 <details><summary>Approach segments</summary><ol id="segments"></ol></details>
 </section>
 <section>
 <h2>Avalanche review: unresolved</h2>
-<p>Both tracks avoid sustained terrain over 35°. The D8 flow screen found 1,820 m² of potential source terrain entering the 50 m descent corridor. The steepest source is 49.649364°. The highest source drops 16.914795 m to the corresponding return point. The archived summary does not locate individual cells. Segment-specific source slope, aspect and entry drop remain unknown.</p>
+<p>Both tracks avoid sustained terrain over 35°. The D8 flow screen found 1,820 m² of potential source terrain entering the 50 m descent corridor. The steepest source is 49.649364°. The highest source drops 16.914795 m to the corresponding return point. The native replay recovered every source cell. The drop to the first cell inside the corridor can be zero when the source is already inside.</p>
+<details><summary>Source terrain by descent segment</summary>
+<p>Measured along the descent to the nearest point from the D8 entry. Aspect is a circular mean clockwise from north. Canopy uses approximately 30 m USFS pixels sampled at the source cells.</p><ol id="exposure"></ol></details><p>These are potential flow connections, not mapped avalanche paths.</p>
 <p>The <a href="https://wallowaavalanchecenter.org/forecasts/#/elkhorns">Elkhorns forecast zone</a> covers both tracks. Forecast coverage does not establish avalanche safety or mapped paths.</p>
 <details><summary>USFS tree cover along each track</summary><p>Approximate 30 m canopy samples within 50 m of each segment. These describe the corridor, not individual source cells.</p><ol id="canopy"></ol></details>
 </section>
 <section>
 <h2>Summit · prepared (not yet reported)</h2>
-<p>Photo and summit unknown. The native maximum is 2,437.363525 m. Its coordinates were not archived. GNIS places Wind Creek Peak 2,611.20 m from the route head. That distance cannot identify the summit above the high cell. Several photo searches failed, so no image is attributed.</p>
+<p>Mount Ruth (2,603 m) is a possible view 6.12 km northwest of the high cell at 44.847962°, −118.188805° (2,437.36 m). Columbia Hill is closer and its modeled obstruction of 0.20 m is too small to settle visibility. Photo availability is unknown because some sources returned errors.</p>
+<p><a href="https://www.openstreetmap.org/node/357287407">Mount Ruth elevation · © OpenStreetMap contributors</a> · <a href="peak.json">GNIS distance and bearing</a></p>
 <details><summary>Dated sources and limitations</summary><ul id="sources"></ul></details>
 <a href="evidence.json">Download the measurements and source log</a>
 </section>
@@ -74,5 +77,6 @@ for(const [i,v] of d.options.entries()){
 for(const v of d.neighbors)add('ring',v.lot+' / '+v.neighbor+' · '+v.class+' · '+v.edge_m+' m')
 for(const v of d.access.segments)add('segments',(v.tiger||'Gap')+' · '+v.m.toFixed(2)+' m · '+(Object.keys(v.inventory_within_20m||{}).join(' / ')||'agency unknown')+' nearby · '+v.right+' · winter unknown')
 for(const [k,rows] of Object.entries(d.canopy))for(const v of rows)add('canopy',k+' · '+v.start_m+'–'+(v.start_m+v.length_m).toFixed(1)+' m · '+v.canopy_pct_mean.toFixed(1)+'% mean cover')
-for(const v of d.http)add('sources',v.utc.slice(0,10)+' · '+v.tag+' · '+v.host+' · HTTP '+v.status)
+for(const v of d.sourceSegments)add('exposure',v.start_m+'–'+v.end_m.toFixed(2)+' m · '+v.area_m2+' m² · slope '+v.slope_deg[0].toFixed(2)+'–'+v.slope_deg[2].toFixed(2)+'° · aspect '+v.aspect_mean_deg.toFixed(1)+'° · mean canopy '+v.canopy_pct[1].toFixed(1)+'% · entry drop '+v.source_to_entry_m[0].toFixed(2)+'–'+v.source_to_entry_m[2].toFixed(2)+' m')
+for(const v of [...d.http,...d.followup.requests])add('sources',v.utc.slice(0,10)+' · '+v.tag+' · '+v.host+' · HTTP '+v.status)
 </script></body></html>

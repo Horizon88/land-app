@@ -1,0 +1,50 @@
+{
+  "stage": "prepared (not yet reported)",
+  "native_high_cell": {
+    "lonlat": [
+      -118.18880467409404,
+      44.84796206057845
+    ],
+    "epsg": 26911,
+    "xy": [
+      406056.49966570165,
+      4966748.499991176
+    ],
+    "row": 1329,
+    "column": 1716,
+    "transform": [
+      1.0,
+      0.0,
+      404339.99966570165,
+      0.0,
+      -1.0,
+      4968077.999991176
+    ],
+    "equal_maxima": 1,
+    "elevation_m": 2437.363525390625,
+    "inside": true
+  },
+  "peak": {
+    "gnis": "1126378",
+    "summit": "Mount Ruth",
+    "point": [
+      -118.2314463,
+      44.8939324
+    ],
+    "bearing_deg": 326.6059550705778,
+    "distance_m": 6119.8978753111305,
+    "profile": {
+      "source": "Terrarium z12",
+      "ground_m": 2616.1484375,
+      "obstruction_m": 0.0
+    },
+    "association": "possible",
+    "elevation_m": 2603.0,
+    "osm": "357287407"
+  },
+  "association": "possible",
+  "status": "unknown",
+  "photos": [],
+  "basis": "From the native high cell at 44.847962°, −118.188805° (2,437.36 m). Nearest uphill GNIS summit with a clear modeled profile. Elevation from OpenStreetMap.",
+  "reason": "Columbia Hill is closer. Its 0.20 m modeled obstruction is below terrain precision. Visibility remains uncertain. Photo searches returned errors."
+}
