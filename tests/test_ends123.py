@@ -7,6 +7,8 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
+from test_dossier_link_precedence import AUDIT82_LINKS
+
 with patch.object(sys, "path", [str(Path("scripts").resolve()), *sys.path]):
     import snowrecon_ends123 as lane
     from check_snowrecon_story import safe
@@ -134,6 +136,7 @@ def test_budget_and_registration():
         )
         new = lane.read(path)
         if name == "targets":
+            old["parcels"].update(AUDIT82_LINKS)
             for group, entries in old.items():
                 assert all(new[group][k] == v for k, v in entries.items())
         else:

@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 import pytest
 
+from test_dossier_link_precedence import AUDIT82_LINKS
+
 with patch.object(sys, "path", [str(Path("scripts").resolve()), *sys.path]):
     import snowrecon_residue124 as r
     from check_snowrecon_story import safe
@@ -134,6 +136,8 @@ def test_evidence():
             )
         )
         after = r.read(path)
+        if k == "targets":
+            before["parcels"].update(AUDIT82_LINKS)
         for group, v in before.items():
             if k == "reports":
                 assert after[group] == v
