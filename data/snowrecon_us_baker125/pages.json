@@ -1,0 +1,189 @@
+{
+  "County": {
+    "url": "https://www.bakercountyor.gov/",
+    "characters": 3393,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "Planning": "unknown",
+  "SOS": {
+    "url": "https://sos.oregon.gov/business/Pages/find.aspx",
+    "characters": 3875,
+    "terms": {
+      "ski": 1,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "planning index": {
+    "url": "https://www.bakercountyor.gov/planning/planning.html",
+    "characters": 11829,
+    "terms": {
+      "ski": 0,
+      "subdivision": 1,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "registry index": {
+    "url": "https://sos.oregon.gov/business/public-Information-data/Pages/active-business-registration-search.aspx",
+    "characters": 3921,
+    "terms": {
+      "ski": 1,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "adopted zoning": {
+    "url": "https://www.bakercountyor.gov/planning/newzoningordinances.html",
+    "characters": 3785,
+    "terms": {
+      "ski": 0,
+      "subdivision": 1,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "subdivision": {
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_290_subdivisons.pdf",
+    "characters": 26674,
+    "terms": {
+      "ski": 0,
+      "subdivision": 67,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "forest": {
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_430_primary_forest_zone.pdf",
+    "characters": 699,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "special districts": {
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_540_Special_Zoning_Districts.pdf",
+    "characters": 28035,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 1,
+      "exchange": 0
+    }
+  },
+  "development": {
+    "url": "https://www.bakercountyor.gov/planning/zoning/chapter_230_planned_unit_development.pdf",
+    "characters": 24687,
+    "terms": {
+      "ski": 1,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "USFS projects": "unknown",
+  "DSL": "unknown",
+  "county roads": {
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "characters": 9177,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 2,
+      "winter": 0,
+      "snow": 16,
+      "exchange": 0
+    }
+  },
+  "ODOT winter": "unknown",
+  "ODOT": {
+    "url": "https://www.oregon.gov/odot/maintenance/pages/index.aspx",
+    "characters": 2442,
+    "terms": {
+      "ski": 1,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 1,
+      "snow": 1,
+      "exchange": 0
+    }
+  },
+  "OSV": "unknown",
+  "county listing": "unknown",
+  "area listing": "unknown",
+  "WAC": {
+    "url": "https://wallowaavalanchecenter.org/",
+    "characters": 5267,
+    "terms": {
+      "ski": 4,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 4,
+      "snow": 8,
+      "exchange": 0
+    }
+  },
+  "WAC forecast": {
+    "url": "https://wallowaavalanchecenter.org/forecasts/",
+    "characters": 1059,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  },
+  "ODOT winter program": {
+    "url": "https://www.oregon.gov/odot/Maintenance/Pages/Environmental-Programs.aspx",
+    "characters": 13445,
+    "terms": {
+      "ski": 1,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 8,
+      "snow": 5,
+      "exchange": 0
+    }
+  },
+  "county map": {
+    "url": "https://www.bakercountyor.gov/map/map.html",
+    "characters": 1974,
+    "terms": {
+      "ski": 0,
+      "subdivision": 0,
+      "resort": 0,
+      "winter": 0,
+      "snow": 0,
+      "exchange": 0
+    }
+  }
+}

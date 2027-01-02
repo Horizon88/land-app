@@ -1,0 +1,452 @@
+[
+  {
+    "lot": "B02035",
+    "neighbor": "B02031",
+    "edge_m": 2103.4574171234767,
+    "prior_same": true,
+    "to_stop_m": 596.8439327241085,
+    "to_track_m": 596.5975943168143,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02030",
+    "edge_m": 9993.866533956212,
+    "prior_same": null,
+    "to_stop_m": 137.12775878681745,
+    "to_track_m": 21.23546659608199,
+    "class": "public"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02067",
+    "edge_m": 1446.3405246408302,
+    "prior_same": true,
+    "to_stop_m": 1338.005088200873,
+    "to_track_m": 1338.005088200873,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02051",
+    "edge_m": 687.8164653558939,
+    "prior_same": true,
+    "to_stop_m": 840.8525414996958,
+    "to_track_m": 840.8525414996958,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02061",
+    "edge_m": 33.39741366346229,
+    "prior_same": true,
+    "to_stop_m": 1613.3382627962403,
+    "to_track_m": 1613.3382627962403,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02037",
+    "edge_m": 81.92026000931016,
+    "prior_same": null,
+    "to_stop_m": 595.6614834145173,
+    "to_track_m": 364.818435777816,
+    "class": "public"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02070",
+    "edge_m": 934.6995282690065,
+    "prior_same": null,
+    "to_stop_m": 1001.4937398547393,
+    "to_track_m": 1001.4937398547393,
+    "class": "public"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02052",
+    "edge_m": 746.1941709758231,
+    "prior_same": null,
+    "to_stop_m": 925.2016888480829,
+    "to_track_m": 925.2016888480829,
+    "class": "public"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02036",
+    "edge_m": 167.3916620987805,
+    "prior_same": false,
+    "to_stop_m": 595.6614834145173,
+    "to_track_m": 514.1339471997998,
+    "class": "other"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02071",
+    "edge_m": 128.82963762926434,
+    "prior_same": true,
+    "to_stop_m": 993.25113678118,
+    "to_track_m": 993.25113678118,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02107",
+    "edge_m": 49.949803803505944,
+    "prior_same": true,
+    "to_stop_m": 1590.6187171618567,
+    "to_track_m": 1590.6187171618567,
+    "class": "same block"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02039",
+    "edge_m": 213.64469344488558,
+    "prior_same": false,
+    "to_stop_m": 792.0484094423929,
+    "to_track_m": 327.2696617090431,
+    "class": "other"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02069",
+    "edge_m": 15.148366248327036,
+    "prior_same": false,
+    "to_stop_m": 1586.4143870509786,
+    "to_track_m": 1586.4143870509786,
+    "class": "other"
+  },
+  {
+    "lot": "B02035",
+    "neighbor": "B02038",
+    "edge_m": 3392.664055682754,
+    "prior_same": null,
+    "to_stop_m": 238.28099702539745,
+    "to_track_m": 224.15337621443146,
+    "class": "public"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02099",
+    "edge_m": 50.420307145389025,
+    "prior_same": false,
+    "to_stop_m": 1611.8004838370482,
+    "to_track_m": 1611.8004838370482,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02104",
+    "edge_m": 28.01236336339915,
+    "prior_same": false,
+    "to_stop_m": 1609.4721191460285,
+    "to_track_m": 1609.4721191460285,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02103",
+    "edge_m": 22.29617455961834,
+    "prior_same": false,
+    "to_stop_m": 1615.7332176178052,
+    "to_track_m": 1615.7332176178052,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02155",
+    "edge_m": 22.695897335647885,
+    "prior_same": null,
+    "to_stop_m": 1555.2792825337792,
+    "to_track_m": 1555.2792825337792,
+    "class": "unknown"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02050",
+    "edge_m": 501.62996137817606,
+    "prior_same": true,
+    "to_stop_m": 784.3810024514861,
+    "to_track_m": 772.0482909736148,
+    "class": "same block"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02030",
+    "edge_m": 920.3023364413039,
+    "prior_same": null,
+    "to_stop_m": 137.12775878681745,
+    "to_track_m": 21.23546659608199,
+    "class": "public"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02097",
+    "edge_m": 15.258794186028828,
+    "prior_same": false,
+    "to_stop_m": 1580.1804614133537,
+    "to_track_m": 1580.1804614133537,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02049",
+    "edge_m": 1938.8195180602625,
+    "prior_same": true,
+    "to_stop_m": 1179.2878766354756,
+    "to_track_m": 1177.955222543355,
+    "class": "same block"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02095",
+    "edge_m": 336.0223734526505,
+    "prior_same": false,
+    "to_stop_m": 1398.2410970163903,
+    "to_track_m": 1398.2410970163903,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02096",
+    "edge_m": 30.40585747526162,
+    "prior_same": false,
+    "to_stop_m": 1542.6869643275882,
+    "to_track_m": 1542.6869643275882,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02105",
+    "edge_m": 48.952296166713936,
+    "prior_same": true,
+    "to_stop_m": 1597.2104839029264,
+    "to_track_m": 1597.2104839029264,
+    "class": "same block"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02035",
+    "edge_m": 2103.457417123477,
+    "prior_same": true,
+    "to_stop_m": 0.0,
+    "to_track_m": 0.0,
+    "class": "same block"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02098",
+    "edge_m": 18.003402456107626,
+    "prior_same": false,
+    "to_stop_m": 1594.6771263896896,
+    "to_track_m": 1594.6771263896896,
+    "class": "other"
+  },
+  {
+    "lot": "B02031",
+    "neighbor": "B02069",
+    "edge_m": 78.80175076054073,
+    "prior_same": false,
+    "to_stop_m": 1586.4143870509786,
+    "to_track_m": 1586.4143870509786,
+    "class": "other"
+  },
+  {
+    "lot": "B02049",
+    "neighbor": "B02031",
+    "edge_m": 1938.8195180602622,
+    "prior_same": true,
+    "to_stop_m": 596.8439327241085,
+    "to_track_m": 596.5975943168143,
+    "class": "same block"
+  },
+  {
+    "lot": "B02049",
+    "neighbor": "B02030",
+    "edge_m": 4765.703313166724,
+    "prior_same": null,
+    "to_stop_m": 137.12775878681745,
+    "to_track_m": 21.23546659608199,
+    "class": "public"
+  },
+  {
+    "lot": "B02050",
+    "neighbor": "B02031",
+    "edge_m": 501.62996137817606,
+    "prior_same": true,
+    "to_stop_m": 596.8439327241085,
+    "to_track_m": 596.5975943168143,
+    "class": "same block"
+  },
+  {
+    "lot": "B02050",
+    "neighbor": "B02030",
+    "edge_m": 2728.552368707446,
+    "prior_same": null,
+    "to_stop_m": 137.12775878681745,
+    "to_track_m": 21.23546659608199,
+    "class": "public"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02061",
+    "edge_m": 1011.7333108734414,
+    "prior_same": true,
+    "to_stop_m": 1613.3382627962403,
+    "to_track_m": 1613.3382627962403,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B04405",
+    "edge_m": 161.93097376936376,
+    "prior_same": true,
+    "to_stop_m": 2724.0071556550633,
+    "to_track_m": 2724.0071556550633,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02068",
+    "edge_m": 577.0605532351223,
+    "prior_same": true,
+    "to_stop_m": 2160.929755078924,
+    "to_track_m": 2160.929755078924,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02065",
+    "edge_m": 1186.9596199023197,
+    "prior_same": true,
+    "to_stop_m": 1621.3241111563748,
+    "to_track_m": 1621.3241111563748,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B04404",
+    "edge_m": 32.7844490574665,
+    "prior_same": null,
+    "to_stop_m": 2599.7935126779,
+    "to_track_m": 2599.7935126779,
+    "class": "public"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02035",
+    "edge_m": 1446.34052464083,
+    "prior_same": true,
+    "to_stop_m": 0.0,
+    "to_track_m": 0.0,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02066",
+    "edge_m": 310.3735145055943,
+    "prior_same": null,
+    "to_stop_m": 2419.5360244167077,
+    "to_track_m": 2419.5360244167077,
+    "class": "public"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B04406",
+    "edge_m": 263.4502354290571,
+    "prior_same": true,
+    "to_stop_m": 2682.3762498542433,
+    "to_track_m": 2682.3762498542433,
+    "class": "same block"
+  },
+  {
+    "lot": "B02067",
+    "neighbor": "B02069",
+    "edge_m": 540.7670037536791,
+    "prior_same": false,
+    "to_stop_m": 1586.4143870509786,
+    "to_track_m": 1586.4143870509786,
+    "class": "other"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02062",
+    "edge_m": 210.93370830685376,
+    "prior_same": true,
+    "to_stop_m": 2044.9614292828269,
+    "to_track_m": 2044.9614292828269,
+    "class": "same block"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02063",
+    "edge_m": 465.23960223318727,
+    "prior_same": false,
+    "to_stop_m": 2255.017505488362,
+    "to_track_m": 2255.017505488362,
+    "class": "other"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02030",
+    "edge_m": 805.8050374292849,
+    "prior_same": null,
+    "to_stop_m": 137.12775878681745,
+    "to_track_m": 21.23546659608199,
+    "class": "public"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02067",
+    "edge_m": 1011.7333108734413,
+    "prior_same": true,
+    "to_stop_m": 1338.005088200873,
+    "to_track_m": 1338.005088200873,
+    "class": "same block"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02172",
+    "edge_m": 386.02377500231114,
+    "prior_same": null,
+    "to_stop_m": 2338.093779817467,
+    "to_track_m": 2338.093779817467,
+    "class": "unknown"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02035",
+    "edge_m": 33.39741366346229,
+    "prior_same": true,
+    "to_stop_m": 0.0,
+    "to_track_m": 0.0,
+    "class": "same block"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02066",
+    "edge_m": 835.2436995522884,
+    "prior_same": null,
+    "to_stop_m": 2419.5360244167077,
+    "to_track_m": 2419.5360244167077,
+    "class": "public"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02064",
+    "edge_m": 448.097466112594,
+    "prior_same": false,
+    "to_stop_m": 2475.540012677658,
+    "to_track_m": 2475.540012677658,
+    "class": "other"
+  },
+  {
+    "lot": "B02061",
+    "neighbor": "B02060",
+    "edge_m": 161.8881397754409,
+    "prior_same": false,
+    "to_stop_m": 2027.1617117663486,
+    "to_track_m": 2027.1617117663486,
+    "class": "other"
+  }
+]
