@@ -1,0 +1,1125 @@
+[
+  {
+    "tag": "extent 41001",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:38:08.833729+00:00",
+    "free": 20204679168,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 783322
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      0,
+      262143
+    ],
+    "utc": "2027-01-02T08:39:03.390768+00:00",
+    "free": 22242582528,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 262144
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      30848472,
+      32746372
+    ],
+    "utc": "2027-01-02T08:39:05.280313+00:00",
+    "free": 22236221440,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1897901
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      36649699,
+      39225167
+    ],
+    "utc": "2027-01-02T08:39:06.279012+00:00",
+    "free": 22241218560,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 2575469
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      41759701,
+      42268625
+    ],
+    "utc": "2027-01-02T08:39:06.809878+00:00",
+    "free": 22238470144,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 508925
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      44297643,
+      44350762
+    ],
+    "utc": "2027-01-02T08:39:07.083126+00:00",
+    "free": 22237802496,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      46097356,
+      46150475
+    ],
+    "utc": "2027-01-02T08:39:07.333364+00:00",
+    "free": 22236672000,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      47872710,
+      47925829
+    ],
+    "utc": "2027-01-02T08:39:07.585187+00:00",
+    "free": 22236614656,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      49594412,
+      49647531
+    ],
+    "utc": "2027-01-02T08:39:07.838715+00:00",
+    "free": 22236655616,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      50420765,
+      50473884
+    ],
+    "utc": "2027-01-02T08:39:08.092460+00:00",
+    "free": 22236569600,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      51193590,
+      51385260
+    ],
+    "utc": "2027-01-02T08:39:08.366102+00:00",
+    "free": 22236508160,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 191671
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      0,
+      262143
+    ],
+    "utc": "2027-01-02T08:39:09.352630+00:00",
+    "free": 22242127872,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 262144
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      60157136,
+      60210255
+    ],
+    "utc": "2027-01-02T08:39:09.725817+00:00",
+    "free": 22241849344,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 53120
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      61728719,
+      62158586
+    ],
+    "utc": "2027-01-02T08:39:10.068769+00:00",
+    "free": 22241857536,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 429868
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      65978023,
+      70259099
+    ],
+    "utc": "2027-01-02T08:39:10.325651+00:00",
+    "free": 22241394688,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4281077
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      75038987,
+      79385221
+    ],
+    "utc": "2027-01-02T08:39:10.885539+00:00",
+    "free": 22236966912,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4346235
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      84369944,
+      88688283
+    ],
+    "utc": "2027-01-02T08:39:11.515744+00:00",
+    "free": 22232600576,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4318340
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      93649980,
+      98109798
+    ],
+    "utc": "2027-01-02T08:39:12.060885+00:00",
+    "free": 22228418560,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4459819
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      103208723,
+      107854618
+    ],
+    "utc": "2027-01-02T08:39:12.660704+00:00",
+    "free": 22222864384,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4645896
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      113610232,
+      118253726
+    ],
+    "utc": "2027-01-02T08:39:13.338323+00:00",
+    "free": 22218145792,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4643495
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      124312630,
+      128859570
+    ],
+    "utc": "2027-01-02T08:39:13.922658+00:00",
+    "free": 22212554752,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4546941
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      135404434,
+      139987902
+    ],
+    "utc": "2027-01-02T08:39:14.747529+00:00",
+    "free": 22207856640,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 4583469
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_UpperJohnDay_2020_A20/TIFF/USGS_1M_11_x40y497_OR_UpperJohnDay_2020_A20.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      0,
+      262143
+    ],
+    "utc": "2027-01-02T08:39:16.581129+00:00",
+    "free": 22240727040,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 262144
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_UpperJohnDay_2020_A20/TIFF/USGS_1M_11_x40y497_OR_UpperJohnDay_2020_A20.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      30773679,
+      33255972
+    ],
+    "utc": "2027-01-02T08:39:16.891250+00:00",
+    "free": 22240444416,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 2482294
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_UpperJohnDay_2020_A20/TIFF/USGS_1M_11_x40y497_OR_UpperJohnDay_2020_A20.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      35556354,
+      38789688
+    ],
+    "utc": "2027-01-02T08:39:17.299788+00:00",
+    "free": 22237925376,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 3233335
+  },
+  {
+    "tag": "GNIS Oregon",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_OR_Text.zip",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:00.744441+00:00",
+    "free": 24359088128,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1925719
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/703/1475.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:03.581257+00:00",
+    "free": 24358899712,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 137158
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/703/1476.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:08.684590+00:00",
+    "free": 24352346112,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 137645
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/702/1475.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:13.794805+00:00",
+    "free": 24303435776,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 133227
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/704/1475.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:18.904925+00:00",
+    "free": 24303104000,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 138267
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/704/1476.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:24.007868+00:00",
+    "free": 24302604288,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 138884
+  },
+  {
+    "tag": "profile",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/703/1474.png",
+    "host": "s3.amazonaws.com",
+    "span": null,
+    "utc": "2027-01-02T08:40:29.110855+00:00",
+    "free": 24302395392,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 136793
+  },
+  {
+    "tag": "OSM peaks",
+    "url": "https://overpass-api.de/api/interpreter",
+    "host": "overpass-api.de",
+    "span": null,
+    "utc": "2027-01-02T08:40:29.562749+00:00",
+    "free": 24302141440,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "canopy",
+    "url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage",
+    "host": "imagery.geoplatform.gov",
+    "span": null,
+    "utc": "2027-01-02T08:41:33.406061+00:00",
+    "free": 26430492672,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 17544
+  },
+  {
+    "tag": "OSM Columbia Hill",
+    "url": "https://api.openstreetmap.org/api/0.6/map",
+    "host": "api.openstreetmap.org",
+    "span": null,
+    "utc": "2027-01-02T08:41:46.536445+00:00",
+    "free": 26440151040,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 61985
+  },
+  {
+    "tag": "OSM Red Mountain",
+    "url": "https://api.openstreetmap.org/api/0.6/map",
+    "host": "api.openstreetmap.org",
+    "span": null,
+    "utc": "2027-01-02T08:41:51.646129+00:00",
+    "free": 26440065024,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 53539
+  },
+  {
+    "tag": "OSM Mount Ruth",
+    "url": "https://api.openstreetmap.org/api/0.6/map",
+    "host": "api.openstreetmap.org",
+    "span": null,
+    "utc": "2027-01-02T08:41:56.751236+00:00",
+    "free": 26439766016,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59255
+  },
+  {
+    "tag": "OSM Rock Creek Butte",
+    "url": "https://api.openstreetmap.org/api/0.6/map",
+    "host": "api.openstreetmap.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:01.861376+00:00",
+    "free": 25599344640,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 193571
+  },
+  {
+    "tag": "OSM Elkhorn Peak",
+    "url": "https://api.openstreetmap.org/api/0.6/map",
+    "host": "api.openstreetmap.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:06.963549+00:00",
+    "free": 24352632832,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 192410
+  },
+  {
+    "tag": "Commons Mount Ruth",
+    "url": "https://commons.wikimedia.org/w/api.php",
+    "host": "commons.wikimedia.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:08.322684+00:00",
+    "free": 24352583680,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 433
+  },
+  {
+    "tag": "Openverse Mount Ruth",
+    "url": "https://api.openverse.org/v1/images/",
+    "host": "api.openverse.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:08.958854+00:00",
+    "free": 24352423936,
+    "status": 429,
+    "retry_after": "26538",
+    "bytes": 0
+  },
+  {
+    "tag": "Peakbagger Mount Ruth",
+    "url": "https://www.peakbagger.com/search.aspx",
+    "host": "www.peakbagger.com",
+    "span": null,
+    "utc": "2027-01-02T08:42:10.283144+00:00",
+    "free": 24352514048,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "SummitPost Mount Ruth",
+    "url": "https://www.summitpost.org/search",
+    "host": "www.summitpost.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:10.718650+00:00",
+    "free": 24352493568,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "Flickr Mount Ruth",
+    "url": "https://www.flickr.com/search/",
+    "host": "www.flickr.com",
+    "span": null,
+    "utc": "2027-01-02T08:42:10.989938+00:00",
+    "free": 24352456704,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 445620
+  },
+  {
+    "tag": "USGS Mount Ruth",
+    "url": "https://www.usgs.gov/search",
+    "host": "www.usgs.gov",
+    "span": null,
+    "utc": "2027-01-02T08:42:11.663124+00:00",
+    "free": 24352092160,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 83930
+  },
+  {
+    "tag": "USFS Mount Ruth",
+    "url": "https://www.fs.usda.gov/search",
+    "host": "www.fs.usda.gov",
+    "span": null,
+    "utc": "2027-01-02T08:42:16.791424+00:00",
+    "free": 24349274112,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "Wikimedia title Mount Ruth",
+    "url": "https://commons.wikimedia.org/wiki/Category:Mount_Ruth_(Oregon)",
+    "host": "commons.wikimedia.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:18.673408+00:00",
+    "free": 26586677248,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "Wikipedia Mount Ruth",
+    "url": "https://en.wikipedia.org/wiki/Mount_Ruth_(Oregon)",
+    "host": "en.wikipedia.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:19.030209+00:00",
+    "free": 26685345792,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "Commons geosearch",
+    "url": "https://commons.wikimedia.org/w/api.php",
+    "host": "commons.wikimedia.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:41.361735+00:00",
+    "free": 26434957312,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 80548
+  },
+  {
+    "tag": "Flickr variant",
+    "url": "https://www.flickr.com/search/",
+    "host": "www.flickr.com",
+    "span": null,
+    "utc": "2027-01-02T08:42:43.837577+00:00",
+    "free": 26434916352,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 445372
+  },
+  {
+    "tag": "Flickr area",
+    "url": "https://www.flickr.com/search/",
+    "host": "www.flickr.com",
+    "span": null,
+    "utc": "2027-01-02T08:42:48.947702+00:00",
+    "free": 26433912832,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 602491
+  },
+  {
+    "tag": "Flickr named",
+    "url": "https://www.flickr.com/search/",
+    "host": "www.flickr.com",
+    "span": null,
+    "utc": "2027-01-02T08:42:54.056469+00:00",
+    "free": 26432151552,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 445531
+  },
+  {
+    "tag": "Geograph",
+    "url": "https://www.oregonhikers.org/field_guide/Mount_Ruth",
+    "host": "www.oregonhikers.org",
+    "span": null,
+    "utc": "2027-01-02T08:42:55.547865+00:00",
+    "free": 26431619072,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "BLM media",
+    "url": "https://www.blm.gov/search",
+    "host": "www.blm.gov",
+    "span": null,
+    "utc": "2027-01-02T08:42:55.731118+00:00",
+    "free": 26431610880,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "US National Archives",
+    "url": "https://catalog.archives.gov/search",
+    "host": "catalog.archives.gov",
+    "span": null,
+    "utc": "2027-01-02T08:42:57.606487+00:00",
+    "free": 26431643648,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 5454
+  },
+  {
+    "tag": "GLO corrected",
+    "url": "https://glorecords.blm.gov/Api/Patent/Search",
+    "host": "glorecords.blm.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:21.304550+00:00",
+    "free": 26429239296,
+    "status": 401,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "PLSS",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+    "host": "gis.blm.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:23.026861+00:00",
+    "free": 26429296640,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 33002
+  },
+  {
+    "tag": "acquisitions",
+    "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1/query",
+    "host": "nlsdbpubgis.blm.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:24.115807+00:00",
+    "free": 26429263872,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "rights",
+    "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_LUA_ROW/FeatureServer/0/query",
+    "host": "nlsdbpubgis.blm.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:29.225951+00:00",
+    "free": 26433445888,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "DSL inventory",
+    "url": "https://maps.dsl.state.or.us/arcgis/rest/services/SlisPublic/FeatureServer/0/query",
+    "host": "maps.dsl.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:45:29.779017+00:00",
+    "free": 26433200128,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "ORBIC easements",
+    "url": "https://services.arcgis.com/quVN97tn06YNGj9s/arcgis/rest/services/ORBIC_Stewardship/FeatureServer/1/query",
+    "host": "services.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:31.102827+00:00",
+    "free": 26408628224,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 98
+  },
+  {
+    "tag": "NCED",
+    "url": "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/nced_DO_NOT_DELETE_240308_view/FeatureServer/0/query",
+    "host": "services.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:36.207431+00:00",
+    "free": 26407567360,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 98
+  },
+  {
+    "tag": "county services",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services",
+    "host": "services3.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:36.992578+00:00",
+    "free": 26406244352,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2742
+  },
+  {
+    "tag": "exchange",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:38.129786+00:00",
+    "free": 26405814272,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "OSV",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:43.231482+00:00",
+    "free": 26404634624,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "road",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:48.335521+00:00",
+    "free": 26404044800,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "winter",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:45:53.439631+00:00",
+    "free": 26404032512,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "county policy",
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "host": "www.bakercountyor.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:53.740883+00:00",
+    "free": 26404007936,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 37030
+  },
+  {
+    "tag": "ODOT winter",
+    "url": "https://www.oregon.gov/odot/maintenance/pages/index.aspx",
+    "host": "www.oregon.gov",
+    "span": null,
+    "utc": "2027-01-02T08:45:55.224188+00:00",
+    "free": 26404003840,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 94371
+  },
+  {
+    "tag": "inventory",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:45:56.933779+00:00",
+    "free": 26403987456,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 233044
+  },
+  {
+    "tag": "maintenance",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:46:02.037036+00:00",
+    "free": 26403897344,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 72
+  },
+  {
+    "tag": "district",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/225/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:46:07.143187+00:00",
+    "free": 26403610624,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 301087
+  },
+  {
+    "tag": "EDW",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+    "host": "apps.fs.usda.gov",
+    "span": null,
+    "utc": "2027-01-02T08:46:08.081399+00:00",
+    "free": 26403631104,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "MVUM",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+    "host": "apps.fs.usda.gov",
+    "span": null,
+    "utc": "2027-01-02T08:46:17.007017+00:00",
+    "free": 26399006720,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "listing key join",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:29.185976+00:00",
+    "free": 26398900224,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1049159
+  },
+  {
+    "tag": "listing",
+    "url": "https://rmlscentral.com/",
+    "host": "rmlscentral.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:31.593874+00:00",
+    "free": 26398957568,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 215527
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.sumpteroregonrealestate.com/",
+    "host": "www.sumpteroregonrealestate.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:34.693754+00:00",
+    "free": 26398658560,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.zillow.com/baker-county-or/land/",
+    "host": "www.zillow.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:34.758871+00:00",
+    "free": 26398658560,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 517967
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.realtor.com/realestateandhomes-search/Baker-County_OR/type-land",
+    "host": "www.realtor.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:36.428190+00:00",
+    "free": 26398687232,
+    "status": 429,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "ODOT layers",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:46:36.885543+00:00",
+    "free": 26398666752,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 31631
+  },
+  {
+    "tag": "forest exchanges",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:38.187433+00:00",
+    "free": 26398593024,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 168539
+  },
+  {
+    "tag": "forest vehicle",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:43.290646+00:00",
+    "free": 26398560256,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "OSV maps",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:46:48.400808+00:00",
+    "free": 26398572544,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 59
+  },
+  {
+    "tag": "listing geometry",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:47:06.204996+00:00",
+    "free": 26396913664,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 783322
+  },
+  {
+    "tag": "listing",
+    "url": "https://rmlscentral.com/",
+    "host": "rmlscentral.com",
+    "span": null,
+    "utc": "2027-01-02T08:47:07.818149+00:00",
+    "free": 26396692480,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 215527
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.sumpteroregonrealestate.com/",
+    "host": "www.sumpteroregonrealestate.com",
+    "span": null,
+    "utc": "2027-01-02T08:47:10.725655+00:00",
+    "free": 26395992064,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.zillow.com/baker-county-or/land/",
+    "host": "www.zillow.com",
+    "span": null,
+    "utc": "2027-01-02T08:47:10.728778+00:00",
+    "free": 26395992064,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 518602
+  },
+  {
+    "tag": "units metadata",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:12.399057+00:00",
+    "free": 26395664384,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 14519
+  },
+  {
+    "tag": "unit locate",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:17.509168+00:00",
+    "free": 26395283456,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2018
+  },
+  {
+    "tag": "unit locate",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:22.613507+00:00",
+    "free": 26394247168,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2018
+  },
+  {
+    "tag": "unit locate",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:27.720494+00:00",
+    "free": 26393350144,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2018
+  },
+  {
+    "tag": "unit locate",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:32.821577+00:00",
+    "free": 26392989696,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2018
+  },
+  {
+    "tag": "unit locate",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:47:37.925619+00:00",
+    "free": 26392535040,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "maintenance extent",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/310/query",
+    "host": "gis.odot.state.or.us",
+    "span": null,
+    "utc": "2027-01-02T08:48:04.293610+00:00",
+    "free": 26399232000,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 5003
+  },
+  {
+    "tag": "Wallowa-Whitman exchange index",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "span": null,
+    "utc": "2027-01-02T08:50:00.590669+00:00",
+    "free": 26386247680,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  }
+]

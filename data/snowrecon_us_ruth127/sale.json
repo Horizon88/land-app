@@ -1,0 +1,34 @@
+[
+  {
+    "url": "https://rmlscentral.com/",
+    "host": "rmlscentral.com",
+    "utc": "2027-01-02T09:24:14.514454+00:00",
+    "status": 200,
+    "free": 15469322240,
+    "bytes": 215527,
+    "retry_after": null,
+    "lots": {
+      "B02035": "unknown",
+      "B02031": "unknown",
+      "B02049": "unknown",
+      "B02050": "unknown"
+    },
+    "point_count": 0
+  },
+  {
+    "url": "https://www.zillow.com/baker-county-or/land/",
+    "host": "www.zillow.com",
+    "utc": "2027-01-02T09:24:16.882169+00:00",
+    "status": 200,
+    "free": 15469588480,
+    "bytes": 518018,
+    "retry_after": null,
+    "lots": {
+      "B02035": "unknown",
+      "B02031": "unknown",
+      "B02049": "unknown",
+      "B02050": "unknown"
+    },
+    "point_count": 36
+  }
+]

@@ -67,7 +67,7 @@ const candidates = new Map(),
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   if (!source.startsWith("us-")) continue;
   // Report-local ranks, survey pins and connectors cannot identify parcels.
-  if (/^us-(ut11[345]|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
+  if (/^us-(ut11[345]|ut12[67]|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
     continue;
   for (const row of read("dossiers/" + source + ".json")) {
     const parts = row.label
@@ -131,6 +131,10 @@ for (const row of read("dossiers/b71_r20.json"))
   targets["D-b71_r20-" + row.id] = "dossier-b71_r20";
 for (const row of read("dossiers/b71_r21.json"))
   targets["D-b71_r21-" + row.id] = "dossier-b71_r21";
+for (const row of read("dossiers/b71_r27.json"))
+  targets["D-b71_r27-" + row.id] = "dossier-b71_r27";
+for (const row of read("dossiers/b71_r26.json"))
+  targets["D-b71_r26-" + row.id] = "dossier-b71_r26";
 for (const row of read("dossiers/b71_r25.json"))
   targets["D-b71_r25-" + row.id] = "dossier-b71_r25";
 for (const row of read("dossiers/b71_r24.json"))

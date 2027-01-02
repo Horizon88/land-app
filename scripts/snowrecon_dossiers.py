@@ -13,6 +13,8 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r27": "snowrecon_b71_r27.newSites",
+    "b71_r26": "snowrecon_b71_r26.newSites",
     "b71_r25": "snowrecon_b71_r25.newSites",
     "b71_r24": "snowrecon_b71_r24.newSites",
     "b71_r23": "snowrecon_b71_r23.newSites",
@@ -27,6 +29,8 @@ SOURCES = {
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
     "r172": "rows",
+    "r179": "rows",
+    "r178": "rows",
     "r177": "rows",
     "r176": "rows",
     "r175": "rows",
@@ -127,6 +131,8 @@ SOURCES = {
     "ut123": "@sites",
     "ut124": "@sites",
     "ut125": "@sites",
+    "ut126": "@sites",
+    "ut127": "@sites",
 }
 
 
@@ -276,7 +282,7 @@ def site_index(reports, name="r171"):
         dict(
             id=x["id"],
             plot=x["id"],
-            label="Survey window · " + x["id"][:12],
+            label="Survey window · " + (x["id"] if name == "r179" else x["id"][:12]),
             geometry=dict(type="Point", coordinates=x["point"]),
         )
         for x in data[SOURCES[name]]
@@ -308,6 +314,22 @@ def honshu20(source):
     file, key = source.split(".")
     report = json.loads((DOC / (file + ".json")).read_text())
     extra = []
+    if file == "snowrecon_b71_r27":
+        return [
+            dict(
+                id=r["shape"],
+                label=f'{r["k"]} · {r["shape"][:8]} · Survey',
+                geometry=dict(type="LineString", coordinates=r["attempt"]["line"]),
+            )
+            for r in report["frontier"]
+        ] + [
+            dict(
+                id=h,
+                label=f"15225 · {h[:8]} · Survey",
+                geometry=dict(type="LineString", coordinates=r["lift"]["line"]),
+            )
+            for h, r in report["newSites"].items()
+        ]
     if file == "snowrecon_b71_r21":
         closest = min(
             (r["trial"]["distance"], h, r["trial"]["point"])
@@ -359,7 +381,7 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
-        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24", "b71_r25"):
+        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24", "b71_r25", "b71_r26", "b71_r27"):
             reports[name] = name
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
@@ -368,7 +390,7 @@ def build_us():
         if name == "r172":
             peak_directory(reports)
             continue
-        if name in ("r171", "r173", "r174", "r175", "r176", "r177"):
+        if name in ("r171", "r173", "r174", "r175", "r176", "r177", "r178", "r179"):
             site_index(reports,name)
             continue
         rows = {}

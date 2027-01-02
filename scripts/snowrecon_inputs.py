@@ -202,6 +202,8 @@ R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
 R161 = "docs/snowrecon_r161.json"
+R179 = "docs/snowrecon_r179.json"
+R178 = "docs/snowrecon_r178.json"
 R177 = "docs/snowrecon_r177.json"
 R176 = "docs/snowrecon_r176.json"
 R175 = "docs/snowrecon_r175.json"
@@ -487,6 +489,17 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R179: ((R168, R172, R178, "docs/snowrecon_r167_census.json", "docs/snowrecon_sapporo_verified.json",
+            "scripts/snowrecon_moj2026.json", "docs/snowrecon_r174_ledger.json.gz", "docs/snowrecon_r176_plan.json.gz",
+            *(f"docs/snowrecon_r{n}.json" for n in (144,145,148,149,150,"151_census",152,153,"153_census",154,155,156,159,160,161,162,"162_ledger",163,164)),
+            "scripts/snowrecon_r179_method.md", "scripts/snowrecon_r179.cpp", "scripts/snowrecon_r179_terrain.py",
+            "scripts/snowrecon_r179.py"), "r179.py"),
+    R178: ((R177, R176, R174, "docs/snowrecon_r174_census.json", "docs/snowrecon_r174_ledger.json.gz",
+            "docs/snowrecon_r176_plan.json.gz", "docs/snowrecon_r177_ledger.json.gz",
+            "docs/snowrecon_r178_plan.json.gz", "docs/snowrecon_r178_ledger.json.gz",
+            "scripts/snowrecon_r167_fit.py", "scripts/snowrecon_r177_native.py",
+            "scripts/snowrecon_r178_method.md", "scripts/snowrecon_continuous_return.py",
+            *(f"scripts/snowrecon_r178{s}.py" for s in ("", "_plan", "_lift", "_native", "_return", "_void"))), "r178.py"),
     R177: ((R176, R174, "docs/snowrecon_r174_census.json", "docs/snowrecon_r174_ledger.json.gz",
             "docs/snowrecon_r176_plan.json.gz", "docs/snowrecon_r176_ledger.json.gz",
             "docs/snowrecon_r177_plan.json.gz", "docs/snowrecon_r177_ledger.json.gz",

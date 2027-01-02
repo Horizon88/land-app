@@ -40,7 +40,16 @@ export async function attach(anchor, id) {
   const data = await pending;
   const key = data.aliases[id] || id;
   let row = data.plots[key];
-  if (row?.status === "unknown") {
+  const baker = [
+    "D-us-eor123-16be2be30add1f14",
+    "D-us-eor123-c317beef803617e7",
+    "D-us-eor123-614dfa99fd8a51ea",
+  ].includes(id);
+  if (baker) {
+    const r = await fetch(new URL("../report-ready/baker-186/peak.json", import.meta.url));
+    if (!r.ok) return;
+    row = await r.json();
+  } else if (row?.status === "unknown") {
     retries ??= fetch(new URL("../mt121/photos.json", import.meta.url))
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .catch(() => {
@@ -77,6 +86,7 @@ export async function attach(anchor, id) {
         "°",
     ),
   );
+  if (baker) panel.append(element("div", row.stage));
   if (row.excluded)
     panel.append(element("b", "Not a lead: resort or club land"));
   const sweetGrass = id === "MT-4794AFC2C63919B1" && n.gnis === "783272";
@@ -116,6 +126,28 @@ export async function attach(anchor, id) {
     element("summary", "Summit evidence"),
     element("div", "GNIS " + n.gnis + " · " + row.basis + " · " + row.reason),
   );
+  if (baker)
+    detail.append(
+      link("https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/" + n.gnis, "GNIS summit"),
+      " · ",
+      link("https://www.openstreetmap.org/node/" + n.osm, "Elevation © OpenStreetMap contributors"),
+    );
+  if (baker && row.photo_review) {
+    const { checked, sources } = row.photo_review;
+    detail.append(
+      element("div", "From the high cell · " + n.distance_m.toFixed(3) +
+        " m · " + n.bearing_deg.toFixed(3) + "°"),
+      element("div", "Photo search · " + checked.slice(0, 10) + " UTC"),
+      element("div", "Neither Flickr result shows the Oregon peak. Both describe Mount Rainier in Washington. No Commons file identified Mount Ruth."),
+    );
+    const history = element("details", "");
+    history.append(element("summary", "Search results and errors"));
+    for (const r of sources)
+      history.append(element("p", r.source + " · " +
+        r.utc.slice(0, 19).replace("T", " ") + " UTC · HTTP " + r.status +
+        " · " + r.finding));
+    detail.append(history);
+  }
   if (row.retried)
     detail.append(
       element(
