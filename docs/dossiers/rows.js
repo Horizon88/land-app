@@ -328,7 +328,7 @@ export async function archiveRows(name, read) {
 export async function archive(tab, read, wanted) {
   const name = tab.slice("dossier-".length);
   const unique = await archiveRows(name, read);
-  const report = name === "b71_r27" ? await read("snowrecon_b71_r27.json") : null;
+  const report = ["b71_r27", "b71_r28"].includes(name) ? await read(`snowrecon_${name}.json`) : null;
   const attempts = report && new Map(report.frontier.map(x => [x.shape, x]));
   const start = Math.max(
     0,
@@ -365,6 +365,8 @@ export async function archive(tab, read, wanted) {
           label,
           trial
             ? `Lift miss · ${trial.reason === "pitch" ? "Pitch" : "Cross-slope"} shortfall ${trial.margin}° · Cross-slope ${trial.attempt.cross_deg}° · ${trial.coverage} · Road ${trial.road.exact ? "" : "≤ "}${trial.known} m`
+            : site && name === "b71_r28"
+            ? `Survey pass · ${site.group.length} lots · Native cat route ${site.cat.trace.m.toFixed(1)} m, maximum ${site.cat.trace.peak}° (25° limit) · Return median ${site.trial.median} m · Public road ${site.road.exact ? "" : "≤ "}${site.road.upperM} m · Avalanche exposure warning. Affiliation, winter access, rights and valuation unknown. Not a lead.`
             : site
             ? `Unresolved · ${site.status} · ${site.group.length} lots · Lift trace · Road ${site.road.exact ? "" : "≤ "}${site.road.upperM} m · ${grade ? "Native upper route maximum " + grade + "°" : "Upper route unknown"} · Steep terrain and avalanche exposure warning. Affiliation, winter access, rights and valuation unknown.`
             : name === "b71_r26" && geometry.type === "LineString"

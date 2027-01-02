@@ -10,6 +10,11 @@ def census():
     out = {}
     for k in TOWNS:
         t = read(D / ("graph" + k))
+        t["roadLower"] = read(D / "negative")[k]
+        for j, lower in t["roadLower"].items():
+            assert t["held"][int(j)] == 1
+            if lower <= 1000:
+                t["held"][int(j)] = 2
         t["counts"] = read(D / ("counts" + k))
         assert sum(t["flags"].values()) + len(t["ids"]) == t["whole"]
         assert len(t["held"]) == len(sc["towns"][k]["hashes"])
