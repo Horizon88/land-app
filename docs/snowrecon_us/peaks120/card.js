@@ -104,6 +104,7 @@ export async function attach(anchor, id) {
     element("summary", "Summit evidence"),
     element("div", "GNIS " + n.gnis + " · " + row.basis + " · " + row.reason),
   );
+  if (row.rule10) detail.append(element("div", row.rule10));
   if (sweetGrass)
     detail.append(
       element(
@@ -115,7 +116,6 @@ export async function attach(anchor, id) {
         "Fairview Peak · © OpenStreetMap contributors",
       ),
     );
-  if (row.rule10) detail.append(element("div", row.rule10));
   panel.append(detail);
   anchor.after(panel);
 }
