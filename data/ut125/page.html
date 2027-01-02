@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron · same-owner returns · Forest edges</title>
+<style>
+body{margin:0;background:#edf2f2;color:#133738;font:16px/1.5 system-ui}
+main{max-width:1080px;margin:auto;padding:16px}header{max-width:680px}
+h1,h2{line-height:1.2;letter-spacing:-.03em}h2{font-size:1.2rem}
+a,summary{color:#00625d}small{color:#54646b}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+article{background:white;border-radius:16px;padding:20px;overflow-wrap:anywhere}
+button,select{padding:10px 16px;background:white;border:1px solid #87aaa5;color:inherit;font:inherit;border-radius:12px}
+select{margin:12px 0 20px}footer{display:flex;gap:8px;margin-top:16px}
+button[aria-pressed=true]{background:#095b51;color:white}summary,button{cursor:pointer}details{margin-top:12px}
+</style></head><body>
+<main><header><small>SNOWRECON / 21.25 · UNRANKED SURVEY</small>
+<h1>Iron · same-owner returns</h1>
+<p>The anchor alone carries the return. The larger layouts add no return height. These are terrain reviews only. Rule 10 remains unresolved.</p>
+<p><strong>Access is unverified.</strong> The straight line to a mapped road crosses 722.22 m of another private lot. Winter maintenance and passage are unknown on both segments.</p>
+<details><summary>Public records · 2 January 2027</summary><p>Owner class unknown. A historic federal sale overlaps 2,297.45 m² of the anchor. Deed and exchange limits remain unknown. No easement appeared in the two map searches. No listing appeared in the checked inventory. Neither search establishes absence.</p><p>No direct entity or full postal match among the covered state ski records. Permit distance, indirect control, subdivision clearance and sale status remain unknown.</p></details></header>
+<label>Show <select><option>All</option><option>Anchor</option><option>Earlier</option><option>New</option><option>Pinned</option><option>Keep</option><option>Pass</option></select></label> <output></output>
+<section><!-- cards --></section></main>
+<script>
+const key='snowrecon.ut125', saved=JSON.parse(localStorage.getItem(key)||'{}'), filter=document.querySelector('select');
+const cards=[...document.querySelectorAll('article')];
+function draw(){
+ let count=0;
+ for(const el of cards){
+  const row=saved[el.id]||{}, f=filter.value;
+  el.hidden=!(f==='All'||f===el.dataset.region||(f==='Native'&&el.dataset.kept==='1')||(f==='Pinned'&&row.pin)||f===row.vote);
+  if(!el.hidden)count++;
+  for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent==='Pin'?!!row.pin:row.vote===b.textContent));
+ }
+ document.querySelector('output').value=count+' layouts';
+}
+document.querySelector('section').onclick=e=>{
+ if(!e.target.matches('button'))return;
+ const id=e.target.closest('article').id, row=saved[id]??={}, action=e.target.textContent;
+ if(action==='Pin')row.pin=!row.pin;else row.vote=row.vote===action?'':action;
+ localStorage.setItem(key,JSON.stringify(saved));draw();
+};
+filter.onchange=draw;draw();
+</script></body></html>
