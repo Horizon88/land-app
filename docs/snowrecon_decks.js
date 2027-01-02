@@ -40,6 +40,7 @@ export const regions = {
   'r151':'Hokkaido · Outer band survey',
   'r149':'Hokkaido · Akaigawa road review',
   'otaru-r143':'Hokkaido · Snow and access survey',
+  'r175':'Hokkaido · Sapporo snow survey',
   'r174':'Hokkaido · Cached road corridors',
   'r173':'Hokkaido · Otaru approaches',
   'r171':'Hokkaido · Site index',
@@ -106,6 +107,7 @@ japan.add('r153');
 japan.add('r152');
 japan.add('r151');
 japan.add('otaru-r143');
+japan.add('r175');
 japan.add('r174');
 japan.add('r173');
 japan.add('r171');
@@ -201,6 +203,7 @@ export function register(base,catalog,{readJSON,westernListing,findListing}) {
     }
     if(tab==='r145') return (await import('./snowrecon_r145.js')).cards(readJSON);
     if(tab==='r161') return (await import('./snowrecon_r161.js')).cards(readJSON);
+    if(tab==='r175') return (await import('./snowrecon_r175.js')).cards(readJSON);
     if(tab==='r174') return (await import('./snowrecon_r174.js')).cards(readJSON);
     if(tab==='r173') return (await import('./snowrecon_r173.js')).cards(readJSON);
     if(tab==='r171') return (await import('./snowrecon_r171.js')).cards(readJSON);

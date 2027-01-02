@@ -21,6 +21,7 @@ SOURCES = {
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
     "r172": "rows",
+    "r175": "rows",
     "r174": "rows",
     "r173": "rows",
     "r171": "rows",
@@ -350,7 +351,7 @@ def build_us():
         if name == "r172":
             peak_directory(reports)
             continue
-        if name in ("r171", "r173", "r174"):
+        if name in ("r171", "r173", "r174", "r175"):
             site_index(reports,name)
             continue
         rows = {}
