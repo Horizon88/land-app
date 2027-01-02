@@ -48,7 +48,7 @@ def contacts():
     print(Counter(r["group"] for r in rows))
 
 
-def roads():
+def roads(anchor="A", out=D):
     f = Transformer.from_crs(4326, 32613, always_xy=True).transform
     county = sh.union_all(
         [transform(f, sh.geometry.shape(g)) for _, g in read(W / "roads")]
@@ -106,7 +106,9 @@ def roads():
                 chain.append(
                     dict(
                         classification=(
-                            "A" if r["pidn"] == t.LOTS[0] else "other parcel"
+                            anchor
+                            if r["pidn"] == t.LOTS[["A", "B"].index(anchor)]
+                            else "other parcel"
                         ),
                         length_m=seg.length,
                         from_m=min(line.project(sh.Point(pt)) for pt in seg.coords),
@@ -118,7 +120,7 @@ def roads():
         clip = t.c.base.reg.a.clip(layer, l)
         overlay[name] = l.intersection(clip).length if clip is not None else 0
     save(
-        D / "access.json",
+        out / "access.json",
         dict(
             track_m=line.length,
             county_gap_m=d,
