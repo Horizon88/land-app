@@ -1,5 +1,5 @@
 // The anchor belongs to one render. A delayed response cannot populate the next plot.
-let pending;
+let pending, retries;
 function element(tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -24,7 +24,19 @@ export async function attach(anchor, id) {
       throw err;
     });
   const data = await pending;
-  const row = data.plots[data.aliases[id] || id];
+  const key = data.aliases[id] || id;
+  let row = data.plots[key];
+  if (row?.status === "unknown") {
+    retries ??= fetch(new URL("../mt121/photos.json", import.meta.url))
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => {
+        retries = null;
+        return {};
+      });
+    const retry = (await retries)[key];
+    if (retry?.gnis === row.peak.gnis)
+      row = { ...row, ...retry, retried: true };
+  }
   if (!row || !anchor.isConnected) return;
   const panel = element("section", "");
   panel.className = "snow-metrics";
@@ -69,7 +81,7 @@ export async function attach(anchor, id) {
       a,
       link(photo.url, photo.title),
       " · " + photo.credit + " · ",
-      link(photo.licence, "CC BY 2.0"),
+      link(photo.licence, photo.rights || "CC BY 2.0"),
     );
   }
   if (!row.photos.length)
@@ -86,6 +98,16 @@ export async function attach(anchor, id) {
     element("summary", "Summit evidence"),
     element("div", "GNIS " + n.gnis + " · " + row.basis + " · " + row.reason),
   );
+  if (row.retried)
+    detail.append(
+      element(
+        "div",
+        "Photo retry · " +
+          Object.entries(row.search)
+            .map(([source, result]) => source + " " + result)
+            .join(" · "),
+      ),
+    );
   if (row.rule10) detail.append(element("div", row.rule10));
   panel.append(detail);
   anchor.after(panel);
