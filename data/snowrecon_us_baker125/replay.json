@@ -1,0 +1,267 @@
+[
+  {
+    "id": "B02035-B02031-B02049-B02050",
+    "return_m": 186.7119140625,
+    "road_m": 75.92484280011784,
+    "days": 3.026256740609783,
+    "vertical_m": 691.4240103566176,
+    "relief_m": 781.118408203125,
+    "peak_reachable": true,
+    "steep_pct": 8.41768428130591,
+    "sustained_m": 91.24264068711929,
+    "trigger": null,
+    "above_floor_m": 637.4308462941176,
+    "floor_m": 1745.8342904246324,
+    "start_m": 2383.26513671875,
+    "status": "terrain checks met, held for review",
+    "primary": true,
+    "roles": {
+      "B02035": {
+        "role": "track and independent floor",
+        "without": "measured route lost"
+      },
+      "B02031": {
+        "role": "capacity",
+        "without_days_upper_bound": 1.801171126579578,
+        "connected": [
+          "B02035"
+        ]
+      },
+      "B02049": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.2602563887079428,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02050"
+        ]
+      },
+      "B02050": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.80239087459295,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02049"
+        ]
+      }
+    },
+    "sha256_summary": "e3b0f2ae2708382999820819c2c38611a1183bb7114923804f550e9eb18b3c3c",
+    "sha256_native": "c1f165aac7a389611032125abc48ba94583a5bca53f05352b66400543e683cce",
+    "stops": 868,
+    "exposure": {
+      "area_m2": 1820,
+      "share_pct": 0.06070472853145589,
+      "footprint_cells": 2998119,
+      "steepest_deg": 49.64936447143555,
+      "drop_m": 16.914794921875,
+      "min_deg": 30,
+      "max_deg": 50,
+      "reach_m": 50,
+      "source_cell_m": 1,
+      "flow": "D8",
+      "sustained_m": 100
+    },
+    "travel": {
+      "strip": 18.3,
+      "public": 30.3,
+      "airline": 108.2,
+      "major": 211.5,
+      "town": 10.3,
+      "city50k": 169.7,
+      "city100k": 190.3
+    },
+    "track_m": {
+      "B02035": 1039.6639948595425,
+      "B02031": 0.0,
+      "B02049": 0.0,
+      "B02050": 0.0
+    }
+  },
+  {
+    "id": "B02035-B02067-B02031-B02049-B02050",
+    "return_m": 186.7119140625,
+    "road_m": 75.92484280011784,
+    "days": 3.165512101288796,
+    "vertical_m": 691.4240103566176,
+    "relief_m": 797.6256103515625,
+    "peak_reachable": true,
+    "steep_pct": 7.815087308667032,
+    "sustained_m": 91.24264068711929,
+    "trigger": null,
+    "above_floor_m": 637.4308462941176,
+    "floor_m": 1745.8342904246324,
+    "start_m": 2383.26513671875,
+    "status": "terrain checks met, held for review",
+    "primary": false,
+    "roles": {
+      "B02035": {
+        "role": "track and independent floor",
+        "without": "measured route lost"
+      },
+      "B02031": {
+        "role": "capacity",
+        "without_days_upper_bound": 1.9404264872585917,
+        "connected": [
+          "B02035",
+          "B02067"
+        ]
+      },
+      "B02049": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.3995117493869564,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02050",
+          "B02067"
+        ]
+      },
+      "B02050": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.9416462352719632,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02049",
+          "B02067"
+        ]
+      },
+      "B02067": {
+        "role": "centroid_only",
+        "without_days_upper_bound": 3.026256740609783,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02049",
+          "B02050"
+        ]
+      }
+    },
+    "sha256_summary": "29ea1dcb3cc3594c1e5acc31bd1c4bf5207bfd27e60c4ce80a7f8fac89e64ed8",
+    "sha256_native": "8829712b8d9ed439894ffe1b1ba8916036b5f666132baf53a6424d2e90d97c8c",
+    "stops": 868,
+    "exposure": {
+      "area_m2": 1820,
+      "share_pct": 0.0551682160751088,
+      "footprint_cells": 3299001,
+      "steepest_deg": 49.64936447143555,
+      "drop_m": 16.914794921875,
+      "min_deg": 30,
+      "max_deg": 50,
+      "reach_m": 50,
+      "source_cell_m": 1,
+      "flow": "D8",
+      "sustained_m": 100
+    },
+    "travel": {
+      "strip": 18.5,
+      "public": 30.4,
+      "airline": 108.2,
+      "major": 211.5,
+      "town": 10.2,
+      "city50k": 169.8,
+      "city100k": 190.3
+    },
+    "track_m": {
+      "B02035": 1039.6639948595425,
+      "B02067": 0.0,
+      "B02031": 0.0,
+      "B02049": 0.0,
+      "B02050": 0.0
+    }
+  },
+  {
+    "id": "B02035-B02067-B02031-B02049-B02061",
+    "return_m": 186.7119140625,
+    "road_m": 75.92484280011784,
+    "days": 3.250834770154872,
+    "vertical_m": 691.4240103566176,
+    "relief_m": 797.6256103515625,
+    "peak_reachable": true,
+    "steep_pct": 6.749212487914419,
+    "sustained_m": 84.85281374238572,
+    "trigger": null,
+    "above_floor_m": 637.4308462941176,
+    "floor_m": 1745.8342904246324,
+    "start_m": 2383.26513671875,
+    "status": "terrain checks met, held for review",
+    "primary": false,
+    "roles": {
+      "B02035": {
+        "role": "track and independent floor",
+        "without": "measured route lost"
+      },
+      "B02031": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.249628717593966,
+        "connected": [
+          "B02035",
+          "B02061",
+          "B02067"
+        ]
+      },
+      "B02049": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.4848344182530315,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02061",
+          "B02067"
+        ]
+      },
+      "B02061": {
+        "role": "capacity",
+        "without_days_upper_bound": 2.9417010170818294,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02049",
+          "B02067"
+        ]
+      },
+      "B02067": {
+        "role": "connector for B02061",
+        "without_days_upper_bound": 2.8023771791404837,
+        "connected": [
+          "B02031",
+          "B02035",
+          "B02049"
+        ]
+      }
+    },
+    "sha256_summary": "28c212778e97c9cffb0e1903d7d7f8c0895c7c6507f3dbc70b6884147b36fad5",
+    "sha256_native": "6f2d9e880fe015e67b915d4d3998e4575f78d07794ad2cd01b10fbcf488acaa2",
+    "stops": 868,
+    "exposure": {
+      "area_m2": 1820,
+      "share_pct": 0.052558456121341884,
+      "footprint_cells": 3462811,
+      "steepest_deg": 49.64936447143555,
+      "drop_m": 16.914794921875,
+      "min_deg": 30,
+      "max_deg": 50,
+      "reach_m": 50,
+      "source_cell_m": 1,
+      "flow": "D8",
+      "sustained_m": 100
+    },
+    "travel": {
+      "strip": 18.7,
+      "public": 30.6,
+      "airline": 108.3,
+      "major": 211.6,
+      "town": 10.1,
+      "city50k": 169.8,
+      "city100k": 190.3
+    },
+    "track_m": {
+      "B02035": 1039.6639948595425,
+      "B02067": 0.0,
+      "B02031": 0.0,
+      "B02049": 0.0,
+      "B02061": 0.0
+    }
+  }
+]
