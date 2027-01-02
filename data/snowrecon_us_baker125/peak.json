@@ -1,0 +1,9 @@
+{
+  "stage": "prepared (not yet reported)",
+  "status": "unknown",
+  "native_max_m": 2437.363525390625,
+  "native_high_cell": "unknown",
+  "summit": "unknown",
+  "photos": [],
+  "reason": "Native summaries give the maximum elevation without its cell. GNIS candidates are measured from the route head only. OSM timed out, Commons was busy, two photo sites denied access and no credited image was verified."
+}

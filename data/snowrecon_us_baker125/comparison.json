@@ -1,0 +1,62 @@
+{
+  "lots": {
+    "B02035": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    },
+    "B02031": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    },
+    "B02049": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    },
+    "B02050": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    },
+    "B02067": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    },
+    "B02061": {
+      "public": false,
+      "club_trigger": false,
+      "built": false,
+      "high_value": false,
+      "entity_or_contract": false,
+      "full_mail": false,
+      "zone_present": true
+    }
+  },
+  "reference_records": 2,
+  "reference_complete_mail": 2,
+  "record_class": "company_or_llc",
+  "record_groups": 1
+}

@@ -1,0 +1,1266 @@
+[
+  {
+    "tag": "ring",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:55:01.442108+00:00",
+    "free": 19037257728,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "ring",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:55:47.336248+00:00",
+    "free": 19044691968,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 783322
+  },
+  {
+    "tag": "assessment",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/OWNERSHIP_BAKER_COUNTY_OREGON_Source_view/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:55:49.800911+00:00",
+    "free": 19044646912,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 9272
+  },
+  {
+    "tag": "operating",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:55:50.298661+00:00",
+    "free": 19044610048,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 13691
+  },
+  {
+    "tag": "assessment",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/OWNERSHIP_BAKER_COUNTY_OREGON_Source_view/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:55:51.219161+00:00",
+    "free": 19044552704,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2001
+  },
+  {
+    "tag": "permit",
+    "url": "https://services7.arcgis.com/F4iYwOOvXLYhkPXF/arcgis/rest/services/Ski_Area_Special_Use_Permit_Boundary/FeatureServer/1/query",
+    "host": "services7.arcgis.com",
+    "utc": "2027-01-02T07:56:20.319990+00:00",
+    "free": 19109683200,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 30817
+  },
+  {
+    "tag": "County",
+    "url": "https://www.bakercountyor.gov/",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:56:20.976291+00:00",
+    "free": 19100127232,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 53288
+  },
+  {
+    "tag": "Planning",
+    "url": "https://www.bakercountyor.gov/Planning/",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:56:23.386631+00:00",
+    "free": 19093590016,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "SOS",
+    "url": "https://sos.oregon.gov/business/Pages/find.aspx",
+    "host": "sos.oregon.gov",
+    "utc": "2027-01-02T07:56:23.609308+00:00",
+    "free": 19093626880,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 104349
+  },
+  {
+    "tag": "USFS permits",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:56:26.293440+00:00",
+    "free": 19093491712,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 140828
+  },
+  {
+    "tag": "county zoning",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:56:26.930322+00:00",
+    "free": 19093311488,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 107615
+  },
+  {
+    "tag": "planning index",
+    "url": "https://www.bakercountyor.gov/planning/planning.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:56:43.586560+00:00",
+    "free": 19106799616,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 60663
+  },
+  {
+    "tag": "registry index",
+    "url": "https://sos.oregon.gov/business/public-Information-data/Pages/active-business-registration-search.aspx",
+    "host": "sos.oregon.gov",
+    "utc": "2027-01-02T07:56:45.160349+00:00",
+    "free": 19106643968,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 84800
+  },
+  {
+    "tag": "active business catalog",
+    "url": "https://api.us.socrata.com/api/catalog/v1",
+    "host": "api.us.socrata.com",
+    "utc": "2027-01-02T07:56:46.709143+00:00",
+    "free": 19106684928,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 198073
+  },
+  {
+    "tag": "planning documents",
+    "url": "https://www.bakercountyor.gov/planning/planning.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:16.207547+00:00",
+    "free": 19117604864,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 60662
+  },
+  {
+    "tag": "anchor taxlot",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:57:18.610683+00:00",
+    "free": 19105562624,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 117
+  },
+  {
+    "tag": "company class",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/OWNERSHIP_BAKER_COUNTY_OREGON_Source_view/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T07:57:19.257047+00:00",
+    "free": 19105513472,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 626
+  },
+  {
+    "tag": "active registry",
+    "url": "https://data.oregon.gov/resource/tckn-sxa6.json",
+    "host": "data.oregon.gov",
+    "utc": "2027-01-02T07:57:20.206409+00:00",
+    "free": 19105460224,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 343
+  },
+  {
+    "tag": "active registry",
+    "url": "https://data.oregon.gov/resource/tckn-sxa6.json",
+    "host": "data.oregon.gov",
+    "utc": "2027-01-02T07:57:21.636576+00:00",
+    "free": 19103281152,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 3
+  },
+  {
+    "tag": "adopted zoning",
+    "url": "https://www.bakercountyor.gov/planning/newzoningordinances.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:34.204787+00:00",
+    "free": 19005272064,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 32438
+  },
+  {
+    "tag": "subdivision",
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_290_subdivisons.pdf",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:35.445616+00:00",
+    "free": 18928037888,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 524275
+  },
+  {
+    "tag": "DSL",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:37.186947+00:00",
+    "free": 18907000832,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 38072
+  },
+  {
+    "tag": "ORBIC",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:37.582115+00:00",
+    "free": 18889990144,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 34684
+  },
+  {
+    "tag": "easement",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:37.881644+00:00",
+    "free": 18889793536,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 457350
+  },
+  {
+    "tag": "county",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:38.214553+00:00",
+    "free": 18871398400,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 273474
+  },
+  {
+    "tag": "ODOT",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:38.760075+00:00",
+    "free": 18854187008,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 5504
+  },
+  {
+    "tag": "winter",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:39.081495+00:00",
+    "free": 18854068224,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "forest",
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_430_primary_forest_zone.pdf",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:55.317854+00:00",
+    "free": 18830921728,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 348524
+  },
+  {
+    "tag": "special districts",
+    "url": "https://www.bakercountyor.gov/planning/zoning/Chapter_540_Special_Zoning_Districts.pdf",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:57.383764+00:00",
+    "free": 18828824576,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1129780
+  },
+  {
+    "tag": "development",
+    "url": "https://www.bakercountyor.gov/planning/zoning/chapter_230_planned_unit_development.pdf",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:57:58.668603+00:00",
+    "free": 18893774848,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 455547
+  },
+  {
+    "tag": "DSL catalog",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/f6aa3f9d99bb45e8a5ec86c53a1e8f2d",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:57:59.642807+00:00",
+    "free": 18820321280,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2835
+  },
+  {
+    "tag": "DSL metadata",
+    "url": "https://maps.dsl.state.or.us/arcgis/rest/services/SlisPublic/FeatureServer",
+    "host": "maps.dsl.state.or.us",
+    "utc": "2027-01-02T07:58:00.056043+00:00",
+    "free": 18820280320,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 8049
+  },
+  {
+    "tag": "ORBIC catalog",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/f8dca3d3771945b2a302515470f0dd3c",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T07:58:01.346852+00:00",
+    "free": 18820149248,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1298
+  },
+  {
+    "tag": "ORBIC metadata",
+    "url": "https://services.arcgis.com/quVN97tn06YNGj9s/arcgis/rest/services/ORBIC_Stewardship/FeatureServer",
+    "host": "services.arcgis.com",
+    "utc": "2027-01-02T07:58:01.624427+00:00",
+    "free": 18819936256,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 3383
+  },
+  {
+    "tag": "USFS projects",
+    "url": "https://www.fs.usda.gov/r06/wallowa-whitman/projects",
+    "host": "www.fs.usda.gov",
+    "utc": "2027-01-02T07:58:02.429949+00:00",
+    "free": 18820825088,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "DSL",
+    "url": "https://www.oregon.gov/dsl/lands/pages/default.aspx",
+    "host": "www.oregon.gov",
+    "utc": "2027-01-02T07:58:04.246347+00:00",
+    "free": 18810417152,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "county roads",
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T07:58:34.251688+00:00",
+    "free": 18835099648,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 37030
+  },
+  {
+    "tag": "ODOT winter",
+    "url": "https://www.oregon.gov/odot/Maintenance/Pages/Winter-Maintenance.aspx",
+    "host": "www.oregon.gov",
+    "utc": "2027-01-02T07:58:34.707334+00:00",
+    "free": 18835062784,
+    "status": 404,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "PLSS",
+    "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query",
+    "host": "gis.blm.gov",
+    "utc": "2027-01-02T07:59:06.064182+00:00",
+    "free": 21982248960,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 33002
+  },
+  {
+    "tag": "acquisitions",
+    "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_Acquisitions/FeatureServer/1/query",
+    "host": "nlsdbpubgis.blm.gov",
+    "utc": "2027-01-02T07:59:07.441999+00:00",
+    "free": 21981646848,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "rights",
+    "url": "https://nlsdbpubgis.blm.gov/arcgishub/rest/services/HUB/BLM_Natl_MLRS_LUA_ROW/FeatureServer/0/query",
+    "host": "nlsdbpubgis.blm.gov",
+    "utc": "2027-01-02T07:59:08.642709+00:00",
+    "free": 21981745152,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "DSL inventory",
+    "url": "https://maps.dsl.state.or.us/arcgis/rest/services/SlisPublic/FeatureServer/0/query",
+    "host": "maps.dsl.state.or.us",
+    "utc": "2027-01-02T07:59:09.293380+00:00",
+    "free": 21981638656,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 42
+  },
+  {
+    "tag": "ORBIC easements",
+    "url": "https://services.arcgis.com/quVN97tn06YNGj9s/arcgis/rest/services/ORBIC_Stewardship/FeatureServer/1/query",
+    "host": "services.arcgis.com",
+    "utc": "2027-01-02T07:59:10.312106+00:00",
+    "free": 21986959360,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 98
+  },
+  {
+    "tag": "NCED",
+    "url": "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/nced_DO_NOT_DELETE_240308_view/FeatureServer/0/query",
+    "host": "services.arcgis.com",
+    "utc": "2027-01-02T07:59:11.461106+00:00",
+    "free": 21986811904,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 98
+  },
+  {
+    "tag": "GLO OR330080S0370E0SN280",
+    "url": "https://glorecords.blm.gov/Api/Patent/Search",
+    "host": "glorecords.blm.gov",
+    "utc": "2027-01-02T07:59:12.157758+00:00",
+    "free": 21986435072,
+    "status": 401,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "EDW",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+    "host": "apps.fs.usda.gov",
+    "utc": "2027-01-02T07:59:49.517832+00:00",
+    "free": 22012526592,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "EDW",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query",
+    "host": "apps.fs.usda.gov",
+    "utc": "2027-01-02T07:59:55.845653+00:00",
+    "free": 22045257728,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "MVUM",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+    "host": "apps.fs.usda.gov",
+    "utc": "2027-01-02T08:00:01.853259+00:00",
+    "free": 22041042944,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "MVUM",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/1/query",
+    "host": "apps.fs.usda.gov",
+    "utc": "2027-01-02T08:00:07.861816+00:00",
+    "free": 22042664960,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectTimeout"
+  },
+  {
+    "tag": "snow policy",
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T08:00:13.870501+00:00",
+    "free": 22126882816,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 37031
+  },
+  {
+    "tag": "county road inventory",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:00:15.535320+00:00",
+    "free": 22126985216,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "state routes",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:00:16.064652+00:00",
+    "free": 22126714880,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 27062
+  },
+  {
+    "tag": "winter service",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:00:16.362589+00:00",
+    "free": 22126542848,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 25925
+  },
+  {
+    "tag": "ODOT",
+    "url": "https://www.oregon.gov/odot/maintenance/pages/index.aspx",
+    "host": "www.oregon.gov",
+    "utc": "2027-01-02T08:00:16.766639+00:00",
+    "free": 22126587904,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 94371
+  },
+  {
+    "tag": "county listing",
+    "url": "https://www.landwatch.com/oregon-land-for-sale/baker-county",
+    "host": "www.landwatch.com",
+    "utc": "2027-01-02T08:00:19.901038+00:00",
+    "free": 22136889344,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "area listing",
+    "url": "https://www.land.com/Baker-County-OR/all-land/",
+    "host": "www.land.com",
+    "utc": "2027-01-02T08:00:20.222576+00:00",
+    "free": 22137053184,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "listing key join",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T08:00:53.548098+00:00",
+    "free": 22079365120,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1049159
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.landsearch.com/properties/baker-county-or",
+    "host": "www.landsearch.com",
+    "utc": "2027-01-02T08:00:55.768604+00:00",
+    "free": 22079315968,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.landandfarm.com/search/oregon/baker-county-land-for-sale/",
+    "host": "www.landandfarm.com",
+    "utc": "2027-01-02T08:00:56.204817+00:00",
+    "free": 22079401984,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "WAC",
+    "url": "https://www.wallowaavalanchecenter.org/",
+    "host": "www.wallowaavalanchecenter.org",
+    "utc": "2027-01-02T08:00:56.837228+00:00",
+    "free": 22079344640,
+    "status": 301,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://wallowaavalanchecenter.org/"
+  },
+  {
+    "tag": "WAC",
+    "url": "https://wallowaavalanchecenter.org/",
+    "host": "wallowaavalanchecenter.org",
+    "utc": "2027-01-02T08:00:58.648920+00:00",
+    "free": 22079377408,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 64307
+  },
+  {
+    "tag": "WAC forecast",
+    "url": "https://www.wallowaavalanchecenter.org/forecasts/",
+    "host": "www.wallowaavalanchecenter.org",
+    "utc": "2027-01-02T08:01:00.311335+00:00",
+    "free": 22079262720,
+    "status": 301,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://wallowaavalanchecenter.org/forecasts/"
+  },
+  {
+    "tag": "WAC forecast",
+    "url": "https://wallowaavalanchecenter.org/forecasts/",
+    "host": "wallowaavalanchecenter.org",
+    "utc": "2027-01-02T08:01:01.677889+00:00",
+    "free": 22079258624,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 47642
+  },
+  {
+    "tag": "zones",
+    "url": "https://api.avalanche.org/v2/public/products/map-layer",
+    "host": "api.avalanche.org",
+    "utc": "2027-01-02T08:01:03.168277+00:00",
+    "free": 22079082496,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 375838
+  },
+  {
+    "tag": "WAC zones",
+    "url": "https://api.avalanche.org/v2/public/avalanche-center/WAC",
+    "host": "api.avalanche.org",
+    "utc": "2027-01-02T08:01:05.196721+00:00",
+    "free": 22079107072,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 4461
+  },
+  {
+    "tag": "GNIS Oregon",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_OR_Text.zip",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "utc": "2027-01-02T08:01:05.420219+00:00",
+    "free": 22079045632,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1925719
+  },
+  {
+    "tag": "patent maps",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:01:48.729362+00:00",
+    "free": 21925154816,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 27433
+  },
+  {
+    "tag": "exchange",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:01:49.245380+00:00",
+    "free": 21925097472,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "forest area",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:01:49.774311+00:00",
+    "free": 21925085184,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "road service",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:01:50.207071+00:00",
+    "free": 21925031936,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 10101
+  },
+  {
+    "tag": "county policy",
+    "url": "https://www.bakercountyor.gov/road/road.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T08:01:50.514467+00:00",
+    "free": 21925019648,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 37030
+  },
+  {
+    "tag": "ODOT winter links",
+    "url": "https://www.oregon.gov/odot/maintenance/pages/index.aspx",
+    "host": "www.oregon.gov",
+    "utc": "2027-01-02T08:01:51.992668+00:00",
+    "free": 21927022592,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 94371
+  },
+  {
+    "tag": "USFS canopy",
+    "url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage",
+    "host": "imagery.geoplatform.gov",
+    "utc": "2027-01-02T08:01:53.840033+00:00",
+    "free": 21925769216,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 17544
+  },
+  {
+    "tag": "ODOT winter program",
+    "url": "https://www.oregon.gov/odot/Maintenance/Pages/Environmental-Programs.aspx",
+    "host": "www.oregon.gov",
+    "utc": "2027-01-02T08:02:25.014044+00:00",
+    "free": 22066565120,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 103479
+  },
+  {
+    "tag": "county map",
+    "url": "https://www.bakercountyor.gov/map/map.html",
+    "host": "www.bakercountyor.gov",
+    "utc": "2027-01-02T08:02:26.311795+00:00",
+    "free": 22066540544,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 32746
+  },
+  {
+    "tag": "ODOT network catalog",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/8788f0b75af14afeade1b463dc389bbf",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:02:27.989405+00:00",
+    "free": 22066405376,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1562
+  },
+  {
+    "tag": "ODOT network layer",
+    "url": "https://services.arcgis.com/quVN97tn06YNGj9s/arcgis/rest/services/StateHighways/FeatureServer",
+    "host": "services.arcgis.com",
+    "utc": "2027-01-02T08:02:28.478200+00:00",
+    "free": 22066159616,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 3481
+  },
+  {
+    "tag": "ODOT signed catalog",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/7e1f01cbaadd42ff9e5058dc09ca09eb",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:02:29.138608+00:00",
+    "free": 22058967040,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2661
+  },
+  {
+    "tag": "ODOT signed layer",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/166",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:02:29.407679+00:00",
+    "free": 22043975680,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 37315
+  },
+  {
+    "tag": "access catalog",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6cfbf227230745ad977582215d1677a3",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:02:30.654891+00:00",
+    "free": 22023974912,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 5421
+  },
+  {
+    "tag": "access layer",
+    "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_PLAD_Poly/FeatureServer",
+    "host": "services1.arcgis.com",
+    "utc": "2027-01-02T08:02:31.006651+00:00",
+    "free": 22023852032,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 5756
+  },
+  {
+    "tag": "OSM summit",
+    "url": "https://overpass-api.de/api/interpreter",
+    "host": "overpass-api.de",
+    "utc": "2027-01-02T08:02:32.144549+00:00",
+    "free": 22023852032,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "Commons",
+    "url": "https://commons.wikimedia.org/w/api.php",
+    "host": "commons.wikimedia.org",
+    "utc": "2027-01-02T08:02:32.668484+00:00",
+    "free": 22023888896,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 433
+  },
+  {
+    "tag": "Peakbagger",
+    "url": "https://www.peakbagger.com/search.aspx",
+    "host": "www.peakbagger.com",
+    "utc": "2027-01-02T08:02:33.196822+00:00",
+    "free": 22023860224,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "SummitPost",
+    "url": "https://www.summitpost.org/search",
+    "host": "www.summitpost.org",
+    "utc": "2027-01-02T08:02:33.380265+00:00",
+    "free": 22023856128,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "Flickr",
+    "url": "https://www.flickr.com/search/",
+    "host": "www.flickr.com",
+    "utc": "2027-01-02T08:02:33.608814+00:00",
+    "free": 22023782400,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 688625
+  },
+  {
+    "tag": "government",
+    "url": "https://www.usgs.gov/search",
+    "host": "www.usgs.gov",
+    "utc": "2027-01-02T08:02:34.662297+00:00",
+    "free": 22018940928,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 96128
+  },
+  {
+    "tag": "TransGIS",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:03:04.281562+00:00",
+    "free": 21919969280,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 31631
+  },
+  {
+    "tag": "signed",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/166/query",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:03:05.278414+00:00",
+    "free": 21919903744,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ReadTimeout"
+  },
+  {
+    "tag": "BLM public access",
+    "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_PLAD_Poly/FeatureServer/1/query",
+    "host": "services1.arcgis.com",
+    "utc": "2027-01-02T08:03:17.288232+00:00",
+    "free": 21836005376,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 98
+  },
+  {
+    "tag": "Oregon DTM metadata",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar/DIGITAL_TERRAIN_MODEL_MOSAIC/ImageServer",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:03:18.281207+00:00",
+    "free": 21835939840,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 100
+  },
+  {
+    "tag": "Commons title search",
+    "url": "https://commons.wikimedia.org/w/api.php",
+    "host": "commons.wikimedia.org",
+    "utc": "2027-01-02T08:03:19.596308+00:00",
+    "free": 21835972608,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 433
+  },
+  {
+    "tag": "roads index",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:03:37.006137+00:00",
+    "free": 23788208128,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 4555
+  },
+  {
+    "tag": "public inventory 1000",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164/query",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:03:37.965765+00:00",
+    "free": 23787905024,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 33346
+  },
+  {
+    "tag": "roads index",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:04:18.771485+00:00",
+    "free": 24735834112,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 4555
+  },
+  {
+    "tag": "public inventory 1000",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164/query",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:04:19.860576+00:00",
+    "free": 24735764480,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 33346
+  },
+  {
+    "tag": "chain jurisdiction",
+    "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164/query",
+    "host": "gis.odot.state.or.us",
+    "utc": "2027-01-02T08:04:20.387121+00:00",
+    "free": 24735748096,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 229939
+  },
+  {
+    "tag": "listing key join",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T08:04:23.029106+00:00",
+    "free": 24735395840,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1049159
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.landbrokermls.com/property-search/or/baker-county-land-for-sale",
+    "host": "www.landbrokermls.com",
+    "utc": "2027-01-02T08:04:25.062300+00:00",
+    "free": 24735223808,
+    "status": 429,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.landflip.com/land-for-sale/oregon/baker-county",
+    "host": "www.landflip.com",
+    "utc": "2027-01-02T08:04:25.483913+00:00",
+    "free": 24735256576,
+    "status": 403,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "MVUM alternative",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:25.643987+00:00",
+    "free": 24735240192,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "OSV alternative",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:26.027692+00:00",
+    "free": 24735133696,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "public forest",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:52.893451+00:00",
+    "free": 24742445056,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "exchange maps",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:53.317388+00:00",
+    "free": 24742412288,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "ski permit inventory",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:54.030541+00:00",
+    "free": 24742207488,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "wilderness",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:04:54.309404+00:00",
+    "free": 24742207488,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "OR alternate",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:04:54.596644+00:00",
+    "free": 24742207488,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 648
+  },
+  {
+    "tag": "3DEP service",
+    "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+    "host": "elevation.nationalmap.gov",
+    "utc": "2027-01-02T08:04:55.577027+00:00",
+    "free": 24742207488,
+    "status": 502,
+    "retry_after": null,
+    "bytes": 0
+  },
+  {
+    "tag": "terrain services",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:05:11.049500+00:00",
+    "free": 24741330944,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 648
+  },
+  {
+    "tag": "terrain coverage",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar/DIGITAL_TERRAIN_MODEL_MOSAIC_HS/ImageServer",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:05:12.054290+00:00",
+    "free": 24741175296,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 100
+  },
+  {
+    "tag": "terrain coverage",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar/DIGITAL_TERRAIN_MODEL_MOSAIC/ImageServer",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:05:12.335429+00:00",
+    "free": 24741175296,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 100
+  },
+  {
+    "tag": "terrain coverage",
+    "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/Lidar/DIGITAL_TERRAIN_SLOPE_MODEL_MOSAIC/ImageServer",
+    "host": "gis.dogami.oregon.gov",
+    "utc": "2027-01-02T08:05:12.612628+00:00",
+    "free": 24741175296,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 100
+  },
+  {
+    "tag": "alternate \"Motor Vehicle Use Map\" Forest Service national",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:12.899251+00:00",
+    "free": 24741253120,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 135106
+  },
+  {
+    "tag": "alternate \"USFS\" \"National Forest System Roads\"",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:13.417476+00:00",
+    "free": 24741232640,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 140757
+  },
+  {
+    "tag": "alternate \"Over Snow Vehicle\" Oregon",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:14.379361+00:00",
+    "free": 24741134336,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "alternate \"Land Exchange\" Oregon Forest Service",
+    "url": "https://www.arcgis.com/sharing/rest/search",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:14.691026+00:00",
+    "free": 24741130240,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 58
+  },
+  {
+    "tag": "forest inventory source",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/10342a0126564b0fb468b8dcb1b94b3a",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:34.902528+00:00",
+    "free": 24731656192,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 2756
+  },
+  {
+    "tag": "vehicle designation source",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/5137012764df4f2abbd66e8077d51f38",
+    "host": "www.arcgis.com",
+    "utc": "2027-01-02T08:05:35.241696+00:00",
+    "free": 24731656192,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 4081
+  },
+  {
+    "tag": "listing key join",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T08:05:58.345695+00:00",
+    "free": 24728666112,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1049159
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.rmls.com/",
+    "host": "www.rmls.com",
+    "utc": "2027-01-02T08:06:00.156208+00:00",
+    "free": 24732823552,
+    "status": 301,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://www.rmlscentral.com"
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.oregonranchland.com/",
+    "host": "www.oregonranchland.com",
+    "utc": "2027-01-02T08:06:01.517551+00:00",
+    "free": 24732852224,
+    "status": 301,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://www.fnrhomes.com/FarmandRanchPropertySearch"
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.sumpteroregonrealestate.com/",
+    "host": "www.sumpteroregonrealestate.com",
+    "utc": "2027-01-02T08:06:02.950910+00:00",
+    "free": 24732815360,
+    "status": "error",
+    "retry_after": null,
+    "bytes": 0,
+    "failure": "ConnectionError"
+  },
+  {
+    "tag": "listing key join",
+    "url": "https://services3.arcgis.com/QNL6ESLaMOiSE2DQ/arcgis/rest/services/Baker_County_Oregon_Taxlot_Shapefile/FeatureServer/0/query",
+    "host": "services3.arcgis.com",
+    "utc": "2027-01-02T08:06:26.722722+00:00",
+    "free": 24729772032,
+    "status": 200,
+    "retry_after": null,
+    "bytes": 1049159
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.fnrhomes.com/FarmandRanchPropertySearch",
+    "host": "www.fnrhomes.com",
+    "utc": "2027-01-02T08:06:28.920280+00:00",
+    "free": 24729763840,
+    "status": 302,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://www.fnrhomes.com/shared/human/pow.php"
+  },
+  {
+    "tag": "listing",
+    "url": "https://www.rmlscentral.com",
+    "host": "www.rmlscentral.com",
+    "utc": "2027-01-02T08:06:30.829625+00:00",
+    "free": 24729706496,
+    "status": 301,
+    "retry_after": null,
+    "bytes": 0,
+    "redirect": "https://rmlscentral.com/"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "radius_m": 1000,
+  "count": 17,
+  "nearest_m": 51.591244060007746,
+  "gap": [
+    [
+      -118.19268079222277,
+      44.84140407802308
+    ],
+    [
+      -118.19211529818297,
+      44.84117216757624
+    ]
+  ],
+  "mapped_agency": "USFS Wallowa-Whitman",
+  "public_right_found": false,
+  "finding": "no_record_found",
+  "winter": "unknown"
+}

@@ -1,0 +1,13 @@
+{
+  "direct": {
+    "rows": 3,
+    "ski_terms": 0,
+    "development_terms": 0
+  },
+  "associated": {
+    "rows": 0,
+    "ski_terms": 0,
+    "development_terms": 0
+  },
+  "parent_control": "unknown"
+}
