@@ -56,6 +56,7 @@ def atlas():
             )
         print(pref, len(towns), flush=True)
     print("unmatched", set(wanted) - out.keys())
+    prefixes = {u[:4] for t in out.values() for u in t["cells"]}
     z = dict(
         towns=out,
         n03=pins,
@@ -63,7 +64,7 @@ def atlas():
         mesh={
             k: h
             for k, h in read(T / "snow")["pins"].items()
-            if k.startswith("G02-22") and k[7:11] in {u[:4] for t in out.values() for u in t["cells"]}
+            if k.startswith("G02-22") and k[7:11] in prefixes
         },
     )
     Path("docs/snowrecon_b71_r26_atlas.json.gz").write_bytes(

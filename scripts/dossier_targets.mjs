@@ -127,6 +127,8 @@ for (const row of read("dossiers/b71_r20.json"))
   targets["D-b71_r20-" + row.id] = "dossier-b71_r20";
 for (const row of read("dossiers/b71_r21.json"))
   targets["D-b71_r21-" + row.id] = "dossier-b71_r21";
+for (const row of read("dossiers/b71_r26.json"))
+  targets["D-b71_r26-" + row.id] = "dossier-b71_r26";
 for (const row of read("dossiers/b71_r25.json"))
   targets["D-b71_r25-" + row.id] = "dossier-b71_r25";
 for (const row of read("dossiers/b71_r24.json"))
