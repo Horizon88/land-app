@@ -2091,6 +2091,17 @@ def check_r172():
     require(digest.hexdigest() == "f82c8674db5eb076bee2cb2659228b3ccea5e8acc9303a4a9ad4ae8ed8c6fd07", "Run 172 evidence")
 
 
+def check_r175():
+    import hashlib
+    digest = hashlib.sha256()
+    for suffix in (".json", ".html", ".js"):
+        path = DOCS / ("snowrecon_r175" + suffix)
+        raw = path.read_bytes()
+        require(not re.search("所有者|氏名|登記名義|住所|代表者|owner|mailing_address|proprietor|KEYCODE", raw.decode(), re.I), path)
+        digest.update(raw)
+    require(digest.hexdigest() == "ed021c1cd2c6c9460670af20689a79c7afef6dbb7651c3226cfa2aa030fbd033", "Run 175 evidence")
+
+
 def check_r174():
     import gzip, hashlib
     digest = hashlib.sha256()
@@ -4092,6 +4103,7 @@ def main():
     check_r150()
     check_r161()
     check_r172()
+    check_r175()
     check_r174()
     check_r173()
     check_r171()
