@@ -8418,6 +8418,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </div>
       </div>`;
 
+    if(r.rg==='Hokkaido'){
+      const anchor=triageCard.querySelector('#snowMapStage') || triageCard.querySelector('.land-panel');
+      import('./snowrecon_peaks_hokkaido.js').then(m=>m.attach(anchor,pid,readJSON)).catch(()=>{});
+    }
     const onPlotGeometry=bindEarth(triageCard.querySelector('#snowEarth'),pid,active.highlights);
     const lotFocus=triageCard.querySelector('#landLot');
     if(lotFocus && slides) lotFocus.closest('label').hidden=true;

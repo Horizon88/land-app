@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hokkaido · Summit photographs</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eef3f1;
+        color: #143d36;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        width: min(100% - 32px, 780px);
+        margin: auto;
+        padding: 24px 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.15;
+        margin: 10px 0;
+      }
+      h1 {
+        font: 600 clamp(30px, 6vw, 48px) / 1.1 Georgia;
+      }
+      article {
+        background: white;
+        padding: 18px;
+        margin: 16px 0;
+        border-radius: 14px;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #075c55;
+      }
+      article > a {
+        display: inline-block;
+        background: #12534c;
+        color: white;
+        font-weight: 600;
+        padding: 10px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      small,
+      figcaption {
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 10px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>SNOWRECON / HOKKAIDO / 172</small>
+      <h1>Summits above the lift tops</h1>
+      <p>
+        12 existing layouts · no new leads. Two photographs show 奥手稲山, the
+        highest named summit within 5 km and 45° either side of one Otaru
+        ascent. They do not establish a route to the summit.
+      </p>
+      <details>
+        <summary>How the peaks were matched</summary>
+        <p>
+          From each published lift top, the trace followed the steepest rise
+          among eight neighbouring DEM1A cells. The named peaks come from the
+          pinned Hokkaido OpenStreetMap extract, with both a name and elevation.
+          All traces stopped at local maxima. Where none matched directly, the
+          direction search used the bearing from the lift top to that maximum.
+        </p>
+        <p>
+          The Japanese article identified two Commons files. Their descriptions
+          identify Mount Oku-Teine. Camera locations are unknown. Peakbagger and
+          SummitPost returned 403. Flickr and the municipal page yielded no
+          verified photos. Search errors remain unknown.
+        </p>
+        <a href="snowrecon_r172.json">Traces and public source receipts</a>
+      </details>
+      <div id="sites"></div>
+      <footer>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </footer>
+    </main>
+    <script type="module">
+      import { section } from "./snowrecon_peaks_hokkaido.js";
+      const read = async (k) =>
+        (await fetch("snowrecon_" + k + ".json")).json();
+      const [d, cards] = await Promise.all([
+        read("r172"),
+        read("peaks_hokkaido"),
+      ]);
+      const bar = document.querySelector(".dossier");
+      if (!bar.dataset.ready)
+        await new Promise((resolve) => {
+          const observer = new MutationObserver(() => {
+            if (bar.dataset.ready) {
+              observer.disconnect();
+              resolve();
+            }
+          });
+          observer.observe(bar, { attributes: true });
+        });
+      const links = new Map(
+        [...bar.querySelectorAll("details a.plot-open")].map((a) => [
+          new URL(a.href).searchParams.get("plot"),
+          a,
+        ]),
+      );
+      const add = (parent, tag, text) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      };
+      for (const [id, x] of Object.entries(d.rows).sort(
+        ([a], [b]) => cards[b].photos.length - cards[a].photos.length,
+      )) {
+        const row = add(document.getElementById("sites"), "article", "");
+        row.id = id;
+        add(row, "small", x.town + " · " + (x.config || id.slice(0, 12)));
+        add(row, "h2", x.status);
+        const link = links.get(id).cloneNode(true);
+        link.textContent = "Open on map";
+        row.append(link);
+        add(
+          row,
+          "p",
+          "Road " +
+            x.road +
+            " m" +
+            (x.penalty != null ? " · penalty " + x.penalty + " m" : "") +
+            " · return median " +
+            x.median +
+            " m",
+        );
+        row.append(section(cards[id]));
+        const detail = add(row, "details", "");
+        add(detail, "summary", "Getting there · direct distances");
+        const list = add(detail, "ul", "");
+        for (const [k, v] of Object.entries(x.travel))
+          add(list, "li", k + " · " + [v].flat().join(" · ") + " km");
+      }
+      document.body.dataset.ready = "true";
+    </script>
+  </body>
+</html>
