@@ -1,0 +1,396 @@
+{
+ "schema": "price_watch_v1",
+ "note": "Listings whose asking price is tracked over time. scripts/price_watch.py re-checks each URL and appends changes.",
+ "watches": {
+  "https://www.redfin.com/RI/Barrington/24-Stone-Tower-Ln-02806/home/52216762": {
+   "code": "US-DGJPF3",
+   "label": "24 Stone Tower Ln, Barrington RI",
+   "added": "2026-10-15",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2026-06-29",
+     "price": 5395000,
+     "event": "Listed"
+    },
+    {
+     "date": "2026-09-08",
+     "price": 4900000,
+     "event": "Price cut"
+    },
+    {
+     "date": "2026-10-02",
+     "price": 4725000,
+     "event": "Price cut"
+    }
+   ],
+   "context": "Last sold Jun 2019 for $2,236,000."
+  },
+  "https://realestate.yahoo.co.jp/used/house/detail_corp/b0022309343/": {
+   "code": "JP-PRTJWY",
+   "label": "Susami ocean-view house (Wakayama)",
+   "cur": "JPY",
+   "added": "2026-10-16",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2024-06-14",
+     "price": 11000000,
+     "event": "Listed"
+    }
+   ],
+   "context": "On Yahoo!不動産 since 14 Jun 2024 at ¥11,000,000 (≈$70k); renovated Jun 2024."
+  },
+  "https://golf.unitedrealestate.com/home/for-sale/provo-ut/5618-e-south-fork-rd/49223207": {
+   "code": "US-704MJB",
+   "label": "5618 E South Fork Rd, Provo Canyon UT",
+   "added": "2026-10-17",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "~2026-01",
+     "price": 43000000,
+     "event": "Listed"
+    },
+    {
+     "date": "~2026-09",
+     "price": 38000000,
+     "event": "Price cut"
+    }
+   ],
+   "context": "Listed at $43M about 9 months ago; cut $5M to $38M. Dates are approximate (from listing-site day counts)."
+  },
+  "https://suumo.jp/chukoikkodate/okayama/sc_bizen/nc_21439768/": {
+   "code": "JP-G8VV3Q",
+   "label": "Kōjima island sea-view house (Okayama)",
+   "cur": "JPY",
+   "added": "2026-10-18",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2026-10-18",
+     "price": 9800000,
+     "event": "Listed"
+    },
+    {
+     "date": "2026-12-09",
+     "price": 9800000,
+     "event": "Off market"
+    }
+   ],
+   "context": "SUUMO listing; photos taken July 2026."
+  },
+  "https://suumo.jp/chukoikkodate/shizuoka/sc_atami/nc_21299781/": {
+   "code": "JP-CWKBEE",
+   "label": "Atami Kamitaga hillside house",
+   "cur": "JPY",
+   "added": "2026-10-29",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2026-10-29",
+     "price": 91000000,
+     "event": "Listed"
+    }
+   ],
+   "context": "SUUMO; agent Izu Taiyo Home Atami (0120-860679)."
+  },
+  "https://www.coldwellbankerhomes.com/il/harvard/17519-lincoln-rd/pid_72594852/": {
+   "code": "US-H6VH5P",
+   "label": "17519 Lincoln Rd, Harvard IL",
+   "added": "2026-10-30",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2026-07-15",
+     "price": 2999000,
+     "event": "Listed (other pages show earlier asks of $3.995M and $4.5M)"
+    }
+   ],
+   "context": "Taxes $39,399 (2025); 2024 shows $7,083"
+  },
+  "https://www.ranchland.com/type/fishing-properties/pelton-creek-ranch-3832": {
+   "code": "US-BP1VPZ",
+   "label": "Pelton Creek Ranch, WY",
+   "added": "2026-10-31",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2026-04-25",
+     "price": 2100000,
+     "event": "Listed"
+    }
+   ],
+   "context": "68 acres, Mason & Morse 3832"
+  },
+  "https://www.bayleys.co.nz/listings/residential/marlborough/marlborough/-blackwood-bay-queen-charlotte-sound-4137301": {
+   "code": "NZ-YNEFYZ",
+   "label": "The Point, Blackwood Bay NZ",
+   "added": "2026-11-12",
+   "last_checked": "2026-12-24",
+   "cur": "NZD",
+   "history": [
+    {
+     "date": "2026-11-11",
+     "event": "Listed for auction (27 Nov)"
+    }
+   ],
+   "context": "Auction 27 Nov, Bayleys #4137301"
+  },
+  "https://app.mokomoko.com/property/0af78198-28fa-40d6-a51e-464714d79227": {
+   "code": "JP-CA84DT",
+   "label": "Otaru hillside house below Onze",
+   "added": "2026-11-30",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "price": 2980000,
+     "event": "Listed ¥2,980,000 (about $18,676) on Mokomoko"
+    }
+   ],
+   "context": "Seen on Instagram @mokomoko.japan; 1976, 140 m² on 298 m²"
+  },
+  "https://www.barnes-international.com/en/for-sale/saint-barthelemy/saint-barthelemy/ref-APM-87272759.html": {
+   "code": "BL-E0RXDP",
+   "label": "Villa HLR, Lurin, St-Barth",
+   "added": "2026-11-30",
+   "last_checked": "2026-12-24",
+   "cur": "EUR",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "price": 38880000,
+     "event": "Listed €38,880,000 (Barnes APM-87272759)"
+    }
+   ],
+   "context": "Seen on Instagram @barnesrealty"
+  },
+  "https://www.mirrranchgroup.com/ranches/six-s/": {
+   "code": "US-TZ192R",
+   "label": "Six-S Ranch, Albion ID",
+   "added": "2026-12-03",
+   "last_checked": "2026-12-24",
+   "cur": "USD",
+   "history": [
+    {
+     "date": "2026-12-03",
+     "price": 16400000,
+     "event": "Listed $16,400,000 (Mirr Ranch Group)"
+    }
+   ],
+   "context": "3,280 ac, north-facing bowl next to Pomerelle"
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911": {
+   "code": "TH-SSKY0K",
+   "label": "Bo Phut hilltop 14 rai, Koh Samui",
+   "added": "2026-12-07",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2025-08-05",
+     "price": 220000000,
+     "event": "Listed (THB)"
+    },
+    {
+     "date": "2026-11-08",
+     "price": 150000000,
+     "event": "Price cut (THB)"
+    }
+   ],
+   "context": "FazWaz U5661911, company-held, chanote."
+  },
+  "https://suumo.jp/chukoikkodate/hokkaido_/sc_iwanaigun/nc_78605967/": {
+   "code": "JP-98D9KM",
+   "label": "Iwanai 2004 timber house with double-height living room",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 12800000,
+     "event": "Listed JPY 12,800,000 (about $79,444)"
+    }
+   ],
+   "context": "Seen on Instagram (post Df90i8Vo3ax); house · 122 m² · 2004"
+  },
+  "https://suumo.jp/chukoikkodate/hokkaido_/sc_isoyagun/nc_20647987/": {
+   "code": "JP-B8RG6F",
+   "label": "Rankoshi forest chalet with hot spring and Mt Yotei view",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 36500000,
+     "event": "Listed JPY 36,500,000 (about $226,539)"
+    }
+   ],
+   "context": "Seen on Instagram (post DfkEkS8o6cF); house · 152 m² · 2023"
+  },
+  "https://www.athome.co.jp/kodate/6985040211/": {
+   "code": "JP-ZE27KF",
+   "label": "Takasu ski chalet in the New Park Hirugano villa estate",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 2800000,
+     "event": "Listed JPY 2,800,000 (about $17,379)"
+    }
+   ],
+   "context": "Seen on Instagram (post DfuJ-bRh7Au); house · 53 m² · 1998"
+  },
+  "https://www.athome.co.jp/kodate/6992292143/": {
+   "code": "JP-AW1X01",
+   "label": "Jibusaka BESS log house, Achi",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 9800000,
+     "event": "Listed JPY 9,800,000 (about $60,825)"
+    },
+    {
+     "date": "2026-12-21",
+     "price": 9800000,
+     "event": "Off market"
+    }
+   ],
+   "context": "Seen on Instagram (post Dfxtu-BAQDo); house · 52.5 m² · 1999"
+  },
+  "https://www.homes.co.jp/kodate/b-1219800000510/": {
+   "code": "JP-7SZB9S",
+   "label": "Furano town-centre 4LDK near the station",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 26990000,
+     "event": "Listed JPY 26,990,000 (about $167,515)"
+    }
+   ],
+   "context": "Seen on Instagram (post DgNRPZIo_QB); house · 109 m² · 1993"
+  },
+  "https://www.rehouse.co.jp/buy/kodate/bkdetail/FQGBSA07/": {
+   "code": "JP-K18JR3",
+   "label": "Koganei Tokyu Homes house",
+   "added": "2026-12-10",
+   "last_checked": "2026-12-24",
+   "cur": "JPY",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "price": 78900000,
+     "event": "Listed JPY 78,900,000 (about $489,706)"
+    }
+   ],
+   "context": "Seen on Instagram (post Dghp4sTgW5a); house · 4LDK · 99.6 m² · 2017"
+  },
+  "https://www.nzsothebysrealty.com/property/listing/QBS11963/toberua-island-resort-lomaiviti-island-group-fiji": {
+   "code": "FJ-15K9R3",
+   "label": "Toberua Island Resort, Fiji",
+   "added": "2026-12-11",
+   "last_checked": "2026-12-24",
+   "cur": "USD",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "price": 6500000,
+     "event": "Listed USD 6,500,000 (about $6,500,000)"
+    }
+   ],
+   "context": "Seen on Instagram (post DgvdaTAgFIx); island · ~5 acres freehold · resort since 1968"
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030": {
+   "code": "TH-25B0D8",
+   "label": "Laem Sak oceanfront 6.25 rai, Ao Luek (Krabi)",
+   "added": "2026-12-11",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2021-07-05",
+     "price": 13000000,
+     "event": "Listed (THB)"
+    },
+    {
+     "date": "2026-04-18",
+     "price": 6900000,
+     "event": "Price cut (THB)"
+    }
+   ],
+   "context": "FazWaz U984030, company-held, Nor Sor 3 Gor (chanote said to be in progress)."
+  },
+  "https://www.facebook.com/groups/305619311179606/posts/1750343260040530/": {
+   "code": "TH-Q3D6W9",
+   "label": "Conrad hill sea-view 10 rai, Koh Samui",
+   "added": "2026-12-16",
+   "last_checked": "2026-12-24",
+   "cur": "THB",
+   "history": [
+    {
+     "date": "2026-12-16",
+     "price": 140000000,
+     "event": "Seen in Facebook post (THB)"
+    }
+   ],
+   "context": "Owner's Facebook group post; Nor Sor 3 Gor (green Garuda) per the post."
+  },
+  "https://www.facebook.com/groups/1407650659585682/posts/3221304194886977/": {
+   "code": "TH-X8TGJP",
+   "label": "Chaweng/Bo Phut hills 2.5 rai, Koh Samui",
+   "added": "2026-12-16",
+   "last_checked": "2026-12-24",
+   "cur": "THB",
+   "history": [],
+   "context": "Facebook group post; price not shown without a login."
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259": {
+   "code": "TH-4VQ056",
+   "label": "Bang Pit peninsula 37 rai, Laem Ngop (Trat), Private Owner",
+   "added": "2026-12-23",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2024-04-01",
+     "price": 100460250,
+     "event": "Listed on Teedin108 3516182 (THB)"
+    },
+    {
+     "date": "2026-12-23",
+     "price": 98227800,
+     "event": "Asking price on FazWaz U5356259 (THB)"
+    }
+   ],
+   "context": "FazWaz U5356259 (Private Owner), company-held, two chanote deeds. The other listing for this peninsula asks ฿195,000,000."
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-ngop-trat-u6249016": {
+   "code": "TH-WMACK5",
+   "label": "Bang Pit peninsula 37 rai, Laem Ngop (Trat), Agent",
+   "added": "2026-12-23",
+   "last_checked": "2026-12-24",
+   "history": [
+    {
+     "date": "2024-04-01",
+     "price": 100460250,
+     "event": "Listed on Teedin108 3516182 (THB)"
+    },
+    {
+     "date": "2026-12-23",
+     "price": 195000000,
+     "event": "Asking price on FazWaz U6249016 (THB)"
+    }
+   ],
+   "context": "FazWaz U6249016 (Agent), company-held, two chanote deeds. The other listing for this peninsula asks ฿98,227,800."
+  }
+ }
+}

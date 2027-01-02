@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/img/:path*", "destination": "/__cursor/assets/img/:path*" },
+    { "source": "/shards/:path*", "destination": "/__cursor/assets/shards/:path*" },
+    { "source": "/recon_feed.json", "destination": "/__cursor/assets/recon_feed.json" }
+  ]
+}

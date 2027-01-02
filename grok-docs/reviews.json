@@ -1,0 +1,216 @@
+{
+ "schema": "reviews_v1",
+ "note": "Claude photo reviews of finalists: url -> {thumb: up|down|meh, verdict, date}",
+ "reviews": {
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/salzburg/zell-am-see/panoramalage-am-mitterberg-zweitwohnsitz-mit-blick-auf-see-gletscher-1468166917/": {
+   "code": "AT-Y0SNJM",
+   "thumb": "up",
+   "verdict": "Balcony looks straight down the Zeller See to the Kitzsteinhorn glacier — top-tier view, and second-home use is allowed. Pin is approximate: confirm the exact Mitterberg address.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/grundstuecke/salzburg/zell-am-see/traumhaftes-baugrundstueck-in-zell-am-see-mit-1-036-m2-1883153975/": {
+   "code": "AT-K19NAA",
+   "thumb": "meh",
+   "verdict": "Flat valley-floor meadow beside new builds. Mountains behind, but no lake visible in any photo despite the lakeside distance.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/salzburg/zell-am-see/zell-am-see-wohnjuwel-direkt-oberhalb-vom-stadtzentrum-grosses-gepflegtes-haus-mit-unverbaubarem-seeblick-zu-verkaufen-1503412944/": {
+   "code": "AT-22DAQF",
+   "thumb": "up",
+   "verdict": "Elevated above Zell am See town with open views over the rooftops to the lake and mountains.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/salzburg/zell-am-see/seltene-gelegenheit-zweitwohnsitz-chalet-in-ruhiger-lage-von-zell-am-see-1206217345/": {
+   "code": "AT-44VKB6",
+   "thumb": "meh",
+   "verdict": "Modest older bungalow on a flat residential street with a dated interior; no lake or slope in the photos. The real asset is a rare second-home permit under €1M.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/grundstuecke/salzburg/salzburg-umgebung/vielseitiges-grundstueck-in-panoramalage-bautraegerprojekt-oder-eigenheim-1969456934/": {
+   "code": "AT-4BP7RH",
+   "thumb": "meh",
+   "verdict": "Developer site: the plot carries an old 1970s apartment block on a meadow slope, and the lake isn't visible in the main photo.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/grundstuecke/kaernten/klagenfurt-land/woertherseeblick-zum-top-preis-baugrundstueck-in-poertschach-um-nur-eur-210-m-1245994448/": {
+   "code": "AT-WDG72G",
+   "thumb": "up",
+   "verdict": "Genuine Wörthersee view over the village rooftops to the lake and Pyramidenkogel, from a sloping garden plot — strong value at ~$400k.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/tirol/kitzbuehel/tiroler-landhaus-mit-freizeitwohnsitzwidmung-in-traumlage-und-ski-in-ski-out-968902193/": {
+   "code": "AT-73982P",
+   "thumb": "up",
+   "verdict": "Traditional Tiroler Landhaus on an open meadow with wraparound balconies and holiday-home (Freizeitwohnsitz) zoning; likely needs updating.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/salzburg/sankt-johann-im-pongau/ein-besonderer-ort-zum-leben-mitten-in-der-wagrainer-bergwelt-1100500122/": {
+   "code": "AT-QATKXF",
+   "thumb": "meh",
+   "verdict": "Polished villa with a manicured garden, but on a residential street — pleasant, not a view property.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/tirol/kitzbuehel/exklusive-villa-am-fusse-des-hahnenkamms-1112251177/": {
+   "code": "AT-TDRYZM",
+   "thumb": "up",
+   "verdict": "Trophy: new chalet with full-height glass and a wide valley and mountain panorama at the foot of the Hahnenkamm.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/tirol/kufstein/kaiserblick-sonnige-hanglage-pool-pistennaehe-grosszuegige-landhausvilla-in-bestlage-1502714015/": {
+   "code": "AT-BHAMDP",
+   "thumb": "up",
+   "verdict": "Pool terrace facing the Wilder Kaiser — postcard view from a large luxury home.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/haus-kaufen/salzburg/sankt-johann-im-pongau/exklusives-mehrfamilienhaus-mit-pool-und-separaten-wohneinheiten-in-wagrain-1287099459/": {
+   "code": "AT-03JBCA",
+   "thumb": "meh",
+   "verdict": "Multi-unit house with a pool and generic interiors — a rental-building play rather than a special home.",
+   "date": "2026-10-12"
+  },
+  "https://www.willhaben.at/iad/immobilien/d/grundstuecke/salzburg/zell-am-see/schmittenhoehe-baugrund-ski-in-ski-out-an-der-skipiste-der-sonnenalmbahn-619504405/": {
+   "code": "AT-D420XQ",
+   "thumb": "up",
+   "verdict": "Hillside plot on the Schmittenhöhe side with a wide valley view and ski-in/out wording; the old ruin on it needs demolishing.",
+   "date": "2026-10-12"
+  },
+  "https://www.redfin.com/RI/Barrington/24-Stone-Tower-Ln-02806/home/52216762": {
+   "code": "US-DGJPF3",
+   "thumb": "up",
+   "date": "2026-10-15",
+   "verdict": "Shingle-style house at the very tip of Rumstick Point: salt marsh, a tidal creek and its own barrier beach in front, open bay beyond, conservation land around it and a private end-of-road drive. Water views from the main rooms and every bedroom. Down 12.4% since June."
+  },
+  "https://www.coldwellbankercostarica.com/property/6-bed-single-family-homes-for-sale-in-perez-zeledon/14030": {
+   "code": "CR-HJE86B",
+   "thumb": "up",
+   "verdict": "Mature syntropic food forest already grown in around a 2023 wooden two-storey house, separate 2-bed guest house (caretaker housing), shaded stony creek, village neighbours on a paved public road. Water listed is only rainwater (non-potable) and the creek: confirm the legal potable source before offering.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-perez-zeledon/9755": {
+   "code": "CR-5E8Z0Y",
+   "thumb": "meh",
+   "verdict": "Good 2023 house with a wide covered deck and valley views, but it sits on bare, eroded red-clay pasture with little canopy (dry-season photos). Permaculture would start from zero.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/2-bed-single-family-homes-for-sale-in-dominical/12485": {
+   "code": "CR-XT007J",
+   "thumb": "up",
+   "verdict": "Real Pacific horizon over unbroken jungle canopy from the plunge-pool deck on Cacao Ridge, about 2 km above Dominical. Modern 2-bed house set in mature tropical garden. Best view per dollar on the coast at $399k. Water source not stated: confirm.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/2-bed-single-family-homes-for-sale-in-ojochal/15052": {
+   "code": "CR-FEEYES",
+   "thumb": "up",
+   "verdict": "Front-ridge Tres Rios: wide ocean view from the pool terrace, colonial-style house plus pool house on 3.5 acres. A tall raw earth cut stands right behind the house: get a geotechnical check for slope stability.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-ojochal/15951": {
+   "code": "CR-ZGPKQJ",
+   "thumb": "meh",
+   "verdict": "Mostly mountain view: the sea is a gap seen from an observation tower, at 78 m elevation. Good house plus guest house on a river, but not a view property.",
+   "date": "2026-12-16"
+  },
+  "https://www.realtor.com/international/cr/uvita-puntarenas-puntarenas-310108272145/": {
+   "code": "CR-N2C3CA",
+   "thumb": "down",
+   "verdict": "Grazed-out pasture hills on a dirt road with only a distant haze of sea. Cheap acreage, but remote and empty, the profile most exposed to squatters.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-montezuma/12366": {
+   "code": "CR-ZJYS17",
+   "thumb": "up",
+   "verdict": "The real thing: infinity pool hanging over the open Pacific, surf breaking on Montezuma's beach straight below, horizon unbroken. 1.8 ha at 90-100 m with waterfall access, in a village. Price already dropped once.",
+   "date": "2026-12-16"
+  },
+  "https://www.realtor.com/international/pa/boca-chica-san-lorenzo-chiriqui-san-lorenzo-chiriqui-310106995110/": {
+   "code": "PA-T38WRZ",
+   "thumb": "meh",
+   "verdict": "Green rolling pasture hills with palms; the Gulf of Chiriqui is a distant strip from the top. Good acreage play, not a view home.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/9-bed-single-family-homes-for-sale-in-cabo-matapalo/11787": {
+   "code": "CR-W97QY8",
+   "thumb": "meh",
+   "verdict": "Five-cabin jungle retreat with a shaded pool, not a view house. Part of the land is maritime-zone concession, not titled.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/4-bed-single-family-homes-for-sale-in-playa-hermosa/15688": {
+   "code": "CR-AQ90VB",
+   "thumb": "meh",
+   "verdict": "Well-built hardwood house with pool and solar, but the photos lead with the house, not the sea, and the pin is unreliable (38 km inland).",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-delicias/14370": {
+   "code": "CR-3AA16S",
+   "thumb": "meh",
+   "verdict": "Plain single-storey house on 1.5 acres with a registered well and fruit trees; no sea visible in the photos.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-cabuya/4338": {
+   "code": "CR-N77AZ0",
+   "thumb": "meh",
+   "verdict": "Tall yellow three-storey house a minute from Cabuya beach on 0.4 acres. Pleasant, ordinary.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/6-bed-single-family-homes-for-sale-in-montezuma/14149": {
+   "code": "CR-Y6XGMP",
+   "thumb": "up",
+   "verdict": "Full open-blue Pacific from the covered terrace, the lawn under a huge shade tree, the infinity pool and the bedroom balcony. Matches CR-ZJYS17 for view at $100k less, with 6 bedrooms on 2.1 acres above Montezuma.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-cabuya/15298": {
+   "code": "CR-875HV1",
+   "thumb": "up",
+   "verdict": "Three-storey white house on a steep jungle hillside above Cabuya with infinity pool; aerials show the coastline running north toward Mal Pais. 4.3 acres. Steepness limits gardens.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/5-bed-single-family-homes-for-sale-in-tambor/7056": {
+   "code": "CR-D157Y1",
+   "thumb": "up",
+   "verdict": "Big elevated panorama over the bay and headlands from a two-storey wraparound-veranda house with pool, on about 10 acres. Gulf side (calm bay, no surf), near the Tambor airstrip. Most land per dollar of the view homes.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/6-bed-single-family-homes-for-sale-in-montezuma/3826": {
+   "code": "CR-0WXEQC",
+   "thumb": "up",
+   "verdict": "Ocean over the rooftops from three cabins on Montezuma's hillside, 0.7 acres. Best view-per-dollar under $500k; neighbourhood, not privacy.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/2-bed-single-family-homes-for-sale-in-montezuma/13925": {
+   "code": "CR-XDCQ9B",
+   "thumb": "meh",
+   "verdict": "Sea visible over treetops from the deck; small eclectic house. Budget option.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-montezuma/2724": {
+   "code": "CR-NK3QHF",
+   "thumb": "meh",
+   "verdict": "Flat palm lawn and pool with Mediterranean-style buildings; no ocean in any lead photo despite the title.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-montezuma/13939": {
+   "code": "CR-E5MQBN",
+   "thumb": "meh",
+   "verdict": "New build with guest apartment, but photos are interiors and a scrubby lot; the view is unproven.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-playa-naranjo/9993": {
+   "code": "CR-XSZFEA",
+   "thumb": "meh",
+   "verdict": "Spanish-style villa on dry brown ground looking over the Gulf of Nicoya side. Not the surf coast.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/2-bed-single-family-homes-for-sale-in-malpais/15830": {
+   "code": "CR-SHBP6H",
+   "thumb": "meh",
+   "verdict": "Small green-roofed house deep in jungle on 2+ acres; the ocean only shows through gaps in the canopy.",
+   "date": "2026-12-16"
+  },
+  "https://www.coldwellbankercostarica.com/property/4-bed-single-family-homes-for-sale-in-malpais/9475": {
+   "code": "CR-GWD819",
+   "thumb": "meh",
+   "verdict": "Jungle deck and pool; no ocean visible in the photos.",
+   "date": "2026-12-16"
+  }
+ }
+}

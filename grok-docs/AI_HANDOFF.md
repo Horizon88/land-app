@@ -1,0 +1,793 @@
+# Land-Hunt Project — AI Handoff Brief
+
+> **Purpose of this file.** Paste it (or link it) into another AI so it can pick up
+> this project cold. It explains what the project is, where everything lives, how the
+> app and data pipeline work, the current live target, and the rules that must not be
+> broken. Everything below is current as of the last commit that touched this file.
+> If numbers look stale, regenerate them (see **§6 Refresh**).
+
+---
+
+## 1. TL;DR
+
+A single-page web app for hunting **undervalued land**, with a heavy focus on
+**Thai land that is nominee-held and sold by/through foreigners** — the thesis being
+that a legally-exposed, motivated (often foreign) seller gives a buyer leverage to
+acquire well below ask. The app aggregates ~25k land listings across 20 countries
+(Thailand is the priority), scores each for value / forced-sale distress / ownership
+leverage, and provides deal-tracking, land-assembly ("package") math, and an
+offer-approval workflow shared across devices.
+
+The owner is a foreign (non-Thai) buyer. Anything involving Thai land ownership must
+respect that a foreigner **cannot** hold Thai land in their own name (see **§9**).
+
+## 2. Where everything lives
+
+- **Repo:** `github.com/Horizon88/land-app` (moved here from `Horizon88/hello`, which keeps the old history)
+- **Branch:** `main`
+- **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
+  filterable table + localStorage workspaces). No build step, no framework.
+- **The data:** `docs/shards/` — the entire inventory, one JSON array per country
+  (`<country>.<sha256>.json`, numbered parts past 25,000 rows or 25 MiB),
+  indexed by `docs/shards/manifest.json`. Read and write it with `scripts/shards.py`
+  (`shards.load()` / `shards.save(rows)`, or `shards.read_json(PATH)` /
+  `shards.write_json(PATH, rows)` with the old `docs/listings.json` path). `docs/listings.json`
+  is a gitignored local copy. Never stage it. Thai daily materializes it at startup,
+  checks the published shards after every step and rebuilds Top Picks on recovery.
+  Stop before staging if verification fails. Use the manifest for paths.
+  Writers publish new content-addressed files before switching the manifest.
+  Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
+  verify and stage the migration. Keep the original Git commit available on retries.
+  `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
+- **SnowRecon Run 5, Backup A (December 24, 2026).** Run 10 supersedes this hold.
+  The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
+  Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
+  (relation 14756845), Furano (way 598421263) and Rusutsu (way 1081650975)
+  use `landuse=winter_sports`. Yōtei (node 204683948) is `natural=volcano`.
+  Run 5 rejected these candidates. Run 10 checks the IDs and tags above.
+  [A13 v3.2](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-A13-v3_2.pdf)
+  has no distinct prefectural category. The existing forest inputs are
+  [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
+  and [Iwate](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_03_GML.zip).
+
+  **Run 8 overlay shards.** The planner and card read `docs/snowrecon_routes.json`
+  for feasibility, distance, maximum grade and round-trip metrics. A vehicle tap
+  loads `docs/snowrecon_routes/<id>.json` once for both paths (lon, lat).
+  Missing files are cached as empty. Other failures retry on the next tap.
+  To regenerate the route summary and paths after
+  updating outlines or road context, install the repo requirements plus
+  `osmium==4.4.0`. Set `SNOWRECON_ROUTE_CACHE` outside the checkout (default
+  `/tmp/sr5-routes`). Under its `osm/` directory save the December 23
+  [Geofabrik](https://download.geofabrik.de/) extracts as `<region>.osm.pbf`
+  for asia/japan/{hokkaido,tohoku} and north-america/us/{montana,idaho,oregon,nevada}.
+  Run `python3 scripts/snowrecon_routes.py`, then the polygon, privacy and browser
+  checks. Keep extracts and DEM tiles local. No merge or score rebuild is needed.
+
+  For gaps and track starts, use the closest eligible OSM road to the outline
+  within 12 km under the context access filter. Snap to a GSI DEM10B z14
+  (Japan) or Terrarium z13 (US) cell. Search the rectangle from road to highest
+  in-outline cell plus 500 m per side. Dijkstra minimizes horizontal distance
+  over eight neighbours with absolute step angles ≤25° (cat) or ≤15° (tracked
+  side-by-side). Efficiency is positive net rise divided by twice the one-way
+  distance in km. Null means unverified. A failed search applies only to that
+  window. The grid ignores turning radius, side slope, obstacles, crossings,
+  property boundaries, legal access and snow conditions. These are terrain
+  estimates only. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
+  returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
+  `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
+  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`. North of 44°N is
+  `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
+  Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
+  Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
+  The committed bundle includes the plots, parcel overlay and per-plot
+  neighbor lines. Run `python scripts/snowrecon_legacy.py` to refresh the
+  27 legacy point lookups from Montana State Library cadastral layer 1 and
+  MOJ AMX April 2024 z14. The snapshot in `data/snowrecon_legacy.json`
+  contains only hit counts and geometry for unique hits. Run the polygon
+  generator with the original four scans after refreshing. The legacy pass
+  uses strict interior containment and ±10% of listed square meters, before
+  and after rounding. It never substitutes clipped neighbor linework for
+  the full parcel. Check the bundle with the polygon and privacy checkers,
+  Python and Node tests, and the browser check before publishing.
+  The December 23 lookup promoted NT1-12, PF-012, PF-221, W1-03, W5-07
+  and W7-02. PF-234, PF-241 and PF-243 each had two containing lots.
+  The other 18 markers had one undersized parcel. Shortfalls as a percentage
+  of listed area, rounded to two decimals, were as follows.
+
+  | Unit | Shortfall | Unit | Shortfall |
+  |---|---:|---|---:|
+  | MT-U03 | 53.35% | MT-U04 | 69.44% |
+  | MT-U05 | 33.73% | MT-U12 | 77.92% |
+  | MT-U14 | 87.58% | MT-U15 | 70.70% |
+  | MT-U16 | 54.83% | MT-U17 | 52.60% |
+  | MT-U18 | 37.01% | MT-U20 | 91.48% |
+  | MT-U21 | 12.32% | MT-U23 | 55.30% |
+  | MT-U24 | 58.02% | MT-U25 | 62.49% |
+  | MT-U27 | 88.68% | MT-U28 | 87.41% |
+  | MT-U29 | 50.21% | NT2-05v | 43.30% |
+
+  Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
+  Lines starts off. Its first click fetches `docs/snowrecon_terrain/<id>.geojson`
+  and draws the active plot above parcel paths and below pins. Lines stays on
+  across swipes and prefetches the next open card while enabled. Plots without
+  features have no shard. The map skips rows marked `has_lines: false`.
+  Each shard is capped at 250,000 bytes. Terrain and route folders are capped at
+  14,000,000 and 3,500,000 bytes respectively. Four terrain collections exceed
+  the file cap as compact JSON (HR1-01, HR4-02, ORID-022 and PF-215). They use
+  gzip at the same URL. Decode the gzip signature with `read_terrain` in
+  `scripts/snowrecon_shard.py` or the map’s DecompressionStream before parsing.
+  To replay the original migration without DEM work, run
+  `python scripts/snowrecon_shard.py 295551f0` in a disposable checkout.
+  This replaces both overlay sets and checks byte-for-byte reconstruction
+  against the three original files from Git.
+  Purple marks continuous >35° fall lines of at least 100 horizontal metres.
+  Green marks the edge-connected 15–25° patch with the greatest vertical span.
+  The card reports the whole plot’s band shares and that patch’s vertical metres.
+  These are terrain estimates. A connected patch does not establish a skiable route.
+  Keep the display separate from v2 scoring, which uses different model inputs.
+
+  After updating outlines, run `python scripts/snowrecon_terrain.py` with the
+  dependencies in `requirements.txt`. It reads the public polygons, samples
+  pixel centres, computes slopes by central differences and traces the steepest
+  descending neighbour of eight until the grade or plot ends. Band limits are
+  [15,25), [25,35] and >35°. The map shapes are simplified and clipped after
+  measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
+  bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
+  Missing elevations after fallback give a null row and no shapes. Commit
+  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds only the
+  boolean `has_lines` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
+  including 65 with sustained runs. Marker-only cards say “terrain unverified”.
+
+  Each card fetches one simplified MultiLineString collection from
+  `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
+  AMX April 2024 z14 fude tiles and Montana DNRC DNRALL/Cadastral FeatureServer
+  layer 0. Clip boundary lines to 1.3 km around the plot, dissolve shared edges
+  by status and simplify at 0.000012°. Keep only coordinates and a boolean forest
+  flag. Coral indicates a Japanese parcel interior point within MLIT A13 (2015)
+  layers 08 or 10. This screen can miss partial overlap. Montana has no mask.
+  White does not establish private ownership or clearing eligibility.
+  Slides keeps the photo carousel. Map comment pins and per-plot notes live in
+  localStorage (`snowrecon_map_notes_v1`, scoped by Sync database and room) and ride
+  the Sync room under `/snowMapNotes`. Slide-pin notes from the other Plot Swipe notes
+  format stay on their own key and path.
+  Commit-pin with
+  `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
+  when the branch URL is still serving a cached copy.
+- **There is no login.** It's a static page. The only "account" feature is a Firebase
+  **☁ Sync** pairing (a code, not a password) so a second person (the owner's
+  partner, "Siri") can approve offers and have them reach the owner across devices.
+
+### Key files
+| Path | What it is |
+|---|---|
+| `docs/index.html` | the whole app (UI, filters, scoring display, deal tracking, offer drafts) |
+| `docs/shards/*.json` + `manifest.json` | full listing inventory, per country (rows as in §4) |
+| `docs/top_picks.json` | first-paint preview: every Top Pick + strong rows, ≤5,000 |
+| `docs/saved_plots.json` | manually-saved DOL parcels incl. the live Khao Thong target |
+| `docs/foreign_notes.json` | per-country foreign-ownership notes (sidecar) |
+| `docs/plans/*.html` | standalone deliverables (site layouts, DD letter) |
+| `scripts/*_scrape.py` / `*_merge.py` | per-source scraper → merge pipeline (§6) |
+| `scripts/nominee_scan.py` / `nominee_merge.py` | Thai nominee/leverage scoring (§5) |
+| `scripts/clean_listings.py` | data-quality + value-flag pass, run last (§6) |
+| `browser_ext/` | MV3 extension to capture auth-walled sites (FB, BAM, DOL) |
+
+## 3. The strategy (why the scores exist)
+
+The owner wants **leverage against a forced seller**, not just a cheap price. Three
+independent signals, each its own field and filter:
+
+1. **Ownership leverage (Thai only).** Thai land held in a company where the *only*
+   exit offered is a **share transfer** ("Company"-only ownership on FazWaz) is a
+   strong signal the land is **nominee-structured** — technically illegal under the
+   Land Code, so the seller is exposed and motivated. Scored in `leverage`.
+2. **Forced-sale distress.** Keyword + age signals: "urgent / must sell / price
+   reduced / relocation / divorce", plus long time-on-market. Scored in `distress`.
+3. **Value.** Underpriced $/m² vs. its own region (bottom quartile). Boolean
+   `distressed` (yes, badly named — see §8).
+
+Title quality matters: **Chanote (Nor Sor 4 Jor)** freehold > NS3G > NS3 > leasehold.
+Leaseholds are largely excluded from leverage (a 30+30+30 "90-year lease" is deemed
+invalid by the Thai Supreme Court, so it's not a real asset).
+
+## 4. Data model — `docs/listings.json`
+
+One flat JSON array. Rows are terse (keys abbreviated to keep the payload small).
+Common fields:
+
+| key | meaning |
+|---|---|
+| `tp` | type, always `"land"` |
+| `cf` | country (e.g. `"Thailand"`) |
+| `rg` | region/province (⚠ spelling varies by source — `"Phangnga"` (DotProperty) vs `"Phang Nga"` (FazWaz) are the same province) |
+| `a` | area/locality label |
+| `ac` / `m2` | size in acres / square metres |
+| `usd` | price in USD (converted; THB source ≈ /36) |
+| `upm` | USD per m² (the value metric) |
+| `cur` / `lp` | original currency + list price string |
+| `v` | view (`sea_view`, `sea_visible`, `coastal`, …) |
+| `t` | title type (`Chanote`, `NS3`, …) |
+| `lat` / `lon` | coords (5-dp ≈ 1 m) |
+| `r` | overall rating/score (sort default) |
+| `rb` | score breakdown string, starts with `src:<source>` |
+| `u` | source URL (unique key) |
+| `imgs` | image URLs |
+| `days_on_market` / `first_seen` | staleness |
+| `distress` (int) / `distress_breakdown` | 🔥 forced-sale score + why |
+| `distressed` (bool) | 💎 bottom-quartile-$/m² value flag (§8) |
+| `leverage` (int) / `nominee` | 🎯 Thai ownership-leverage score + evidence |
+| `t`, `th_title_bonus` | Thai title quality |
+| `coast_km` / `ski_km` | distance to coast / ski lift |
+| `price_is_official` | true for DOL parcels priced at treasury value (suppresses bid guidance) |
+| `has_market_ask` / `xref_url` | a DOL parcel cross-referenced to a real market listing |
+
+## 5. Scoring models (in the scripts + app)
+
+- **`leverage`** (nominee_merge.py): `n` (nominee signal from FazWaz "Land Ownership"
+  field — `Company`-only = +45) + `e` (exit-pressure keywords) + staleness bonus +
+  title-quality bonus. 224 Thai rows currently flagged, ~63 with active exit pressure.
+- **`distress`** (each merge script): keyword hits + time-on-market tiers. ≥30 = the
+  🔥 "Forced-sale signals" filter. 205 Thai rows.
+- **`distressed`** (clean_listings.py): true when `upm` is in the bottom quartile of a
+  ≥8-comp same-country/region cohort. 876 Thai rows. The 💎 "Cheap for area" filter.
+- **`fairValue(r)`** (in index.html): fair value = median $/m² of **size-similar AND
+  view-matched** comps (sea-view compared only to sea-view, never blended with inland)
+  × parcel size × title multiplier. Opening bid = fair − a discount widened by
+  leverage / distress / staleness, capped below ask. This is the "what should I offer"
+  engine shown in each listing's detail panel.
+
+## 6. Refresh — how to pull new listings
+
+Pipeline per Thai source is **scrape → merge**, then global **nominee scan → nominee
+merge → clean**. The daily run is `python3 scripts/th_daily.py` (see `scripts/th_daily_task.md`).
+Known limit: the row-loss guard is source-wide only (no merge below 80% of held rows), so a province
+that vanishes within that margin merges as delisted; a FazWaz-south region whose URLs all 404 is a report note, not a block.
+
+How each Thai source is fetched (as of 2026-12-11; the old "relay GET the HTML" path is dead):
+
+- **PropertyHub** — `POST https://api.propertyhub.in.th/graphql`. The province HTML is behind
+  Bunny Shield; direct curl and the relay (including `render=1`) only get the challenge page.
+- **FazWaz** — datacenter IPs get a Cloudflare challenge on the HTML, `/graphql` and the sitemap.
+  `scripts/fazwaz_south_th_scrape.py` uses the relay's headless browser
+  (`https://landrelay.flag-theory.workers.dev/?render=1&wait=5000&url=...`) and reads JSON-LD.
+  That burns the ~10 min/day render budget; keep it to list pages.
+- **BAM** — `POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list` with
+  `{"page", "pageSize": 50, "assetType": "land"|"commercial"|"condominium"}`. No browser.
+
+The Cloudflare Worker relay is still
+`https://landrelay.flag-theory.workers.dev/?url=<encoded>` for other scrapers; add `&render=1&wait=N`
+for JS pages, but that burns a ~10 min/day browser-rendering budget — avoid unless
+needed. From repo root:
+
+```bash
+# 1. clear caches for a genuine fresh fetch, snapshot current URLs to diff
+rm -f /tmp/dotproperty.json /tmp/fazwaz_south.json /tmp/propertyhub_th.json
+before_urls=$(mktemp)
+python3 -c "import json; from scripts import shards; print(json.dumps([r['u'] for r in shards.load()]))" > "$before_urls"
+
+# 2. scrape (each takes a few min; can run in parallel)
+python3 scripts/dotproperty_scrape.py       # 10 South-Thai provinces, list-page JSON-LD
+python3 scripts/fazwaz_south_th_scrape.py    # coastal provinces, detail pages, distress
+python3 scripts/propertyhub_th_scrape.py     # Thai-language portal
+
+# 3. merge (order matters; dotproperty dedups against FazWaz syndication)
+python3 scripts/fazwaz_south_th_merge.py
+python3 scripts/propertyhub_th_merge.py
+python3 scripts/dotproperty_merge.py
+
+# 4. re-score Thai nominee/leverage (only scans new FazWaz pages; resumes from cache)
+python3 scripts/nominee_scan.py && python3 scripts/nominee_merge.py
+
+# 5. ALWAYS run last: data-quality + value-flag pass
+python3 scripts/clean_listings.py
+
+# 6. commit + push to the working branch
+git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
+```
+
+### 6b. SnowRecon winners (ski-terrain plots)
+
+**Run 13 regional snow lines.** Base floor is a display and checklist
+criterion. The McCall-last sort still uses the original Idaho V2 rule.
+The merger publishes a compact sidecar for all cards, including the legacy
+winners without mapped polygons and western rows loaded outside the listing
+shards. No scoring inputs change.
+
+* Assign the named decks to their regions, keeping the three OR/ID ranges
+  separate. For mixed Hokkaido cards use the closest Rankoshi, Furano or
+  north44 deck point within 60 km, otherwise leave the region unknown.
+  Include every eligible station within 60 km of any card in that group.
+  Distance and deck membership are proxies for range membership. There is
+  no ridgeline mask. Tohoku covers the full Honshu scan including Nagano.
+* US observations are SNOTEL daily SNWD. The December 2026 build used
+  [NOAA GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
+  USS stations because NRCS AWDB timed out. Use depths with blank QFLAG in mm,
+  converted to cm, for stations reporting in the season ending June 2026.
+  Average counts of days at or above 50 cm over each station's latest ten
+  complete July–June seasons. Years are ending years. Skip incomplete
+  seasons without filling gaps. The optional [AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/)
+  path reads the scan's cache/snotel first and converts inches to cm.
+* Match [JMA AMeDAS](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  snow stations by name and coordinates to [JMA normals](https://www.data.jma.go.jp/stats/etrn/).
+  Use the annual count under 最深積雪 ≧50cm and its published period, which
+  may be shorter than 1991–2020. Omit missing day counts. These normals and
+  recent US observations describe different periods.
+* Fit days against elevation by ordinary least squares. Require six stations,
+  positive slope and r² ≥ 0.4. McCall predicts D* = 113.239 days at
+  score.cfg["floor_m"]["ID"] = 1,700 m. Solve (D* − intercept) / slope.
+  Treat D* as fixed. Divide the fitted mean's standard error at that crossing
+  by the slope to get metres. This band excludes anchor uncertainty and
+  variation among individual plots. Iwate's crossing exceeds the highest
+  station, so it is an extrapolation. If McCall fails, show only the lowest
+  station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
+* Compare unrounded V2 low or base_m with floor ± one SE. At or above the
+  upper bound passes, below the lower bound fails. Marginal and missing
+  results are unknown for filtering. No plot base is inferred from relief.
+  The current snapshot has no passes, so Required returns an empty deck.
+
+Rebuild with Python 3.9+ and curl. Raw downloads stay in
+`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. Set
+`SNOWRECON_SCAN` to the western scan directory for the AWDB path or
+`SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
+
+```bash
+python3 scripts/snowrecon_snowline.py
+python3 scripts/snowrecon_merge.py
+```
+
+Then recheck Honshu inclusion with `snowrecon_honshu.candidates()` before
+rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
+parameter. Otherwise the existing JP model value (100 m offline) precedes
+the 800 m fallback. Repeat snowline and merge if the candidate set changes.
+
+**Run 10 Japan checks (25 December 2026).** Honshu’s separate generator
+owns the `HON-*` forest records. The Hokkaido/Iwate refresh preserves them.
+Honshu has no resort rows. Its planner uses the original base and ski-through
+statuses with a null resort view. These fields only affect the
+card and planner. Run the following from the repository root with Shapely 2,
+Fiona, pyproj, NumPy, Pillow and the existing SnowRecon dependencies.
+
+```sh
+python3 scripts/snowrecon_forest.py
+python3 scripts/snowrecon_resorts.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+Keep source material outside Git in `A13_DIR` (default `/tmp/a13`).
+Use MLIT [A13](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/)
+`A13-15_01_GML.zip` and `A13-15_03_GML.zip` (2015 layers 08 and 10).
+Cache [N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_01_GML.zip)
+as `n03.zip` for district assignment and to recheck changed outlines against
+渡島, 檜山 and 岩内町. Use the published unions, including assemblies,
+and the original outlines for four Japan cards missing from the map bundle.
+
+The [道有林課 FY2021 downloads](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
+failed DNS resolution for `www.fics.pref.hokkaido.lg.jp` three times over
+ten minutes. The [林野庁 layer](https://www.geospatial.jp/ckan/dataset/layer)
+only distinguishes national and private forest. The [ほっかいどう森まっぷ
+description](https://www.pref.hokkaido.lg.jp/sr/srk/252373.html) covers
+general private forest. The map returned HTTP 403. Neither verified 道有林.
+The 75 percentages in the older card descriptions come from
+`data/snowrecon_decks.json` in PR #31 and never determine the current gate.
+
+The [森林資源コード表](https://www.pref.hokkaido.lg.jp/fs/9/4/1/4/8/0/4/_/森林資源コード表.pdf)
+lists 南富良野町 under 上川南部. It omits 富良野市, 中富良野町, 上富良野町
+and 留寿都村. Leave their coverage unknown.
+Retry 1991200 (Tokyo XI), 1991300, 1991600,
+1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
+Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
+when available, otherwise Helmert. Before publishing restored coverage,
+verify three identifiable boundaries against GSI seamless photos at z17.
+Missing district data, uncertain district assignment or an edge within
+2 m (grid) or 15 m (Helmert) of a 道有林 boundary leaves both checks
+unverified. Never infer absence from general private forest. Base clear
+requires zero overlap with all three forests. Ski-through requires ≥100 m
+of shared edge with private 保安林 in the outer 500 m after subtracting
+national and prefectural forest. Neither check grants legal rights.
+
+© OpenStreetMap contributors. Refresh the cached JSON in `A13_DIR/resorts`
+by removing the four ID files before running the resort step. Niseko
+relation 14756845, Furano way 598421263 and Rusutsu way 1081650975 must
+retain `landuse=winter_sports`. Yōtei node 204683948 must retain
+`natural=volcano`. Distances run from the centroid to the nearest resort
+edge. GSI DEM5A with DEM10B fallback supplies the high points. Sight lines
+use a 1.7 m observer, 30 m samples and refraction 0.13. Use the Yōtei node
+for the 40 km cutoff. It lies in the crater, so aim at the highest GSI DEM
+cell within 1 km of the node (1,893.8 m in this run). A view bonus needs a visible target and resort distance ≤25 km.
+Null means missing evidence. Iwate gets only A13. Never feed these results
+into scores or ranks.
+
+**Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
+required and required or unknown. Required accepts only ✓. Allow unknown
+also keeps ?, which never earns a pass. The checklist counts passes among
+known results and lists unknowns separately. The Lasts to refill check compares V2 terrain capacity with the mean storm
+interval. It stays out of the filter bar. Missing values remain unknown.
+The scan median refill is separate. V2 scores are unchanged.
+
+**Run 9 terrain capacity.** In the December 23 model, `score.capacity(t, st)`
+returns a dictionary. `capacity` stores its `ac_per_day`, the daily track
+footprint in acres (riders × laps_per_day × track_width_m × ski_m / 4046.856).
+`capacity_days` stores `days_without_refill`, connected_ac × usable_share
+divided by the unrounded daily footprint. Both outputs use the model's own
+two-decimal rounding. The model also estimates three- and five-day refill
+probabilities separately from the mean interval comparison.
+A check passes when days without refill ≥ mean days between storms.
+This comparison estimates how long fresh terrain lasts for the modeled group.
+Regenerate with the western
+`--metrics-only` command below and the original cached station observations.
+Matches with missing series or a changed interval receive null capacity.
+
+- Base floor uses the western V2 screen. McCall below 1,700 m fails and
+  stays last in every sort. Oregon and Nevada have no configured minimum.
+  Without a western region and measured base, the result is unknown.
+- Steep passes when there is no sustained >35° run (100 m or longer).
+  Return requires at least 150 m of connected 15–25° vertical. Both use
+  the terrain summary. Road requires `osm_road_m` ≤1,000 m. Lift uses V2
+  `lift`. The US WA/IRA check needs PAD-US evidence and rejects the
+  `private-base+blocked` track. It does not establish legal access.
+- The optional Run 5 route panel supplies `cat.feasible` and
+  `tracked.feasible` from the route file. Compare shows
+  `cat.cat_route_km` and `cat.round_trip_m_per_km`. Japan flags
+  `jp_base`, `jp_skithru` and `jp_view` require explicit booleans on a
+  Japan plot. Missing route, road and Japan fields stay unknown.
+
+Example: `#snowrecon-or-id?req=floor,steep&allow=cat,sxs&sort=met`.
+Sort accepts `rank` (original deck order), `met` or `score`. Remaining
+chip keys are `return,road,lift,public,jp_base,jp_skithru,jp_view`.
+The hash overrides `snowrecon_filters_v1`. A link such as
+`?plot=ORID-001#snowrecon-or-id?req=floor` opens the excluded card
+without counting it as a match. Use Next to browse without voting.
+Compare saves up to three plot IDs in `snowrecon_compare_v1` locally.
+Select a column heading to return to that plot’s live map.
+
+Live ski-terrain plots from the private repo `Horizon88/snowrecon`
+(branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
+They have no asking price. A re-run replaces only those rows. Ruled-out,
+rejected, audit-failed and unresolved plots stay out, including Montana
+Flint Creek (high US-scale score, still unresolved). The public app stores
+location, size and terrain metrics only — never owner names, addresses,
+registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
+331 lots are left out. Hokkaido plots that have a terrain picture carry
+`image` (a path under `docs/img/snowrecon/`); the merge puts that path in
+`imgs`, and Triage shows it with object-fit contain so the portrait frame
+is not cropped. Each plot also has a close and a wide aerial JPEG in the
+same folder (`<id>-near.jpg`, `<id>-far.jpg`), written by
+`scripts/snowrecon_aerial.py` from GSI seamless photos in Japan and NAIP in
+Montana, plus a slope-angle JPEG (`<id>-slope.jpg`) from
+`scripts/snowrecon_slope.py` on the same close frame. Lot boundaries are
+drawn on those three frames from `data/snowrecon_outlines.geojson`, which
+stores the outline geometry and the plot id only. A card with no boundary
+keeps a marker. `scripts/snowrecon_context.py` adds the nearest public OSM
+road (magenta, with the distance and road type on the card), the nearest
+ski area (straight-line km, and a driving figure when the public router
+answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
+Card order is the terrain picture (Hokkaido), the close aerial, the wide
+aerial, the regional aerial, then the slope map. Japan cards also carry a
+forest line from MLIT A13 (Heisei 27): the share of the lot that is protection
+forest (保安林) and national forest (国有林), and whether national forest sits
+upslope within about 2 km. National forest is hatched on the wide and regional
+aerials. The figures are in `data/snowrecon_forest.json`. North-of-44 and
+multi-parcel cards are in `data/snowrecon_decks.json`; `snowrecon_merge.py`
+rewrites them into the listings on each run, with the same checks as the
+other SnowRecon rows. SnowRecon cards load only those files. A photo that fails to load
+is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
+(58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
+part is larger than its north-facing part is described as an east-facing
+core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
+keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
+
+The default deck (`#snowrecon`) opens on Japan: Hokkaido and Iwate, tag
+`src:snowrecon`. Tabs at the top of Plot Swipe switch to Montana
+(`src:snowrecon-us`) or Elsewhere, and the last tab is remembered on
+that phone. `#snowrecon-us` still opens Montana. `snowrecon_merge.py`
+writes that split, so the daily refresh cannot put Montana on the Japan
+tab. Keep and Pass still use `shortlist_v1`, `triaged_v1` and
+`archives_v1` in this browser. They are not committed unless Sync is
+connected or the stars are pasted back into `docs/decisions.json`.
+
+The daily refresh does **not** have access to the private repo. It re-merges
+the committed snapshot:
+
+```bash
+python3 scripts/snowrecon_merge.py
+python3 scripts/clean_listings.py   # src:snowrecon is exempt from the no-price drop
+```
+
+To pull newer winners, on a machine that can read SnowRecon:
+
+```bash
+python3 scripts/snowrecon_snapshot.py \
+  --repo /path/to/snowrecon \
+  --resort-csv /path/to/snowrecon/search-data/ski-resort-layer-2026-12-10/resort-ranking.csv \
+  --ref <commit sha>
+python3 scripts/snowrecon_merge.py
+```
+
+The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
+ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
+passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
+app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+### SnowRecon CI
+
+`snowrecon-checks` runs on relevant PRs and pushes to main, including edits to
+`docs/index.html`. Python 3.11 runs the offline SnowRecon tests, privacy, polygon
+and freshness checks. Node 20 runs the map and shard UI tests. The Chrome check
+uses checkout fixtures and live tiles. It becomes blocking on 2027-01-01 UTC
+after the first week. The workflow has read-only access and needs no secrets.
+
+Run `python scripts/check_snowrecon_fresh.py` to identify stale products.
+Follow the printed rebuild commands upstream first, then check again. The
+`_inputs` hashes cover committed files only. Overlay summaries represent their
+shard families, with coverage checked by the privacy and polygon checks.
+Register a new product, its inputs and rebuild command in `PRODUCTS` in
+`scripts/snowrecon_inputs.py`. Call `stamped` in its writer and `payload` before
+iterating IDs. Missing stamps warn during migration. Invalid or stale hashes
+fail. Rebuild from source instead of editing hashes by hand.
+
+Daily refresh saves SnowRecon listings in `$RUNNER_TEMP` before merging.
+It checks IDs, explicit deck retirements, required fields and privacy after
+the merge and again before committing. A failed merge or check restores the
+saved rows through the shard writer and logs a warning. Other refreshes stay
+intact. A failed save or restore stops publication. Keep the merge, guard and
+their local dependencies standard-library only. The isolated merge test
+disables site packages and exercises a forbidden import in a temporary copy.
+
+### SnowRecon Honshu
+
+Open `#snowrecon-honshu`. The December 25 inventory contains 36 sites, including
+three within 80 km of Morioka. A disused lift can be part of an operating resort.
+These leads establish neither closure nor permission to enter, clear or ski.
+
+* © OpenStreetMap contributors (ODbL). Query both Overpass mirrors for
+  disused/abandoned aerialways and winter sports areas in the two boxes in
+  `snowrecon_honshu.py`. Keep ways in JP-02/03/04/05/06/07/15/20, excluding
+  station buildings and pylons. Group transitively within 1 km. Prefer the area
+  name, then the first named way. Morioka distances are great-circle distances
+  from station node 3647437876 (盛岡) to the highest lift endpoint.
+* Use GSI DEM5A with DEM10B fallback. Base/top span the lift endpoints. The
+  footprint maximum is reported separately. The trusted December 23 V2
+  `score.cfg["floor_m"]["JP"]` is 100 m. Apply it to the top for this screen
+  only. Prefer a Honshu override, then Japan/JP, otherwise use the 800 m
+  planner fallback. No V2 scores. Order by descending top then ascending km.
+* Assign HON numbers in ascending minimum OSM way ID order, independent of
+  display rank. Reuse published IDs by way overlap. Review splits, merges and
+  removals before changing any saved identity.
+* Use the MOJ AMX April 2024 z14 fude tiles. Publish a union only where the
+  complete lift network is covered inside the fetched tile window. Otherwise
+  the marker and diagnostic outline use the lift top and OSM area or 150 m
+  line buffer. Empty neighbor collections indicate no nearby linework in the
+  clipped window. Only geometry leaves the parcel decoder.
+* Use MLIT A13-15 layers 08/10 for national and protection forest. Any area
+  overlap blocks the screen. Without prefectural data, no site clears and
+  private ski-through stays unverified. The [JMA station table](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  supplies the nearest snow station. Match its name and coordinates to the
+  JMA normals block and take 年 / 最深積雪 in cm, display only, null if missing.
+
+Run from the repository root with `SNOWRECON_MODEL` pointing to the V2 directory
+containing config.json. Without it the publisher uses the dated JP snapshot.
+Place the eight A13-15_NN_GML.zip files under `A13_DIR` (default /tmp/a13).
+Use a fresh `SNOWRECON_HONSHU_CACHE` (default /tmp/sr-honshu) when refreshing
+sources. Roads can use Overpass or local Geofabrik extracts with pyosmium,
+`$SNOWRECON_ROUTE_CACHE/osm/tohoku.osm.pbf` (default /tmp/sr5-routes) and
+`$SNOWRECON_HONSHU_CACHE/chubu.osm.pbf`.
+
+```sh
+python3 scripts/snowrecon_honshu.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+The first command runs only Honshu through seeds → polygons → forest →
+terrain → nearest public road → cat/SxS routes → road context and JMA.
+Road starts are needed before routing. Use these scoped helpers, since the
+standalone forest and context entry points rebuild other inventories.
+Lift shards are fetched on demand, separately from Lines and routes.
+
+### SnowRecon western public land
+
+Open `#snowrecon-or-id` and `#snowrecon-ruby` on the live map. Keep the
+December 23 western scan and V2 model private. For offline checks, install
+`python -m pip install -r requirements.txt` in a fresh environment. This includes
+the PAD-US pins pyogrio 0.11.1 and pyproj 3.6.1. For the private scan and model
+use Python 3.11+ with Shapely 2.1+ in a separate environment.
+
+Download the OR, ID and NV `PADUS4_0_State_XX_GDB.zip` archives from
+[USGS ScienceBase, PAD-US 4.0 State Downloads](https://www.sciencebase.gov/catalog/item/652d4f80d34e44db0e2ee45c)
+([DOI](https://doi.org/10.5066/P96WBCHS)). Extract the three
+`PADUS4_0_StateXX.gdb` directories directly under an external cache
+`$PADUS`. Never commit source archives, databases or private scan data.
+The first command converts only USFS/BLM Fee and WA/IRA Designation records.
+Omit `--convert` to reuse the cached GeoPackages. The SHA-256 hashes in
+`data/snowrecon_publicland.json` identify those local files. A fresh conversion
+can change GeoPackage timestamps and hashes.
+
+```bash
+python scripts/snowrecon_publicland.py --padus "$PADUS" --convert
+python scripts/snowrecon_west.py "$SCAN" "$MODEL" --metrics-only
+python scripts/check_snowrecon_privacy.py
+python scripts/check_snowrecon_polygons.py
+python -m pytest -q tests/test_snowrecon*.py
+node --test tests/test_snowrecon_map.js
+node scripts/check_snowrecon_browser.cjs
+```
+
+Both build commands run offline. The second uses cached DEM and SNOTEL
+observations, checks ID order and geometry, and preserves legacy matches,
+outlines and neighbor files. Browser checks require Playwright, Chrome and
+network access to tiles.
+
+The 1.3 km screen uses UTM 11N. Fee distance and unit refer to the nearest
+USFS or BLM feature. A null distance means no feature in range. Null evidence
+means unverified. Shared length counts coincident boundaries only. Separate
+mapping sources can leave gaps or slivers even where lines look adjacent.
+The 200 m threshold excludes Wilderness (WA) and Inventoried Roadless Area
+(IRA) segments. Blocked means a restriction within 50 m without unrestricted
+fee land that close. These labels establish neither access nor permit rights.
+The December model defines its adjacency term in `score.land()`, with no
+federal weight in `score.cfg`. For a qualifying estimate the screened edge
+serves as a recreation proxy. Any WA/IRA within 50 m suppresses the bonus.
+None of the 58 outlines qualified in this run. Review new agency unit names
+before extending the privacy allowlist.
+
+**Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
+pick. Keeping a card stars it (★ chip and the Winners strip). Starring a
+listing in the main app marks it Keep, so Triage does not show it again as
+untriaged. Skip does not remove a star; un-starring does. Only the picked
+URLs are stored, not the catalogue. On a phone and a desktop with **☁ Sync**
+connected, picks follow the same room as deals and archives. Without Sync,
+picks stay in this browser until **📋 Copy archives + stars** is pasted back
+and committed into `docs/decisions.json` `keep` (union with the keeps already
+there). That committed file is what every device loads.
+
+**Interpreting the delta:** `dotproperty_merge.py` fully *replaces* its own source each
+run, so its "new rows" count is inflated by re-churn — it is **not** all net-new market
+inventory. The signals that actually matter are the **nominee** and **distress**
+deltas and the FazWaz/PropertyHub new counts. Other scrapers exist for non-Thai
+sources (Japan/Canada mountain, Chile, Argentina, Portugal, Poland, etc.).
+
+### 6c. Georgia ski chalets (non-Thai, runs from the daily-refresh workflow)
+
+`python3 scripts/georgia_ski.py` adds Georgia (the country) houses, cottages, villas and plots
+within 15 km of a lift base (20 km in Svaneti) at Gudauri, Bakuriani, Mestia (Hatsvali, Tetnuldi)
+and Goderdzi. The lift bases are the region `GE` entries in `scripts/ski_resorts.json`.
+It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and is not part of
+`th_daily.py`. While Actions is down, run it by hand, then `clean_listings.py`.
+
+- **Source:** geplace.com only (plain HTML, one detail page per house or plot, no relay).
+- **Not used:**
+  - korter.ge is excluded by owner decision: it sits behind a Cloudflare challenge, and we don't
+    route it through the relay's headless browser.
+  - myhome.ge and ss.ge are Cloudflare-blocked and not called.
+  - sivrce.ge loads its listings client-side.
+- **Rows:** `rb` is `src:georgia-ski-geplace`. A re-run replaces only rows whose `rb` starts with
+  `src:georgia-ski`, never the `src:je-alpine-georgia` rows.
+- **Land status:** geplace's "Land status" is kept in `land_status`, and every row shows it.
+  - Agricultural: `ag_land: true`, `warn` "🚜 agricultural, foreigners can't own" and
+    `foreign_friction -40`, because foreigners cannot own it.
+  - Non-agricultural: the perk "✅ non-agricultural land".
+  - Not stated: `warn` "land status unknown, check the registry".
+  - The "🏔 Georgia ski chalets" hunt leaves agricultural plots out but keeps houses on agricultural
+    land, with their warning.
+- **Guard:** exit 2 and keep yesterday's rows if any page fails, a price is in an unknown currency,
+  the scrape finds no rows, or it finds fewer than 80% of the rows already held.
+
+### 6c-it. Italy ski-town and coastal homes (non-Thai, runs from the daily-refresh workflow)
+
+`python3 scripts/italy_homes.py` adds Italian houses, chalets and advertised building plots in
+Dolomite and Alpine ski towns (Cortina, Val Gardena, Alta Badia, Livigno, Courmayeur,
+Breuil-Cervinia, Sestriere, ...) and a few coastal towns. The town list is `TOWNS` in the script.
+It is a step in `.github/workflows/daily-refresh.yml` after Georgia, not part of `th_daily.py`.
+Offline tests: `python3 scripts/check_italy_homes.py`.
+
+- **Source:** gate-away.com only (plain HTML town searches, then one detail page per listing for
+  the euro ask, type and Google Maps pin). POA listings, apartments, commercial property and
+  generic/agricultural land are skipped. "Building plot" is the advertiser's label, not a
+  verified permit.
+- **Plot size:** detail pages give houses' plots as "Garden" and plots' as "Land"; both feed `plot_m2`.
+- **Duplicates:** one property can be listed under two Gate-away ids; the scraper keeps the lowest
+  id per pin (4 dp), euro ask, type, living area, plot and beds. Many pins are an approximate
+  town pin (`loc_approx`) shared by unrelated listings, so pin and price alone are not enough.
+- **Rows:** `rb` is `src:italy-homes`; a re-run replaces only those rows.
+- **Guard:** exit 2 and keep yesterday's rows if a search page fails or is truncated (after 3
+  tries), pagination is incomplete, a card links to another town, or it finds fewer than
+  max(10, 80%) of the rows already held. A detail page that 404s is skipped.
+
+### 6d. Tax & residency atlas (`docs/atlas.json`)
+
+The detail panel's 🧾 Tax & residency block reads `docs/atlas.json`: per-country land
+access for foreigners, tax system and top rate, the tax-residency trigger, Thai treaty,
+whether keeping a home can make you resident, and special regimes. It is generated from
+the private research repo `Horizon88/ai-repo` (`node build_export.mjs` there writes
+`exports/atlas.json`), then here:
+
+```bash
+python3 scripts/atlas_sync.py ../ai-repo/exports/atlas.json
+```
+
+Edit facts in ai-repo, not here. This repo is public, so per-passport notes are not copied.
+A country in `listings.json` with no atlas entry is printed by the script and shows no block.
+
+## 7. Live target — Khao Thong ฿120M sea-view parcel (Krabi)
+
+The one active acquisition. Saved in `docs/saved_plots.json`.
+
+- **What:** ~23 rai hillside **sea-view** assembly of two adjoining Chanote deeds —
+  **54240 (land no. 27, 21-3-4.5 rai)** + **50861 (land no. 26, ~1-3-6.3 rai)**,
+  Khao Thong, Mueang Krabi. Map sheet 4725 III 7202-00. Coords ≈ 8.1706, 98.7507.
+- **Ask:** ฿120M (≈ $3.33M, ≈ $88.5/m²) via **Pawinee Real Estate**, cross-referenced
+  to a Facebook listing. Treasury value only ฿390/sqwa (understated for view land).
+- **Site facts (owner-confirmed from Google Earth profiles):** slope ~**25%**
+  (moderate — buildable, below the EEA/EIA steepness trigger), **road reaches** it
+  from the **west** (access is mid-slope on the left, *not* the south), sea view over
+  Phang Nga bay to the **south/downhill**, high ground to the **north**. Buildable
+  across most of the ~145 m depth.
+- **Fair-value read:** view-matched comps put fair ≈ **$139/m² ≈ ฿189M**, so the ฿120M
+  ask is ~**63% of fair** — a genuine discount, not a stretch.
+- **Bid state:** owner already bid **฿70.5M (฿3M/rai)** → **no reply** (an underbid).
+  Standing advice: open **฿95–105M**, conditional on due diligence + survey.
+- **Rental:** neighbour Airbnb villas (rooms/27970506 ≈ $500–750/night, near-full)
+  prove the location books. Plan is one trophy villa @ ~$2,000/night (land/lifestyle
+  play, ~2.5–3% yield) rather than a 23-villa development (EIA/capex/absorption risk).
+
+### Deliverables already produced for this target
+- **Site layouts** (3 schematic masterplans) → `docs/plans/khao-thong-site-layouts.html`
+- **Lawyer DD instruction** (scoped to deeds 54240/27 + 50861/26 only) →
+  `docs/plans/khao-thong-dd-request.html`
+- **Surveyor RFQ** for 1 m contour survey (Thai, To: ThaiSurveyor, From: Siriprapa) —
+  delivered inline in chat, not yet saved as a file.
+
+## 8. Known issues / gotchas
+
+- **Filter names were a trap (now fixed):** 💎 **"Cheap for area (value)"** = bottom-
+  quartile $/m² (`distressed` bool); 🔥 **"Forced-sale signals"** = `distress` ≥ 30.
+  They check *different* fields. The `distressed` bool was historically never set on
+  any row, so 💎 matched nothing until clean_listings.py was fixed to compute it.
+- **Province spelling varies by source** — `Phangnga`/`Phang Nga`, `Prachuap-khiri-khan`/
+  `Prachuap Khiri Khan`, etc. Don't assume a single canonical string when filtering.
+- **GitHub Actions is broken account-wide** (all scheduled runs fail at startup /
+  billing). Don't rely on cron via Actions; refresh is manual or via a Claude Code
+  Remote Routine.
+- **Some PropertyHub bulk "southern" listings are actually central-Thailand
+  industrial-estate land** (mislabelled by coords; the Thai title names give it away,
+  e.g. Kabin Buri / Chachoengsao). Ignore those for a coastal-view hunt.
+- **DotProperty syndicates FazWaz** — same plot, different URL; the merge dedups by
+  coords+price, but expect churn in its row count.
+- Lazudi is captcha-walled → use the browser extension capture flow, not the relay.
+  BAM's NPA list is the public JSON API above, not the SPA HTML.
+
+## 9. Rules that must not be broken
+
+- **Do NOT use the owner's FazWaz credentials** (a login/password was leaked into an
+  earlier transcript). Do not log into their account, and do not build **automated bulk
+  seller messaging** — it's a ToS/PDPA/ban risk. Legitimate, individually-drafted offer
+  letters are fine; spam is not.
+- **Foreign ownership:** the buyer is not Thai and cannot hold Thai land personally.
+  Any acquisition advice must be through a **compliant** structure (genuine
+  non-nominee Thai company, registered long lease, BOI, or Thai-spouse) — never advise
+  an illegal nominee arrangement, even though the app *hunts* sellers who used one.
+- **Work on `main`** (or a feature branch merged into it).
+- **Be frugal on GitHub** — don't open PRs unless asked; don't spam comments.
+
+## 10. Standing open tasks (owner may pick any)
+
+- Grade / view / title / fair-value read on the new distressed finds (e.g. the Phang
+  Nga "urgent" palm plantation, though it's likely inland agricultural land).
+- Draft the ฿95–105M serious offer (Thai + English) for the Khao Thong owner.
+- Draw the access-road grade from the west to confirm entry gradient.
+- Development pro-forma (single trophy villa vs. multi-villa) into the parcel detail.
+- Fold DotProperty into a recurring refresh; add a dead-link checker.
+- Save the surveyor RFQ into `docs/plans/` so it's linkable.
+
+## 11. If you're the AI reading this
+
+You can drive the whole project from the repo. To **refresh listings**, run §6. To
+**work the live deal**, read `docs/saved_plots.json` and §7. To **change the app**,
+edit `docs/index.html` (plain JS, no build). Always run `scripts/clean_listings.py`
+before committing data, keep work on the one branch, and respect §9. When you finish a
+change, commit + push and hand back the commit-pinned githack URL so the owner can open
+the exact version.
