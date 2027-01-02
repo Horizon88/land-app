@@ -21,6 +21,7 @@ SOURCES = {
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
     "r172": "rows",
+    "r179": "rows",
     "r178": "rows",
     "r177": "rows",
     "r176": "rows",
@@ -262,7 +263,7 @@ def site_index(reports, name="r171"):
         dict(
             id=x["id"],
             plot=x["id"],
-            label="Survey window · " + x["id"][:12],
+            label="Survey window · " + (x["id"] if name == "r179" else x["id"][:12]),
             geometry=dict(type="Point", coordinates=x["point"]),
         )
         for x in data[SOURCES[name]]
@@ -354,7 +355,7 @@ def build_us():
         if name == "r172":
             peak_directory(reports)
             continue
-        if name in ("r171", "r173", "r174", "r175", "r176", "r177", "r178"):
+        if name in ("r171", "r173", "r174", "r175", "r176", "r177", "r178", "r179"):
             site_index(reports,name)
             continue
         rows = {}
