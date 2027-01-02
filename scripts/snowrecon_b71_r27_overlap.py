@@ -8,13 +8,23 @@ REF = "23ac82e2195f90d22d62b75a3d9b0a8e8d51f7bf"
 def compare():
     keys = set()
     pins = {}
-    for suffix in [".json", "_plan.json.gz", "_ledger.json.gz"]:
-        path = "docs/snowrecon_r178" + suffix
+    tuples = set()
+    for suffix in [
+        "178.json",
+        "178_plan.json.gz",
+        "178_ledger.json.gz",
+        "176_plan.json.gz",
+        "174_census.json",
+        "174_ledger.json.gz",
+    ]:
+        path = "docs/snowrecon_r" + suffix
         raw = subprocess.check_output(["git", "show", REF + ":" + path])
         pins[path] = sha(raw)
         text = gzip.decompress(raw) if suffix.endswith("gz") else raw
+        if suffix in ("178_plan.json.gz", "176_plan.json.gz", "174_census.json"):
+            tuples.add(json.loads(text)["tupleSHA"])
         keys.update(bytes.fromhex(x.decode()) for x in re.findall(rb"[0-9a-f]{64}", text))
-    assert keys
+    assert keys and len(tuples) == 1
     c, a = data24()
     for k, t in read(P)["towns"].items():
         assert k.startswith(("15", "16", "20", "21"))
