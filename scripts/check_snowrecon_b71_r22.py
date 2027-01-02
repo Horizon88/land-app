@@ -17,7 +17,7 @@ def check():
     stamp = sha256()
     for p in [P.with_suffix(".html"), P]:
         stamp.update(p.read_bytes())
-    assert stamp.hexdigest() == "94c8feab025e682ad6a2ff1f7eae15fc955ebdccade1ec52f231db3a0e70b639"
+    assert stamp.hexdigest() == "50b5d1467527ae48190f0f1ce10bbb0ab8f4f1bc0c9c2e5507ce8821028f7a55"
     html = P.with_suffix(".html").read_text()
     z = load(P)
     assert html == render(z)

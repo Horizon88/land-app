@@ -23,7 +23,7 @@ def check():
             raw.decode(),
             re.I,
         )
-    assert stamp.hexdigest() == "1084e90f543bd72759fcfbe5b1390979478d71bfe425f4e095bb80f4a9ee73e6"
+    assert stamp.hexdigest() == "289ec0918cd078bda53000f22d354ce75f5b436d4a3ae5314082925c2926848d"
     z = load(P)
     html = P.with_suffix(".html").read_text()
     assert html == render(z)
@@ -60,7 +60,18 @@ def check():
             peak = x["peak"]
             assert peak["end"] <= 10 or (peak["m"] <= 5000 and peak["delta"] <= 45)
             assert peak["node"] == card["peak"]["node"]
-        if h.startswith("f226383c"):
+        if d["town"] == "02321":
+            assert peak["natural"] == "volcano" and peak["node"] == 4382929357
+            assert peak["name"] == "岩木山" and peak["published"] == "1624.62"
+            assert abs(peak["m"] - 4762.19) < 0.01 and peak["delta"] <= 45
+            assert any(t["name"] == "鳥海山" and t["delta"] <= 45 for t in x["candidates"])
+            assert card["peak"] == peak and len(card["photos"]) == 2
+            assert card["status"] == "verified"
+            for t in card["photos"]:
+                assert "Iwaki" in t["title"] and t["credit"]
+                assert t["licence"] in ["CC BY-SA 3.0", "CC BY-SA 4.0"]
+                assert any(r["url"] == t["url"] and r.get("sha256") == t["sha256"] for r in z["sources"])
+        elif h.startswith("f226383c"):
             assert len(card["photos"]) == 3 and card["peak"]["name"] == "守門岳"
             for t in card["photos"]:
                 assert t["credit"] and t["licence"] in ["CC BY-SA 3.0", "CC BY-SA 4.0"]

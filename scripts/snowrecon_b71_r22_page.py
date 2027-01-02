@@ -41,7 +41,7 @@ def render(z):
     out += "</table>" + details("Profiles and travel", dump(z["frontier"])) + "</section>"
     out += """<section id="checks"><h2>Earlier sites</h2><p>The previous corridor control reproduced at 473.78633930745355 m. Its crossing-free mapped route still has 80.4432867145063 m and 3.410357690058023 m gaps. Ohara crossings concern a separate approach. The archived Uonuma road index points back to the known road viewer. The works notice concerns city hall. The council and Niigata road indexes establish no winter right here.</p>
 <p>Ajigasawa’s archived council index and December 2025 minutes did not close the 115.85731764297863 m and 1.0740069226426643 m gaps. No refused source was retried.</p>
-<p>Commons returned five documents without a verified same-summit photo for the Ajigasawa fallback and a busy error for 八ッ楯山. Both photos remain unknown. No named summit established for the Uonuma triple. Three verified 守門岳 photos remain on the original card.</p>"""
+<p>The earlier Ajigasawa search returned five documents. Including named volcanoes selects 岩木山 (1,624.62 m), 4,762.19 m from the lift top. Two verified Commons photos are on the corrected card. The 八ッ楯山 search returned a busy error and its photo remains unknown. No named summit established for the Uonuma triple. Three verified 守門岳 photos remain on the original card.</p>"""
     out += details("Source receipts", dump(z["sources"])) + "</section>"
     for h, d in z["sites"].items():
         out += (

@@ -146,7 +146,13 @@ def alternative(h, a, t, site):
     )
 
 
-def render(z):
+def render(data):
+    from snowrecon_dossiers import navigation
+
+    return navigation(P.with_suffix(".html"), _render(data))
+
+
+def _render(z):
     site = z["site"]
     l = site["land"]
     checks = site["checks"]

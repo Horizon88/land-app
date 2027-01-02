@@ -39,10 +39,19 @@ async function run(engine, width) {
     );
     const cache = process.env.HONSHU_PHOTO_CACHE;
     if (cache) {
-      const files = Object.values(
+      const cards = Object.values(
         require("../docs/snowrecon_peaks_honshu.json"),
-      ).find((t) => t.photos.length).photos;
-      for (const [i, key] of ["5847947", "2003466", "72509254"].entries()) {
+      );
+      const files = ["守門岳", "岩木山"].flatMap(
+        (name) => cards.find((t) => t.peak?.name === name).photos,
+      );
+      for (const [i, key] of [
+        "5847947",
+        "2003466",
+        "72509254",
+        "158128071",
+        "15405324",
+      ].entries()) {
         const body = require("node:fs").readFileSync(
           path.join(cache, "image" + key),
         );
@@ -119,6 +128,36 @@ async function run(engine, width) {
         "dossier-b71_r22",
       );
     }
+    await page.goto("https://local.test/snowrecon_b71_r22.html");
+    await page.locator("#p8cf7ac42 article a.plot-open").click();
+    const iwaki = page.locator("#triageBg.snow.show .honshu-peak");
+    await iwaki.waitFor({ timeout: 30000 });
+    assert.equal(
+      await page.locator("#snowRegionTab").inputValue(),
+      "dossier-b71_r21",
+    );
+    assert(
+      new URL(page.url()).searchParams
+        .get("plot")
+        .startsWith("D-b71_r21-8cf7ac42"),
+    );
+    assert.equal(await iwaki.locator("figure").count(), 2);
+    for (const label of [
+      "岩木山",
+      "1624.62 m",
+      "4762.2 m",
+      "掬茶",
+      "Bouldernavigator",
+      "CC BY-SA 4.0",
+      "CC BY-SA 3.0",
+    ])
+      assert((await iwaki.innerText()).includes(label), label);
+    if (cache)
+      for (const img of await iwaki.locator("img").all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate((el) => el.decode());
+        assert(await img.evaluate((el) => el.naturalWidth > 0));
+      }
     assert.deepEqual(errors, []);
     console.log(engine.name(), width, "Honshu 22 OK");
   } finally {
