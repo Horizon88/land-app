@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r27": "snowrecon_b71_r27.newSites",
     "b71_r26": "snowrecon_b71_r26.newSites",
     "b71_r25": "snowrecon_b71_r25.newSites",
     "b71_r24": "snowrecon_b71_r24.newSites",
@@ -311,6 +312,22 @@ def honshu20(source):
     file, key = source.split(".")
     report = json.loads((DOC / (file + ".json")).read_text())
     extra = []
+    if file == "snowrecon_b71_r27":
+        return [
+            dict(
+                id=r["shape"],
+                label=f'{r["k"]} · {r["shape"][:8]} · Survey',
+                geometry=dict(type="LineString", coordinates=r["attempt"]["line"]),
+            )
+            for r in report["frontier"]
+        ] + [
+            dict(
+                id=h,
+                label=f"15225 · {h[:8]} · Survey",
+                geometry=dict(type="LineString", coordinates=r["lift"]["line"]),
+            )
+            for h, r in report["newSites"].items()
+        ]
     if file == "snowrecon_b71_r21":
         closest = min(
             (r["trial"]["distance"], h, r["trial"]["point"])
@@ -362,7 +379,7 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
-        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24", "b71_r25", "b71_r26"):
+        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24", "b71_r25", "b71_r26", "b71_r27"):
             reports[name] = name
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
