@@ -11,6 +11,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  });
  for(const [i,id] of ['7f02d6365d694e37','24f2685a79b9fb06'].entries()){
   await page.goto('https://land.test/snowrecon_us/report-ready/carbon-172/index.html');
+  await page.locator(".dossier[data-report=us-carbon-172]").waitFor();
+  assert.equal(await page.locator('script[src$="dossiers/links.js"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   await page.getByRole('link',{name:/Open on map/}).nth(i).click();
   const plot='D-us-discretion-wy-'+id;

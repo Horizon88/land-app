@@ -55,8 +55,8 @@ def build():
 body{font:17px/1.52 system-ui;color:#172f35;background:#f7f8f4;margin:30px auto;padding:0 16px 4rem;max-width:960px;overflow-wrap:anywhere}h1,h2{line-height:1.17}h1{font-size:1.7rem}h2{margin-top:2em;border-top:1px solid #adc4bf;padding-top:.7em}a{color:#065f58}nav a{display:inline-block;padding:.7em;background:#07574f;color:white;margin:.2em;border-radius:6px}table{border-collapse:collapse;background:white;font-size:.92rem;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #cbdad8;text-align:left;white-space:nowrap}th{background:#d9ebe5}.scroll{overflow:auto}summary{cursor:pointer;padding:.6em 0;color:#07574f}aside{padding:12px;background:#ffedc9}</style>
 <main><b>CARBON COUNTY · WYOMING / 2 JAN 2027</b>
 <h1>terrain and capacity met on 1 m lidar (steep-avoided); open: easement terms, lawful winter access, title, corporate ties, subdivision, sale and avalanche exposure</h1>
-<nav><a href="../../../index.html?plot=D-us-discretion-wy-7f02d6365d694e37#snowrecon-dossier-us-discretion-wy">Open on map · A</a>
-<a href="../../../index.html?plot=D-us-discretion-wy-24f2685a79b9fb06#snowrecon-dossier-us-discretion-wy">Open on map · A+B</a></nav>
+<nav><a class="plot-open" href="../../../index.html?plot=D-us-discretion-wy-7f02d6365d694e37#snowrecon-dossier-us-discretion-wy">Open on map · A</a>
+<a class="plot-open" href="../../../index.html?plot=D-us-discretion-wy-24f2685a79b9fb06#snowrecon-dossier-us-discretion-wy">Open on map · A+B</a></nav>
 <p><b>A alone is primary.</b> The 172.336669921875 m return and the entire link to the mapped track are under a perpetual conservation easement. No published instrument established whether commercial recreation or grooming is allowed. Winter passage is unverified.</p>
 <aside><b>B offers a second descent outside mapped easements.</b> Discretion review — 2.734619140625 m under 150 m. The 147.265380859375 m return runs 417.073159852918 m entirely on B. The straight 437.9801862556429 m track connection stays on B with zero mapped easement overlap. A straight connection does not establish a usable road or a right. Separate cat route, capacity, hazards and legal access remain unknown.</aside>
 <h2>Native replay and lot roles</h2>
@@ -249,7 +249,12 @@ body{font:17px/1.52 system-ui;color:#172f35;background:#f7f8f4;margin:30px auto;
         + verdict(False, "terms_unknown")
         + "</aside></main></html>"
     )
-    (P / "index.html").write_text(h.replace("PHOTO_STATUS", photo_status(False, False)))
+    from snowrecon_dossiers import navigation
+
+    target = Path("docs/snowrecon_us/report-ready/carbon-172/index.html")
+    (P / "index.html").write_text(
+        navigation(target, h.replace("PHOTO_STATUS", photo_status(False, False)))
+    )
 
 
 if __name__ == "__main__":
