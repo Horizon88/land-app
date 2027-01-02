@@ -9710,8 +9710,8 @@
   "lp": "1200000",
   "imgs": [],
   "u": "https://www.redfin.com/FL/Marathon/Gulf-Ter-33050/home/202695435",
-  "days_on_market": 176,
-  "dom_src": 176,
+  "days_on_market": 177,
+  "dom_src": 177,
   "state": "FL",
   "tp": "land",
   "r": 66,
@@ -9731,22 +9731,7 @@
   "pano_deg": 0,
   "relief_m": 8,
   "view_v": 3,
-  "view_score": 66,
-  "first_seen": "2026-10-26",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 17,
-  "rank_tier": "weak"
+  "view_score": 66
  },
  {
   "cf": "USA",
@@ -11057,8 +11042,8 @@
   "lp": "350000",
   "imgs": [],
   "u": "https://www.redfin.com/AK/Fairbanks/NHN-Destiny-Dr-99709/home/191867196",
-  "days_on_market": 885,
-  "dom_src": 885,
+  "days_on_market": 886,
+  "dom_src": 886,
   "state": "AK",
   "tp": "land",
   "r": 72,
@@ -11072,21 +11057,11 @@
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
   "ski_lifts": 3,
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 30,
-  "distress_breakdown": [
-   [
-    "on-market \u2265365d",
-    30
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "cat_vert": 105,
+  "cat_vert3": 124,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
+  "cat_score": 9
  },
  {
   "cf": "USA",
@@ -11101,8 +11076,8 @@
   "lp": "60000",
   "imgs": [],
   "u": "https://www.redfin.com/AK/Trapper-Creek/Dutch-Creek-Gold-Claims-99683/home/204714627",
-  "days_on_market": 116,
-  "dom_src": 116,
+  "days_on_market": 117,
+  "dom_src": 117,
   "state": "AK",
   "tp": "land",
   "r": 66,
@@ -11115,21 +11090,11 @@
   "coast_km": null,
   "ski_km": null,
   "ski_r": "",
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ],
-  "bench": {
-   "flag": "verify area"
-  },
-  "rank_score": 0,
-  "rank_tier": "weak"
+  "cat_vert": 8,
+  "cat_vert3": 35,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
+  "cat_score": 5
  },
  {
   "cf": "USA",
