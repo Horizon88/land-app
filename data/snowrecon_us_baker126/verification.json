@@ -1,0 +1,84 @@
+{
+  "tiles": [
+    {
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_NorthEastGaps_D24/TIFF/USGS_1M_11_x40y497_OR_NorthEastGaps_D24.tif",
+      "before": {
+        "utc": "2027-01-02T08:39:03.355793+00:00",
+        "free": 22242582528
+      },
+      "fetched": {
+        "utc": "2027-01-02T08:39:08.620957+00:00",
+        "free": 22220255232
+      },
+      "used": {
+        "utc": "2027-01-02T08:39:09.201580+00:00",
+        "free": 22220247040
+      },
+      "cells": 1926324,
+      "deleted": {
+        "utc": "2027-01-02T08:39:09.260192+00:00",
+        "free": 22241988608
+      }
+    },
+    {
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_Malheur_A22/TIFF/USGS_1M_11_x40y497_OR_Malheur_A22.tif",
+      "before": {
+        "utc": "2027-01-02T08:39:09.308527+00:00",
+        "free": 22242127872
+      },
+      "fetched": {
+        "utc": "2027-01-02T08:39:15.458146+00:00",
+        "free": 22159691776
+      },
+      "used": {
+        "utc": "2027-01-02T08:39:16.465150+00:00",
+        "free": 22160658432
+      },
+      "cells": 14078548,
+      "deleted": {
+        "utc": "2027-01-02T08:39:16.507890+00:00",
+        "free": 22240751616
+      }
+    },
+    {
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_UpperJohnDay_2020_A20/TIFF/USGS_1M_11_x40y497_OR_UpperJohnDay_2020_A20.tif",
+      "before": {
+        "utc": "2027-01-02T08:39:16.537511+00:00",
+        "free": 22240727040
+      },
+      "fetched": {
+        "utc": "2027-01-02T08:39:17.649326+00:00",
+        "free": 22227099648
+      },
+      "used": {
+        "utc": "2027-01-02T08:39:18.278044+00:00",
+        "free": 22226096128
+      },
+      "cells": 1444616,
+      "deleted": {
+        "utc": "2027-01-02T08:39:18.342868+00:00",
+        "free": 22235336704
+      }
+    }
+  ],
+  "checks": {
+    "B02035-B02031-B02049-B02050": {
+      "sha256": "c1f165aac7a389611032125abc48ba94583a5bca53f05352b66400543e683cce",
+      "expected": "c1f165aac7a389611032125abc48ba94583a5bca53f05352b66400543e683cce",
+      "cells": 2998119,
+      "match": true
+    },
+    "B02035-B02067-B02031-B02049-B02050": {
+      "sha256": "8829712b8d9ed439894ffe1b1ba8916036b5f666132baf53a6424d2e90d97c8c",
+      "expected": "8829712b8d9ed439894ffe1b1ba8916036b5f666132baf53a6424d2e90d97c8c",
+      "cells": 3299001,
+      "match": true
+    },
+    "B02035-B02067-B02031-B02049-B02061": {
+      "sha256": "6f2d9e880fe015e67b915d4d3998e4575f78d07794ad2cd01b10fbcf488acaa2",
+      "expected": "6f2d9e880fe015e67b915d4d3998e4575f78d07794ad2cd01b10fbcf488acaa2",
+      "cells": 3462811,
+      "match": true
+    }
+  }
+}

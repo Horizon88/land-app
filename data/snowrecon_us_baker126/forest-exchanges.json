@@ -1,0 +1,5 @@
+{
+  "query": "\"land exchanges\" AND (USFS OR \"Forest Service\")",
+  "total": 44,
+  "local": []
+}

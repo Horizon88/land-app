@@ -1,0 +1,15 @@
+{
+  "section": "OR330080S0370E0SN280",
+  "search": {
+    "meridians": "33",
+    "townships": "0080S",
+    "ranges": "0370E",
+    "sections": "28",
+    "documenttype": "Patent",
+    "geostatecodes": "OR",
+    "page": 1,
+    "pageSize": 25
+  },
+  "status": 401,
+  "reservations": "unknown"
+}

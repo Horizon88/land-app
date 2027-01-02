@@ -1,0 +1,92 @@
+[
+  {
+    "gnis": "1129214",
+    "summit": "Wind Creek Peak",
+    "point": [
+      -118.1762306,
+      44.8231505
+    ],
+    "bearing_deg": 160.1665375947079,
+    "distance_m": 2931.0583988968447
+  },
+  {
+    "gnis": "1136165",
+    "summit": "Columbia Hill",
+    "point": [
+      -118.2279401,
+      44.8653082
+    ],
+    "bearing_deg": 301.9430691064175,
+    "distance_m": 3644.8495490535825
+  },
+  {
+    "gnis": "1738077",
+    "summit": "Elkhorn Mountains",
+    "point": [
+      -118.1692949,
+      44.8837742
+    ],
+    "bearing_deg": 21.170798446089584,
+    "distance_m": 4268.01486368013
+  },
+  {
+    "gnis": "1125889",
+    "summit": "Red Mountain",
+    "point": [
+      -118.16933,
+      44.8838085
+    ],
+    "bearing_deg": 21.11762684379428,
+    "distance_m": 4270.568723706072
+  },
+  {
+    "gnis": "1126378",
+    "summit": "Mount Ruth",
+    "point": [
+      -118.2314463,
+      44.8939324
+    ],
+    "bearing_deg": 326.6059550705778,
+    "distance_m": 6119.8978753111305
+  },
+  {
+    "gnis": "1126169",
+    "summit": "Rock Creek Butte",
+    "point": [
+      -118.1036244,
+      44.816668
+    ],
+    "bearing_deg": 117.27721563304831,
+    "distance_m": 7580.536499940727
+  },
+  {
+    "gnis": "1119594",
+    "summit": "Crown Point",
+    "point": [
+      -118.2934972,
+      44.852896
+    ],
+    "bearing_deg": 273.8272915510713,
+    "distance_m": 8294.264891174696
+  },
+  {
+    "gnis": "1128355",
+    "summit": "Twin Mountain",
+    "point": [
+      -118.1598655,
+      44.9295565
+    ],
+    "bearing_deg": 14.14065747406293,
+    "distance_m": 9351.320061360786
+  },
+  {
+    "gnis": "1120475",
+    "summit": "Elkhorn Peak",
+    "point": [
+      -118.0745865,
+      44.8098195
+    ],
+    "bearing_deg": 115.09919062876668,
+    "distance_m": 9977.620256831513
+  }
+]
