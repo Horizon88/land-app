@@ -17,6 +17,7 @@ SOURCES = {
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
+    "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
@@ -202,6 +203,22 @@ def broadwater():
     (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def site_index(reports):
+    name = "r171"
+    data = json.loads((DOC / "snowrecon_r171.json").read_text())
+    rows = [
+        dict(
+            id=x["id"],
+            plot=x["id"],
+            label="Survey window · " + x["id"][:12],
+            geometry=dict(type="Point", coordinates=x["point"]),
+        )
+        for x in data[SOURCES[name]]
+    ]
+    reports[name] = name
+    (OUT / "r171.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
 def archive_surveys(reports):
     """Use the same survey markers and card IDs as Plot Swipe."""
     prior = json.loads((DOC / "snowrecon_r168.json").read_text())
@@ -273,6 +290,9 @@ def build_us():
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
             )
+            continue
+        if name == "r171":
+            site_index(reports)
             continue
         rows = {}
         pool = (
