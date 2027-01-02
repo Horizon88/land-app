@@ -2,7 +2,7 @@
 
 This is a viewer supplement. The 41 source records are the 21 published provenance115 layouts, five report-ready layouts, 14 gate74d reported Utah rows and the rejected Yellowstone Club pick. The Sweet Grass pick is already in the first group. No unreported search inventory was added. The preferred Broadwater A+B+H geometry replaces a two-lot route reference for this display only.
 
-The existing peaks118 dossier provides a unique Plot Swipe ID for each record. peaks.json also lists 40 exact viewer aliases. Each alias refers to a complete matching layout or its dossier row. There is no geographic nearest-card fallback. Use the viewer's plot query and snowrecon list hash in each viewer entry. Existing dossier navigation and pins are unchanged.
+The existing peaks118 dossier provides a unique Plot Swipe ID for each record. peaks.json also lists 41 exact viewer aliases. Each alias refers to a complete matching layout or its dossier row. There is no geographic nearest-card fallback. Use the viewer's plot query and snowrecon list hash in each viewer entry. Existing dossier navigation and pins are unchanged.
 
 ## Summit method
 

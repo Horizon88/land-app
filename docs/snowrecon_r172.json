@@ -1,0 +1,1129 @@
+{
+  "_inputs": {
+    "docs/snowrecon_r171.json": "ca956a240115d43307ff6154a89a3bb0ee1f3710f583373482443511099d4f6b",
+    "docs/snowrecon_r149.json": "356885fc5545de800585e4f58c16f126c6135c03317eccab4efb2e3d8e5add7b",
+    "docs/snowrecon_otaru_r142.json": "988b8602e15dbe6fdec3e269b745926fd541f8b32ca2e869bd30394e90937d6a",
+    "docs/snowrecon_otaru_r143.json": "ff12dbdda96eae2288788ec83fa3bfc9e5d11ad300b5ade0ccb26995e0ea7694",
+    "docs/snowrecon_hok_b71_r4.json": "fe70cf30a297554d51ff202e23bc72f777fc27409c0b1ffdfc4660045a713ad7",
+    "docs/snowrecon_hok_b71_r5.json": "d3a947679dd4473313c7ba40a861b83479da4e97955764e27d3682c4321775e8",
+    "docs/snowrecon_r159.json": "dc2fbb1094bc988b3ed415a34ea0d485d4ce42ad8a3d52f1d4d8321245a923a5",
+    "docs/snowrecon_r167_census.json": "87362587e70ac06cfc2c7d689c52490fc7eb2610f2b1db3a321d740c863adce2",
+    "docs/snowrecon_peaks_hokkaido.json": "dfcc895dd0a9c7c3344f2ca4055fd897829e919c2eff8d291a017a26503d097d",
+    "scripts/snowrecon_r172_method.md": "8f2ca2f9cc0aa3c333d8d36b6cc4f03f9e8b5248b67b869d05d0fc5e0e931190",
+    "scripts/snowrecon_r172.py": "116b99b76b7b5051ac7be29f0eb1f40b210912edc54ba10d9cd2a490c018aac7"
+  },
+  "rows": {
+    "f7d3736202f703bb5cf424404d3ed06f40ee76c35fb91e8c6512f1e267e6a679": {
+      "town": "小樽市",
+      "road": 256.86534506392366,
+      "median": 179.4794851945877,
+      "status": "wait",
+      "travel": {
+        "strip": [
+          "Sapporo Okadama Airport",
+          18.163605373574054
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          18.163605373574054
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          18.163605373574054
+        ],
+        "major": [
+          "New Chitose Airport",
+          58.72418321009684
+        ],
+        "centre": [
+          "石狩市",
+          13.498934682922867
+        ],
+        "50k": [
+          "石狩市",
+          13.498934682922867
+        ],
+        "100k": [
+          "小樽市",
+          14.914577033369598
+        ]
+      },
+      "rule10": {
+        "ski_m": 2338.560243169228,
+        "piste_m": 2382.6301400680204,
+        "resorts": [
+          {
+            "name": "スノークルーズオーンズ, Snowcruse ONZE, すのーくるーずおーんず",
+            "status": "operating",
+            "distance_m": 2338.560243169228,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "サッポロテイネ, Sapporo Teine",
+            "status": "operating",
+            "distance_m": 4599.466270209239,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "Teine Shenshaku (手稲千尺スキー場)",
+            "status": "abandoned",
+            "distance_m": 6360.752998067299,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "札幌国際スキー場, Sapporo Kokusai Skiing Resort",
+            "status": "operating",
+            "distance_m": 8582.996348936362,
+            "overlap_m2": 0.0
+          }
+        ]
+      },
+      "top": [
+        141.15935093572534,
+        43.130264102787116
+      ],
+      "end": [
+        141.1593121290207,
+        43.13031684004318
+      ],
+      "steps": 7,
+      "length": 7.53914712811577,
+      "bearing": -28.32250592448059,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "b0c30781c359d0777660c98210478fdbd32af5f039726d2a07208b77b7fff82b": {
+      "town": "小樽市",
+      "road": 256.86534506392366,
+      "median": 179.4794851945877,
+      "status": "wait",
+      "travel": {
+        "strip": [
+          "Sapporo Okadama Airport",
+          18.15685187387257
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          18.15685187387257
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          18.15685187387257
+        ],
+        "major": [
+          "New Chitose Airport",
+          58.71678469557625
+        ],
+        "centre": [
+          "石狩市",
+          13.494140666774795
+        ],
+        "50k": [
+          "石狩市",
+          13.494140666774795
+        ],
+        "100k": [
+          "小樽市",
+          14.922091187404595
+        ]
+      },
+      "rule10": {
+        "ski_m": 2338.560243169228,
+        "piste_m": 2382.6301400680204,
+        "resorts": [
+          {
+            "name": "スノークルーズオーンズ, Snowcruse ONZE, すのーくるーずおーんず",
+            "status": "operating",
+            "distance_m": 2338.560243169228,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "サッポロテイネ, Sapporo Teine",
+            "status": "operating",
+            "distance_m": 4584.263992782326,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "Teine Shenshaku (手稲千尺スキー場)",
+            "status": "abandoned",
+            "distance_m": 6333.546175708565,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "札幌国際スキー場, Sapporo Kokusai Skiing Resort",
+            "status": "operating",
+            "distance_m": 8582.996348936362,
+            "overlap_m2": 0.0
+          }
+        ]
+      },
+      "top": [
+        141.15935093572534,
+        43.130264102787116
+      ],
+      "end": [
+        141.1593121290207,
+        43.13031684004318
+      ],
+      "steps": 7,
+      "length": 7.53914712811577,
+      "bearing": -28.32250592448059,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "6ffb780bedeffdde467124435786e4581c645026433ef5a0873b451827a8eb2f": {
+      "town": "小樽市",
+      "road": 348.3833502931121,
+      "median": 166.42113581976758,
+      "status": "wait",
+      "travel": {
+        "strip": [
+          "Sapporo Okadama Airport",
+          18.164271655183345
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          18.164271655183345
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          18.164271655183345
+        ],
+        "major": [
+          "New Chitose Airport",
+          58.6783337400106
+        ],
+        "centre": [
+          "石狩市",
+          13.530649334258507
+        ],
+        "50k": [
+          "石狩市",
+          13.530649334258507
+        ],
+        "100k": [
+          "小樽市",
+          14.942389261555864
+        ]
+      },
+      "rule10": {
+        "ski_m": 2338.560243169228,
+        "piste_m": 2382.6301400680204,
+        "resorts": [
+          {
+            "name": "スノークルーズオーンズ, Snowcruse ONZE, すのーくるーずおーんず",
+            "status": "operating",
+            "distance_m": 2338.560243169228,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "サッポロテイネ, Sapporo Teine",
+            "status": "operating",
+            "distance_m": 4422.996310723777,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "Teine Shenshaku (手稲千尺スキー場)",
+            "status": "abandoned",
+            "distance_m": 6178.463635939496,
+            "overlap_m2": 0.0
+          },
+          {
+            "name": "札幌国際スキー場, Sapporo Kokusai Skiing Resort",
+            "status": "operating",
+            "distance_m": 8504.851973931305,
+            "overlap_m2": 0.0
+          }
+        ]
+      },
+      "top": [
+        141.15859219335263,
+        43.12924294947693
+      ],
+      "end": [
+        141.15799248218536,
+        43.12832018005552
+      ],
+      "steps": 119,
+      "length": 123.45886834137995,
+      "bearing": -154.54466481599866,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": {
+        "name": "奥手稲山",
+        "elevation": 948.8,
+        "point": [
+          141.1531757,
+          43.0873917
+        ],
+        "node": 12666147819,
+        "distance": 4670.315259455464,
+        "dem": null,
+        "method": "highest in 45° sector"
+      }
+    },
+    "0dbbaa5f22b64203046f49de7a3c39ee56c648915f4023e3a2122504eeb2db1e": {
+      "town": "伊達市",
+      "road": 980.3310139085881,
+      "median": 181.82106108926004,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.144564083892055
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.807909247218376
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.807909247218376
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.526693865903134
+        ],
+        "centre": [
+          "喜茂別町",
+          13.121907089026172
+        ],
+        "50k": [
+          "札幌市",
+          40.41789874706101
+        ],
+        "100k": [
+          "札幌市",
+          40.41789874706101
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9485.146582435282,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9485.146582435282,
+        "piste_m": 9674.117829292349,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.0871949010021,
+        42.75673173432635
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 85,
+      "length": 86.5758370142436,
+      "bearing": 113.80887049159766,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "0ea9dc32414bce1d296f2f92fd24db16121c012c0b296591709c63a155e5be64": {
+      "town": "伊達市",
+      "road": 995.5677976060177,
+      "median": 182.72085180708254,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.191840518925053
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.76562151548247
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.76562151548247
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.52234845586497
+        ],
+        "centre": [
+          "喜茂別町",
+          13.108165675392884
+        ],
+        "50k": [
+          "札幌市",
+          40.376368626746526
+        ],
+        "100k": [
+          "札幌市",
+          40.376368626746526
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9446.242129849274,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9446.242129849274,
+        "piste_m": 9629.595758390558,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.08725089493885,
+        42.7567124477116
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 80,
+      "length": 81.46132208449089,
+      "bearing": 113.7233184735527,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "34c4433bc65e80f3617fb2bd27771e0fa3423f7681481ff679d5aae7695b48fb": {
+      "town": "伊達市",
+      "road": 976.5995185317609,
+      "median": 181.67823484080108,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.130512488781255
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.80669880553633
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.80669880553633
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.50584640255135
+        ],
+        "centre": [
+          "喜茂別町",
+          13.145855732690967
+        ],
+        "50k": [
+          "札幌市",
+          40.41590913811962
+        ],
+        "100k": [
+          "札幌市",
+          40.41590913811962
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9576.50521050097,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9576.50521050097,
+        "piste_m": 9764.090050529972,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.08721233578382,
+        42.75669547086191
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 83,
+      "length": 83.37309425493635,
+      "bearing": 111.45384169111611,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "58f3deee4cdebbaf4f8e440ea6b5d54b8970c0c0942af22fe14e652d9acf3a54": {
+      "town": "伊達市",
+      "road": 993.6999683292512,
+      "median": 182.82070321271823,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.130050983324637
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.80619389742247
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.80619389742247
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.50441163978216
+        ],
+        "centre": [
+          "喜茂別町",
+          13.147314725089098
+        ],
+        "50k": [
+          "札幌市",
+          40.41535987255081
+        ],
+        "100k": [
+          "札幌市",
+          40.41535987255081
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9576.50521050097,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9576.50521050097,
+        "piste_m": 9764.090050529972,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.08725087108067,
+        42.756695441510935
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 80,
+      "length": 80.73824369892668,
+      "bearing": 112.36029695437627,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "142aa46bd546c4a2030fc776ab49c1957a6a2b9b7e1ecd854f041327cb7fee43": {
+      "town": "伊達市",
+      "road": 955.1828939759891,
+      "median": 183.63853383244563,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.234796836657521
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.67385087226756
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.67385087226756
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.43218706494109
+        ],
+        "centre": [
+          "喜茂別町",
+          13.173571982201905
+        ],
+        "50k": [
+          "札幌市",
+          40.28311045250419
+        ],
+        "100k": [
+          "札幌市",
+          40.28311045250419
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9280.608188507735,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9280.608188507735,
+        "piste_m": 9463.21559419391,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.08710004024567,
+        42.7567238759494
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 94,
+      "length": 94.11885867025266,
+      "bearing": 111.1682856965162,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "ef95f25d571dd89b857d2d6556ce55ffdfdbc6299cd7ddcf57e5b54f7ee4c361": {
+      "town": "伊達市",
+      "road": 935.7231800165067,
+      "median": 183.78093534187252,
+      "status": "snow hold",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          10.210857852140446
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          46.67456656568485
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          46.67456656568485
+        ],
+        "major": [
+          "New Chitose Airport",
+          49.40063159172762
+        ],
+        "centre": [
+          "喜茂別町",
+          13.210824419511201
+        ],
+        "50k": [
+          "札幌市",
+          40.282593331108
+        ],
+        "100k": [
+          "札幌市",
+          40.282593331108
+        ]
+      },
+      "rule10": {
+        "resort": [
+          9280.608188507735,
+          "中山峠スキー場, Nakayamatoge Ski Area",
+          "operating"
+        ],
+        "ski_m": 9280.608188507735,
+        "piste_m": 9463.21559419391,
+        "building": {
+          "site": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          },
+          "outer500": {
+            "count": 0,
+            "per_ha": 0.0,
+            "m2": 0.0
+          }
+        },
+        "overlap_m2": 0.0,
+        "piste_contact": false
+      },
+      "top": [
+        141.08706338485248,
+        42.756728406557485
+      ],
+      "end": [
+        141.08807265758514,
+        42.75644632485345
+      ],
+      "steps": 97,
+      "length": 97.11525848394699,
+      "bearing": 110.76998384114458,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "58a084a891191881eea3cdb20204d97401a550e10df7e394f849e46dd7aec979": {
+      "town": "赤井川村",
+      "road": 2155.870057157733,
+      "median": 157.12919550697364,
+      "status": "road review with penalty",
+      "travel": {
+        "strip": [
+          "Yoichi Agricultural Airfield / Appleport Yoichi",
+          10.560027094616828
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          44.02968548757376
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          44.02968548757376
+        ],
+        "major": [
+          "New Chitose Airport",
+          77.0177188943596
+        ],
+        "centre": [
+          "赤井川村",
+          2.4319428720502283
+        ],
+        "50k": [
+          "小樽市",
+          17.46553555556386
+        ],
+        "100k": [
+          "小樽市",
+          17.46553555556386
+        ]
+      },
+      "rule10": {
+        "screen": {
+          "count": 0,
+          "area": 144342.57103604433,
+          "built": 0.0,
+          "pct": 0.0
+        },
+        "resorts": [
+          [
+            9301.139100579247,
+            "コンサドーレ仁木スキーパーク, Consadole Niki Ski Park"
+          ],
+          [
+            11304.558766331014,
+            "キロロリゾート, Kiroro Resort"
+          ],
+          [
+            13954.068913227624,
+            "小樽天狗山スキー場, Otaru Tenguyama Ski Area"
+          ],
+          [
+            14702.933835412327,
+            "朝里川温泉スキー場, Asarigawa Onsen Ski Resort"
+          ]
+        ]
+      },
+      "penalty": 1155.8700571577328,
+      "config": "3555227",
+      "top": [
+        140.84766878665295,
+        43.077299914725025
+      ],
+      "end": [
+        140.84889471530914,
+        43.07612552819473
+      ],
+      "steps": 164,
+      "length": 179.834859895249,
+      "bearing": 142.57493107549163,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "6721e09be1166f0b54185871df7677e91f6608d61d28be0617ce24dff1db4547": {
+      "town": "留寿都村",
+      "road": 1992.5262592543108,
+      "median": 175.44901958286454,
+      "status": "road review with penalty",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          14.367394903128142
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          60.52024955207516
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          60.52024955207516
+        ],
+        "major": [
+          "New Chitose Airport",
+          63.14601151594471
+        ],
+        "centre": [
+          "留寿都村",
+          7.169166260262574
+        ],
+        "50k": [
+          "室蘭市",
+          41.35937901387478
+        ],
+        "100k": [
+          "札幌市",
+          54.34256222867208
+        ]
+      },
+      "rule10": {
+        "screen": {
+          "inside": false,
+          "buildings": [
+            0,
+            0
+          ],
+          "development": [
+            0,
+            0
+          ],
+          "pistes": [
+            0,
+            0
+          ],
+          "lifts": [
+            0,
+            0
+          ]
+        },
+        "resorts": [
+          [
+            1544.5224263060404,
+            "ルスツリゾートスキー場, Rusutsu Resort Ski Area"
+          ],
+          [
+            14550.325721422123,
+            "弁景温泉オロフレスキー場, Orofure Ski Area"
+          ]
+        ]
+      },
+      "penalty": 992.5262592543108,
+      "config": null,
+      "top": [
+        140.93565957214156,
+        42.686965097425066
+      ],
+      "end": [
+        140.9369033575058,
+        42.686895341504915
+      ],
+      "steps": 120,
+      "length": 109.48081145651138,
+      "bearing": 94.34685074546937,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    },
+    "0e8be75d26500632dc3cacd3db5b0124b6745624110debcf371b22feb1d1ddec": {
+      "town": "留寿都村",
+      "road": 2009.5492365863531,
+      "median": 152.49840906583427,
+      "status": "road review with penalty",
+      "travel": {
+        "strip": [
+          "Otaki Airfield",
+          14.369123845459525
+        ],
+        "public": [
+          "Sapporo Okadama Airport",
+          60.50217178840144
+        ],
+        "airline": [
+          "Sapporo Okadama Airport",
+          60.50217178840144
+        ],
+        "major": [
+          "New Chitose Airport",
+          63.14093026423513
+        ],
+        "centre": [
+          "留寿都村",
+          7.153105166801035
+        ],
+        "50k": [
+          "室蘭市",
+          41.38066022337263
+        ],
+        "100k": [
+          "札幌市",
+          54.32493992660439
+        ]
+      },
+      "rule10": {
+        "screen": {
+          "inside": false,
+          "buildings": [
+            0,
+            0
+          ],
+          "development": [
+            0,
+            0
+          ],
+          "lifts": [
+            0,
+            0
+          ],
+          "pistes": [
+            0,
+            0
+          ]
+        },
+        "resorts": [
+          [
+            1351.1282267928993,
+            "ルスツリゾートスキー場, Rusutsu Resort Ski Area"
+          ],
+          [
+            14841.471838307474,
+            "弁景温泉オロフレスキー場, Orofure Ski Area"
+          ]
+        ]
+      },
+      "penalty": 1009.5492365863531,
+      "config": null,
+      "top": [
+        140.93299402215087,
+        42.68735536454904
+      ],
+      "end": [
+        140.93373835086823,
+        42.6873133215318
+      ],
+      "steps": 74,
+      "length": 72.2884959351365,
+      "bearing": 94.37800431290154,
+      "stop": "local maximum",
+      "level": 17,
+      "peak": null
+    }
+  },
+  "osm": "22298a262208d08ef33dcc3db88101d0239202f3df9e1c89ffe0160e935bde03",
+  "tiles": {
+    "17/116930/48097": "3cf2ea3d8801478166636842fc0d60a551c18abb5b130207d2468e235fffe992",
+    "17/116930/48098": "6bd18263a5abf793489d2597a950c6b8ea4a9afb44f45dbe7656a075717aefb9",
+    "17/116928/48118": null,
+    "14/14616/6014": null,
+    "17/116904/48283": "bbf1851caa73cb926769d3c22bd9a1d3823738048f93cfdc3b9918984c6ba9c7",
+    "17/116817/48123": "3c529387b6ea96bb384fd337441e8936228a055c71d79aeb16048b262208e6d1",
+    "17/116817/48124": "f652f848a8b515bb0a6e48278c1162f9bc18bd2c073d3fed2569095632789023",
+    "17/116849/48317": "8cbfb0bc58a9dc1fd1c0d6e86b92dc3ed1d29585378b5a582849c4bbd3dc0aea",
+    "17/116848/48317": "d298cdb358d28d945b9efe83abb7660cf1780c93a5663a5376b53aa44834f825"
+  },
+  "requests": {
+    "title0": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srsearch=intitle%3A%E5%A5%A5%E6%89%8B%E7%A8%B2%E5%B1%B1&srlimit=25",
+      "start": "2027-01-02T05:33:53.749155+00:00",
+      "http": null,
+      "error": "URLError"
+    },
+    "sapporo": {
+      "url": "https://www.city.sapporo.jp/search.html?q=%E5%A5%A5%E6%89%8B%E7%A8%B2%E5%B1%B1",
+      "start": "2027-01-02T05:33:33.738531+00:00",
+      "http": 200,
+      "sha256": "cf08b790cf9529e8f3a9eb730f65f000e988ed917e5f907f6fe3413c6352b086",
+      "size": 13544
+    },
+    "summitpost": {
+      "url": "https://www.summitpost.org/search?query=Okuteine",
+      "start": "2027-01-02T05:33:30.095133+00:00",
+      "http": 403,
+      "sha256": "3516aef84f955f060737d62170f901610d809cfa809071c38e3ec13113299ba8",
+      "size": 5420
+    },
+    "geo": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggsnamespace=6&ggscoord=43.0873917%7C141.1531757&ggsradius=1500&ggslimit=50&prop=imageinfo&iiprop=url%7Cextmetadata",
+      "start": "2027-01-02T05:33:12.147055+00:00",
+      "http": 200,
+      "sha256": "ada2a601f24c7f102c6432340d6adca256996c391606174b387338725fe7cf7d",
+      "size": 20
+    },
+    "jaimages": {
+      "url": "https://ja.wikipedia.org/w/api.php?action=query&format=json&titles=%E5%A5%A5%E6%89%8B%E7%A8%B2%E5%B1%B1&prop=images&imlimit=40",
+      "start": "2027-01-02T05:35:29.088727+00:00",
+      "http": 200,
+      "sha256": "4fc86bf8d7692c84475244a6c72ac60b46a403f6f152b47c4bd8dc22d2cce1ea",
+      "size": 573
+    },
+    "flickr": {
+      "url": "https://www.flickr.com/search/?license=4%2C5%2C6%2C9%2C10&text=%E5%A5%A5%E6%89%8B%E7%A8%B2%E5%B1%B1",
+      "start": "2027-01-02T05:33:31.672980+00:00",
+      "http": 200,
+      "sha256": "574e0cd70be9eab815791d567313dacb966170cc3b66cedccdc09eed17f67a19",
+      "size": 446048
+    },
+    "image0": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Mount_Oku-Teine.JPG/960px-Mount_Oku-Teine.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "start": "2027-01-02T05:35:54.766793+00:00",
+      "http": 200,
+      "sha256": "ddf1696fded22daccdc05e5ca94a2fb8dccbd7b8f91162f22767f24d239c8d7c",
+      "size": 155428
+    },
+    "peakbagger": {
+      "url": "https://www.peakbagger.com/search.aspx?tid=M&ss=Okuteine",
+      "start": "2027-01-02T05:33:28.643627+00:00",
+      "http": 403,
+      "sha256": "2c0f4ea707d5d6e3337ed78814af81d0801455f7356f385b880ba0b6ef2de5e1",
+      "size": 5446
+    },
+    "files": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=File%3AMount+Oku-Teine.JPG%7CFile%3ASummit+of+Mount+Oku-Teine.JPG&prop=imageinfo%7Ccoordinates&iiprop=url%7Cextmetadata%7Csize%7Csha1&iiurlwidth=640",
+      "start": "2027-01-02T05:35:45.250802+00:00",
+      "http": 200,
+      "sha256": "de225c5ed400ed4dc563490713ef4f8a1acc0fe878dd2487443ed4437bc6a42e",
+      "size": 6136
+    },
+    "prefix1": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=allimages&aiprefix=Mount+Okuteine&ailimit=20",
+      "start": "2027-01-02T05:34:39.619621+00:00",
+      "http": 200,
+      "sha256": "5465088af4b13d4fa9b7629b509387db743d97e09aa2e3cac5b1b063da99af26",
+      "size": 45
+    },
+    "prefix0": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=allimages&aiprefix=%E5%A5%A5%E6%89%8B%E7%A8%B2&ailimit=20",
+      "start": "2027-01-02T05:34:37.589763+00:00",
+      "http": 200,
+      "sha256": "5465088af4b13d4fa9b7629b509387db743d97e09aa2e3cac5b1b063da99af26",
+      "size": 45
+    },
+    "image1": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Summit_of_Mount_Oku-Teine.JPG/960px-Summit_of_Mount_Oku-Teine.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "start": "2027-01-02T05:35:58.480173+00:00",
+      "http": 200,
+      "sha256": "f4f4667da5f57d3cca0018bcb5cc1f847bf482a9ef36b73cb3371611882c946d",
+      "size": 271888
+    },
+    "full0": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srsearch=%22Okuteine%22+OR+%22Oku-teine%22&srlimit=25",
+      "start": "2027-01-02T05:35:12.219999+00:00",
+      "http": 200,
+      "sha256": "844a55b8d141815f82cd0b20874265701eb1f7753b90edcdc0bdcc8b720446ea",
+      "size": 433
+    },
+    "prefix2": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=allimages&aiprefix=Okuteine&ailimit=20",
+      "start": "2027-01-02T05:34:41.185776+00:00",
+      "http": 200,
+      "sha256": "5465088af4b13d4fa9b7629b509387db743d97e09aa2e3cac5b1b063da99af26",
+      "size": 45
+    },
+    "commons": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch=%E5%A5%A5%E6%89%8B%E7%A8%B2%E5%B1%B1&gsrlimit=10&prop=imageinfo&iiprop=url%7Cextmetadata",
+      "start": "2027-01-02T05:33:00.333575+00:00",
+      "http": 200,
+      "sha256": "bc06fbf058cdeafb3fb3776579a32d9b184b30408235d0fbf4a6dfba75f34548",
+      "size": 433
+    },
+    "category": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=categorymembers&cmtitle=Category:Mount%20Okuteine&cmlimit=50",
+      "start": "2027-01-02T05:33:26.928775+00:00",
+      "http": 200,
+      "sha256": "c0ae205b4a2fa187c209710c4b148b6d573c8447ae98e45f6b787d496af367d9",
+      "size": 51
+    },
+    "prefix3": {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=allimages&aiprefix=Oku-teine&ailimit=20",
+      "start": "2027-01-02T05:34:42.742332+00:00",
+      "http": 200,
+      "sha256": "5465088af4b13d4fa9b7629b509387db743d97e09aa2e3cac5b1b063da99af26",
+      "size": 45
+    }
+  },
+  "rehearsal": {
+    "expected": {
+      "01205-4302-2026.zip": {
+        "size": 17157122,
+        "sha256": "e3224e5e5943bbb6cbf0ba9fb776f5ce95d9d629ace613df4ff8f1425d3e493b"
+      },
+      "01229-4500-2026.zip": {
+        "size": 15556679,
+        "sha256": "42cd183b5e78789b683b6f29ba9fc7ad81ad2e72636dc16b3cf8b3074e38a467"
+      },
+      "01403-4334-2026.zip": {
+        "size": 2412674,
+        "sha256": "64e62b653a71d0bdead31f6cf45c75e43b410fe4f134404f25c0a5f91cffa38c"
+      },
+      "01404-4334-2026.zip": {
+        "size": 2201222,
+        "sha256": "117c769929d2d5ced0049f2244b4517313a9611d78a74554c3f3066f0aa8e147"
+      },
+      "01406-4304-2026.zip": {
+        "size": 3154429,
+        "sha256": "711caab458a28bef417f68ae6d987e9a045d867fe738cc54d5402c22b31190a5"
+      },
+      "01408-4304-2026.zip": {
+        "size": 12434954,
+        "sha256": "aba3db11d9953db9cb487a5911b9368a9207e2de1c6f95e7c8682657c750e472"
+      },
+      "01460-4500-2026.zip": {
+        "size": 9853192,
+        "sha256": "eab20649cf10409e05c9a85f012cfdff38b677b85ff8e04f55caaf4e6e4537a7"
+      },
+      "01461-4500-2026.zip": {
+        "size": 7701054,
+        "sha256": "bc9118af9d66dec128358b0c84452182bfb54df84f9491705064cdd5c979f2af"
+      },
+      "01463-4500-2026.zip": {
+        "size": 3811864,
+        "sha256": "daa72b7f416776608ba288caf6ad3a4a071e1ee0cb42b60117e02cb9b65534f9"
+      }
+    },
+    "matched": [],
+    "stage": "archive verification",
+    "ready": false
+  },
+  "cells": {
+    "rusutsu": 130.88918684061107,
+    "total": 6347.2748093493965
+  }
+}

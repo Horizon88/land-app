@@ -214,7 +214,7 @@ def blocks():
         ),
         "Survey remains open. [PAD-US widths](o19/basin/upper-boundary.json) of 7.694867581083468 m on 11, 14.544010113868987 m on 14 and 6.0274863683827595 m on 15 required trimming. The separate SMA trim on 14 remains. [N7](o19/block/extra/upper-boundary.json) retains a 4.670358239848291 m wide, 4.666927846209763 m deep overlap under the 5 m rule.",
         "## Connected sets around the return",
-        "The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. That first round left 58 estimates. The second round measured 12 more. Of 75 layouts, 29 now have measurements and 46 remain queued.",
+        "The [neighbour ring](o19/block/ring.json) adds four same-block parcels to the six. N7 meets 11 along 522.6101447964913 m. The [retained edge lengths](o19/block/edges.json) exclude point contacts. All 75 connected sets of one to five lots containing the route on 15 have [individual fits and screening figures](o19/block/candidates.json). We reproduced the pair first, reused five other native results below, then measured the eleven highest capacity estimates among untested sets. That first round left 58 estimates. The second round measured 12 more. The final round measured seven smaller layouts. Of 75 layouts, 36 now have measurements and 39 remain estimates.",
         table(
             [
                 "Replay",
@@ -258,6 +258,9 @@ def blocks():
     )
     index = pieces.index("## Pre-report checks · 1 January 2027")
     pieces[index:index] = publish()
+    from snowrecon_publish_front117 import freeze
+
+    pieces[4:4] = freeze()
     return pieces
 
 
