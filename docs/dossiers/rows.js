@@ -5,6 +5,7 @@ export const selectors = {
   b71_r13: "pick",
   b71_r14: "pick",
   b71_r15: null,
+  b71_r19: null,
   r146: "pick",
   r147: "pick",
   coverage_bounds: "hash",
@@ -61,6 +62,16 @@ export async function survey(name, read) {
   }
   const lots = (x, pool) => x.lots?.map((i) => pool?.[i]);
   switch (name) {
+    case "b71_r19":
+      for (const [town, packet] of Object.entries(d.packet)) {
+        for (const x of packet.drawings) {
+          add(x.id, {
+            town: town + " · " + x.id.slice(0, 8) + " · measured lift",
+            geometry: { type: "LineString", coordinates: x.lift.line },
+          });
+        }
+      }
+      break;
     case "b71_r15": {
       function site(id, x) {
         const line = x.lift?.line;

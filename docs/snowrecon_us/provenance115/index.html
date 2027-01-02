@@ -46,7 +46,9 @@ article.excluded{border-top:4px solid #924426}article.excluded b{color:#924426}
 article details{border-top:1px solid #dde6de}
 header details{background:white;padding:0 1rem;border-radius:.65rem}
 </style>
-<body>
+<body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-provenance115"><a href="../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+
 <header><small>SNOWRECON / 1 JAN 2027</small>
 <h1>Where the returns start</h1>
 <aside><section>21 layouts · 7 remeasured<h2>Park loses discretion</h2>Its return starts 257.43 m below the snow floor.</section>
@@ -64,7 +66,7 @@ function travel(d){
 const yes=x=>x==null?'unknown':x?'yes':'no'
 function card(group,key,row,body){
  const article=document.createElement('article'),id=group+'-'+key,storage='provenance115:'+id
- article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.dataset.reportRow=row.record;article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
  article.innerHTML=`<small>${row.label} · ${row.status.replaceAll('_',' ').toUpperCase()}</small>${body}
  <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
  const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
@@ -88,11 +90,11 @@ async function show(){
  const rows=await (await fetch('ledger.json')).json()
  const fields={return_m:'Return (m)',road_m:'Road gap (m)',vertical_m:'Vertical above floor (m)',days:'Days',cat_clear:'Cat route clear',descent_clear:'Descent clear',exposure_m2:'Exposure (m²)'}
  const flag=v=>typeof v==='string'?v:yes(v)
- for(const v of rows){
+ for(const [index,v] of rows.entries()){
    const f=v.fit,t=v.figures,c=v.check,g=v.delta?'replay':'archive'
    const changes=v.delta?`<details><summary>Earlier figures and changes</summary><p>Earlier road basis · ${v.road_basis}</p>
      ${Object.entries(fields).map(([k,label])=>`<p>${label} · ${v.previous[k]} → ${t[k]}<br>Change · ${v.delta[k]}</p>`).join('')}</details>`:''
-   card(g,v.site.replaceAll(' ','-'),{label:v.site,status:v.status},`
+   card(g,v.site.replaceAll(' ','-'),{label:v.site,status:v.status,record:index+1},`
     <h2>${t.return_m} m return</h2>
     <p>${t.road_m} m to mapped road</p>
     <b>${Math.abs(v.margin_m)} m ${v.at_floor?'above':'below'} floor</b>

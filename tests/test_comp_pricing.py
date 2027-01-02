@@ -22,6 +22,70 @@ def peers(n=5, start=1, **fields):
 
 
 class LandSegments(unittest.TestCase):
+    def test_mixed_zoning_keeps_building_comps(self):
+        r = plot(0, 75, cf="Canada", zoning="Mixed")
+        building = peers(10, cf="Canada", zoning="Residential")
+        mixed = peers(10, 20, cf="Canada", land_type="mixed", price=400)
+        rank.rank_listings([r] + building + mixed)
+        self.assertEqual((r["land_class"], r["comp"]["n"], r["comp"]["discount_pct"]),
+                         ("building", 10, 25))
+        self.assertEqual(mixed[0]["land_class"], "mixed")
+        self.assertIsNone(rank.land_use({"name": "Mixed"}))
+
+    def test_forest_names_and_scenery_are_not_land_use(self):
+        for name in ("Forest", "0 Forest Ave", "Forest Glen Dr", "Forest Ridge Rd",
+                     "Forest Farms", "Havila Forest farm", "Toscana The forest",
+                     "Atlantic Forest", "Beachfront covered with forest",
+                     "Private Forest with Trails", "Secondary and primary forest within its boundaries",
+                     "Ocean Views & Native Forest", "National forest access", "apple forest",
+                     "Near forest land", "Adjacent to a forest parcel"):
+            with self.subTest(name=name):
+                self.assertIsNone(rank.land_use({"name": name, "desc": "Land for sale"}))
+        self.assertEqual(rank.land_use({"title": "Residential lot with forest views"}), "building")
+
+    def test_forest_use_labels_and_phrases(self):
+        for fields in (dict(land_type="Forest"), dict(land_use="forest"), dict(zoning="Forest"),
+                       dict(title="Forest parcel for sale"), dict(name="Timberland"),
+                       dict(description="Forestry zone"), dict(title="Forest land")):
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.land_use(fields), "forest")
+
+    def test_thai_crops_keep_ordinary_radius_peers(self):
+        for crop in ("สวนยาง", "สวนปาล์ม", "ที่นา", "เกษตรกรรม", "Rubber plantation",
+                     "ที่ดินเพื่อการเกษตร"):
+            for title in ("Chanote", "โฉนด", ""):
+                with self.subTest(crop=crop, title=title):
+                    r = plot(0, 75, name=crop, t=title)
+                    self.assertIsNone(rank.land_pool(rank.land_use(r)))
+                    self.assertEqual(rank.land_use(dict(r, desc="ปลูกบ้าน")), "building")
+        for text in ("โฉนด ไม่ใช่ ส.ป.ก.", "Chanote, not Sor Por Kor"):
+            self.assertIsNone(rank.land_use(plot(0, name="สวนยาง", desc=text)))
+        r = plot(0, 75, name="สวนยาง")
+        same = peers(10, name="ขายที่นา โฉนด")
+        rank.rank_listings([r] + same + peers(5, 20, t="Sor Por Kor", price=400))
+        self.assertEqual((r["comp"]["n"], r["comp"]["discount_pct"]), (10, 25))
+
+    def test_thai_ag_only_title_across_source_fields(self):
+        for fields in (dict(t="ส.ป.ก. 4-01"), dict(title_deed="Sor Por Kor"),
+                       dict(deed_type="S.P.K."), dict(title_note="Agricultural-only title"),
+                       dict(title_deed="Ag-only"), dict(deed_type="Agricultural purposes only"),
+                       dict(name="ขายที่ดิน สปก"), dict(tenure="Agricultural use only"),
+                       dict(description="ที่ดินเพื่อการเกษตรเท่านั้น")):
+            with self.subTest(fields=fields):
+                self.assertEqual(rank.land_use(plot(0, zoning="Residential", **fields)), "agricultural")
+
+    def test_panama_former_or_negated_possession_rights(self):
+        for text in ("Titled, converted from ROP", "Titled land, no longer ROP",
+                     "Formerly rights of possession", "ROP, now titled",
+                     "R.O.P. converted to title", "Titulada, sin derechos posesorios",
+                     "Titled without possession rights", "Not ROP"):
+            with self.subTest(text=text):
+                r = plot(0, cf="Panama", desc=text, tenure_class="rop")
+                rank.classify_market(r)
+                self.assertNotIn("tenure_class", r)
+        self.assertTrue(rank.possession_rights("Formerly ROP. Second parcel sold as ROP"))
+        self.assertTrue(rank.possession_rights("ROP, can be converted to title"))
+
     def test_same_class_required_even_for_verified_views(self):
         for name, expected in [("Poljoprivredno zemljište", "agricultural"), ("Šuma", "forest"),
                                ("forest land", "forest"), ("farmland", "agricultural")]:
@@ -43,7 +107,7 @@ class LandSegments(unittest.TestCase):
         farm = dict(cf="Croatia", land_use="Agricultural")
         r = plot(0, 24, **farm)
         same = [plot(i, 25 + i, **farm) for i in range(1, 14)]
-        other = peers(20, 20, cf="Croatia", name="forest", price=100)
+        other = peers(20, 20, cf="Croatia", land_type="forest", price=100)
         rank.rank_listings([r] + same + other)
         self.assertEqual((r["comp"]["n"], r["comp"]["discount_pct"]), (13, 25))
         self.assertEqual((r["bench"]["n"], r["bench"]["usd_m2"]), (13, 32))
@@ -54,11 +118,11 @@ class LandSegments(unittest.TestCase):
         self.assertNotIn(r["rank_tier"], ("strong", "top"))
 
     def test_thai_radius_and_province_do_not_mix_farms_and_forest(self):
-        r = plot(0, 75, land_use="ที่ดินเพื่อการเกษตร", lp="500000")
+        r = plot(0, 75, t="ส.ป.ก. 4-01", lp="500000")
         forest = peers(10, 20, title="forest land", price=400, lp="2000000")
-        same = peers(5, name="ขายที่นา")
+        same = peers(10, t="Sor Por Kor", name="ขายที่นา")
         rank.rank_listings([r] + same + forest)
-        self.assertEqual((r["land_class"], r["comp"]["radius_km"], r["comp"]["n"]), ("agricultural", 3, 5))
+        self.assertEqual((r["land_class"], r["comp"]["radius_km"], r["comp"]["n"]), ("agricultural", 3, 10))
         self.assertEqual(r["comp"]["discount_pct"], 25)
         self.assertNotIn("bench", r)
         th_distress_signals.apply([r] + forest)
@@ -973,10 +1037,10 @@ class RadiusPricing(unittest.TestCase):
                 self.assertFalse(any("far below regional" in x for x in r["rank_reasons"]))
 
     def test_agricultural_land_and_missing_views(self):
-        r = plot(0, 90, name="Rubber plantation", view_score=None)
-        farms = peers(5, ag_land=True, view_score=0)
-        rank.prepare_feeds([r] + farms + peers(20, 10, price=400))
-        self.assertEqual(r["comp"]["n"], 5)
+        r = plot(0, 90, name="Rubber plantation", t="S.P.K.", view_score=None)
+        farms = peers(10, t="Sor Por Kor", view_score=0)
+        rank.prepare_feeds([r] + farms + peers(20, 20, price=400))
+        self.assertEqual(r["comp"]["n"], 10)
         self.assertFalse(r["comp"]["view_matched"])
         self.assertEqual(r["comp"]["discount_pct"], 10)
         self.assertFalse(rank.acquisition(r))

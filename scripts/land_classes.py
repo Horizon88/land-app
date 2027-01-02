@@ -9,15 +9,20 @@ UNBUILDABLE = re.compile(
     r"non edificabile|no edificable|(?:no|non) urbanizable|inconstructible|"
     r"freiland|grünland)\b|市街化調整区域", re.I)
 FOREST = re.compile(
-    r"\b(?:forest(?: ?land)?(?! views?\b)|"
+    r"\b(?:forest[- ]?land|timber[- ]?land|forest (?:parcel|plot)|forestry zone|"
     r"šum[aeiu]|šumom|šumama|pošumljen\w*|šumsk\w* (?:zemlji\w*|parcel\w*|čestic\w*|površin\w*|teren\w*|posjed\w*)|"
     r"suma|šumsko|sumsko)\b|山林|保安林|ที่ป่าไม้", re.I)
 AGRICULTURAL = re.compile(
     r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pastures?|orchards?|vineyards?|olive groves?|"
     r"plantation|poljo?p\w*|oranic\w*|livad(?:a|e|u|om|ama)|pašnja\w*|maslinik\w*|"
     r"vinograd(?:a|e|i|u|om|ima)?|voćnja\w*|agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|"
-    r"ackerland|weideland|sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|"
-    r"ที่นา|ที่ดิน(?:การ)?เกษตร|เกษตรกรรม|เพื่อ(?:การ)?เกษตร|สวนยาง|สวนปาล์ม|ส\.ป\.ก", re.I)
+    r"ackerland|weideland)\b|農地|田畑", re.I)
+# A crop describes the present use, not a restriction on a Thai deed.
+THAI_AG_TITLE = re.compile(
+    r"\b(?:sor[- ]?por[- ]?kor|s\.? ?p\.? ?k)\b|ส\s*\.?\s*ป\s*\.?\s*ก|"
+    r"\b(?:ag|agriculture|agricultural(?: (?:use|purposes))?)[- ]only\b|"
+    r"(?:เพื่อ(?:การ)?เกษตร(?:กรรม)?|เกษตรกรรม)\s*เท่านั้น", re.I)
+NEGATED_TITLE = re.compile(r"(?:\b(?:not|no|without)(?: an?)?|ไม่ใช่|ไม่เป็น)\s*$", re.I)
 BUILDING = re.compile(
     r"\b(?:građevinsk\w*|gradjevinsk\w*|građ\.|building (?:plot|land|permit)|buildable|residential|"
     r"stambeno|komercijalno|bauland|bauplatz|wohngebiet|edificabile|edificable|urbani[sz]able|terreno urbano|"
@@ -51,21 +56,32 @@ def land_use(r):
         return "agricultural"
     places = {w.casefold() for k in ("a", "city", "rg") for w in re.findall(r"\w+", str(r.get(k) or ""))}
     fields = ("land_type", "land_use", "zoning", "land_status", "land_cat")
-    copy = " ".join(str(r.get(k) or "") for k in ("name", "title", "desc", "description", "t"))
-    for text in [str(r.get(k) or "") for k in fields] + [copy]:
-        text = text.strip()
+    copy = " | ".join(str(r.get(k) or "") for k in ("name", "title", "desc", "description", "t"))
+    labels = [(k, str(r.get(k) or "").strip()) for k in fields]
+    thai = r.get("cf") == "Thailand"
+    # A restriction can be recorded separately from the listing's use or zoning.
+    if thai or not r.get("cf"):
+        deeds = ("title_deed", "deed_type", "tenure", "title_note", "ownership")
+        evidence = [text for _, text in labels] + [copy] + [str(r.get(k) or "") for k in deeds]
+        if any(not NEGATED_TITLE.search(text[:m.start()])
+               for text in evidence for m in THAI_AG_TITLE.finditer(text)):
+            return "agricultural"
+    for field, text in labels + [(None, copy)]:
         if not text:
             continue
-        if text.casefold() in (*NOT_BUILDABLE, "building"):
-            return text.casefold()
-        if text == "เกษตร":
-            return "agricultural"
+        label = text.casefold()
+        if field == "zoning" and label in ("mixed", "mixed-use", "mixed use"):
+            return "building"
+        if field and label in (*NOT_BUILDABLE, "building"):
+            if thai and label == "agricultural":
+                continue
+            return label
         unbuildable = mentions(UNBUILDABLE, text, places)
         # Read negations first so "not buildable" never counts as buildable.
         for start, end in unbuildable:
             text = text[:start] + " " * (end - start) + text[end:]
         forest = mentions(FOREST, text, places)
-        farm = mentions(AGRICULTURAL, text, places)
+        farm = not thai and mentions(AGRICULTURAL, text, places)
         building = mentions(BUILDING, text, places)
         if (farm or unbuildable or forest) and building:
             return "mixed"
@@ -94,10 +110,18 @@ ROP = re.compile(r"\b(?:rights? of possession|possession rights?|possessory righ
                  r"derechos? posesorios?|r\.?\s*o\.?\s*p)\b", re.I)
 
 
+FORMER_OR_NEGATED_ROP = re.compile(
+    r"\b(?:not|no(?: longer)?|without|sin|ya no|former(?:ly)?|previously|"
+    r"converted from|converted out of|antes|convertid[oa] de)(?: (?:an?|the|under|held as))? $", re.I)
+CONVERTED_ROP = re.compile(
+    r"^[.,: ]+(?:(?:(?:has been|was|now) )?converted to (?:a )?title|now titled|ya titulad[oa])\b", re.I)
+
+
 def possession_rights(*fields):
     for value in fields:
         text = re.sub(r"[-_\s]+", " ", str(value or ""))
         for m in ROP.finditer(text):
-            if not re.search(r"\b(?:not|no|without|sin)(?: an?)? $", text[:m.start()], re.I):
-                return True
+            if FORMER_OR_NEGATED_ROP.search(text[:m.start()]) or CONVERTED_ROP.match(text[m.end():]):
+                continue
+            return True
     return False

@@ -21,6 +21,10 @@ const navigationOnly = new Set([
   "docs/snowrecon_rankoshi_finish.html",
 ]);
 const sample = new Set([
+  "us-elko117",
+  "us-salmon118",
+  "us-peaks118",
+  "us-corners118",
   "us-us70",
   "us-id74",
   "us-reach109",
