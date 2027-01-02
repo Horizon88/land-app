@@ -17,6 +17,7 @@ SOURCES = {
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
+    "r172": "rows",
     "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
@@ -228,6 +229,21 @@ def broadwater():
     (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def peak_directory(reports):
+    data = json.loads((DOC / "snowrecon_r172.json").read_text())
+    rows = [
+        dict(
+            id=key,
+            plot=key,
+            label="Survey window · " + key[:12],
+            geometry=dict(type="Point", coordinates=x["top"]),
+        )
+        for key, x in data[SOURCES["r172"]].items()
+    ]
+    reports["r172"] = "r172"
+    (OUT / "r172.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
 def site_index(reports):
     name = "r171"
     data = json.loads((DOC / "snowrecon_r171.json").read_text())
@@ -315,6 +331,9 @@ def build_us():
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
             )
+            continue
+        if name == "r172":
+            peak_directory(reports)
             continue
         if name == "r171":
             site_index(reports)
