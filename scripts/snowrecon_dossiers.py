@@ -110,6 +110,7 @@ SOURCES = {
     "ut120": "@sites",
     "pilot120": "+map",
     "ut121": "@sites",
+    "ut122": "@sites",
 }
 
 
