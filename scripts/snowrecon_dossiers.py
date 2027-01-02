@@ -703,6 +703,9 @@ def build_us():
     broadwater()
     reports["us-mt-43159405-163"] = "us-mt-43159405-163"
     archive_surveys(reports)
+    from dossier_recent import register
+
+    register(reports)
     (OUT / "reports.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 

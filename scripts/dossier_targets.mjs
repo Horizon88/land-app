@@ -46,7 +46,14 @@ for (const id of catalog.keys())
   if (/^(HB-|R9\d-|FSE-|MT-|ASM-MT-|SR-OG|HR-N|AMX-)/.test(id)) include(id);
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   for (const row of read("dossiers/" + source + ".json"))
-    if (row.plot) include(row.plot);
+    if (row.plot) {
+      // A road review can share an ID with an older belt card.
+      if (/^r16[5-8]$/.test(source)) {
+        const deck = decks.find(([tab]) => tab === source);
+        if (!deck?.[1].some(([id]) => id === row.plot)) throw Error(row.plot);
+        targets[row.plot] = source;
+      } else include(row.plot);
+    }
 }
 // Index complete US parcel sets only. Keep county-qualified identifiers
 // distinct and suppress unqualified aliases for conflicting locations.
@@ -54,6 +61,9 @@ const candidates = new Map(),
   parcels = {};
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   if (!source.startsWith("us-")) continue;
+  // Report-local ranks, survey pins and connectors cannot identify parcels.
+  if (/^us-(ut11[345]|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
+    continue;
   for (const row of read("dossiers/" + source + ".json")) {
     const parts = row.label
       .split(" · ")
