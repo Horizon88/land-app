@@ -1,0 +1,65 @@
+{
+  "date": "2027-01-02",
+  "status": "pending (no #463-passing free 1 m; DGGS untested)",
+  "parked": true,
+  "source": "#804 and #772, archived Anchorage and Mat-Su windows",
+  "usgs_1m_products": 0,
+  "windows": [
+    {
+      "tile": "63526771",
+      "source": "laz_463_fail",
+      "verification": "LPC",
+      "status": "laz_463_fail",
+      "supported": 14,
+      "centres": 14,
+      "raw": {
+        "pairs": 6152,
+        "above_half_m": 20,
+        "max_abs_m": 0.5378413085937837
+      },
+      "aligned": {
+        "pairs": 6152,
+        "above_half_m": 20,
+        "max_abs_m": 0.5378413085937837
+      }
+    },
+    {
+      "tile": "63536773",
+      "source": "laz_463_fail",
+      "verification": "LPC",
+      "status": "laz_463_fail",
+      "supported": 9,
+      "centres": 14,
+      "raw": {
+        "pairs": 4196,
+        "above_half_m": 60,
+        "max_abs_m": 0.8531806640625064
+      },
+      "aligned": {
+        "pairs": 4196,
+        "above_half_m": 60,
+        "max_abs_m": 0.8531806640625064
+      }
+    },
+    {
+      "tile": "6VVP00456",
+      "source": "HTTP 429",
+      "verification": "EPT",
+      "status": "laz_463_fail",
+      "supported": 14,
+      "centres": 14,
+      "raw": {
+        "pairs": 6119,
+        "above_half_m": 196,
+        "max_abs_m": 0.979615000877402
+      },
+      "aligned": {
+        "pairs": 5559,
+        "above_half_m": 15,
+        "max_abs_m": 0.6939885333886195
+      }
+    }
+  ],
+  "matsu": "Two HTTP 429 responses, matching 2019 EPT failed both comparisons",
+  "reopen_if": "New USGS 1 m DEM or a differently sourced collection passing #463. DGGS untested."
+}
