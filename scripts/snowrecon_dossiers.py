@@ -45,6 +45,7 @@ SOURCES = {
     "mt96": "dossier",
     "reach109": "layouts",
     "extension119": "locations",
+    "eor120": "locations",
     "audit82": "audit blocks.layouts regional.layouts",
     "bitterroot80": "report near",
     "corners97": "layouts",
