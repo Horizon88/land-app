@@ -11,10 +11,12 @@ from tempfile import TemporaryDirectory
 
 if __package__:
     from . import shards, th_local_comps
+    from .land_classes import NOT_BUILDABLE, land_use, land_pool, possession_rights
     from .th_distress_signals import is_npa
 else:
     import shards
     import th_local_comps
+    from land_classes import NOT_BUILDABLE, land_use, land_pool, possession_rights
     from th_distress_signals import is_npa
 
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
@@ -56,7 +58,7 @@ LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
-    rank_score rank_tier rank_reasons tenure_class comp drop_30d_pct living_unknown bench pin_flag comp_thin_n
+    rank_score rank_tier rank_reasons land_class tenure_class comp drop_30d_pct living_unknown bench pin_flag comp_thin_n
     comp_basis
 """.split()
 
@@ -250,9 +252,37 @@ def thai_tenure(r):
 
 
 def tenure_pool(r):
-    """Unlabelled Thai sales can support ordinary sales, never leases or shares."""
+    """Unlabelled sales never supply prices for leases, company shares or possession rights."""
     tenure = r.get("tenure_class")
-    return tenure if tenure in ("leasehold", "company_share") else None
+    return tenure if tenure in ("leasehold", "company_share", "rop") else None
+
+
+def classify_market(r):
+    if (r.get("tp") or "land") == "land":
+        r["land_class"] = land_use(r) or "unknown"
+    else:
+        r.pop("land_class", None)
+    if r.get("cf") == "Thailand":
+        r["tenure_class"] = thai_tenure(r)
+    elif r.get("cf") == "Panama":
+        if possession_rights(*(r.get(k) for k in ("tenure", "ownership", "title_deed", "t", "title",
+                                                   "name", "desc", "description", "perks", "title_note"))):
+            r["tenure_class"] = "rop"
+        else:
+            r.pop("tenure_class", None)
+
+
+def market_segment(r):
+    return land_pool(r.get("land_class")), tenure_pool(r)
+
+
+def needs_own_discount(r):
+    return r.get("tenure_class") == "rop" or r.get("land_class") in NOT_BUILDABLE
+
+
+def unsupported_segment(r):
+    """A restricted interest needs a positive, supported local discount for promotion."""
+    return needs_own_discount(r) and number((r.get("comp") or {}).get("discount_pct")) <= 0
 
 
 def indicative_only(r, n, local):
@@ -424,7 +454,7 @@ def local_comp(r, key, n, mid, ratio, cohort=None):
         comp.pop("discount_pct")
         comp.pop("value")
         return comp
-    if (.2 <= ratio <= 1 and not needs_discount_verification(ratio, n)
+    if (.2 <= ratio <= 1 and (not needs_own_discount(r) or discount > 0) and not needs_discount_verification(ratio, n)
             and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)) and has_photo(r)
             # The app reads the published bit directly: veto it at the source.
             and not bench_flag(r) and not not_buildable(r)):
@@ -445,7 +475,7 @@ def acquisition(r):
             or number(comp.get("n")) < MIN_LOCAL_PEERS or comp.get("confidence") != "local"):
         return False
     return bool(comp.get("priority") and has_photo(r) and not bench_flag(r)
-                and not not_buildable(r))
+                and not not_buildable(r) and not unsupported_segment(r))
 
 
 # Benchmark: every market, one asking-price yardstick per row
@@ -474,88 +504,16 @@ BENCH_PUBLISH_DISC = 10  # the full feed keeps other rows' benchmarks out (previ
 BENCH_COMP_AGREE = 10  # a local comp under 10% off vetoes the benchmark promotion
 
 
-# Known land use. An explicit source field wins; listing text is a fallback.
-# Agricultural and unbuildable land is priced in its own pool and never
-# promoted automatically. A plot described as both is "mixed": it stays in the
-# building-land pool but is never promoted either. Negations ("negrađevinsko",
-# "not buildable") are read first, and words that name the place (Šumber,
-# Kneževi Vinogradi) or a nearby feature ("overlooking a vineyard", "uz
-# maslinik") say nothing about the parcel's own use.
-UNBUILDABLE = re.compile(
-    r"\b(?:unbuildable|non[- ]?buildable|not buildable|no building permits?|forest ?land|"
-    # "ne građevinsko", "NE-građevinsko", "negradjevinsko": any spacing or punctuation.
-    r"ne[\s\-–.,/]*gra(?:đ|dj)evinsk\w*|(?:nije|izvan|van)[\s\-–.,/]+gra(?:đ|dj)evinsk\w*|"
-    r"non edificabile|no edificable|(?:no|non) urbanizable|inconstructible|"
-    r"šum[aeiu]|šumom|šumama|pošumljen\w*|šumsk\w* (?:zemlji\w*|parcel\w*|čestic\w*|površin\w*|teren\w*|posjed\w*)|"
-    r"freiland|grünland)\b|市街化調整区域|山林|保安林", re.I)
-AGRICULTURAL = re.compile(
-    r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pastures?|orchards?|vineyards?|olive groves?|"
-    r"plantation|poljo?p\w*|oranic\w*|livad(?:a|e|u|om|ama)|pašnja\w*|maslinik\w*|"
-    r"vinograd(?:a|e|i|u|om|ima)?|voćnja\w*|agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|"
-    r"ackerland|weideland|sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|ส\.ป\.ก", re.I)
-BUILDING = re.compile(
-    r"\b(?:građevinsk\w*|gradjevinsk\w*|građ\.|building (?:plot|land|permit)|buildable|residential|"
-    r"bauland|bauplatz|wohngebiet|edificabile|edificable|urbani[sz]able|terreno urbano|"
-    r"construction land|zoned for)|住居|商業", re.I)
-# A use word right after one of these, in the same phrase (no comma or dash
-# between), describes the surroundings.
-NEARBY = re.compile(
-    r"((?:overlooking|near|nearby|next to|close to|beside|adjacent to|surrounded by|bordering|borders?|"
-    r"views? (?:of|over|to|across)|facing|opposite|uz|pored|pokraj|kraj|blizu|u blizini|"
-    r"pogled(?:om)? na|graniči\w*|okružen\w*|iznad|ispod))\s+(?:\w+\s+){0,2}$", re.I)
-NOT_BUILDABLE = ("agricultural", "unbuildable", "mixed")
-
-
-def mentions(pattern, text, places):
-    """Spans of `pattern` that describe the parcel itself."""
-    found = []
-    for m in pattern.finditer(text):
-        if m.group(0).casefold() in places:
-            continue
-        near = NEARBY.search(text[max(0, m.start() - 40):m.start()])
-        # A cue that is the locality itself ("Donji Kraj", "Uz") is no preposition.
-        if near and not set(re.findall(r"\w+", near.group(1).casefold())) <= places:
-            continue
-        found.append(m.span())
-    return found
-
-
-def land_use(r):
-    """'agricultural', 'unbuildable', 'mixed', 'building' or None (unknown)."""
-    if r.get("ag_land") is True:
-        return "agricultural"
-    places = {w.casefold() for k in ("a", "city", "rg") for w in re.findall(r"\w+", str(r.get(k) or ""))}
-    zoning = str(r.get("zoning") or r.get("land_status") or "")
-    for text in (zoning, " ".join(str(r.get(k) or "") for k in ("name", "desc"))):
-        if not text.strip():
-            continue
-        unbuildable = mentions(UNBUILDABLE, text, places)
-        # Read negations first so "not buildable" never counts as buildable.
-        rest = text
-        for start, end in unbuildable:
-            rest = rest[:start] + " " * (end - start) + rest[end:]
-        farm = mentions(AGRICULTURAL, rest, places)
-        building = mentions(BUILDING, rest, places)
-        if (farm or unbuildable) and building:
-            return "mixed"
-        if unbuildable:
-            return "unbuildable"
-        if farm:
-            return "agricultural"
-        if building:
-            return "building"
-    return None
-
-
 def not_buildable(r):
     """Known farm / unbuildable land, or a home on a registered agricultural parcel."""
-    return r.get("ag_land") is True or ((r.get("tp") or "land") == "land" and land_use(r) in NOT_BUILDABLE)
+    return r.get("ag_land") is True or (
+        (r.get("tp") or "land") == "land" and (r.get("land_class") or land_use(r)) in NOT_BUILDABLE)
 
 
 def bench_basis(r):
     tp = r.get("tp") or "land"
     if tp == "land":
-        return "land_rural" if land_use(r) in ("agricultural", "unbuildable") else "land"
+        return "land"
     if tp not in ("villa", "house", "apartment") or plot_only_home(r):
         return None
     # A home whose only area is its lot is priced per lot m², never per floor m².
@@ -571,9 +529,9 @@ def bench_keys(r, basis, size):
     if cf == "Thailand" and region in THAI_ISLANDS:
         # As in comparison(): the island is one market, whatever the locality.
         district = ""
-    limits = BENCH_BANDS.get(basis[:4])
+    limits = BENCH_BANDS.get(basis)
     band = bisect_right(limits, size) if limits else None
-    basis = (basis, tenure_pool(r))
+    basis = (basis, market_segment(r))
     places = [("district", (region, district)) if region and district else None,
               ("region", (region, None)) if region else None, ("country", (None, None))]
     return [(level, (basis, cf, *place, band), (basis, cf, *place, None))
@@ -661,8 +619,7 @@ def benchmark(rows, urls):
     sizes = defaultdict(dict)                          # all-size key -> signature -> log area
     subjects = []
     for r in rows:
-        if r.get("cf") == "Thailand":
-            r["tenure_class"] = thai_tenure(r)
+        classify_market(r)
         r.pop("bench", None)
         basis = bench_basis(r)
         if not basis or urls[r.get("u")] != 1:
@@ -719,7 +676,7 @@ def benchmark(rows, urls):
             values = area_values(whole, sig if sea else None)
             own = bisect_left(values, math.log(sig[1] or 1))
             typical = peer_quantile(values, own, .5)
-            if (basis.startswith("land") and math.log(size) - typical >= math.log(BENCH_AREA_SCALE)
+            if (basis == "land" and math.log(size) - typical >= math.log(BENCH_AREA_SCALE)
                     and unit - stats[0] < math.log(BENCH_AREA_RATIO)):
                 flag = "verify area"
             break
@@ -741,7 +698,7 @@ def benchmark(rows, urls):
         conf = "low" if indicative else confidence(level, n, spread)
         fair = math.exp(mid)
         bench = dict(lvl=level, n=n, usd_m2=round(fair, 2) if fair < 100 else round(fair), disc=disc, conf=conf)
-        if basis.startswith("land") and r.get("cf") == "Thailand":
+        if basis == "land" and r.get("cf") == "Thailand":
             bench["rai"] = round(fair * 1600)
         # Below the peers' outlier fence and at least half off: check the ask first.
         if not flag and (ratio < BENCH_PRICE_RATIO or (unit < fence and ratio < .5)):
@@ -779,6 +736,8 @@ def bench_deal(r):
     # regional, indicative or thin comp already declined the price signal,
     # and a missing one means no local pool was deep enough to judge it.
     comp = r.get("comp") or {}
+    if unsupported_segment(r):
+        return False
     if r.get("cf") == "Thailand" and (comp.get("scope") not in ("area", "radius") or comp.get("confidence") == "low"
                                       or number(comp.get("n")) < MIN_LOCAL_PEERS):
         return False
@@ -911,7 +870,7 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         indicative = indicative_only(r, n, local)
         if (cohort or local_key(key)) and not blocked and ratio <= MAX_LOCAL_RATIO:
             r["comp"] = local_comp(r, key, n, mid, ratio, cohort)
-            if needs_discount_verification(ratio, n) and not tenure_pool(r):
+            if needs_discount_verification(ratio, n) and tenure_pool(r) not in ("leasehold", "company_share"):
                 # Unknown sales also need the ordinary deep-discount check.
                 # Withhold credit without penalizing a loss of previously sufficient peers.
                 if r.get("cf") == "Thailand" and had_support and had_support(r, key):
@@ -989,6 +948,11 @@ def score(r, groups, duplicate=False, cohort=None, had_support=None):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
+    # Setting and size alone cannot make a restricted plot a bargain.
+    if unsupported_segment(r):
+        r.pop("distressed", None)
+        if not personal(r):
+            unverified = True
     # A verified view or strong non-price signals cannot promote a lease sale.
     eligible = not blocked and not unverified and r.get("tenure_class") != "leasehold" and (
         confirmed_open_view(r) or (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
@@ -1012,7 +976,7 @@ def priority(r):
 def flag_cheap(rows):
     """Refresh the cleaner's bottom-quartile flag within each country and region."""
     def cohort_key(r):
-        region = (r.get("cf"), r.get("rg"))
+        region = (r.get("cf"), r.get("rg"), market_segment(r))
         # Cyprus homes use built m² and plots use lot m². Compare each on its own basis.
         if r.get("cf") == "Cyprus":
             return (*region, "land" if (r.get("tp") or "land") == "land" else "built")
@@ -1020,6 +984,7 @@ def flag_cheap(rows):
 
     cohorts = defaultdict(list)
     for r in rows:
+        classify_market(r)
         upm = r.get("upm")
         if r.get("cf") and r.get("rg") and isinstance(upm, (int, float)) and upm > 0:
             cohorts[cohort_key(r)].append(upm)
@@ -1058,7 +1023,7 @@ def rank_listings(rows):
             size = area(r)
             if unit > 0 and size > 0 and not r.get("loc_approx"):
                 _, kind, region = keys[0][:3]
-                key = (region, kind, not_buildable(r), tenure_pool(r))
+                key = (region, kind, *market_segment(r))
                 view = None if r.get("pin_flag") else number(r.get("view_score"), None)
                 peer = th_local_comps.Peer(size, unit, r["lat"], r["lon"], view)
                 # An at-sea pin (often a portal placeholder such as 10.0, 98.0)
@@ -1068,10 +1033,11 @@ def rank_listings(rows):
                     unsplit.add(key[:3], peer)
                 subjects[id(r)] = (key, peer)
         elif unit > 0:
+            segment = market_segment(r)
             for key in keys:
-                buckets[tenure_pool(r), key].append(unit)
+                buckets[segment, key].append(unit)
                 if r.get("cf") == "Thailand":
-                    unsplit_counts[key] += 1
+                    unsplit_counts[segment[0], key] += 1
         countries[r.get("cf")] += 1
     local.prepare()
     unsplit.prepare()
@@ -1083,17 +1049,17 @@ def rank_listings(rows):
             market_key, subject = subjects[id(r)]
             before = unsplit.select(market_key[:3], subject)
             return bool(before.radius_km) and len(before.values) > MIN_DEEP_DISCOUNT_PEERS
-        return unsplit_counts[key] > MIN_DEEP_DISCOUNT_PEERS
+        return unsplit_counts[land_pool(r.get("land_class")), key] > MIN_DEEP_DISCOUNT_PEERS
 
     groups = defaultdict(dict)
-    for (tenure, key), values in buckets.items():
+    for (segment, key), values in buckets.items():
         if len(values) >= (MIN_LOCAL_PEERS + 1 if local_key(key) else MIN_COMPS):
             values.sort()
-            groups[tenure][key] = values
+            groups[segment][key] = values
     candidates = defaultdict(list)
     for r in rows:
         cohort = local.select(*subjects[id(r)]) if id(r) in subjects else None
-        if score(r, groups[tenure_pool(r)], duplicate=urls[r.get("u")] > 1, cohort=cohort,
+        if score(r, groups[market_segment(r)], duplicate=urls[r.get("u")] > 1, cohort=cohort,
                  had_support=had_support):
             candidates[r["cf"]].append(r)
     for cf, market in candidates.items():
@@ -1177,7 +1143,9 @@ def prepare_feeds(rows, limit=PREVIEW_MAX):
                 row.pop("rank_reasons", None)
             # Thai plots and homes always carry their computed basis. Other
             # markets publish estimates for top, view and motivated rows.
-            if not (th_local_comps.applies(row) or standout_view(row) or confirmed_open_view(row)
+            # Keep the supporting discount on restricted strong rows too.
+            if not (th_local_comps.applies(row) or (needs_own_discount(row) and row["rank_tier"] == "strong")
+                    or standout_view(row) or confirmed_open_view(row)
                     or motivation(row)[0] >= .4):
                 row.pop("comp", None)
             # Likewise keep benchmarks where they can be screened: below market or flagged.

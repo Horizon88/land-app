@@ -135,7 +135,17 @@ def test_budget_and_registration():
         new = lane.read(path)
         if name == "targets":
             for group, entries in old.items():
-                assert all(new[group][k] == v for k, v in entries.items())
+                assert entries.keys() <= new[group].keys()
+                if group == "parcels":
+                    # A shortcut may move. Its former plot must still be reachable.
+                    destinations = {tuple(v) for v in new[group].values()}
+                    for source, plot in {tuple(v) for v in entries.values()} - destinations:
+                        assert source.startswith("dossier-")
+                        slug = source[len("dossier-"):]
+                        rows = lane.read("docs/dossiers/" + slug + ".json")
+                        assert any("D-" + slug + "-" + r["id"] == plot for r in rows)
+                else:
+                    assert entries.items() <= new[group].items()
         else:
             assert all(new[k] == v for k, v in old.items())
     assert len(lane.read("docs/dossiers/us-ends123.json")) == 12

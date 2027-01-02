@@ -320,6 +320,9 @@ def build():
             "<!--body-->", "\n".join(blocks[4:10] + [figure()] + blocks[10:])
         )
     )
+    from snowrecon_dossiers import install
+
+    install(note.with_suffix(".html"))
 
 
 if __name__ == "__main__":

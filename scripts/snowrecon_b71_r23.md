@@ -1,0 +1,8 @@
+# Honshu 23 preregistration
+Base 78e4c28f9833f6445b961bd1b276933f171b4896 includes fb94d6cb6. Lane 22 verified 23 archive pins, 39 absent, zero restores. All 2,625 unions accounted for including 304 previous and 2,321 fresh, zero promotions. Only Ajigasawa changed summit to 岩木山. Its two verified photos and three 守門岳 photos are already published. Keep unknowns for Nishikawa and the unnamed triple.
+
+Take individual Honshu parcel geometries from committed SnowRecon products including earlier Honshu and lanes 10–22. Count and exclude missing provenance. Deduplicate by lot hash. Require a recorded input pin. Apply existing building, ski and forest gates using #668 on the whole lot. Unknown geometry or evidence stays unresolved. Rebuild shared edges and narrow overlaps. Freeze every connected 1–5 lot union touching a cached experimental_rdcl public segment within 1000 m before trials. Deduplicate against prior products including lane 22. No area credit for unnecessary additions.
+
+Former-resort snow belts, northern high belts, deep snow, then Nishikawa, Uonuma and Ajigasawa. At the 60000 trial cap prioritize relief, 15–25° line, view and fewer lots. Native DEM1A only, no fills. Keep 300 m inset, 140 m relief bound, live snow, constrained Run 140 and CR-B gates. Sole vertical discretion within about 5 m requires start snow. Preserve exact misses. Survey pass only on proven gates. Road-only excess is road review with measured penalty. Neither is a verified lead.
+
+Zero downloads in stage 1. Up to 30 photo/page requests only if the selector fix lacks photos. No archive restoration before reopening and both time gates. No registry or outreach.

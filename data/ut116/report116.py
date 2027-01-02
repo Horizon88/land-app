@@ -383,7 +383,9 @@ def build():
         .replace("EVIDENCE", html)
         .replace("LAYOUTS", json.dumps(rows, separators=(",", ":")))
     )
-    return {"md": md.rstrip() + "\n", "html": page}
+    from snowrecon_dossiers import navigation
+    link = "[Open on map](../../index.html?plot=D-us-weber117-" + "-".join(triple) + "#snowrecon-dossier-us-weber117)"
+    return {"md": md.rstrip() + "\n\n" + link + "\n", "html": navigation(DOC / (BASE + ".html"), page)}
 
 
 def finish():

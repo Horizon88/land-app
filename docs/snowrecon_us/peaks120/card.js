@@ -12,6 +12,20 @@ function link(url, title) {
   a.rel = "noopener noreferrer";
   return a;
 }
+// EcoFlight's July 2020 Crazy Mountains gallery names the summit on both
+// frames. Link the public thumbnails in place, with its noncommercial terms.
+const fairview = [
+  ["3505911164", "Fairview Peak in Crazy Mountains"],
+  ["3505910864", "Fairview Peak Crazy Mountains"],
+].map(([frame, title]) => ({
+  title,
+  thumbnail: `https://ecoflight.zenfolio.com/img/s/v-10/p${frame}-2.jpg`,
+  url: "https://ecoflight.org/flight/crazy-mountains/",
+  credit: "© EcoFlight",
+  licence: "https://ecoflight.org/photos/",
+  rights: "Noncommercial use",
+}));
+
 export async function attach(anchor, id) {
   if (!anchor?.isConnected) return;
   pending ??= fetch(new URL("peaks.json", import.meta.url))
@@ -65,7 +79,11 @@ export async function attach(anchor, id) {
   );
   if (row.excluded)
     panel.append(element("b", "Not a lead: resort or club land"));
-  for (const photo of row.photos) {
+  const sweetGrass = id === "MT-4794AFC2C63919B1" && n.gnis === "783272";
+  const photos = sweetGrass ? fairview : row.photos;
+  if (sweetGrass)
+    panel.append(element("div", "Aerial views · Crazy Mountains, Montana"));
+  for (const photo of photos) {
     const image = document.createElement("img");
     image.src = photo.thumbnail;
     image.alt = photo.title;
@@ -84,7 +102,7 @@ export async function attach(anchor, id) {
       link(photo.licence, photo.rights || "CC BY 2.0"),
     );
   }
-  if (!row.photos.length)
+  if (!photos.length)
     panel.append(
       element(
         "div",
@@ -109,6 +127,17 @@ export async function attach(anchor, id) {
       ),
     );
   if (row.rule10) detail.append(element("div", row.rule10));
+  if (sweetGrass)
+    detail.append(
+      element(
+        "div",
+        "Distance from the plot high point at 45.9572104, −110.2655685 to the GNIS summit. The KML marker is within 1 m of the OpenStreetMap peak.",
+      ),
+      link(
+        "https://www.openstreetmap.org/node/357934790",
+        "Fairview Peak · © OpenStreetMap contributors",
+      ),
+    );
   panel.append(detail);
   anchor.after(panel);
 }

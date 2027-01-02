@@ -46,14 +46,29 @@ for (const id of catalog.keys())
   if (/^(HB-|R9\d-|FSE-|MT-|ASM-MT-|SR-OG|HR-N|AMX-)/.test(id)) include(id);
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   for (const row of read("dossiers/" + source + ".json"))
-    if (row.plot) include(row.plot);
+    if (row.plot) {
+      // A road review can share an ID with an older belt card.
+      if (/^r16[5-8]$/.test(source)) {
+        const deck = decks.find(([tab]) => tab === source);
+        if (!deck?.[1].some(([id]) => id === row.plot)) throw Error(row.plot);
+        targets[row.plot] = source;
+      } else include(row.plot);
+    }
 }
+// Earlier survey decks reuse these IDs. Prefer the road-review evidence
+// with verified lift-base distances and the current seven travel figures.
+const roadCards = new Set(decks.find(([list]) => list === "r166")[1].map(([id]) => id));
+for (const row of read("dossiers/r171.json"))
+  if (roadCards.has(row.plot)) targets[row.plot] = "r166";
 // Index complete US parcel sets only. Keep county-qualified identifiers
 // distinct and suppress unqualified aliases for conflicting locations.
 const candidates = new Map(),
   parcels = {};
 for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
   if (!source.startsWith("us-")) continue;
+  // Report-local ranks, survey pins and connectors cannot identify parcels.
+  if (/^us-(ut11[345]|ravalli-113|residual114|queue113|carbon116|provenance115)$/.test(source))
+    continue;
   for (const row of read("dossiers/" + source + ".json")) {
     const parts = row.label
       .split(" · ")
@@ -79,8 +94,12 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
           ? 1
           : 2;
     const keys = [];
+    // Use the full dossier ID, never short survey-local codes as parcel aliases.
+    if (["us-front117", "us-mt-o19-native", "us-extension119", "us-eor120", "us-recovery121", "us-baker122"].includes(source))
+      keys.push(ref[1]);
     if (row.plot) keys.push(row.plot);
     if (
+      !["us-eor120", "us-recovery121", "us-baker122"].includes(source) &&
       parts.every(
         (x) => /^[A-Z0-9_-]{6,}$/.test(x.split("|").at(-1)) && /[0-9]/.test(x),
       )
@@ -107,6 +126,15 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
     }
   }
 }
+// The viewer resolves these measured lines through its dossier archive.
+for (const row of read("dossiers/b71_r20.json"))
+  targets["D-b71_r20-" + row.id] = "dossier-b71_r20";
+for (const row of read("dossiers/b71_r21.json"))
+  targets["D-b71_r21-" + row.id] = "dossier-b71_r21";
+for (const row of read("dossiers/b71_r23.json"))
+  targets["D-b71_r23-" + row.id] = "dossier-b71_r23";
+for (const row of read("dossiers/b71_r22.json"))
+  targets["D-b71_r22-" + row.id] = "dossier-b71_r22";
 for (const [id, value] of candidates) if (value) parcels[id] = value.ref;
 writeFileSync(
   "docs/dossiers/targets.json",

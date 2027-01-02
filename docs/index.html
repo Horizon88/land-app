@@ -1710,6 +1710,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
   let honshuEdge, honshuOrder={}, honshuLots={}, honshuRetry;
+  let honshuPeak = () => "";
   function honshuLotPanel(pid){
     const c=honshuLots[pid];
     if(!c) return /^HON-\d{3}$/.test(pid)?'<div class="snow-metrics">Search area · not a plot · lot evidence unavailable</div>':'';
@@ -2434,8 +2435,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     // apartments: compare within the same ward / district first (Minato ≠ Adachi)
     // Classified Thai rows use the ranker's tenure-matched pricing exclusively.
     if(r.cf==='Thailand' && r.tenure_class) return [];
-    if(tp==='apartment') return [`${r.cf}|${r.rg}|${r.a}|${tp}|${b}`, `${r.cf}|${r.rg}|${r.a}|${tp}`, `${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}`];
-    return [`${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}|${b}`, `${r.cf}|${r.rg}|${tp}`, `${r.cf}|${tp}`]; }
+    const keys=tp==='apartment' ? [`${r.cf}|${r.rg}|${r.a}|${tp}|${b}`, `${r.cf}|${r.rg}|${r.a}|${tp}`, `${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}`]
+      : [`${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}|${b}`, `${r.cf}|${r.rg}|${tp}`, `${r.cf}|${tp}`];
+    return keys.map(k=>k+'|'+compSegment(r)); }
   function computeGems(rows){
     // Ranked feeds still need the legacy local ratios for two apartment hunts.
     const groups={};
@@ -2494,7 +2496,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const rev=REVIEWS[r.u];
       let bonus = rev ? (rev.thumb==='up'?8:rev.thumb==='down'?-30:0) : 0;
       r._gem=Math.max(0, r._gem+bonus);
-      r._why=why; r._gemOk = strong>=2 && !(r.deal&&r.deal.length) && !(rev&&rev.thumb==='down');
+      r._why=why; r._gemOk = strong>=2 && (!compSegment(r) || (!suspicious && ratio<1)) && !(r.deal&&r.deal.length) && !(rev&&rev.thumb==='down');
       if(r._gemOk) n++;
     });
     return n;
@@ -2511,6 +2513,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const viewClaim = /\b(?:sea|ocean|water|lake|mountain|panoramic|pacific) views?\b|\bviews? of (?:the )?(?:sea|ocean|lake|mountains|pacific)\b/i;
   function requiresRadius(r){
     return r.cf==='Thailand' && ['land','house','villa'].includes(r.tp||'land');
+  }
+  // Match the ranker's market_segment, including the saved-listing fallback.
+  function compSegment(r){
+    const land=r.ag_land && (r.tp||'land')==='land' ? 'agricultural' : r.land_class;
+    const use=['agricultural','forest','unbuildable','mixed'].includes(land) ? land : '';
+    return use+(r.tenure_class==='rop' ? '|rop' : '');
   }
   function supportedPrice(r){
     // Classified Thai rows must never fall back to a broad benchmark or a client-side pool.
@@ -4132,6 +4140,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
       readJSON('snowrecon_honshu_cardlots.json').then(d=>{honshuLots=d.cards;}).catch(e=>console.warn('Lot evidence unavailable',e)),
+      Promise.all([import('./snowrecon_peaks_honshu.js'),readJSON('snowrecon_peaks_honshu.json')])
+        .then(([m,d])=>{honshuPeak=m.honshuPeakPanel(d,escHtml);}).catch(()=>console.warn('Honshu peaks unavailable')),
       readJSON('snowrecon_honshu_retry.json').then(d=>{honshuRetry=d;}).catch(e=>console.warn('Honshu retry unavailable',e)),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       SnowReconMap.load(),loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
@@ -4905,9 +4915,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     if(r.comp) return bidGuidance(r, r.comp.usd_m2, r.comp.n, compBasis(r.comp));
     const rows = compsFor(r.cf);
     if(!rows) return undefined;
+    // Old saved copies may predate classification. Prefer the current shard's
+    // segment when the saved copy carries no classification of its own.
+    const subject = !r.land_class && !r.tenure_class && !r.ag_land ? rows.find(x=>x.u===r.u) || r : r;
+    const segment = compSegment(subject);
     // Saved rows are copies, so the subject is excluded by URL, not identity.
     const pool = rows.filter(x => x.u!==r.u && !x.poa && x.upm && x.m2 && !x.area_est && !x.nominee
-      && !x.price_is_official && !x.deal?.length && !x.restricted_foreign && (x.tp||'land')===(r.tp||'land'));
+      && !x.price_is_official && !x.deal?.length && !x.restricted_foreign && (x.tp||'land')===(r.tp||'land') && compSegment(x)===segment);
     // size-similar only — big parcels trade at far lower $/m² than small lots,
     // so comparing like-for-like size is essential (0.25×–4× the subject).
     const sizeOK = x => x.m2 >= r.m2/4 && x.m2 <= r.m2*4;
@@ -4934,20 +4948,27 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     let comps=[], basis='';
     // Size-similar only (never mixed sizes — small-lot $/m² × a big parcel is
     // absurd). Prefer same view class; fall back to mixed view if too few.
+    // A handful of national asks cannot establish a local price for a
+    // restricted interest. Keep three-peer legacy guidance for ordinary sales.
+    const minPeers = segment ? 5 : 3;
+    const sized = pool.filter(sizeOK);
+    const nearby = sized.filter(near);
+    const regional = r.rg ? sized.filter(x=>x.rg===r.rg) : [];
+    const national = segment ? [] : sized;
     const tries = [
-      [pool.filter(x=>near(x)&&sizeOK(x)&&viewMatch(x)), vlabel+'same-size ≤15 km'],
-      [pool.filter(x=>x.rg===r.rg&&sizeOK(x)&&viewMatch(x)), vlabel+'same-size in '+r.rg],
-      [pool.filter(x=>sizeOK(x)&&viewMatch(x)), vlabel+'same-size, '+r.cf],
-      [pool.filter(x=>near(x)&&sizeOK(x)), 'same-size ≤15 km (mixed view)'],
-      [pool.filter(x=>x.rg===r.rg&&sizeOK(x)), 'same-size in '+r.rg],
-      [pool.filter(x=>sizeOK(x)), 'same-size, '+r.cf+'-wide'],
+      [nearby.filter(viewMatch), vlabel+'same-size ≤15 km'],
+      [regional.filter(viewMatch), vlabel+'same-size in '+r.rg],
+      [national.filter(viewMatch), vlabel+'same-size, '+r.cf],
+      [nearby, 'same-size ≤15 km (mixed view)'],
+      [regional, 'same-size in '+r.rg],
+      [national, 'same-size, '+r.cf+'-wide'],
     ];
-    // Preserve three-peer guidance for saved packages and older feeds.
-    // This fallback never sets a listing's comp badge or ranking.
-    for(const [c,bs] of tries){ if(c.length>=3){ comps=c; basis=bs; break; } }
-    if(comps.length < 3) return null;
+    for(const [c,bs] of tries){ if(c.length>=minPeers){ comps=c; basis=bs; break; } }
+    if(!comps.length) return null;
     const ups = comps.map(x=>x.upm).sort((a,b)=>a-b);
     const medUpm = (ups[Math.floor((ups.length-1)/2)] + ups[Math.floor(ups.length/2)]) / 2;
+    const ratio = r.usd / (medUpm*r.m2);
+    if(segment && (ratio<0.2 || (ratio<0.5 && comps.length<10))) return null;
     return bidGuidance(r,medUpm,comps.length,basis);
   }
   function bidGuidance(r,medUpm,n,basis){
@@ -5059,7 +5080,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <h3>${r.code?`<code style="font-size:13px;opacity:.6;margin-right:8px">${r.code}</code>`:''}${r.rg} ${r.a?' · '+r.a:''}</h3>
       ${r.u?`<div class="detail-go"><a class="btn primary detail-open" href="${r.u}" target="_blank" rel="noopener">Open listing on ${(()=>{try{return new URL(r.u).hostname.replace(/^www\./,'')}catch(e){return 'the site'}})()} ↗</a>${r.lat!=null?`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}" target="_blank" rel="noopener">📍 Maps</a>`:''}</div>`:''}
       ${r.stale_since?`<div class="detail-flag" style="background:#2a2515;color:#ffd166;border-color:#7a5020">⏸ Prices as of ${r.stale_since}: the source now blocks our daily refresh, so check the listing for today's price.</div>`:''}
-      <div class="sub">${r.v||'no view'}${r.view_verified===true?' <span style="color:#7ce38b">✓ verified</span>':r.view_verified===false?' <span style="color:#ff8080">✗ unverified</span>':''} · ${r.t||'title unspecified'} · src: ${r.cur||''}</div>
+      <div class="sub">${r.v||'no view'}${r.view_verified===true?' <span style="color:#7ce38b">✓ verified</span>':r.view_verified===false?' <span style="color:#ff8080">✗ unverified</span>':''} · ${r.t||'title unspecified'}${r.land_class && r.land_class!=='unknown' ? ' · '+escHtml(r.land_class)+' land' : ''}${r.tenure_class==='rop' ? ' · Rights of possession' : ''} · src: ${r.cur||''}</div>
       ${flag}${arch}${window.TaxTiers?TaxTiers.badge(r.cf):''}
       ${photosOf(r).length?`<div class="photo-strip" data-imgs="${encodeURIComponent(JSON.stringify(photosOf(r)))}">${photosOf(r).map((u,i)=>`<img src="${u}" data-i="${i}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" title="${u.includes('arcgisonline')?'Satellite view (click to enlarge)':'Click to enlarge'}">`).join('')}</div>${(r.imgs&&r.imgs.length)?'':'<div class="sub" style="margin:-6px 0 10px">🛰 no listing photos yet: satellite views of the spot</div>'}`:''}
       ${PRICE_WATCH[r.u]?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">📈 <b>Price watch</b>${PRICE_WATCH[r.u].context?` — ${PRICE_WATCH[r.u].context}`:''}<table style="margin-top:6px;font-size:12px;border-collapse:collapse">${PRICE_WATCH[r.u].history.map(x=>`<tr><td style="padding:1px 10px 1px 0;opacity:.75">${x.date}</td><td style="padding:1px 10px 1px 0">${x.event}</td><td style="text-align:right"><b>${x.price?(PRICE_WATCH[r.u].cur==='JPY'?'¥':'$')+x.price.toLocaleString():''}</b></td></tr>`).join('')}</table><div style="font-size:11px;opacity:.6;margin-top:4px">last checked ${PRICE_WATCH[r.u].last_checked||'—'}</div></div>`:''}
@@ -5068,7 +5089,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ${r.warn&&r.warn.length?`<div class="detail-flag">⚠ ${r.warn.join(' · ')}</div>`:''}
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
       ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
-      ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), !r.pin_flag&&r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
+      ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&r.tenure_class!=='rop'&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), !r.pin_flag&&r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
       ${compNote(r,true)}
       ${r.rank_score!=null?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">⭐ <b>${r.rank_tier==='top'?'Top Pick':'Rank'} · ${r.rank_score}/100</b> <span style="opacity:.75">(${r.rank_tier}, vs similar listings in ${r.cf})</span>${rankPills(r)}</div>`:''}
       ${r.rank_score==null&&r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
@@ -5099,7 +5120,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           <div><div style="font-size:10px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.05em">Open at</div><div style="font-family:monospace;font-size:16px;color:#ffd166">$${Math.round(fv.opening).toLocaleString()}</div></div>
         </div>
         <div style="font-size:11px;line-height:1.55;color:#a9c7d4">Fair ≈ <b>${fv.n} comps</b> at $${fv.medUpm}/m² (${fv.basis})${fv.titleMult<1?` · ${fv.tq.toUpperCase()} title −${Math.round((1-fv.titleMult)*100)}%`:''}. ${
-          over>1.0 ? `<b style="color:#ff8080">⚠ +${Math.round(over*100)}% over comparable land</b> — anchored for a walk-in buyer, or the title isn't clean freehold. Treat <b>$${Math.round(fv.fair).toLocaleString()}</b> as the ceiling, not a % off the ask.`
+          r.tenure_class==='rop' ? 'Based on possession rights only. Verify the rights offered, access and improvements before bidding.'
+          : over>1.0 ? `<b style="color:#ff8080">⚠ +${Math.round(over*100)}% over comparable land</b> — anchored for a walk-in buyer, or the title isn't clean freehold. Treat <b>$${Math.round(fv.fair).toLocaleString()}</b> as the ceiling, not a % off the ask.`
           : over<-0.5 ? `<b style="color:#ffb86c">⚠ ${Math.round(-over*100)}% under comparable freehold</b> — verify it's genuinely ${fv.tq==='chanote'?'Chanote':'clean freehold'} at this size/price (often a lease, partial plot, or data error) before trusting the deal. If it checks out, open near <b>$${Math.round(fv.opening).toLocaleString()}</b> and move fast.`
           : `${over>0.12?`Listing is <b style="color:#ff8080">+${Math.round(over*100)}% over fair</b>. `:(over<-0.12?`Listing is <b style="color:#7ce38b">${Math.round(-over*100)}% under fair</b> — keen. `:`Roughly at fair. `)}Open at <b>${Math.round(fv.belowAsk*100)}% below ask</b> — ${[r.leverage?`leverage ${r.leverage}`:null, r.distress?`distress ${r.distress}`:null, fv.dom?`${(fv.dom/365).toFixed(1)}yr on market`:null].filter(Boolean).join(' · ')||'standard margin'}.`
         } <span style="color:var(--txt-dim)">Verify comps + title before offering.</span></div><button class="btn" onclick="window.__draftOffer && window.__draftOffer('${(r.u||'').replace(/'/g,'%27')}')" style="margin-top:9px;padding:5px 12px;font-size:12px;border-color:#2a5a70;color:#8fd0e8">✍ Draft offer message</button></div>`; })()}
@@ -8306,7 +8328,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const links=comparisons.map(v=>`<a style="display:block;color:#80dccc;padding:6px 0" href="?plot=${encodeURIComponent(v.id)}#snowrecon-fs-edge">${escHtml(v.label)}</a>`).join('');
       details.splice(2,0,`<details class="snow-layouts"><summary>Compare layouts for this site (${comparisons.length})</summary>${links}</details>`);
     }
-    const evidence=r.review?.largeLot?'b71_r10':r.review?.hillCompletion?'b71_r9':r.review?.hillSurvey?'b71_r8':r.review?.terrainSurvey?'b71_r7':r.review?.formerSki?'b71_r6':snowTab==='hok-b71'?(r.review?.rusutsuReview?'hok_b71_r5':r.review?.blockReview?'hok_b71_r4':r.review?.gapReview?'hok_b71_r3':r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='r168'?'r168':snowTab==='r167'?'r167':snowTab==='r166'?'r166':snowTab==='r165'?'r165':snowTab==='r164'?'r164':snowTab==='r163'?'r163':snowTab==='r162'?'r162':snowTab==='r161'?'r161':snowTab==='r160'?'r160':snowTab==='r159'?'r159':snowTab==='r158'?'r158':snowTab==='r157'?'r157':snowTab==='r156'?'r156':snowTab==='r155'?'r155':snowTab==='r154'?'r154':snowTab==='r153'?'r153':snowTab==='r152'?'r152':snowTab==='r151'?'r151':snowTab==='r149'?'r150':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
+    const evidence=r.review?.largeLot?'b71_r10':r.review?.hillCompletion?'b71_r9':r.review?.hillSurvey?'b71_r8':r.review?.terrainSurvey?'b71_r7':r.review?.formerSki?'b71_r6':snowTab==='hok-b71'?(r.review?.rusutsuReview?'hok_b71_r5':r.review?.blockReview?'hok_b71_r4':r.review?.gapReview?'hok_b71_r3':r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='r176'?'r176':snowTab==='r175'?'r175':snowTab==='r174'?'r174':snowTab==='r173'?'r173':snowTab==='r171'?'r171':snowTab==='r170'?'r170':snowTab==='r169'?'r169':snowTab==='r168'?'r168':snowTab==='r167'?'r167':snowTab==='r166'?'r166':snowTab==='r165'?'r165':snowTab==='r164'?'r164':snowTab==='r163'?'r163':snowTab==='r162'?'r162':snowTab==='r161'?'r161':snowTab==='r160'?'r160':snowTab==='r159'?'r159':snowTab==='r158'?'r158':snowTab==='r157'?'r157':snowTab==='r156'?'r156':snowTab==='r155'?'r155':snowTab==='r154'?'r154':snowTab==='r153'?'r153':snowTab==='r152'?'r152':snowTab==='r151'?'r151':snowTab==='r149'?'r150':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
@@ -8353,6 +8375,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.surveyArea?wholeLandChecks(r):details?`<div class="snow-metrics">Earlier survey · <strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${honshuPeak(pid)}
         ${typeof exposurePanel==='function'?exposurePanel(pid):''}
         ${typeof rankEdgeComparison==='function'?rankEdgeComparison(pid):''}
         ${typeof broadwaterComparison==='function'?broadwaterComparison(pid):''}
@@ -8418,6 +8441,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         </div>
       </div>`;
 
+    if(r.rg==='Hokkaido'){
+      const anchor=triageCard.querySelector('#snowMapStage') || triageCard.querySelector('.land-panel');
+      import('./snowrecon_peaks_hokkaido.js').then(m=>m.attach(anchor,pid,readJSON)).catch(()=>{});
+    }
     const onPlotGeometry=bindEarth(triageCard.querySelector('#snowEarth'),pid,active.highlights);
     if(reviews.country(snowTab)==='USA'||snowTab.startsWith('dossier-us-')){
       const anchor=triageCard.querySelector('#snowEarth');

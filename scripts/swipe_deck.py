@@ -56,7 +56,7 @@ def bench_pick(r):
     return rank_listings.bench_deal(r) and r.get("rank_tier") != "weak"
 
 def special(r):
-    if th_local_comps.invalid_pin(r):
+    if th_local_comps.invalid_pin(r) or rank_listings.unsupported_segment(r):
         return False
     if th_local_comps.applies(r) and rank_listings.confirmed_open_view(r):
         return True

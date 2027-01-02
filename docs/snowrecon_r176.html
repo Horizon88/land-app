@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido road corridors · Run 176</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #15332d;
+        font: 16px/1.55 system-ui;
+      }
+      main {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #036357;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        margin: 0.5rem 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #cedfd9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 0.6rem;
+        color: inherit;
+        background: white;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      #open {
+        display: inline-block;
+        color: white;
+        background: #105949;
+        padding: 0.6rem 1rem;
+        border-radius: 0.4rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r176"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+
+    <main>
+      <small>HOKKAIDO / RUN 176</small>
+      <h1>Hokkaido terrain gaps</h1>
+      <p>
+        Of 251,452 open sets, 171,804 could be ruled out from the permitted land
+        alone. The remaining 79,648 need elevation evidence. No new lead.
+      </p>
+      <section>
+        <h2>Closest misses</h2>
+        <p>
+          First, 20 attempted lifts ordered by their largest pitch or
+          cross-slope excess. Ground in the gaps remains unknown. Next, 20
+          conclusive span misses ordered by metres short. A footprint distance
+          is never a lift-base proof.
+        </p>
+        <select id="pick" aria-label="Footprint"></select>
+        <ul id="facts"></ul>
+        <a id="open">Open on map</a>
+        <details>
+          <summary>Seven direct distances from the survey marker</summary>
+          <ul id="travel"></ul>
+        </details>
+        <details>
+          <summary>Parcel hashes</summary>
+          <ul id="lots"></ul>
+        </details>
+      </section>
+      <section>
+        <h2>Every set accounted for</h2>
+        <p>251,045 missing-tile sets · 407 native-gap sets</p>
+        <ul id="totals"></ul>
+      </section>
+      <h2>What the cache contained</h2>
+      <p>
+        Of 411 missing GSI keys, 366 had historical pins but no local bytes. The
+        first-request rule kept those out of the download queue. All 45
+        remaining keys returned PNGs, 38 complete and seven partial. No set
+        received its last missing tile.
+      </p>
+      <p>
+        We checked each permitted union against 3 ha and the 300 m span inside a
+        10 m setback. For the 407 gap sets, 49 failed on span. The other 358
+        remain unresolved after void-avoiding tests. No cells were filled. No
+        returns were credited.
+      </p>
+      <p>
+        The archive gate is closed. It requires 4 January 2027 JST, 72 hours
+        after the last retry and confirmed reopening. The earliest notice check
+        is 5 January at 05:11:32.038 JST.
+      </p>
+      <a href="snowrecon_r176_plan.json.gz">Key inventory</a> ·
+      <a href="snowrecon_r176_ledger.json.gz">Full ledger</a> ·
+      <a href="snowrecon_r176.json">Measurements</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { facts } from "./snowrecon_r176.js";
+      const d = await (await fetch("snowrecon_r176.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick");
+      function list(id, items) {
+        el(id).replaceChildren(
+          ...items.map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+      }
+      list(
+        "totals",
+        Object.entries(d.counts).map(
+          ([k, n]) => k + " · " + n.toLocaleString("en-US"),
+        ),
+      );
+      for (const x of d.rows)
+        pick.add(new Option(x.town + " · " + x.reason + " · " + x.id, x.id));
+      function show() {
+        const x =
+          d.rows.find((r) => r.id === location.hash.slice(1)) || d.rows[0];
+        pick.value = x.id;
+        list("facts", facts(x));
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r176";
+        list(
+          "travel",
+          Object.entries(x.travel).map(
+            ([k, [n, v]]) => k + " · " + n + " · " + v + " km",
+          ),
+        );
+        list(
+          "lots",
+          x.members.map((m, i) => x.roles[i] + " · " + m),
+        );
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>
