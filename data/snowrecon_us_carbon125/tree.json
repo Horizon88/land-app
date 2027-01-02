@@ -1,0 +1,1 @@
+[{"host":"imagery.geoplatform.gov","url":"https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage","tag":"canopy","utc":"2027-01-02T08:20:56.691156+00:00","attempt":1,"free":22412128256,"bytes":165021,"status":200,"retry_after":null}]
