@@ -17,12 +17,16 @@ SOURCES = {
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
+    "r172": "rows",
     "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
     "us70": "index.utah index.idaho",
     "lidar69": "index.sites",
     "eor100": "corners",
+    "front117": "front117/stop-14 front117/stop-16",
+    "mt-o19-native": "report-ready/o19/block/stop-2 report-ready/o19/stop-3",
+    "grant118": "layouts",
     "id83": "report",
     "floor86": "summary.native",
     "gaps88": "layouts summary.grids",
@@ -38,6 +42,7 @@ SOURCES = {
     "site87": "sites.layouts",
     "mt96": "dossier",
     "reach109": "layouts",
+    "extension119": "locations",
     "audit82": "audit blocks.layouts regional.layouts",
     "bitterroot80": "report near",
     "corners97": "layouts",
@@ -100,6 +105,10 @@ SOURCES = {
 
 
 def records(name, source):
+    if name in ("front117", "mt-o19-native"):
+        from snowrecon_maps117 import record
+
+        return [record(US, name, source)]
     file, *path = source.split(".")
     if file.startswith("@"):
         base = ROOT / "data" / ("" if "/" in file else name)
@@ -112,6 +121,21 @@ def records(name, source):
         data = data[key]
     if name == "corners118":
         return [("+".join(v["lots"]), dict(v, rank=r["rank"])) for r in data for v in r["layouts"]]
+    if name == "grant118":
+        from pyproj import Transformer
+        from shapely import from_wkb
+        from shapely.ops import transform
+        from shapely.geometry import mapping
+
+        project = Transformer.from_crs(5070, 4326, always_xy=True).transform
+        # Map-only generalization of original lots, including the fully cut lot.
+        land = json.loads((base / "recovered.json").read_text())
+        outlines = {
+            key: mapping(transform(project, from_wkb(row["shape"]).simplify(0.5)))
+            for key, row in land.items()
+        }
+        for row in data:
+            row["outlines"] = {k: outlines[k] for k in row["lots"]}
     if isinstance(data, list):
         return enumerate(data, 1)
     return [(name, data)] if "fit" in data else data.items()
@@ -205,6 +229,21 @@ def broadwater():
     (OUT / "us-mt-43159405-163.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def peak_directory(reports):
+    data = json.loads((DOC / "snowrecon_r172.json").read_text())
+    rows = [
+        dict(
+            id=key,
+            plot=key,
+            label="Survey window · " + key[:12],
+            geometry=dict(type="Point", coordinates=x["top"]),
+        )
+        for key, x in data[SOURCES["r172"]].items()
+    ]
+    reports["r172"] = "r172"
+    (OUT / "r172.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
 def site_index(reports):
     name = "r171"
     data = json.loads((DOC / "snowrecon_r171.json").read_text())
@@ -293,6 +332,9 @@ def build_us():
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
             )
             continue
+        if name == "r172":
+            peak_directory(reports)
+            continue
         if name == "r171":
             site_index(reports)
             continue
@@ -368,6 +410,8 @@ def build_us():
                 uid = hashlib.sha256((source + ":" + str(key)).encode()).hexdigest()[
                     :16
                 ]
+                if name in ("front117", "mt-o19-native"):
+                    uid = key  # Preserve published deep links across rebuilds.
                 rows[label] = dict(id=uid, label=label, geometry=geometry)
                 if re.fullmatch(r"(?:MT|ID|WY)-[A-F0-9]{16}", str(key)):
                     rows[label]["plot"] = key
@@ -813,7 +857,7 @@ def navigation(page, html):
 
     if (
         US in page.parents
-        and name != "gate74d"
+        and name not in ("gate74d", "mt-o19-native")
         and re.search(r"Sweet Grass|40111708101010000", html, re.I)
     ):
         sweet = link("Base + North + West", "owner-blocks", TRIO) + link(
