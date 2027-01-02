@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido · Archive priorities</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f1f4f3;
+        color: #173737;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        max-width: 50rem;
+        margin: auto;
+        padding: 1rem;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 5vw, 3.1rem);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        margin: 0.5rem 0;
+      }
+      small {
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        color: #266e62;
+      }
+      h2 {
+        font-size: 1.2rem;
+        margin: 0 0 0.65rem;
+      }
+      a {
+        color: #006254;
+      }
+      section {
+        border-radius: 1rem;
+        background: white;
+        margin: 1rem 0;
+        padding: 1rem;
+        box-shadow: 0 1px 4px #17373712;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(0.76rem, 3vw, 1rem);
+      }
+      td,
+      th {
+        border-bottom: 1px solid #deebe9;
+        text-align: right;
+        padding: 0.62rem 0.1rem;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 600;
+        color: #456564;
+      }
+      td a {
+        font-weight: 600;
+      }
+      tr.active {
+        background: #e8f7f0;
+      }
+      select {
+        display: block;
+        color: inherit;
+        width: 100%;
+        padding: 0.6rem;
+        font: inherit;
+        background: white;
+        border: 1px solid #87aba0;
+      }
+      #open {
+        display: inline-block;
+        background: #075a4f;
+        color: white;
+        padding: 0.7rem 1rem;
+        font-weight: 600;
+        border-radius: 0.6rem;
+        text-decoration: none;
+      }
+      li {
+        margin: 0.3rem 0;
+      }
+      ul {
+        padding-left: 1.1rem;
+      }
+      .note {
+        font-size: 0.9rem;
+        color: #45605f;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r179"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+    <main>
+      <small>HOKKAIDO / RUN 179</small>
+      <h1>Where to restore parcel maps first</h1>
+      <p id="summary"></p>
+      <section>
+        <h2>Restore order after rehearsal</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Live ha</th>
+              <th>Both ha</th>
+              <th>Weighted</th>
+            </tr>
+          </thead>
+          <tbody id="towns"></tbody>
+        </table>
+        <p class="note">
+          留寿都村 goes first by instruction. For the others, each hectare
+          meeting both bounds counts in full within 10 km, half at 10–20 km, a
+          third at 20–30 km and so on. Distance uses the nearest of Niseko,
+          Rusutsu and Furano. Select a town to inspect its cells.
+        </p>
+      </section>
+      <section id="cell">
+        <h2>Inspect the terrain</h2>
+        <select id="pick" aria-label="Town and mesh"></select>
+        <ul id="facts"></ul>
+        <a id="open">Open on map</a>
+        <p class="note">
+          The marker locates the town’s part of a snow mesh, not a lift base.
+          Areas use the original corridor intersections. Display outlines are
+          simplified.
+        </p>
+      </section>
+      <section>
+        <h2>How to read the bounds</h2>
+        <p>
+          Live hectares are inside the existing 1,000 m public-road corridor
+          with G02-12 at or above 159.41 cm. Shared meshes retain separate areas
+          for each town.
+        </p>
+        <p>
+          In each mesh and its eight neighbours we looked for a straight
+          300–1,200 m line gaining at least 80 m at 8–27°. Endpoints were
+          sampled about 20 m apart on native pixels. The return bound is the
+          largest connected downhill drop, including flats, compared with 145 m.
+          The two features may be on different ground.
+        </p>
+        <p>
+          All 117 windows used cached GSI DEM1A, with no gap filling. Missing
+          coverage can hide terrain. These figures schedule archive work only.
+          No parcel search, site verdict or new lead.
+        </p>
+        <p>
+          01106 札幌市, 01459 美瑛町 and 01203 小樽市 each had 0 live corridor
+          hectares in the Run 168 scope and are excluded.
+        </p>
+      </section>
+      <h2>Restore and census · not run: gate closed</h2>
+      <p>
+        Restoration requires 4 January 2027 JST or later, 72 hours since the
+        last retry and confirmation that the publisher has reopened. The
+        earliest notice check is 5 January at 05:11:32.038 JST. The first
+        rehearsal would use 神恵内村 01404. Parcel availability, winter access
+        and resort affiliation remain unknown.
+      </p>
+      <a href="snowrecon_r179.json">Cell measurements and source hashes</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { facts } from "./snowrecon_r179.js";
+      const d = await (await fetch("snowrecon_r179.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick"),
+        number = (n) =>
+          n.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+      el("summary").textContent =
+        number(d.bothHa) +
+        " of " +
+        number(d.liveHa) +
+        " live corridor hectares meet both terrain bounds across seven towns. This ranks archive work only.";
+      for (const [i, t] of d.rank.entries()) {
+        const tr = el("towns").insertRow(),
+          a = document.createElement("a");
+        a.textContent = i + 1 + " " + t.town;
+        a.href = "#" + d.rows.find((x) => x.code === t.code).id;
+        tr.dataset.code = t.code;
+        tr.insertCell().append(a);
+        for (const value of [t.ha, t.both, t.weighted])
+          tr.insertCell().textContent = number(value);
+      }
+      for (const x of d.rows)
+        pick.add(
+          new Option(
+            x.town + " · " + x.mesh + (x.both ? " · both" : " · shortfall"),
+            x.id,
+          ),
+        );
+      function show() {
+        const x =
+          d.rows.find((v) => v.id === location.hash.slice(1)) || d.rows[0];
+        pick.value = x.id;
+        for (const tr of el("towns").rows)
+          tr.classList.toggle("active", tr.dataset.code === x.code);
+        el("facts").replaceChildren(
+          ...facts(x, d).map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r179";
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+      el("towns").onclick = () => el("cell").scrollIntoView();
+    </script>
+  </body>
+</html>
