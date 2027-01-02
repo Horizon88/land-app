@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Otaru road approaches · Run 173</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #15332d;
+        font: 16px/1.55 system-ui;
+      }
+      main {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #036357;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        margin: 0.5rem 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #cedfd9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 0.6rem;
+        color: inherit;
+        background: white;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      #open {
+        display: inline-block;
+        color: white;
+        background: #105949;
+        padding: 0.6rem 1rem;
+        border-radius: 0.4rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r173"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+    <main>
+      <small>HOKKAIDO / RUN 173</small>
+      <h1>Otaru road approaches</h1>
+      <strong>小樽市 見晴町 · Offline survey · No new lead</strong>
+      <p id="totals"></p>
+      <section>
+        <h2>Connected sets</h2>
+        <p>
+          Choose a footprint to inspect its limiting measurement. Distances use
+          the survey point unless marked lift base.
+        </p>
+        <select id="pick" aria-label="Footprint"></select>
+        <p id="facts"></p>
+        <a id="open">Open on map</a>
+        <details>
+          <summary>Seven travel distances</summary>
+          <ul id="travel"></ul>
+        </details>
+        <details>
+          <summary>Parcel hashes</summary>
+          <ul id="lots"></ul>
+        </details>
+      </section>
+      <h2>What the evidence covers</h2>
+      <p>
+        Run 142 outlines, Run 143 public road tiles and cached DEM1A. We sampled
+        the two approaches within 600 m of a cached public road and followed
+        shared edges up to five lots. The lift base must be within 1,000 m. The
+        cached network is incomplete. A nearer road could admit other bases.
+      </p>
+      <p>
+        Both wide forest overlaps were trimmed. No gap was bridged. External
+        neighbours remain unresolved without the full archive. No surveyed line
+        cleared the lift test, so no return or discretion claim follows. Title,
+        resort affiliation, valuation, sale and winter access remain unknown.
+        Snow evidence remains on hold.
+      </p>
+      <section>
+        <h2>Archive preservation</h2>
+        <p>
+          Six of 80 verified and preserved. Nine controls and ten targets
+          unavailable. No requests. The archive rehearsal remains blocked. The
+          earliest time to check reopening is 5 January 2027 at 05:11:32.038
+          JST.
+        </p>
+        <details>
+          <summary>Local inventory</summary>
+          <ul id="inventory"></ul>
+        </details>
+        <details>
+          <summary>Unavailable controls then targets</summary>
+          <ul id="queue"></ul>
+        </details>
+      </section>
+      <a href="snowrecon_r173_census.json">Census and source pins</a> ·
+      <a href="snowrecon_r173.json">All measurements</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { summary } from "./snowrecon_r173.js";
+      const d = await (await fetch("snowrecon_r173.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick");
+      function list(id, items) {
+        el(id).replaceChildren(
+          ...items.map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+      }
+      list(
+        "inventory",
+        Object.entries(d.archives.inventory).map(
+          ([k, v]) => k + " · " + (v.preserved ? "preserved" : "absent"),
+        ),
+      );
+      list("queue", d.archives.unavailable);
+      const rows = d.rows;
+      el("totals").textContent =
+        rows.length +
+        " sets · " +
+        rows.filter((x) => x.sources).length +
+        " prior records · " +
+        rows.filter((x) => x.outcome === "below 3 ha").length +
+        " below 3 ha · " +
+        rows.filter((x) => x.lift).length +
+        " lift checks";
+      for (const x of rows)
+        pick.add(new Option(x.id + " · " + x.members.length + " lots", x.id));
+      function show() {
+        const x = rows.find((r) => r.id === location.hash.slice(1)) || rows[0];
+        pick.value = x.id;
+        el("facts").textContent = [x.area + " m²", ...summary(x)].join(" · ");
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r173";
+        list(
+          "travel",
+          Object.entries(x.travel).map(
+            ([k, [n, v]]) => k + " · " + n + " · " + v + " km",
+          ),
+        );
+        list("lots", x.members);
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>
