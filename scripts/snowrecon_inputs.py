@@ -202,6 +202,7 @@ R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
 R161 = "docs/snowrecon_r161.json"
+R178 = "docs/snowrecon_r178.json"
 R177 = "docs/snowrecon_r177.json"
 R176 = "docs/snowrecon_r176.json"
 R175 = "docs/snowrecon_r175.json"
@@ -487,6 +488,12 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R178: ((R177, R176, R174, "docs/snowrecon_r174_census.json", "docs/snowrecon_r174_ledger.json.gz",
+            "docs/snowrecon_r176_plan.json.gz", "docs/snowrecon_r177_ledger.json.gz",
+            "docs/snowrecon_r178_plan.json.gz", "docs/snowrecon_r178_ledger.json.gz",
+            "scripts/snowrecon_r167_fit.py", "scripts/snowrecon_r177_native.py",
+            "scripts/snowrecon_r178_method.md", "scripts/snowrecon_continuous_return.py",
+            *(f"scripts/snowrecon_r178{s}.py" for s in ("", "_plan", "_lift", "_native", "_return", "_void"))), "r178.py"),
     R177: ((R176, R174, "docs/snowrecon_r174_census.json", "docs/snowrecon_r174_ledger.json.gz",
             "docs/snowrecon_r176_plan.json.gz", "docs/snowrecon_r176_ledger.json.gz",
             "docs/snowrecon_r177_plan.json.gz", "docs/snowrecon_r177_ledger.json.gz",
