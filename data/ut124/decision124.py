@@ -67,6 +67,17 @@ def run():
             owner["lots"][i]["block"] == owner["lots"][ids[0]]["block"]
             for i in v["lots"]
         )
+        label = hold("same_block_verified", "unresolved", guard["guarded"], stop["start_m"])
+        gap = 150 - stop["return_m"]
+        if (
+            label == "resort control unresolved"
+            and 0 < gap <= 5
+            and stop["road_m"] <= 1000
+            and rec["days"] >= 3
+            and rec["vertical_m"] >= 150
+            and rec["clear"]["cat"] and rec["clear"]["return"]
+        ):
+            label = f"discretion · {gap:.3f} m short · Rule 10 unresolved"
         rows[k] = dict(
             measured=True,
             before_m=before,
@@ -75,9 +86,8 @@ def run():
             short_m=150 - stop["return_m"],
             road_m=stop["road_m"],
             margin_m=guard["margin_m"],
-            label=hold(
-                "same_block_verified", "unresolved", guard["guarded"], stop["start_m"]
-            ),
+            label=label,
+            lead=False,
         )
     m.save("blocks", rows)
 

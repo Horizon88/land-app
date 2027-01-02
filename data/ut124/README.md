@@ -1,6 +1,6 @@
 # Iron and Adams · v21.24
 
-**No verified lead or discretion label.** This supersedes the Iron interpretation in #791. The earlier branch is unchanged.
+**IR01–IR08 · discretion · 0.827 m short · Rule 10 unresolved. No verified lead.** This supersedes the Iron interpretation in #791. The earlier branch is unchanged.
 
 ## Original Iron layouts
 

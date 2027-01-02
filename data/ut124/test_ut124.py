@@ -72,7 +72,9 @@ def test_native():
     )
     for k, r in rows.items():
         assert not r["grid"]["missing"] and r["endpoints"]["supported"] is None
-        assert m.load("blocks")[k]["label"] == "resort control unresolved"
+        assert m.load("blocks")[k]["label"] == "discretion · 0.827 m short · Rule 10 unresolved"
+        assert not m.load("blocks")[k]["lead"]
+        assert build().count("discretion · 0.827 m short · Rule 10 unresolved") == 8
         assert r["endpoints"]["longest"]["return_m"] == 149.173095703125
         assert m.load("roles")[k]["guarded"]["n"] == 13
     assert not any(x["measured"] for k, x in m.load("blocks").items() if k not in rows)

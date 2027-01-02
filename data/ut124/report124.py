@@ -107,7 +107,7 @@ def details(v):
     if not r.get("measured"):
         return "<p>" + r["reason"] + "</p>"
     a = m.load("results")[v["key"]]
-    return f"""<p><b>Resort control unresolved · no discretion</b></p><p>1 m source · {r['return_m']} m return · {r['short_m']} m short. Start {r['margin_m']} m above floor. Road {r['road_m']} m ({a["endpoints"]["longest"]["outside_m"]:.2f} m off footprint, passage unknown) · {a['days']:.2f} days. Change from anchor {r['change_m']} m.</p>
+    return f"""<p><b>{r['label']}</b></p><p>1 m source · {r['return_m']} m return · {r['short_m']} m short. Start {r['margin_m']} m above floor. Road {r['road_m']} m ({a["endpoints"]["longest"]["outside_m"]:.2f} m off footprint, passage unknown) · {a['days']:.2f} days. Change from anchor {r['change_m']} m.</p>
  <details><summary>Steep terrain</summary>Above 35° · {a['steep_pct']}% · longest sustained section {a['longest_m']} m · avalanche exposure above return {a['exposure']['avalanche_exposure']['area_m2']} m². Avoids sustained steep terrain · cat {a['clear']['cat']} · return {a['clear']['return']}.</details>"""
 
 
