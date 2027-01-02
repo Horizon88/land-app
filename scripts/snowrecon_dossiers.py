@@ -40,6 +40,7 @@ SOURCES = {
     "bitterroot80": "report near",
     "corners97": "layouts",
     "corners104": "summary.cards",
+    "corners118": "+screen",
     "edge102": "layouts",
     "sweep100": "layouts",
     "park101": "windows",
@@ -105,6 +106,8 @@ def records(name, source):
     data = json.loads((base / (file.lstrip("@+") + ".json")).read_text())
     for key in path:
         data = data[key]
+    if name == "corners118":
+        return [("+".join(v["lots"]), dict(v, rank=r["rank"])) for r in data for v in r["layouts"]]
     if isinstance(data, list):
         return enumerate(data, 1)
     return [(name, data)] if "fit" in data else data.items()
@@ -303,6 +306,9 @@ def build_us():
                     label = str(key)
                 if name == "id102":
                     label = "Survey window · " + x["lots"][str(x["corner"])]["parcel"]
+                if name == "corners118":
+                    label = f"MT {x['rank']} · " + label
+                    geometry = location_for(name, x, transform)
                 if name == "mt96":
                     label = "Gallatin · " + label
                 # Never publish free-form source text.
