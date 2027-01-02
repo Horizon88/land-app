@@ -16,7 +16,7 @@ def generate():
         [
             dict(
                 id="-".join(triple),
-                label="Mapped return and cat route · UT|Weber|" + " + ".join(triple),
+                label="Return trace · UT|Weber|" + " + ".join(triple),
                 geometry=dict(
                     type="MultiLineString",
                     coordinates=[routes["return"], routes["cat"]],
@@ -33,11 +33,10 @@ def generate():
                 dict(
                     id=v["key"],
                     label=v["key"]
-                    + " · Anchor point · UT|"
-                    + r["county"]
-                    + "|"
+                    + " · Survey · UT|"
+                    + (r["county"] + "|" if r["county"] not in ("Daggett", "Uintah") else "")
                     + " + ".join(v["lots"])
-                    + (" · Prior ID" if r["block"] == "B09" else ""),
+                    + (" · Record" if r["block"] == "B09" else ""),
                     geometry=point,
                 )
             )

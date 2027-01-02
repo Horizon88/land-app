@@ -313,5 +313,12 @@
   "source": "fazwaz",
   "decision": "skip",
   "reason": "Still for sale: ฿2,000,000 for 332 m² chanote plot in a new 7-plot subdivision off Aonang Soi 1 (~10 min to the beach); real cut 13% from ฿2.3M on 28 Dec 2026 (the 20.1% figure mixed a USD and a THB price); listed May 2026, a developer subdivision rather than distress"
+ },
+ {
+  "date": "2027-01-02",
+  "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดิน-เชียงราย-ถนนพหลโยธิน-ทล1-อ-พาน-จ-เชียงราย-3-0-22-ไร่-ใกล้-ม-เทคโนฯ-ราชมงคล-ล้านนา-วัดร่องขุ่น---5213852",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: still listed, ฿2,890,000 (real cut 27.7% from ฿3,999,000 on 17 Dec) for 3-0-22 rai with 100 m frontage on Highway 1 (km 900+), Sai Khao, Phan, ~30 km from Chiang Rai city; green zone (rural/agricultural); title deed not stated; roadside farmland rather than a hunt-area find"
  }
 ]
