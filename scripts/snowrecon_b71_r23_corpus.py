@@ -102,6 +102,7 @@ def extract():
 
 
 if __name__ == "__main__":
+    D23.mkdir(parents=True, exist_ok=True)
     lots, z = extract()
     write(D23 / "meta", z)
     (D23 / "raw").write_bytes(pickle.dumps(lots))

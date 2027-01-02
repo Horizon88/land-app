@@ -72,6 +72,10 @@ def prepare(pre):
 
 
 if __name__ == "__main__":
+    import snowrecon_b71_r10_osm as osm
+
+    with patch.object(osm, "T", D23):
+        osm.build("tohoku", Path.home() / ".cache/snowrecon/hok-b71-r10/tohoku.osm.pbf")
     for pre in sorted({x["k"][:2] for x in read(D23 / "meta")["lots"].values()}):
         if not (D23 / ("parts" + pre)).exists():
             prepare(pre)
