@@ -25,15 +25,19 @@ def test_mt():
     )
     layouts = load("blocks")
     assert len(layouts) == 14
-    assert {k for k, v in layouts.items() if v["fit"]["n"] >= 6} == load(
+    assert {k for k, v in layouts.items() if v["status"] == "floor_sensitive"} == load(
         "replay"
     ).keys()
     for k, v in load("replay").items():
         prior = m.read(m.BASE / "finds.json")[k]
-        for key in ("identity", "stops", "travel", "exposure"):
+        for key in ("identity", "fit", "travel", "exposure", "route_lots"):
             assert v[key] == prior[key]
         assert v["exposure"]["area_m2"] == 10694 and not v["lead"]
-        assert v["stops"]["best"]["floor_margin_m"] > 0
+        assert v["status"] == "floor_sensitive" and not v["discretion"]
+        assert v["fit"]["floor_m"] is None and v["fit"]["n"] == 5
+        assert layouts[k]["fit"] == v["fit"] and "stops" not in v
+        assert v["sensitivity"]["stops"] == prior["sensitivity"]["stops"]
+        assert v["sensitivity"]["fit"]["n"] == 6
         assert v["metrics"]["return_m"] == 150.232666015625
 
 

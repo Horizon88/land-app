@@ -141,18 +141,20 @@ def blocks():
         sets |= {s | {j} for s in sets for i in s for j in graph[i]}
     keys = sorted("+".join(sorted(s)) for s in sets)
     assert set(keys) == {k for k in source if ROOT in k}
-    save(
-        D / "blocks.json",
-        {
-            k: dict(
-                fit=source[k]["fit"],
-                status=(
-                    "native replay" if source[k]["fit"]["n"] >= 6 else "floor_near_miss"
-                ),
+    prior = read(BASE / "finds.json")
+    table = {}
+    for k in keys:
+        if k in prior and prior[k]["status"] == "floor_sensitive":
+            table[k] = dict(
+                status="floor_sensitive",
+                route_lots=prior[k]["route_lots"],
+                fit=prior[k]["fit"],
+                sensitivity=dict(fit=source[k]["fit"]),
             )
-            for k in keys
-        },
-    )
+        else:
+            assert source[k]["fit"]["n"] == 5
+            table[k] = dict(status="floor_near_miss", fit=source[k]["fit"])
+    save(D / "blocks.json", table)
 
 
 def compare():
@@ -209,26 +211,32 @@ def replay():
             for c in lot.values()
         )
         geom = a.transform(q.edge.ll, sh.union_all([shapes[i] for i in v["lots"]]))
-        r = dict(fit=v["fit"], urls=v["urls"])
+        trial = v["sensitivity"]
+        r = dict(fit=trial["fit"], urls=v["urls"])
         p.measure("triple" + str(len(out)), geom, r)
-        for key in ["identity", "exposure", "stops"]:
+        assert r["stops"] == trial["stops"]
+        for key in ["identity", "exposure"]:
             assert r[key] == v[key], key
         assert all(
-            v["measurement"][key] == value
+            trial["measurement"][key] == value
             for key, value in r["measurement"].items()
             if key != "status"
         )
         out[k] = dict(
-            fit=r["replay_fit"],
+            fit=v["fit"],
+            route_lots=v["route_lots"],
             identity=r["identity"],
-            stops=r["stops"],
+            sensitivity=dict(
+                fit=r["replay_fit"],
+                stops=r["stops"],
+                vertical_m=r["measurement"]["vertical_m"],
+                days=r["measurement"]["days"],
+            ),
             exposure=r["exposure"],
             metrics={
                 key: r["measurement"][key]
                 for key in [
                     "return_m",
-                    "vertical_m",
-                    "days",
                     "cat_clear",
                     "return_line_clear",
                     "steep_max_run_m",
@@ -236,7 +244,8 @@ def replay():
                 ]
             },
             travel=v["travel"],
-            status="steep terrain review",
+            status="floor_sensitive",
+            discretion=False,
             affiliation="unresolved",
             lead=False,
         )

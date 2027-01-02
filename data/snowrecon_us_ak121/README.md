@@ -1,10 +1,10 @@
 # Montana return recheck and Alaska point clouds · 2027-01-02
 
-No new lead. The two Montana triples remain under steep terrain review. Alaska remains unresolved. No score, tier, station requirement, workflow, photo or viewer change.
+No new lead. The two Montana triples are floor-sensitive with no route floor. Alaska remains unresolved. No score, tier, station requirement, workflow, photo or viewer change.
 
 ## One Montana return, two layouts
 
-The [fresh DNRC query](ring.json) matched all 37 directed contacts within 5 m across four lots, including 18 distinct outside parcels. No additions or omissions against #765. The new in-memory comparison confirmed the same recorded group on the four lots. Only connected same-group edges count. Rebuilding one to three lots around the return parcel 18049628101010000 gave the [same 14 sets](blocks.json) as corners104. Twelve still have five stations. The other two are the six-station triples below. No further Montana ranks were opened.
+The [fresh DNRC query](ring.json) matched all 37 directed contacts within 5 m across four lots, including 18 distinct outside parcels. No additions or omissions against #765. The new in-memory comparison confirmed the same recorded group on the four lots. Only connected same-group edges count. Rebuilding one to three lots around the return parcel 18049628101010000 gave the [same 14 sets](blocks.json) as corners104. Twelve have five stations on their full footprints. The two triples below reach six only when lot 20 is included. No further Montana ranks were opened.
 
 [Rule 10](operating.json) compared the four lots to the cached operating ski-area index, five control parcels, and the cadastral parcels at both operating points within 20 km. The points are 16,755.705 m and 18,815.841 m away. Both returned a complete comparison. Neither name nor mailing address matched. Neither point supplies a boundary. The four parcels lack subdivision, built and high-value flags. Parent companies, land held through development entities and actual club extents remain unresolved. The [diligence record](diligence.json) carries the same day's #765 class, easement, sale and winter-service checks. Deed, exchange, winter access and sale status remain unknown.
 
@@ -12,10 +12,10 @@ For the [native replay](replay.json), every public overlap in #765 remained with
 
 | Lots by following two digits | Return m | Vertical m | Days | Over 35° | Longest steep m |
 |---|---:|---:|---:|---:|---:|
-| 20 + 21 + 28 | 150.232666 | 185.548767 | 6.067783 | 1.234638% | 132 |
-| 20 + 28 + 29 | 150.232666 | 185.548767 | 5.793932 | 1.049053% | 132 |
+| 20 + 21 + 28 | 150.232666 | unknown | unknown | 1.234638% | 132 |
+| 20 + 28 + 29 | 150.232666 | unknown | unknown | 1.049053% | 132 |
 
-Both layouts have two valid stops. The selected start is 126.120788 m above the 2195.799866 m floor. The stop is 814.057445 m from the road. No discretion needed. Both cat and return lines avoid sustained steepness, with 10,694 m² of overhead exposure reaching 39.942° and 145.408 m of drop. The first layout provides more capacity. Each record includes all seven travel distances in km.
+Lot 28 carries all 423.443292 m of the route and has five stations. The sixth is 60.857027 km away. Adding lot 20 shifts the original pair centers by 685.825860 m and 690.958600 m. The resulting 2195.799866 m floor, stop clearance, vertical and days are sensitivity calculations only. The 814.057445 m road distance remains geometric. No route floor or discretion. Both cat and return lines avoid sustained steepness, with 10,694 m² of overhead exposure reaching 39.942° and 145.408 m of drop. Each record includes all seven travel distances in km.
 
 ## Alaska · bounded #463 probe
 
