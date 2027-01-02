@@ -202,6 +202,7 @@ R154_CENSUS = "docs/snowrecon_r154_census.json"
 R154 = "docs/snowrecon_r154.json"
 R155 = "docs/snowrecon_r155.json"
 R161 = "docs/snowrecon_r161.json"
+R174 = "docs/snowrecon_r174.json"
 R173 = "docs/snowrecon_r173.json"
 R172 = "docs/snowrecon_r172.json"
 R171 = "docs/snowrecon_r171.json"
@@ -483,6 +484,10 @@ PRODUCTS = {
             ("", "_cells", "_controls", "_land", "_screen", "_blocks", "_bounds", "_census")), LANDUSE, DOYU_TABLE, HOK_B71_CENSUS, R149, R147, HOK_B71_R3, SNOW_R141, MESH, G02_22,
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_r145.py", "scripts/snowrecon_r146.py",
             "scripts/snowrecon_hok_b71_r2_measure.py", "scripts/snowrecon_r150_scope.py"), "r151_census.py"),
+    R174: ((R173, R172, R159, R166, R167, DOYU_TABLE, HOK_B71_CENSUS, "docs/snowrecon_r174_census.json",
+            "docs/snowrecon_r174_ledger.json.gz","scripts/snowrecon_moj2026.json",
+            "scripts/snowrecon_r174_method.md", "scripts/snowrecon_r167_fit.py", "scripts/snowrecon_r167_sets.cpp",
+            *(f"scripts/snowrecon_r174{s}.py" for s in ("","_history","_native","_ceiling","_return","_witness","_refine","_report"))), "snowrecon_r174_report.py"),
     R173: ((R172, OTARU_R142, OTARU_R143, "docs/snowrecon_r173_census.json",
             "scripts/snowrecon_r173_method.md", "scripts/snowrecon_r173_census.py",
             "scripts/snowrecon_r173_preserve.py", "scripts/snowrecon_moj2026.json",
