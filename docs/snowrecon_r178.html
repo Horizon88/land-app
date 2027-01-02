@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido road corridors · Run 178</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #15332d;
+        font: 16px/1.55 system-ui;
+      }
+      main {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #036357;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        margin: 0.5rem 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #cedfd9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 0.6rem;
+        color: inherit;
+        background: white;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      #open {
+        display: inline-block;
+        color: white;
+        background: #105949;
+        padding: 0.6rem 1rem;
+        border-radius: 0.4rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r178"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+
+    <main>
+      <small>HOKKAIDO / RUN 178</small>
+      <h1>Can the lift avoid missing ground?</h1>
+      <p id="summary"></p>
+      <section>
+        <h2>Snow holds and lift angles</h2>
+        <p>
+          The first 20 sets clear the lift and return tests but fall short on
+          station snow. They are ordered by snow shortfall. The next 20 miss on
+          lift angle. Each line fits on native terrain with a 10 m corridor. We
+          rank those angle misses by the largest pitch or cross-slope excess,
+          then by distance from the tested base to a public road. Several
+          combinations can use the same ground. These are survey misses.
+        </p>
+        <select id="pick" aria-label="Footprint"></select>
+        <ul id="facts"></ul>
+        <a id="open">Open on map</a>
+        <details>
+          <summary>Seven direct distances from the survey marker</summary>
+          <ul id="travel"></ul>
+        </details>
+        <details>
+          <summary>Parcel hashes</summary>
+          <ul id="lots"></ul>
+        </details>
+      </section>
+      <section>
+        <h2>Every set accounted for</h2>
+        <p>
+          Full Hokkaido product pool · 1,371,845 tuples including earlier
+          exclusions and aliases · zero passes and zero road reviews
+        </p>
+        <ul id="totals"></ul>
+      </section>
+      <section>
+        <h2>This run · 52,061 revisited</h2>
+        <ul id="current"></ul>
+        <p>
+          Missing cells outside a route do not block measurement. The coverage
+          figure counts DEM1A pixel centres inside the permitted 10 m inset. A
+          full inset can still have gaps along its edges.
+        </p>
+      </section>
+      <h2>What limited these sites?</h2>
+      <p>
+        Of 843 combinations with a possible lift, 693 fell short on return or gain,
+        141 cleared the vertical tests but missed snow, and nine missed both.
+        All 142 combinations without a lattice base within 1,000 m also missed
+        another gate when tested beyond the road limit. None qualifies for road review.
+      </p>
+      <h2>Native evidence only</h2>
+      <p>
+        We used cached GSI DEM1A throughout. Nothing was filled. We tested the
+        base, line, side samples, corridor, return paths and 16 return grids for
+        contact with missing data. If a gap prevents a valid corridor or return
+        vote, the survey stays unresolved.
+      </p>
+      <p>
+        We retained the 1,000 m public-road limit. Land outside the attempted
+        route earns no area credit. The earlier Otaru return missed by
+        4.904501392025509 m and station snow also missed the floor. No
+        discretion applies.
+      </p>
+      <p>
+        留寿都村 restore · not run: gate closed. It requires 4 January 2027 JST,
+        72 hours after the last retry and confirmed reopening. The earliest
+        notice check is 5 January at 05:11:32.038 JST.
+      </p>
+      <a href="snowrecon_r178_plan.json.gz">Frozen queue</a> ·
+      <a href="snowrecon_r178_ledger.json.gz">Full ledger</a> ·
+      <a href="snowrecon_r178.json">Measurements</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { facts } from "./snowrecon_r178.js";
+      const d = await (await fetch("snowrecon_r178.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick");
+      el("summary").textContent =
+        "Of 52,061 sets revisited, " +
+        d.unresolved.toLocaleString("en-US") +
+        " remain unresolved for terrain coverage. No new pass, road review or verified lead.";
+      function list(id, items) {
+        el(id).replaceChildren(
+          ...items.map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+      }
+      list(
+        "totals",
+        Object.entries(d.pool).map(
+          ([k, n]) => k + " · " + n.toLocaleString("en-US"),
+        ),
+      );
+      list(
+        "current",
+        Object.entries(d.counts).map(
+          ([k, n]) => k + " · " + n.toLocaleString("en-US"),
+        ),
+      );
+      for (const x of d.rows)
+        pick.add(new Option(x.town + " · " + x.reason + " · " + x.id, x.id));
+      function show() {
+        const x =
+          d.rows.find((r) => r.id === location.hash.slice(1)) || d.rows[0];
+        pick.value = x.id;
+        list("facts", facts(x));
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r178";
+        list(
+          "travel",
+          Object.entries(x.travel).map(
+            ([k, [n, v]]) => k + " · " + n + " · " + v + " km",
+          ),
+        );
+        list(
+          "lots",
+          x.members.map((m, i) => x.roles[i] + " · " + m),
+        );
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>
