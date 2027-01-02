@@ -21,6 +21,7 @@ SOURCES = {
     "mt121": "layouts",
     "sweep122": "layouts",
     "ends123": "layouts",
+    "residue124": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
