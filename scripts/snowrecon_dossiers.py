@@ -23,6 +23,8 @@ SOURCES = {
     "us70": "index.utah index.idaho",
     "lidar69": "index.sites",
     "eor100": "corners",
+    "front117": "front117/stop-14 front117/stop-16",
+    "mt-o19-native": "report-ready/o19/block/stop-2 report-ready/o19/stop-3",
     "id83": "report",
     "floor86": "summary.native",
     "gaps88": "layouts summary.grids",
@@ -100,6 +102,10 @@ SOURCES = {
 
 
 def records(name, source):
+    if name in ("front117", "mt-o19-native"):
+        from snowrecon_maps117 import record
+
+        return [record(US, name, source)]
     file, *path = source.split(".")
     if file.startswith("@"):
         base = ROOT / "data" / ("" if "/" in file else name)
@@ -368,6 +374,8 @@ def build_us():
                 uid = hashlib.sha256((source + ":" + str(key)).encode()).hexdigest()[
                     :16
                 ]
+                if name in ("front117", "mt-o19-native"):
+                    uid = key  # Preserve published deep links across rebuilds.
                 rows[label] = dict(id=uid, label=label, geometry=geometry)
                 if re.fullmatch(r"(?:MT|ID|WY)-[A-F0-9]{16}", str(key)):
                     rows[label]["plot"] = key
@@ -813,7 +821,7 @@ def navigation(page, html):
 
     if (
         US in page.parents
-        and name != "gate74d"
+        and name not in ("gate74d", "mt-o19-native")
         and re.search(r"Sweet Grass|40111708101010000", html, re.I)
     ):
         sweet = link("Base + North + West", "owner-blocks", TRIO) + link(
