@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utah · Forest edge layouts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#153632;font:16px/1.5 system-ui,sans-serif}
+header{color:#fbfaf2;background:#133d39}header>div,main{max-width:1080px;margin:auto;padding:26px 20px}header p{max-width:70ch;color:#c5e4d9}small{font-weight:650;letter-spacing:.07em}h1,h2,h3{line-height:1.16;letter-spacing:-.025em;margin:12px 0}h1{font-size:clamp(30px,4vw,44px)}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}select,button{background:white;border:1px solid #9eafa7;color:#153632;font:inherit;padding:9px 13px;min-height:44px;border-radius:9px}button[aria-pressed=true]{background:#14564d;color:white}
+#cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+article{background:white;border:1px solid #d3ddd7;border-top:4px solid #27705d;border-radius:12px;padding:18px;overflow-wrap:anywhere;min-width:0}
+article p{margin:10px 0}.warning{color:#8c411b}.actions{display:flex;gap:8px;margin-top:14px}summary{cursor:pointer;padding:10px 0;font-weight:650}a{color:#165f54}details{border-top:1px solid #e2ebe6}main>section+section{margin:28px 0}article small{color:#506e67}
+</style></head><body>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; UTAH &nbsp; / &nbsp; 01 JAN 2027</small>
+<h1>Forest edge layouts</h1><p>STATUS</p><p>Survey points locate the anchor lot only. The 10 m estimates set replay order. Only a native measurement can test a return. Rule 10, title, winter access, sale and peak photographs remain unresolved.</p></div></header>
+<main><nav><strong id="count"></strong><select aria-label="Show layouts"><option>All</option><option>Pinned</option><option>Keep</option><option>Pass</option></select></nav>
+<section id="cards">CARDS</section><section><h2>Two extension rings</h2>RINGS
+<h2>Public field audit</h2><p>FIELDS</p>
+<p><a href="../../../data/ut118/README.md">Methods and exact results</a> · <a href="../../../data/ut118/disk.json">Acquisition log</a></p></section></main>
+<script>
+const cards=[...document.querySelectorAll('#cards article')], filter=document.querySelector('select'), decisions=JSON.parse(localStorage.getItem('ut118')||'{}');
+function draw(){
+ let n=0;
+ for(const el of cards){
+  const state=decisions[el.id]||{};
+  el.hidden=filter.value!=='All'&&!state[filter.value==='Pinned'?'Pin':filter.value];
+  if(!el.hidden)n++;
+  for(const b of el.querySelectorAll('button')){
+   const label=b.textContent;
+   b.setAttribute('aria-pressed',!!state[label]);
+   b.onclick=()=>{
+    if(label!=='Pin')state[label==='Keep'?'Pass':'Keep']=false;
+    state[label]=!state[label]; decisions[el.id]=state;
+    localStorage.setItem('ut118',JSON.stringify(decisions));draw();
+   };
+  }
+ }
+ document.querySelector('#count').textContent=n+' layouts';
+}
+filter.onchange=draw;draw();
+</script></body></html>

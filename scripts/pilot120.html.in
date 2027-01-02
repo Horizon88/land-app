@@ -8,7 +8,7 @@ main{max-width:1100px;width:90%;margin:1.5em auto}section{display:grid;grid-temp
 button,select{background:white;color:#164339;border:1px solid #73938b;padding:9px 14px;border-radius:9px;font:inherit;min-height:44px;max-width:100%}button[aria-pressed=true]{background:#164339;color:white}a{color:inherit}summary,button,select{cursor:pointer}select{margin-bottom:14px}article[data-state=missing_cache]{border-top:4px solid #c87531}
 </style></head><body>
 <header><small>SNOWRECON · MONTANA AND ALASKA</small><h1>Two layouts, one return</h1>
-<p>The same 150.233 m descent serves both Montana triples. Each layout needs a steep terrain review. Winter access and resort affiliation remain unresolved. Sweet Grass is unchanged.</p>
+<p>The same 150.233 m descent serves both Montana triples. Both layouts are floor-sensitive. The return lies entirely on lot 28, which has only five stations and no route floor. Winter access and resort affiliation remain unresolved. Sweet Grass is unchanged.</p>
 <p>The Kenai pilot tests ground support and elevation controls. Only a validated surface can support a terrain decision.</p></header>
 <main><label>Show <select><option value="">All layouts</option><option value="prior">Montana extensions</option><option value="benchmark">Benchmark</option><option value="rank">Montana ranks</option><option value="pilot">Kenai pilot</option></select></label>
 <section><!--cards--></section></main>
