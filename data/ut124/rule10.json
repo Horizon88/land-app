@@ -1,0 +1,32 @@
+{
+ "date":"2027-01-02",
+ "Iron":{
+ "county":"Parcels_Public and TaxParcels_ZoningSearch, exact parcel ID and entity, normalized complete postal tuple in memory. Three distinct blocks across the four historic IDs. Public parcel ZIP missing, tax layer used.",
+ "operating":"no_match (geometry). Two operating polygons in 25 km. See ski.json and comparison.json.",
+ "state":"match (mailing only) for D-1143-0001-0000. 12 records with matching five-digit postal tuples overlap the state ski boundary, eight by more than 99%. Eleven match the complete ZIP as supplied. Different entities. Conservative Rule 10 exclusion, not evidence of legal title.",
+ "corporate":"unresolved (parent and development entities). No term or exact mapped operator match. Other selected lots have no match to the 877 distinct local reference tuples.",
+ "subdivision":"no_match (county subdivision layer within the 2 km query envelope and anonymous parcel fields). No inference of title.",
+ "planning":"unresolved (town general plan, FY2027 strategy and road map, see documents.json). No parcel-indexed resort master-plan boundary established.",
+ "permit":"unresolved (EDW timeout and zero indexed ski permit polygons in 60 km envelope). Distance unknown.",
+ "trail":"https://www.brianhead.com/trail-map/",
+ "zoning":"https://www.brianheadtown.utah.gov/building-and-development-in-brian-head/",
+ "identity":"ownership.json"
+ },
+ "Adams":{
+ "gis":"https://www.co.adams.id.us/department/assessor/gis-maps",
+ "planning":"https://www.co.adams.id.us/departments/planning-zoning",
+ "county":"same_block_verified (three parcels). no_match (both subdivision fields empty after trimming on all three).",
+ "operating":"no_match (geometry, names and complete mailing tuples available in Adams county). Six polygon triggers. Ten distinct reference tuples, eight complete. Other jurisdictions not cleared.",
+ "corporate":"unresolved (Idaho SOS prior challenge, no retry or bypass). Earlier rank61 reference and 272-organization comparisons retained. Parent, developer and club affiliation unknown.",
+ "permit":"unresolved (EDW timeout and zero ski permit polygons returned in 60 km envelope). Distance unknown.",
+ "documents":[
+ {"item":"Adams County Parcels viewer 19a5ac735da14a8f8386eabe67c82de7","comparison":"unresolved (parcel layer lacks recorded plat clearance)"},
+ {"item":"Subdivision Change Request","comparison":"unresolved (application form only)"},
+ {"item":"Application for Rezone","comparison":"unresolved (application form only)"},
+ {"item":"Conditional Use Permit","comparison":"unresolved (application form only)"},
+ {"item":"Guidelines for Splitting Property","comparison":"unresolved (general guidance)"},
+ {"item":"ArcGIS zoning, subdivision and plat catalogue","comparison":"unresolved (10 hits, no parcel-specific PUD exhibit identified)"}
+ ],
+ "result":"unresolved"
+ }
+}
