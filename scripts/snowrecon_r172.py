@@ -3,6 +3,7 @@
 import json, hashlib, math, re, io
 from functools import lru_cache
 from pathlib import Path
+import snowrecon_inputs as inp
 from pyproj import Geod
 from snowrecon_aerial import tile_xy
 from snowrecon_dem import decode_gsi
@@ -261,7 +262,9 @@ def assemble(receipts, photos):
 
 
 def save(report, cards):
-    for name, values in [("r172", report), ("peaks_hokkaido", cards)]:
+    for name, values in [("peaks_hokkaido", cards), ("r172", report)]:
+        if name == "r172":
+            values = inp.stamped(inp.R172, values)
         (DOC / f"snowrecon_{name}.json").write_text(
             json.dumps(values, indent=2, ensure_ascii=False) + "\n"
         )
