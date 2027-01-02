@@ -1710,6 +1710,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     await globalThis.SnowReconMap?.appendNorthwest?.(readJSON,{'#snowrecon-west-us':'snowrecon_us/panhandle/index.json'},westRows,snowValues,westernListing);
   }
   let honshuEdge, honshuOrder={}, honshuLots={}, honshuRetry;
+  let honshuPeak = () => "";
   function honshuLotPanel(pid){
     const c=honshuLots[pid];
     if(!c) return /^HON-\d{3}$/.test(pid)?'<div class="snow-metrics">Search area · not a plot · lot evidence unavailable</div>':'';
@@ -4132,6 +4133,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       import('./snowrecon_regions.js').then(m=>{regionTabs=m.regionTabs;}).catch(()=>console.warn('Region tabs unavailable')),
       readJSON('snowrecon_tabs.json').then(data=>{tabIndex=data;}).catch(()=>{}),
       readJSON('snowrecon_honshu_cardlots.json').then(d=>{honshuLots=d.cards;}).catch(e=>console.warn('Lot evidence unavailable',e)),
+      Promise.all([import('./snowrecon_peaks_honshu.js'),readJSON('snowrecon_peaks_honshu.json')])
+        .then(([m,d])=>{honshuPeak=m.honshuPeakPanel(d,escHtml);}).catch(()=>console.warn('Honshu peaks unavailable')),
       readJSON('snowrecon_honshu_retry.json').then(d=>{honshuRetry=d;}).catch(e=>console.warn('Honshu retry unavailable',e)),
       readJSON('snowrecon_honshu_order.json').then(d=>{honshuOrder=d.cards;}).catch(e=>console.warn('Honshu order unavailable',e)),
       SnowReconMap.load(),loadBitterroot(),loadHonshuEdge().catch(e=>console.warn('Honshu edge unavailable',e))]);
@@ -8306,7 +8309,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       const links=comparisons.map(v=>`<a style="display:block;color:#80dccc;padding:6px 0" href="?plot=${encodeURIComponent(v.id)}#snowrecon-fs-edge">${escHtml(v.label)}</a>`).join('');
       details.splice(2,0,`<details class="snow-layouts"><summary>Compare layouts for this site (${comparisons.length})</summary>${links}</details>`);
     }
-    const evidence=r.review?.largeLot?'b71_r10':r.review?.hillCompletion?'b71_r9':r.review?.hillSurvey?'b71_r8':r.review?.terrainSurvey?'b71_r7':r.review?.formerSki?'b71_r6':snowTab==='hok-b71'?(r.review?.rusutsuReview?'hok_b71_r5':r.review?.blockReview?'hok_b71_r4':r.review?.gapReview?'hok_b71_r3':r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='r171'?'r171':snowTab==='r170'?'r170':snowTab==='r169'?'r169':snowTab==='r168'?'r168':snowTab==='r167'?'r167':snowTab==='r166'?'r166':snowTab==='r165'?'r165':snowTab==='r164'?'r164':snowTab==='r163'?'r163':snowTab==='r162'?'r162':snowTab==='r161'?'r161':snowTab==='r160'?'r160':snowTab==='r159'?'r159':snowTab==='r158'?'r158':snowTab==='r157'?'r157':snowTab==='r156'?'r156':snowTab==='r155'?'r155':snowTab==='r154'?'r154':snowTab==='r153'?'r153':snowTab==='r152'?'r152':snowTab==='r151'?'r151':snowTab==='r149'?'r150':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
+    const evidence=r.review?.largeLot?'b71_r10':r.review?.hillCompletion?'b71_r9':r.review?.hillSurvey?'b71_r8':r.review?.terrainSurvey?'b71_r7':r.review?.formerSki?'b71_r6':snowTab==='hok-b71'?(r.review?.rusutsuReview?'hok_b71_r5':r.review?.blockReview?'hok_b71_r4':r.review?.gapReview?'hok_b71_r3':r.review?.roadFirst?'hok_b71_r2':'hok_b71'):snowTab==='r145'?'r145':snowTab==='r173'?'r173':snowTab==='r171'?'r171':snowTab==='r170'?'r170':snowTab==='r169'?'r169':snowTab==='r168'?'r168':snowTab==='r167'?'r167':snowTab==='r166'?'r166':snowTab==='r165'?'r165':snowTab==='r164'?'r164':snowTab==='r163'?'r163':snowTab==='r162'?'r162':snowTab==='r161'?'r161':snowTab==='r160'?'r160':snowTab==='r159'?'r159':snowTab==='r158'?'r158':snowTab==='r157'?'r157':snowTab==='r156'?'r156':snowTab==='r155'?'r155':snowTab==='r154'?'r154':snowTab==='r153'?'r153':snowTab==='r152'?'r152':snowTab==='r151'?'r151':snowTab==='r149'?'r150':snowTab==='otaru-r143'?'otaru_r143':snowTab==='yubari-ring'?'yubari_ring':snowTab==='sapporo-verified'?'sapporo_verified':snowTab==='furano-verified'?'furano_verified':snowTab==='verified-fringe'?'verified_fringe':snowTab==='discretion-sweep'?'discretion_sweep':snowTab==='capacity-new-sites'?'capacity_new_sites':null;
     const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
@@ -8353,6 +8356,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         ${slides?slidesPane:mapPane}
         ${r.surveyArea?wholeLandChecks(r):details?`<div class="snow-metrics">Earlier survey · <strong>${details[0]}</strong> · ${details[1]}</div>`:snowNotice(pid)+snowVerdict(r)}
         ${snowTab==='fs-edge'&&reviewDecks.notices.get(snowTab)?`<div class="snow-metrics" id="forestEdgeNotice">${escHtml(reviewDecks.notices.get(snowTab))} <a href="snowrecon_us/fs-edge/co/controls.json" target="_blank" rel="noopener">Control results</a></div>`:''}
+        ${honshuPeak(pid)}
         ${typeof exposurePanel==='function'?exposurePanel(pid):''}
         ${typeof rankEdgeComparison==='function'?rankEdgeComparison(pid):''}
         ${typeof broadwaterComparison==='function'?broadwaterComparison(pid):''}

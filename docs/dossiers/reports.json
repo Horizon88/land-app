@@ -1,5 +1,7 @@
 {
+  "b71_r22": "b71_r22",
   "us-salmon118": "us-salmon118",
+  "us-mt121": "us-mt121",
   "us-peaks118": "us-peaks118",
   "us-elko117": "us-elko117",
   "us-mask70": "us-mask70",
@@ -26,6 +28,7 @@
   "us-mt96": "us-mt96",
   "us-reach109": "us-reach109",
   "us-extension119": "us-extension119",
+  "us-eor120": "us-eor120",
   "us-audit82": "us-audit82",
   "us-bitterroot80": "us-bitterroot80",
   "us-corners97": "us-corners97",
@@ -130,5 +133,8 @@
   "us-ut117": "us-ut117",
   "us-utah-forest-118": "us-ut117",
   "us-ut119": "us-ut119",
-  "r172": "r172"
+  "r172": "r172",
+  "b71_r21": "b71_r21",
+  "us-ut120": "us-ut120",
+  "r173": "r173"
 }
