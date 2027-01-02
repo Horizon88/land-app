@@ -1,6 +1,6 @@
 # Carbon County · 2 January 2027
 
-The main map target for A is `docs/index.html?plot=D-us-discretion-wy-7f02d6365d694e37#snowrecon-dossier-us-discretion-wy`. The static report uses the existing A and pair records. Those cards retain #763's older peak origin. See the report for the new native distance and the unresolved association.
+The main map target for A is `docs/index.html?plot=D-us-discretion-wy-7f02d6365d694e37#snowrecon-dossier-us-discretion-wy`. The static report uses the existing A and pair records. The A card now uses the native origin from the follow-up. The A+B origin remains unchanged.
 
 ## Offline checks
 
