@@ -1,7 +1,7 @@
 {
  "generated": "2027-01-02",
  "counts": {
-  "thai_rows": 24204,
+  "thai_rows": 24208,
   "npa_rows": 10935,
   "score_ge_30": 11050,
   "score_ge_50": 5929,
@@ -161,7 +161,7 @@
      15
     ],
     [
-     "15% of Chiang Mai median THB/rai (718 comps)",
+     "15% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -259,7 +259,7 @@
      15
     ],
     [
-     "37% of Chiang Mai median THB/rai (718 comps)",
+     "37% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -308,7 +308,7 @@
      15
     ],
     [
-     "37% of Chiang Mai median THB/rai (718 comps)",
+     "37% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -552,7 +552,7 @@
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (718 comps)",
+     "6% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -699,7 +699,7 @@
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (718 comps)",
+     "6% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -748,7 +748,7 @@
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (718 comps)",
+     "6% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1358,7 +1358,7 @@
    "cur": "THB",
    "m2": 1916,
    "rai": 1.2,
-   "baht_rai": 297348,
+   "baht_rai": 297286,
    "lat": 19.11712,
    "lon": 99.04795,
    "code": "TH-WG1Y18",
@@ -1385,7 +1385,7 @@
      15
     ],
     [
-     "10% of Chiang Mai median THB/rai (718 comps)",
+     "10% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1581,7 +1581,7 @@
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (718 comps)",
+     "21% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1630,7 +1630,7 @@
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (718 comps)",
+     "9% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1728,7 +1728,7 @@
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (718 comps)",
+     "21% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1826,7 +1826,7 @@
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (718 comps)",
+     "9% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1875,7 +1875,7 @@
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (718 comps)",
+     "21% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -1973,7 +1973,7 @@
      15
     ],
     [
-     "8% of Chiang Mai median THB/rai (718 comps)",
+     "8% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2071,7 +2071,7 @@
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (718 comps)",
+     "20% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2120,7 +2120,7 @@
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (718 comps)",
+     "9% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2169,7 +2169,7 @@
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (718 comps)",
+     "21% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2267,7 +2267,7 @@
      15
     ],
     [
-     "25% of Chiang Mai median THB/rai (718 comps)",
+     "25% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2316,7 +2316,7 @@
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (718 comps)",
+     "20% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2463,7 +2463,7 @@
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (718 comps)",
+     "9% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -2561,7 +2561,7 @@
      15
     ],
     [
-     "26% of Chiang Mai median THB/rai (718 comps)",
+     "26% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -3416,7 +3416,7 @@
    "cur": "THB",
    "m2": 26937,
    "rai": 16.84,
-   "baht_rai": 285108,
+   "baht_rai": 285110,
    "lat": 14.05499,
    "lon": 100.3999,
    "code": "TH-JB6MFG",
@@ -3612,7 +3612,7 @@
    "cur": "THB",
    "m2": 28576,
    "rai": 17.86,
-   "baht_rai": 386344,
+   "baht_rai": 386338,
    "lat": 19.10244,
    "lon": 98.92006,
    "code": "TH-W8KAHK",
@@ -3639,7 +3639,7 @@
      15
     ],
     [
-     "13% of Chiang Mai median THB/rai (718 comps)",
+     "13% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -3808,7 +3808,7 @@
    "cur": "THB",
    "m2": 9870,
    "rai": 6.17,
-   "baht_rai": 1604798,
+   "baht_rai": 1604863,
    "lat": 13.78373,
    "lon": 100.8181,
    "code": "TH-0AGHJC",
@@ -3884,7 +3884,7 @@
      15
     ],
     [
-     "39% of Chiang Mai median THB/rai (718 comps)",
+     "40% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -4004,7 +4004,7 @@
    "cur": "THB",
    "m2": 32523,
    "rai": 20.33,
-   "baht_rai": 541152,
+   "baht_rai": 541155,
    "lat": 8.34858,
    "lon": 100.18713,
    "code": "TH-3SKP3W",
@@ -4129,7 +4129,7 @@
      15
     ],
     [
-     "37% of Chiang Mai median THB/rai (718 comps)",
+     "37% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -5027,7 +5027,7 @@
    "cur": "THB",
    "m2": 3702,
    "rai": 2.31,
-   "baht_rai": 125351,
+   "baht_rai": 125338,
    "lat": 18.36484,
    "lon": 98.74571,
    "code": "TH-BR973B",
@@ -5054,7 +5054,7 @@
      15
     ],
     [
-     "50% of Lamphun median THB/rai (208 comps)",
+     "50% of Lamphun median THB/rai (209 comps)",
      12
     ]
    ],
@@ -5397,7 +5397,7 @@
      15
     ],
     [
-     "41% of Chiang Mai median THB/rai (718 comps)",
+     "42% of Chiang Mai median THB/rai (721 comps)",
      12
     ]
    ],
@@ -5418,8 +5418,8 @@
    "lp": "7500000",
    "cur": "THB",
    "m2": 35592,
-   "rai": 22.24,
-   "baht_rai": 337158,
+   "rai": 22.25,
+   "baht_rai": 337154,
    "lat": 18.21663,
    "lon": 103.34507,
    "code": "TH-6WG6H6",
@@ -6116,7 +6116,7 @@
      15
     ],
     [
-     "11% of Chiang Mai median THB/rai (718 comps)",
+     "12% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -8569,7 +8569,7 @@
      15
     ],
     [
-     "11% of Chiang Mai median THB/rai (718 comps)",
+     "12% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
@@ -9172,7 +9172,7 @@
      15
     ],
     [
-     "12% of Chiang Mai median THB/rai (718 comps)",
+     "12% of Chiang Mai median THB/rai (721 comps)",
      20
     ]
    ],
