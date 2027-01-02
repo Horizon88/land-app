@@ -29,7 +29,15 @@ SITES = {
 
 
 def record(base, name, source):
-    key, title, folder = SITES[name][source]
+    key, _, folder = SITES[name][source]
+    # Public deck labels use reviewed geography and codes only. Keep the
+    # descriptive link text and stable viewer IDs independent of this label.
+    title = {
+        "rank-6": "Idaho #6",
+        "rank-16": "Idaho #16",
+        "primary": "MT-O19",
+        "triple": "MT-O19",
+    }[key]
     lots = json.loads((base / (source + ".json")).read_text())["lots"]
     polygons = json.loads((base / folder / "retained.json").read_text())
     project = Transformer.from_crs(5070, 4326, always_xy=True).transform

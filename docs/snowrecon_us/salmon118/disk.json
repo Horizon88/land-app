@@ -1,0 +1,1 @@
+{"cleanup":[{"before":10366902272,"after":10366902272,"bytes_freed":0},{"before":18672242688,"after":18718613504,"bytes_freed":46370816}],"final":{"before":22323380224,"after":22324490240,"files":93,"logical_bytes_removed":1014459},"calibration":"data/s2p90/control.json matched","native_bytes":0}
