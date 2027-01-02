@@ -1,0 +1,64 @@
+{"stage":"start","before":{"utc":"2027-01-02T06:03:54.727723+00:00","free":14757453824},"after":{"utc":"2027-01-02T06:03:54.741675+00:00","free":14753386496},"removed_bytes":0,"paths":0}
+{"utc":"2027-01-02T06:03:54.791221+00:00","free":14663401472,"kind":"MT control","region":"MT","host":"gis.dnrc.mt.gov","bytes":6202,"status":200}
+{"utc":"2027-01-02T06:03:56.122307+00:00","free":14164414464,"kind":"MT ring","region":"MT","host":"gis.dnrc.mt.gov","bytes":19477,"status":200}
+{"utc":"2027-01-02T06:04:42.165862+00:00","free":11607777280,"kind":"MT comparison","region":"MT","host":"gis.dnrc.mt.gov","bytes":3386,"status":200}
+{"utc":"2027-01-02T06:04:44.671758+00:00","free":11605917696,"kind":"MT operating point","region":"MT","host":"gis.dnrc.mt.gov","bytes":868,"status":200}
+{"utc":"2027-01-02T06:04:46.111545+00:00","free":11660787712,"kind":"MT operating point","region":"MT","host":"gis.dnrc.mt.gov","bytes":1310,"status":200}
+{"utc":"2027-01-02T06:04:50.503093+00:00","free":11655356416,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":1,"status":206}
+{"utc":"2027-01-02T06:04:51.649149+00:00","free":11654897664,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":524288,"status":206}
+{"utc":"2027-01-02T06:04:54.615302+00:00","free":11651489792,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4001055,"status":206}
+{"utc":"2027-01-02T06:04:54.740477+00:00","free":11650682880,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3943436,"status":206}
+{"utc":"2027-01-02T06:04:54.689072+00:00","free":11651747840,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3980293,"status":206}
+{"utc":"2027-01-02T06:04:54.671676+00:00","free":11651747840,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3970431,"status":206}
+{"utc":"2027-01-02T06:04:57.648568+00:00","free":11701673984,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3902815,"status":206}
+{"utc":"2027-01-02T06:04:57.875503+00:00","free":11697672192,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3862842,"status":206}
+{"utc":"2027-01-02T06:04:54.713978+00:00","free":11651739648,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4018489,"status":206}
+{"utc":"2027-01-02T06:04:54.647350+00:00","free":11651477504,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4036119,"status":206}
+{"utc":"2027-01-02T06:05:48.738674+00:00","free":19610587136,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":1,"status":206}
+{"utc":"2027-01-02T06:05:49.880739+00:00","free":19480739840,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":524288,"status":206}
+{"utc":"2027-01-02T06:05:52.206774+00:00","free":19368669184,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4036119,"status":206}
+{"utc":"2027-01-02T06:05:52.183875+00:00","free":19368669184,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4001055,"status":206}
+{"utc":"2027-01-02T06:05:52.300470+00:00","free":19368665088,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3943436,"status":206}
+{"utc":"2027-01-02T06:05:52.222458+00:00","free":19368669184,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3980293,"status":206}
+{"utc":"2027-01-02T06:05:52.269526+00:00","free":19368665088,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":4018489,"status":206}
+{"utc":"2027-01-02T06:05:55.040342+00:00","free":19363094528,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3902815,"status":206}
+{"utc":"2027-01-02T06:05:52.250115+00:00","free":19368669184,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3970431,"status":206}
+{"utc":"2027-01-02T06:05:55.538888+00:00","free":19353870336,"kind":"native range","region":"MT","host":"prd-tnm.s3.amazonaws.com","bytes":3862842,"status":206}
+{"stage":"MT complete","before":{"utc":"2027-01-02T06:06:29.918274+00:00","free":19262136320},"after":{"utc":"2027-01-02T06:06:29.993023+00:00","free":19393306624},"removed_bytes":316751872,"paths":25}
+{"utc":"2027-01-02T06:06:43.156149+00:00","free":19482394624,"kind":"anchorage DEM","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":811,"status":200}
+{"utc":"2027-01-02T06:06:43.131600+00:00","free":19482394624,"kind":"matsu DEM","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":810,"status":200}
+{"utc":"2027-01-02T06:06:43.143070+00:00","free":19482394624,"kind":"anchorage LPC","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":20042,"status":200}
+{"utc":"2027-01-02T06:06:43.115706+00:00","free":19482394624,"kind":"matsu LPC","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":0,"status":504}
+{"utc":"2027-01-02T06:07:13.493590+00:00","free":19683889152,"kind":"matsu LPC","region":"AK","host":"tnmaccess.nationalmap.gov","bytes":20628,"status":200}
+{"utc":"2027-01-02T06:07:47.084225+00:00","free":19636760576,"kind":"anchorage metadata index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":14987,"status":200}
+{"utc":"2027-01-02T06:07:48.222517+00:00","free":19636232192,"kind":"Anchorage NOAA metadata","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":60659,"status":200}
+{"utc":"2027-01-02T06:07:49.936103+00:00","free":19636060160,"kind":"Anchorage NOAA metadata","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":331688,"status":200}
+{"utc":"2027-01-02T06:08:04.975914+00:00","free":20224122880,"kind":"matsu metadata index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":331304,"status":200}
+{"utc":"2027-01-02T06:08:28.208771+00:00","free":20177043456,"kind":"matsu las XML","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":13553,"status":200}
+{"utc":"2027-01-02T06:08:29.407254+00:00","free":20170776576,"kind":"matsu dtm XML","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":13246,"status":200}
+{"utc":"2027-01-02T06:08:30.491612+00:00","free":20167327744,"kind":"anchorage las XML","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":16773,"status":200}
+{"utc":"2027-01-02T06:08:31.574246+00:00","free":20183695360,"kind":"anchorage dtm XML","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":8711,"status":200}
+{"utc":"2027-01-02T06:10:04.758488+00:00","free":21604405248,"kind":"MatSu NOAA control index","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":2408,"status":200}
+{"utc":"2027-01-02T06:09:41.395135+00:00","free":18732699648,"kind":"Anchorage LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":8388608,"status":206}
+{"utc":"2027-01-02T06:11:34.026057+00:00","free":21561925632,"kind":"NOAA header","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":65536,"status":206}
+{"utc":"2027-01-02T06:11:35.880436+00:00","free":21561823232,"kind":"NOAA control block","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":1091366,"status":206}
+{"utc":"2027-01-02T06:11:38.413309+00:00","free":21560553472,"kind":"NOAA control block","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":1083937,"status":206}
+{"utc":"2027-01-02T06:11:41.040545+00:00","free":21558611968,"kind":"NOAA control block","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":1021180,"status":206}
+{"utc":"2027-01-02T06:11:43.444543+00:00","free":21557526528,"kind":"NOAA control block","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":1064079,"status":206}
+{"utc":"2027-01-02T06:11:47.610674+00:00","free":21553520640,"kind":"NOAA control block","region":"AK","host":"noaa-nos-coastal-lidar-pds.s3.amazonaws.com","bytes":1065423,"status":206}
+{"utc":"2027-01-02T06:10:51.154236+00:00","free":21587443712,"kind":"Anchorage LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":8388608,"status":206}
+{"utc":"2027-01-02T06:12:46.954492+00:00","free":21499940864,"kind":"MatSu DGGS control index","region":"AK","host":"geoportal.dggs.dnr.alaska.gov","bytes":7149,"status":200}
+{"utc":"2027-01-02T06:13:05.859935+00:00","free":21505388544,"kind":"MatSu OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":4155,"status":200}
+{"utc":"2027-01-02T06:13:24.582828+00:00","free":21492199424,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":599,"status":200}
+{"utc":"2027-01-02T06:13:25.603997+00:00","free":21492187136,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":438,"status":200}
+{"utc":"2027-01-02T06:12:19.030217+00:00","free":21523001344,"kind":"Anchorage LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":8388608,"status":206}
+{"utc":"2027-01-02T06:13:28.866910+00:00","free":21480419328,"kind":"Anchorage LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":0,"status":429,"retry_after":120}
+{"utc":"2027-01-02T06:13:39.041794+00:00","free":21472641024,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":1580,"status":200}
+{"utc":"2027-01-02T06:13:40.007016+00:00","free":21472616448,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":1484,"status":200}
+{"utc":"2027-01-02T06:13:58.145528+00:00","free":19422392320,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":1580,"status":200}
+{"utc":"2027-01-02T06:13:59.204922+00:00","free":19418259456,"kind":"matsu OPR VRT","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":2014085,"status":200}
+{"utc":"2027-01-02T06:14:01.530584+00:00","free":19416911872,"kind":"AK OPR index","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":1484,"status":200}
+{"utc":"2027-01-02T06:14:02.575140+00:00","free":19416920064,"kind":"anchorage OPR VRT","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":1429272,"status":200}
+{"utc":"2027-01-02T06:14:29.986669+00:00","free":19339403264,"kind":"AK OPR control","region":"AK","host":"prd-tnm.s3.amazonaws.com","bytes":3639468,"status":200}
+{"utc":"2027-01-02T06:15:43.100922+00:00","free":13533253632,"kind":"Anchorage LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":0,"status":429,"retry_after":120}
+{"stage":"end","before":{"utc":"2027-01-02T06:16:15.928094+00:00","free":15075065856},"after":{"utc":"2027-01-02T06:16:15.956783+00:00","free":15128711168},"removed_bytes":54820864,"paths":20}
