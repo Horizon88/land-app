@@ -14,6 +14,7 @@ US = DOC / "snowrecon_us"
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
     "r172": "rows",
+    "r173": "rows",
     "r171": "rows",
     "mask70": "+AK-triage +NV-triage",
     "c68": "layouts",
@@ -193,9 +194,8 @@ def peak_directory(reports):
     (OUT / "r172.json").write_text(json.dumps(rows, indent=2) + "\n")
 
 
-def site_index(reports):
-    name = "r171"
-    data = json.loads((DOC / "snowrecon_r171.json").read_text())
+def site_index(reports, name="r171"):
+    data = json.loads((DOC / f"snowrecon_{name}.json").read_text())
     rows = [
         dict(
             id=x["id"],
@@ -206,7 +206,7 @@ def site_index(reports):
         for x in data[SOURCES[name]]
     ]
     reports[name] = name
-    (OUT / "r171.json").write_text(json.dumps(rows, indent=2) + "\n")
+    (OUT / f"{name}.json").write_text(json.dumps(rows, indent=2) + "\n")
 
 
 def archive_surveys(reports):
@@ -258,8 +258,8 @@ def build_us():
         if name == "r172":
             peak_directory(reports)
             continue
-        if name == "r171":
-            site_index(reports)
+        if name in ("r171","r173"):
+            site_index(reports,name)
             continue
         rows = {}
         pool = (
